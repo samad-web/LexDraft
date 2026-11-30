@@ -1,4 +1,6 @@
 # Changelog
+- SEO/AEO P2-H batch 3 (2026-11-30): 10 format pages as drafts (lease deed, eviction notice, DV complaint, MACT claim, contempt, transfer, adjournment, temporary injunction, condone delay, default bail). Preview + points in LEXDRAFT/sales/format-pages-3-preview/.
+
 - DEPLOYED 2026-11-30 10:06 UTC (c311b32, web only, no migration; server on main): format batch 2 LIVE; sitemap 59 URLs. Verified pages 200, unknown 404, Google client ID in bundle, /api/auth/sign-in POST 400; IndexNow sent. Rollback lexdraft-web:prev-20261130-100636.
 
 - SEO/AEO P2-H batch 2 PUBLISHED (2026-11-30, owner "publish all"): 10 format pages public; review points accepted as written.

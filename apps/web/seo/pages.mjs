@@ -4567,6 +4567,1315 @@ BEFORE ME,
     cta: 'Draft a succession certificate petition with DifAi',
   },
   {
+    slug: 'lease-deed-format',
+    kind: 'format',
+    crumb: 'Lease deed format',
+    updated: '2026-11-30',
+    published: '2026-11-30',
+    draft: true,
+    title: 'Lease Deed Format: Commercial and Long-Term Lease | DifAi',
+    description: `Lease deed format for shops, offices and long leases: term, escalation, lock-in, deposit and registration. ${FREE}`,
+    h1: 'Lease deed format for commercial and long-term leases',
+    answer:
+      'A lease deed transfers the right to use immovable property for a fixed term in return for rent or a premium, under Sections 105 to 107 of the Transfer of Property Act, 1882. It sets out the parties, premises, term, rent, escalation, deposit, use, maintenance, lock-in, termination and handover. A lease from year to year or for more than one year can be made only by a registered instrument.',
+    body: `
+<h2>The format</h2>
+<pre class="format">LEASE DEED
+
+THIS DEED OF LEASE is made and executed at [Place] on [Date]
+BETWEEN
+[Name of the lessor], [S/o, D/o or W/o, or company acting through
+its authorised signatory], [address] (hereinafter called the
+"LESSOR", which expression shall, unless repugnant to the context,
+include [his/her/its] heirs, executors, administrators, successors
+and assigns) of the ONE PART;
+AND
+[Name of the lessee], [description], [address] (hereinafter called
+the "LESSEE", which expression shall, unless repugnant to the
+context, include [his/her/its] heirs, successors and permitted
+assigns) of the OTHER PART.
+
+WHEREAS the Lessor is the absolute owner of the premises more fully
+described in the Schedule hereunder (the "Demised Premises");
+AND WHEREAS the Lessee has requested the Lessor to grant a lease of
+the Demised Premises [for use as a commercial shop / office /
+warehouse, or for the purpose of (purpose)], and the Lessor has
+agreed to do so on the terms hereinafter set out;
+
+NOW THIS DEED OF LEASE WITNESSETH AS FOLLOWS:
+1. TERM: The Lessor hereby demises the Demised Premises unto the
+   Lessee for a term of [number] years commencing on [start date]
+   and ending on [end date].
+2. RENT: The Lessee shall pay the Lessor a monthly rent of
+   Rs. [amount]/- (Rupees [in words] only) [plus GST, if payable],
+   on or before the [day] day of every month.
+3. ESCALATION: The monthly rent shall be enhanced by [percentage]
+   every [period] from the commencement date.
+4. SECURITY DEPOSIT: The Lessee has paid the Lessor Rs. [amount]/-
+   as a security deposit carrying no interest, refundable on the expiry
+   or earlier termination of the lease, on delivery of vacant
+   possession, after adjusting any arrears of rent and charges due.
+5. ELECTRICITY: The Lessee shall pay the electricity charges for
+   the period of the lease, as per the meter reading, directly to
+   the authority concerned.
+6. USE: The Lessee shall use the Demised Premises only [for the
+   stated purpose], and for no unlawful purpose.
+7. NO SUB-LETTING: The Lessee shall not sub-let, assign or part
+   with possession of the Demised Premises or any part of it
+   without the prior written consent of the Lessor.
+8. MAINTENANCE: The Lessee shall keep the Demised Premises in good
+   and tenantable condition, reasonable wear and tear excepted, and
+   shall make no structural alteration without the written consent
+   of the Lessor.
+9. LESSOR'S COVENANTS: The Lessor shall pay the property tax and
+   other statutory levies; and the Lessee, paying the rent and
+   observing these covenants, shall peaceably hold and enjoy the
+   Demised Premises during the term without interruption by the
+   Lessor or any person claiming through the Lessor.
+10. TERMINATION: Either party may terminate this lease by giving
+    the other [number] months' notice in writing [, but not before
+    the end of a lock-in period of [number] months].
+11. DELIVERY OF POSSESSION: On the expiry or earlier termination of
+    the lease, the Lessee shall deliver vacant and peaceful
+    possession of the Demised Premises to the Lessor.
+[12. STATE TENANCY LAW: clause required by the tenancy law of the
+    State where the premises are, if any.]
+[Further clauses, if agreed: fit-out period without rent, renewal
+ option, common area maintenance charges, insurance, signage,
+ indemnity, dispute resolution.]
+
+SCHEDULE (DEMISED PREMISES)
+[Door No. or unit, floor, built-up area in sq. ft., survey number,
+street, locality, city, with car parks, fittings and fixtures]
+
+IN WITNESS WHEREOF the parties hereto have signed this deed of
+lease on the date and at the place first above written, in the
+presence of the following witnesses.
+
+LESSOR                                 LESSEE
+([Name])                               ([Name])
+
+WITNESSES (name, parentage and address):
+1. [Witness 1]
+2. [Witness 2]
+
+[NOTE: A lease for a term exceeding one year can be made only by a
+registered instrument (s.107, Transfer of Property Act, 1882;
+s.17(1)(d), Registration Act, 1908). Stamp duty is payable as
+applicable in [State].]</pre>
+<h2>Parts of a lease deed</h2>
+<table>
+<tr><th>Part</th><th>What to write</th></tr>
+<tr><td>Parties</td><td>Names, parentage and addresses of lessor and lessee. For a company or firm, name it and the officer or partner signing, with the authority (board resolution or letter).</td></tr>
+<tr><td>Recitals</td><td>The lessor's ownership and the purpose of the lease: shop, office, warehouse, factory or residence.</td></tr>
+<tr><td>Term</td><td>Number of years, start date and end date. A term over one year makes registration compulsory.</td></tr>
+<tr><td>Rent and escalation</td><td>Monthly rent in figures and words, due date, whether GST is extra, and the agreed increase (for example, a percentage every year or every three years).</td></tr>
+<tr><td>Security deposit</td><td>Amount, that it carries no interest (if so agreed), and how and when it is refunded.</td></tr>
+<tr><td>Use and restrictions</td><td>Permitted use, no sub-letting or assignment without consent, no structural changes without consent.</td></tr>
+<tr><td>Charges and maintenance</td><td>Who pays electricity, water, maintenance, common area charges and property tax.</td></tr>
+<tr><td>Lock-in and termination</td><td>Any lock-in period during which neither side may end the lease, and the notice period after it.</td></tr>
+<tr><td>Commercial clauses</td><td>Fit-out period, renewal option, insurance, signage, indemnity and how disputes will be resolved, where agreed.</td></tr>
+<tr><td>Schedule</td><td>A full description of the premises, including area, floor, car parks and fittings.</td></tr>
+<tr><td>Execution</td><td>Signatures of both lessor and lessee, and two attesting witnesses.</td></tr>
+</table>
+<h2>Lease deed format in Word, PDF, Tamil or Hindi</h2>
+<p>DifAi gives the finished deed as a Word file and as a PDF. A lease deed is not a High Court document, so DifAi can also give it in any of 11 Indian languages: Hindi, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Bengali, Punjabi, Odia and Assamese. Check which language the registration office accepts.</p>
+<h2>Lease deed or rent agreement?</h2>
+<p>Both are leases under Section 105 of the Transfer of Property Act. "Rent agreement" usually means a short residential tenancy of 11 months. "Lease deed" is the usual name for a longer lease, often of a shop, office, godown or factory, which has to be registered and carries terms a short tenancy does not need, such as lock-in, escalation and fit-out.</p>
+<h2>Registration and stamp duty</h2>
+<ul>
+<li><strong>Registration.</strong> Section 107 of the Transfer of Property Act says a lease from year to year, for any term exceeding one year, or reserving a yearly rent, can be made only by a registered instrument. Section 17(1)(d) of the Registration Act, 1908 makes such leases compulsorily registrable.</li>
+<li><strong>Both sign.</strong> Where a lease is made by a registered instrument, Section 107 requires it to be executed by both the lessor and the lessee.</li>
+<li><strong>Time to register.</strong> Under Section 23 of the Registration Act, the deed must be presented for registration within four months of execution.</li>
+<li><strong>If it is not registered.</strong> Under Section 49 of the Registration Act, a document that had to be registered but was not does not affect the property and cannot be received as evidence of the lease, though it may be used for a collateral purpose.</li>
+<li><strong>Stamp duty</strong> is set by each State. The rate usually depends on the term and on the rent, premium and deposit, so check the State's stamp schedule before execution.</li>
+<li><strong>Terms the deed leaves out.</strong> Where the deed is silent, Section 108 of the Transfer of Property Act supplies the rights and duties of lessor and lessee, and Section 111 sets out how a lease ends. Write the terms you want rather than rely on these defaults.</li>
+<li><strong>Tamil Nadu.</strong> The Tamil Nadu Regulation of Rights and Responsibilities of Landlords and Tenants Act, 2017 requires the tenancy agreement to be intimated to the Rent Authority. DifAi adds that clause for premises in Tamil Nadu.</li>
+</ul>
+<h2>Draft it in DifAi</h2>
+<p>Give DifAi the parties, the premises, the term, the rent and the commercial terms, and it drafts the lease deed in this layout. It asks for anything missing, never invents facts, and leaves unknown details as marked blanks. Download it in Word or PDF. To check a lease drafted by the other side, use <a href="/contract-review">contract review</a>; see also <a href="/legal-drafting-software-india">legal drafting software</a>.</p>`,
+    faq: [
+      { q: 'What is the difference between a lease deed and a rent agreement?', a: 'In law both are leases under the Transfer of Property Act. A rent agreement usually means a short residential tenancy of 11 months. A lease deed usually means a longer or commercial lease, which must be registered if it runs for more than one year.' },
+      { q: 'Is registration compulsory for a three-year lease?', a: 'Yes. Under Section 107 of the Transfer of Property Act and Section 17(1)(d) of the Registration Act, 1908, a lease for any term exceeding one year can be made only by a registered instrument, signed by both lessor and lessee.' },
+      { q: 'What happens if a long lease is not registered?', a: 'Under Section 49 of the Registration Act, an unregistered document that had to be registered does not affect the property and cannot be received as evidence of the lease. It may still be used for a collateral purpose.' },
+    ],
+    sources: [
+      { label: 'Transfer of Property Act, 1882, Sections 105 to 108 and 111 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/12924' },
+      { label: 'Registration Act, 1908, Sections 17, 23 and 49 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/2190' },
+    ],
+    checkedAgainst: 'the Transfer of Property Act, 1882 and the Registration Act, 1908',
+    cta: 'Draft a lease deed with DifAi',
+  },
+  {
+    slug: 'eviction-notice-format',
+    kind: 'format',
+    crumb: 'Eviction notice format',
+    updated: '2026-11-30',
+    published: '2026-11-30',
+    draft: true,
+    title: 'Eviction Notice Format: Section 106 TPA Notice | DifAi',
+    description: `Eviction notice to a tenant under Section 106 TPA: the notice period, the format, and how to serve the notice. ${FREE}`,
+    h1: 'Eviction notice format (notice to quit under Section 106 TPA)',
+    answer:
+      'An eviction notice, or notice to quit, ends a lease of immovable property under Section 106 of the Transfer of Property Act, 1882. Unless the contract or local law says otherwise, a month-to-month tenancy ends on 15 days\' notice and a year-to-year agricultural or manufacturing lease on six months\' notice, counted from receipt. It names the landlord, tenant, premises and rent, ends the tenancy and demands vacant possession.',
+    body: `
+<h2>The format</h2>
+<pre class="format">NOTICE OF EJECTMENT UNDER SECTION 106 OF THE
+TRANSFER OF PROPERTY ACT, 1882
+
+[Name of the advocate]
+Advocate
+[Chamber address]
+Ph. [Phone number]
+
+REGD. POST A/D / [Speed Post]
+Dated: [Date of the notice]
+
+To,
+[Name of the tenant],
+[Address of the tenant]
+
+SUB: NOTICE UNDER SECTION 106 OF THE TRANSFER OF PROPERTY ACT,
+     1882 FOR EJECTMENT
+
+Dear Sir/Madam,
+Under instructions from and on behalf of my client [Name of the
+landlord], [S/o, D/o or W/o], residing at [address] (hereinafter
+referred to as 'my client'), I serve you with the following notice:
+
+1. That [description of the premises: door number, floor, portion,
+   street, locality, city] is owned by my client, and you were
+   inducted as a tenant therein at a monthly rent of
+   Rs. [amount]/-.
+2. That I hereby give you notice under Section 106 of the Transfer
+   of Property Act, 1882 terminating your tenancy of the said
+   premises, of which you are in possession as a monthly tenant
+   under my client, and call upon you to quit and vacate the
+   premises on the expiry of fifteen days from the date of receipt
+   of this notice, or on [date to quit], whichever is later.
+3. That on the expiry of the said period the tenancy shall stand
+   terminated and the relationship of landlord and tenant between
+   my client and you shall cease.
+4. That you are called upon to deliver vacant possession of the
+   said premises to my client on the said date.
+5. That in case of your failure to quit, you will be treated as a
+   trespasser and ejected through due process of law, and shall be
+   liable to pay damages [at the rate of Rs. (amount) per month]
+   until eviction.
+
+Yours faithfully,
+
+[Name of the advocate]
+Advocate
+Place: [Place]
+
+Copy kept in my office for future reference and use.</pre>
+<h2>Parts of an eviction notice</h2>
+<table>
+<tr><th>Part</th><th>What to write</th></tr>
+<tr><td>Advocate's heading and mode of dispatch</td><td>Name, chamber address and phone, and how the notice is sent (registered post with acknowledgement due, speed post, or by hand).</td></tr>
+<tr><td>Addressee</td><td>The tenant's full name and the address of the premises or residence. Send a separate copy to each tenant if there are several.</td></tr>
+<tr><td>Client</td><td>The landlord's name, parentage and address.</td></tr>
+<tr><td>Premises and tenancy</td><td>A clear description of the premises, the landlord's ownership, and the monthly rent.</td></tr>
+<tr><td>Termination</td><td>That the tenancy is terminated under Section 106, and the date by which the tenant must quit, at least the notice period after receipt.</td></tr>
+<tr><td>Demand for possession</td><td>A demand to hand over vacant possession on that date.</td></tr>
+<tr><td>Consequences</td><td>That the landlord will take legal action and claim damages for use and occupation after the date to quit.</td></tr>
+<tr><td>Signature</td><td>The advocate's signature, place, and a note that an office copy is kept.</td></tr>
+</table>
+<h2>Eviction notice format in Word, PDF, Tamil or Hindi</h2>
+<p>DifAi gives the finished notice as a Word file and as a PDF. An eviction notice is not a High Court document, so DifAi can also give it in any of 11 Indian languages: Hindi, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Bengali, Punjabi, Odia and Assamese.</p>
+<h2>Notice period under Section 106</h2>
+<table>
+<tr><th>Kind of lease</th><th>Notice to end it</th></tr>
+<tr><td>Lease for agricultural or manufacturing purposes (deemed year to year)</td><td>Six months</td></tr>
+<tr><td>Lease for any other purpose, such as a house or shop (deemed month to month)</td><td>15 days</td></tr>
+<tr><td>Lease where the contract or a local law fixes a period</td><td>The period in the contract or local law</td></tr>
+</table>
+<ul>
+<li>Since the 2002 amendment to Section 106, the notice period runs from the date the tenant receives the notice. The notice no longer has to expire with the end of a month of the tenancy.</li>
+<li>Under Section 106(3), a notice is not invalid only because the period it gives falls short, if the suit or proceeding is filed after the full period has run.</li>
+<li>When the notice period expires, the lease ends under Section 111(h).</li>
+</ul>
+<h2>How to serve the notice</h2>
+<p>Section 106(4) requires the notice to be in writing and signed by or on behalf of the person giving it. It must be sent by post, or tendered or delivered personally to the tenant or to a member of the tenant's family or a servant at the tenant's residence. If that is not practicable, it may be affixed to a conspicuous part of the property. Keep the postal receipt, tracking record and acknowledgement card as proof. Under Section 27 of the General Clauses Act, 1897, service by registered post to the correct address is presumed. See <a href="/how-to-send-legal-notice-india">how to send a legal notice</a>.</p>
+<h2>Rent control laws</h2>
+<p>Where the premises are covered by a State rent control or tenancy law, that law usually decides the grounds for eviction and the forum, such as a Rent Controller or Rent Court. A Section 106 notice alone may not be enough there. Where no such law applies, a tenant who does not leave after the notice expires is removed by a suit for eviction and damages in the civil court, not by force.</p>
+<h2>Draft it in DifAi</h2>
+<p>Tell DifAi who the landlord and tenant are, the premises, the rent and the date by which the tenant must leave, and it drafts the notice in this layout. It asks for anything missing, never invents facts, and leaves unknown details as marked blanks. Download it in Word or PDF. See <a href="/legal-notice-drafting">legal notice drafting</a>.</p>`,
+    faq: [
+      { q: 'How many days\' notice must a landlord give a tenant?', a: 'Under Section 106 of the Transfer of Property Act, 15 days for a month-to-month tenancy, such as a house or shop, and six months for a year-to-year agricultural or manufacturing lease, counted from receipt. A contract or local law can fix a different period.' },
+      { q: 'Must the notice end with the end of a month of the tenancy?', a: 'No. Since the 2002 amendment, the period runs from the date the tenant receives the notice. A notice that gives too short a period is not invalid if the suit is filed after the full period has run.' },
+      { q: 'Can the landlord evict the tenant once the notice expires?', a: 'Not by force. If the tenant stays on, the landlord must file a suit for eviction in the civil court or, where a State rent law applies, an eviction petition under that law.' },
+    ],
+    sources: [
+      { label: 'Transfer of Property Act, 1882, Sections 106 and 111 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/12924' },
+      { label: 'General Clauses Act, 1897, Section 27 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/2328' },
+    ],
+    checkedAgainst: 'the Transfer of Property Act, 1882 and the General Clauses Act, 1897',
+    cta: 'Draft an eviction notice with DifAi',
+  },
+  {
+    slug: 'domestic-violence-complaint-format',
+    kind: 'format',
+    crumb: 'Domestic violence complaint format',
+    updated: '2026-11-30',
+    published: '2026-11-30',
+    draft: true,
+    title: 'Domestic Violence Complaint Format, Section 12 | DifAi',
+    description: `Section 12 DV Act application format: domestic relationship, incidents, reliefs under Sections 18 to 22, affidavit. ${FREE}`,
+    h1: 'Domestic violence complaint format (Section 12 DV Act)',
+    answer:
+      'A domestic violence complaint is an application to the Magistrate under Section 12 of the Protection of Women from Domestic Violence Act, 2005, filed by the aggrieved woman, a Protection Officer or someone on her behalf. It states the domestic relationship, the shared household, the incidents of violence with dates, and the reliefs sought under Sections 18 to 22, with interim relief under Section 23 and a supporting affidavit.',
+    body: `
+<h2>The format</h2>
+<pre class="format">IN THE COURT OF THE [JUDICIAL MAGISTRATE OF THE FIRST CLASS /
+METROPOLITAN MAGISTRATE], [PLACE]
+
+D.V.C. No. ______ of [Year]
+
+[Name of the aggrieved person], aged about [age] years,
+residing at [address]              ... Petitioner/Aggrieved Person
+
+-Vs-
+
+1. [Name of the respondent], [relationship, e.g. husband]
+2. [Name of the respondent], [relationship, e.g. husband's mother]
+All residing at [address]                        ... Respondents
+
+PETITION FILED UNDER SECTION 12 OF THE PROTECTION OF WOMEN FROM
+DOMESTIC VIOLENCE ACT, 2005
+
+MOST RESPECTFULLY SHOWETH:
+1. The aggrieved person is [name].
+2. The respondents are (1) [name] and (2) [name]. The domestic
+   relationship is established: [marriage on (date) at (place), or
+   relationship in the nature of marriage, or relationship by
+   blood or adoption, and the period of living together].
+3. SHARED HOUSEHOLD: [address of the shared household, and who
+   owns or rents it]. The aggrieved person has the right to reside
+   in the shared household under Section 17 of the Protection of
+   Women from Domestic Violence Act, 2005, whether or not she has
+   any right, title or beneficial interest in it.
+4. DOMESTIC INCIDENTS:
+   - [physical / sexual / verbal and emotional / economic abuse]
+     on [date]: [what happened, where, and who was present].
+   - [next incident, with date]
+5. RELIEFS SOUGHT:
+   (1) Protection order under Section 18: [facts supporting it].
+   (2) Residence order under Section 19: [facts supporting it].
+   (3) Monetary relief under Section 20: [expenses, losses,
+       maintenance needed, and the respondent's means].
+   (4) Custody order under Section 21: [name and age of the child].
+   (5) Compensation under Section 22: [injuries and mental
+       distress suffered].
+6. Interim relief under Section 23 is sought pending disposal.
+7. JURISDICTION: This Hon'ble Court has jurisdiction under Section
+   27 of the Act: [the aggrieved person resides, the respondent
+   resides, or the cause of action arose within its limits].
+
+PRAYER:
+It is therefore prayed that this Hon'ble Court may be pleased to:
+(a) pass a protection order under Section 18 of the Act prohibiting
+    the respondents from committing any act of domestic violence
+    against the aggrieved person;
+(b) pass a residence order under Section 19 of the Act restraining
+    the respondents from dispossessing the aggrieved person from
+    the shared household;
+(c) direct the respondents to pay monetary relief under Section 20
+    of the Act of Rs. [amount] [per month];
+(d) grant temporary custody of the child to the aggrieved person
+    under Section 21 of the Act;
+(e) direct the respondents to pay compensation and damages under
+    Section 22 of the Act;
+(f) grant interim and ex parte relief under Section 23 of the Act
+    pending disposal of this petition; and
+(g) pass such further or other orders as this Hon'ble Court may
+    deem fit and proper in the circumstances of the case, and thus
+    render justice.
+
+PETITIONER / AGGRIEVED PERSON
+Place: [Place]
+Date:  [Date]                             Counsel for the Petitioner
+
+AFFIDAVIT FILED IN SUPPORT OF THE PETITION
+I, [name of the aggrieved person], aged about [age] years, residing
+at [address], do hereby solemnly affirm and sincerely state as
+follows:
+1. I am the petitioner / aggrieved person herein and as such I am
+   well acquainted with the facts of the case.
+2. The domestic incidents and the other facts stated in the
+   accompanying petition are true to my knowledge, and I adopt
+   them as part of this affidavit.
+3. For the reasons stated therein, I pray that this Hon'ble Court
+   may be pleased to grant the reliefs prayed for in the petition.
+
+VERIFICATION: I, the deponent above named, verify that the contents
+of this affidavit are true and correct to my knowledge, information
+and belief, and that nothing material has been concealed.
+Solemnly affirmed at [Place] on [Date].
+                                                        DEPONENT
+BEFORE ME,
+ADVOCATE / NOTARY PUBLIC</pre>
+<h2>Parts of a domestic violence complaint</h2>
+<table>
+<tr><th>Part</th><th>What to write</th></tr>
+<tr><td>Cause title</td><td>The Magistrate's court, the case number blank, the aggrieved person and each respondent with their relationship to her.</td></tr>
+<tr><td>Domestic relationship</td><td>Marriage, a relationship in the nature of marriage, or relation by blood or adoption, and when they lived together in a shared household. Without this the application fails.</td></tr>
+<tr><td>Shared household</td><td>Address and ownership. Needed if a residence order is sought.</td></tr>
+<tr><td>Domestic incidents</td><td>Each incident with date, place and kind of abuse: physical, sexual, verbal and emotional, or economic.</td></tr>
+<tr><td>Reliefs sought</td><td>Each order sought under Sections 18 to 22, with the facts that support it. Do not ask for a relief the facts do not support.</td></tr>
+<tr><td>Interim relief</td><td>Interim or ex parte orders under Section 23 pending disposal.</td></tr>
+<tr><td>Jurisdiction</td><td>Why this Magistrate can hear it under Section 27.</td></tr>
+<tr><td>Prayer</td><td>One lettered clause for each order sought.</td></tr>
+<tr><td>Affidavit</td><td>The aggrieved person's affidavit adopting the facts, with verification.</td></tr>
+</table>
+<h2>Domestic violence complaint format in Word, PDF, Tamil or Hindi</h2>
+<p>DifAi gives the finished application as a Word file and as a PDF. It is filed before a Magistrate, not a High Court, so DifAi can also give it in any of 11 Indian languages: Hindi, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Bengali, Punjabi, Odia and Assamese.</p>
+<h2>Who files, where, and the Protection Officer</h2>
+<ul>
+<li><strong>Who can file.</strong> Under Section 12(1), the aggrieved person, a Protection Officer, or any other person on her behalf.</li>
+<li><strong>Which court.</strong> Under Section 27, a Judicial Magistrate of the first class or Metropolitan Magistrate within whose limits the aggrieved person permanently or temporarily resides, carries on business or is employed, or the respondent resides, carries on business or is employed, or the cause of action arose.</li>
+<li><strong>Domestic Incident Report (DIR).</strong> A Protection Officer records domestic violence in a Domestic Incident Report. Before passing an order, the Magistrate must take into account any DIR received from the Protection Officer or a service provider. Refer to the DIR in the application if one has been made.</li>
+<li><strong>Prescribed form.</strong> The Protection of Women from Domestic Violence Rules, 2006 give a form for the Section 12 application (Form II). Many courts accept a petition in the layout above that covers the same points.</li>
+<li><strong>Time.</strong> The first hearing is ordinarily fixed within three days of receipt (Section 12(4)), and the Magistrate is to try to dispose of the application within sixty days of the first hearing (Section 12(5)).</li>
+<li><strong>Appeal.</strong> An appeal lies to the Court of Session within thirty days under Section 29.</li>
+</ul>
+<h2>DV Act application or criminal complaint?</h2>
+<p>The DV Act gives civil-type reliefs: protection, residence, money, custody and compensation. Cruelty by a husband or his relatives is a separate offence under Section 85 of the Bharatiya Nyaya Sanhita, 2023 (old Section 498A IPC), set in motion by a police complaint. The two can run side by side. Under Section 26, the same reliefs can also be sought in a pending civil, family or criminal case. Breach of a protection order is itself an offence under Section 31.</p>
+<h2>Draft it in DifAi</h2>
+<p>Describe the relationship, the household and what happened, and DifAi drafts the application in this layout with the reliefs the facts support. It asks for anything missing, never invents facts, and leaves unknown details as marked blanks. Download it in Word or PDF. Track the case afterwards with <a href="/ecourts-case-status">eCourts case status</a>.</p>`,
+    faq: [
+      { q: 'Who can file a domestic violence case?', a: 'A woman who is or has been in a domestic relationship with the respondent and alleges domestic violence. Under Section 12, the application can be filed by her, by a Protection Officer, or by any other person on her behalf.' },
+      { q: 'Where is a domestic violence application filed?', a: 'Before a Judicial Magistrate of the first class or Metropolitan Magistrate where the woman lives, even temporarily, or works, or where the respondent lives or works, or where the cause of action arose, under Section 27.' },
+      { q: 'Is a DV case the same as a Section 498A complaint?', a: 'No. A DV Act application seeks protection, residence, money, custody and compensation orders from a Magistrate. Cruelty is a separate offence under Section 85 of the Bharatiya Nyaya Sanhita (old Section 498A IPC). Both can be pursued.' },
+    ],
+    sources: [
+      { label: 'Protection of Women from Domestic Violence Act, 2005, Sections 12, 17 to 23, 26, 27, 29 and 31 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/2021' },
+    ],
+    checkedAgainst: 'the Protection of Women from Domestic Violence Act, 2005 and the Bharatiya Nyaya Sanhita, 2023',
+    cta: 'Draft a domestic violence application with DifAi',
+  },
+  {
+    slug: 'mact-claim-petition-format',
+    kind: 'format',
+    crumb: 'MACT claim petition format',
+    updated: '2026-11-30',
+    published: '2026-11-30',
+    draft: true,
+    title: 'MACT Claim Petition Format: Section 166 MV Act | DifAi',
+    description: `MACT claim petition format under Section 166 MV Act for death and injury cases, with the documents to file. ${FREE}`,
+    h1: 'MACT claim petition format (Section 166 Motor Vehicles Act)',
+    answer:
+      'A MACT claim petition is an application for compensation under Section 166 of the Motor Vehicles Act, 1988, filed before the Motor Accidents Claims Tribunal by the injured person or the legal representatives of a person killed. It names the driver, owner and insurer, and sets out the accident, negligence, FIR details, the victim\'s age and income, a head-wise computation, jurisdiction and prayer, with verification and affidavit.',
+    body: `
+<h2>The format</h2>
+<pre class="format">BEFORE THE MOTOR ACCIDENTS CLAIMS TRIBUNAL, [PLACE]
+
+M.C.O.P. No. ______ of [Year]
+
+1. [Name of the claimant], aged [age], [relationship to the
+   deceased, e.g. wife], residing at [address]
+2. [Name of the claimant], aged [age], [relationship], residing at
+   [address]                                     ... Petitioners
+
+-Vs-
+
+1. [Name of the driver], [address] (driver of the vehicle)
+2. [Name of the owner], [address] (owner of the vehicle)
+3. [Name of the insurance company], [branch address]
+   (insurer of the vehicle)                      ... Respondents
+
+CLAIM PETITION FILED UNDER SECTION 166 OF THE MOTOR VEHICLES
+ACT, 1988
+
+MOST RESPECTFULLY SHOWETH:
+1. The claimants are [names], being the [dependants of the
+   deceased / injured person].
+2. [How the accident happened: date, time and place, the vehicles
+   involved, their direction of travel, and what the victim was
+   doing at the time.]
+3. The accident on [date] was caused by the rash and negligent
+   driving of the offending vehicle.
+4. FIR and police proceedings: [Crime No.], [Police Station],
+   [offences registered], [charge sheet filed or not].
+5. Vehicle [registration number]; driver [name] (1st respondent);
+   owner [name] (2nd respondent); insurer [name] (policy No.
+   [number], valid from [date] to [date]) (3rd respondent). The
+   3rd respondent, as insurer of the offending vehicle, is liable
+   to indemnify the 2nd respondent and to satisfy the award.
+6. Victim: aged [age], [occupation], annual income Rs. [amount]/-
+   [proof of income: salary certificate / income tax return /
+   other].
+7. COMPUTATION:
+   [Death: annual income, addition for future prospects,
+    deduction towards personal expenses, multiplicand, multiplier
+    for the age of the deceased, loss of dependency, and the
+    conventional heads.]
+   [Injury: medical and treatment expenses, attendant charges,
+    loss of earnings, loss of earning capacity for permanent
+    disability, pain and suffering.]
+   TOTAL Rs. [amount]/-.
+8. JURISDICTION: [The accident occurred at (place) / the claimants
+   reside at (place) / the respondent resides at (place)], within
+   the jurisdiction of this Tribunal under Section 166(2) of the
+   Motor Vehicles Act, 1988.
+9. TIME OF FILING: [statement on when the petition is filed, after
+   checking the current position on time limits].
+
+PRAYER:
+It is therefore prayed that this Hon'ble Tribunal may be pleased to:
+(a) award compensation of Rs. [amount]/- to the petitioners,
+    jointly and severally against the respondents, the 3rd
+    respondent being liable to indemnify the 2nd respondent under
+    the policy;
+(b) award interest on the said amount from the date of the petition
+    till realisation, and the costs of this petition; and
+(c) pass such further or other orders as this Hon'ble Tribunal may
+    deem fit and proper in the circumstances of the case, and thus
+    render justice.
+
+PETITIONERS
+Place: [Place]
+Date:  [Date]                          Counsel for the Petitioners
+
+VERIFICATION:
+We, the petitioners above named, do hereby verify that the contents
+of paras 1 to 9 above are true to our knowledge, information and
+belief, and that nothing material has been concealed.
+Verified at [Place] on [Date].
+                                                     PETITIONERS
+
+AFFIDAVIT OF THE 1st PETITIONER IN SUPPORT OF THE CLAIM PETITION
+I, [name], the 1st petitioner herein, do hereby solemnly affirm and
+sincerely state that the facts stated in the accompanying claim
+petition are true to my knowledge, that I adopt them as part of
+this affidavit, and that I swear it for myself and on behalf of the
+other petitioners.
+Solemnly affirmed at [Place] on [Date].
+                                                        DEPONENT
+BEFORE ME,
+ADVOCATE / NOTARY PUBLIC</pre>
+<h2>Parts of a MACT claim petition</h2>
+<table>
+<tr><th>Part</th><th>What to write</th></tr>
+<tr><td>Cause title</td><td>The Tribunal, the M.C.O.P. number blank, every claimant with age, relationship and address, and the driver, owner and insurer as respondents.</td></tr>
+<tr><td>Claimants</td><td>Who is claiming: the injured person, or the legal representatives of the deceased. Legal representatives who do not join must be added as respondents.</td></tr>
+<tr><td>Accident</td><td>Date, time, place, vehicles and how it happened, in plain sequence.</td></tr>
+<tr><td>Negligence</td><td>That the accident was caused by rash and negligent driving of the offending vehicle, stated expressly.</td></tr>
+<tr><td>FIR and police case</td><td>Crime number, police station, offences and the stage of the case.</td></tr>
+<tr><td>Vehicle and insurance</td><td>Registration number, driver, owner, insurer, policy number and validity on the accident date.</td></tr>
+<tr><td>Victim's particulars</td><td>Age, occupation, income and how the income is proved. Say so if there is no documentary proof.</td></tr>
+<tr><td>Computation</td><td>Each head of compensation with figures, and a total that adds up.</td></tr>
+<tr><td>Jurisdiction</td><td>The ground under Section 166(2) on which this Tribunal can hear the claim.</td></tr>
+<tr><td>Prayer, verification and affidavit</td><td>The amount claimed with interest and costs, the claimants' verification, and the 1st petitioner's affidavit.</td></tr>
+</table>
+<h2>MACT claim petition format in Word, PDF, Tamil or Hindi</h2>
+<p>DifAi gives the finished petition as a Word file and as a PDF. It is filed before the Claims Tribunal, not a High Court, so DifAi can also give it in any of 11 Indian languages: Hindi, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Bengali, Punjabi, Odia and Assamese. An appeal from the Tribunal's award goes to the High Court and stays in English.</p>
+<h2>Who can claim, where, and when</h2>
+<ul>
+<li><strong>Who can claim.</strong> Under Section 166(1): the injured person, the owner of damaged property, all or any of the legal representatives of a person killed, or an agent authorised by them.</li>
+<li><strong>Which Tribunal.</strong> Under Section 166(2), at the claimant's option: the Tribunal for the area where the accident occurred, or where the claimant resides or carries on business, or where the respondent resides.</li>
+<li><strong>Police accident report.</strong> The Act also lets the Tribunal treat the accident report forwarded by the police as a claim application. Check whether one has already been registered before filing.</li>
+<li><strong>Time limits.</strong> The position on the time for filing a claim has been contested. Check the current position on time limits before filing, and state the facts on timing in the petition.</li>
+</ul>
+<h2>Documents to file with the claim petition</h2>
+<ul>
+<li>FIR, and the charge sheet if filed</li>
+<li>Wound certificate, medical records, discharge summary and bills (injury)</li>
+<li>Post-mortem report, death certificate and proof of legal heirship (death)</li>
+<li>Disability certificate, where permanent disability is claimed</li>
+<li>Proof of age and income: school certificate or Aadhaar, salary slips, income tax returns, business records</li>
+<li>Vehicle papers: registration certificate, insurance policy and driving licence, and the motor vehicle inspector's report if any</li>
+</ul>
+<h2>Draft it in DifAi</h2>
+<p>Describe the accident, the victim and the vehicle, and DifAi drafts the claim petition in this layout with the computation set out head by head. It asks for anything missing, never invents facts, and leaves unknown details as marked blanks. Download it in Word or PDF. Track the M.C.O.P. afterwards with <a href="/ecourts-case-status">eCourts case status</a>.</p>`,
+    faq: [
+      { q: 'Who can file a MACT claim petition?', a: 'Under Section 166(1) of the Motor Vehicles Act, the injured person, the owner of damaged property, all or any of the legal representatives of a person killed, or an agent they authorise. Legal representatives who do not join are made respondents.' },
+      { q: 'Where is a MACT claim filed?', a: 'At the claimant\'s option, before the Claims Tribunal for the area where the accident occurred, where the claimant resides or carries on business, or where the respondent resides, under Section 166(2).' },
+      { q: 'Why is the insurance company made a party?', a: 'The insurer of the offending vehicle is impleaded so that the award can be enforced against it under the policy. Give the policy number and show it was valid on the date of the accident.' },
+    ],
+    sources: [
+      { label: 'Motor Vehicles Act, 1988, Sections 165 and 166 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/1798' },
+    ],
+    checkedAgainst: 'the Motor Vehicles Act, 1988',
+    cta: 'Draft a MACT claim petition with DifAi',
+  },
+  {
+    slug: 'contempt-petition-format',
+    kind: 'format',
+    crumb: 'Contempt petition format',
+    updated: '2026-11-30',
+    published: '2026-11-30',
+    draft: true,
+    title: 'Contempt Petition Format: Civil Contempt, High Court | DifAi',
+    description: `Civil contempt petition format for wilful disobedience of a court order, with the one-year limit and punishment. ${FREE}`,
+    h1: 'Contempt petition format (civil contempt)',
+    answer:
+      'A contempt petition asks the court to punish a party for civil contempt, which Section 2(b) of the Contempt of Courts Act, 1971 defines as wilful disobedience of a judgment, decree, direction, order, writ or other process of a court, or wilful breach of an undertaking given to a court. It is usually filed in the High Court and recites the order, knowledge, disobedience, limitation and prayer.',
+    body: `
+<h2>The format</h2>
+<pre class="format">IN THE HIGH COURT OF [JUDICATURE AT MADRAS / name of High Court]
+[(BENCH), if any]
+
+Cont.P. No. ______ of [Year]
+in
+[W.P. / C.S. / other case No.] of [Year]
+
+[Name of the petitioner], residing at [address]   ... Petitioner
+
+-Vs-
+
+1. [Name of the officer], [designation], [office address]
+2. [Name of the officer], [designation], [office address]
+                                      ... Respondents/Contemnors
+
+CONTEMPT PETITION FILED UNDER SECTIONS 10 TO 12 OF THE CONTEMPT OF
+COURTS ACT, 1971
+
+MOST RESPECTFULLY SHOWETH:
+1. That in [case number] this Hon'ble Court, on [date of the
+   order], passed [the order, e.g. a direction to consider and
+   dispose of the petitioner's representation within eight weeks,
+   or an order of status quo].
+2. That the respondents/contemnors, in spite of the service and
+   knowledge of the said order dated [date], [what they did or
+   failed to do] on [date of the contempt].
+3. That the respondents/contemnors have thereby knowingly and
+   wilfully disobeyed the order of this Hon'ble Court and
+   committed civil contempt within the meaning of Section 2(b) of
+   the Contempt of Courts Act, 1971.
+4. That the present petition is within one year of the date on
+   which the contempt was committed (Section 20 of the Contempt of
+   Courts Act, 1971).
+5. That the cause of action arose when the contemnors, having been
+   apprised of the order, failed to comply, and is a continuing one.
+
+PRAYER:
+It is therefore prayed that this Hon'ble Court may be pleased to
+punish the respondents/contemnors under Sections 10 to 12 of the
+Contempt of Courts Act, 1971 for wilful disobedience of the order
+dated [date] in [case number], and direct the respondents to comply
+with the said order forthwith, and pass such further or other
+orders as this Hon'ble Court may deem fit and proper in the
+circumstances of the case, and thus render justice.
+
+PETITIONER
+Place: [Place]
+Date:  [Date]                             Counsel for the Petitioner
+
+AFFIDAVIT FILED IN SUPPORT OF THE CONTEMPT PETITION
+I, [name], [age, parentage and address of the deponent], do hereby
+solemnly affirm and sincerely state as follows:
+1. I am the petitioner herein and as such I am well acquainted with
+   the facts of the case. I am competent to swear to this
+   affidavit.
+2. The facts stated in the accompanying petition are true to my
+   knowledge, information and belief, and I adopt them as part of
+   this affidavit.
+3. For the reasons stated therein, I pray that this Hon'ble Court
+   may be pleased to grant the relief prayed for in the petition.
+
+VERIFICATION: I, the deponent above named, verify that the contents
+of this affidavit are true and correct to my knowledge, information
+and belief, and that nothing material has been concealed.
+Solemnly affirmed at [Place] on [Date].
+                                                        DEPONENT
+BEFORE ME,
+ADVOCATE / NOTARY PUBLIC</pre>
+<h2>Parts of a contempt petition</h2>
+<table>
+<tr><th>Part</th><th>What to write</th></tr>
+<tr><td>Cause title</td><td>The High Court, the contempt petition number blank, and the case in which the order was passed.</td></tr>
+<tr><td>Contemnors</td><td>Each contemnor named personally, with designation and address. Naming only an office or department is not enough.</td></tr>
+<tr><td>The order</td><td>Case number, date and the exact direction that was disobeyed.</td></tr>
+<tr><td>Knowledge</td><td>How the order was served on or communicated to each contemnor, with dates.</td></tr>
+<tr><td>Disobedience</td><td>What the contemnor did, or failed to do, and when. Be specific.</td></tr>
+<tr><td>Wilfulness</td><td>That the disobedience was knowing and wilful, which is what makes it civil contempt under Section 2(b).</td></tr>
+<tr><td>Limitation</td><td>That the petition is filed within one year of the contempt (Section 20).</td></tr>
+<tr><td>Prayer</td><td>Punishment of the contemnors and a direction to comply with the order.</td></tr>
+<tr><td>Affidavit and annexures</td><td>The petitioner's affidavit, a copy of the order, proof of service or communication, and any representation and reminders.</td></tr>
+</table>
+<h2>Contempt petition format in Word, PDF, Tamil or Hindi</h2>
+<p>DifAi gives the finished petition as a Word file and as a PDF. A contempt petition is filed in the High Court, so it stays in English; DifAi does not translate High Court or Supreme Court documents.</p>
+<h2>Points to check before filing</h2>
+<ul>
+<li><strong>One-year limit.</strong> Under Section 20, no court may initiate contempt proceedings after one year from the date on which the contempt is alleged to have been committed. Count from the date of the disobedience, not the date of the order.</li>
+<li><strong>Punishment.</strong> Under Section 12, simple imprisonment up to six months, or a fine up to two thousand rupees, or both. The contemnor may be discharged, or the punishment remitted, on an apology made to the court's satisfaction.</li>
+<li><strong>Substantial interference.</strong> Under Section 13, no one is to be punished for contempt unless it substantially interferes, or tends substantially to interfere, with the due course of justice.</li>
+<li><strong>Orders of subordinate courts.</strong> Under Section 10, the High Court has the same power to punish contempt of courts subordinate to it. For breach of a temporary injunction granted by a civil court, the usual remedy is an application under Order XXXIX Rule 2A CPC in that court. A decree is enforced by execution; see <a href="/limitation-period-execution-of-decree">limitation for execution of a decree</a>.</li>
+<li><strong>Appeal.</strong> Section 19 gives an appeal as of right from an order of the High Court punishing for contempt: from a single Judge to a Bench of at least two Judges, and from a Bench to the Supreme Court.</li>
+</ul>
+<h2>Draft it in DifAi</h2>
+<p>Give DifAi the order, the date it was served, and what the other side did or failed to do, and it drafts the contempt petition in this layout. It asks for anything missing, never invents facts, and leaves unknown details as marked blanks. Download it in Word or PDF. Track the main case and the contempt petition with <a href="/ecourts-case-status">eCourts case status</a>.</p>`,
+    faq: [
+      { q: 'What is the time limit for filing a contempt petition?', a: 'Section 20 of the Contempt of Courts Act, 1971 bars any court from initiating contempt proceedings after one year from the date on which the contempt is alleged to have been committed.' },
+      { q: 'What is the punishment for civil contempt?', a: 'Under Section 12, simple imprisonment up to six months, or a fine up to two thousand rupees, or both. The court may discharge the contemnor or remit the punishment on an apology made to its satisfaction.' },
+      { q: 'Can I file contempt for disobedience of a district court order?', a: 'The High Court can punish contempt of its subordinate courts under Section 10. For breach of a civil court\'s temporary injunction, the usual remedy is an application under Order XXXIX Rule 2A CPC in that court, and a decree is enforced by execution.' },
+    ],
+    sources: [
+      { label: 'Contempt of Courts Act, 1971, Sections 2, 10, 12, 13, 19 and 20 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/1514' },
+      { label: 'Code of Civil Procedure, 1908, Order XXXIX Rule 2A (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/2191' },
+    ],
+    checkedAgainst: 'the Contempt of Courts Act, 1971 and the Code of Civil Procedure, 1908',
+    cta: 'Draft a contempt petition with DifAi',
+  },
+  {
+    slug: 'transfer-petition-format',
+    kind: 'format',
+    crumb: 'Transfer petition format',
+    updated: '2026-11-30',
+    published: '2026-11-30',
+    draft: true,
+    title: 'Transfer Petition Format under Section 24 CPC | DifAi',
+    description: `Transfer petition format under Section 24 CPC for the High Court or District Court, with grounds and affidavit. ${FREE}`,
+    h1: 'Transfer petition format under Section 24 CPC',
+    answer:
+      'A civil transfer petition asks the High Court or the District Court to withdraw a suit, appeal or other proceeding from one subordinate court and send it to another, under Section 24 of the Code of Civil Procedure, 1908. Its parts are the cause title, the case and both courts, brief facts, grounds, a statement that no similar petition was filed, the prayer and an affidavit.',
+    body: `
+<h2>The format</h2>
+<p>This is the order DifAi uses for a transfer within one State. The example heading is a High Court, numbered as a Tr.C.M.P. as in the Madras High Court; for a transfer between courts in one district, address the Principal District Judge instead.</p>
+<pre class="format">IN THE HIGH COURT OF JUDICATURE AT [PLACE]
+(or: IN THE COURT OF THE PRINCIPAL DISTRICT JUDGE, [PLACE])
+(CIVIL MISCELLANEOUS JURISDICTION)
+
+Tr.C.M.P. No. ______ of [Year]
+
+[Name of the petitioner], [son / daughter / wife of ____], aged about
+[__] years, residing at [Address].        ... Petitioner/[Plaintiff / Defendant]
+
+-Vs-
+
+1. [Name of the respondent], [son / daughter / wife of ____],
+   residing at [Address].
+2. [Name of any other party to the case], residing at [Address].
+                                          ... Respondents
+
+PETITION FILED UNDER SECTION 24 OF THE CODE OF CIVIL PROCEDURE, 1908
+(Transfer of [O.S. / A.S. / O.P.] No. [___] of [Year] from the file of
+the [Court where the case is pending] to the file of the [Court to
+which it should go])
+
+MOST RESPECTFULLY SHOWETH:
+
+1. That the petitioner seeks the transfer of [Case No.], pending on the
+   file of the [Transferor court], to the file of the [Transferee court].
+   The petitioner is the [plaintiff / defendant / appellant] in that case.
+
+2. BRIEF FACTS: [What the case is about, when it was filed, the stage it
+   has reached and the next hearing date.]
+
+3. GROUNDS:
+
+   A. [Ground with facts, e.g. the distance the petitioner must travel
+      for each hearing and why that is a real hardship.]
+
+   B. [Ground with facts, e.g. a connected case between the same parties
+      is pending in the transferee court.]
+
+   C. [Ground with facts, e.g. the reasons for the petitioner's
+      apprehension that a fair hearing will not be had.]
+
+   D. That the [Transferee court] is competent to try the case, and the
+      transfer is in the interest of justice.
+
+4. That the petitioner has not filed any other similar transfer petition
+   before this Hon'ble Court in respect of this matter.
+
+PRAYER:
+
+It is therefore prayed that this Hon'ble Court may be pleased to
+withdraw [Case No.] from the file of the [Transferor court] and transfer
+the same to the file of the [Transferee court] for trial and disposal in
+accordance with law, and pass such further or other orders as this
+Hon'ble Court may deem fit and proper in the circumstances of the case,
+and thus render justice.
+
+                                                    PETITIONER
+Place: [Place]
+Date:  [Date]                           Counsel for the Petitioner
+
+AFFIDAVIT FILED IN SUPPORT OF THE TRANSFER PETITION
+
+I, [Name of the petitioner], [son / daughter / wife of ____], aged about
+[__] years, residing at [Address], do hereby solemnly affirm and
+sincerely state as follows:
+
+1. I am the petitioner herein and as such I am well acquainted with the
+   facts of the case. I am competent to swear to this affidavit.
+2. The facts stated in the accompanying petition are true to my
+   knowledge, information and belief, and I adopt them as part of this
+   affidavit.
+3. For the reasons stated therein, I pray that this Hon'ble Court may be
+   pleased to grant the relief prayed for in the petition, and thus
+   render justice.
+
+VERIFICATION: I, the deponent above named, verify that the contents of
+this affidavit are true and correct to my knowledge, information and
+belief, and that nothing material has been concealed.
+
+Solemnly affirmed at [Place] on this the ____ day of ________ [Year]
+and signed [his / her] name in my presence.          DEPONENT
+
+BEFORE ME,
+[ADVOCATE / NOTARY PUBLIC]</pre>
+<h2>Parts of a transfer petition</h2>
+<table>
+<tr><th>Part</th><th>What to write</th></tr>
+<tr><td>Cause title</td><td>The court that will hear the petition, the petition number left blank for the registry, and every party to the case to be transferred. Section 24 requires notice to the parties, so none may be left out.</td></tr>
+<tr><td>Case and courts</td><td>The case number, the court where it is pending, and the court it should go to. DifAi will not draft a transfer petition without both courts.</td></tr>
+<tr><td>Brief facts</td><td>What the case is about, its present stage and the next date of hearing.</td></tr>
+<tr><td>Grounds</td><td>Each ground lettered and backed by facts: hardship in travel, a connected case in the other court, a real apprehension of an unfair hearing, convenience of witnesses. A bare prayer to transfer is refused.</td></tr>
+<tr><td>No other petition</td><td>A statement that no similar transfer petition has been filed for the same case.</td></tr>
+<tr><td>Prayer</td><td>To withdraw the case from one court and transfer it to the other for trial and disposal.</td></tr>
+<tr><td>Affidavit</td><td>The petitioner's affidavit confirming the facts, with the verification.</td></tr>
+</table>
+<p>If the case may be decided before the transfer petition is heard, a stay of further proceedings in the transferor court is usually asked for in a separate petition.</p>
+<h2>Which court hears a civil transfer petition</h2>
+<table>
+<tr><th>Section of the CPC</th><th>What it covers</th></tr>
+<tr><td>22</td><td>Where a suit could have been filed in more than one court, a defendant may ask for it to be moved, after notice to the other parties, at the earliest opportunity and in any case before issues are settled.</td></tr>
+<tr><td>23</td><td>The court to which a Section 22 application lies: the common appellate court; if the courts are under different appellate courts in one High Court, that High Court.</td></tr>
+<tr><td>24</td><td>The general power of the High Court and the District Court to transfer, or withdraw and try, any suit, appeal or proceeding pending in a court subordinate to it, on a party's application after notice to the parties, or of its own motion.</td></tr>
+<tr><td>24(5)</td><td>A suit or proceeding may be transferred even from a court that has no jurisdiction to try it.</td></tr>
+</table>
+<p>When both courts are in the same district and under the same District Judge, the petition usually goes to the Principal District Judge. When the courts are in different districts of the same State, only the High Court has power over both, so the petition goes there. A transfer from a court in one State to a court in another State lies only to the Supreme Court under Section 25 and is not covered by this format.</p>
+<h2>Transfer of a criminal case</h2>
+<p>Section 24 CPC applies only to civil cases. A criminal case is transferred by the Sessions Judge under Section 448 of the Bharatiya Nagarik Suraksha Sanhita, 2023 (old Section 408 CrPC), or by the High Court under Section 447 BNSS (old Section 407 CrPC). An application to the High Court to move a case between criminal courts in the same sessions division does not lie unless an application to the Sessions Judge has been made and rejected. DifAi's built-in format is for civil transfers; a criminal transfer petition is drafted on request.</p>
+<h2>Transfer petition format in Word, PDF, Tamil or Hindi</h2>
+<p>DifAi gives the finished petition as a Word file and as a PDF. A transfer petition before a District Court can also be translated into any of 11 Indian languages: Hindi, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Bengali, Punjabi, Odia and Assamese. A transfer petition in a High Court stays in English.</p>
+<h2>Draft it in DifAi</h2>
+<p>Describe the case, the two courts and why it should move. DifAi asks for anything missing, such as a party's address or the case number, and never invents a fact: what you have not told it stays as a marked blank. Download it in Word or PDF, and follow both courts with <a href="/ecourts-case-status">eCourts case status</a>.</p>`,
+    faq: [
+      { q: 'Which court hears a transfer petition under Section 24 CPC?', a: 'The High Court or the District Court, for a case pending in a court subordinate to it. Between courts under the same District Judge, file before the Principal District Judge; between courts in different districts of the same State, file in the High Court.' },
+      { q: 'Is notice to the other side required in a transfer petition?', a: 'Yes. When a party applies under Section 24 CPC, the court transfers only after notice to the parties and after hearing those who wish to be heard. Name every party to the case in the cause title.' },
+      { q: 'Can a criminal case be transferred under Section 24 CPC?', a: 'No. A criminal case is transferred under Section 448 BNSS by the Sessions Judge (old Section 408 CrPC) or under Section 447 BNSS by the High Court (old Section 407 CrPC).' },
+    ],
+    sources: [
+      { label: 'Code of Civil Procedure, 1908, Sections 22 to 25 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/2191' },
+      { label: 'Bharatiya Nagarik Suraksha Sanhita, 2023, Sections 447 and 448 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/20099' },
+    ],
+    checkedAgainst: 'the Code of Civil Procedure, 1908, Sections 22 to 25, and the Bharatiya Nagarik Suraksha Sanhita, 2023, Sections 447 and 448',
+    cta: 'Draft a transfer petition with DifAi',
+  },
+  {
+    slug: 'adjournment-petition-format',
+    kind: 'format',
+    crumb: 'Adjournment petition format',
+    updated: '2026-11-30',
+    published: '2026-11-30',
+    draft: true,
+    title: 'Adjournment Petition Format under Order XVII CPC | DifAi',
+    description: `Adjournment petition format under Order XVII Rule 1 CPC: the stage of the case, the cause shown and the affidavit. ${FREE}`,
+    h1: 'Adjournment petition format under Order XVII CPC',
+    answer:
+      'An adjournment petition asks a civil court to postpone the hearing of a suit to a later date. It is filed under Order XVII Rule 1 of the Code of Civil Procedure, 1908, which allows time only for sufficient cause and no more than three adjournments to a party during the hearing. It states the stage of the case, the cause for adjournment, the prayer and a supporting affidavit.',
+    body: `
+<h2>The format</h2>
+<p>This is the order DifAi uses. The court and case number are examples from a district civil court; change them to your court.</p>
+<pre class="format">PETITION FOR ADJOURNMENT UNDER ORDER XVII RULE 1 OF THE
+CODE OF CIVIL PROCEDURE, 1908
+
+IN THE COURT OF THE [PRINCIPAL DISTRICT MUNSIF / SUBORDINATE JUDGE], [PLACE]
+I.A. No. ______ of [Year]
+in [O.S. No. ___ of ____]
+
+[Name of the petitioner]          ... Petitioner/[Plaintiff / Defendant]
+
+Versus
+
+[Name of the respondent]          ... Respondent/[Defendant / Plaintiff]
+
+The petitioner above-named respectfully submits as follows:
+
+1. The above suit is [a suit for ____]. It is posted today,
+   [Date of hearing], for [Stage, e.g. cross-examination of PW1 /
+   filing of written statement / arguments].
+
+2. [The cause: why the petitioner cannot proceed today, with the
+   facts and any document that supports it.]
+
+PRAYER:
+
+It is, therefore, prayed that this Hon'ble Court may be pleased to
+adjourn the hearing of the above case [by ____ weeks / to some other
+date], and pass such further or other orders as this Hon'ble Court may
+deem fit and proper in the circumstances of the case, and thus render
+justice.
+
+Place: [Place]
+Date:  [Date]                           Counsel for the Petitioner
+
+AFFIDAVIT FILED IN SUPPORT OF THE PETITION
+
+I, [Name of the petitioner], [son / daughter / wife of ____], aged about
+[__] years, residing at [Address], do hereby solemnly affirm and
+sincerely state as follows:
+
+1. I am the petitioner herein and as such I am well acquainted with the
+   facts of the case. I am competent to swear to this affidavit.
+2. The facts stated in the accompanying petition are true to my
+   knowledge, information and belief, and I adopt them as part of this
+   affidavit.
+3. For the reasons stated therein, I pray that this Hon'ble Court may be
+   pleased to grant the relief prayed for in the petition, and thus
+   render justice.
+
+Solemnly affirmed at [Place] on this the ____ day of ________ [Year]
+and signed [his / her] name in my presence.          DEPONENT
+
+BEFORE ME,
+[ADVOCATE / NOTARY PUBLIC]</pre>
+<h2>Parts of an adjournment petition</h2>
+<table>
+<tr><th>Part</th><th>What to write</th></tr>
+<tr><td>Heading</td><td>Petition for adjournment under Order XVII Rule 1 of the Code of Civil Procedure.</td></tr>
+<tr><td>Cause title</td><td>The court, the petition number left blank for the registry, the suit number, and the parties with their roles in the suit.</td></tr>
+<tr><td>Stage of the case</td><td>What the case is posted for today: evidence, cross-examination, written statement, arguments. DifAi will not draft the petition without it.</td></tr>
+<tr><td>Cause shown</td><td>The specific reason, with facts: illness of the party or a witness with the medical certificate, a document not yet received, a death in the family. A bare request for time is refused.</td></tr>
+<tr><td>Period</td><td>How long an adjournment is asked for, or "some other date".</td></tr>
+<tr><td>Prayer</td><td>To adjourn the hearing.</td></tr>
+<tr><td>Affidavit</td><td>The petitioner's affidavit confirming the facts.</td></tr>
+</table>
+<h2>Order XVII CPC: the rules on adjournment</h2>
+<table>
+<tr><th>Provision</th><th>Rule</th></tr>
+<tr><td>Rule 1(1)</td><td>The court may grant time and adjourn the hearing if sufficient cause is shown. No adjournment shall be granted more than three times to a party during the hearing of the suit.</td></tr>
+<tr><td>Rule 1(2)</td><td>The court fixes the next date and makes orders on the costs caused by the adjournment, or higher costs if it thinks fit.</td></tr>
+<tr><td>Rule 1(2), proviso (a)</td><td>Once the hearing of evidence has begun, it continues from day to day until the witnesses in attendance are examined, unless the court records exceptional reasons.</td></tr>
+<tr><td>Proviso (b)</td><td>No adjournment at a party's request unless the circumstances are beyond that party's control.</td></tr>
+<tr><td>Proviso (c)</td><td>That the pleader is engaged in another court is not a ground for adjournment.</td></tr>
+<tr><td>Proviso (d)</td><td>Where the pleader's illness or other inability is the ground, the court must be satisfied that the party could not have engaged another pleader in time.</td></tr>
+<tr><td>Proviso (e)</td><td>Where a witness is present but the party or pleader is absent or not ready, the court may record the evidence and pass orders dispensing with examination-in-chief or cross-examination.</td></tr>
+<tr><td>Rule 2</td><td>If the parties, or any of them, fail to appear on the adjourned date, the court may proceed to dispose of the suit in one of the modes under Order IX.</td></tr>
+</table>
+<p>Because of proviso (c), do not plead that counsel is busy in another court. Give the real cause and, where there is one, attach the document that proves it. Keep count of the adjournments your side has already taken. This format is for civil suits; an adjournment in a criminal trial is governed by the BNSS and DifAi drafts it on request.</p>
+<h2>Adjournment petition format in Word, PDF, Tamil or Hindi</h2>
+<p>DifAi gives the finished petition as a Word file and as a PDF. An adjournment petition in a district court or other court below the High Court can also be translated into any of 11 Indian languages: Hindi, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Bengali, Punjabi, Odia and Assamese. A petition in a High Court stays in English.</p>
+<h2>Draft it in DifAi</h2>
+<p>Tell DifAi the case number, what the case is posted for and why you need time. It asks for anything missing, such as the hearing date, and never invents a fact or a cause: what you have not told it stays as a marked blank. Download it in Word or PDF, and note the next date in your <a href="/advocate-diary">advocate diary</a>.</p>`,
+    faq: [
+      { q: 'How many adjournments can a party get under Order XVII CPC?', a: 'The proviso to Order XVII Rule 1(1) says no adjournment shall be granted more than three times to a party during the hearing of the suit. Each adjournment needs sufficient cause, and the court may order costs.' },
+      { q: 'Is counsel being busy in another court a ground for adjournment?', a: 'No. Proviso (c) to Order XVII Rule 1(2) says that a pleader being engaged in another court is not a ground for adjournment. State the real cause instead.' },
+      { q: 'What happens if a party does not appear on the adjourned date?', a: 'Under Order XVII Rule 2, the court may proceed to dispose of the suit in one of the modes in Order IX, for example by dismissing the suit for default or proceeding ex parte.' },
+    ],
+    sources: [
+      { label: 'Code of Civil Procedure, 1908, Order XVII Rules 1 and 2 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/2191' },
+    ],
+    checkedAgainst: 'the Code of Civil Procedure, 1908, Order XVII',
+    cta: 'Draft an adjournment petition with DifAi',
+  },
+  {
+    slug: 'temporary-injunction-application-format',
+    kind: 'format',
+    crumb: 'Temporary injunction format',
+    updated: '2026-11-30',
+    published: '2026-11-30',
+    draft: true,
+    title: 'Temporary Injunction Application Format (O.39) | DifAi',
+    description: `Temporary injunction application under Order XXXIX Rules 1 and 2 CPC: the three tests, ex parte relief, affidavit. ${FREE}`,
+    h1: 'Temporary injunction application format',
+    answer:
+      'A temporary injunction application asks the civil court to restrain the other side from a specific act until the suit is decided. It is filed under Order XXXIX Rules 1 and 2 read with Section 151 of the Code of Civil Procedure, 1908. It pleads a prima facie case, the balance of convenience and irreparable injury, with an undertaking as to damages, a precise prayer and an affidavit.',
+    body: `
+<h2>The format</h2>
+<p>This is the order DifAi uses. The example is an interlocutory application in a suit before a District Munsif; change the court to yours.</p>
+<pre class="format">IN THE COURT OF THE [PRINCIPAL DISTRICT MUNSIF / SUBORDINATE JUDGE], [PLACE]
+
+I.A. No. ______ of [Year]
+in [O.S. No. ___ of ____]
+
+[Name of the applicant]                   ... Petitioner/[Plaintiff]
+
+-Vs-
+
+[Name of the opposite party]              ... Respondent/[Defendant]
+
+PETITION FILED UNDER ORDER XXXIX RULES 1 AND 2 READ WITH SECTION 151
+OF THE CODE OF CIVIL PROCEDURE, 1908
+
+MOST RESPECTFULLY SHOWETH:
+
+1. This application arises in the above-noted [O.S. No.] concerning
+   [the suit property / the subject of the suit]. The applicant is the
+   [plaintiff] in the said suit.
+
+2. Brief facts: [The facts of the suit and the act the respondent has
+   done or threatens to do, with dates.]
+
+3. PRIMA FACIE CASE: [Why the applicant has a fair case to be tried:
+   title, possession, the contract or right relied on, with documents.]
+
+4. BALANCE OF CONVENIENCE: [Why more harm will be caused to the
+   applicant by refusing the injunction than to the respondent by
+   granting it.]
+
+5. IRREPARABLE INJURY: [Why the harm cannot be made good later by
+   money: loss of possession, demolition, alienation to third parties.]
+
+6. [How promptly the applicant came to court after learning of the
+   threat.] The applicant has not been guilty of any delay or laches.
+
+[6A. Only if ex parte relief is sought:]
+   This application is made ex parte. The matter is urgent and notice
+   to the opposite party would defeat the purpose of this application:
+   [Why the object would be defeated by delay.] (proviso to Order XXXIX
+   Rule 3 CPC).
+
+7. The applicant undertakes to compensate the opposite party in damages
+   should the injunction be found to have been wrongly obtained.
+
+PRAYER:
+
+It is therefore prayed that this Hon'ble Court may be pleased to
+restrain the [defendant] from [the specific act, e.g. alienating,
+encumbering or interfering with the applicant's possession of the suit
+property], pending the final disposal of the above suit[, and to grant
+the said injunction ex parte in the first instance], and pass such
+further or other orders as this Hon'ble Court may deem fit and proper
+in the circumstances of the case, and thus render justice.
+
+                                                    PETITIONER
+Place: [Place]
+Date:  [Date]                           Counsel for the Petitioner
+
+SCHEDULE OF PROPERTY
+[District, sub-district, village, survey number, extent, boundaries
+on all four sides, door number.]
+
+AFFIDAVIT FILED IN SUPPORT OF THE PETITION
+
+I, [Name of the applicant], [son / daughter / wife of ____], aged about
+[__] years, residing at [Address], do hereby solemnly affirm and
+sincerely state as follows:
+
+1. I am the petitioner herein and as such I am well acquainted with the
+   facts of the case. I am competent to swear to this affidavit.
+2. The facts stated in the accompanying petition are true to my
+   knowledge, information and belief, and I adopt them as part of this
+   affidavit.
+3. For the reasons stated therein, I pray that this Hon'ble Court may be
+   pleased to grant the relief prayed for in the petition, and thus
+   render justice.
+
+VERIFICATION: I, the deponent above named, verify that the contents of
+this affidavit are true and correct to my knowledge, information and
+belief, and that nothing material has been concealed.
+
+Solemnly affirmed at [Place] on this the ____ day of ________ [Year]
+and signed [his / her] name in my presence.          DEPONENT
+
+BEFORE ME,
+[ADVOCATE / NOTARY PUBLIC]</pre>
+<h2>Parts of a temporary injunction application</h2>
+<table>
+<tr><th>Part</th><th>What to write</th></tr>
+<tr><td>Cause title</td><td>The court, the I.A. number left blank for the registry, the suit number, and the parties with their roles in the suit.</td></tr>
+<tr><td>Brief facts</td><td>The suit, and the act the respondent has done or threatens, with dates.</td></tr>
+<tr><td>Prima facie case</td><td>A separately headed paragraph showing a fair question to be tried, with the documents relied on.</td></tr>
+<tr><td>Balance of convenience</td><td>A separately headed paragraph comparing the harm to each side.</td></tr>
+<tr><td>Irreparable injury</td><td>A separately headed paragraph on harm that money cannot make good. DifAi will not draft the application if any of the three is missing.</td></tr>
+<tr><td>Conduct</td><td>That the applicant came to court promptly.</td></tr>
+<tr><td>Ex parte paragraph</td><td>Only when relief is sought without notice: why the object of the injunction would be defeated by delay.</td></tr>
+<tr><td>Undertaking</td><td>The undertaking to pay damages if the injunction turns out to have been wrongly obtained.</td></tr>
+<tr><td>Prayer</td><td>The exact act to be restrained, pending disposal of the suit. "Restrain the defendant" alone is too vague, and DifAi will not draft it.</td></tr>
+<tr><td>Schedule and affidavit</td><td>The property schedule matching the plaint, and the applicant's affidavit.</td></tr>
+</table>
+<h2>The three tests for a temporary injunction</h2>
+<p>Courts look for three things before granting a temporary injunction, and the application should meet each in its own paragraph:</p>
+<ul>
+<li><strong>Prima facie case:</strong> the applicant has a fair question to be tried in the suit. It does not mean proof of the whole case.</li>
+<li><strong>Balance of convenience:</strong> the inconvenience to the applicant if the injunction is refused is greater than the inconvenience to the respondent if it is granted.</li>
+<li><strong>Irreparable injury:</strong> the applicant will suffer harm that cannot be adequately compensated in money if the injunction is not granted.</li>
+</ul>
+<p>A court of equity also weighs the applicant's own conduct, so delay in coming to court or hiding a material fact can defeat the application.</p>
+<h2>Ad-interim injunction and notice under Order XXXIX Rule 3</h2>
+<table>
+<tr><th>Provision</th><th>Rule</th></tr>
+<tr><td>Rule 1</td><td>A temporary injunction may be granted where the property in dispute is in danger of being wasted, damaged, alienated or wrongfully sold, where the defendant threatens to remove or dispose of property to defraud creditors, or where the defendant threatens to dispossess the plaintiff or otherwise cause injury in relation to the property.</td></tr>
+<tr><td>Rule 2</td><td>An injunction may be granted to restrain the defendant from committing a breach of contract or other injury complained of in the suit.</td></tr>
+<tr><td>Rule 2A</td><td>Disobedience of an injunction can lead to attachment of property and detention in civil prison for up to three months.</td></tr>
+<tr><td>Rule 3</td><td>Before granting an injunction, the court directs notice to the opposite party, unless the object of the injunction would be defeated by delay. When it grants an injunction without notice, the court records its reasons, and the applicant must deliver or send by registered post, immediately after the order, copies of the application, the affidavit, the plaint and the documents relied on, and file an affidavit of compliance on the day the injunction is granted or the next day.</td></tr>
+<tr><td>Rule 3A</td><td>Where an injunction is granted without notice, the court tries to decide the application within 30 days, and records reasons if it cannot.</td></tr>
+<tr><td>Rule 4</td><td>An order for injunction may be discharged, varied or set aside on the application of a dissatisfied party.</td></tr>
+</table>
+<p>An ad-interim injunction is the order granted at the first hearing, often without notice, until the application itself is heard. If you seek it, include paragraph 6A, ask for it in the prayer, and be ready to comply with the Rule 3 proviso the same day.</p>
+<h2>Temporary injunction application format in Word, PDF, Tamil or Hindi</h2>
+<p>DifAi gives the finished application as a Word file and as a PDF. An application in a district court or other civil court below the High Court can also be translated into any of 11 Indian languages: Hindi, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Bengali, Punjabi, Odia and Assamese. An application in a High Court stays in English.</p>
+<h2>Draft it in DifAi</h2>
+<p>Describe the suit, the property and the act you want stopped. DifAi asks for anything missing, such as the schedule or why notice would defeat the purpose, and never invents a fact: what you have not told it stays as a marked blank. Download it in Word or PDF. If the suit is not yet filed, start with <a href="/plaint-drafting">plaint drafting</a>.</p>`,
+    faq: [
+      { q: 'Under which provision is a temporary injunction application filed?', a: 'Under Order XXXIX Rules 1 and 2 read with Section 151 of the Code of Civil Procedure, 1908, as an interlocutory application in the suit.' },
+      { q: 'Can a temporary injunction be granted without notice to the other side?', a: 'Yes, under the proviso to Order XXXIX Rule 3, if the court finds that the object of the injunction would be defeated by delay. It must record reasons, and the applicant must serve copies of the papers immediately and file an affidavit of compliance on the same or the next day.' },
+      { q: 'What happens if an injunction order is disobeyed?', a: 'Under Order XXXIX Rule 2A, the court may order attachment of the property of the person in breach and detention in civil prison for up to three months.' },
+    ],
+    sources: [
+      { label: 'Code of Civil Procedure, 1908, Section 151 and Order XXXIX Rules 1 to 4 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/2191' },
+    ],
+    checkedAgainst: 'the Code of Civil Procedure, 1908, Section 151 and Order XXXIX',
+    cta: 'Draft an injunction application with DifAi',
+  },
+  {
+    slug: 'condone-delay-petition-format',
+    kind: 'format',
+    crumb: 'Condone delay petition format',
+    updated: '2026-11-30',
+    published: '2026-11-30',
+    draft: true,
+    title: 'Condone Delay Petition Format under Section 5 | DifAi',
+    description: `Condone delay petition format under Section 5 Limitation Act: the days of delay, the cause and the affidavit. ${FREE}`,
+    h1: 'Condone delay petition format',
+    answer:
+      'A condone delay petition asks the court to admit an appeal or application filed after the limitation period. It is filed under Section 5 of the Limitation Act, 1963, and must show sufficient cause for the delay. It states the order challenged, the period of limitation, the last day, the number of days of delay, the cause, the prayer and an affidavit explaining the delay.',
+    body: `
+<h2>The format</h2>
+<p>This is the order DifAi uses. The example is a late appeal in a district court; for a High Court, change the heading and the case type.</p>
+<pre class="format">IN THE COURT OF THE [PRINCIPAL DISTRICT JUDGE / SUBORDINATE JUDGE], [PLACE]
+
+[I.A. / C.M.P.] No. ______ of [Year]
+in [A.S. / C.M.A.] No. ______ of [Year]
+
+[Name of the petitioner]                  ... Petitioner/Appellant
+
+Vs.
+
+1. [Name of the respondent]
+2. [Name of any other respondent]         ... Respondents
+
+PETITION UNDER SECTION 5 OF THE LIMITATION ACT, 1963 TO CONDONE THE
+DELAY OF [__] DAYS
+
+MOST RESPECTFULLY SHOWETH:
+
+1. The petitioner is filing [the appeal] against [the judgment and
+   decree / order] in [O.S. No. ___ of ____] on the file of the [Court]
+   dated [Date of the order].
+
+2. The period of limitation prescribed for the [appeal] is [__] days
+   from the date of the [decree / order], excluding the time requisite
+   for obtaining the copy (applied for on [Date] and made ready on
+   [Date]). The last day for filing was [Date]. There is thus a delay
+   of [__] days.
+
+3. The delay was caused because [the cause, e.g. the petitioner was
+   in hospital from ____ to ____].
+
+4. [What happened during the whole period of delay, in date order,
+   up to the day of filing.]
+
+5. The delay is neither wilful nor wanton, and the petitioner has not
+   gained any advantage by it. If the delay is not condoned, the
+   petitioner will be put to irreparable loss and hardship, whereas no
+   prejudice will be caused to the respondents.
+
+PRAYER:
+
+It is, therefore, prayed that this Hon'ble Court may be pleased to
+condone the delay of [__] days in filing [the appeal], and pass such
+other and further orders as this Hon'ble Court may deem fit and proper,
+and thus render justice.
+
+Place: [Place]
+Date:  [Date]                           Counsel for the Petitioner
+
+AFFIDAVIT FILED IN SUPPORT OF THE PETITION TO CONDONE DELAY
+
+I, [Name of the petitioner], [son / daughter / wife of ____], aged about
+[__] years, residing at [Address], do hereby solemnly affirm and
+sincerely state as follows:
+
+1. I am the petitioner herein and as such I am well acquainted with the
+   facts of the case.
+2. [The court] passed the [judgment and decree / order] in [Case No.]
+   on [Date]. The last day for filing the [appeal] was [Date].
+3. [The cause, in the first person, e.g. I was admitted to ____
+   hospital on ____ and discharged on ____.]
+4. [The rest of the period, day by day, up to the day of filing.]
+5. I produce [the documents that prove the cause, e.g. the discharge
+   summary and medical certificate].
+6. The delay of [__] days is neither wilful nor wanton. I pray that
+   the delay may be condoned.
+
+Solemnly affirmed at [Place] on this the ____ day of ________ [Year]
+and signed [his / her] name in my presence.          DEPONENT
+
+BEFORE ME,
+[ADVOCATE / NOTARY PUBLIC]</pre>
+<h2>Parts of a condone delay petition</h2>
+<table>
+<tr><th>Part</th><th>What to write</th></tr>
+<tr><td>Cause title</td><td>The court, the petition number left blank, the main appeal or application it accompanies, and the parties.</td></tr>
+<tr><td>Heading</td><td>Section 5 of the Limitation Act, 1963, with the exact number of days of delay.</td></tr>
+<tr><td>Order challenged</td><td>The judgment, decree or order, its case number, court and date.</td></tr>
+<tr><td>Delay computed</td><td>The period of limitation, any time excluded for obtaining the copy, the last day for filing, and the number of days of delay.</td></tr>
+<tr><td>Cause</td><td>The reason for the delay. DifAi will not draft the petition without it.</td></tr>
+<tr><td>Explanation of the period</td><td>What happened from the last day up to the day of filing, in date order.</td></tr>
+<tr><td>No advantage, no prejudice</td><td>That the delay was not deliberate and the other side is not prejudiced.</td></tr>
+<tr><td>Prayer and affidavit</td><td>To condone the delay of the stated days, and the petitioner's affidavit in the first person, naming the documents produced.</td></tr>
+</table>
+<h2>Computing the delay correctly</h2>
+<ol>
+<li>Find the period for the appeal or application in the Schedule to the Limitation Act, or in the special Act that governs it.</li>
+<li>Exclude the day the order was pronounced and the time requisite for obtaining a copy, under Section 12. Copy time applied for after the period has run is not excluded.</li>
+<li>If the court was closed on the last day, Section 4 lets you file on the day it reopens.</li>
+<li>The delay is the number of days from the last day to the day of filing. State the same figure in the heading, the body, the prayer and the affidavit.</li>
+</ol>
+<p>Section 5 applies to appeals and applications only. It does not apply to suits, or to applications under Order XXI CPC in execution. For a first appeal filed late, Order XLI Rule 3A CPC requires the memorandum of appeal to be accompanied by an application supported by an affidavit setting out the facts relied on as sufficient cause. For the law on sufficient cause, see <a href="/condonation-of-delay-section-5-limitation-act">condonation of delay under Section 5</a>, and to find the last day, use the <a href="/limitation-calculator">limitation calculator</a>.</p>
+<h2>Condone delay petition format in Word, PDF, Tamil or Hindi</h2>
+<p>DifAi gives the finished petition and affidavit as a Word file and as a PDF. A petition in a district court or other court below the High Court can also be translated into any of 11 Indian languages: Hindi, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Bengali, Punjabi, Odia and Assamese. A petition in a High Court stays in English.</p>
+<h2>Draft it in DifAi</h2>
+<p>Give DifAi the order date, the copy dates, the filing date and what caused the delay. It computes the days of delay itself, asks for anything missing, and never invents a cause or a fact: what you have not told it stays as a marked blank. Download the petition and affidavit in Word or PDF.</p>`,
+    faq: [
+      { q: 'Under which section is a condone delay petition filed?', a: 'Under Section 5 of the Limitation Act, 1963. It lets the court admit an appeal or application after the prescribed period if the party shows sufficient cause for not filing in time.' },
+      { q: 'Can delay in filing a suit be condoned under Section 5?', a: 'No. Section 5 applies to appeals and applications, not to suits, and not to applications under Order XXI CPC in execution.' },
+      { q: 'Is an affidavit necessary with a condone delay petition?', a: 'Yes. For a late first appeal, Order XLI Rule 3A CPC requires an application supported by an affidavit. In practice every condone delay petition is filed with an affidavit explaining the cause and the whole period of delay.' },
+    ],
+    sources: [
+      { label: 'Limitation Act, 1963: Sections 4, 5 and 12 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/1565' },
+      { label: 'Code of Civil Procedure, 1908: Order XLI Rule 3A (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/2191' },
+    ],
+    checkedAgainst: 'the Limitation Act, 1963, Sections 4, 5 and 12, and the Code of Civil Procedure, 1908, Order XLI Rule 3A',
+    cta: 'Draft a condone delay petition with DifAi',
+  },
+  {
+    slug: 'default-bail-application-format',
+    kind: 'format',
+    crumb: 'Default bail application format',
+    updated: '2026-11-30',
+    published: '2026-11-30',
+    draft: true,
+    title: 'Default Bail Application Format, Sec. 187(3) BNSS | DifAi',
+    description: `Default bail format under Section 187(3) BNSS (old 167(2) CrPC) when no charge sheet is filed in 60 or 90 days. ${FREE}`,
+    h1: 'Default bail application format under Section 187(3) BNSS',
+    answer:
+      'A default bail application asks the Magistrate to release an accused because the police did not file the charge sheet within the time allowed. It is filed under Section 187(3) of the Bharatiya Nagarik Suraksha Sanhita, 2023 (old Section 167(2) CrPC): 90 days for offences punishable with death, life or ten years or more, and 60 days for others. It must be filed before the charge sheet.',
+    body: `
+<h2>The format</h2>
+<p>This is the order DifAi uses, with Tamil Nadu numbering (Crl.M.P.) as the example. Change the court and numbering to yours.</p>
+<pre class="format">IN THE COURT OF THE JUDICIAL MAGISTRATE [NO. __], [PLACE]
+
+Crl.M.P. No. ______ of [Year]
+(In Crime No. [Crime No. / FIR No.] on the file of the Inspector of
+Police, [Police station], [District])
+
+[Name of the accused], [son / daughter / wife of ____], aged [__] years,
+residing at [Address].                    ... Petitioner/Accused
+
+-Vs-
+
+State rep. by the Inspector of Police, [Police station], [District].
+(Crime No. [Crime No.])                   ... Respondent/Complainant
+
+PETITION FILED UNDER SECTION 187(3) OF THE BHARATIYA NAGARIK SURAKSHA
+SANHITA, 2023 FOR DEFAULT BAIL
+
+MOST RESPECTFULLY SHOWETH:
+
+1. The petitioner, [Name of the accused], aged [__], [Occupation],
+   residing at [Address], is the accused in Crime No. [Crime No.] on
+   the file of the Inspector of Police, [Police station], [District].
+
+2. The offence is registered under [Sections, e.g. Section ___ of the
+   Bharatiya Nyaya Sanhita, 2023]. The applicable statutory period for
+   filing the final report is [60 / 90] days (Section 187(3) BNSS).
+
+3. The petitioner was first remanded to custody on [Date of first
+   remand] and has, as on [Date], completed [__] days in custody.
+   Counting the date of first remand as the first day, the statutory
+   period of [60 / 90] days expired on [Date], and the right to be
+   released on default bail accrued on [Date].
+
+4. The final report (charge sheet) has not been filed within the
+   statutory period of [60 / 90] days, and no final report has been
+   filed even as on the date of this petition.
+
+5. The indefeasible right to be released on default bail has accrued
+   to the petitioner, who is ready and willing to furnish bail as this
+   Hon'ble Court may direct.
+
+PRAYER:
+
+It is therefore prayed that this Hon'ble Court may be pleased to
+enlarge the petitioner on default bail under Section 187(3) BNSS in
+Crime No. [Crime No.] on the file of the respondent police, the
+statutory period for filing the final report having expired without
+its being filed, on such terms and conditions as this Hon'ble Court
+may deem fit, and pass such further or other orders as this Hon'ble
+Court may deem fit and proper in the circumstances of the case, and
+thus render justice.
+
+                                                    PETITIONER
+Place: [Place]
+Date:  [Date]                           Counsel for the Petitioner
+
+AFFIDAVIT
+
+I, [Name of the deponent], [son / daughter / wife of ____], aged [__]
+years, residing at [Address], do hereby solemnly affirm and sincerely
+state as follows:
+
+1. I am the [relationship] of the petitioner, [Name of the accused],
+   who is in judicial custody, and as such I am well acquainted with
+   the facts of the case. I swear to this affidavit on behalf of the
+   petitioner.
+2. The petitioner is the accused in Crime No. [Crime No.] on the file
+   of the Inspector of Police, [Police station], registered under
+   [Sections]. The petitioner was first remanded to judicial custody
+   on [Date] and has been in custody ever since.
+3. The statutory period of [60 / 90] days for filing the final report
+   expired on [Date]. No final report has been filed even as on the
+   date of this affidavit, and the right to be released on default
+   bail under Section 187(3) BNSS has accrued to the petitioner.
+4. The petitioner is ready and willing to furnish bail and to abide by
+   any condition this Hon'ble Court may impose.
+5. The facts stated in the accompanying petition are true and correct
+   to the best of my knowledge, information and belief.
+
+Solemnly affirmed at [Place] on this ____ day of ________ [Year]
+and signed in my presence.                           DEPONENT
+
+BEFORE ME,
+[ADVOCATE / NOTARY PUBLIC]
+
+Note: Vakalatnama to be duly attested by the Jail Authorities.</pre>
+<h2>Parts of a default bail application</h2>
+<table>
+<tr><th>Part</th><th>What to write</th></tr>
+<tr><td>Cause title</td><td>The Magistrate's court, the petition number left blank, the crime number and police station, and the accused against the State.</td></tr>
+<tr><td>Offence and period</td><td>The sections charged and the period that applies to them: 60 or 90 days, or the period under a special Act.</td></tr>
+<tr><td>Custody</td><td>The date of first remand, the days in custody as on the date of filing, the day the period expired and the day the right accrued.</td></tr>
+<tr><td>No charge sheet</td><td>That no final report was filed within the period, and none has been filed as on the date of the petition. Check the court record on the day you file.</td></tr>
+<tr><td>Readiness</td><td>That the accused is ready and willing to furnish bail. DifAi will not draft the petition without this averment.</td></tr>
+<tr><td>Prayer</td><td>Release on default bail under Section 187(3) BNSS, on terms.</td></tr>
+<tr><td>Affidavit</td><td>Usually by a relative, since the accused is in custody, with a vakalatnama attested by the jail authorities.</td></tr>
+</table>
+<h2>Default bail under Section 187(3) BNSS: the rules</h2>
+<table>
+<tr><th>Point</th><th>Rule</th></tr>
+<tr><td>90 days</td><td>Where the investigation relates to an offence punishable with death, imprisonment for life, or imprisonment for ten years or more.</td></tr>
+<tr><td>60 days</td><td>For any other offence.</td></tr>
+<tr><td>Counting</td><td>The period is counted from the date the Magistrate first authorised detention, not from the date of arrest.</td></tr>
+<tr><td>When to file</td><td>After the period expires and before the charge sheet is filed. Once a charge sheet is filed before the application, the right to default bail is lost.</td></tr>
+<tr><td>Bail must be furnished</td><td>The accused is released if he is prepared to and does furnish bail.</td></tr>
+<tr><td>Special statutes</td><td>Some special Acts allow a longer period, or let the court extend it on a report of the Public Prosecutor. Examples are the NDPS Act and the Unlawful Activities (Prevention) Act. Check the Act that governs the case before computing the period.</td></tr>
+<tr><td>Old cases</td><td>For an FIR registered before 1 July 2024, check whether Section 167(2) CrPC still governs the case under the saving clause in Section 531 BNSS.</td></tr>
+</table>
+<p>File the application as soon as the period expires. If the charge sheet is filed later the same day, the time each was filed can decide the right, so keep proof of when you presented the application. Default bail is separate from regular bail on merits; for that, see the <a href="/bail-application-format">bail application format</a>.</p>
+<h2>Default bail application format in Word, PDF, Tamil or Hindi</h2>
+<p>DifAi gives the finished application as a Word file and as a PDF. A default bail application before a Magistrate can also be translated into any of 11 Indian languages: Hindi, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Bengali, Punjabi, Odia and Assamese. An application in a High Court stays in English.</p>
+<h2>Draft it in DifAi</h2>
+<p>Give DifAi the crime number, the sections and the date of first remand. It works out the 60 or 90 days, the day the right accrued and the days in custody, asks for anything missing, and never invents a fact: what you have not told it stays as a marked blank. Download it in Word or PDF, and track the case with <a href="/ecourts-case-status">eCourts case status</a>.</p>`,
+    faq: [
+      { q: 'When does the right to default bail arise?', a: 'When the police do not file the charge sheet within 90 days (offences punishable with death, life or ten years or more) or 60 days (other offences), counted from the first remand. The accused must then apply and be ready to furnish bail.' },
+      { q: 'Can default bail be claimed after the charge sheet is filed?', a: 'No. The application must be made after the period expires and before the charge sheet is filed. If the charge sheet comes first, the right to default bail is lost and only regular bail remains.' },
+      { q: 'Is the period the same under the NDPS Act and the UAPA?', a: 'No. Some special statutes, including the NDPS Act and the Unlawful Activities (Prevention) Act, allow a longer period or an extension on the Public Prosecutor\'s report. Check the governing Act before counting the days.' },
+    ],
+    sources: [
+      { label: 'Bharatiya Nagarik Suraksha Sanhita, 2023, Sections 187 and 531 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/20099' },
+    ],
+    checkedAgainst: 'the Bharatiya Nagarik Suraksha Sanhita, 2023, Sections 187 and 531',
+    cta: 'Draft a default bail application with DifAi',
+  },
+  {
     slug: 'pricing',
     kind: 'hub',
     draft: !v4,
