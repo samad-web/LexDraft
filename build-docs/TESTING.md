@@ -1,4 +1,7 @@
 # Testing
+## SEO/AEO P2-G limitation guides published (owner: "publish all") — 2026-11-30
+- `draft` removed from the 10 guides; linked from index.html. Web 941/942 (only the pre-existing password-rule mirror test).
+
 ## SEO/AEO P2-G limitation guides batch 1 (drafts) — 2026-11-30
 - 10 guides merged as drafts; seo 617/617 (existing guide rules: lengths, sources India Code, Last-checked note, links); web 921/922 (only the pre-existing password-rule mirror test). Criminal appeal table checked by hand against Arts. 114-115.
 
