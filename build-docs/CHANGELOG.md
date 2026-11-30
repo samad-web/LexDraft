@@ -1,4 +1,6 @@
 # Changelog
+- SEO/AEO P2-H batch 2 PUBLISHED (2026-11-30, owner "publish all"): 10 format pages public; review points accepted as written.
+
 - SEO/AEO P2-H batch 2 (2026-11-30): 10 format pages as drafts (will, gift deed, partnership deed, relinquishment deed, agreement for sale, caveat, quash petition, maintenance petition, cheque bounce complaint, succession certificate). Preview + points in LEXDRAFT/sales/format-pages-2-preview/.
 
 - DEPLOYED 2026-11-30 09:53 UTC (8a6778f, web only, no migration; server on main): 10 limitation guides LIVE; sitemap 49 URLs. Verified pages 200, unknown 404, Google client ID in bundle, /api/auth/sign-in POST 400; IndexNow sent. Rollback lexdraft-web:prev-20261130-095352.

@@ -1,4 +1,7 @@
 # Testing
+## SEO/AEO P2-H format batch 2 published (owner: "publish all") — 2026-11-30
+- `draft` removed from the 10; linked from index.html. Web 1061/1062 (only the pre-existing password-rule mirror test).
+
 ## SEO/AEO P2-H format batch 2 (drafts) — 2026-11-30
 - 10 format drafts merged. Failure found: AC13 old-plan-name guard (Partners) fired on the partnership deed's parties. Root cause: the plan-name check read legal text where "Partners" is a legal term. Fix: plan names checked on non-legal pages only; the GST-included check still reads every page.
 - seo all pass; web 1041/1042 (only the pre-existing password-rule mirror test).
