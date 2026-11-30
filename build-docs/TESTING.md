@@ -1,4 +1,7 @@
 # Testing
+## SEO/AEO format batch 5 + guides batch 2 published — 2026-11-30
+- `draft` removed from 20 pages; linked from index.html.
+
 ## SEO/AEO P2-G guides batch 2 (drafts) — 2026-11-30
 - 10 guides merged as drafts; code-table rows spot-checked by hand (IPC/CrPC/IEA key rows); seo all pass; web 1764/1765 (only the pre-existing password-rule mirror test).
 

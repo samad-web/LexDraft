@@ -178,3 +178,4 @@
 - 2026-11-30 — Owner approved format batch 3 (10 pages) as written ("publish all"). MACT engine question still unanswered.
 - 2026-11-30 — Owner approved format batch 4 (10 pages) as written ("publish all").
 - 2026-11-30 — Engine errors found while drafting format batch 5 (owner asked whether to fix): indigent_application golden para 3A cites O.XXXIII R.5(e) for fraudulent disposal (correct: R.5(c)); summary_suit para 11 says summons for judgment served "upon institution" (O.XXXVII R.3(4): after appearance, within 12 days); dissolution_deed stamp note hard-codes Tamil Nadu.
+- 2026-11-30 — Owner approved format batch 5 and guides batch 2 as written ("yes publish all"). Engine fixes still awaiting an explicit yes.
