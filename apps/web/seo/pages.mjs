@@ -7332,6 +7332,1338 @@ WITNESSES (name, parentage and address):
     cta: 'Draft a mortgage deed with DifAi',
   },
   {
+    slug: 'habeas-corpus-petition-format',
+    kind: 'format',
+    crumb: 'Habeas corpus petition format',
+    updated: '2026-11-30',
+    published: '2026-11-30',
+    draft: true,
+    title: 'Habeas Corpus Petition Format under Article 226 | DifAi',
+    description: `Habeas corpus petition format for illegal or preventive detention: H.C.P. cause title, grounds and prayer. ${FREE}`,
+    h1: 'Habeas corpus petition format (Article 226)',
+    answer:
+      'A habeas corpus petition asks the High Court, under Article 226 of the Constitution of India, to have a detained person produced and set at liberty when the detention is unlawful, including detention under a preventive detention order. It contains the cause title, the detenu and place of detention, the impugned order, facts, lettered grounds, a no-similar-petition declaration, the prayer and a supporting affidavit.',
+    body: `
+<h2>The format</h2>
+<p>This is the order DifAi uses for a detenu held under a preventive detention order, with the Madras High Court heading. For another High Court, use that Court's heading and case type.</p>
+<pre class="format">IN THE HIGH COURT OF JUDICATURE AT MADRAS
+[(MADURAI BENCH), if filed at Madurai]
+(CRIMINAL JURISDICTION)
+
+H.C.P. No. ______ of [Year]
+[H.C.P.(MD) No. ______ of [Year] at the Madurai Bench]
+
+[Name of the petitioner], [parentage, age], residing at
+[address]                                            ... Petitioner
+
+-Vs-
+
+1. The State of Tamil Nadu, rep. by the Additional Chief
+   Secretary to Government, Home, Prohibition and Excise
+   Department, Secretariat, Chennai-600 009
+2. [The detaining authority: the Commissioner of Police,
+   (City) / the District Collector and District Magistrate,
+   (District)]
+3. The Superintendent, [Central Prison, (place)]
+4. The Inspector of Police, [(name) Police Station]
+   (sponsoring authority)                           ... Respondents
+
+HABEAS CORPUS PETITION FILED UNDER ARTICLE 226 OF THE
+CONSTITUTION OF INDIA
+
+MOST RESPECTFULLY SHOWETH:
+
+1. The petitioner is the [mother / father / wife / brother] of
+   the detenu, [Name of the detenu], who is now confined at
+   [Central Prison, (place)].
+
+2. By the present petition the petitioner challenges the
+   detention order in [D.O. No. ___] dated [date of order],
+   passed by the [2nd] respondent under [the detention law,
+   e.g. Tamil Nadu Act 14 of 1982], against the detenu.
+
+3. FACTS: [The cases relied on in the grounds of detention,
+   with Crime No., police station and offence; the date of
+   arrest; the date the order and the grounds were served;
+   the representation dated ___ to the Government and the
+   Advisory Board, and what became of it.]
+
+4. GROUNDS:
+   A. [First ground, e.g. the copies of the documents relied
+      on were illegible, or not in a language the detenu
+      understands, so the right of representation under
+      Article 22(5) was defeated.]
+   B. [Second ground, e.g. the representation was not
+      considered without delay.]
+   C. [Further grounds.]
+
+5. No similar petition has been filed by the petitioner before
+   this Hon'ble Court or the Hon'ble Supreme Court.
+
+6. The petitioner has no other efficacious remedy.
+
+PRAYER
+
+It is therefore prayed that this Hon'ble Court may be pleased
+to issue a Writ of Habeas Corpus, calling for the records
+relating to the detention order in [D.O. No. ___] dated
+[date] passed under [the detention law], quash the same, and
+direct the respondents to produce the detenu, [Name of the
+detenu], now confined at [Central Prison, (place)], before
+this Hon'ble Court and set the detenu at liberty, and pass
+such further or other orders as this Hon'ble Court may deem
+fit and proper in the circumstances of the case, and thus
+render justice.
+
+                                                   PETITIONER
+Place: [Place]
+Date:  [Date]                        Counsel for the Petitioner
+
+AFFIDAVIT OF THE PETITIONER
+[The petitioner affirms the facts and grounds in paras 1 to
+[__] of the petition, the relationship to the detenu, and that
+no similar petition is filed.]</pre>
+<h2>Parts of a habeas corpus petition</h2>
+<table>
+<tr><th>Part</th><th>What to write</th></tr>
+<tr><td>Cause title</td><td>The High Court, the criminal jurisdiction line, the H.C.P. number left blank, and the parties.</td></tr>
+<tr><td>Respondents</td><td>The State first, then the detaining authority, the Superintendent of the prison holding the detenu, and the sponsoring police officer.</td></tr>
+<tr><td>Petitioner and detenu</td><td>Who files, the relationship to the detenu, and where the detenu is held now.</td></tr>
+<tr><td>Impugned order</td><td>The detention order by number and date, the authority that passed it and the law it was passed under.</td></tr>
+<tr><td>Facts</td><td>The cases relied on, the arrest, the service of the grounds, and the representation and its fate, in date order.</td></tr>
+<tr><td>Grounds</td><td>Lettered A, B, C. Each a separate reason the detention is unlawful.</td></tr>
+<tr><td>Declarations</td><td>No similar petition in the High Court or the Supreme Court, and no other efficacious remedy.</td></tr>
+<tr><td>Prayer</td><td>Call for the records, quash the order, produce the detenu and set the detenu at liberty.</td></tr>
+<tr><td>Affidavit</td><td>Sworn by the petitioner, who is usually a family member of the detenu.</td></tr>
+</table>
+<h2>Preventive detention and illegal custody</h2>
+<ul>
+<li><strong>Preventive detention:</strong> Article 22(5) requires the detaining authority to communicate the grounds of detention as soon as may be and to give the detenu the earliest opportunity to make a representation. Grounds in a habeas corpus petition usually test those two duties, the material the authority relied on, and how the representation was handled.</li>
+<li><strong>Advisory Board:</strong> under Article 22(4), detention beyond three months needs an Advisory Board report that there is sufficient cause for it. Plead the dates of the reference and the report if they matter.</li>
+<li><strong>Illegal custody without an order:</strong> where the police hold a person and do not produce the person before a Magistrate within 24 hours, plead Article 22(2) and Section 58 of the Bharatiya Nagarik Suraksha Sanhita, 2023 (old Section 57 CrPC). The prayer then asks the Court to direct the respondents to produce the person and set the person at liberty. There is no detention order to quash.</li>
+<li><strong>Order not yet executed:</strong> where the detenu is not yet in custody, there is no one to produce. DifAi then frames the challenge as a writ petition for certiorari, numbered W.P.(Crl.), instead of an H.C.P.</li>
+</ul>
+<h2>Habeas corpus petition in the Madras High Court</h2>
+<p>The heading is "IN THE HIGH COURT OF JUDICATURE AT MADRAS" with "(CRIMINAL JURISDICTION)", and "(MADURAI BENCH)" for a case filed at Madurai, where the number carries "(MD)". For a detention under the Goondas Act, DifAi names the law in full as Tamil Nadu Act 14 of 1982 and arrays the State through the Home, Prohibition and Excise Department.</p>
+<h2>Habeas corpus petition format in Word, PDF, Tamil or Hindi</h2>
+<p>DifAi gives the finished petition as a Word file and as a PDF. A habeas corpus petition is a High Court document, so it stays in English. Translation into the 11 Indian languages DifAi supports is for district-court and other non-High-Court documents only.</p>
+<h2>Draft it in DifAi</h2>
+<p>Give DifAi the detention order, the cases relied on, the dates of arrest and service, and what happened to the representation. It arrays the respondents, picks H.C.P. or W.P.(Crl.) from whether the detenu is in custody, asks for what is missing such as the order number, and never invents facts: unknown details stay as marked blanks. Download it in Word or PDF and follow the case with <a href="/ecourts-case-status">eCourts case status</a>.</p>`,
+    faq: [
+      { q: 'Who can file a habeas corpus petition?', a: 'The detenu, or a relative or friend on the detenu\'s behalf. In practice a parent, spouse or sibling usually files it, states the relationship in the petition, and swears the supporting affidavit.' },
+      { q: 'Can a habeas corpus petition be filed against a private person?', a: 'Yes. Unlike most writs, habeas corpus can be sought where a private person holds someone unlawfully, as well as against the State, the police or a detaining authority.' },
+      { q: 'Can a habeas corpus petition be drafted in Tamil?', a: 'No. It is a High Court petition and DifAi drafts it in English. Translation into Indian languages is for district-court documents only.' },
+    ],
+    sources: [
+      { label: 'Constitution of India, Articles 21, 22 and 226 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/15240' },
+      { label: 'Bharatiya Nagarik Suraksha Sanhita, 2023, Section 58 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/20099' },
+    ],
+    checkedAgainst: 'the Constitution of India, Articles 21, 22 and 226, and the Bharatiya Nagarik Suraksha Sanhita, 2023, Section 58',
+    cta: 'Draft a habeas corpus petition with DifAi',
+  },
+  {
+    slug: 'special-leave-petition-format',
+    kind: 'format',
+    crumb: 'Special leave petition format',
+    updated: '2026-11-30',
+    published: '2026-11-30',
+    draft: true,
+    title: 'Special Leave Petition Format under Article 136 | DifAi',
+    description: `Special leave petition format under Article 136: list of dates, questions of law, Rule 3(2) declaration. ${FREE}`,
+    h1: 'Special leave petition format (Article 136)',
+    answer:
+      'A special leave petition asks the Supreme Court, under Article 136 of the Constitution of India, for leave to appeal against a judgment or order of a High Court or tribunal. Under the Supreme Court Rules, 2013 it carries a synopsis and list of dates, the questions of law, declarations that no other SLP is filed and that annexures are true copies, brief facts, grounds, the prayer and an affidavit.',
+    body: `
+<h2>The format</h2>
+<p>This is the order DifAi uses for a civil SLP against a High Court judgment.</p>
+<pre class="format">IN THE SUPREME COURT OF INDIA
+CIVIL APPELLATE JURISDICTION
+(ORDER XXI, RULE 3(1)(a), SUPREME COURT RULES, 2013)
+
+SPECIAL LEAVE PETITION (CIVIL) NO. ______ OF [YEAR]
+
+(Arising out of the final judgment and order dated [date]
+passed by the High Court of [State] in [Case No. ___ of ___])
+
+[Name of the petitioner]                         ... PETITIONER
+
+VERSUS
+
+1. [Name of respondent 1]
+2. [Name of respondent 2]                       ... RESPONDENTS
+
+SYNOPSIS AND LIST OF DATES
+
+[Synopsis: the questions that arise and the facts in brief.]
+
+[Date]      [First proceeding: e.g. O.S. No. ___ of ___ on the
+            file of the ___ Court]
+[Date]      [Judgment of the trial court]
+[Date]      [Judgment of the first appellate court]
+[Date]      The High Court passed the impugned final judgment
+            and order in [Case No.].
+
+PETITION UNDER ARTICLE 136 OF THE CONSTITUTION OF INDIA FOR
+SPECIAL LEAVE TO APPEAL
+
+To,
+The Hon'ble the Chief Justice of India and His Companion
+Justices of the Supreme Court of India.
+
+The humble petition of the petitioner above-named
+MOST RESPECTFULLY SHOWETH:
+
+1.  The present petition seeks special leave to appeal against
+    the final judgment and order dated [date] of the High Court
+    of [State] in [Case No.].
+
+1A. LIMITATION: the period of ninety days from the impugned
+    judgment expires on [date]. [The petition is filed within
+    that period. / The petition is filed after that date, and
+    an application for condonation of delay is filed with it.]
+
+2.  QUESTIONS OF LAW: the following questions of law arise for
+    consideration:
+    1) [Question of law]
+    2) [Question of law]
+
+3.  DECLARATION IN TERMS OF RULE 3(2): the petitioner states
+    that no other petition for special leave to appeal has been
+    filed against the impugned judgment.
+
+4.  DECLARATION IN TERMS OF RULE 5: the annexures filed with
+    this petition are true copies of the pleadings and
+    documents that formed part of the records of the court
+    below.
+
+5.  BRIEF FACTS: [From the first proceeding to the impugned
+    judgment, in date order.]
+
+6.  GROUNDS: special leave is sought on the following grounds:
+    A) [Ground]
+    B) [Ground]
+    C) [Further grounds]
+
+7.  GROUNDS FOR INTERIM RELIEF: [Prima facie case, balance of
+    convenience and loss if no interim order is made.]
+
+PRAYER
+
+It is, therefore, most respectfully prayed that this Hon'ble
+Court may be pleased to:
+(a) grant special leave to appeal against the final judgment
+    and order dated [date] of the High Court of [State] in
+    [Case No.]; and
+(b) pass such further or other orders as this Hon'ble Court
+    may deem fit and proper in the circumstances of the case.
+
+PRAYER FOR INTERIM RELIEF
+[e.g. grant an ex parte ad interim order directing the parties
+to maintain status quo as regards possession of (property).]
+
+                                       DRAWN AND FILED BY
+Place: [Place]                      Advocate for the Petitioner
+Date:  [Date]
+
+AFFIDAVIT IN SUPPORT OF THE SPECIAL LEAVE PETITION
+I, [Name of the petitioner], [parentage, age and address],
+do hereby solemnly affirm and state as follows:
+1. I am the petitioner herein and am well acquainted with the
+   facts of the case.
+2. The contents of the synopsis and list of dates, paras 1 to
+   [__] of the special leave petition and the grounds are true
+   to my knowledge and belief.
+3. The annexures are true copies of their originals.
+                                                     DEPONENT
+VERIFICATION
+Verified at [place] on [date] that the contents of this
+affidavit are true and correct, and nothing material has been
+concealed.                                           DEPONENT</pre>
+<h2>Parts of a special leave petition</h2>
+<table>
+<tr><th>Part</th><th>What to write</th></tr>
+<tr><td>Cause title</td><td>The Supreme Court, the appellate jurisdiction, the governing rule, the SLP number left blank, and the line naming the judgment it arises from.</td></tr>
+<tr><td>Synopsis and list of dates</td><td>A short statement of the questions and facts, then every material date from the first proceeding to the impugned judgment.</td></tr>
+<tr><td>Limitation</td><td>The date the period expires and whether the petition is in time. If late, a separate condonation application.</td></tr>
+<tr><td>Questions of law</td><td>Framed as questions. They decide whether leave is granted, so make them precise.</td></tr>
+<tr><td>Rule 3(2) declaration</td><td>That no other SLP has been filed against the same judgment.</td></tr>
+<tr><td>Rule 5 declaration</td><td>That the annexures are true copies of what was on the record of the court below.</td></tr>
+<tr><td>Brief facts and grounds</td><td>The facts in date order, then lettered grounds showing the error in the impugned judgment.</td></tr>
+<tr><td>Interim relief</td><td>The grounds and a separate prayer for any interim order, such as stay or status quo.</td></tr>
+<tr><td>Prayer and affidavit</td><td>Leave to appeal against the named judgment, and the petitioner's supporting affidavit.</td></tr>
+</table>
+<h2>Limitation for a special leave petition</h2>
+<ul>
+<li><strong>Ninety days:</strong> under Order XXI Rule 1 of the Supreme Court Rules, 2013, a civil SLP is filed within ninety days from the date of the judgment or order sought to be appealed from.</li>
+<li><strong>Sixty days:</strong> where the High Court has refused a certificate of fitness to appeal, the SLP is filed within sixty days from the date of the order of refusal.</li>
+<li><strong>Limitation Act:</strong> these periods are subject to Sections 4, 5, 12 and 14 of the Limitation Act, 1963. Section 12 excludes the time taken to obtain a copy of the judgment. A late petition needs an application for condonation of delay.</li>
+</ul>
+<h2>Civil and criminal SLP</h2>
+<p>A criminal SLP follows the same structure. DifAi uses the Criminal Appellate Jurisdiction heading, Order XXII of the Supreme Court Rules, 2013 and SLP (Crl.) numbering, with the declarations under Rule 2(2) and Rule 4 in place of Rule 3(2) and Rule 5. A criminal SLP shows plain questions of law in a single paragraph. An SLP is filed in the Registry through an Advocate-on-Record, with the paper book the Registry requires.</p>
+<h2>Special leave petition format in Word, PDF, Tamil or Hindi</h2>
+<p>DifAi gives the finished SLP as a Word file and as a PDF. It is a Supreme Court document, so it stays in English. Translation into the 11 Indian languages DifAi supports is for district-court and other non-High-Court documents only.</p>
+<h2>Draft it in DifAi</h2>
+<p>Give DifAi the impugned judgment, its date and case number, the history in the courts below and your grounds. It works out the ninety-day date, builds the list of dates from what you give it, asks for anything missing, and never invents facts: unknown details stay as marked blanks. Download it in Word or PDF. See <a href="/legal-drafting-software-india">legal drafting software</a>.</p>`,
+    faq: [
+      { q: 'What is the limitation period for a special leave petition?', a: 'Ninety days from the date of the judgment or order appealed from, or sixty days from the date of an order refusing a certificate of fitness to appeal, under Order XXI Rule 1 of the Supreme Court Rules, 2013. A late petition needs an application for condonation of delay.' },
+      { q: 'Can an SLP be filed against an interim order?', a: 'Article 136 allows special leave against any judgment, decree, determination, sentence or order of any court or tribunal in India, except one constituted under a law relating to the Armed Forces. Leave is discretionary, so the questions of law must justify it.' },
+      { q: 'Who can file an SLP in the Supreme Court?', a: 'It is filed through an Advocate-on-Record of the Supreme Court. Other advocates may draft and argue it, but the Advocate-on-Record files it in the Registry.' },
+    ],
+    sources: [
+      { label: 'Constitution of India, Article 136 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/15240' },
+      { label: 'Limitation Act, 1963, Sections 4, 5, 12 and 14 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/1565' },
+    ],
+    checkedAgainst: 'the Constitution of India, Article 136, the Supreme Court Rules, 2013, Orders XXI and XXII, and the Limitation Act, 1963',
+    cta: 'Draft a special leave petition with DifAi',
+  },
+  {
+    slug: 'probate-petition-format',
+    kind: 'format',
+    crumb: 'Probate petition format',
+    updated: '2026-11-30',
+    published: '2026-11-30',
+    draft: true,
+    title: 'Probate Petition Format under Section 276 | DifAi',
+    description: `Probate and letters of administration petition format: will, executor, heirs as respondents, affidavit of assets. ${FREE}`,
+    h1: 'Probate petition format (and letters of administration)',
+    answer:
+      "A probate petition asks a court to certify a will and confirm the executor's authority to administer the estate. It is filed under Section 276 of the Indian Succession Act, 1925 before the District Judge or a High Court with testamentary jurisdiction. It states the death, the will and its due execution, the executor, the relatives, the assets, the prayer, and verification by the petitioner and an attesting witness.",
+    body: `
+<h2>The format</h2>
+<p>This is the order DifAi uses. For probate it uses the Madras High Court testamentary heading. For letters of administration, or where the District Judge has jurisdiction, use the district court heading shown in brackets.</p>
+<pre class="format">IN THE HIGH COURT OF JUDICATURE AT MADRAS
+(TESTAMENTARY AND INTESTATE JURISDICTION)
+[or: IN THE COURT OF THE PRINCIPAL DISTRICT JUDGE, (DISTRICT)]
+
+O.P. No. ______ of [Year]
+
+In the goods of the late [Name of the deceased], deceased
+
+[Name of the petitioner], [parentage], residing at
+[address]                                            ... Petitioner
+
+-Vs-
+
+1. [Name] ([relation to the deceased]), residing at [address]
+2. [Name] ([relation to the deceased]), residing at [address]
+                                                    ... Respondents
+
+PETITION FILED UNDER SECTION 276 OF THE INDIAN SUCCESSION ACT,
+1925 FOR GRANT OF PROBATE
+
+MOST RESPECTFULLY SHOWETH:
+
+1.  This petition is filed for the grant of probate in respect
+    of the estate of the late [Name of the deceased], who died
+    on [date of death] and at the time of death was residing
+    at [last residence].
+
+2.  During [his / her] lifetime the deceased made [his / her]
+    last will and testament dated [date of the will], in a
+    sound state of mind. The original will is annexed.
+
+3.  The will was duly executed by the deceased in the presence
+    of the attesting witnesses, [names], whose names, addresses
+    and signatures appear at the end of the will.
+
+4.  By the will the deceased bequeathed: [each bequest and its
+    beneficiary].
+
+5.  The relatives of the deceased and their residences are set
+    out in the cause title, and all of them are made
+    respondents.
+
+6.  The assets of the deceased likely to come to the
+    petitioner's hands are set out in Schedule A, the
+    affidavit of assets, annexed.
+
+7.  So far as the petitioner has been able to ascertain, there
+    is no property other than that in the affidavit of assets.
+
+8.  The petitioner undertakes to pay the court fee on any other
+    property that may come to the petitioner's hands.
+
+9.  There is no legal impediment to the grant of probate in
+    favour of the petitioner.
+
+10. The petitioner is the executor named in the will.
+    [For letters of administration: The petitioner claims
+    letters of administration with the will annexed, being
+    (standing, e.g. a beneficiary under the will).]
+
+11. To the best of the petitioner's belief, no petition has
+    been made to any other court in respect of the will.
+
+12. The deceased had a fixed place of abode, and the immovable
+    property is situated, within the jurisdiction of this
+    Hon'ble Court: [basis of jurisdiction].
+
+PRAYER
+
+It is therefore prayed that this Hon'ble Court may be pleased
+to:
+(a) grant probate of the will dated [date] of the late [Name
+    of the deceased] to the petitioner; and
+(b) pass such further or other orders as this Hon'ble Court
+    may deem fit and proper in the circumstances of the case.
+
+                                                   PETITIONER
+Place: [Place]
+Date:  [Date]                        Counsel for the Petitioner
+
+VERIFICATION
+I, the petitioner above-named, declare that what is stated
+herein is true to the best of my information and belief; the
+last para is the prayer to this Hon'ble Court. Verified at
+[place] on [date].                                 PETITIONER
+
+VERIFICATION BY AN ATTESTING WITNESS
+I, [Name of the witness], one of the witnesses to the last will
+and testament of the testator mentioned in the above petition,
+declare that I was present and saw the testator affix [his /
+her] signature to the will annexed to the petition.
+                                                      WITNESS
+
+SCHEDULE A: AFFIDAVIT OF ASSETS
+I, [Name of the petitioner], state that the deceased left the
+following property, valued as on the date of death:
+1. [Immovable property: survey no., extent, village]  Rs. [__]
+2. [Bank deposits: bank, branch, account no.]          Rs. [__]
+3. [Other movables]                                    Rs. [__]
+   Total value                                         Rs. [__]
+   Less debts and funeral expenses                     Rs. [__]
+   Net value                                           Rs. [__]
+                                                     DEPONENT
+[Supporting affidavit of the petitioner to follow.]</pre>
+<h2>Parts of a probate petition</h2>
+<table>
+<tr><th>Part</th><th>What to write</th></tr>
+<tr><td>Cause title</td><td>The court, the O.P. number left blank, "In the goods of" the deceased, the petitioner, and the relatives as respondents.</td></tr>
+<tr><td>Death</td><td>The date of death and the last residence of the deceased. Annex the death certificate.</td></tr>
+<tr><td>The will</td><td>Its date, that it is the last will, that it was made in a sound state of mind, and that the original is annexed.</td></tr>
+<tr><td>Due execution</td><td>That the testator signed in the presence of the attesting witnesses, who are named.</td></tr>
+<tr><td>Bequests</td><td>What the will gives, and to whom.</td></tr>
+<tr><td>Relatives</td><td>Every next of kin, with relation and address. They are made respondents so that they can be cited.</td></tr>
+<tr><td>Assets and court fee</td><td>The affidavit of assets with values, the statement that there is no other property, and the undertaking on further court fee.</td></tr>
+<tr><td>Standing</td><td>Probate goes only to the executor named in the will. Anyone else asks for letters of administration.</td></tr>
+<tr><td>No other petition and jurisdiction</td><td>That no petition on the will is made elsewhere, and why this court has jurisdiction.</td></tr>
+<tr><td>Verifications</td><td>The petitioner's verification and the verification by an attesting witness to the will, where one is available.</td></tr>
+</table>
+<h2>Probate or letters of administration</h2>
+<table>
+<tr><th>Grant</th><th>Who applies</th><th>Provision</th></tr>
+<tr><td>Probate</td><td>The executor named in the will</td><td>Sections 222 and 276</td></tr>
+<tr><td>Letters of administration with the will annexed</td><td>A beneficiary or other person entitled, where no executor is named or the executor is dead or declines</td><td>Section 232</td></tr>
+<tr><td>Letters of administration (no will)</td><td>A person entitled to the estate on intestacy</td><td>Section 278</td></tr>
+</table>
+<h2>Which court, citations and objections</h2>
+<ul>
+<li><strong>Court:</strong> under Section 270, the District Judge can grant probate or letters of administration where the deceased had a fixed place of abode, or any property, within the district at the time of death.</li>
+<li><strong>When probate is needed:</strong> under Section 213 read with Section 57, probate is needed before an executor or legatee can establish a right in court under a Hindu, Buddhist, Sikh or Jain will made within the territories named in Section 57, such as the original civil jurisdiction of the Madras and Bombay High Courts, or relating to immovable property there. Elsewhere such a will can still be probated, but it is not compulsory.</li>
+<li><strong>Citations:</strong> under Section 283 the court may issue citations to everyone claiming an interest in the estate, so list every relative correctly.</li>
+<li><strong>Objections:</strong> under Section 295, once someone opposes the grant, the proceeding takes the form of a regular suit, with the petitioner as plaintiff and the objector as defendant.</li>
+<li><strong>Court fee:</strong> the fee is charged on the value of the estate at the rate set by the State's court-fees law, which is why the affidavit of assets values every item.</li>
+</ul>
+<h2>Probate petition format in Word, PDF, Tamil or Hindi</h2>
+<p>DifAi gives the finished petition as a Word file and as a PDF. A petition before the District Judge can also be translated into any of 11 Indian languages: Hindi, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Bengali, Punjabi, Odia and Assamese. A petition filed in a High Court on its testamentary side stays in English.</p>
+<h2>Draft it in DifAi</h2>
+<p>Tell DifAi who died and when, the date of the will, the executor, the witnesses, the relatives and the assets. It checks that a probate petitioner is the named executor, makes every relative a respondent, asks for anything missing, and never invents facts: unknown details stay as marked blanks. Download it in Word or PDF and follow the case with <a href="/ecourts-case-status">eCourts case status</a>.</p>`,
+    faq: [
+      { q: 'Who can apply for probate of a will?', a: 'Only an executor named in the will, under Section 222 of the Indian Succession Act, 1925. A beneficiary or other person, where there is no executor or the executor will not act, applies for letters of administration with the will annexed.' },
+      { q: 'Is probate compulsory in India?', a: 'Only for the wills covered by Section 57 of the Indian Succession Act read with Section 213, such as Hindu wills made within the original civil jurisdiction of the Madras and Bombay High Courts or relating to immovable property there. Elsewhere it is optional.' },
+      { q: 'What happens if a relative objects to the probate?', a: 'Under Section 295, a contested probate proceeding takes the form of a regular suit under the Code of Civil Procedure. The petitioner becomes the plaintiff and the objector becomes the defendant.' },
+    ],
+    sources: [
+      { label: 'Indian Succession Act, 1925, Sections 57, 213, 222, 232, 270, 276, 278, 280, 281, 283 and 295 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/2385' },
+    ],
+    checkedAgainst: 'the Indian Succession Act, 1925, Part IX (probate, letters of administration) and Sections 57 and 213',
+    cta: 'Draft a probate petition with DifAi',
+  },
+  {
+    slug: 'restitution-of-conjugal-rights-petition-format',
+    kind: 'format',
+    crumb: 'Restitution of conjugal rights format',
+    updated: '2026-11-30',
+    published: '2026-11-30',
+    draft: true,
+    title: 'Restitution of Conjugal Rights Petition Format | DifAi',
+    description: `Restitution of conjugal rights petition format under Section 9, Hindu Marriage Act, for the Family Court. ${FREE}`,
+    h1: 'Restitution of conjugal rights petition format (Section 9 HMA)',
+    answer:
+      'A petition for restitution of conjugal rights is filed under Section 9 of the Hindu Marriage Act, 1955 when a spouse has, without reasonable excuse, withdrawn from the society of the other. It goes to the Family Court and contains the cause title, marriage details, residences, the date and facts of withdrawal, no-collusion and no-delay averments, jurisdiction, the prayer, verification and an affidavit.',
+    body: `
+<h2>The format</h2>
+<pre class="format">IN THE COURT OF THE PRINCIPAL JUDGE, FAMILY COURT, [CITY]
+
+F.C.O.P. No. ______ of [Year]
+[H.M.O.P. No. where the petition goes to a court other than a
+Family Court]
+
+[Name of the petitioner], [parentage], residing at
+[address]                                            ... Petitioner
+
+-Vs-
+
+[Name of the respondent], [parentage], residing at
+[address]                                           ... Respondent
+
+PETITION FILED UNDER SECTION 9 OF THE HINDU MARRIAGE ACT, 1955
+FOR RESTITUTION OF CONJUGAL RIGHTS
+
+MOST RESPECTFULLY SHOWETH:
+
+1. The marriage between the parties was solemnised according
+   to Hindu rites and ceremonies on [date of marriage] at
+   [place of marriage]. [The marriage is registered with the
+   Registrar of Marriages.]
+
+2. The petitioner resides at [address] and the respondent
+   resides at [address].
+
+3. The respondent has, without reasonable excuse, withdrawn
+   from the society of the petitioner with effect from [date
+   of withdrawal]: [how and when the respondent left, any
+   reason given, and the petitioner's efforts to bring the
+   respondent back, in date order].
+
+4. The petition is not presented in collusion with the
+   respondent.
+
+5. There has not been any unnecessary or improper delay in
+   filing the petition.
+
+6. There is no other legal ground why relief should not be
+   granted.
+
+7. The parties last resided together at [place]. This Hon'ble
+   Court has jurisdiction under Section 19 of the Hindu
+   Marriage Act, 1955: [ground of jurisdiction].
+
+PRAYER
+
+It is therefore prayed that this Hon'ble Court may be pleased
+to:
+(a) grant a decree of restitution of conjugal rights under
+    Section 9 of the Hindu Marriage Act, 1955 in favour of the
+    petitioner; and
+(b) pass such further or other orders as this Hon'ble Court
+    may deem fit and proper in the circumstances of the case,
+    and thus render justice.
+
+                                                   PETITIONER
+Place: [Place]
+Date:  [Date]                        Counsel for the Petitioner
+
+VERIFICATION
+The above-named petitioner states on solemn affirmation that
+the contents of paras 1 to [__] of the petition are true to the
+petitioner's knowledge and the remaining paras are true to the
+petitioner's information received and believed to be true.
+Verified at [place] on this [date].
+                                                   PETITIONER
+
+[Affidavit of the petitioner to be appended.]</pre>
+<h2>Parts of a restitution of conjugal rights petition</h2>
+<table>
+<tr><th>Part</th><th>What to write</th></tr>
+<tr><td>Cause title</td><td>The Family Court, the case number left blank, the petitioner spouse and the respondent spouse.</td></tr>
+<tr><td>Marriage</td><td>Date and place of the marriage, that it followed Hindu rites, and registration if any.</td></tr>
+<tr><td>Residences</td><td>Where each party lives now.</td></tr>
+<tr><td>Withdrawal</td><td>The date the respondent withdrew from the petitioner's society, and the facts. This is the core of the petition.</td></tr>
+<tr><td>Statutory averments</td><td>No collusion, no unnecessary or improper delay, and no other legal ground against relief.</td></tr>
+<tr><td>Jurisdiction</td><td>Where the parties last lived together and the limb of Section 19 relied on.</td></tr>
+<tr><td>Prayer</td><td>A decree under Section 9 and further orders.</td></tr>
+<tr><td>Verification and affidavit</td><td>Which paras are on knowledge and which on information, then the petitioner's affidavit.</td></tr>
+</table>
+<h2>Reasonable excuse, enforcement and what follows</h2>
+<ul>
+<li><strong>Burden of proof:</strong> under the Explanation to Section 9, once withdrawal is shown, the spouse who withdrew must prove a reasonable excuse. Plead the withdrawal with dates, and deal with any excuse the respondent has given.</li>
+<li><strong>Enforcement:</strong> a spouse cannot be physically compelled to return. Under Order XXI Rule 32 of the Code of Civil Procedure, a decree for restitution of conjugal rights wilfully disobeyed can be enforced by attachment of the property of the spouse who disobeys.</li>
+<li><strong>Ground for divorce later:</strong> if there is no restitution for one year or more after the decree, either party can seek divorce under Section 13(1A)(ii) of the Act.</li>
+<li><strong>Maintenance pending the case:</strong> an application for interim maintenance and litigation expenses under Section 24 can be made in this proceeding.</li>
+<li><strong>Which court:</strong> a Family Court hears it under Section 7 of the Family Courts Act, 1984. Where there is none, it goes to the court the State has designated under the Hindu Marriage Act.</li>
+<li><strong>Special Marriage Act:</strong> for a marriage under the Special Marriage Act, 1954, the corresponding provision is Section 22.</li>
+</ul>
+<h2>Restitution of conjugal rights petition format in Word, PDF, Tamil or Hindi</h2>
+<p>DifAi gives the finished petition as a Word file and as a PDF. It is a Family Court document, so DifAi can also give it in any of 11 Indian languages: Hindi, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Bengali, Punjabi, Odia and Assamese.</p>
+<h2>Draft it in DifAi</h2>
+<p>Tell DifAi about the marriage, the date the spouse left and what happened. It will not draft the petition without the withdrawal date and the no-collusion averment, asks for anything else missing, and never invents facts: unknown details stay as marked blanks. Download it in Word or PDF, and keep the hearing dates in the <a href="/advocate-diary">advocate diary</a>.</p>`,
+    faq: [
+      { q: 'Who has to prove reasonable excuse in a Section 9 petition?', a: 'The spouse who withdrew. The Explanation to Section 9 of the Hindu Marriage Act puts the burden of proving reasonable excuse on the person who has withdrawn from the society of the other.' },
+      { q: 'What if the respondent does not obey the decree?', a: 'The decree can be enforced by attachment of property under Order XXI Rule 32 CPC, not by force. If there is no restitution for one year or more after the decree, either spouse can seek divorce under Section 13(1A)(ii).' },
+      { q: 'Can a wife file a restitution of conjugal rights petition?', a: 'Yes. Section 9 lets either the husband or the wife file when the other has withdrawn from their society without reasonable excuse.' },
+    ],
+    sources: [
+      { label: 'Hindu Marriage Act, 1955, Sections 9, 13(1A), 19, 23 and 24 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/1560' },
+      { label: 'Code of Civil Procedure, 1908, Order XXI Rule 32 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/2191' },
+      { label: 'Family Courts Act, 1984, Section 7 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/1844' },
+    ],
+    checkedAgainst: 'the Hindu Marriage Act, 1955, the Code of Civil Procedure, 1908, Order XXI Rule 32, and the Family Courts Act, 1984',
+    cta: 'Draft a restitution of conjugal rights petition with DifAi',
+  },
+  {
+    slug: 'judicial-separation-petition-format',
+    kind: 'format',
+    crumb: 'Judicial separation petition format',
+    updated: '2026-11-30',
+    published: '2026-11-30',
+    draft: true,
+    title: 'Judicial Separation Petition Format, Section 10 | DifAi',
+    description: `Judicial separation petition format under Section 10, Hindu Marriage Act, and how it differs from divorce. ${FREE}`,
+    h1: 'Judicial separation petition format (Section 10 HMA)',
+    answer:
+      'A petition for judicial separation is filed in the Family Court under Section 10 of the Hindu Marriage Act, 1955, on any ground available for divorce under Section 13(1), and for a wife also under Section 13(2). The marriage continues but cohabitation stops being obligatory. It contains the cause title, marriage details, the ground with facts, statutory averments, jurisdiction, the prayer and verification.',
+    body: `
+<h2>The format</h2>
+<pre class="format">IN THE COURT OF THE PRINCIPAL JUDGE, FAMILY COURT, [CITY]
+
+F.C.O.P. No. ______ of [Year]
+
+[Name of the petitioner], [parentage], residing at
+[address]                                            ... Petitioner
+
+-Vs-
+
+[Name of the respondent], [parentage], residing at
+[address]                                           ... Respondent
+
+PETITION FILED UNDER SECTION 10 OF THE HINDU MARRIAGE ACT, 1955
+FOR JUDICIAL SEPARATION
+
+MOST RESPECTFULLY SHOWETH:
+
+1. The marriage between the parties was solemnised according
+   to Hindu rites and ceremonies on [date of marriage] at
+   [place of marriage]. [The marriage is registered with the
+   Registrar of Marriages.]
+
+2. The petitioner resides at [address] and the respondent
+   resides at [address].
+
+3. GROUND under Section [13(1)(ia) cruelty / 13(1)(ib)
+   desertion / 13(1)(i) adultery / other clause], read with
+   Section 10: [dated incidents, one per line].
+
+4. [Cruelty: The petitioner has not in any manner condoned the
+   cruelty.]
+   [Adultery: The petitioner has not in any manner been
+   accessory to, connived at, or condoned the act(s)
+   complained of.]
+
+5. The petition is not presented in collusion with the
+   respondent.
+
+6. There has not been any unnecessary or improper delay in
+   filing the petition.
+
+7. There is no other legal ground why relief should not be
+   granted.
+
+8. The parties last resided together at [place]. This Hon'ble
+   Court has jurisdiction under Section 19 of the Hindu
+   Marriage Act, 1955: [ground of jurisdiction].
+
+9. [If custody is sought: The petitioner seeks custody of
+   (name and age of the child) under Section 26 of the Act, in
+   the interest and welfare of the child.]
+
+PRAYER
+
+It is therefore prayed that this Hon'ble Court may be pleased
+to:
+(a) grant a decree of judicial separation under Section 10 of
+    the Hindu Marriage Act, 1955 in favour of the petitioner;
+(b) [pass an order under Section 26 granting the petitioner
+    custody of (child), with provision for the child's
+    maintenance and education; and]
+(c) pass such further or other orders as this Hon'ble Court
+    may deem fit and proper in the circumstances of the case,
+    and thus render justice.
+
+                                                   PETITIONER
+Place: [Place]
+Date:  [Date]                        Counsel for the Petitioner
+
+VERIFICATION
+The above-named petitioner states on solemn affirmation that
+the contents of paras 1 to [__] of the petition are true to the
+petitioner's knowledge and the remaining paras are true to the
+petitioner's information received and believed to be true.
+Verified at [place] on this [date].
+                                                   PETITIONER
+
+[Affidavit of the petitioner to be appended.]</pre>
+<h2>Parts of a judicial separation petition</h2>
+<table>
+<tr><th>Part</th><th>What to write</th></tr>
+<tr><td>Cause title</td><td>The Family Court, the case number left blank, and the two spouses.</td></tr>
+<tr><td>Marriage and residences</td><td>Date and place of the marriage, registration if any, and where each party lives now.</td></tr>
+<tr><td>Ground</td><td>The exact clause of Section 13(1), or 13(2) for a wife, with dated incidents. A bare petition without a ground fails.</td></tr>
+<tr><td>Condonation and connivance</td><td>For cruelty, that the petitioner has not condoned it. For adultery, no connivance, accessory role or condonation.</td></tr>
+<tr><td>Statutory averments</td><td>No collusion, no unnecessary or improper delay, and no other legal ground against relief.</td></tr>
+<tr><td>Jurisdiction</td><td>Where the parties last lived together and the limb of Section 19 relied on.</td></tr>
+<tr><td>Custody (optional)</td><td>The child, and the order sought under Section 26.</td></tr>
+<tr><td>Prayer and verification</td><td>The decree under Section 10, any custody order, further orders, then the verification and affidavit.</td></tr>
+</table>
+<h2>Judicial separation and divorce: the difference</h2>
+<table>
+<tr><th>Point</th><th>Judicial separation (Section 10)</th><th>Divorce (Section 13)</th></tr>
+<tr><td>The marriage</td><td>Continues. Neither party can remarry.</td><td>Dissolved.</td></tr>
+<tr><td>Living together</td><td>No longer obligatory for the petitioner, under Section 10(2).</td><td>The marriage ends.</td></tr>
+<tr><td>First year of marriage</td><td>No bar. Section 14 applies only to divorce petitions.</td><td>Barred in the first year without leave under Section 14.</td></tr>
+<tr><td>Undoing it</td><td>The court can rescind the decree on either party's petition if it is just and reasonable, under Section 10(2).</td><td>Final once it takes effect.</td></tr>
+<tr><td>What follows</td><td>If cohabitation does not resume for one year or more after the decree, either party can seek divorce under Section 13(1A)(i).</td><td>Not applicable.</td></tr>
+</table>
+<p>The court can also pass a decree of judicial separation on a divorce petition, under Section 13A, except where the petition rests on conversion, renunciation of the world or presumed death. Some clients choose separation first because it keeps reconciliation open.</p>
+<h2>Judicial separation petition format in Word, PDF, Tamil or Hindi</h2>
+<p>DifAi gives the finished petition as a Word file and as a PDF. It is a Family Court document, so DifAi can also give it in any of 11 Indian languages: Hindi, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Bengali, Punjabi, Odia and Assamese. For a marriage under the Special Marriage Act, 1954, judicial separation is under Section 23 of that Act.</p>
+<h2>Draft it in DifAi</h2>
+<p>Tell DifAi about the marriage, the ground and the incidents with dates. It pleads the ground by its clause, adds the condonation averment for cruelty or adultery, adds a custody paragraph when you ask for one, and never invents facts: unknown details stay as marked blanks. Download it in Word or PDF, and track the case through <a href="/ecourts-case-status">eCourts case status</a>.</p>`,
+    faq: [
+      { q: 'Can a couple remarry after a decree of judicial separation?', a: 'No. The marriage continues after judicial separation. Only the duty to live together ends. Either party must first obtain a divorce before remarrying.' },
+      { q: 'Can judicial separation lead to divorce?', a: 'Yes. If there is no resumption of cohabitation for one year or more after the decree, either party can petition for divorce under Section 13(1A)(i) of the Hindu Marriage Act.' },
+      { q: 'Can a judicial separation petition be filed within one year of marriage?', a: 'Yes. The one-year bar in Section 14 of the Hindu Marriage Act applies only to petitions for divorce, not to petitions for judicial separation.' },
+    ],
+    sources: [
+      { label: 'Hindu Marriage Act, 1955, Sections 10, 13, 13A, 14, 19, 23 and 26 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/1560' },
+      { label: 'Family Courts Act, 1984, Section 7 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/1844' },
+    ],
+    checkedAgainst: 'the Hindu Marriage Act, 1955, the Special Marriage Act, 1954 and the Family Courts Act, 1984',
+    cta: 'Draft a judicial separation petition with DifAi',
+  },
+  {
+    slug: 'dissolution-of-partnership-deed-format',
+    kind: 'format',
+    crumb: 'Dissolution deed format',
+    updated: '2026-11-30',
+    published: '2026-11-30',
+    draft: true,
+    title: 'Dissolution of Partnership Deed Format | DifAi',
+    description: `Dissolution of partnership deed format under Section 40: dissolution date, accounts, takeover, liabilities, notice. ${FREE}`,
+    h1: 'Dissolution of partnership deed format',
+    answer:
+      'A deed of dissolution of partnership records the partners\' agreement to end their firm. Section 40 of the Indian Partnership Act, 1932 allows a firm to be dissolved with the consent of all the partners. The deed names the partners and the original partnership deed, fixes the date of dissolution, and records the settlement of accounts, any takeover, liabilities, custody of books, public notice and mutual release.',
+    body: `
+<h2>The format</h2>
+<p>This is the order DifAi uses. Clauses 3 to 5 go in only when they apply, for example when one partner takes over the business and pays the others out.</p>
+<pre class="format">DEED OF DISSOLUTION OF PARTNERSHIP
+
+THIS DEED OF DISSOLUTION OF PARTNERSHIP is made and executed at
+[Place] on [Date of execution] BETWEEN:
+   1. [Name of partner 1], [S/o, D/o or W/o], aged [age],
+      residing at [address];
+   2. [Name of partner 2], [S/o, D/o or W/o], aged [age],
+      residing at [address];
+(hereinafter collectively called the "PARTNERS", which expression
+shall include their respective heirs, executors, administrators
+and legal representatives).
+
+WHEREAS the Partners have been carrying on business in partnership
+under the name and style of [Firm name] at [Address of the firm]
+(hereinafter called the "Firm"), constituted under [the partnership
+deed dated (date) / registered as No. (__) with the Registrar of
+Firms, (place)], sharing the profits and losses [equally / in the
+ratio (__)];
+AND WHEREAS the Partners have mutually agreed to dissolve the Firm
+on the terms hereinafter set out;
+
+NOW THIS DEED OF DISSOLUTION WITNESSETH AS FOLLOWS:
+1. DISSOLUTION: The partnership constituted under [the partnership
+   deed dated (date)] and carried on under the name [Firm name]
+   stands dissolved with effect from [Date of dissolution].
+2. ACCOUNTS: The accounts of the Firm have been taken and settled
+   up to the date of dissolution, and have been checked and
+   accepted by all the Partners.
+3. [Only if one partner continues the business] TAKEOVER:
+   [Continuing partner] shall take over the business hitherto
+   carried on by the Firm, together with its stock-in-trade and
+   goodwill, and shall be entitled to carry on the said business
+   on [his / her] own account.
+4. [Only if a settlement sum is paid] SETTLEMENT: [Paying partner]
+   shall pay to [Receiving partner] the sum of Rs. [amount]/-
+   [mode and date of payment], in full and final settlement of
+   [his / her] share in the capital, assets, profits and goodwill
+   of the Firm; and on such payment [Receiving partner] shall have
+   no further claim against the Firm or its business.
+5. [Only if one partner takes the debts] LIABILITIES: All the debts
+   and liabilities of the Firm shall be borne and discharged by
+   [Name], who shall indemnify and keep indemnified the other
+   Partners against them.
+6. RECORDS: The books of account and records of the Firm shall
+   remain with [Name of the partner keeping the records], who
+   shall make them available to the other Partners for inspection
+   when reasonably required.
+7. PUBLIC NOTICE: The Partners shall give public notice of the
+   dissolution as required by the Indian Partnership Act, 1932,
+   and, if the Firm is registered, intimate the Registrar of Firms
+   of the dissolution.
+8. RELEASE: Subject to the terms of this deed, each Partner
+   releases and discharges the others from all claims and demands
+   in respect of the Firm, and each Partner shall be liable for
+   his or her individual taxes.
+9. DISPUTES: Any dispute arising in relation to this deed shall be
+   referred to a sole arbitrator under the Arbitration and
+   Conciliation Act, 1996.
+
+IN WITNESS WHEREOF the Partners have signed this deed on the date
+and at the place first above written, in the presence of the
+following witnesses.
+
+[Partner 1] (PARTNER 1)
+[Partner 2] (PARTNER 2)
+
+WITNESSES (name, parentage and address):
+1. [Witness 1]
+2. [Witness 2]
+
+[Stamp duty as payable under the Stamp Act of (State).]</pre>
+<h2>Parts of a dissolution of partnership deed</h2>
+<table>
+<tr><th>Part</th><th>What to write</th></tr>
+<tr><td>Partners</td><td>Every partner of the firm on the date of dissolution, with parentage, age and address. A deed signed by only some partners does not dissolve the firm by agreement.</td></tr>
+<tr><td>Recitals</td><td>The firm name and address, the original partnership deed by date (and the registration number if the firm is registered), and the profit-sharing ratio.</td></tr>
+<tr><td>Dissolution date</td><td>The exact date from which the firm stands dissolved. DifAi will not draft the deed without it.</td></tr>
+<tr><td>Accounts</td><td>Whether the accounts have been taken and settled up to that date, and accepted by all partners.</td></tr>
+<tr><td>Takeover and settlement</td><td>Who continues the business, who gets the stock and goodwill, and the sum paid to each outgoing partner, with mode and date of payment.</td></tr>
+<tr><td>Liabilities</td><td>Who pays the firm\'s debts, and the indemnity to the other partners.</td></tr>
+<tr><td>Records</td><td>Which partner keeps the books, and the others\' right to inspect them.</td></tr>
+<tr><td>Public notice and Registrar</td><td>The promise to publish notice of the dissolution and to inform the Registrar of Firms.</td></tr>
+<tr><td>Release, disputes and execution</td><td>Mutual release, individual taxes, arbitration, and the signatures of all partners and two witnesses.</td></tr>
+</table>
+<h2>Dissolution of partnership deed format in Word, PDF, Tamil or Hindi</h2>
+<p>DifAi gives the finished deed as a Word file and as a PDF. A dissolution deed is not a High Court document, so DifAi can also give it in any of 11 Indian languages: Hindi, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Bengali, Punjabi, Odia and Assamese. Check which language the Registrar of Firms, the bank and the tax authorities will accept.</p>
+<h2>What the Indian Partnership Act requires on dissolution</h2>
+<ul>
+<li><strong>Dissolution or retirement.</strong> Dissolving the partnership between all the partners dissolves the firm (Section 39). If one partner leaves and the others carry on the firm, that is retirement under Section 32, and a deed of retirement is the right document. Where only two partners remain and one takes the business on his own account, the firm ends and this deed applies.</li>
+<li><strong>Ways a firm is dissolved.</strong> By agreement of all partners or under their contract (Section 40), compulsorily (Section 41), on expiry of the term, completion of the venture, or death or insolvency of a partner, subject to the contract (Section 42), by notice in a partnership at will (Section 43), or by the court in a suit (Section 44).</li>
+<li><strong>Order of settling accounts (Section 48).</strong> Losses, including deficiency of capital, are paid first out of profits, then out of capital, and lastly by the partners individually in their profit-sharing ratio. The firm\'s assets then go, in this order, to debts owed to third parties, to partners\' advances (as distinct from capital), to partners\' capital, and the residue is divided in the profit-sharing ratio. A deed that departs from this order should say so expressly.</li>
+<li><strong>Public notice (Sections 45 and 72).</strong> Until public notice of the dissolution is given, the partners stay liable to third parties for acts of any of them that would have been acts of the firm. For a registered firm, notice is given to the Registrar of Firms under Section 63 and published in the Official Gazette and in at least one vernacular newspaper circulating in the district of the firm\'s principal place of business.</li>
+<li><strong>Goodwill and competition (Sections 54 and 55).</strong> Goodwill can be sold or taken over by one partner. Partners may agree, on dissolution, not to carry on a similar business within a stated period or area, and that promise is valid if the restriction is reasonable.</li>
+<li><strong>Stamp duty and registration</strong> are set by each State. If immovable property of the firm passes to one partner, check whether the State Stamp Act charges the deed as a conveyance and whether it must be registered.</li>
+<li><strong>Tax.</strong> Distribution of the firm\'s assets on dissolution can have income-tax consequences for the firm. Check the current rules before fixing the settlement.</li>
+</ul>
+<h2>Draft it in DifAi</h2>
+<p>Tell DifAi the partners, the firm, the original deed, the date of dissolution and who takes over what. It asks for anything missing, never invents facts, and leaves unknown details, such as the mode of payment, as marked blanks. Download the deed in Word or PDF. See <a href="/legal-drafting-software-india">legal drafting software</a>.</p>`,
+    faq: [
+      { q: 'Can a partnership firm be dissolved by a simple deed?', a: 'Yes. Section 40 of the Indian Partnership Act, 1932 allows a firm to be dissolved with the consent of all the partners or under their contract. The deed records that consent, the date and the terms of settlement.' },
+      { q: 'Are partners liable for firm debts after dissolution?', a: 'Firm debts are paid out of the assets first, in the order set by Section 48. Until public notice of the dissolution is given, partners also stay liable to third parties for acts that would have bound the firm (Section 45).' },
+      { q: 'Must the Registrar of Firms be told of the dissolution?', a: 'If the firm is registered, notice of the dissolution and its date is sent to the Registrar under Section 63, and public notice is given under Section 72 by Gazette and newspaper publication. Check your State\'s rules for time limits and fees.' },
+    ],
+    sources: [
+      { label: 'Indian Partnership Act, 1932, Sections 32, 39 to 45, 48, 54, 55, 63 and 72 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/2394' },
+    ],
+    checkedAgainst: 'the Indian Partnership Act, 1932, Sections 32, 39 to 45, 48, 54, 55, 63 and 72',
+    cta: 'Draft a dissolution deed with DifAi',
+  },
+  {
+    slug: 'summary-suit-format',
+    kind: 'format',
+    crumb: 'Summary suit format',
+    updated: '2026-11-30',
+    published: '2026-11-30',
+    draft: true,
+    title: 'Summary Suit Format under Order XXXVII CPC | DifAi',
+    description: `Summary suit plaint format under Order XXXVII CPC: required averments, inscription, summons for judgment and leave. ${FREE}`,
+    h1: 'Summary suit format under Order XXXVII CPC',
+    answer:
+      'A summary suit is a money suit under Order XXXVII of the Code of Civil Procedure, 1908, on a bill of exchange, hundi or promissory note, or for a debt or liquidated demand under a written contract, an enactment or a guarantee. The plaint must say it is filed under Order XXXVII, claim no relief outside the Order, and carry the Order XXXVII inscription below the suit number.',
+    body: `
+<h2>The format</h2>
+<p>This is the order DifAi uses for a summary suit on a promissory note, cheque or written contract in a Subordinate Judge\'s or District Court. Every fact is a [bracketed] blank.</p>
+<pre class="format">IN THE COURT OF THE [PRINCIPAL SUBORDINATE JUDGE / DISTRICT JUDGE /
+CITY CIVIL COURT], [PLACE]
+
+O.S. No. ______ of [Year]
+(Under Order XXXVII of the Code of Civil Procedure, 1908)
+
+[Name of the plaintiff], [son / daughter / wife] of [Name],
+aged about [__] years, residing at [address].        ... Plaintiff
+
+-Vs-
+
+[Name of the defendant], [son / daughter / wife] of [Name],
+aged about [__] years, residing at [address].        ... Defendant
+
+PLAINT FILED UNDER ORDER XXXVII OF THE CODE OF CIVIL PROCEDURE,
+1908 (SUMMARY SUIT)
+
+MOST RESPECTFULLY SHOWETH:
+
+1. This suit is filed under Order XXXVII of the Code of Civil
+   Procedure, 1908, as required by Order XXXVII Rule 2(1)(a). The
+   claim arises on [a promissory note / a bill of exchange or
+   cheque / a written contract / an enactment / a guarantee]
+   ([description and date of the instrument]).
+
+2. No relief which does not fall within the ambit of Order XXXVII
+   Rule 1 of the Code of Civil Procedure, 1908 has been claimed in
+   this plaint.
+
+3. The plaintiff is [description of the plaintiff].
+
+4. The defendant is [description of the defendant].
+
+5. [The transaction: how the debt arose, the amount, the date of
+   the instrument, the terms of repayment and interest, the
+   default, any part payment, and the demand or legal notice.]
+
+6. ACCOUNT STATEMENT: principal Rs. [__]/-, interest Rs. [__]/-
+   at [__]% per annum [agreed under (instrument) / claimed by the
+   plaintiff], total claimed Rs. [__]/-.
+
+7. CAUSE OF ACTION: The cause of action arose on [date] at
+   [place], when [event].
+
+8. JURISDICTION: The suit is valued at Rs. [__]/-, within the
+   pecuniary jurisdiction of this Court. This Court has
+   territorial jurisdiction under Section 20 CPC because [the
+   defendant resides / the cause of action arose] within its
+   limits.
+
+9. LIMITATION: The suit is within time under Article [__] of the
+   Schedule to the Limitation Act, 1963. Time runs from [date] and
+   expires on [date].
+
+10. COURT FEE: The suit is valued at Rs. [__]/- and court fee of
+    Rs. [__]/- is paid under [State court fees Act].
+
+11. The defendant is not entitled to defend the suit unless the
+    defendant enters an appearance and obtains leave to defend
+    from this Hon'ble Court under Order XXXVII Rule 3.
+
+PRAYER
+
+It is, therefore, most respectfully prayed that this Hon'ble Court
+may be pleased to:
+(a) decree the suit for Rs. [__]/- against the defendant;
+(b) award interest on the principal of Rs. [__]/- at [__]% per
+    annum from the date of the plaint till decree, and further
+    interest from the decree till realisation, under Section 34
+    CPC, and the costs of the suit; and
+(c) pass such further or other orders as this Hon'ble Court may
+    deem fit, and thus render justice.
+
+                                                    PLAINTIFF
+Place: [Place]
+Date:  [Date]                           Counsel for the Plaintiff
+
+VERIFICATION
+
+Verified at [place] on this [date] that the contents of paras 1 to
+[__] are true to my knowledge, the remaining paras are true on
+information received and believed to be true, and the last para
+is the humble prayer to this Hon'ble Court.
+
+                                                    PLAINTIFF
+
+LIST OF DOCUMENTS
+1. [Date]  [The promissory note / cheque / contract]  [Original]
+2. [Date]  [Return memo, notice, acknowledgement]     [Original / Copy]
+
+[The plaint is supported by an affidavit of the plaintiff.]</pre>
+<h2>Parts of a summary suit plaint</h2>
+<table>
+<tr><th>Part</th><th>What to write</th></tr>
+<tr><td>Inscription</td><td>"(Under Order XXXVII of the Code of Civil Procedure, 1908)" immediately below the suit number. Rule 2(1)(c) requires it.</td></tr>
+<tr><td>Para 1: averment</td><td>A specific statement that the suit is filed under Order XXXVII, and the class of claim it falls in, with the instrument identified by date.</td></tr>
+<tr><td>Para 2: no other relief</td><td>That no relief outside the scope of Order XXXVII Rule 1 is claimed. Leave out injunction, possession or declaration prayers; they take the suit outside the Order.</td></tr>
+<tr><td>Transaction and account</td><td>The facts of the debt, and principal plus interest equal to the total claimed. DifAi checks the arithmetic and that the interest does not exceed what the rate allows.</td></tr>
+<tr><td>Cause of action, jurisdiction, limitation, court fee</td><td>As in an ordinary money suit: date and place, both limbs of jurisdiction, the Article of the Limitation Act, and the court fee paid.</td></tr>
+<tr><td>Para 11: leave</td><td>That the defendant cannot defend without appearing and obtaining leave.</td></tr>
+<tr><td>Prayer</td><td>A money decree with interest and costs only.</td></tr>
+<tr><td>Verification, documents and affidavit</td><td>Verification under Order VI Rule 15, the original instrument in the list of documents, and the supporting affidavit.</td></tr>
+</table>
+<h2>Which claims qualify for a summary suit</h2>
+<table>
+<tr><th>Claim</th><th>Summary suit?</th></tr>
+<tr><td>Bill of exchange, hundi, promissory note, dishonoured cheque</td><td>Yes (Rule 1(2)(a)). A cheque is a bill of exchange, so a civil summary suit can run alongside a Section 138 complaint.</td></tr>
+<tr><td>Debt or liquidated sum under a written contract</td><td>Yes (Rule 1(2)(b)(i)), if the plaintiff seeks only to recover that money, with or without interest.</td></tr>
+<tr><td>Fixed sum payable under an enactment</td><td>Yes (Rule 1(2)(b)(ii)), if it is a fixed sum or in the nature of a debt, other than a penalty.</td></tr>
+<tr><td>Claim on a guarantee</td><td>Yes (Rule 1(2)(b)(iii)), where the claim against the principal debtor is for a debt or liquidated demand only.</td></tr>
+<tr><td>Oral loan with no writing, unliquidated damages, possession, injunction</td><td>No. File an ordinary suit. DifAi refuses to draft a summary suit for a claim outside the Order.</td></tr>
+</table>
+<p>The Order applies in High Courts, City Civil Courts and Courts of Small Causes, and in other courts subject to the categories of suits the High Court notifies. Check your High Court\'s notification before filing in a district court.</p>
+<h2>Summary suit procedure after filing</h2>
+<ol>
+<li>The summons goes in Form No. 4 of Appendix B, with a copy of the plaint and its annexures.</li>
+<li>The defendant must enter appearance within ten days of service. If he does not, the allegations in the plaint are deemed admitted and the plaintiff is entitled to a decree.</li>
+<li>If the defendant appears, the plaintiff serves a summons for judgment in Form No. 4A, returnable not less than ten days from service, with an affidavit verifying the cause of action and the amount, and stating that in the plaintiff\'s belief there is no defence.</li>
+<li>Within ten days of service of the summons for judgment, the defendant may apply for leave to defend, by affidavit or otherwise, disclosing facts that entitle him to defend.</li>
+<li>Leave may be granted unconditionally or on terms. It is not refused unless the facts disclosed show no substantial defence or the defence is frivolous or vexatious. If part of the claim is admitted, leave is not granted until that amount is deposited in court.</li>
+<li>If the defendant does not apply for leave, leave is refused, or a condition of leave is not met, the plaintiff is entitled to judgment forthwith. The court may excuse delay in appearing or applying for leave for sufficient cause (Rule 3(7)), and may set aside a decree under special circumstances (Rule 4).</li>
+</ol>
+<p>Limitation is the same as for an ordinary suit on the claim: for a promissory note or bill payable on demand, three years from its date under Article 35; for money lent, three years under Article 19. See the <a href="/limitation-period-money-recovery-suit">limitation period for a money recovery suit</a>.</p>
+<h2>Summary suit format in Word, PDF, Tamil or Hindi</h2>
+<p>DifAi gives the finished plaint as a Word file and as a PDF. A summary suit in a Subordinate Judge\'s, District or City Civil Court can be translated into any of 11 Indian languages: Hindi, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Bengali, Punjabi, Odia and Assamese. A summary suit on the original side of a High Court stays in English.</p>
+<h2>Draft it in DifAi</h2>
+<p>Describe the debt and the instrument. DifAi checks that the claim falls within Order XXXVII, computes limitation and interest, asks for what is missing and never invents facts: anything you have not given stays as a marked blank. Download the plaint in Word or PDF. See <a href="/plaint-drafting">plaint drafting</a>.</p>`,
+    faq: [
+      { q: 'How long does the defendant have to seek leave to defend a summary suit?', a: 'Ten days from service of the summons for judgment, under Order XXXVII Rule 3(5) CPC. Before that, the defendant must enter appearance within ten days of service of the summons in the suit.' },
+      { q: 'Can a summary suit be filed for an oral loan?', a: 'No. Order XXXVII covers bills of exchange, hundis and promissory notes, and debts or liquidated demands under a written contract, an enactment or a guarantee. A purely oral loan needs an ordinary suit.' },
+      { q: 'What must a summary suit plaint state that an ordinary plaint does not?', a: 'That the suit is filed under Order XXXVII, that no relief outside Rule 1 is claimed, and the inscription "(Under Order XXXVII of the Code of Civil Procedure, 1908)" below the suit number (Rule 2(1)).' },
+    ],
+    sources: [
+      { label: 'Code of Civil Procedure, 1908, Order XXXVII and Appendix B, Forms 4 and 4A (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/2191' },
+      { label: 'Limitation Act, 1963, Articles 19 and 35 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/1565' },
+    ],
+    checkedAgainst: 'the Code of Civil Procedure, 1908, Order XXXVII, and the Limitation Act, 1963',
+    cta: 'Draft a summary suit with DifAi',
+  },
+  {
+    slug: 'indigent-petition-format',
+    kind: 'format',
+    crumb: 'Indigent petition format',
+    updated: '2026-11-30',
+    published: '2026-11-30',
+    draft: true,
+    title: 'Indigent Petition Format under Order XXXIII CPC | DifAi',
+    description: `Indigent (pauper) petition format, Order XXXIII CPC: plaint particulars, property schedule, inquiry, court fee. ${FREE}`,
+    h1: 'Indigent petition format under Order XXXIII CPC',
+    answer:
+      'An indigent petition, once called a pauper petition, asks a civil court for permission to sue without paying court fee because the plaintiff cannot afford it. It is filed under Order XXXIII of the Code of Civil Procedure, 1908. It carries every particular of a plaint, a schedule of the applicant\'s property with its value, and a verification, and is presented by the applicant in person.',
+    body: `
+<h2>The format</h2>
+<p>This is the order DifAi uses, with Tamil Nadu numbering (I.P.) as the example. The petition carries the plaint particulars, and the proposed plaint is annexed.</p>
+<pre class="format">IN THE COURT OF THE [DISTRICT MUNSIF / SUBORDINATE JUDGE /
+CIVIL JUDGE (SENIOR DIVISION)], [PLACE]
+
+I.P. No. ______ of [Year]
+
+[Name of the petitioner], [son / daughter / wife] of [Name],
+aged about [__] years, residing at [address].
+                                         ... Petitioner/Plaintiff
+-Vs-
+
+[Name of the respondent], [son / daughter / wife] of [Name],
+aged about [__] years, residing at [address].
+                                         ... Respondent/Defendant
+
+PETITION FILED UNDER ORDER XXXIII RULES 1 AND 2 OF THE CODE OF
+CIVIL PROCEDURE, 1908 FOR PERMISSION TO SUE AS AN INDIGENT PERSON
+
+MOST RESPECTFULLY SHOWETH:
+
+1. The petitioner seeks permission to institute, as an indigent
+   person, the suit set out in the proposed plaint filed with this
+   petition ([nature of the suit]), against the respondent. This
+   petition contains the particulars required in a plaint (Order
+   XXXIII Rule 2 CPC) and, on permission being granted, is to be
+   numbered and registered as the plaint in the suit (Order XXXIII
+   Rule 8 CPC).
+
+2. The facts constituting the cause of action, the jurisdiction of
+   this Hon'ble Court, the valuation of the suit and the relief
+   claimed are as follows: [facts, date of cause of action,
+   jurisdiction, valuation Rs. (__)/- and court fee payable
+   Rs. (__)/-, relief].
+
+3. The petitioner is an indigent person: [the petitioner has no
+   movable or immovable property other than that listed in the
+   schedule, and no source of income / particulars of income].
+   The petitioner is therefore unable to pay the court fee
+   prescribed for the suit.
+
+3A. The petitioner has not, within two months next before the
+    presentation of this petition, disposed of any property
+    fraudulently or in order to be able to apply for permission to
+    sue as an indigent person (Order XXXIII Rule 5 CPC).
+
+4. The petitioner undertakes to pay the entire court fee if the
+   suit is decreed in the petitioner's favour.
+
+5. There are sufficient reasons for granting the petitioner
+   permission to institute the suit as an indigent person.
+
+PRAYER
+
+It is, therefore, most respectfully prayed that this Hon'ble Court
+may be pleased to:
+(a) permit the petitioner to sue as an indigent person, and
+    register and number this petition as the plaint in the suit
+    (Order XXXIII Rule 8 CPC); and
+(b) pass such further or other orders as this Hon'ble Court may
+    deem fit, and thus render justice.
+
+                                                    PETITIONER
+Place: [Place]
+Date:  [Date]                           Counsel for the Petitioner
+
+SCHEDULE OF THE MOVABLE AND IMMOVABLE PROPERTY BELONGING TO THE
+PETITIONER, WITH ITS ESTIMATED VALUE (ORDER XXXIII RULE 2 CPC)
+1. [Item]                                   Rs. [value]/-
+2. [Item, or "Nil"]                         Rs. [value]/-
+
+VERIFICATION
+
+Verified at [place] on this [date] that the contents of this
+petition and the schedule are true to my knowledge and belief.
+
+                                                    PETITIONER
+
+ANNEXURE: THE PROPOSED PLAINT
+IN THE COURT OF THE [COURT], [PLACE]
+O.S. No. ______ of [Year] (to be numbered on permission being
+granted in I.P. No. ______ of [Year])
+[Plaintiff]                                          ... Plaintiff
+-Vs-
+[Defendant]                                          ... Defendant
+PLAINT FILED UNDER ORDER VII RULE 1 READ WITH ORDER XXXIII OF THE
+CODE OF CIVIL PROCEDURE, 1908
+1. [Parties.]
+2. [Facts constituting the cause of action, with the date.]
+3. [Territorial and pecuniary jurisdiction.]
+4. [Valuation for jurisdiction and court fee.] The plaintiff sues
+   as an indigent person by permission under Order XXXIII CPC.
+PRAYER: (a) [relief]; (b) costs; (c) further reliefs.
+[Verification, signed by the plaintiff.]
+
+[To be presented by the petitioner in person (Order XXXIII Rule 3
+CPC) and supported by an affidavit.]</pre>
+<h2>Parts of an indigent petition</h2>
+<table>
+<tr><th>Part</th><th>What to write</th></tr>
+<tr><td>Cause title</td><td>The court, the petition number left blank, and the parties described as petitioner/plaintiff and respondent/defendant.</td></tr>
+<tr><td>Plaint particulars</td><td>Everything a plaint needs: facts, cause of action and its date, jurisdiction, valuation and the relief. If permission is granted, the petition itself becomes the plaint.</td></tr>
+<tr><td>Indigency</td><td>The facts showing the petitioner cannot pay the court fee: property, income and dependants. DifAi will not draft the petition without this averment.</td></tr>
+<tr><td>No disposal of property</td><td>That no property was disposed of fraudulently, or to qualify, in the two months before filing.</td></tr>
+<tr><td>Undertaking</td><td>That the petitioner will pay the court fee if the suit is decreed. DifAi requires it.</td></tr>
+<tr><td>Schedule of property</td><td>Every item of movable and immovable property the petitioner owns, with its estimated value, or "Nil". Leaving property out is the commonest ground of attack.</td></tr>
+<tr><td>Verification and presentation</td><td>Signed and verified like a plaint, and presented by the petitioner in person.</td></tr>
+</table>
+<h2>How an indigent petition is decided</h2>
+<ul>
+<li><strong>Who is indigent (Rule 1, Explanation I).</strong> A person without sufficient means to pay the court fee for the suit, leaving out property exempt from attachment in execution and the subject matter of the suit. Where no fee is prescribed, a person not entitled to property worth Rs. 1,000. Property acquired after filing and before the decision also counts.</li>
+<li><strong>Presentation (Rule 3).</strong> In person, unless the applicant is exempt from appearing, in which case an authorised agent who can answer all material questions may present it. One of several plaintiffs may present it.</li>
+<li><strong>Inquiry into means (Rule 1A).</strong> Made first by the chief ministerial officer of the court, unless the court directs otherwise. The court may also examine the applicant on the claim and the property (Rule 4).</li>
+<li><strong>Grounds of rejection (Rule 5).</strong> The petition is not framed or presented as required, the applicant is not indigent, property was disposed of fraudulently or to qualify within two months before filing, no cause of action is shown, the suit would be barred by law, or another person has obtained an interest in the subject matter or agreed to finance the litigation.</li>
+<li><strong>Hearing (Rules 6 and 7).</strong> If the petition is not rejected outright, notice goes to the opposite party and the Government Pleader, and evidence on indigency is taken before the court decides.</li>
+<li><strong>If granted (Rule 8).</strong> The petition is numbered and registered as the plaint, and the suit proceeds as an ordinary suit, except that the plaintiff pays no court fee or process fee.</li>
+<li><strong>Who pays the fee later (Rules 10, 11 and 14).</strong> If the plaintiff wins, the court calculates the fee that would have been paid and it is recoverable by the State Government from the party ordered to pay it by the decree. If the plaintiff fails, or permission is withdrawn, the court orders the plaintiff to pay it.</li>
+<li><strong>If refused (Rules 15 and 15A).</strong> A fresh indigent petition for the same suit is barred, but the suit can be filed in the ordinary way on paying the costs ordered. The court can give time to pay the court fee, and the suit is then treated as filed on the date of the indigent petition.</li>
+<li><strong>Appeals</strong> by an indigent person are governed by Order XLIV CPC.</li>
+</ul>
+<h2>Indigent petition format in Word, PDF, Tamil or Hindi</h2>
+<p>DifAi gives the finished petition and the proposed plaint as a Word file and as a PDF. An indigent petition in a District Munsif, Subordinate Judge or District Court can be translated into any of 11 Indian languages: Hindi, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Bengali, Punjabi, Odia and Assamese. A petition on the original side of a High Court stays in English.</p>
+<h2>Draft it in DifAi</h2>
+<p>Describe the claim and the petitioner\'s means. DifAi drafts the petition and the proposed plaint together, values the suit, asks for what is missing and never invents facts: an unlisted property or an unnamed respondent stays as a marked blank. Download it in Word or PDF. See <a href="/plaint-drafting">plaint drafting</a>.</p>`,
+    faq: [
+      { q: 'Is a pauper petition the same as an indigent petition?', a: 'Yes. The 1976 amendment to the Code of Civil Procedure replaced "pauper" with "indigent person". The petition is now filed under Order XXXIII CPC as an application for permission to sue as an indigent person.' },
+      { q: 'Does an indigent plaintiff ever pay the court fee?', a: 'Yes, in some cases. If the plaintiff wins, the fee is recovered by the State from the party the decree orders to pay. If the plaintiff loses, or permission is withdrawn, the court orders the plaintiff to pay it (Order XXXIII Rules 10 and 11).' },
+      { q: 'What happens if the indigent petition is rejected?', a: 'A second indigent petition for the same suit is barred, but the suit can be filed in the ordinary way on paying the costs ordered. The court may allow time to pay the court fee, and the suit is then treated as filed on the petition date (Rules 15 and 15A).' },
+    ],
+    sources: [
+      { label: 'Code of Civil Procedure, 1908, Order XXXIII and Order XLIV (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/2191' },
+    ],
+    checkedAgainst: 'the Code of Civil Procedure, 1908, Order XXXIII and Order XLIV',
+    cta: 'Draft an indigent petition with DifAi',
+  },
+  {
+    slug: 'surrender-petition-format',
+    kind: 'format',
+    crumb: 'Surrender petition format',
+    updated: '2026-11-30',
+    published: '2026-11-30',
+    draft: true,
+    title: 'Surrender Petition Format before a Magistrate | DifAi',
+    description: `Surrender petition format for an accused before a Magistrate, with remand or bail under Sections 187 and 480 BNSS. ${FREE}`,
+    h1: 'Surrender petition format for an accused',
+    answer:
+      'A surrender petition is filed by an accused who appears voluntarily before the Magistrate in a police case instead of waiting to be arrested. It names the crime number, police station and offence, states that the accused surrenders, lists identification marks, and asks the court to accept the surrender and either remand the accused under Section 187 BNSS or release him on bail under Section 480 BNSS.',
+    body: `
+<h2>The format</h2>
+<p>This is the order DifAi uses, with Tamil Nadu numbering (Crl.M.P.) as the example. A bail petition is usually filed with it, as a separate petition.</p>
+<pre class="format">SURRENDER PETITION
+
+IN THE COURT OF THE JUDICIAL MAGISTRATE [NO. __], [PLACE]
+
+Crl.M.P. No. ______ of [Year]
+
+[Name of the accused], [son / daughter / wife] of [Name],
+aged [__] years, residing at [address].
+                                        ... Petitioner/Accused
+Versus
+
+State rep. by the Inspector of Police, [Police station],
+[District].                             ... Respondent/Complainant
+
+(Crime No. [Crime No. / FIR No.] of [Year])
+
+1. The accused above-named is a law-abiding citizen, permanently
+   residing at [address].
+
+2. The name of the accused has been implicated in the above crime
+   number for an offence under [Sections, e.g. Section ___ of the
+   Bharatiya Nyaya Sanhita, 2023].
+
+3. The accused, being a law-abiding citizen, voluntarily surrenders
+   before this Hon'ble Court.
+
+It is, therefore, prayed that this Hon'ble Court may be pleased to
+accept the surrender of the petitioner/accused, record the
+appearance of the petitioner/accused in Crime No. [Crime No.], and
+pass such orders as this Hon'ble Court may deem fit, either
+remanding the petitioner/accused to judicial custody under Section
+187 of the Bharatiya Nagarik Suraksha Sanhita, 2023 or enlarging the
+petitioner/accused on bail under Section 480 of the said Sanhita,
+and thus render justice.
+
+Dated at [Place] on this [Date].
+
+IDENTIFICATION MARKS OF THE ACCUSED:
+1. [A mole / scar on (part of the body)]
+2. [A second identification mark]
+
+                                            Petitioner/Accused
+
+[Filed with: vakalatnama; bail petition under Section 480 BNSS,
+if bail is sought.]</pre>
+<h2>Parts of a surrender petition</h2>
+<table>
+<tr><th>Part</th><th>What to write</th></tr>
+<tr><td>Court</td><td>The Magistrate having jurisdiction over the police station where the crime is registered.</td></tr>
+<tr><td>Cause title</td><td>The accused as petitioner, and the State represented by the Inspector of Police of the station, with the crime number.</td></tr>
+<tr><td>Offence</td><td>The sections under which the accused is implicated, as in the FIR. DifAi will not draft the petition without them.</td></tr>
+<tr><td>Surrender</td><td>That the accused appears and surrenders voluntarily.</td></tr>
+<tr><td>Prayer</td><td>To accept the surrender, record the appearance, and either remand or grant bail.</td></tr>
+<tr><td>Identification marks</td><td>At least one, usually two, visible marks to fix the identity of the person who surrenders. DifAi requires at least one.</td></tr>
+<tr><td>Signature and enclosures</td><td>Signed by the accused, with the vakalatnama and, if bail is sought, a separate bail petition.</td></tr>
+</table>
+<h2>Surrender and bail under BNSS</h2>
+<table>
+<tr><th>Point</th><th>Rule</th></tr>
+<tr><td>Effect of surrender</td><td>The accused submits to the court. The court records the appearance and, usually after calling for the police papers, decides whether to remand the accused or grant bail.</td></tr>
+<tr><td>Remand</td><td>Judicial custody under Section 187 BNSS (old Section 167 CrPC). The police may also seek custody for investigation.</td></tr>
+<tr><td>Bail before the Magistrate</td><td>Section 480 BNSS (old Section 437 CrPC). The Magistrate\'s power is limited for offences punishable with death or imprisonment for life, subject to the exceptions in that section.</td></tr>
+<tr><td>Bail from the Sessions Court or High Court</td><td>Section 483 BNSS (old Section 439 CrPC), once the accused is in custody, including by surrender.</td></tr>
+<tr><td>Surrender on directions</td><td>Where a Sessions Court or High Court has directed the accused to surrender and apply for bail, cite that order and its date in the petition and the bail petition.</td></tr>
+<tr><td>Surrender in a pending case</td><td>Where a warrant has been issued after the charge sheet, the accused usually files a petition to recall the warrant along with the surrender.</td></tr>
+<tr><td>Old cases</td><td>For an FIR registered before 1 July 2024, check whether the CrPC still governs under the saving clause in Section 531 BNSS. DifAi switches to Sections 167 and 437 CrPC when the crime was registered before that date.</td></tr>
+</table>
+<p>Once the surrender is recorded, follow the next hearing and the bail order through <a href="/ecourts-case-status">eCourts case status</a>.</p>
+<h2>Surrender petition format in Word, PDF, Tamil or Hindi</h2>
+<p>DifAi gives the finished petition as a Word file and as a PDF. A surrender petition before a Magistrate or Sessions Court can also be translated into any of 11 Indian languages: Hindi, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Bengali, Punjabi, Odia and Assamese. A petition in a High Court stays in English.</p>
+<h2>Draft it in DifAi</h2>
+<p>Give DifAi the crime number, the police station, the sections and the identification marks. It picks the BNSS or CrPC sections by the date of the crime, asks for anything missing and never invents facts: a detail you have not given stays as a marked blank. Download it in Word or PDF, and keep the hearing in your <a href="/advocate-diary">advocate diary</a>.</p>`,
+    faq: [
+      { q: 'Under which section does a Magistrate remand an accused who surrenders?', a: 'Under Section 187 of the Bharatiya Nagarik Suraksha Sanhita, 2023 (old Section 167 CrPC). The Magistrate may instead grant bail under Section 480 BNSS (old Section 437 CrPC).' },
+      { q: 'Does the court have to grant bail when the accused surrenders?', a: 'No. Surrender only brings the accused before the court. The court decides the bail petition on its merits and may remand the accused to judicial custody.' },
+      { q: 'Why does a surrender petition list identification marks?', a: 'They fix the identity of the person who surrenders, so the court and the police know the right person is taken into custody or released. Give at least one clear mark, usually two.' },
+    ],
+    sources: [
+      { label: 'Bharatiya Nagarik Suraksha Sanhita, 2023, Sections 187, 480, 483 and 531 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/20099' },
+    ],
+    checkedAgainst: 'the Bharatiya Nagarik Suraksha Sanhita, 2023, Sections 187, 480, 483 and 531',
+    cta: 'Draft a surrender petition with DifAi',
+  },
+  {
+    slug: 'substituted-service-application-format',
+    kind: 'format',
+    crumb: 'Substituted service format',
+    updated: '2026-11-30',
+    published: '2026-11-30',
+    draft: true,
+    title: 'Substituted Service Application Format, O.V R.20 | DifAi',
+    description: `Substituted service application format under Order V Rule 20 CPC: affixture, newspaper publication, affidavit. ${FREE}`,
+    h1: 'Substituted service application format under Order V Rule 20 CPC',
+    answer:
+      'An application for substituted service asks a civil court to serve summons another way when the defendant cannot be served in the ordinary way. It is made under Order V Rule 20 of the Code of Civil Procedure, 1908. Supported by an affidavit of the failed attempts, it seeks affixture on the court notice board and the defendant\'s last known residence, and publication in a local daily newspaper.',
+    body: `
+<h2>The format</h2>
+<p>This is the order DifAi uses for an interlocutory application in a pending suit. Change the court and numbering to yours.</p>
+<pre class="format">PETITION UNDER ORDER V RULE 20 OF THE CODE OF CIVIL PROCEDURE, 1908
+
+IN THE COURT OF THE [DISTRICT MUNSIF / SUBORDINATE JUDGE /
+DISTRICT JUDGE], [PLACE]
+
+I.A. No. ______ of [Year]
+in
+O.S. No. [__] of [Year]
+
+[Name of the plaintiff]                ... Petitioner/Plaintiff
+Versus
+[Name of the defendant]                ... Respondent/Defendant
+
+For the reasons stated in the accompanying affidavit, the
+petitioner prays that this Hon'ble Court may be pleased to order
+substituted service of the summons in O.S. No. [__] of [Year] on
+the respondent/defendant (a) by affixture on the Court Notice
+Board and on the last known residence of the respondent/defendant
+at [address], and (b) by publication in one issue of [Name of the
+daily newspaper circulating in the locality], and pass such
+further or other orders as this Hon'ble Court may deem fit and
+proper in the circumstances of the case, and thus render justice.
+
+Place: [Place]          Dated: [Date]
+                               Advocate for Petitioner/Plaintiff
+
+AFFIDAVIT FILED IN SUPPORT OF THE PETITION
+
+I, [Name of the deponent], [son / daughter / wife] of [Name], aged
+about [__] years, residing at [address], the [plaintiff / power
+agent of the plaintiff], do hereby solemnly affirm and state as
+follows:
+
+1. The plaintiff took out summons to the defendant's address at
+   [address]. On [number] occasion(s) the defendant evaded receipt
+   of the summons, and it has not been possible to serve the
+   defendant in the ordinary course:
+   (i)  [Date]: [court process / registered post / courier] -
+        returned [endorsement, e.g. "door locked", "refused",
+        "left without address"];
+   (ii) [Date]: [mode] - returned [endorsement].
+
+2. As the defendant is purposely evading service, it is not
+   possible to serve the defendant in the ordinary way.
+
+It is, therefore, prayed that this Hon'ble Court may be pleased to
+order substituted service on the defendant (a) by affixture on the
+Court Notice Board and on the last known residence of the
+defendant, and (b) by publication in one issue of [Name of the
+newspaper], and render justice.
+
+Solemnly affirmed at [Place] on this the ____ day of
+____________ [Year], and signed his/her name in my presence.
+                                                     DEPONENT
+BEFORE ME,
+ADVOCATE / NOTARY PUBLIC</pre>
+<h2>Parts of a substituted service application</h2>
+<table>
+<tr><th>Part</th><th>What to write</th></tr>
+<tr><td>Cause title</td><td>The I.A. number left blank, the main suit number, and the parties as petitioner/plaintiff and respondent/defendant.</td></tr>
+<tr><td>Prayer in the petition</td><td>The modes sought: affixture on the court notice board and on the defendant\'s last known residence, and publication in a named daily newspaper.</td></tr>
+<tr><td>Deponent</td><td>The plaintiff or the person who knows the facts of the attempts, with parentage, age and address.</td></tr>
+<tr><td>Attempts at service</td><td>Each attempt with date, mode and the endorsement on the returned summons or cover. DifAi will not draft the application without at least one prior attempt.</td></tr>
+<tr><td>Ground</td><td>That the defendant is keeping out of the way to avoid service, or cannot be served in the ordinary way for another stated reason.</td></tr>
+<tr><td>Newspaper</td><td>The daily newspaper by name. DifAi requires it.</td></tr>
+<tr><td>Attestation</td><td>Sworn before an advocate or notary, with place and date.</td></tr>
+</table>
+<h2>When the court orders substituted service</h2>
+<table>
+<tr><th>Point</th><th>Rule under Order V CPC</th></tr>
+<tr><td>Ground (Rule 20(1))</td><td>The court is satisfied there is reason to believe the defendant is keeping out of the way to avoid service, or that for any other reason the summons cannot be served in the ordinary way.</td></tr>
+<tr><td>Modes (Rule 20(1))</td><td>Affixing a copy in a conspicuous place in the court-house and on a conspicuous part of the house where the defendant last resided, carried on business or personally worked for gain, or any other manner the court thinks fit.</td></tr>
+<tr><td>Newspaper (Rule 20(1A))</td><td>If the court orders publication, it must be in a daily newspaper circulating in the locality where the defendant last actually and voluntarily resided, carried on business or personally worked for gain.</td></tr>
+<tr><td>Effect (Rule 20(2))</td><td>Substituted service is as effectual as personal service.</td></tr>
+<tr><td>Time to appear (Rule 20(3))</td><td>The court fixes the time for appearance as the case requires.</td></tr>
+<tr><td>Not the same as Rule 17</td><td>Under Rule 17 the serving officer affixes the summons when the defendant refuses it or cannot be found, and the court verifies that return under Rule 19. Substituted service under Rule 20 needs an order of the court on an application like this one.</td></tr>
+</table>
+<p>Attach the returned covers and the process server\'s reports. After publication, file the newspaper page and the affixture report, because the court checks that service was duly made before it proceeds ex parte. Track the next hearing with <a href="/case-status-by-cnr-number">case status by CNR number</a>.</p>
+<h2>Substituted service application format in Word, PDF, Tamil or Hindi</h2>
+<p>DifAi gives the finished application and affidavit as a Word file and as a PDF. An application in a District Munsif, Subordinate Judge or District Court can be translated into any of 11 Indian languages: Hindi, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Bengali, Punjabi, Odia and Assamese. An application in a High Court stays in English.</p>
+<h2>Draft it in DifAi</h2>
+<p>Tell DifAi the suit number, the parties, each failed attempt at service and the newspaper. It asks for anything missing and never invents facts: a date or endorsement you have not given stays as a marked blank. Download it in Word or PDF. See <a href="/plaint-drafting">plaint drafting</a>.</p>`,
+    faq: [
+      { q: 'When can a plaintiff ask for substituted service?', a: 'When ordinary service has been tried and the defendant is keeping out of the way to avoid service, or cannot be served in the ordinary way for another reason (Order V Rule 20(1) CPC). The affidavit must show the attempts made.' },
+      { q: 'Which newspaper should be used for substituted service?', a: 'A daily newspaper circulating in the locality where the defendant last actually and voluntarily resided, carried on business or personally worked for gain (Order V Rule 20(1A) CPC). Name it in the application.' },
+      { q: 'Is substituted service as good as personal service?', a: 'Yes. Order V Rule 20(2) CPC makes service substituted by order of the court as effectual as if it had been made on the defendant personally. The court then fixes a time for appearance.' },
+    ],
+    sources: [
+      { label: 'Code of Civil Procedure, 1908, Order V Rules 17, 19 and 20 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/2191' },
+    ],
+    checkedAgainst: 'the Code of Civil Procedure, 1908, Order V Rules 17, 19 and 20',
+    cta: 'Draft a substituted service application with DifAi',
+  },
+  {
     slug: 'pricing',
     kind: 'hub',
     draft: !v4,

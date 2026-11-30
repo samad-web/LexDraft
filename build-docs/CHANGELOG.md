@@ -1,4 +1,6 @@
 # Changelog
+- SEO/AEO P2-H batch 5 (2026-11-30): 10 format pages as drafts (habeas corpus, SLP, probate, restitution of conjugal rights, judicial separation, dissolution of partnership, summary suit, indigent petition, surrender petition, substituted service). Preview + points in LEXDRAFT/sales/format-pages-5-preview/.
+
 - DEPLOYED 2026-11-30 10:34 UTC (4d83560, web only, no migration; server on main): format batch 4 LIVE; sitemap 79 URLs. Verified pages 200, unknown 404, Google client ID in bundle, /api/auth/sign-in POST 400; IndexNow sent. Rollback lexdraft-web:prev-20261130-103421.
 
 - SEO/AEO P2-H batch 4 PUBLISHED (2026-11-30, owner "publish all"): 10 format pages public; 45 of 84 formats now public.
