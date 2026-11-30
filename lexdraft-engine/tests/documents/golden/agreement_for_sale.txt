@@ -36,4 +36,4 @@ WITNESSES (name, parentage and address):
    2. Witness B
 
 
-[NOTE: An agreement for sale does not, of itself, create any interest in or charge on the property (s.54, Transfer of Property Act, 1882). Stamp duty is payable under the Indian Stamp Act, 1899 as applicable in Tamil Nadu. Confirm the current Tamil Nadu requirement for registration of agreements for sale before execution.]
+[NOTE: An agreement for sale does not, of itself, create any interest in or charge on the property (s.54, Transfer of Property Act, 1882). Stamp duty is payable under the stamp law of the State in which the property is situated (the Indian Stamp Act, 1899 as amended by that State, or the State's own Stamp Act). Confirm whether that State requires an agreement for sale to be registered before execution.]

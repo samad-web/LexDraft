@@ -33,3 +33,24 @@ def test_dissolution_deed_stamp_note_is_not_tied_to_tamil_nadu():
     text = _text("dissolution_deed")
     assert "stamp law of the State in which this deed is executed" in text
     assert "as applicable in Tamil Nadu" not in text
+
+
+DEEDS_ON_PROPERTY = ["sale_deed", "gift_deed", "lease_deed", "mortgage_deed",
+                     "relinquishment_deed", "agreement_for_sale"]
+
+
+def test_no_deed_stamp_note_is_tied_to_tamil_nadu():
+    for name in DEEDS_ON_PROPERTY + ["partnership_deed", "power_of_attorney", "dissolution_deed"]:
+        text = _text(name)
+        assert "as applicable in Tamil Nadu" not in text, name
+        assert "Tamil Nadu requirement" not in text, name
+
+
+def test_property_deeds_follow_the_state_where_the_property_is():
+    for name in DEEDS_ON_PROPERTY:
+        assert "stamp law of the State in which the property is situated" in _text(name), name
+
+
+def test_partnership_and_power_of_attorney_follow_the_state_of_execution():
+    assert "stamp law of the State in which this deed is executed" in _text("partnership_deed")
+    assert "stamp law of the State in which this Power of Attorney is executed" in _text("power_of_attorney")

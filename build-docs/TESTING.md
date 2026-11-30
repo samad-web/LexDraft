@@ -1,4 +1,9 @@
 # Testing
+## drafting-quality: deed stamp notes State-neutral (owner: "yes proceed") — 2026-11-30
+- 8 docx (9 doc types) patched in place; 9 goldens updated to the new wording.
+- New tests in test_law_slip_fixes_20261130.py: no deed note says "as applicable in Tamil Nadu"; property deeds name the property's State; partnership/POA name the State of execution.
+- Full engine suite: 2210 passed.
+
 ## drafting-quality: 3 law slips found via the format pages (owner: "fix the engine") — 2026-11-30
 - New tests/documents/test_law_slip_fixes_20261130.py (3 tests, one per slip) + goldens updated (indigent_application, summary_suit, dissolution_deed) + test_b2_checklists assertion moved to R.5(c).
 - Engine full suite: 2207 passed.
