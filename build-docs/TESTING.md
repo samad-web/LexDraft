@@ -1,4 +1,9 @@
 # Testing
+## SEO/AEO Phase 2 — IndexNow (P2-E) + format page type — 2026-11-30
+- New tests: key file public/<key>.txt holds exactly the key; request body uses our host + keyLocation and drops foreign URLs. Guide rules (official sources, Last checked, error link, Article schema, links into DifAi) now also apply to kind `format`.
+- Bug found + fixed while building: llms.txt would print an empty "## Formats" heading while all formats are drafts -> sections now print only when they have pages (a first attempt left `block` undefined; the suite failed to load, caught by the test count dropping to 13).
+- Result: seo 274/274.
+
 ## SEO/AEO Phase 2 — 4 buyer pages (P2-B) — 2026-11-30
 - seo.test.mjs new "P2-B": each page published as kind solution, answer names DifAi, linked from static landing + in llms.txt, no unbackable claim (200+, direct filing, Hindi templates, judgment research, citator, free trial), team-page prices from the V5 mirror; llms.txt "For advocates and firms" section.
 - Failures found + fixed: 3 descriptions over 155 chars and 1 title at 61 chars (CTR rules) -> rewritten shorter.

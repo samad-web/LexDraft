@@ -107,7 +107,7 @@ describe('rendered page is complete without JavaScript', () => {
     expect(article['@type']).toBe('Article');
     expect(article.citation).toHaveLength(1);
   });
-  for (const g of PAGES.filter((p) => p.kind === 'guide')) {
+  for (const g of PAGES.filter((p) => p.kind === 'guide' || p.kind === 'format')) {
     it(`${g.slug}: guide cites official sources, is dated and has an error link`, () => {
       expect(g.sources.length).toBeGreaterThan(0);
       for (const s of g.sources) expect(s.url).toMatch(/^https:\/\/(www\.indiacode\.nic\.in|[a-z]+\.ecourts\.gov\.in|ecourts\.gov\.in)\//);
@@ -281,5 +281,18 @@ describe('P2-B buyer pages (searches advocates type)', () => {
     expect(html).toContain(`₹${V5.chambers.monthly.toLocaleString('en-IN')} + GST`);
     expect(html).toContain(`₹${V5.law_firm.monthly.toLocaleString('en-IN')} + GST`);
     expect(html).toContain(`₹${V5.munshi.monthly} + GST`);
+  });
+});
+
+describe('P2-E IndexNow ping', async () => {
+  const { INDEXNOW_KEY, indexNowBody } = await import('./indexnow.mjs');
+  it('key file is served from public/ and holds exactly the key', () => {
+    expect(read(`public/${INDEXNOW_KEY}.txt`)).toBe(INDEXNOW_KEY);
+  });
+  it('body names our host and key location and drops foreign URLs', () => {
+    const b = indexNowBody([`${ORIGIN}/`, `${ORIGIN}/why-difai`, 'https://example.org/x']);
+    expect(b.host).toBe('difai.sirahdigital.in');
+    expect(b.keyLocation).toBe(`${ORIGIN}/${INDEXNOW_KEY}.txt`);
+    expect(b.urlList).toEqual([`${ORIGIN}/`, `${ORIGIN}/why-difai`]);
   });
 });

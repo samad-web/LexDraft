@@ -26,6 +26,9 @@ export const WHY = {
 const esc = (s) =>
   String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
+/** Legal-content pages (guides and formats): Article schema, sources, "Last checked" note. */
+const isArticle = (page) => page.kind === 'guide' || page.kind === 'format';
+
 export const urlOf = (page) => `${ORIGIN}/${page.slug}`;
 
 /** Every JSON-LD node for one page, as a single @graph. */
@@ -33,7 +36,7 @@ export function schemaFor(page) {
   const url = urlOf(page);
   const graph = [
     {
-      '@type': page.kind === 'guide' ? 'Article' : 'WebPage',
+      '@type': isArticle(page) ? 'Article' : 'WebPage',
       '@id': `${url}#page`,
       url,
       name: page.title,
@@ -43,7 +46,7 @@ export function schemaFor(page) {
       isPartOf: { '@id': `${ORIGIN}/#website` },
       publisher: { '@id': ORG_ID },
       dateModified: page.updated,
-      ...(page.kind === 'guide'
+      ...(isArticle(page)
         ? {
             author: { '@id': ORG_ID },
             datePublished: page.published ?? page.updated,
@@ -102,6 +105,7 @@ summary{cursor:pointer;font-weight:600}
 .why ul{margin:8px 0 12px;padding-left:20px}
 .cta{border:1px solid var(--ink);border-radius:12px;padding:24px;margin:48px 0}
 .note{font-size:14px;color:var(--muted)}
+pre.format{white-space:pre-wrap;font:15px/1.6 Georgia,'Times New Roman',serif;border:1px solid var(--line);border-radius:8px;padding:20px;overflow-x:auto}
 @media (max-width:640px){header .wrap{gap:10px;padding-top:10px}nav.top{order:3;width:100%;margin:0;flex-wrap:nowrap;overflow-x:auto;gap:18px;padding-bottom:10px;white-space:nowrap}header .btn{margin-left:auto;padding:8px 14px}}
 footer{border-top:1px solid var(--line);margin-top:64px;padding:32px 0;font-size:14px;color:var(--muted)}
 footer ul{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:8px 20px}
@@ -122,7 +126,7 @@ ${canonical ? `<link rel="canonical" href="${canonical}" />` : ''}
 <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 <meta name="theme-color" content="#0a0a0a" />
-<meta property="og:type" content="${page.kind === 'guide' ? 'article' : 'website'}" />
+<meta property="og:type" content="${isArticle(page) ? 'article' : 'website'}" />
 <meta property="og:site_name" content="${BRAND}" />
 <meta property="og:locale" content="en_IN" />
 ${canonical ? `<meta property="og:url" content="${canonical}" />` : ''}
@@ -183,7 +187,7 @@ export function renderPage(page, published) {
         .join('')}</ul>`
     : '';
   const checked =
-    page.kind === 'guide'
+    isArticle(page)
       ? `<p class="note">Last checked ${esc(page.updated)} against ${esc(page.checkedAgainst ?? 'the bare Act')}. This is general information, not legal advice. Spotted an error? <a href="mailto:support@sirahdigital.in?subject=${encodeURIComponent(`Error on /${page.slug}`)}">Report it</a>.</p>`
       : '';
   const related = `<h2>More from ${BRAND}</h2><ul>${others
@@ -241,6 +245,8 @@ export function renderLlms(published) {
       .filter((p) => p.kind === kind)
       .map((p) => `- [${p.h1}](${urlOf(p)}): ${p.description}`)
       .join('\n');
+  // A heading only when the section has pages (drafts are not listed).
+  const block = (title, kind) => (section(kind) ? `## ${title}\n${section(kind)}\n\n` : '');
   return `# ${BRAND}
 
 > ${BRAND} is one platform for Indian advocates and law firms that does both legal drafting and eCourts case tracking, built by Sirah Digital. It drafts notices, plaints, petitions and deeds in Indian court formats (84 built-in formats, plus any other document on request), tracks District Court and High Court cases through eCourts by CNR number, reviews contracts clause by clause, tracks limitation deadlines, and handles billing. Web and Android. ${OFFER.line} Data is stored in India.
@@ -248,10 +254,7 @@ export function renderLlms(published) {
 ## Product
 ${section('feature')}
 
-## For advocates and firms
-${section('solution')}
-
-## Guides
+${block('For advocates and firms', 'solution')}${block('Formats', 'format')}## Guides
 ${section('guide')}
 
 ## About
