@@ -1,4 +1,6 @@
 # Changelog
+- SEO/AEO P2-C PUBLISHED (2026-11-30, owner "publish all"): /compare, /difai-vs-lawgger, /difai-vs-provakil, /chatgpt-for-legal-drafting public; review points accepted as written. Recheck competitor facts monthly.
+
 - SEO/AEO P2-C (2026-11-30): 4 comparison pages as drafts for owner review: /compare, /difai-vs-lawgger, /difai-vs-provakil, /chatgpt-for-legal-drafting. New page kind `compare` ("facts checked on <date> from their own public pages" note, llms.txt Comparisons section). Facts only from each product's own pages (researched 2026-11-30). Preview + points in LEXDRAFT/sales/compare-pages-preview/.
 
 - DEPLOYED 2026-11-30 09:21 UTC (ef0573d, web only, no migration; server on main): IndexNow + 15 format pages LIVE; sitemap 35 URLs. Verified: format pages 200, unknown path 404, key file served, Google client ID in bundle, /api/auth/sign-in POST 400. IndexNow: 35 URLs -> HTTP 202. Rollback lexdraft-web:prev-20261130-092139.

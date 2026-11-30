@@ -1,4 +1,7 @@
 # Testing
+## SEO/AEO P2-C comparison pages published (owner: "publish all") — 2026-11-30
+- `draft` removed from the 4 compare pages; linked from index.html. Web 821/822 (only the pre-existing password-rule mirror test).
+
 ## SEO/AEO Phase 2 — comparison pages (P2-C, drafts) — 2026-11-30
 - New P2-C tests (each page): kind compare, DifAi named in the answer, sources https + checked-on note rendered, fair "When to choose" section, no disparaging words, DifAi's own column/row/list claims nothing unbacked (research, Supreme Court, tribunal, trial, e-filing); helper test proves the guard still sees DifAi cells.
 - Failure found: the existing pricing guards (AC13 "GST included", "14-day / free trial") fired on competitor facts (ChatGPT Go GST included, Lawgger 14-day trial). Root cause: guards read whole pages; their intent is DifAi's own offer. Fix: guards now read `ownPart(page)` (other products' cells and "When to choose <them>" lists removed); not weakened for any DifAi text.

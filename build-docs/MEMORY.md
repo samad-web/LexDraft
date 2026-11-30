@@ -171,3 +171,4 @@
 - 2026-11-30 — Open question for owner: should engine court affidavits carry the "Solemnly affirmed ... BEFORE ME" jurat (today only when no court)? Found while drafting /affidavit-format.
 - 2026-11-30 — Owner approved all 15 format pages as written ("publish all"); review points in LEXDRAFT/sales/format-pages-preview/POINTS-TO-CHECK.md accepted. Affidavit jurat question (above) still unanswered; engine unchanged.
 - 2026-11-30 — Comparison pages use flat slugs (not /compare/<x>) so prerender/nginx stay unchanged. Pricing guards in seo.test read only DifAi's own text on compare pages (competitor prices/trials are quoted with sources). Competitor facts rechecked monthly.
+- 2026-11-30 — Owner approved the 4 comparison pages as written ("publish all"): OK to name Lawgger, Provakil, ChatGPT and to state DifAi gaps openly. Next competitor-fact recheck: 2026-12-30.
