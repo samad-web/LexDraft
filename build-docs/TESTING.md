@@ -1,4 +1,7 @@
 # Testing
+## SEO/AEO Phase 2 — 15 format pages published (owner: "publish all") — 2026-11-30
+- `draft` removed from all 15; each linked from index.html "Learn more" (seo.test enforces). Web suite 758/759; only the pre-existing password-rule mirror test fails (fails on unchanged main too).
+
 ## SEO/AEO Phase 2 — 15 format pages (P2-H batch 1, drafts) — 2026-11-30
 - Drafted from the engine templates (lexdraft-engine/templates/shared, golden outputs); every page passes the guide rules (official India Code sources, Last checked, error link, Article schema, links into DifAi) + CTR length rules, in both offer variants.
 - Review fixes before merge: dropped the Powers of Attorney Act source (India Code handle 2360 shows another Act's title); flagged-word scan (free / research / citator) clean apart from the `${FREE}` placeholder.

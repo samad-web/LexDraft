@@ -1,4 +1,6 @@
 # Changelog
+- SEO/AEO P2-H batch 1 PUBLISHED (2026-11-30, owner "publish all"): the 15 format pages are public (sitemap, llms.txt Formats section, homepage links). Review points accepted as written.
+
 - SEO/AEO P2-H batch 1 (2026-11-30): 15 format pages as drafts (not built until the owner approves): legal notice, reply to legal notice, cheque bounce notice, bail application, anticipatory bail, plaint, written statement, writ petition, vakalatnama, affidavit, divorce petition, rent agreement, sale deed, power of attorney, consumer complaint. Preview + review points in LEXDRAFT/sales/format-pages-preview/.
 
 - SEO/AEO P2-E (2026-11-30): IndexNow ping `node apps/web/seo/indexnow.mjs` after each web deploy (sends every sitemap URL; never fails a deploy). New page kind `format` (Article schema, sources, Last checked) + `pre.format` style; llms.txt skips empty sections.
