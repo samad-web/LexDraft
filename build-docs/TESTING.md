@@ -1,4 +1,9 @@
 # Testing
+## SEO/AEO guides batch 3 (10) published — 2026-11-30 (owner: "publish all", no pre-skim)
+- 10 guides: ex parte decree (O.IX R.13), adverse possession, s.17 Registration Act, caveat s.148A, succession vs legal heir cert., bailable vs non-bailable, s.528 BNSS, maintenance s.144 BNSS, 13B divorce, consumer pecuniary limits.
+- Every section/Article checked against the statute text; unverifiable points removed (s.145(1) "father or mother" venue, s.145(2) 3-month set-aside). BNSS 144(1)(b) confirmed "child" (no "minor"); live maintenance-petition-format row + FAQ corrected.
+- vitest seo: 1710 passed.
+
 ## drafting-quality: deed stamp notes State-neutral (owner: "yes proceed") — 2026-11-30
 - 8 docx (9 doc types) patched in place; 9 goldens updated to the new wording.
 - New tests in test_law_slip_fixes_20261130.py: no deed note says "as applicable in Tamil Nadu"; property deeds name the property's State; partnership/POA name the State of execution.

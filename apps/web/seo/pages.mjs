@@ -5034,7 +5034,7 @@ affidavit of assets and liabilities.]</pre>
 <table>
 <tr><th>Claimant</th><th>Condition</th></tr>
 <tr><td>Wife</td><td>Unable to maintain herself. "Wife" includes a divorced wife who has not remarried.</td></tr>
-<tr><td>Minor child</td><td>Legitimate or illegitimate, married or not, unable to maintain itself.</td></tr>
+<tr><td>Child</td><td>Legitimate or illegitimate, married or not, unable to maintain itself (Section 144(1)(b) no longer says "minor").</td></tr>
 <tr><td>Adult child</td><td>Legitimate or illegitimate, other than a married daughter, unable to maintain itself because of a physical or mental abnormality or injury.</td></tr>
 <tr><td>Father or mother</td><td>Unable to maintain himself or herself.</td></tr>
 </table>
@@ -5055,7 +5055,7 @@ affidavit of assets and liabilities.]</pre>
 <h2>Draft it in DifAi</h2>
 <p>Describe the family: who is claiming, the marriage, when the neglect began, the respondent's income and the amount you want. DifAi asks for anything missing, such as the basis of the amount or the not-remarried statement for a divorced wife, and never invents a fact: what you have not told it stays as a marked blank. Download it in Word or PDF and track the case with <a href="/ecourts-case-status">eCourts case status</a>.</p>`,
     faq: [
-      { q: 'Who can file a maintenance petition under Section 144 BNSS?', a: 'A wife (including a divorced wife who has not remarried) unable to maintain herself, a minor child, an adult child unable to maintain itself because of a physical or mental abnormality or injury, and a father or mother unable to maintain themselves.' },
+      { q: 'Who can file a maintenance petition under Section 144 BNSS?', a: 'A wife (including a divorced wife who has not remarried) unable to maintain herself, a child unable to maintain itself, an adult child unable to maintain itself because of a physical or mental abnormality or injury, and a father or mother unable to maintain themselves.' },
       { q: 'Can interim maintenance be asked for?', a: 'Yes. The second proviso to Section 144(1) BNSS lets the court order interim maintenance and the expenses of the proceeding while the petition is pending. The application should, as far as possible, be decided within 60 days of notice to the respondent.' },
       { q: 'Can a husband claim maintenance under Section 144 BNSS?', a: 'No. Section 144 covers wives, children and parents. In a pending proceeding under the Hindu Marriage Act, either spouse, including the husband, may claim maintenance during the case and its expenses under Section 24 of that Act.' },
     ],
@@ -9478,6 +9478,674 @@ ADVOCATE / NOTARY PUBLIC</pre>
     ],
     checkedAgainst: 'the Code of Civil Procedure, 1908, Order V Rules 17, 19 and 20',
     cta: 'Draft a substituted service application with DifAi',
+  },
+  {
+    slug: 'ex-parte-decree-order-9-rule-13',
+    kind: 'guide',
+    nav: null,
+    crumb: 'Setting aside ex parte decree',
+    updated: '2026-11-30',
+    published: '2026-11-30',
+    title: 'Set Aside Ex Parte Decree: Order IX Rule 13 CPC | DifAi',
+    description:
+      'Set aside an ex parte decree under Order IX Rule 13 CPC: summons not duly served or sufficient cause, appeal under Section 96(2), 30 days (Article 123).',
+    h1: 'Setting aside an ex parte decree under Order IX Rule 13 CPC',
+    answer:
+      'Under Order IX Rule 13 of the Code of Civil Procedure, 1908, a defendant may ask the court that passed an ex parte decree to set it aside by showing that the summons was not duly served or that sufficient cause prevented appearance. Apply within 30 days under Article 123 of the Limitation Act, 1963. The alternative is an appeal under Section 96(2) CPC.',
+    body: `
+<h2>Remedies against an ex parte decree (CPC, 1908)</h2>
+<table>
+<tr><th>Remedy</th><th>Provision</th><th>Where and on what ground</th><th>Time</th></tr>
+<tr><td>Application to set aside</td><td>Order IX Rule 13</td><td>The court that passed the decree. The defendant must show that the summons was not duly served, or that the defendant was prevented by sufficient cause from appearing when the suit was called on for hearing.</td><td>30 days (Article 123)</td></tr>
+<tr><td>Appeal</td><td>Section 96(2)</td><td>The appellate court. An appeal lies from an original decree passed ex parte, and tests the decree on the record.</td><td>90 days to a High Court, 30 days to any other court (Article 116)</td></tr>
+<tr><td>Appeal against refusal</td><td>Order XLIII Rule 1(d), Section 104</td><td>An order rejecting an application under Order IX Rule 13 is appealable.</td><td>90 days to a High Court, 30 days to any other court (Article 116)</td></tr>
+<tr><td>Appearing before the decree</td><td>Order IX Rule 7</td><td>Where the hearing was adjourned ex parte, a defendant who appears at or before the adjourned hearing and assigns good cause for the earlier non-appearance may be heard in answer to the suit as if the defendant had appeared on the first day, on terms as to costs or otherwise.</td><td>At or before the adjourned hearing</td></tr>
+</table>
+<h2>What Order IX Rule 13 says</h2>
+<ul>
+<li><strong>Two grounds.</strong> The summons was not duly served, or sufficient cause prevented the defendant from appearing. Either one is enough.</li>
+<li><strong>Terms.</strong> If satisfied, the court sets the decree aside on terms as to costs, payment into court or otherwise, and fixes a day for proceeding with the suit.</li>
+<li><strong>First proviso.</strong> If the decree cannot be set aside against one defendant alone, it may be set aside against all or any of the other defendants too.</li>
+<li><strong>Second proviso.</strong> A mere irregularity in service is not enough if the court is satisfied that the defendant had notice of the hearing date and enough time to appear and answer the claim.</li>
+<li><strong>Explanation.</strong> Once an appeal against the ex parte decree is disposed of on any ground other than its withdrawal, no application under Rule 13 lies.</li>
+<li><strong>Notice.</strong> The decree is not set aside without notice to the opposite party (Order IX Rule 14).</li>
+</ul>
+<h2>How it works in practice</h2>
+<ol>
+<li><strong>Get the decree and the service record.</strong> Apply for certified copies of the decree, the order sheet and the summons return. They show the date of the decree and how service was done.</li>
+<li><strong>Choose the remedy.</strong> If the case is about non-service or a good reason for absence, file under Order IX Rule 13. If the decree is wrong on the record itself, appeal under Section 96(2). The two may run side by side, but see the Explanation above.</li>
+<li><strong>Plead the cause with facts and dates.</strong> State why the defendant did not appear, support it with an affidavit and documents, and deal with the second proviso if service is disputed.</li>
+<li><strong>Add a delay application if late.</strong> File an application under Section 5 of the Limitation Act with the petition if 30 days have passed.</li>
+<li><strong>Offer terms.</strong> Be ready to pay costs or deposit an amount if the court sets the decree aside on terms.</li>
+</ol>
+<h2>Limitation</h2>
+<ul>
+<li><strong>Article 123, Limitation Act, 1963:</strong> 30 days to set aside a decree passed ex parte, from the date of the decree; where the summons or notice was not duly served, from the date the applicant had knowledge of the decree.</li>
+<li><strong>Substituted service:</strong> under the Explanation to Article 123, substituted service under Order V Rule 20 is not treated as due service for this Article.</li>
+<li><strong>Delay:</strong> Section 5 applies to this application, so delay can be condoned on sufficient cause.</li>
+</ul>
+<h2>Rules to remember</h2>
+<ul>
+<li><strong>File before the court that passed the decree,</strong> not before the appellate court.</li>
+<li><strong>Do not let an appeal be decided first</strong> if you want a Rule 13 hearing: its disposal on any ground other than withdrawal bars the application.</li>
+<li><strong>Irregular service alone will not do</strong> if the defendant knew of the hearing in time (second proviso).</li>
+<li><strong>Rule 7 is for a pending suit,</strong> Rule 13 is for a decree already passed.</li>
+</ul>
+<p>If you are late, see <a href="/condonation-of-delay-section-5-limitation-act">condonation of delay under Section 5</a>; for the appeal route, see the <a href="/civil-appeal-format">civil appeal format</a>.</p>`,
+    faq: [
+      { q: 'What is the limitation period to set aside an ex parte decree?', a: 'Thirty days under Article 123 of the Limitation Act, 1963, from the date of the decree. Where the summons was not duly served, time runs from when the applicant knew of the decree. Delay can be condoned under Section 5.' },
+      { q: 'Can I appeal an ex parte decree instead of applying under Order IX Rule 13?', a: 'Yes. Section 96(2) CPC allows an appeal from an original decree passed ex parte. But once that appeal is disposed of on any ground other than withdrawal, an application under Order IX Rule 13 no longer lies.' },
+      { q: 'Is an irregularity in service of summons enough to set aside an ex parte decree?', a: 'Not by itself. Under the second proviso to Order IX Rule 13, the court will not set aside the decree for a mere irregularity if the defendant had notice of the hearing date and enough time to appear and answer the claim.' },
+    ],
+    sources: [
+      { label: 'Code of Civil Procedure, 1908: Sections 96 and 104, Order V Rule 20, Order IX Rules 7, 13 and 14, Order XLIII Rule 1 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/2191' },
+      { label: 'Limitation Act, 1963: Section 5 and Articles 116 and 123 of the Schedule (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/1565' },
+    ],
+    checkedAgainst: 'the Code of Civil Procedure, 1908 (Sections 96, 104, Order IX Rules 7, 13, 14 and Order XLIII Rule 1) and the Limitation Act, 1963 (Section 5, Articles 116 and 123)',
+    cta: 'Draft your next matter in DifAi',
+  },
+  {
+    slug: 'adverse-possession-limitation-period',
+    kind: 'guide',
+    nav: null,
+    crumb: 'Adverse possession limitation',
+    updated: '2026-11-30',
+    published: '2026-11-30',
+    title: 'Adverse Possession: Limitation Period in India | DifAi',
+    description:
+      'Adverse possession: 12 years under Article 65 from when possession turns adverse, 30 years against the Government (Article 112), and Section 27.',
+    h1: 'Adverse possession and the limitation period',
+    answer:
+      'Under Article 65 of the Limitation Act, 1963, an owner must sue for possession based on title within twelve years from when the other person\'s possession becomes adverse to the owner. When that period ends, Section 27 extinguishes the owner\'s right to the property. For a suit by the Government, the period is thirty years (Article 112). The possession must be actual, open, continuous and hostile.',
+    body: `
+<h2>The provisions (Limitation Act, 1963)</h2>
+<table>
+<tr><th>Provision</th><th>What it covers</th><th>Period</th><th>Time runs from</th></tr>
+<tr><td>Article 65</td><td>Suit for possession of immovable property, or any interest in it, based on title</td><td>Twelve years</td><td>When the possession of the defendant becomes adverse to the plaintiff</td></tr>
+<tr><td>Article 112</td><td>Any suit by or on behalf of the Central Government or a State Government (except a suit in the Supreme Court's original jurisdiction)</td><td>Thirty years</td><td>When limitation would begin to run against a like suit by a private person</td></tr>
+<tr><td>Section 27</td><td>When the period for a suit for possession of any property ends, the person's right to that property is extinguished</td><td>Not applicable</td><td>Not applicable</td></tr>
+<tr><td>Section 3</td><td>A suit filed after the period is dismissed, even if limitation is not pleaded as a defence</td><td>Not applicable</td><td>Not applicable</td></tr>
+</table>
+<h2>The elements in plain terms</h2>
+<ul>
+<li><strong>Actual possession.</strong> The claimant physically holds and uses the property, not just a paper claim.</li>
+<li><strong>Open.</strong> The possession is visible, so the owner could know of it. Secret possession does not count.</li>
+<li><strong>Peaceful, not by force.</strong> Possession kept by force does not count.</li>
+<li><strong>Continuous.</strong> Unbroken for the full twelve years (thirty against the Government).</li>
+<li><strong>Hostile.</strong> Held as the claimant's own, against the true owner, and not by the owner's permission.</li>
+<li><strong>Known start date.</strong> The claimant must show when the possession became adverse. Long possession alone is not enough.</li>
+</ul>
+<h2>Who cannot easily claim it</h2>
+<ul>
+<li><strong>Tenants, licensees, agents and mortgagees</strong> hold with the owner's consent. Time does not run until they clearly and openly deny the owner's title to the owner's knowledge.</li>
+<li><strong>Co-owners</strong> hold for each other. One co-owner's possession becomes adverse only on a clear, open exclusion of the others.</li>
+<li><strong>Explanation to Article 65:</strong> for a remainderman, a reversioner (other than a landlord) or a devisee, possession becomes adverse only when the estate falls into possession; for a Hindu or Muslim entitled on the death of a Hindu or Muslim female, only when she dies.</li>
+</ul>
+<h2>How it works in practice</h2>
+<ol>
+<li><strong>Owner's side:</strong> sue on title within twelve years of the date the defendant's possession became adverse. Plead title and deny that the possession was hostile.</li>
+<li><strong>Possessor's side:</strong> plead adverse possession in the written statement with the start date, how possession began, and facts showing it was open, continuous and hostile for the full period.</li>
+<li><strong>Prove it with evidence over time:</strong> tax receipts, utility bills, revenue entries and witnesses who saw the possession across the years.</li>
+<li><strong>Whether a person who has completed twelve years can sue as plaintiff</strong> on the basis of adverse possession: check the latest Supreme Court position.</li>
+</ol>
+<h2>Rules to remember</h2>
+<ul>
+<li><strong>Twelve years from adverse, not from entry</strong> (Article 65).</li>
+<li><strong>Thirty years against the Government</strong> (Article 112).</li>
+<li><strong>Expiry ends the right, not only the remedy</strong> (Section 27).</li>
+<li><strong>No condonation for suits:</strong> Section 5 does not apply to suits.</li>
+<li><strong>Easements are different:</strong> a right of way or light by prescription needs twenty years of use under Section 25 (thirty years over Government property).</li>
+</ul>
+<p>For the other possession articles, see the <a href="/limitation-period-suit-for-possession">limitation period for a suit for possession</a>, and the <a href="/written-statement-format">written statement format</a>.</p>`,
+    faq: [
+      { q: 'What is the limitation period for adverse possession in India?', a: 'Twelve years under Article 65 of the Limitation Act, 1963, counted from when the possession becomes adverse to the owner. Against the Government, the period is thirty years under Article 112.' },
+      { q: 'What happens to the owner\'s title after twelve years of adverse possession?', a: 'Under Section 27 of the Limitation Act, 1963, once the period for a suit for possession ends, the owner\'s right to the property is extinguished, not just the remedy.' },
+      { q: 'Can a tenant claim adverse possession?', a: 'Not while the tenancy runs, because a tenant holds with the owner\'s consent. Time can start only after the tenant clearly and openly denies the owner\'s title to the owner\'s knowledge.' },
+    ],
+    sources: [
+      { label: 'Limitation Act, 1963: Sections 3, 5, 25, 27 and Articles 65 and 112 of the Schedule (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/1565' },
+    ],
+    checkedAgainst: 'the Limitation Act, 1963 (Sections 3, 5, 25, 27 and Articles 65 and 112 of the Schedule)',
+    cta: 'Track limitation deadlines with DifAi',
+  },
+  {
+    slug: 'compulsorily-registrable-documents-section-17',
+    kind: 'guide',
+    nav: null,
+    crumb: 'Registration under Section 17',
+    updated: '2026-11-30',
+    published: '2026-11-30',
+    title: 'Compulsorily Registrable Documents: Section 17 | DifAi',
+    description:
+      'Documents that must be registered under Section 17, Registration Act, 1908: key exceptions, the 4-month rule (Section 23) and effect of non-registration.',
+    h1: 'Compulsorily registrable documents under Section 17 of the Registration Act',
+    answer:
+      'Section 17(1) of the Registration Act, 1908 makes registration compulsory for gifts of immovable property, other non-testamentary instruments creating or ending rights in immovable property worth Rs. 100 or more, receipts of consideration for them, leases above one year, and assignments of such decrees. Present the document within four months of execution (Section 23). If unregistered, it does not affect the property (Section 49).',
+    body: `
+<h2>Section 17(1): documents that must be registered</h2>
+<table>
+<tr><th>Clause</th><th>Document</th></tr>
+<tr><td>17(1)(a)</td><td>Instruments of gift of immovable property</td></tr>
+<tr><td>17(1)(b)</td><td>Other non-testamentary instruments which purport or operate to create, declare, assign, limit or extinguish, now or in future, any right, title or interest, vested or contingent, of the value of Rs. 100 or more, in immovable property</td></tr>
+<tr><td>17(1)(c)</td><td>Non-testamentary instruments which acknowledge receipt or payment of consideration for creating, declaring, assigning, limiting or extinguishing any such right, title or interest</td></tr>
+<tr><td>17(1)(d)</td><td>Leases of immovable property from year to year, or for any term exceeding one year, or reserving a yearly rent</td></tr>
+<tr><td>17(1)(e)</td><td>Non-testamentary instruments transferring or assigning a decree, order or award that creates, declares, assigns, limits or extinguishes such a right of Rs. 100 or more in immovable property</td></tr>
+<tr><td>17(1A)</td><td>Contracts to transfer immovable property for consideration, for the purpose of Section 53A of the Transfer of Property Act, 1882, executed on or after the 2001 amendment came into force. If not registered, they have no effect for Section 53A.</td></tr>
+</table>
+<p>The State Government may exempt leases of up to five years with annual rent of up to Rs. 50 in a district (proviso to Section 17(1)). Several States have also added documents to Section 17 by local amendment, so check your State's text.</p>
+<h2>Key exceptions under Section 17(2)</h2>
+<ul>
+<li><strong>Clause (v):</strong> a document that does not itself create or transfer a right but only creates a right to obtain another document that will. This does not cover documents under Section 17(1A).</li>
+<li><strong>Clause (vi):</strong> a decree or order of a court, except a compromise decree or order that comprises immovable property other than the subject matter of the suit or proceeding.</li>
+<li><strong>Clause (vii):</strong> a grant of immovable property by the Government.</li>
+<li><strong>Clause (xi):</strong> an endorsement on a mortgage deed acknowledging payment of mortgage money, or a receipt for it, when it does not purport to extinguish the mortgage.</li>
+<li><strong>Clause (xii):</strong> a certificate of sale granted to the purchaser at a public auction by a civil or revenue officer.</li>
+<li><strong>Explanation:</strong> an agreement for sale does not need registration only because it recites payment of earnest money or of the price.</li>
+</ul>
+<h2>How it works in practice</h2>
+<ol>
+<li><strong>Check the document against Section 17(1)</strong> and against the Transfer of Property Act: a sale of tangible immovable property worth Rs. 100 or more (Section 54), a lease from year to year or above one year (Section 107), a gift of immovable property (Section 123) and most mortgages for Rs. 100 or more (Section 59) must be by registered instrument.</li>
+<li><strong>Pay stamp duty</strong> under the State stamp law before presentation.</li>
+<li><strong>Present it in time</strong> before the Sub-Registrar within four months of execution (Section 23).</li>
+<li><strong>If an agreement for sale is meant to protect possession</strong> under Section 53A of the Transfer of Property Act, register it (Section 17(1A)).</li>
+</ol>
+<h2>Time limits</h2>
+<ul>
+<li><strong>Section 23:</strong> no document other than a will is accepted for registration unless presented within four months from the date of execution. A copy of a decree or order may be presented within four months from the date it was made or, if appealable, from the date it became final.</li>
+<li><strong>Section 24:</strong> where several persons execute at different times, the document may be presented within four months of each execution.</li>
+<li><strong>Section 25:</strong> if the delay is due to urgent necessity or unavoidable accident and does not exceed a further four months, the Registrar may accept it on payment of a fine of up to ten times the registration fee.</li>
+</ul>
+<h2>Effect of non-registration: Section 49</h2>
+<p>A document required to be registered by Section 17 or by the Transfer of Property Act does not affect the immovable property in it, and is not received as evidence of any transaction affecting that property, unless it is registered. Under the proviso, an unregistered document may still be received as evidence of a contract in a suit for specific performance, or as evidence of a collateral transaction that does not itself need a registered instrument.</p>
+<h2>Rules to remember</h2>
+<ul>
+<li><strong>Wills need not be registered;</strong> registration is optional (Section 18).</li>
+<li><strong>Four months from execution,</strong> plus at most four more months with a fine (Sections 23 and 25).</li>
+<li><strong>An unregistered agreement for sale</strong> executed after the 2001 amendment gives no Section 53A protection.</li>
+<li><strong>Collateral purpose is narrow:</strong> the unregistered document cannot be used to prove the transfer itself.</li>
+</ul>
+<p>See the <a href="/sale-deed-format">sale deed format</a> and the <a href="/agreement-for-sale-format">agreement for sale format</a>.</p>`,
+    faq: [
+      { q: 'Which documents must be registered under Section 17 of the Registration Act?', a: 'Gifts of immovable property, other non-testamentary instruments creating or ending rights in immovable property worth Rs. 100 or more, receipts of consideration for them, leases from year to year or above one year, assignments of such decrees or awards, and agreements for sale relied on under Section 53A TPA.' },
+      { q: 'What is the time limit to register a document?', a: 'Four months from the date of execution under Section 23 of the Registration Act, 1908. The Registrar may accept it up to four months later on a fine of up to ten times the registration fee, if the delay was due to urgent necessity or unavoidable accident (Section 25).' },
+      { q: 'Can an unregistered document be used as evidence?', a: 'Under the proviso to Section 49, it may be received as evidence of a contract in a suit for specific performance, or of a collateral transaction that does not itself need registration. It cannot affect the immovable property.' },
+    ],
+    sources: [
+      { label: 'Registration Act, 1908: Sections 17, 18, 23, 24, 25 and 49 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/2190' },
+      { label: 'Transfer of Property Act, 1882: Sections 53A, 54, 59, 107 and 123 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/12924' },
+    ],
+    checkedAgainst: 'the Registration Act, 1908 (Sections 17, 18, 23, 24, 25 and 49) and the Transfer of Property Act, 1882 (Sections 53A, 54, 59, 107 and 123)',
+    cta: 'Draft your next matter in DifAi',
+  },
+  {
+    slug: 'caveat-under-section-148a-cpc',
+    kind: 'guide',
+    nav: null,
+    crumb: 'Caveat under Section 148A',
+    updated: '2026-11-30',
+    published: '2026-11-30',
+    title: 'Caveat under Section 148A CPC: Rules and Validity | DifAi',
+    description:
+      'Caveat under Section 148A CPC: who may lodge it, notice to the likely applicant by registered post, the court\'s notice, and the 90-day validity.',
+    h1: 'Caveat under Section 148A of the CPC',
+    answer:
+      'Under Section 148A of the Code of Civil Procedure, 1908, any person claiming a right to appear on an application expected or made in a suit or proceeding may lodge a caveat. The caveator must serve notice of it by registered post, acknowledgment due, on the likely applicant. The court must give the caveator notice of the application. The caveat lapses after 90 days unless the application is made.',
+    body: `
+<h2>Section 148A at a glance</h2>
+<table>
+<tr><th>Sub-section</th><th>What it says</th></tr>
+<tr><td>148A(1)</td><td>Where an application is expected to be made, or has been made, in a suit or proceeding instituted or about to be instituted in a court, any person claiming a right to appear before the court on the hearing of that application may lodge a caveat.</td></tr>
+<tr><td>148A(2)</td><td>The caveator serves notice of the caveat by registered post, acknowledgment due, on the person who has made or is expected to make the application.</td></tr>
+<tr><td>148A(3)</td><td>If an application is filed after the caveat is lodged, the court serves notice of the application on the caveator.</td></tr>
+<tr><td>148A(4)</td><td>Once served with notice of the caveat, the applicant must at once give the caveator, at the caveator's expense, a copy of the application and of any papers or documents filed or to be filed in support.</td></tr>
+<tr><td>148A(5)</td><td>The caveat does not remain in force after 90 days from the date it was lodged, unless the application is made within that period.</td></tr>
+</table>
+<h2>How it works in practice</h2>
+<ol>
+<li><strong>Identify the court and the expected application.</strong> Name the suit, appeal or proceeding and the order likely to be challenged, such as a decree you have won or an order in your favour.</li>
+<li><strong>Lodge the caveat</strong> in the court where the application is expected, with the court fee fixed under the State court-fees law.</li>
+<li><strong>Serve the likely applicant</strong> with notice of the caveat by registered post, acknowledgment due (Section 148A(2)). Keep the receipt and the acknowledgment card.</li>
+<li><strong>Watch for the application.</strong> The court must give you notice of it (Section 148A(3)), and the applicant must give you copies of the papers at your expense (Section 148A(4)).</li>
+<li><strong>Diary the 90th day.</strong> If no application is made by then, the caveat lapses. In practice, a fresh caveat is lodged if the risk continues.</li>
+</ol>
+<h2>Time limit</h2>
+<ul>
+<li><strong>Section 148A(5):</strong> 90 days from the date of lodging. The Limitation Act sets no separate period for lodging a caveat.</li>
+</ul>
+<h2>Rules to remember</h2>
+<ul>
+<li><strong>Who may lodge:</strong> any person claiming a right to appear on the hearing of the application, not only a party already on record.</li>
+<li><strong>Service is the caveator's job</strong> under Section 148A(2), by registered post, acknowledgment due.</li>
+<li><strong>Copies are the applicant's job</strong> under Section 148A(4), at the caveator's cost.</li>
+<li><strong>Section 148A is in the CPC</strong> and applies to civil courts. For other forums, check that forum's own rules.</li>
+</ul>
+<p>See the <a href="/caveat-petition-format">caveat petition format</a>, and the <a href="/temporary-injunction-application-format">temporary injunction application format</a> for the kind of application a caveat usually guards against.</p>`,
+    faq: [
+      { q: 'How long is a caveat valid under Section 148A CPC?', a: 'Ninety days from the date it is lodged, under Section 148A(5). If the expected application is not made within that period, the caveat lapses.' },
+      { q: 'Who must serve notice of the caveat?', a: 'The caveator. Under Section 148A(2), the caveator serves notice of the caveat by registered post, acknowledgment due, on the person who has made or is expected to make the application.' },
+      { q: 'What must the applicant do after receiving notice of a caveat?', a: 'Under Section 148A(4), the applicant must at once give the caveator, at the caveator\'s expense, a copy of the application and of the papers filed or to be filed in support. The court also serves notice of the application on the caveator (Section 148A(3)).' },
+    ],
+    sources: [
+      { label: 'Code of Civil Procedure, 1908: Section 148A (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/2191' },
+    ],
+    checkedAgainst: 'the Code of Civil Procedure, 1908 (Section 148A)',
+    cta: 'Draft your next matter in DifAi',
+  },
+  {
+    slug: 'succession-certificate-vs-legal-heir-certificate',
+    kind: 'guide',
+    nav: null,
+    crumb: 'Succession vs legal heir cert.',
+    updated: '2026-11-30',
+    published: '2026-11-30',
+    title: 'Succession Certificate vs Legal Heir Certificate | DifAi',
+    description:
+      'A succession certificate is a District Judge\'s grant for debts and securities (Part X, Succession Act); a legal heir certificate is from revenue officers.',
+    h1: 'Succession certificate and legal heir certificate: the difference',
+    answer:
+      'A succession certificate is granted by the District Judge under Part X of the Indian Succession Act, 1925 (Sections 370 to 390). It lets the holder collect a deceased person\'s debts and securities, such as deposits and shares. A legal heir certificate is issued by State revenue authorities under executive orders; no central Act governs it. It identifies the heirs but carries no statutory protection for debtors.',
+    body: `
+<h2>The difference at a glance</h2>
+<table>
+<tr><th>Point</th><th>Succession certificate</th><th>Legal heir certificate</th></tr>
+<tr><td>Basis</td><td>Part X, Indian Succession Act, 1925 (Sections 370 to 390)</td><td>Executive orders of each State; no central statute</td></tr>
+<tr><td>Issued by</td><td>The District Judge where the deceased ordinarily resided at death or, if there was no fixed residence, where any of the property is found (Section 371)</td><td>State revenue authorities, as each State's orders provide</td></tr>
+<tr><td>Covers</td><td>Debts and securities of the deceased, as listed in the certificate (Section 370). Securities include shares, debentures and Government securities.</td><td>Identifies who the heirs are. It does not list or deal with property.</td></tr>
+<tr><td>Procedure</td><td>Signed and verified petition (Section 372), notice and hearing, summary decision (Section 373); security may be required (Section 375)</td><td>Set by each State's orders. Check with the local revenue office.</td></tr>
+<tr><td>Effect</td><td>Conclusive against persons owing the debts; a debtor who pays the holder in good faith is fully discharged (Section 381)</td><td>Depends on the department or institution that accepts it</td></tr>
+<tr><td>Challenge</td><td>Revocation for cause (Section 383); appeal to the High Court against grant, refusal or revocation (Section 384)</td><td>As provided in the State's orders</td></tr>
+</table>
+<h2>When each is used</h2>
+<ul>
+<li><strong>Succession certificate:</strong> to recover a debt owed to the deceased, or to transfer securities, where the debtor or company insists on it. Under Section 214, a court will not decree payment of a debt to a person claiming on succession to the deceased unless that person produces a probate, letters of administration, a succession certificate specifying the debt, or another grant listed in that section.</li>
+<li><strong>Legal heir certificate:</strong> commonly asked for by departments and offices to show who the heirs are, for example for service or pension matters. It is not a grant under the Indian Succession Act and is not proof of title.</li>
+<li><strong>Immovable property:</strong> a succession certificate does not deal with land or buildings. It covers only debts and securities.</li>
+</ul>
+<h2>How a succession certificate is obtained</h2>
+<ol>
+<li><strong>Petition the District Judge</strong> with jurisdiction under Section 371, stating the time of death, the ordinary residence, the family or near relatives, the petitioner's right, that no bar under Section 370 applies, and the debts and securities claimed (Section 372).</li>
+<li><strong>Pay court fee</strong> on the value of the debts and securities under the State court-fees law.</li>
+<li><strong>Notice and hearing:</strong> the Judge fixes a hearing, issues notice as the Judge thinks fit, and decides the right summarily (Section 373).</li>
+<li><strong>Give security</strong> if the Judge requires it (Section 375), and collect the certificate.</li>
+</ol>
+<h2>Time limits</h2>
+<ul>
+<li><strong>Part X fixes no period</strong> for applying for a succession certificate. Whether Article 137 of the Limitation Act, 1963 applies, and from when, is not settled in all High Courts; check the latest position in your High Court.</li>
+<li><strong>The debt itself must still be recoverable:</strong> the limitation for suing on the debt is not extended by applying for the certificate.</li>
+</ul>
+<h2>Probate and letters of administration, briefly</h2>
+<p>Probate (to an executor named in a will) and letters of administration (to an administrator) are granted under Part IX and cover the whole estate. A succession certificate cannot be granted for a debt or security where Section 212 or 213 requires probate or letters of administration (Section 370).</p>
+<h2>Rules to remember</h2>
+<ul>
+<li><strong>Debts and securities only,</strong> not immovable property (Section 370).</li>
+<li><strong>The District Judge grants it</strong> (Sections 371 and 372).</li>
+<li><strong>A legal heir certificate is a State administrative document,</strong> with no central statute behind it.</li>
+<li><strong>A debtor who pays the certificate holder in good faith is protected</strong> (Section 381).</li>
+</ul>
+<p>See the <a href="/succession-certificate-format">succession certificate format</a> and the <a href="/probate-petition-format">probate petition format</a>.</p>`,
+    faq: [
+      { q: 'Who grants a succession certificate?', a: 'The District Judge within whose jurisdiction the deceased ordinarily resided at the time of death, or, if there was no fixed residence, where any part of the property is found (Section 371, Indian Succession Act, 1925).' },
+      { q: 'Is a legal heir certificate the same as a succession certificate?', a: 'No. A legal heir certificate is issued by State revenue authorities under executive orders and only identifies the heirs. A succession certificate is a court grant under Part X of the Indian Succession Act, 1925 for collecting debts and securities.' },
+      { q: 'Does a succession certificate cover land or a house?', a: 'No. Under Section 370 of the Indian Succession Act, 1925 it is granted for debts and securities of the deceased, such as deposits, shares and debentures, not immovable property.' },
+    ],
+    sources: [
+      { label: 'Indian Succession Act, 1925: Sections 212, 213, 214 and 370 to 390 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/2385' },
+      { label: 'Limitation Act, 1963: Article 137 of the Schedule (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/1565' },
+    ],
+    checkedAgainst: 'the Indian Succession Act, 1925 (Sections 212, 213, 214, 370 to 390) and the Limitation Act, 1963 (Article 137)',
+    cta: 'Draft your next matter in DifAi',
+  },
+  {
+    slug: 'bailable-vs-non-bailable-offence',
+    kind: 'guide',
+    nav: null,
+    crumb: 'Bailable vs non-bailable',
+    updated: '2026-11-30',
+    published: '2026-11-30',
+    title: 'Bailable vs Non-Bailable Offence: BNSS 478, 480 | DifAi',
+    description:
+      'For a bailable offence, bail is a right under Section 478 BNSS; for a non-bailable one it is discretion under Section 480. How to check the First Schedule.',
+    h1: 'Bailable and non-bailable offences: the difference',
+    answer:
+      'Under Section 2(1)(c) of the BNSS (old CrPC Section 2(a)), a bailable offence is one shown as bailable in the First Schedule or made bailable by any other law; every other offence is non-bailable. For a bailable offence, bail is a right under Section 478 (old 436). For a non-bailable offence, bail is at the court\'s discretion under Section 480 (old 437) or 483.',
+    body: `
+<h2>The difference at a glance (BNSS, 2023)</h2>
+<table>
+<tr><th>Point</th><th>Bailable offence</th><th>Non-bailable offence</th></tr>
+<tr><td>Definition</td><td>Section 2(1)(c): shown as bailable in the First Schedule, or made bailable by any other law for the time being in force</td><td>Section 2(1)(c): any offence other than a bailable offence</td></tr>
+<tr><td>Bail</td><td>A right. A person who is prepared to give bail "shall be released on bail" (Section 478(1))</td><td>Discretion. The person "may be released on bail" (Section 480(1)), subject to the bars in that section</td></tr>
+<tr><td>Who releases</td><td>The officer in charge of the police station, or the court before which the person appears or is brought</td><td>The officer in charge or a court other than the High Court or Court of Session (Section 480); the Sessions Court or High Court (Section 483)</td></tr>
+<tr><td>Surety</td><td>The officer or court may release on a bond without surety, and must do so for an indigent person (Section 478(1), first proviso)</td><td>As the court directs</td></tr>
+<tr><td>Conditions</td><td>Only the terms of the bond or bail bond</td><td>Mandatory conditions under Section 480(3) for offences punishable with 7 years or more, or under Chapters VI, VII or XVII of the BNS; the court may add others</td></tr>
+<tr><td>When bail can be refused</td><td>Only where the person earlier failed to keep the time and place of attendance in the bond, in the same case (Section 478(2))</td><td>A Magistrate cannot grant it where there are reasonable grounds to believe the offence is punishable with death or life imprisonment, or for certain repeat offenders, unless the accused is a child, a woman, or sick or infirm (Section 480(1))</td></tr>
+<tr><td>Old CrPC sections</td><td>2(a) and 436</td><td>2(a), 437 and 439</td></tr>
+</table>
+<h2>How to check whether an offence is bailable</h2>
+<ul>
+<li><strong>First Schedule, Part I:</strong> each BNS offence has its own entry, with separate columns for punishment, cognizable or non-cognizable, bailable or non-bailable, and the court that tries it.</li>
+<li><strong>First Schedule, Part II:</strong> for offences under other laws. Punishable with imprisonment for less than three years or with fine only: bailable. Three years or more, life imprisonment or death: non-bailable.</li>
+<li><strong>The special law first:</strong> if the other Act itself says whether an offence is bailable, that governs (Section 2(1)(c)).</li>
+</ul>
+<table>
+<tr><th>Example (BNS, 2023)</th><th>Cognizable?</th><th>Bailable?</th></tr>
+<tr><td>Murder (Section 103)</td><td>Cognizable</td><td>Non-bailable</td></tr>
+<tr><td>Rash driving or riding on a public way (Section 281)</td><td>Cognizable</td><td>Bailable</td></tr>
+<tr><td>Voluntarily causing hurt (Section 115(2))</td><td>Non-cognizable</td><td>Bailable</td></tr>
+</table>
+<h2>Getting bail for a bailable offence in practice</h2>
+<ol>
+<li><strong>Check every section in the FIR or complaint.</strong> Section 478 applies only to a person who is not accused of a non-bailable offence. If even one section is non-bailable, the application goes under Section 480 or 483.</li>
+<li><strong>Offer bail at the police station.</strong> If the person is arrested or detained without warrant, the officer in charge must release them once they are prepared to give bail (Section 478(1)).</li>
+<li><strong>Apply in court if produced.</strong> The court must release the person on bail at any stage of the proceeding.</li>
+<li><strong>Ask for release on a bond if the person cannot find a surety.</strong> If they cannot give a bail bond within a week of arrest, the officer or court may presume they are indigent (Explanation to Section 478(1)).</li>
+<li><strong>For a non-bailable offence,</strong> draft a full application with the grounds from the <a href="/bail-application-format">bail application format</a>.</li>
+</ol>
+<h2>Time limits that apply</h2>
+<ul>
+<li><strong>No limitation period:</strong> bail may be sought at any time while in police custody or at any stage of the proceeding (Section 478(1)).</li>
+<li><strong>One week:</strong> inability to give a bail bond within a week of arrest is a sufficient ground to presume indigence (Explanation to Section 478(1)).</li>
+<li><strong>60 days:</strong> in a case triable by a Magistrate, if the case of a person accused of a non-bailable offence is not concluded within 60 days from the first date fixed for evidence, an accused in custody for the whole period shall be released on bail, unless the Magistrate records reasons otherwise (Section 480(6)).</li>
+<li><strong>Half the maximum sentence:</strong> an undertrial detained for half the maximum term (one-third for a first-time offender) is released under Section 479 (old 436A), subject to its exceptions.</li>
+</ul>
+<h2>Rules to remember</h2>
+<ul>
+<li><strong>Bailable is not the same as non-cognizable.</strong> They are separate columns in the First Schedule. Rash driving is cognizable but bailable.</li>
+<li><strong>Non-bailable does not mean no bail.</strong> It means bail is at the court\'s discretion, not a right.</li>
+<li><strong>Anticipatory bail is only for non-bailable offences</strong> (Section 482(1)). For a bailable offence, bail is available on arrest as of right.</li>
+<li><strong>Breaking bond terms has a cost.</strong> The court may refuse bail later in the same case, and may still recover the penalty under Section 491 (Section 478(2)).</li>
+<li><strong>Special Acts can change the position.</strong> Check the special statute for its own bail rules before filing.</li>
+</ul>
+<p>For bail stages and courts, see <a href="/bail-vs-anticipatory-bail">bail vs anticipatory bail</a>; for the other First Schedule column, see <a href="/cognizable-vs-non-cognizable-offence">cognizable vs non-cognizable offence</a>.</p>`,
+    faq: [
+      { q: 'What is the difference between a bailable and a non-bailable offence?', a: 'For a bailable offence, the accused has a right to be released on bail under Section 478 BNSS. For a non-bailable offence, bail is at the discretion of the court under Section 480 or 483 BNSS. The First Schedule shows which applies.' },
+      { q: 'Can bail be refused for a bailable offence?', a: 'As a rule, no. Under Section 478(2) BNSS the court may refuse bail only where the person earlier failed to keep the time and place of attendance in the bond in the same case.' },
+      { q: 'Is a bailable offence always non-cognizable?', a: 'No. Bailability and cognizability are separate columns in the First Schedule to the BNSS. For example, rash driving under Section 281 BNS is cognizable but bailable.' },
+    ],
+    sources: [
+      { label: 'Bharatiya Nagarik Suraksha Sanhita, 2023: Sections 2(1)(c), 478 to 483, 491 and the First Schedule (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/20099' },
+      { label: 'Bharatiya Nyaya Sanhita, 2023: Sections 103, 115 and 281 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/20062' },
+    ],
+    checkedAgainst: 'the Bharatiya Nagarik Suraksha Sanhita, 2023 (Sections 2, 478 to 483 and the First Schedule) and the Bharatiya Nyaya Sanhita, 2023',
+    cta: 'Draft your next matter in DifAi',
+  },
+  {
+    slug: 'section-482-crpc-section-528-bnss',
+    kind: 'guide',
+    nav: null,
+    crumb: 'Section 528 BNSS (old 482)',
+    updated: '2026-11-30',
+    published: '2026-11-30',
+    title: 'Section 528 BNSS (Old 482 CrPC): Inherent Powers | DifAi',
+    description:
+      "Section 528 BNSS keeps the High Court's inherent powers under old Section 482 CrPC: to give effect to orders, prevent abuse of process, secure justice.",
+    h1: 'Section 528 BNSS: the old Section 482 CrPC',
+    answer:
+      'Section 528 of the Bharatiya Nagarik Suraksha Sanhita, 2023 replaces Section 482 CrPC. It saves the inherent powers of the High Court to make orders needed to give effect to any order under the Sanhita, to prevent abuse of the process of any court, or otherwise to secure the ends of justice. It is the usual basis of a petition to quash an FIR or criminal proceedings.',
+    body: `
+<h2>Section 528 BNSS and Section 482 CrPC compared</h2>
+<table>
+<tr><th>Point</th><th>Section 482 CrPC</th><th>Section 528 BNSS</th></tr>
+<tr><td>Heading</td><td>Saving of inherent powers of High Court</td><td>Saving of inherent powers of High Court</td></tr>
+<tr><td>Opening words</td><td>Nothing in this Code shall be deemed to limit or affect the inherent powers of the High Court</td><td>The same, with "this Sanhita" in place of "this Code"</td></tr>
+<tr><td>Purpose 1</td><td>To make orders needed to give effect to any order under the Code</td><td>To make orders needed to give effect to any order under the Sanhita</td></tr>
+<tr><td>Purpose 2</td><td>To prevent abuse of the process of any Court</td><td>Same</td></tr>
+<tr><td>Purpose 3</td><td>Otherwise to secure the ends of justice</td><td>Same</td></tr>
+<tr><td>Which court</td><td>High Court only</td><td>High Court only</td></tr>
+<tr><td>In force</td><td>Until 30 June 2024</td><td>From 1 July 2024</td></tr>
+</table>
+<h2>The three purposes</h2>
+<ul>
+<li><strong>To give effect to an order under the Sanhita:</strong> where an order already passed needs a further direction before it can work.</li>
+<li><strong>To prevent abuse of the process of any court:</strong> where a criminal process is being used for a purpose it was not meant for, such as pressing a purely civil dispute or harassing the accused.</li>
+<li><strong>Otherwise to secure the ends of justice:</strong> the residual purpose, for a case the specific provisions do not cover.</li>
+</ul>
+<p>The section confers no new power. It says that nothing in the Sanhita limits or affects the High Court\'s inherent powers, which exist apart from the statute.</p>
+<h2>When it is used</h2>
+<ul>
+<li>To quash an FIR, so that the investigation stops.</li>
+<li>To quash a charge sheet (police report), a private complaint, or a summoning order.</li>
+<li>To quash criminal proceedings pending before a Magistrate or Sessions Court.</li>
+<li>To stay the investigation or the proceedings while the petition is pending, through a separate stay petition.</li>
+<li>Where the parties have settled, courts have quashed proceedings in some cases even for offences that cannot be compounded. Check the latest Supreme Court position, especially for serious offences.</li>
+</ul>
+<p><strong>Article 226 alternative:</strong> the High Court\'s writ jurisdiction under Article 226 of the Constitution can also be invoked against an FIR, and some petitions invoke both.</p>
+<h2>Filing a quash petition in practice</h2>
+<ol>
+<li><strong>Identify what is to be quashed:</strong> the FIR number, police station and sections, or the case number and court.</li>
+<li><strong>Check the other remedies first:</strong> compounding under Section 359 BNSS (old 320) for a compoundable offence, or revision under Sections 438 and 442 (old 397 and 401) against an order. Explain in the petition why the inherent power is needed.</li>
+<li><strong>Draft the petition:</strong> cause title under Section 528 BNSS, facts, lettered grounds, prayer and a supporting affidavit, with a stay petition if needed.</li>
+<li><strong>Annex the record:</strong> the FIR, the charge sheet or complaint, and the order challenged.</li>
+<li><strong>Make the right parties respondents:</strong> the State, through the police station or Public Prosecutor, and the complainant, as your High Court\'s rules require.</li>
+</ol>
+<h2>Time limits</h2>
+<ul>
+<li><strong>No period of limitation is prescribed</strong> for a petition under Section 528 BNSS. Explain any delay in the petition, because the High Court can weigh it.</li>
+<li><strong>Criminal revision:</strong> 90 days from the order under Article 131 of the Schedule to the Limitation Act, 1963.</li>
+</ul>
+<h2>Rules to remember</h2>
+<ul>
+<li><strong>Section 482 BNSS is now anticipatory bail.</strong> Cite the inherent power as "Section 528 BNSS (old Section 482 CrPC)".</li>
+<li><strong>Only the High Court has this power.</strong> A Sessions Court or Magistrate cannot act under Section 528.</li>
+<li><strong>Disclose any earlier petition</strong> on the same FIR or proceeding, and its result.</li>
+<li><strong>Old rulings still help.</strong> Section 528 repeats Section 482 almost word for word, so check the heading of any old precedent and cite both numbers.</li>
+</ul>
+<p>Draft from the <a href="/quash-petition-format">quash petition format</a>; if your client fears arrest, see the <a href="/anticipatory-bail-format">anticipatory bail format</a>.</p>`,
+    faq: [
+      { q: 'What is Section 482 CrPC in BNSS?', a: 'Section 528 BNSS. It saves the inherent powers of the High Court in almost the same words. Section 482 BNSS now deals with anticipatory bail.' },
+      { q: 'Can a Sessions Court exercise power under Section 528 BNSS?', a: 'No. Section 528 saves the inherent powers of the High Court only. A Sessions Court can be approached in revision under Section 438 BNSS (old 397 CrPC).' },
+      { q: 'Is there a time limit to file a quash petition?', a: 'No period of limitation is prescribed for a petition under Section 528 BNSS. Delay should still be explained, because the High Court can take it into account.' },
+    ],
+    sources: [
+      { label: 'Bharatiya Nagarik Suraksha Sanhita, 2023: Sections 359, 438, 442, 482 and 528 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/20099' },
+      { label: 'Limitation Act, 1963: Schedule, Article 131 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/1565' },
+      { label: 'Constitution of India: Article 226 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/15240' },
+    ],
+    checkedAgainst: 'the Bharatiya Nagarik Suraksha Sanhita, 2023 (Section 528), the Code of Criminal Procedure, 1973 (Section 482) and the Limitation Act, 1963',
+    cta: 'Draft your next matter in DifAi',
+  },
+  {
+    slug: 'maintenance-under-section-144-bnss',
+    kind: 'guide',
+    nav: null,
+    crumb: 'Maintenance under 144 BNSS',
+    updated: '2026-11-30',
+    published: '2026-11-30',
+    title: 'Maintenance under Section 144 BNSS (Old 125 CrPC) | DifAi',
+    description:
+      'Section 144 BNSS: who can claim maintenance, conditions, interim relief within 60 days, where to file under Section 145, recovering arrears in one year.',
+    h1: 'Maintenance under Section 144 BNSS',
+    answer:
+      'Under Section 144 of the BNSS (old Section 125 CrPC), a Magistrate of the first class may order a person with sufficient means who neglects or refuses to maintain his wife, child or parent, unable to maintain themselves, to pay a monthly allowance. Interim maintenance can be ordered while the case is pending, and should be decided, as far as possible, within 60 days of notice.',
+    body: `
+<h2>Section 144 BNSS at a glance</h2>
+<table>
+<tr><th>Provision</th><th>What it says</th><th>Old CrPC</th></tr>
+<tr><td>144(1)(a)</td><td>Wife, unable to maintain herself. "Wife" includes a woman divorced by or from her husband who has not remarried (Explanation).</td><td>125(1)(a)</td></tr>
+<tr><td>144(1)(b)</td><td>Legitimate or illegitimate child, married or not, unable to maintain itself.</td><td>125(1)(b), which said "minor child"</td></tr>
+<tr><td>144(1)(c)</td><td>Legitimate or illegitimate child, not a married daughter, who has attained majority and is unable to maintain itself because of a physical or mental abnormality or injury.</td><td>125(1)(c)</td></tr>
+<tr><td>144(1)(d)</td><td>Father or mother, unable to maintain himself or herself.</td><td>125(1)(d)</td></tr>
+<tr><td>144(1), first proviso</td><td>The father of a female child may be ordered to pay until she attains majority, if her husband, if married, lacks sufficient means.</td><td>125(1), first proviso</td></tr>
+<tr><td>144(1), second and third provisos</td><td>Interim maintenance and the expenses of the proceeding while the case is pending; the application to be disposed of, as far as possible, within 60 days of service of notice.</td><td>125(1), second and third provisos</td></tr>
+<tr><td>144(2)</td><td>Payable from the date of the order or, if the Magistrate so orders, from the date of the application.</td><td>125(2)</td></tr>
+<tr><td>144(3)</td><td>On default without sufficient cause, a warrant to levy the amount as a fine, and imprisonment up to one month for each month unpaid, or until payment.</td><td>125(3)</td></tr>
+<tr><td>144(4), (5)</td><td>No allowance to a wife living in adultery, refusing without sufficient reason to live with her husband, or living separately by mutual consent; on proof, the order is cancelled.</td><td>125(4), (5)</td></tr>
+<tr><td>145</td><td>Where to file, and how evidence is taken.</td><td>126</td></tr>
+</table>
+<h2>What must be shown</h2>
+<ul>
+<li><strong>The relationship:</strong> wife, child, father or mother of the respondent.</li>
+<li><strong>Sufficient means:</strong> the respondent can pay.</li>
+<li><strong>Neglect or refusal:</strong> the respondent has neglected or refused to maintain the claimant.</li>
+<li><strong>Inability:</strong> the claimant cannot maintain himself, herself or itself.</li>
+</ul>
+<h2>Where to file: Section 145 and the Family Court</h2>
+<ul>
+<li><strong>Venue (Section 145(1)):</strong> in any district where the respondent is, where he or his wife resides, or where he last resided with his wife (or with the mother of an illegitimate child).</li>
+<li><strong>Forum:</strong> a Magistrate of the first class. Where a Family Court is set up, it hears these cases instead, under Section 7(2)(a) of the Family Courts Act, 1984.</li>
+<li><strong>Evidence (Section 145(2)):</strong> taken in the respondent\'s presence or that of his pleader. If he wilfully avoids service or neglects to attend, the case may be heard ex parte.</li>
+</ul>
+<h2>How it works in practice</h2>
+<ol>
+<li><strong>File the petition</strong> with the relationship, neglect, the respondent\'s means, the claimant\'s needs and the amount, plus the affidavit of assets and liabilities in the format the Supreme Court has prescribed.</li>
+<li><strong>Ask for interim maintenance</strong> and expenses, in the petition or a separate application.</li>
+<li><strong>Serve notice.</strong> The 60-day period for the interim application runs from service of notice on the respondent.</li>
+<li><strong>Lead evidence</strong> on means and needs. Ask for the allowance from the date of the application, not only the date of the order.</li>
+<li><strong>Enforce on default</strong> under Section 144(3); the order can be enforced by any Magistrate where the respondent is (Section 147, old 128).</li>
+</ol>
+<h2>Time limits</h2>
+<ul>
+<li><strong>Filing:</strong> Section 144 sets no period for filing the petition.</li>
+<li><strong>Interim maintenance:</strong> decided, as far as possible, within 60 days of service of notice (third proviso to Section 144(1)).</li>
+<li><strong>Arrears:</strong> no warrant can issue for any amount unless an application to levy it is made within one year from the date it became due (first proviso to Section 144(3)).</li>
+</ul>
+<h2>Rules to remember</h2>
+<ul>
+<li><strong>Apply for arrears every year.</strong> Amounts more than a year old cannot be recovered by warrant under Section 144(3).</li>
+<li><strong>An offer to maintain is not always enough.</strong> If the husband marries another woman or keeps a mistress, that is a just ground for the wife to refuse to live with him (Explanation to Section 144(3)).</li>
+<li><strong>Clause (b) no longer says "minor".</strong> Check how your High Court reads it before claiming for an adult child outside clause (c).</li>
+<li><strong>The amount can change.</strong> Apply for alteration under Section 146 (old 127) on a change in circumstances.</li>
+<li><strong>Alternatives:</strong> a Hindu claimant may also sue under the Hindu Adoptions and Maintenance Act, 1956, and in a pending case under the Hindu Marriage Act, 1955 either spouse may seek maintenance under Section 24 of that Act.</li>
+</ul>
+<p>Draft from the <a href="/maintenance-petition-format">maintenance petition format</a>; if divorce is also in issue, see the <a href="/divorce-petition-format">divorce petition format</a>.</p>`,
+    faq: [
+      { q: 'Who can claim maintenance under Section 144 BNSS?', a: 'A wife (including a divorced wife who has not remarried), a child unable to maintain itself, an adult child unable to do so because of a physical or mental abnormality or injury (not a married daughter), and a father or mother, each unable to maintain themselves.' },
+      { q: 'Is there a time limit to recover unpaid maintenance?', a: 'Yes. Under the first proviso to Section 144(3) BNSS, no warrant can be issued for an amount unless an application to levy it is made within one year from the date it became due.' },
+      { q: 'Where can a Section 144 BNSS petition be filed?', a: 'Under Section 145(1), in any district where the respondent is, where he or his wife resides, or where he last resided with his wife or the mother of the illegitimate child. A Family Court hears it where one exists.' },
+    ],
+    sources: [
+      { label: 'Bharatiya Nagarik Suraksha Sanhita, 2023: Sections 144 to 147 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/20099' },
+      { label: 'Family Courts Act, 1984: Section 7 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/1844' },
+      { label: 'Hindu Marriage Act, 1955: Section 24 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/1560' },
+    ],
+    checkedAgainst: 'the Bharatiya Nagarik Suraksha Sanhita, 2023 (Sections 144 to 147), the Code of Criminal Procedure, 1973 (Sections 125 to 128) and the Family Courts Act, 1984',
+    cta: 'Draft your next matter in DifAi',
+  },
+  {
+    slug: 'mutual-consent-divorce-section-13b',
+    kind: 'guide',
+    nav: null,
+    crumb: 'Mutual consent divorce (13B)',
+    updated: '2026-11-30',
+    published: '2026-11-30',
+    title: 'Mutual Consent Divorce under Section 13B HMA | DifAi',
+    description:
+      'Section 13B HMA: one year living apart, a joint first motion, the second motion 6 to 18 months later, and the Family Court. Steps, time limits and appeal.',
+    h1: 'Mutual consent divorce under Section 13B',
+    answer:
+      'Under Section 13B of the Hindu Marriage Act, 1955, both spouses jointly petition for divorce on the grounds that they have lived separately for one year or more, cannot live together, and have agreed that the marriage should be dissolved. The second motion is made not earlier than six months and not later than eighteen months after the petition is presented. A Family Court hears it where one exists.',
+    body: `
+<h2>Section 13B at a glance</h2>
+<table>
+<tr><th>Stage</th><th>Provision</th><th>What the law requires</th></tr>
+<tr><td>Who files</td><td>13B(1)</td><td>Both parties to the marriage, together, in one petition</td></tr>
+<tr><td>Grounds</td><td>13B(1)</td><td>They have been living separately for a period of one year or more, they have not been able to live together, and they have mutually agreed that the marriage should be dissolved</td></tr>
+<tr><td>Court</td><td>13B(1), Section 19 HMA; Sections 7 and 8 Family Courts Act</td><td>The district court with jurisdiction under Section 19; where a Family Court is established for the area, only the Family Court</td></tr>
+<tr><td>First motion</td><td>13B(1)</td><td>Presentation of the joint petition</td></tr>
+<tr><td>Second motion</td><td>13B(2)</td><td>A motion by both parties, not earlier than six months and not later than eighteen months after the petition was presented, if it has not been withdrawn in the meantime</td></tr>
+<tr><td>Decree</td><td>13B(2)</td><td>After hearing the parties and making such inquiry as it thinks fit, if satisfied that the marriage was solemnised and the averments are true, the court passes a decree dissolving the marriage from the date of the decree</td></tr>
+<tr><td>Appeal</td><td>Section 19(2) Family Courts Act</td><td>No appeal lies from a decree or order of a Family Court passed with the consent of the parties</td></tr>
+</table>
+<h2>How it works in practice</h2>
+<ol>
+<li><strong>Settle the terms first.</strong> Permanent alimony, custody and access, stridhan and other property, and the withdrawal of any pending cases. Record them in writing.</li>
+<li><strong>File the joint petition</strong> before the court with jurisdiction under Section 19 HMA, for example where the marriage was solemnised or where the parties last resided together. Attach the affidavits of both parties and proof of the marriage.</li>
+<li><strong>Attend the first motion.</strong> The Family Court is bound to make efforts for a settlement (Section 9, Family Courts Act), so expect counselling or conciliation.</li>
+<li><strong>Wait at least six months</strong> from the date the petition was presented.</li>
+<li><strong>Move the second motion jointly</strong> within the six-to-eighteen-month window. Both parties must still consent.</li>
+<li><strong>Obtain the decree</strong> and a certified copy. The marriage is dissolved from the date of the decree.</li>
+</ol>
+<h2>Time limits</h2>
+<ul>
+<li><strong>One year apart:</strong> the parties must have lived separately for one year or more before the petition is presented (Section 13B(1)).</li>
+<li><strong>Six to eighteen months:</strong> the second motion is made not earlier than six months and not later than eighteen months after the petition was presented (Section 13B(2)).</li>
+<li><strong>Waiver of the six months:</strong> courts have allowed the six-month period to be waived in some cases. Check the latest Supreme Court position before asking for it.</li>
+<li><strong>Appeal:</strong> an appeal from a Family Court lies within 30 days (Section 19(3), Family Courts Act), but none lies from a decree passed with the consent of the parties (Section 19(2)).</li>
+</ul>
+<h2>Rules to remember</h2>
+<ul>
+<li><strong>Consent must last to the end.</strong> The second motion is a motion of both parties, and the petition must not have been withdrawn in the meantime.</li>
+<li><strong>Miss the eighteen months and the joint motion window closes.</strong> Diary the six-month and eighteen-month dates on the day the petition is filed.</li>
+<li><strong>Put every term in the petition or the settlement.</strong> The decree is the end of the matter, and no appeal lies from a consent decree.</li>
+<li><strong>Section 13B is for marriages under the Hindu Marriage Act.</strong> Marriages under the Special Marriage Act, 1954 have a similar route in Section 28 of that Act.</li>
+</ul>
+<p>Draft both motions from the <a href="/divorce-petition-format">divorce petition format</a>; for a maintenance claim, see the <a href="/maintenance-petition-format">maintenance petition format</a>.</p>`,
+    faq: [
+      { q: 'How long must spouses live apart before filing for mutual consent divorce?', a: 'One year or more before the joint petition is presented, under Section 13B(1) of the Hindu Marriage Act, 1955. They must also show they cannot live together and have agreed to dissolve the marriage.' },
+      { q: 'When can the second motion be filed?', a: 'Not earlier than six months and not later than eighteen months after the date the joint petition was presented, under Section 13B(2), provided the petition has not been withdrawn.' },
+      { q: 'Can the six-month waiting period be waived?', a: 'Courts have allowed it to be waived in some cases. The position depends on the facts and on Supreme Court rulings, so check the latest Supreme Court position before applying.' },
+    ],
+    sources: [
+      { label: 'Hindu Marriage Act, 1955: Sections 13B and 19 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/1560' },
+      { label: 'Family Courts Act, 1984: Sections 7, 8, 9 and 19 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/1844' },
+    ],
+    checkedAgainst: 'the Hindu Marriage Act, 1955 (Sections 13B and 19) and the Family Courts Act, 1984 (Sections 7 to 9 and 19)',
+    cta: 'Draft your next matter in DifAi',
+  },
+  {
+    slug: 'consumer-commission-pecuniary-jurisdiction',
+    kind: 'guide',
+    nav: null,
+    crumb: 'Consumer pecuniary limits',
+    updated: '2026-11-30',
+    published: '2026-11-30',
+    title: 'Consumer Commission Pecuniary Jurisdiction | DifAi',
+    description:
+      'District Commission up to Rs 50 lakh, State above Rs 50 lakh to Rs 2 crore, National above Rs 2 crore, on consideration paid. Venue, limitation, appeals.',
+    h1: 'Pecuniary jurisdiction of consumer commissions',
+    answer:
+      'Under Sections 34, 47 and 58 of the Consumer Protection Act, 2019, read with the Consumer Protection (Jurisdiction of the District Commission, the State Commission and the National Commission) Rules, 2021, the District Commission hears complaints where the consideration paid is up to Rs 50 lakh, the State Commission above Rs 50 lakh up to Rs 2 crore, and the National Commission above Rs 2 crore.',
+    body: `
+<h2>Which commission hears the complaint</h2>
+<table>
+<tr><th>Commission</th><th>Value of goods or services paid as consideration (2021 Rules)</th><th>Section</th><th>Limit in the Act as enacted</th><th>First appeal</th></tr>
+<tr><td>District Commission</td><td>Up to Rs 50 lakh</td><td>34(1)</td><td>Up to Rs 1 crore</td><td>State Commission, within 45 days (Section 41)</td></tr>
+<tr><td>State Commission</td><td>Above Rs 50 lakh, up to Rs 2 crore</td><td>47(1)(a)(i)</td><td>Above Rs 1 crore, up to Rs 10 crore</td><td>National Commission, within 30 days (Section 51(1))</td></tr>
+<tr><td>National Commission</td><td>Above Rs 2 crore</td><td>58(1)(a)(i)</td><td>Above Rs 10 crore</td><td>Supreme Court, within 30 days (Section 67)</td></tr>
+</table>
+<p>The Act lets the Central Government prescribe other values, and the 2021 Rules, notified in December 2021, did so. The test is the value paid as consideration, not the compensation claimed.</p>
+<h2>Territorial jurisdiction: Section 34(2)</h2>
+<p>A complaint before the District Commission can be filed where:</p>
+<ul>
+<li>the opposite party, or each of them, ordinarily resides, carries on business, has a branch office or personally works for gain (Section 34(2)(a));</li>
+<li>the cause of action arises, wholly or in part (Section 34(2)(c)); or</li>
+<li>the complainant resides or personally works for gain (Section 34(2)(d)).</li>
+</ul>
+<h2>Choosing the forum in practice</h2>
+<ol>
+<li><strong>Find the consideration paid.</strong> Take the price actually paid for the goods or services, from the invoice, receipts or bank record.</li>
+<li><strong>Match it to the table.</strong> Up to Rs 50 lakh goes to the District Commission, above Rs 50 lakh up to Rs 2 crore to the State Commission, above Rs 2 crore to the National Commission.</li>
+<li><strong>Choose the place.</strong> Under Section 34(2)(d), the complainant can file where they reside or personally work for gain.</li>
+<li><strong>Check limitation.</strong> Count two years from the date the cause of action arose, and attach a delay condonation application if it is late.</li>
+<li><strong>Plead both kinds of jurisdiction</strong> in the complaint: the amount paid, and the basis for the place.</li>
+</ol>
+<h2>Limitation and appeal periods</h2>
+<table>
+<tr><th>Step</th><th>Section</th><th>Period</th><th>Condition</th></tr>
+<tr><td>Complaint</td><td>69(1), (2)</td><td>2 years from the date the cause of action arose</td><td>Later complaint admitted only on sufficient cause, with reasons recorded</td></tr>
+<tr><td>Appeal, District to State Commission</td><td>41</td><td>45 days from the date of the order</td><td>Delay condonable on sufficient cause; an appellant ordered to pay must deposit 50% of that amount; no appeal from an order on a mediation settlement under Section 81(1)</td></tr>
+<tr><td>Appeal, State to National Commission (original complaints)</td><td>51(1)</td><td>30 days from the date of the order</td><td>Delay condonable on sufficient cause; 50% deposit of the amount ordered</td></tr>
+<tr><td>Appeal, National Commission to Supreme Court (original complaints)</td><td>67</td><td>30 days from the date of the order</td><td>Delay condonable on sufficient cause; 50% deposit of the amount ordered</td></tr>
+</table>
+<h2>Rules to remember</h2>
+<ul>
+<li><strong>Consideration paid, not compensation claimed,</strong> decides the commission. A large claim for a small purchase stays with the District Commission.</li>
+<li><strong>The limits can change again.</strong> They are set by rules, not by the Act itself. Check for any later notification before filing.</li>
+<li><strong>The complainant\'s own residence is a valid venue</strong> under Section 34(2)(d) of the 2019 Act.</li>
+<li><strong>A further appeal is narrow.</strong> A State Commission order passed in appeal can go to the National Commission only if the case involves a substantial question of law (Section 51(2)).</li>
+<li><strong>Budget for the pre-deposit.</strong> An appeal by a party ordered to pay is not entertained without depositing 50% of the amount.</li>
+<li><strong>A buyer for a commercial purpose is not a consumer</strong> under Section 2(7), unless the goods or services are used only to earn a livelihood by self-employment.</li>
+</ul>
+<p>Draft the complaint from the <a href="/consumer-complaint-format">consumer complaint format</a> and check the two-year deadline with the <a href="/limitation-calculator">limitation calculator</a>.</p>`,
+    faq: [
+      { q: 'What is the pecuniary jurisdiction of the District Consumer Commission?', a: 'Complaints where the value of goods or services paid as consideration does not exceed Rs 50 lakh, under Section 34(1) of the Consumer Protection Act, 2019 read with the 2021 jurisdiction rules.' },
+      { q: 'Is consumer commission jurisdiction based on the compensation claimed?', a: 'No. Under the Consumer Protection Act, 2019, pecuniary jurisdiction depends on the value of the goods or services paid as consideration, not on the compensation claimed.' },
+      { q: 'What is the time limit to appeal a District Commission order?', a: 'Forty-five days from the date of the order, to the State Commission under Section 41. A party ordered to pay must first deposit 50% of the amount. Delay can be condoned on sufficient cause.' },
+    ],
+    sources: [
+      { label: 'Consumer Protection Act, 2019: Sections 2(7), 34, 41, 47, 51, 58, 67 and 69, and the Consumer Protection (Jurisdiction of the District Commission, the State Commission and the National Commission) Rules, 2021 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/15256' },
+    ],
+    checkedAgainst: 'the Consumer Protection Act, 2019 (Sections 34, 41, 47, 51, 58, 67 and 69) and the Consumer Protection (Jurisdiction of the District Commission, the State Commission and the National Commission) Rules, 2021',
+    cta: 'Draft your next matter in DifAi',
   },
   {
     slug: 'pricing',

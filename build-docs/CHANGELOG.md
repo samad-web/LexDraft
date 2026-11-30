@@ -1,4 +1,5 @@
 # Changelog
+- feat(seo-aeo): guides batch 3 (10 legal-question guides) published + linked from index.html; maintenance-petition-format no longer says "Minor child" (BNSS 144(1)(b) dropped "minor").
 - fix(drafting-quality): stamp-duty notes in sale, gift, lease, mortgage, relinquishment, agreement for sale, partnership and both POA templates no longer tie the deed to Tamil Nadu; property deeds follow the State where the property is situated. DEPLOYED 2026-11-30 13:08 UTC (8ca48cb, ENGINE only, owner "deploy the engine"): compileall OK, container recreated (same token/network/volume/restart), /healthz ok (84 doc types), no TN stamp notes left inside the container; site 200, sign-in 400. Rollback lexdraft-engine:prev-20261130-130802.
 - DEPLOYED 2026-11-30 11:48 UTC (e1ef6ba, ENGINE only, owner "deploy the engine"): image rebuilt, compileall OK on py3.11, container recreated with same token/network/volume/restart policy; /healthz ok (84 doc types); 3 fixes verified inside the container. Rollback lexdraft-engine:prev-20261130-114839.
 
