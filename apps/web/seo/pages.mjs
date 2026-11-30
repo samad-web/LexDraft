@@ -665,6 +665,1781 @@ return [
     cta: 'Track limitation deadlines with DifAi',
   },
   {
+    slug: 'legal-notice-format',
+    kind: 'format',
+    crumb: 'Legal notice format',
+    updated: '2026-11-30',
+    published: '2026-11-30',
+    draft: true,
+    title: 'Legal Notice Format for Money Recovery and Demands | DifAi',
+    description: `Legal notice format for money recovery and other demands, in the order advocates send it, with each blank marked. ${FREE}`,
+    h1: 'Legal notice format',
+    answer:
+      "A legal notice is a written demand an advocate sends for a client before going to court. For most private claims no statute requires it, though Section 80 CPC and Section 138 NI Act do for their cases. Its essential parts are the date and mode of dispatch, the addressee, a subject line, the facts, the breach, an exact demand with a deadline, the consequence, and the advocate's signature.",
+    body: `
+<h2>The format</h2>
+<pre class="format">Dated: [Date of notice]
+By [Registered Post with Acknowledgment Due / Speed Post]
+Dispatch proof: [Postal receipt or tracking number]
+
+To,
+[Name of the addressee],
+[Full postal address of the addressee]
+
+LEGAL NOTICE
+
+Sub: Demand for [payment of Rs. ____/- due under ____ / the act your client requires]
+
+1. Under instructions from and on behalf of my client, [Name of the client], [son / daughter / wife of ____], residing at [Address of the client], I issue this notice to you as follows:
+
+2. My client is [who the client is]. You are [who the addressee is, and how the two are connected].
+
+3. [The transaction: the agreement, loan, sale, supply or service, its date and its terms.]
+
+4. [The obligation: what you agreed to pay or do, and by which date.]
+
+5. [The breach: what you failed to pay or do, and from which date.]
+
+6. [Earlier demands: the dates of calls, letters or messages asking you to pay, and your response, if any.]
+
+7. [The loss to my client, and how it is worked out.]
+
+8. I hereby DEMAND that you [pay / refund / deliver ____], being the principal sum of Rs. [Amount in figures]/- (Rupees [Amount in words] only), together with interest at [__]% a year from [Date] till the date of payment, within [Number] days of receipt of this notice.
+
+9. Should you fail to comply, my client shall be constrained to initiate [a civil suit for recovery / the specific proceeding] against you, at your risk as to costs and interest.
+
+10. The rights of my client are expressly reserved.
+
+11. A copy of this notice is retained in my office for record.
+
+[Name of the advocate]
+Advocate, Enrolment No. [Enrolment number]
+[Office address and phone number]
+Place: [Place]</pre>
+<h2>Parts of a legal notice</h2>
+<table>
+<tr><th>Part</th><th>What to write</th></tr>
+<tr><td>Date and mode</td><td>The date, how the notice is sent, and the postal receipt or tracking number. Keep the acknowledgment card when it comes back.</td></tr>
+<tr><td>Addressee</td><td>The full name and last known address of each person you will later sue. Use a second address line if there is one.</td></tr>
+<tr><td>Subject</td><td>One line naming the demand, such as "Demand for repayment of the hand loan of Rs. 3,00,000".</td></tr>
+<tr><td>Facts</td><td>The transaction, the obligation, the breach and earlier demands, in date order, one point per paragraph.</td></tr>
+<tr><td>Demand</td><td>The exact sum in figures and words, or the exact act. Show interest and costs separately from the principal.</td></tr>
+<tr><td>Deadline</td><td>A clear number of days from receipt. Where a statute fixes the period, use at least that period.</td></tr>
+<tr><td>Consequence</td><td>The specific proceeding your client will start, not a vague threat.</td></tr>
+<tr><td>Signature</td><td>The advocate's name, enrolment number, address and place. Keep an office copy.</td></tr>
+</table>
+<h2>Legal notice format for recovery of money</h2>
+<p>For a money claim, state the principal, the interest rate and the date interest runs from, and say what the principal is for (loan, unpaid invoices, deposit). Name the suit your client will file. If the claim rests on a written contract, promissory note or bill of exchange, a summary suit under Order XXXVII of the Code of Civil Procedure may be open in courts where that Order applies. If it is a commercial dispute under the Commercial Courts Act, 2015, Section 12A of that Act requires pre-institution mediation before the suit unless urgent interim relief is sought. A legal notice does not replace that mediation.</p>
+<p>A private legal notice does not stop or extend limitation. Count the limitation period from the date the claim arose. See <a href="/limitation-period-money-recovery-suit">limitation for money recovery suits</a>.</p>
+<h2>Legal notice format in Word, PDF, Tamil or Hindi</h2>
+<p>DifAi gives the finished notice as a Word file and as a PDF. A legal notice is not a High Court or Supreme Court filing, so DifAi can also translate it into any of 11 Indian languages: Hindi, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Bengali, Punjabi, Odia and Assamese.</p>
+<h2>Notices with their own format</h2>
+<p>Some notices follow a statute and need different contents and time limits: a notice to the Government under <a href="/section-80-cpc-notice">Section 80 CPC</a>, a <a href="/cheque-bounce-notice-section-138">cheque bounce notice under Section 138</a>, and a notice to quit under Section 106 of the Transfer of Property Act. For sending and proof of service, see <a href="/how-to-send-legal-notice-india">how to send a legal notice</a>.</p>
+<h2>Draft it in DifAi</h2>
+<p>Describe the facts in plain words. DifAi asks for anything missing, such as the addressee's address or the date the money fell due, and never invents a fact: what you have not told it stays as a marked blank. Download the notice in Word or PDF. See <a href="/legal-notice-drafting">legal notice drafting</a>.</p>`,
+    faq: [
+      { q: 'How many days should a legal notice give?', a: 'No statute fixes the period for an ordinary demand notice, so the advocate chooses a reasonable one, often 7 to 15 days from receipt. Where a statute fixes it, follow the statute: 15 days to pay under Section 138 NI Act, and two months before suing under Section 80 CPC.' },
+      { q: 'Does a legal notice extend the limitation period?', a: 'No. An ordinary legal notice does not stop or extend limitation. Only the period of a notice the law requires before suing, such as a Section 80 CPC notice, is left out of the count under Section 15(2) of the Limitation Act, 1963.' },
+      { q: 'Can a legal notice be sent in Tamil or Hindi?', a: 'Yes. No law requires a private legal notice to be in English. Use a language the addressee understands. DifAi can translate the finished notice into Tamil, Hindi and nine other Indian languages.' },
+    ],
+    sources: [
+      { label: 'Code of Civil Procedure, 1908, Section 80 and Order XXXVII (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/2191' },
+      { label: 'General Clauses Act, 1897, Section 27 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/2328' },
+      { label: 'Limitation Act, 1963, Section 15(2) (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/1565' },
+    ],
+    checkedAgainst: 'the Code of Civil Procedure, 1908, the General Clauses Act, 1897, the Limitation Act, 1963 and the Commercial Courts Act, 2015',
+    cta: 'Draft a legal notice with DifAi',
+  },
+  {
+    slug: 'reply-to-legal-notice-format',
+    kind: 'format',
+    crumb: 'Reply to legal notice format',
+    updated: '2026-11-30',
+    published: '2026-11-30',
+    draft: true,
+    title: 'Reply to Legal Notice Format, with Interim Reply | DifAi',
+    description: `Reply to legal notice format: general denial, para-wise reply, true facts, counter-demand, plus an interim reply. ${FREE}`,
+    h1: 'Reply to legal notice format',
+    answer:
+      "A reply to a legal notice is the advocate's letter answering a notice sent to the client. No statute requires one for most notices, but it puts the client's version on record before any case is filed. Its essential parts are a reference to the notice and its date, a general denial, a para-wise reply, the true facts, any counter-demand, and a reservation of rights.",
+    body: `
+<h2>The format</h2>
+<pre class="format">REPLY TO LEGAL NOTICE
+
+[Name of the advocate]
+Advocate
+[Office address]
+Ph. [Phone number]
+
+By [Registered Post with Acknowledgment Due / Speed Post]
+Dated: [Date of reply]
+
+To,
+[Name of the advocate who sent the notice], Advocate,
+[Address]
+(or, if the notice came from the party directly: [Name and address of the sender])
+
+SUB: Reply to your legal notice dated [Date of the notice] issued on behalf of [Name of the sender]
+
+Dear Sir / Madam,
+
+Your legal notice dated [Date of the notice], received on [Date of receipt], has been placed before me by my client [Name of the client], residing at [Address of the client], and I am instructed to reply on behalf of my client as under. This reply is without prejudice to all the rights and contentions of my client.
+
+A. That the notice under reply contains false and baseless allegations, and every allegation in it is denied except what is specifically admitted below.
+
+B. That the true facts are: [The client's version of the transaction, in date order.]
+
+C. That it is specifically denied that my client [owes the sum claimed / agreed to ____ / committed the breach alleged].
+
+D. That my client denies any liability whatsoever towards your client.
+
+PARA-WISE REPLY
+
+1. Para [1] of the notice: [Admitted / Denied / Not within my client's knowledge], [with the reason].
+
+2. Para [2] of the notice: [Reply].
+
+3. [Continue for each paragraph of the notice.]
+
+COUNTER-DEMAND (if any)
+
+E. That your client is called upon to [return ____ / pay Rs. ____/- / withdraw ____] within [Number] days of receipt of this reply.
+
+In view of the above, your client is advised to withdraw the said notice and not to drag my client into needless litigation, failing which my client shall defend any proceeding and shall proceed against your client under the relevant provisions of law, at the costs, risks and consequences of your client.
+
+Yours sincerely,
+
+[Name of the advocate]
+Advocate, Enrolment No. [Enrolment number]
+Place: [Place]
+
+Copy kept in my office for future reference and use.</pre>
+<h2>Parts of a reply to a legal notice</h2>
+<table>
+<tr><th>Part</th><th>What to write</th></tr>
+<tr><td>Reference</td><td>The date of the notice, the date your client received it, and who sent it. A reply that does not identify the notice is of little use later.</td></tr>
+<tr><td>General denial</td><td>Deny everything not specifically admitted, so silence on a point is not read as acceptance.</td></tr>
+<tr><td>True facts</td><td>Your client's version in date order, with the documents that support it.</td></tr>
+<tr><td>Para-wise reply</td><td>Take each numbered paragraph of the notice and admit, deny, or say it is not within your client's knowledge.</td></tr>
+<tr><td>Specific denials</td><td>Deny the key element of the claim in so many words: the debt, the agreement, or the breach.</td></tr>
+<tr><td>Counter-demand</td><td>Anything your client wants back, such as cheques, documents, goods or a deposit, with a deadline.</td></tr>
+<tr><td>Closing</td><td>Call on the sender to withdraw the notice, and reserve your client's rights.</td></tr>
+</table>
+<h2>Interim reply to legal notice format</h2>
+<p>Send an interim reply when you need time to collect documents or instructions. It denies the notice in general terms and says a detailed reply will follow. Keep it short.</p>
+<pre class="format">Dated: [Date]
+
+To,
+[Name of the advocate who sent the notice], Advocate,
+[Address]
+
+SUB: Interim reply to your legal notice dated [Date of the notice]
+
+Dear Sir / Madam,
+
+1. My client [Name of the client] has received your notice dated [Date of the notice] on [Date of receipt] and has instructed me to reply.
+
+2. All the allegations in the notice are denied. My client is [collecting the relevant documents / out of station until ____], and a detailed reply will be sent on receipt of full instructions.
+
+3. This interim reply is sent without prejudice to the rights and contentions of my client, and nothing in it is an admission of any allegation in the notice.
+
+[Name of the advocate]
+Advocate, Enrolment No. [Enrolment number]
+Place: [Place]</pre>
+<h2>Reply to a cheque bounce notice</h2>
+<p>A reply to a Section 138 NI Act notice must deal with the cheque directly. Under Section 139 of the Negotiable Instruments Act, the court presumes that the holder received the cheque for the discharge of a debt or liability, unless the contrary is proved. So the reply should specifically deny that the cheque was issued for a legally enforceable debt, if that is your client's case, give the true facts (for example, a security cheque or a debt already paid), and ask for the cheque to be returned. DifAi has a separate built-in format for this reply. For the payee's side, see the <a href="/cheque-bounce-notice-section-138">Section 138 notice guide</a>.</p>
+<h2>Reply to legal notice format in Word, PDF, Tamil or Hindi</h2>
+<p>DifAi gives the finished reply as a Word file and as a PDF. A reply notice is not a High Court or Supreme Court filing, so DifAi can also translate it into any of 11 Indian languages: Hindi, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Bengali, Punjabi, Odia and Assamese.</p>
+<h2>Draft it in DifAi</h2>
+<p>Paste or describe the notice you received and your client's version. DifAi asks for anything missing, such as the date of receipt, and never invents a fact: what you have not told it stays as a marked blank. Download the reply in Word or PDF. See <a href="/legal-notice-drafting">legal notice drafting</a>.</p>`,
+    faq: [
+      { q: 'Is it compulsory to reply to a legal notice?', a: 'For most notices, no statute requires a reply. But the notice is often filed with the case later, so a reasoned reply puts your client\'s version on record from the start.' },
+      { q: 'Is there a time limit to reply to a legal notice?', a: 'The law sets no general deadline for a reply. The deadline in the notice is the time the sender gives for compliance. Reply before it runs out where you can, or send an interim reply and follow it with a detailed one.' },
+      { q: 'Who should sign the reply, the client or the advocate?', a: 'Usually the advocate, on instructions from the client, as the notice was sent by an advocate. A party can also reply in their own name.' },
+    ],
+    sources: [
+      { label: 'Negotiable Instruments Act, 1881, Sections 138 and 139 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/2189' },
+      { label: 'General Clauses Act, 1897, Section 27 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/2328' },
+    ],
+    checkedAgainst: 'the Negotiable Instruments Act, 1881 and the General Clauses Act, 1897',
+    cta: 'Draft a reply to a legal notice with DifAi',
+  },
+  {
+    slug: 'bail-application-format',
+    kind: 'format',
+    crumb: 'Bail application format',
+    updated: '2026-11-30',
+    published: '2026-11-30',
+    draft: true,
+    title: 'Bail Application Format under BNSS (Sec. 480, 483) | DifAi',
+    description: `Bail application format for Magistrate and Sessions Courts under Sections 480 and 483 BNSS, with each blank marked. ${FREE}`,
+    h1: 'Bail application format',
+    answer:
+      'A regular bail application asks the court to release an accused who is in custody. Before a Magistrate it is filed under Section 480 of the Bharatiya Nagarik Suraksha Sanhita, 2023 (old Section 437 CrPC); before the Sessions Court or High Court, under Section 483 (old Section 439). Its parts are the cause title, custody details, prosecution case, grounds, undertaking, prayer and supporting papers.',
+    body: `
+<h2>The format</h2>
+<pre class="format">IN THE COURT OF THE [JUDICIAL MAGISTRATE NO. __ / PRINCIPAL SESSIONS JUDGE], [PLACE]
+
+Crl.M.P. No. ______ of [Year]
+(In Crime No. [Crime No. / FIR No.] on the file of the Inspector of Police, [Police station], [District])
+
+[Name of the accused], [son / daughter / wife of ____], aged [__] years, residing at [Address of the accused].          ... Petitioner/Accused
+
+-Vs-
+
+State rep. by the Inspector of Police, [Police station], [District]. (Crime No. [Crime No.])          ... Respondent/Complainant
+
+PETITION FILED UNDER SECTION [480 / 483] OF THE BHARATIYA NAGARIK SURAKSHA SANHITA, 2023 FOR BAIL
+
+MOST RESPECTFULLY SHOWETH:
+
+1. The petitioner, [Name of the accused], aged [__], [Occupation], residing at [Address], is the accused in Crime No. [Crime No.] on the file of the Inspector of Police, [Police station], [District], and is presently in custody at [Name of the prison].
+
+2. Prosecution case in brief: [The allegations in the FIR, as the prosecution states them.]
+
+3. The offence is registered under [Sections, e.g. Section ___ of the Bharatiya Nyaya Sanhita, 2023].
+
+4. The petitioner was taken into custody on [Date of arrest] and has, as on [Date], been in custody for [Number] days.
+
+5. Investigation status: the final report (charge sheet) [has / has not] been filed.
+
+5A. The petitioner has not filed any other application for bail in this crime before this Hon'ble Court or any other court, and no such application is pending.
+    [For a successive application: the earlier application ([Number and date of order]) was disposed of, and the change of circumstance since then is [____].]
+
+6. GROUNDS: [Each ground as a separate sub-paragraph.]
+
+7. The petitioner undertakes to cooperate with the investigation and trial, attend court as and when required, not tamper with evidence or influence witnesses, and not leave the jurisdiction without leave.
+
+PRAYER:
+
+It is therefore prayed that this Hon'ble Court may be pleased to enlarge the petitioner on bail in Crime No. [Crime No.] on the file of the respondent police, on such terms and conditions as this Hon'ble Court may deem fit, and pass such further or other orders as this Hon'ble Court may deem fit and proper in the circumstances of the case, and thus render justice.
+
+PETITIONER
+
+Place: [Place]
+Date: [Date]                              Counsel for the Petitioner
+
+Note: To be supported by affidavit of a relative of the accused and Vakalatnama duly attested by Jail Authorities.</pre>
+<h2>Parts of a bail application</h2>
+<table>
+<tr><th>Part</th><th>What to write</th></tr>
+<tr><td>Cause title</td><td>The court, the petition number left blank for the registry, the crime number and police station, and the accused against the State.</td></tr>
+<tr><td>Provision</td><td>Section 480 BNSS before a Magistrate; Section 483 BNSS before the Sessions Court or High Court.</td></tr>
+<tr><td>Custody</td><td>The date of arrest, the prison, and the number of days in custody as on the date of filing.</td></tr>
+<tr><td>Prosecution case</td><td>A short, neutral summary of the FIR allegations and the sections charged.</td></tr>
+<tr><td>Investigation status</td><td>Whether the final report has been filed. Confirm it before filing.</td></tr>
+<tr><td>Earlier applications</td><td>A statement that no other bail application is pending, or, for a successive one, the earlier order and what has changed since.</td></tr>
+<tr><td>Grounds</td><td>Each ground separately: role in the offence, period in custody, parity with co-accused on bail (with the order number), health, family, no antecedents.</td></tr>
+<tr><td>Special-statute bar</td><td>Where a special Act restricts bail, such as Section 37 of the NDPS Act, a paragraph meeting its conditions.</td></tr>
+<tr><td>Undertaking and prayer</td><td>The petitioner's undertaking to cooperate, and the prayer for release on terms.</td></tr>
+</table>
+<h2>Bail application format in the district court and Sessions Court</h2>
+<p>In a district, a bail application goes first to the Magistrate who has the case, under Section 480 BNSS, or to the Sessions Court under Section 483. The format is the same. Change the court name in the cause title and the section in the heading. Section 480 limits a Magistrate's power where the offence is punishable with death or imprisonment for life, so those applications usually go to the Sessions Court. Petition numbering differs by state: courts in Tamil Nadu number them as Crl.M.P. at the trial-court level and as Crl.O.P. in the Madras High Court.</p>
+<h2>Bail application under BNSS: related provisions</h2>
+<table>
+<tr><th>Situation</th><th>BNSS section</th><th>Old CrPC section</th></tr>
+<tr><td>Bail in a bailable offence</td><td>478</td><td>436</td></tr>
+<tr><td>Regular bail before a Magistrate</td><td>480</td><td>437</td></tr>
+<tr><td>Regular bail before the Sessions Court or High Court</td><td>483</td><td>439</td></tr>
+<tr><td>Anticipatory bail</td><td>482</td><td>438</td></tr>
+<tr><td>Default bail when the investigation is not completed in time</td><td>187(3)</td><td>167(2)</td></tr>
+</table>
+<p>For an FIR registered before 1 July 2024, check whether the CrPC still governs the proceeding under the saving clause in Section 531 BNSS. DifAi picks the code from the dates of the offence and the proceeding.</p>
+<h2>Bail application format in Word, PDF, Tamil or Hindi</h2>
+<p>DifAi gives the finished application as a Word file and as a PDF. A bail application before a Magistrate or Sessions Court can also be translated into any of 11 Indian languages: Hindi, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Bengali, Punjabi, Odia and Assamese. A bail application in a High Court stays in English.</p>
+<h2>Draft it in DifAi</h2>
+<p>Describe the case: the crime number, the sections, the date of arrest and your grounds. DifAi asks for anything missing, counts the days in custody from the arrest date, and never invents a fact: what you have not told it stays as a marked blank. Download it in Word or PDF, and track the case afterwards with <a href="/ecourts-case-status">eCourts case status</a>.</p>`,
+    faq: [
+      { q: 'Which section of BNSS is used for a bail application?', a: 'Section 480 BNSS for bail before a Magistrate (old Section 437 CrPC), and Section 483 BNSS before the Sessions Court or High Court (old Section 439 CrPC). For a bailable offence, bail is under Section 478 BNSS (old Section 436).' },
+      { q: 'What documents are filed with a bail application?', a: 'Usually an affidavit of a relative of the accused, a vakalatnama attested by the jail authorities, a copy of the FIR, and copies of any earlier bail orders. Check the local rules of the court you file in.' },
+      { q: 'What must a successive bail application state?', a: 'The earlier application and the order passed on it, and the change of circumstance since then, such as the filing of the charge sheet or a longer period in custody. Do not hide an earlier dismissal.' },
+    ],
+    sources: [
+      { label: 'Bharatiya Nagarik Suraksha Sanhita, 2023, Sections 187, 478, 480, 483 and 531 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/20099' },
+    ],
+    checkedAgainst: 'the Bharatiya Nagarik Suraksha Sanhita, 2023',
+    cta: 'Draft a bail application with DifAi',
+  },
+  {
+    slug: 'anticipatory-bail-format',
+    kind: 'format',
+    crumb: 'Anticipatory bail format',
+    updated: '2026-11-30',
+    published: '2026-11-30',
+    draft: true,
+    title: 'Anticipatory Bail Format under Section 482 BNSS | DifAi',
+    description: `Anticipatory bail format under Section 482 BNSS for the Sessions Court or High Court, with every blank marked. ${FREE}`,
+    h1: 'Anticipatory bail format',
+    answer:
+      'An anticipatory bail petition asks the court to direct that a person be released on bail if arrested for a non-bailable offence. It is filed under Section 482 of the Bharatiya Nagarik Suraksha Sanhita, 2023 (old Section 438 CrPC), before the Sessions Court or the High Court. Its parts are the cause title, the apprehension of arrest and its basis, the offence, grounds, undertaking and prayer.',
+    body: `
+<h2>The format</h2>
+<pre class="format">IN THE COURT OF THE [PRINCIPAL SESSIONS JUDGE], [PLACE]
+(or: IN THE HIGH COURT OF JUDICATURE AT [MADRAS])
+
+[Crl.M.P. / Crl.O.P.] No. ______ of [Year]
+(In Crime No. [Crime No. / FIR No.] on the file of the Inspector of Police, [Police station], [District])
+
+[Name of the petitioner], [son / daughter / wife of ____], aged [__] years, residing at [Address].          ... Petitioner/Accused
+
+-Vs-
+
+State rep. by the Inspector of Police, [Police station], [District]. (Crime No. [Crime No.])          ... Respondent/Complainant
+
+PETITION FILED UNDER SECTION 482 OF THE BHARATIYA NAGARIK SURAKSHA SANHITA, 2023 FOR ANTICIPATORY BAIL
+
+MOST RESPECTFULLY SHOWETH:
+
+1. The petitioner, [Name], aged [__], [Occupation], residing at [Address], has not been arrested so far in Crime No. [Crime No.] on the file of the Inspector of Police, [Police station], [District].
+
+2. Prosecution case: [The allegations in the FIR or complaint, as the prosecution states them.]
+
+3. The petitioner reasonably apprehends arrest for the following reasons: [The facts that show a real risk of arrest, such as a summons, a police visit, or the arrest of a co-accused.]
+
+4. The offence is registered under [Sections, e.g. Section ___ of the Bharatiya Nyaya Sanhita, 2023].
+
+5. GROUNDS:
+   (a) [The petitioner is falsely implicated / a civil dispute has been given a criminal colour.]
+   (b) [No custodial interrogation is necessary.]
+   (c) [The petitioner offers to cooperate with the investigation.]
+   (d) [The petitioner has no antecedents.]
+   (e) [The petitioner has roots in society.]
+
+6. The petitioner undertakes to cooperate with the investigation, attend as and when required, not tamper with evidence or influence witnesses, and not leave the jurisdiction without leave.
+
+7. The petitioner has not filed any other petition for anticipatory bail in this crime before this Hon'ble Court or any other court, and no such petition is pending.
+
+PRAYER:
+
+It is therefore prayed that this Hon'ble Court may be pleased to direct the release of the petitioner on bail in the event of his / her arrest by the respondent police in Crime No. [Crime No.] on the file of the Inspector of Police, [Police station], on such terms as this Hon'ble Court may deem fit, and pass such further or other orders as this Hon'ble Court may deem fit and proper in the circumstances of the case, and thus render justice.
+
+PETITIONER
+
+Place: [Place]
+Date: [Date]                              Counsel for the Petitioner
+
+Note: To be supported by affidavit.</pre>
+<h2>Parts of an anticipatory bail petition</h2>
+<table>
+<tr><th>Part</th><th>What to write</th></tr>
+<tr><td>Cause title</td><td>The Sessions Court or High Court, the petition number left blank, the crime number and police station, and the petitioner against the State.</td></tr>
+<tr><td>Not yet arrested</td><td>A clear statement that the petitioner has not been arrested. Once arrested, the remedy is regular bail, not anticipatory bail.</td></tr>
+<tr><td>Apprehension of arrest</td><td>The facts behind the fear of arrest. A bare statement that the petitioner fears arrest is not enough.</td></tr>
+<tr><td>Offence</td><td>The sections in the FIR or complaint. Anticipatory bail is for non-bailable offences.</td></tr>
+<tr><td>Grounds</td><td>Why custody is not needed: false implication, the civil nature of the dispute, cooperation, no antecedents, roots in society.</td></tr>
+<tr><td>Undertaking</td><td>Willingness to accept conditions, such as appearing for questioning and not leaving India without permission, which Section 482(2) allows the court to impose.</td></tr>
+<tr><td>Earlier petitions</td><td>A statement that no other anticipatory bail petition is pending in the same crime.</td></tr>
+<tr><td>Prayer</td><td>A direction that the petitioner be released on bail if arrested in the named crime.</td></tr>
+</table>
+<h2>Anticipatory bail in the Sessions Court or the High Court</h2>
+<p>Section 482 BNSS gives the power to both the Court of Session and the High Court. The format is the same. Change the court in the cause title. Some offences are excluded: Section 482(4) BNSS bars anticipatory bail for offences under Section 65 and Section 70(2) of the Bharatiya Nyaya Sanhita, 2023, and the SC/ST (Prevention of Atrocities) Act, 1989 has its own bar in Section 18.</p>
+<h2>Anticipatory bail format in the Madras High Court</h2>
+<p>In the Madras High Court, bail and anticipatory bail petitions are filed as Crl.O.P., and the cause title reads "In the High Court of Judicature at Madras". Cases from the southern districts are filed at the Madurai Bench, and the cause title names that Bench. The petition stays in English.</p>
+<h2>Section 482 BNSS is not the old Section 482 CrPC</h2>
+<p>Under the CrPC, Section 482 was the High Court's inherent power, used for quash petitions. Under the BNSS, Section 482 is anticipatory bail, and the inherent power is now Section 528 BNSS. Check the heading of any old precedent before you reuse it.</p>
+<h2>Anticipatory bail format in Word, PDF, Tamil or Hindi</h2>
+<p>DifAi gives the finished petition as a Word file and as a PDF. A petition before the Sessions Court can also be translated into any of 11 Indian languages: Hindi, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Bengali, Punjabi, Odia and Assamese. A petition in a High Court stays in English.</p>
+<h2>Draft it in DifAi</h2>
+<p>Describe the case: the crime number, the sections, and why your client fears arrest. DifAi asks for anything missing, and never invents a fact: what you have not told it stays as a marked blank. Download it in Word or PDF, and follow the hearing dates with <a href="/ecourts-case-status">eCourts case tracking</a>.</p>`,
+    faq: [
+      { q: 'Under which section is anticipatory bail filed now?', a: 'Section 482 of the Bharatiya Nagarik Suraksha Sanhita, 2023, which replaced Section 438 of the CrPC. Either the Sessions Court or the High Court can hear it.' },
+      { q: 'Can anticipatory bail be sought after arrest?', a: 'No. Anticipatory bail is a direction for release in the event of arrest. Once the person is arrested, the remedy is a regular bail application under Section 480 or Section 483 BNSS.' },
+      { q: 'Is anticipatory bail available for every offence?', a: 'No. It is for non-bailable offences. Section 482(4) BNSS excludes offences under Section 65 and Section 70(2) of the Bharatiya Nyaya Sanhita, and Section 18 of the SC/ST (Prevention of Atrocities) Act bars it for offences under that Act.' },
+    ],
+    sources: [
+      { label: 'Bharatiya Nagarik Suraksha Sanhita, 2023, Sections 482 and 528 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/20099' },
+    ],
+    checkedAgainst: 'the Bharatiya Nagarik Suraksha Sanhita, 2023 and the SC/ST (Prevention of Atrocities) Act, 1989',
+    cta: 'Draft an anticipatory bail petition with DifAi',
+  },
+  {
+    slug: 'cheque-bounce-notice-format',
+    kind: 'format',
+    crumb: 'Cheque bounce notice format',
+    updated: '2026-11-30',
+    published: '2026-11-30',
+    draft: true,
+    title: 'Cheque Bounce Notice Format under Section 138 | DifAi',
+    description: `Cheque bounce notice format under Section 138 NI Act: cheque details, return memo, 15-day demand, blanks marked. ${FREE}`,
+    h1: 'Cheque bounce notice format',
+    answer:
+      "A cheque bounce notice is the payee's written demand to the drawer under clause (b) of the proviso to Section 138 of the Negotiable Instruments Act, 1881. It must state the debt, the cheque details, the dates of presentation and dishonour, the bank's reason, and a demand for the cheque amount within 15 days of receipt, failing which prosecution will follow.",
+    body: `
+<h2>The format</h2>
+<pre class="format">[Name of the advocate]
+Advocate
+[Office address]
+Ph. [Phone number]
+
+By [Registered Post with Acknowledgment Due / Speed Post]
+Dispatch proof: [Postal receipt or tracking number]
+Dated: [Date of notice]
+
+To,
+[Name of the drawer],
+[Full postal address of the drawer]
+And also at:
+[Second address, if any]
+
+SUB: LEGAL NOTICE UNDER CLAUSE (b) OF THE PROVISO TO SECTION 138 OF THE NEGOTIABLE INSTRUMENTS ACT, 1881
+
+Dear Sir / Madam,
+
+1. Under instructions from and on behalf of my client, [Name of the payee], I issue this notice to you as follows:
+
+2. My client states that a legally enforceable debt / liability, namely [the loan, price of goods or other debt], subsists against you, evidenced by [the agreement, invoices or receipts].
+
+3. In discharge of the said liability you issued the following cheque(s):
+   (1) Cheque No. [Number] dated [Date] for Rs. [Amount]/- (Rupees [Amount in words] only), drawn on [Bank], [Branch].
+
+4. The said cheque(s) were presented for encashment on [Date of presentation] through [Payee's bank and branch], within the period of their validity.
+
+5. The said cheque(s) were returned dishonoured vide memo dated [Date of return memo] for the reason "[Reason in the memo, e.g. Funds Insufficient]".
+
+6. The dishonour memo was received by my client on [Date of receipt of memo].
+
+7. This notice is issued within 30 days of the receipt of the said memo, as required by clause (b) of the proviso to Section 138 of the Negotiable Instruments Act, 1881, and I hereby call upon you to pay the sum of Rs. [Cheque amount]/- (Rupees [Amount in words] only) within 15 days of receipt of this notice.
+
+8. Should you fail to pay the said sum within 15 days, my client shall be constrained to prosecute you under Section 138 of the Negotiable Instruments Act, 1881, at your risk as to costs and consequences.
+
+Yours sincerely,
+
+[Name of the advocate]
+Advocate, Enrolment No. [Enrolment number]
+Place: [Place]
+
+Copy kept in my office for future reference and use.</pre>
+<h2>Parts of a cheque bounce notice</h2>
+<table>
+<tr><th>Part</th><th>What to write</th></tr>
+<tr><td>Addressee</td><td>The drawer of the cheque, at every known address. If the drawer is a company, send it to the company and also to each director or officer you intend to name in the complaint, as Section 141 makes them liable only in the stated cases.</td></tr>
+<tr><td>Subject</td><td>Name the provision: clause (b) of the proviso to Section 138.</td></tr>
+<tr><td>Debt</td><td>What the cheque was given for, and the documents that show the debt.</td></tr>
+<tr><td>Cheque details</td><td>Number, date, amount in figures and words, bank and branch, for each cheque.</td></tr>
+<tr><td>Presentation and dishonour</td><td>The date of presentation, the date of the return memo, the reason printed on it, and the date your client received it.</td></tr>
+<tr><td>Demand</td><td>The cheque amount, payable within 15 days of receipt. Keep any claim for interest or costs separate, so the demand for the cheque amount stays clear.</td></tr>
+<tr><td>Consequence</td><td>Prosecution under Section 138 if the amount is not paid within 15 days.</td></tr>
+</table>
+<h2>Time limits</h2>
+<p>The notice must go within 30 days of the return memo, the drawer gets 15 days from receipt to pay, and the complaint is filed within one month after that. The full timeline, with each proviso, is in the guide to the <a href="/cheque-bounce-notice-section-138">cheque bounce notice under Section 138</a>. The <a href="/limitation-calculator">limitation calculator</a> works out each date.</p>
+<h2>Cheque bounce notice format in Word, PDF, Tamil or Hindi</h2>
+<p>DifAi gives the finished notice as a Word file and as a PDF. A cheque bounce notice is not a High Court or Supreme Court filing, so DifAi can also translate it into any of 11 Indian languages: Hindi, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Bengali, Punjabi, Odia and Assamese.</p>
+<h2>Draft it in DifAi</h2>
+<p>Describe the cheque and the debt. DifAi asks for anything missing, such as the date your client received the return memo, writes the amount in words, keeps the payment period at the 15 days Section 138 gives, and never invents a fact: what you have not told it stays as a marked blank. Download the notice in Word or PDF. See <a href="/legal-notice-drafting">legal notice drafting</a>.</p>`,
+    faq: [
+      { q: 'Can a cheque bounce notice demand interest and costs?', a: 'Section 138 requires a demand for the cheque amount. If you also claim interest or costs, show them separately, so the demand for the cheque amount itself is clear.' },
+      { q: 'Who should receive the notice if the drawer is a company?', a: 'The company, and also each director or officer you plan to name in the complaint. Section 141 makes such persons liable only if they were in charge of and responsible for the business when the offence was committed.' },
+      { q: 'What if the notice comes back unclaimed?', a: 'Keep the returned envelope unopened and the postal receipt. A notice properly addressed and sent by registered post is generally presumed served, under Section 27 of the General Clauses Act, unless the drawer proves otherwise.' },
+    ],
+    sources: [
+      { label: 'Negotiable Instruments Act, 1881, Sections 138, 141 and 142 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/2189' },
+      { label: 'General Clauses Act, 1897, Section 27 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/2328' },
+    ],
+    checkedAgainst: 'the Negotiable Instruments Act, 1881 and the General Clauses Act, 1897',
+    cta: 'Draft a cheque bounce notice with DifAi',
+  },
+  {
+    slug: 'divorce-petition-format',
+    kind: 'format',
+    crumb: 'Divorce petition format',
+    updated: '2026-11-30',
+    published: '2026-11-30',
+    draft: true,
+    title: 'Divorce Petition Format: Mutual and Contested | DifAi',
+    description: `Mutual consent (Section 13B, first and second motion) and contested (Section 13) divorce petition formats. ${FREE}`,
+    h1: 'Divorce petition format (mutual consent and contested)',
+    answer:
+      'A Hindu divorce petition is filed in the Family Court under the Hindu Marriage Act, 1955: jointly under Section 13B for mutual consent, in a first and a second motion, or by one spouse under Section 13 on a ground such as cruelty or desertion. It contains the cause title, marriage details, separation, settlement or grounds, jurisdiction under Section 19, prayer, verification and affidavit.',
+    body: `
+<h2>The format</h2>
+<h3>Mutual consent divorce: first motion (Section 13B(1))</h3>
+<pre class="format">IN THE COURT OF THE [PRINCIPAL JUDGE, FAMILY COURT], [CITY]
+F.C.O.P. No. ______ of [Year]
+
+1. [Name of petitioner 1], [age], Hindu, residing at [address]
+2. [Name of petitioner 2], [age], Hindu, residing at [address]
+                                                ... Petitioners
+
+JOINT PETITION FILED UNDER SECTION 13B OF THE HINDU MARRIAGE
+ACT, 1955 FOR DISSOLUTION OF MARRIAGE BY A DECREE OF DIVORCE
+BY MUTUAL CONSENT (FIRST MOTION)
+
+MOST RESPECTFULLY SHOWETH:
+1. Both the petitioners are Hindus and are governed by the
+   Hindu Marriage Act, 1955. Their marriage was solemnised on
+   [date of marriage] at [place of marriage].
+2. The petitioners have been living separately since
+   [date of separation], a period of one year or more.
+3. The petitioners have not been able to live together.
+4. The petitioners have mutually agreed that the marriage
+   should be dissolved.
+5. SETTLEMENT:
+   - Maintenance / alimony: [terms, or "does not arise"]
+   - Custody of children: [terms, or "does not arise"]
+   - Property / streedhan: [terms, or "does not arise"]
+6. The consent of each petitioner has not been obtained by
+   force, fraud or undue influence.
+7. This petition is not presented or prosecuted in collusion,
+   and there has been no unnecessary or improper delay in
+   instituting it.
+8. No other proceeding between the parties in respect of the
+   marriage is pending before any court. [Confirm before filing]
+9. This Hon'ble Court has jurisdiction under Section 19 of the
+   Act because [ground of jurisdiction].
+
+PRAYER:
+It is therefore prayed that this Hon'ble Court may be pleased to:
+(a) record the statements of the parties on this first motion
+    under Section 13B(1) of the Hindu Marriage Act, 1955;
+(b) on the motion of both parties made not earlier than six
+    months and not later than eighteen months after the
+    presentation of this petition, or on waiver of that period,
+    pass a decree of divorce by mutual consent under Section
+    13B(2), dissolving the marriage solemnised on [date]; and
+(c) pass such further or other orders as this Hon'ble Court
+    may deem fit, and thus render justice.
+
+Place: [Place]
+Date:  [Date]                          Counsel for the Petitioners
+
+PETITIONER NO. 1                       PETITIONER NO. 2
+
+JOINT AFFIDAVIT OF THE PETITIONERS IN SUPPORT OF THE PETITION
+We, 1. [Name, age, parentage and address] and 2. [Name, age,
+parentage and address], do hereby jointly and solemnly affirm
+and sincerely state as follows:
+1. We are the petitioners herein and are well acquainted with
+   the facts of the case.
+2. The facts stated in the accompanying petition are true to
+   our knowledge, information and belief, and we adopt them as
+   part of this affidavit.
+
+VERIFICATION: We verify that the contents of this affidavit are
+true and correct to our knowledge, information and belief, and
+that nothing material has been concealed.
+
+Solemnly affirmed at [Place] on this the ____ day of
+____________, 20____.
+DEPONENT NO. 1                         DEPONENT NO. 2
+BEFORE ME,
+ADVOCATE / NOTARY PUBLIC</pre>
+<h3>Mutual consent divorce: second motion (Section 13B(2))</h3>
+<pre class="format">IN THE COURT OF THE [PRINCIPAL JUDGE, FAMILY COURT], [CITY]
+F.C.O.P. No. [number of the first-motion petition] of [Year]
+
+1. [Name of petitioner 1]
+2. [Name of petitioner 2]                       ... Petitioners
+
+JOINT PETITION UNDER SECTION 13B OF THE HINDU MARRIAGE ACT,
+1955 FOR A DECREE OF DIVORCE BY MUTUAL CONSENT (SECOND MOTION)
+
+MOST RESPECTFULLY SHOWETH:
+1. This second motion is in continuation of the first motion
+   presented on [date of presentation] and recorded by order
+   dated [date of first-motion order].
+2. The petitioners reaffirm their mutual consent to the
+   dissolution of the marriage.
+3. This petition is not presented or prosecuted in collusion.
+4. No other proceeding between the parties in respect of the
+   marriage is pending before any court. [Confirm before filing]
+5. The settlement terms have been [complied with / complied
+   with as follows: details].
+6. This motion is moved within eighteen months of the
+   presentation of the first-motion petition.
+[7. Where moved before six months: an application to waive the
+   six-month period is filed with this motion.]
+
+PRAYER:
+(a) pass a decree of divorce by mutual consent under Section
+    13B(2) of the Hindu Marriage Act, 1955, dissolving the
+    marriage between the petitioners; and
+(b) pass such further or other orders as this Hon'ble Court
+    may deem fit, and thus render justice.
+
+Place / Date / Signatures / Joint affidavit, as in the first motion</pre>
+<h3>Contested divorce petition (Section 13)</h3>
+<pre class="format">IN THE COURT OF THE [PRINCIPAL JUDGE, FAMILY COURT], [CITY]
+F.C.O.P. No. ______ of [Year]
+
+[Name of the petitioner], [age], residing at [address]
+                                                ... Petitioner
+-Vs-
+[Name of the respondent], [age], residing at [address]
+                                                ... Respondent
+
+PETITION FILED UNDER SECTION 13(1)([clause]) OF THE HINDU
+MARRIAGE ACT, 1955 FOR DISSOLUTION OF MARRIAGE BY A DECREE OF
+DIVORCE
+
+MOST RESPECTFULLY SHOWETH:
+1. Both the parties are Hindus. The marriage was solemnised on
+   [date of marriage] at [place of marriage].
+2. After the marriage the parties resided at [matrimonial home].
+3. Children of the marriage: [names and ages, or "none"].
+   Custody: [present position]. Maintenance: [present position].
+4. The parties have lived separately since [date], [if they have].
+5. [Facts of the case, in date order.]
+6. GROUND under Section 13(1)([clause]) - [cruelty / desertion /
+   adultery / other ground]:
+   - On [date]: [specific incident]
+   - On [date]: [specific incident]
+7. There is no collusion, connivance or condonation between the
+   parties.
+8. There are no prior proceedings between the parties, save as
+   stated herein. [Confirm before filing]
+9. JURISDICTION: [ground under Section 19 of the Act].
+
+PRAYER:
+It is therefore prayed that this Hon'ble Court may be pleased to:
+(a) pass a decree of divorce under Section 13(1)([clause]) of the
+    Hindu Marriage Act, 1955, dissolving the marriage solemnised
+    on [date], on the ground of [ground];
+(b) award the costs of this petition; and
+(c) pass such further or other orders as this Hon'ble Court
+    may deem fit, and thus render justice.
+
+PETITIONER
+Place: [Place]
+Date:  [Date]                          Counsel for the Petitioner
+
+VERIFICATION:
+Verified at [Place] on [Date] that the contents of paras 1 to
+[__] are true to my knowledge, and the last para is the humble
+prayer to this Hon'ble Court.
+                                                   PETITIONER
+
+AFFIDAVIT OF THE PETITIONER IN SUPPORT OF THE PETITION
+[as above, by the petitioner alone]</pre>
+<h2>Parts of a divorce petition</h2>
+<table>
+<tr><th>Part</th><th>What to write</th></tr>
+<tr><td>Cause title</td><td>The Family Court, the case number left blank for the registry, and the parties. Both spouses are petitioners in a mutual consent petition. In a contested petition one spouse is petitioner and the other is respondent.</td></tr>
+<tr><td>Marriage details</td><td>Date and place of the marriage and that both parties are Hindus governed by the Act.</td></tr>
+<tr><td>Separation</td><td>The date the parties began living apart. For Section 13B it must be one year or more before the first motion.</td></tr>
+<tr><td>Settlement (mutual consent)</td><td>Maintenance or alimony, custody of children, and property or streedhan. Address each head, even if only to say it does not arise.</td></tr>
+<tr><td>Grounds (contested)</td><td>The clause of Section 13(1) or 13(2) relied on, with dated incidents. General allegations are weak.</td></tr>
+<tr><td>Bars under Section 23</td><td>No collusion, no connivance or condonation, consent not obtained by force, fraud or undue influence, and no improper delay.</td></tr>
+<tr><td>Jurisdiction</td><td>The limb of Section 19 that gives this court jurisdiction.</td></tr>
+<tr><td>Prayer</td><td>The decree sought under the right sub-section, costs where contested, and further orders.</td></tr>
+<tr><td>Verification and affidavit</td><td>A verification by the petitioner (or both) and a supporting affidavit. A mutual consent petition carries a joint affidavit.</td></tr>
+</table>
+<h2>Divorce petition format in Word, PDF, Tamil or Hindi</h2>
+<p>DifAi gives the finished petition as a Word file and as a PDF. A divorce petition is a Family Court document, so DifAi can also give it in any of 11 Indian languages: Hindi, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Bengali, Punjabi, Odia and Assamese. Use the language your Family Court accepts.</p>
+<h2>Mutual consent, by wife or by husband</h2>
+<ul>
+<li><strong>Mutual consent:</strong> both spouses file one joint petition. After one year of living separately they present the first motion. The second motion is made not earlier than six months and not later than eighteen months after the first petition was presented. The court can waive the six-month wait in suitable cases.</li>
+<li><strong>By the husband or the wife:</strong> either spouse can file a contested petition on the grounds in Section 13(1), such as adultery, cruelty, or desertion for at least two years. A wife has further grounds under Section 13(2).</li>
+<li><strong>Where to file:</strong> under Section 19, where the marriage was solemnised, where the respondent resides, or where the parties last resided together. A wife who files may also file where she is residing on the date she presents the petition.</li>
+<li><strong>Within a year of marriage:</strong> Section 14 bars a divorce petition in the first year unless the court gives leave for exceptional hardship or exceptional depravity.</li>
+<li><strong>Which court:</strong> where a Family Court has been set up, it hears these petitions. Elsewhere they go to the District Court. The case number prefix (such as F.C.O.P. or H.M.O.P.) follows the court's own practice.</li>
+<li><strong>Other marriages:</strong> this format is for marriages under the Hindu Marriage Act. A marriage registered under the Special Marriage Act, 1954 uses Section 28 for mutual consent and Section 27 for the other grounds.</li>
+</ul>
+<h2>Draft it in DifAi</h2>
+<p>Describe the marriage, the separation and the settlement or the incidents, and DifAi drafts the petition and affidavit in this layout. It asks for anything missing, never invents facts, and leaves unknown details as marked blanks. Download it in Word or PDF. See <a href="/legal-drafting-software-india">legal drafting software</a> and track the case later with <a href="/ecourts-case-status">eCourts case status</a>.</p>`,
+    faq: [
+      { q: 'When can the second motion for mutual consent divorce be filed?', a: 'Not earlier than six months and not later than eighteen months after the first-motion petition was presented, under Section 13B(2) of the Hindu Marriage Act. The court can waive the six-month period in suitable cases.' },
+      { q: 'Can a wife file a divorce petition where she now lives?', a: 'Yes. Under Section 19 of the Hindu Marriage Act, a wife who is the petitioner may file in the court within whose limits she is residing on the date she presents the petition.' },
+      { q: 'Can a divorce petition be filed within one year of marriage?', a: 'Only with leave. Section 14 bars a petition in the first year of marriage unless the court allows it on the ground of exceptional hardship to the petitioner or exceptional depravity of the respondent.' },
+    ],
+    sources: [
+      { label: 'Hindu Marriage Act, 1955, Sections 13, 13B, 14, 19 and 23 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/1560' },
+    ],
+    checkedAgainst: 'the Hindu Marriage Act, 1955 and the Special Marriage Act, 1954',
+    cta: 'Draft a divorce petition with DifAi',
+  },
+  {
+    slug: 'rent-agreement-format',
+    kind: 'format',
+    crumb: 'Rent agreement format',
+    updated: '2026-11-30',
+    published: '2026-11-30',
+    draft: true,
+    title: 'Rent Agreement Format: 11-Month Lease, Word | DifAi',
+    description: `Rent agreement format with term, rent, deposit and notice clauses, plus when a lease must be registered. ${FREE}`,
+    h1: 'Rent agreement format',
+    answer:
+      'A rent agreement is a lease of a house, flat or shop between the landlord (lessor) and the tenant (lessee) under the Transfer of Property Act, 1882. It states the parties, premises, term, monthly rent, security deposit, escalation, use, maintenance, notice and handover. A lease for more than one year, or from year to year, must be registered under Section 17 of the Registration Act, 1908.',
+    body: `
+<h2>The format</h2>
+<pre class="format">RENT AGREEMENT (LEASE DEED)
+
+THIS DEED OF LEASE is made and executed at [Place] on [Date]
+BETWEEN
+[Name of the landlord], [S/o, D/o or W/o], residing at [address]
+(hereinafter called the "LESSOR", which expression shall, unless
+repugnant to the context, include his/her heirs, executors,
+administrators, legal representatives and assigns) of the ONE PART;
+AND
+[Name of the tenant], [S/o, D/o or W/o], residing at [address]
+(hereinafter called the "LESSEE", which expression shall, unless
+repugnant to the context, include his/her heirs and assigns)
+of the OTHER PART.
+
+WHEREAS the Lessor is the absolute owner of the premises more
+fully described in the Schedule hereunder (the "Demised Premises");
+AND WHEREAS the Lessee has requested the Lessor to grant a lease
+of the Demised Premises for [residential / commercial purpose],
+and the Lessor has agreed on the terms set out below;
+
+NOW THIS DEED OF LEASE WITNESSETH AS FOLLOWS:
+1. TERM: The Lessor demises the Demised Premises to the Lessee
+   for a term of [11 months / term] commencing on [start date]
+   and ending on [end date].
+2. RENT: The Lessee shall pay a monthly rent of Rs. [amount]/-
+   (Rupees [in words] only) on or before the [day] day of every
+   month.
+3. ESCALATION: [Rent increase on renewal, if agreed.]
+4. SECURITY DEPOSIT: The Lessee has paid Rs. [amount]/- as a
+   security deposit carrying no interest, refundable on delivery of
+   vacant possession after adjusting arrears and charges due.
+5. ELECTRICITY AND WATER: The Lessee shall pay the charges for
+   the period of the lease as per the meter reading.
+6. USE: The Lessee shall use the Demised Premises only for
+   [purpose], and for no unlawful purpose.
+7. NO SUB-LETTING: The Lessee shall not sub-let, assign or part
+   with possession without the Lessor's prior written consent.
+8. MAINTENANCE: The Lessee shall keep the premises in good and
+   tenantable condition, reasonable wear and tear excepted, and
+   shall make no structural alteration without written consent.
+9. LESSOR'S COVENANTS: The Lessor shall pay the property tax,
+   and the Lessee, paying the rent and observing these terms,
+   shall peaceably hold and enjoy the premises during the term.
+10. TERMINATION: Either party may end this lease by giving the
+    other [period] notice in writing.
+11. DELIVERY OF POSSESSION: On expiry or earlier termination the
+    Lessee shall hand over vacant and peaceful possession.
+[12. STATE TENANCY LAW: clause required by the tenancy Act of
+    the state where the premises are, if any.]
+
+SCHEDULE (DEMISED PREMISES)
+[Door number, floor, portion, area in sq. ft., street, locality,
+city, with fittings and fixtures if any]
+
+IN WITNESS WHEREOF the parties have signed this deed on the date
+and at the place first above written, in the presence of:
+
+LESSOR                                 LESSEE
+([Name])                               ([Name])
+
+WITNESSES (name, parentage and address):
+1. [Witness 1]
+2. [Witness 2]</pre>
+<h2>Parts of a rent agreement</h2>
+<table>
+<tr><th>Part</th><th>What to write</th></tr>
+<tr><td>Parties</td><td>Full names, parentage and addresses of the landlord and tenant. For a company tenant, name the company and the officer signing for it.</td></tr>
+<tr><td>Recitals</td><td>That the landlord owns the premises and the purpose of the lease.</td></tr>
+<tr><td>Term</td><td>Start date, end date and length. The length decides whether registration is compulsory.</td></tr>
+<tr><td>Rent and deposit</td><td>Monthly rent in figures and words, due date, and the security deposit and how it is refunded.</td></tr>
+<tr><td>Escalation</td><td>Any agreed increase on renewal or after a fixed period.</td></tr>
+<tr><td>Use and restrictions</td><td>Permitted use, no sub-letting, no structural changes.</td></tr>
+<tr><td>Charges and maintenance</td><td>Who pays electricity, water, maintenance and property tax.</td></tr>
+<tr><td>Termination and handover</td><td>Notice period and return of vacant possession.</td></tr>
+<tr><td>Schedule</td><td>A clear description of the premises, matching the address used for any registration or GST application.</td></tr>
+<tr><td>Signatures and witnesses</td><td>Both parties and two attesting witnesses.</td></tr>
+</table>
+<h2>Rent agreement format in Word, PDF, Tamil or Hindi</h2>
+<p>DifAi gives the finished agreement as a Word file and as a PDF. A rent agreement is not a High Court document, so DifAi can also give it in any of 11 Indian languages: Hindi, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Bengali, Punjabi, Odia and Assamese.</p>
+<h2>Why rent agreements are made for 11 months</h2>
+<p>Section 17(1)(d) of the Registration Act, 1908 makes registration compulsory for leases from year to year, for any term exceeding one year, or reserving a yearly rent. Section 107 of the Transfer of Property Act says the same kind of lease can be made only by a registered instrument. A lease of 11 months on monthly rent falls outside these, so many landlords and tenants use 11-month agreements and renew them.</p>
+<ul>
+<li>Stamp duty is set by each state and is payable on a lease even when it is not registered.</li>
+<li>Some states have their own tenancy laws that require tenancy agreements to be registered or reported to a rent authority, whatever the term. Check the law where the premises are.</li>
+<li>Notarising an agreement does not take the place of registration where registration is required.</li>
+</ul>
+<h2>Rent agreement for GST registration</h2>
+<p>When a business runs from rented premises, the GST registration application asks for the rent or lease agreement as proof of the principal place of business, along with a document showing the landlord's ownership, such as a property tax receipt, municipal khata copy or electricity bill. Make sure the agreement allows business use and that the address in the schedule matches the address in the application.</p>
+<h2>Draft it in DifAi</h2>
+<p>Give DifAi the parties, the premises, the term and the rent, and it drafts the agreement in this layout. It asks for anything missing, never invents facts, and leaves unknown details as marked blanks. Download it in Word or PDF. If a tenancy later goes wrong, see <a href="/legal-notice-drafting">legal notice drafting</a>.</p>`,
+    faq: [
+      { q: 'Why is a rent agreement made for 11 months?', a: 'A lease for one year or less on monthly rent is not compulsorily registrable under Section 17(1)(d) of the Registration Act, 1908, so parties often keep the term to 11 months and renew it. Some state tenancy laws still require registration or reporting, and stamp duty is payable either way.' },
+      { q: 'Is a notarised rent agreement enough?', a: 'Notarisation does not replace registration. If the lease must be registered, only registration before the Sub-Registrar meets that requirement. A notarised agreement still needs the stamp duty the state charges.' },
+      { q: 'Which rent agreement is accepted for GST registration?', a: 'For rented premises, the GST application asks for the rent or lease agreement with a document showing the landlord owns the premises, such as a property tax receipt or electricity bill. The address must match the application.' },
+    ],
+    sources: [
+      { label: 'Registration Act, 1908, Section 17 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/2190' },
+      { label: 'Transfer of Property Act, 1882, Sections 105 to 107 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/12924' },
+    ],
+    checkedAgainst: 'the Registration Act, 1908 and the Transfer of Property Act, 1882',
+    cta: 'Draft a rent agreement with DifAi',
+  },
+  {
+    slug: 'sale-deed-format',
+    kind: 'format',
+    crumb: 'Sale deed format',
+    updated: '2026-11-30',
+    published: '2026-11-30',
+    draft: true,
+    title: 'Sale Deed Format for Land and Property | DifAi',
+    description: `Sale deed format in English with title recitals, consideration, possession, covenants and property schedule. ${FREE}`,
+    h1: 'Sale deed format',
+    answer:
+      'A sale deed is the registered document that transfers ownership of immovable property from the vendor to the purchaser for a price, under Section 54 of the Transfer of Property Act, 1882. It sets out the parties, the vendor\'s title, the sale consideration and how it was paid, the conveyance, delivery of possession, title covenants and indemnity, the property schedule with boundaries, and the witnesses.',
+    body: `
+<h2>The format</h2>
+<pre class="format">SALE DEED
+
+THIS DEED OF ABSOLUTE SALE is made and executed at [Place] on
+[Date] BY
+[Name of the vendor], [S/o, D/o or W/o], aged [age], residing at
+[address] (hereinafter called the "VENDOR", which expression
+shall, unless repugnant to the context, include his/her heirs,
+executors, administrators, legal representatives and assigns)
+of the ONE PART;
+IN FAVOUR OF
+[Name of the purchaser], [S/o, D/o or W/o], aged [age], residing
+at [address] (hereinafter called the "PURCHASER", which
+expression shall include his/her heirs and assigns) of the
+OTHER PART.
+
+WHEREAS the property described in the Schedule hereunder (the
+"Schedule Property") absolutely belongs to the Vendor, whose
+title is as follows: [how the vendor acquired it, with the
+document number, year and Sub-Registrar office];
+AND WHEREAS the Vendor has since been in absolute possession and
+enjoyment of the Schedule Property and has full right to convey it;
+AND WHEREAS the Vendor offered to sell, and the Purchaser agreed
+to purchase, the Schedule Property for a total sale consideration
+of Rs. [amount]/- (Rupees [in words] only);
+
+NOW THIS DEED OF SALE WITNESSETH AS FOLLOWS:
+1. CONSIDERATION: The Purchaser has paid the Vendor the total
+   consideration of Rs. [amount]/- as follows: [advance, cheque,
+   bank transfer, with numbers and dates]. The Vendor admits
+   receipt of the entire consideration.
+2. CONVEYANCE: In consideration of the said sum, the Vendor hereby
+   sells, conveys, transfers and assigns unto the Purchaser the
+   Schedule Property, with all easements and appurtenances, TO
+   HAVE AND TO HOLD the same absolutely and forever.
+3. POSSESSION: The Vendor has this day delivered vacant physical
+   possession of the Schedule Property to the Purchaser.
+4. TITLE: The Vendor covenants that he/she has good and marketable
+   title, and that the property is not subject to any encumbrance,
+   charge, mortgage, attachment, court proceeding or prior
+   agreement.
+5. INDEMNITY: If the Purchaser's title or possession is disturbed
+   by any defect in the Vendor's title, the Vendor shall make good
+   all loss and expense suffered by the Purchaser.
+6. TITLE DOCUMENTS: The Vendor shall hand over all title documents
+   in his/her possession or power.
+7. MUTATION: The Purchaser may have the [patta / revenue records],
+   property tax and service connections transferred to his/her
+   name, and the Vendor shall sign all papers needed.
+8. TAXES: Taxes up to the date of this deed have been paid by the
+   Vendor, and shall hereafter be paid by the Purchaser.
+9. FURTHER ASSURANCE: The Vendor shall execute any further deed
+   reasonably required to perfect the Purchaser's title.
+
+SCHEDULE OF PROPERTY
+[Survey No. / Plot No. / Door No.], [extent], [village or
+locality], [taluk], [district], within the Sub-Registration
+District of [name]
+Boundaries:
+   North by : [boundary]
+   South by : [boundary]
+   East by  : [boundary]
+   West by  : [boundary]
+
+IN WITNESS WHEREOF the Vendor has signed this deed, and the
+Purchaser has signed it in token of acceptance, on the date and
+at the place first above written, in the presence of:
+
+VENDOR                                 PURCHASER
+([Name])                               ([Name])
+
+WITNESSES (name, parentage and address):
+1. [Witness 1]
+2. [Witness 2]</pre>
+<h2>Parts of a sale deed</h2>
+<table>
+<tr><th>Part</th><th>What to write</th></tr>
+<tr><td>Parties</td><td>Names, parentage, age and addresses of the vendor and purchaser, with the usual "heirs and assigns" clause.</td></tr>
+<tr><td>Title recitals</td><td>How the vendor came to own the property, with the earlier document's number, year and registration office.</td></tr>
+<tr><td>Consideration</td><td>The total price in figures and words, and each payment with its mode, number and date.</td></tr>
+<tr><td>Conveyance</td><td>The operative words that transfer ownership.</td></tr>
+<tr><td>Possession</td><td>That vacant possession has been delivered, or when it will be.</td></tr>
+<tr><td>Covenants and indemnity</td><td>Clear title, no encumbrances, indemnity for defects, handing over of title documents.</td></tr>
+<tr><td>Mutation and taxes</td><td>Transfer of revenue records, tax and connections, and who pays taxes up to and after the sale.</td></tr>
+<tr><td>Schedule</td><td>Survey or door number, extent, village, taluk, district and four boundaries.</td></tr>
+<tr><td>Execution</td><td>Signatures of vendor and purchaser and two witnesses.</td></tr>
+</table>
+<h2>Sale deed format in Word, PDF, Tamil or Hindi</h2>
+<p>DifAi gives the finished deed as a Word file and as a PDF. A sale deed is not a High Court document, so DifAi can also give it in any of 11 Indian languages: Hindi, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Bengali, Punjabi, Odia and Assamese. Check which language the registration office accepts.</p>
+<h2>Registration, land and Tamil Nadu</h2>
+<ul>
+<li><strong>Registration is compulsory.</strong> Section 54 of the Transfer of Property Act says a sale of tangible immovable property worth one hundred rupees or more can be made only by a registered instrument. Section 17(1)(b) of the Registration Act, 1908 lists such documents as compulsorily registrable.</li>
+<li><strong>Time to register.</strong> Under Section 23 of the Registration Act, the deed must be presented for registration within four months of execution.</li>
+<li><strong>Agreement for sale is not a sale.</strong> Under Section 54, a contract for sale does not by itself create any interest in the property. Ownership passes by the registered sale deed.</li>
+<li><strong>Sale deed for land.</strong> Describe agricultural land by survey and sub-division number, extent, village, taluk and district. Some states limit who may buy agricultural land, so check the state law.</li>
+<li><strong>Tamil Nadu.</strong> Recite the patta, and plan to transfer it after registration. Stamp duty and registration fee follow the state's rates, worked on the consideration or the guideline value, whichever is higher.</li>
+</ul>
+<h2>Draft it in DifAi</h2>
+<p>Give DifAi the parties, the vendor's title, the price and the property details, and it drafts the deed in this layout. It asks for anything missing, never invents facts, and leaves unknown details as marked blanks. Download it in Word or PDF. See <a href="/legal-drafting-software-india">legal drafting software</a>.</p>`,
+    faq: [
+      { q: 'Is an agreement for sale the same as a sale deed?', a: 'No. Under Section 54 of the Transfer of Property Act, a contract for sale does not by itself create any interest in the property. Ownership passes only when the registered sale deed is executed.' },
+      { q: 'How long do I have to register a sale deed?', a: 'Under Section 23 of the Registration Act, 1908, a document must be presented for registration within four months from the date of its execution.' },
+      { q: 'How is stamp duty on a sale deed worked out?', a: 'Each state sets its own stamp duty and registration fee. In Tamil Nadu it is worked on the consideration or the guideline value of the property, whichever is higher. Check the current rates with the registration department.' },
+    ],
+    sources: [
+      { label: 'Transfer of Property Act, 1882, Section 54 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/12924' },
+      { label: 'Registration Act, 1908, Sections 17 and 23 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/2190' },
+    ],
+    checkedAgainst: 'the Transfer of Property Act, 1882 and the Registration Act, 1908',
+    cta: 'Draft a sale deed with DifAi',
+  },
+  {
+    slug: 'power-of-attorney-format',
+    kind: 'format',
+    crumb: 'Power of attorney format',
+    updated: '2026-11-30',
+    published: '2026-11-30',
+    draft: true,
+    title: 'Power of Attorney Format: General and Special | DifAi',
+    description: `General and special power of attorney formats in English, including a power to sell or manage property. ${FREE}`,
+    h1: 'Power of attorney format (general and special)',
+    answer:
+      'A power of attorney is a written instrument by which one person, the executant or principal, appoints another, the attorney, to act in their name. Under the Powers of Attorney Act, 1882, acts the attorney does within the authority given bind the principal. A general power covers a range of affairs; a special power covers one named act, such as selling a property.',
+    body: `
+<h2>The format</h2>
+<pre class="format">[GENERAL POWER OF ATTORNEY / SPECIAL POWER OF ATTORNEY TO
+ EXECUTE A SALE DEED]
+
+KNOW ALL MEN BY THESE PRESENTS that I, [Name of the executant],
+[S/o, D/o or W/o], aged [age], residing at [address] (hereinafter
+called the "EXECUTANT"), execute this [GENERAL / SPECIAL] POWER
+OF ATTORNEY at [Place] on [Date], and do hereby nominate,
+constitute and appoint [Name of the attorney], [S/o, D/o or W/o],
+aged [age], residing at [address] (hereinafter called the
+"ATTORNEY"), as my true and lawful attorney, to do the following
+acts, deeds and things in my name and on my behalf.
+
+WHEREAS [the reason for appointing the attorney, such as living
+abroad or ill health];
+
+NOW THIS POWER OF ATTORNEY WITNESSETH AS UNDER:
+   (1) [First power, e.g. to manage, let and collect rent for the
+       property described in the Schedule]
+   (2) [Second power, e.g. to pay taxes and charges and sign
+       receipts]
+   (3) [Third power, e.g. to appear before the Sub-Registrar and
+       present documents for registration]
+   [For a special power to sell: to receive Rs. [amount] from
+    [purchaser] under the agreement dated [date] and give a
+    receipt; and to execute and register the sale deed of the
+    property described in the Schedule.]
+
+AND GENERALLY to do all lawful acts necessary for carrying out the
+powers hereby conferred; AND I hereby agree to ratify and confirm
+all acts lawfully done by the said Attorney by virtue of these
+presents.
+
+[SCHEDULE OF PROPERTY, where the powers concern property:
+ survey or door number, extent, village or locality, taluk,
+ district and boundaries]
+
+IN WITNESS WHEREOF I have signed this Power of Attorney on the
+date and at the place first above written, in the presence of:
+
+EXECUTANT
+([Name])
+
+WITNESSES (name, parentage and address):
+1. [Witness 1]
+2. [Witness 2]
+
+[Accepted: ATTORNEY ([Name]), where acceptance is recorded]</pre>
+<h2>Parts of a power of attorney</h2>
+<table>
+<tr><th>Part</th><th>What to write</th></tr>
+<tr><td>Title</td><td>General or special, and for a special power, the act it covers.</td></tr>
+<tr><td>Executant and attorney</td><td>Full names, parentage, age and addresses. For a company, the company acting through its authorised officer.</td></tr>
+<tr><td>Recital</td><td>Why the attorney is being appointed. Optional, but useful.</td></tr>
+<tr><td>Powers</td><td>Each power as a separate numbered item. Be specific: an act not covered is not authorised.</td></tr>
+<tr><td>General clause and ratification</td><td>Authority for acts needed to carry out the listed powers, and the executant's promise to ratify them.</td></tr>
+<tr><td>Schedule</td><td>The property, where the powers concern a property.</td></tr>
+<tr><td>Execution</td><td>Signature of the executant and two witnesses.</td></tr>
+</table>
+<h2>Power of attorney format in Word, PDF, Tamil or Hindi</h2>
+<p>DifAi gives the finished power of attorney as a Word file and as a PDF. It is not a High Court document, so DifAi can also give it in any of 11 Indian languages: Hindi, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Bengali, Punjabi, Odia and Assamese.</p>
+<h2>General vs special, and powers for property</h2>
+<ul>
+<li><strong>General power of attorney:</strong> authorises the attorney to handle a range of matters, such as managing property, banking or conducting cases.</li>
+<li><strong>Special power of attorney:</strong> authorises one act or one transaction, such as selling a named property or appearing in one matter.</li>
+<li><strong>Property:</strong> a power of attorney does not transfer ownership. A sale still needs a registered sale deed under Section 54 of the Transfer of Property Act, which the attorney may sign if the power allows it.</li>
+<li><strong>Registration:</strong> for the attorney to present documents for registration, the power must be executed before and authenticated by the Registrar or Sub-Registrar, as Section 33 of the Registration Act, 1908 requires. Some states also require a power to sell immovable property to be registered.</li>
+<li><strong>Executed abroad:</strong> under Section 33, a power signed outside India should be executed before and authenticated by a notary public, a court, or an Indian consul, and then stamped as required once it reaches India.</li>
+<li><strong>Stamp duty</strong> is set by each state and differs for general and special powers.</li>
+</ul>
+<h2>Draft it in DifAi</h2>
+<p>Tell DifAi who is appointing whom and for what, and it drafts the power of attorney in this layout. It asks for anything missing, never invents facts, and leaves unknown details as marked blanks. Download it in Word or PDF. See <a href="/legal-drafting-software-india">legal drafting software</a>.</p>`,
+    faq: [
+      { q: 'What is the difference between a general and a special power of attorney?', a: 'A general power of attorney lets the attorney act in a range of matters. A special power of attorney is limited to one named act or transaction, such as selling one property.' },
+      { q: 'Does a power of attorney transfer ownership of property?', a: 'No. It only lets the attorney act for the owner. Ownership of immovable property passes by a registered sale deed under Section 54 of the Transfer of Property Act.' },
+      { q: 'When does a power of attorney end?', a: 'When the principal revokes it, when the act it covers is complete, or on the death, unsoundness of mind or insolvency of the principal, under Section 201 of the Indian Contract Act, 1872.' },
+    ],
+    sources: [
+      { label: 'Registration Act, 1908, Section 33 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/2190' },
+    ],
+    checkedAgainst: 'the Powers of Attorney Act, 1882, the Registration Act, 1908 and the Indian Contract Act, 1872',
+    cta: 'Draft a power of attorney with DifAi',
+  },
+  {
+    slug: 'consumer-complaint-format',
+    kind: 'format',
+    crumb: 'Consumer complaint format',
+    updated: '2026-11-30',
+    published: '2026-11-30',
+    draft: true,
+    title: 'Consumer Complaint Format and Limitation Period | DifAi',
+    description: `Consumer complaint format for the District Commission under the Consumer Protection Act 2019, with time limit. ${FREE}`,
+    h1: 'Consumer complaint format',
+    answer:
+      'A consumer complaint is filed before the District Consumer Disputes Redressal Commission under Section 35 of the Consumer Protection Act, 2019, within two years of the cause of action (Section 69). It names the complainant and opposite party, shows the complainant is a consumer, describes the transaction and the defect or deficiency, states jurisdiction and limitation, and prays for refund, replacement or compensation.',
+    body: `
+<h2>The format</h2>
+<pre class="format">BEFORE THE DISTRICT CONSUMER DISPUTES REDRESSAL COMMISSION,
+[DISTRICT]
+C.C. No. ______ of [Year]
+
+[Name of the complainant], [age], residing at [address]
+                                                ... Complainant
+-Vs-
+[Name of the opposite party], [address of business]
+                                                ... Opposite Party
+
+COMPLAINT FILED UNDER SECTION 35 OF THE CONSUMER PROTECTION
+ACT, 2019
+
+MOST RESPECTFULLY SHOWETH:
+1. The complainant is a "consumer" within Section 2(7) of the
+   Consumer Protection Act, 2019 (the Act), having bought the
+   goods / availed the service for consideration for personal
+   use and not for resale or any commercial purpose.
+2. The opposite party is [trader / manufacturer / service
+   provider], carrying on business at [address].
+3. TRANSACTION: On [date] the complainant paid Rs. [amount]/-
+   for [goods or service] (invoice / receipt No. [number]).
+4. DEFECT / DEFICIENCY: [What went wrong, with dates.]
+5. COMPLAINTS MADE: [Dates of complaints to the opposite party
+   and its response, or that it did not respond.]
+6. A fault in the quality of goods is a "defect" under Section
+   2(10), and a shortcoming in a service is a "deficiency" under
+   Section 2(11). By reason of it, the complainant has suffered
+   loss, injury and mental agony.
+7. CAUSE OF ACTION arose on [date] and continues.
+8. JURISDICTION: The value of the goods or services paid as
+   consideration is Rs. [amount]/-, within the pecuniary
+   jurisdiction of this Commission under Section 34(1). This
+   Commission has territorial jurisdiction under Section 34(2)
+   because [the opposite party carries on business / the cause
+   of action arose / the complainant resides] within its limits.
+9. LIMITATION: The complaint is filed within two years from the
+   date on which the cause of action arose, under Section 69(1).
+   [If late: an application to condone the delay is filed.]
+10. RELIEF: [Refund / replacement / repair], and compensation of
+    Rs. [amount]/- for [basis of the figure], with costs.
+11. The complaint is supported by an affidavit filed herewith.
+
+PRAYER:
+It is therefore prayed that this Hon'ble Commission may be
+pleased to:
+(a) direct the opposite party to [refund Rs. [amount] / replace
+    the goods / remove the defect or deficiency];
+(b) award compensation of Rs. [amount]/- for the loss, injury
+    and mental agony suffered;
+(c) award the costs of this complaint; and
+(d) pass such further or other orders as this Hon'ble Commission
+    may deem fit, and thus render justice.
+
+COMPLAINANT
+Place: [Place]
+Date:  [Date]                          Counsel for the Complainant
+
+AFFIDAVIT FILED IN SUPPORT OF THE COMPLAINT
+I, [Name, age, parentage and address], do hereby solemnly affirm
+and sincerely state as follows:
+1. I am the complainant herein and am well acquainted with the
+   facts of the case.
+2. The facts stated in the accompanying complaint are true to my
+   knowledge, information and belief, and I adopt them as part
+   of this affidavit.
+
+VERIFICATION: I verify that the contents of this affidavit are
+true and correct to my knowledge, information and belief, and
+that nothing material has been concealed.
+
+Solemnly affirmed at [Place] on this the ____ day of
+____________, 20____.
+DEPONENT
+BEFORE ME,
+ADVOCATE / NOTARY PUBLIC</pre>
+<h2>Parts of a consumer complaint</h2>
+<table>
+<tr><th>Part</th><th>What to write</th></tr>
+<tr><td>Cause title</td><td>The District Commission, the complaint number left blank, the complainant and the opposite party.</td></tr>
+<tr><td>Consumer status</td><td>That the goods or service were bought for consideration and not for a commercial purpose.</td></tr>
+<tr><td>Transaction</td><td>Date, amount paid and invoice or receipt number.</td></tr>
+<tr><td>Defect or deficiency</td><td>What was wrong with the goods or service, with dates.</td></tr>
+<tr><td>Complaints made</td><td>Emails, letters or calls to the opposite party and what it said.</td></tr>
+<tr><td>Cause of action</td><td>The date the claim arose. Limitation runs from it.</td></tr>
+<tr><td>Jurisdiction</td><td>Pecuniary jurisdiction on the value of consideration paid, and territorial jurisdiction under Section 34(2).</td></tr>
+<tr><td>Limitation</td><td>That the complaint is within two years, or that a delay condonation application is attached.</td></tr>
+<tr><td>Relief and prayer</td><td>Refund, replacement or repair, and compensation with its basis, plus costs.</td></tr>
+<tr><td>Affidavit</td><td>An affidavit of the complainant supporting the complaint.</td></tr>
+</table>
+<h2>Consumer complaint format in Word, PDF, Tamil or Hindi</h2>
+<p>DifAi gives the finished complaint as a Word file and as a PDF. A District Commission complaint is not a High Court document, so DifAi can also give it in any of 11 Indian languages: Hindi, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Bengali, Punjabi, Odia and Assamese. Use the language the Commission accepts.</p>
+<h2>Limitation period and where to file</h2>
+<ul>
+<li><strong>Limitation:</strong> under Section 69(1), a complaint must be filed within two years from the date on which the cause of action arose. Under Section 69(2), a later complaint can be admitted if the complainant shows sufficient cause, and the Commission records its reasons for condoning the delay.</li>
+<li><strong>Pecuniary jurisdiction:</strong> it depends on the value of the goods or services paid as consideration, not on the compensation claimed. The limits for the District, State and National Commissions are set by Central Government rules and have been revised before, so check the current pecuniary limits before filing.</li>
+<li><strong>Territorial jurisdiction:</strong> under Section 34(2), file where the opposite party resides, carries on business or has a branch office, where the cause of action arose, or where the complainant resides or personally works for gain.</li>
+<li><strong>Who is a consumer:</strong> a buyer for a commercial purpose is not a consumer under Section 2(7), but goods or services used only to earn a livelihood by self-employment are not a commercial purpose. Online purchases are covered.</li>
+</ul>
+<h2>Draft it in DifAi</h2>
+<p>Describe what was bought, what went wrong and what the opposite party said, and DifAi drafts the complaint and affidavit in this layout. It asks for anything missing, never invents facts, and leaves unknown details as marked blanks. Download it in Word or PDF, and check the deadline with the <a href="/limitation-calculator">limitation calculator</a>. To send a notice first, see <a href="/legal-notice-drafting">legal notice drafting</a>.</p>`,
+    faq: [
+      { q: 'What is the limitation period for a consumer complaint?', a: 'Two years from the date on which the cause of action arose, under Section 69(1) of the Consumer Protection Act, 2019. A late complaint can be admitted under Section 69(2) if sufficient cause is shown and the Commission records its reasons.' },
+      { q: 'Where should a consumer complaint be filed?', a: 'Before the District Commission where the opposite party resides or carries on business, where the cause of action arose, or where the complainant resides or personally works for gain, under Section 34(2). Check the current pecuniary limits for the value paid.' },
+      { q: 'Can I file a consumer complaint for goods bought for my business?', a: 'Not if they were bought for a commercial purpose. Goods or services used only to earn a livelihood by self-employment are not a commercial purpose, so such a buyer is still a consumer under Section 2(7).' },
+    ],
+    sources: [
+      { label: 'Consumer Protection Act, 2019, Sections 2, 34, 35 and 69 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/15256' },
+    ],
+    checkedAgainst: 'the Consumer Protection Act, 2019',
+    cta: 'Draft a consumer complaint with DifAi',
+  },
+  {
+    slug: 'plaint-format',
+    kind: 'format',
+    crumb: 'Plaint format',
+    updated: '2026-11-30',
+    published: '2026-11-30',
+    draft: true,
+    title: 'Plaint Format under CPC Order VII Rule 1 | DifAi',
+    description: `Plaint format under Order VII Rule 1 CPC: cause title, cause of action, jurisdiction, limitation, prayer. ${FREE}`,
+    h1: 'Plaint format for a civil suit',
+    answer:
+      'A plaint is the written statement of claim that starts a civil suit, presented under Section 26 and Order VII Rule 1 of the Code of Civil Procedure, 1908. It contains the cause title, the parties, the facts, the cause of action with date and place, jurisdiction, limitation, valuation and court fee, the prayer, a verification, a list of documents and a supporting affidavit.',
+    body: `
+<h2>The format</h2>
+<p>This is the order DifAi uses for a suit for recovery of money in a District Munsif, Subordinate Judge or District Court. Every fact is a [bracketed] blank.</p>
+<pre class="format">IN THE COURT OF THE [PRINCIPAL DISTRICT MUNSIF / SUBORDINATE JUDGE / DISTRICT JUDGE], [PLACE]
+
+O.S. No. ______ of [Year]
+
+[Name of the plaintiff], [son / daughter / wife] of [Name],
+aged about [__] years, [occupation],
+residing at [full address with PIN].                 ... Plaintiff
+
+-Vs-
+
+[Name of the defendant], [son / daughter / wife] of [Name],
+aged about [__] years, [occupation],
+residing at [full address with PIN].                 ... Defendant
+
+PLAINT FILED UNDER ORDER VII RULE 1 OF THE CODE OF CIVIL PROCEDURE, 1908
+
+MOST RESPECTFULLY SHOWETH:
+
+1. The plaintiff is [description and capacity of the plaintiff].
+
+2. The defendant is [description and capacity of the defendant].
+
+3. [How the transaction arose: its nature, date and the document
+   that records it.]
+
+4. [The terms agreed: amount, time for payment, rate of interest,
+   other obligations.]
+
+5. [What the plaintiff did under the agreement, with dates.]
+
+6. [How and when the defendant defaulted.]
+
+7. [Part payments and written acknowledgements of the debt, with
+   dates and amounts, or "No part payment has been made."]
+
+8. ACCOUNT STATEMENT: principal Rs. [__]/-, interest Rs. [__]/-
+   at [__]% per annum [agreed under (document) dated (date) /
+   claimed by the plaintiff], total claimed Rs. [__]/-.
+
+9. [Legal notice dated (date), served on (date). Reply dated
+   (date), or "The defendant has not replied."]
+
+10. CAUSE OF ACTION: The cause of action arose at [place] on
+    [date], when [event], and on [date of service of notice], and
+    it continues as the sum claimed remains unpaid.
+
+11. JURISDICTION: The suit is valued at Rs. [__]/-, which is within
+    the pecuniary jurisdiction of this Court. This Court has
+    territorial jurisdiction under Section 20 CPC because
+    [the defendant resides / the cause of action arose] within
+    its limits.
+
+12. LIMITATION: The suit is within time under Article [__] of the
+    Schedule to the Limitation Act, 1963. Time runs from [date].
+
+[12A. Only if the defendant is the Government or a public officer:
+      A notice under Section 80 CPC dated [date] was served on
+      [date], and two months have passed.]
+
+[12B. Only for a commercial suit: Pre-institution mediation under
+      Section 12A of the Commercial Courts Act, 2015 was held:
+      (non-starter / failure report dated [date]).]
+
+13. COURT FEE: The suit is valued at Rs. [__]/- for court fee and
+    jurisdiction, and court fee of Rs. [__]/- is paid under
+    [State court fees Act].
+
+PRAYER
+
+It is, therefore, prayed that this Hon'ble Court may be pleased to:
+(a) pass a decree for Rs. [__]/- against the defendant;
+(b) award interest on Rs. [principal] at [__]% per annum from the
+    date of the plaint till decree, and further interest from the
+    decree till realisation, under Section 34 CPC;
+(c) award the costs of the suit; and
+(d) pass such further or other orders as this Hon'ble Court may
+    deem fit, and thus render justice.
+
+                                                    PLAINTIFF
+Place: [Place]
+Date:  [Date]                           Counsel for the Plaintiff
+
+VERIFICATION
+
+Verified at [place] on this [date] that the contents of paras 1 to
+[__] are true to my knowledge, the remaining paras are true on
+information received and believed to be true, and the last para is
+the humble prayer to this Hon'ble Court.
+
+                                                    PLAINTIFF
+
+LIST OF DOCUMENTS
+1. [Date]  [Description of the document]  [Original / Copy]
+2. [Date]  [Description of the document]  [Original / Copy]
+
+[The plaint is supported by an affidavit of the plaintiff.]</pre>
+<h2>Parts of a plaint</h2>
+<table>
+<tr><th>Part</th><th>What to write</th></tr>
+<tr><td>Cause title</td><td>The court, the suit number left blank, and each party's name, parentage, age, occupation and address. A firm or company is shown with its place of business and the person who represents it.</td></tr>
+<tr><td>Facts (paras 1 to 9)</td><td>Who the parties are, the transaction, its terms, what the plaintiff did, the default, part payments, the account and the legal notice. One point per paragraph, with dates.</td></tr>
+<tr><td>Cause of action</td><td>The date and the place it arose. Order VII Rule 1(e) requires when it arose.</td></tr>
+<tr><td>Jurisdiction</td><td>Both limbs: the suit value against the court's pecuniary limit, and the territorial basis under Section 20 CPC.</td></tr>
+<tr><td>Limitation</td><td>The Article of the Limitation Act and the date time runs from. For money lent it is Article 19, three years from the loan.</td></tr>
+<tr><td>Valuation and court fee</td><td>The value for jurisdiction and court fee, and the fee paid under the State's court fees law.</td></tr>
+<tr><td>Prayer</td><td>Each relief separately: the decree amount, interest under Section 34 CPC, costs, and general relief.</td></tr>
+<tr><td>Verification</td><td>Under Order VI Rule 15: which paras are true to knowledge and which on information, signed with place and date.</td></tr>
+<tr><td>List of documents and affidavit</td><td>The documents relied on (Order VII Rule 14) and the affidavit in support of the pleading (Order VI Rule 15(4)).</td></tr>
+</table>
+<h2>Plaint for recovery of money</h2>
+<p>A money suit must show the arithmetic: principal plus interest must equal the total claimed. An agreed rate of interest is pleaded with the document that fixes it. If the defendant is the Government or a public officer, plead the Section 80 CPC notice. A commercial dispute of Rs. 3,00,000 or more goes to the Commercial Court, needs pre-institution mediation under Section 12A of the Commercial Courts Act, 2015 unless urgent interim relief is sought, and carries a statement of truth. See the <a href="/limitation-period-money-recovery-suit">limitation period for a money recovery suit</a> and the <a href="/section-80-cpc-notice">Section 80 CPC notice</a> guide.</p>
+<h2>Summary suit plaint under Order XXXVII</h2>
+<p>A summary suit is a different skeleton. It lies in the courts Order XXXVII covers, on a bill of exchange, hundi or promissory note, or for a debt or liquidated sum payable under a written contract, an enactment or a guarantee. The plaint must say it is filed under Order XXXVII, that no relief outside the Order is claimed, and carry the words "(Under Order XXXVII of the Code of Civil Procedure, 1908)" below the suit number. The defendant cannot defend without leave of the court. DifAi drafts summary suits as a separate format.</p>
+<h2>Plaint format in Word, PDF, Tamil or Hindi</h2>
+<p>DifAi gives the finished plaint as a Word file and as a PDF. A plaint for a District Munsif, Subordinate Judge or District Court can be translated into any of 11 Indian languages: Hindi, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Bengali, Punjabi, Odia and Assamese. A suit filed on the original side of a High Court stays in English.</p>
+<h2>Draft it in DifAi</h2>
+<p>Describe the transaction in plain words. DifAi asks for what is missing, checks limitation and the account arithmetic, and never invents facts: a detail you have not given stays as a marked blank. Download the plaint in Word or PDF. See <a href="/plaint-drafting">plaint drafting</a>.</p>`,
+    faq: [
+      { q: 'Which provision governs the contents of a plaint?', a: 'Order VII Rule 1 of the Code of Civil Procedure, 1908. It lists the court, the parties, the facts of the cause of action and when it arose, jurisdiction, the relief, any set-off, and the valuation for jurisdiction and court fee.' },
+      { q: 'Does a plaint need an affidavit?', a: 'Yes. Order VI Rule 15(4) CPC requires the person verifying a pleading to also file an affidavit in support of it.' },
+      { q: 'What is the limitation for a suit to recover money lent?', a: 'Three years from the date the loan is made, under Article 19 of the Schedule to the Limitation Act, 1963. A written acknowledgement under Section 18 starts a fresh period.' },
+    ],
+    sources: [
+      { label: 'Code of Civil Procedure, 1908, Section 26, Order VI Rule 15, Order VII Rule 1 and Order XXXVII (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/2191' },
+      { label: 'Limitation Act, 1963, Articles 14 and 19 and Section 18 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/1565' },
+      { label: 'Commercial Courts Act, 2015, Section 12A (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/2156' },
+    ],
+    checkedAgainst: 'the Code of Civil Procedure, 1908, the Limitation Act, 1963 and the Commercial Courts Act, 2015',
+    cta: 'Draft a plaint with DifAi',
+  },
+  {
+    slug: 'written-statement-format',
+    kind: 'format',
+    crumb: 'Written statement format',
+    updated: '2026-11-30',
+    published: '2026-11-30',
+    draft: true,
+    title: 'Written Statement Format under CPC Order VIII | DifAi',
+    description: `Written statement format under Order VIII CPC: preliminary objections, para-wise reply, pleas, verification. ${FREE}`,
+    h1: 'Written statement format under Order VIII CPC',
+    answer:
+      "A written statement is the defendant's reply to a plaint, filed under Order VIII of the Code of Civil Procedure, 1908, within 30 days of service of summons. It contains the cause title, preliminary objections, a para-wise reply to every paragraph of the plaint, additional pleas, any set-off or counter-claim, the prayer to dismiss the suit, and a verification.",
+    body: `
+<h2>The format</h2>
+<p>DifAi builds the written statement against the plaint: the reply on merits follows the plaint's own paragraph numbers, so no paragraph is left unanswered.</p>
+<pre class="format">IN THE COURT OF THE [PRINCIPAL DISTRICT MUNSIF / SUBORDINATE JUDGE / DISTRICT JUDGE], [PLACE]
+
+O.S. No. [__] of [Year]
+
+[Name of the plaintiff]                              ... Plaintiff
+
+-Vs-
+
+[Name of the defendant]                              ... Defendant
+
+WRITTEN STATEMENT FILED ON BEHALF OF THE [1st] DEFENDANT
+
+MOST RESPECTFULLY SHOWETH:
+
+PRELIMINARY OBJECTIONS:
+
+1. The suit is not maintainable because [ground].
+2. The suit is barred by limitation under Article [__] of the
+   Schedule to the Limitation Act, 1963, because [reason].
+3. This Court has no [territorial / pecuniary] jurisdiction
+   because [reason].
+4. The suit is undervalued and the court fee paid is not
+   sufficient because [reason].
+5. The suit is bad for non-joinder of [necessary party] /
+   misjoinder of [party].
+6. The plaint discloses no cause of action against this
+   defendant because [reason].
+
+ON MERITS:
+
+Without prejudice to the preliminary objections, the defendant
+replies to the plaint as follows:
+
+1. The averments in para 1 of the plaint are [admitted / denied /
+   not admitted for want of knowledge]. [Reply.]
+2. The averments in para 2 of the plaint are [admitted / denied /
+   not admitted for want of knowledge]. [Reply.]
+[One reply for every paragraph of the plaint, in the plaint's
+ numbering. Deny each fact specifically, not generally.]
+
+ADDITIONAL PLEAS:
+
+[n]. [The defendant's own version of the facts, with dates.]
+[n]. [If filed after 30 days from service of summons: the cause
+     of the delay, and a prayer to condone it and receive the
+     written statement on file.]
+[n]. [Set-off under Order VIII Rule 6 or counter-claim under
+     Order VIII Rule 6A, if any, with its valuation and court fee.]
+
+PRAYER
+
+It is, therefore, prayed that this Hon'ble Court may be pleased to:
+(a) dismiss the suit;
+(b) award costs to the defendant; and
+(c) pass such further or other orders as this Hon'ble Court may
+    deem fit, and thus render justice.
+
+                                                    DEFENDANT
+Place: [Place]
+Date:  [Date]                           Counsel for the Defendant
+
+VERIFICATION
+
+Verified at [place] on this [date] that the contents of the
+preliminary objections, the reply on merits and the additional
+pleas are true to my personal knowledge, save the averments on
+law, which are true on legal advice received and believed to be
+true, and the last para is the prayer to this Hon'ble Court.
+
+                                                    DEFENDANT
+
+LIST OF DOCUMENTS RELIED ON BY THE DEFENDANT
+1. [Date]  [Description of the document]  [Original / Copy]
+
+[The written statement is supported by an affidavit of the
+ defendant.]</pre>
+<h2>Parts of a written statement</h2>
+<table>
+<tr><th>Part</th><th>What to write</th></tr>
+<tr><td>Cause title</td><td>The same court, suit number and parties as the plaint. Say which defendant is filing.</td></tr>
+<tr><td>Preliminary objections</td><td>Points of law: maintainability, limitation, jurisdiction, valuation and court fee, non-joinder or misjoinder, no cause of action, res judicata, or a bar under another statute.</td></tr>
+<tr><td>Reply on merits</td><td>A reply to every plaint paragraph: admitted, denied, or not admitted for want of knowledge. Under Order VIII Rule 5, a fact not specifically denied is taken as admitted.</td></tr>
+<tr><td>Additional pleas</td><td>The defendant's own case, and any new fact that would take the plaintiff by surprise, such as payment, release, fraud or limitation (Order VIII Rule 2).</td></tr>
+<tr><td>Set-off or counter-claim</td><td>Optional. Set-off under Order VIII Rule 6, counter-claim under Order VIII Rule 6A, each valued and stamped.</td></tr>
+<tr><td>Prayer</td><td>Dismissal of the suit with costs.</td></tr>
+<tr><td>Verification and affidavit</td><td>Under Order VI Rule 15: which parts are true to knowledge and which on legal advice, with an affidavit in support.</td></tr>
+<tr><td>Documents</td><td>A list of the documents the defendant relies on, filed with the written statement (Order VIII Rule 1A).</td></tr>
+</table>
+<h2>Time limit to file a written statement</h2>
+<p>Order VIII Rule 1 CPC gives 30 days from service of summons. The court may allow up to 90 days for reasons recorded in writing. In a commercial suit the limit is 120 days, and the defendant loses the right to file after that. A late written statement should explain the delay. DifAi's <a href="/limitation-calculator">limitation calculator</a> tracks these deadlines.</p>
+<h2>Written statement in a family court</h2>
+<p>Under Section 10 of the Family Courts Act, 1984, the Code of Civil Procedure applies to suits and proceedings in a Family Court, except maintenance proceedings, which follow criminal procedure. So the respondent's reply to a matrimonial petition follows the same structure: preliminary objections, a para-wise reply to the petition, the respondent's own version, prayer and verification. The parties are styled petitioner and respondent, and the reply is often titled a counter statement.</p>
+<h2>Written statement in a partition suit</h2>
+<p>In a partition suit the reply usually turns on four points. Admit or deny the family tree and each party's share. Go through the schedule of properties item by item and say which are joint and which are self-acquired. Plead any earlier partition, oral or by deed, and any sale already made. A defendant who wants his own share divided may ask for it in the written statement, paying the court fee his State's law requires.</p>
+<h2>Written statement format in Word, PDF, Tamil or Hindi</h2>
+<p>DifAi gives the finished written statement as a Word file and as a PDF. For a District Munsif, Subordinate Judge, District Court or Family Court, it can be translated into any of 11 Indian languages: Hindi, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Bengali, Punjabi, Odia and Assamese. A written statement in a suit on the original side of a High Court stays in English.</p>
+<h2>Draft it in DifAi</h2>
+<p>Upload or describe the plaint and tell DifAi your client's version. It drafts a reply for every plaint paragraph, asks for what is missing and never invents facts: any detail you have not given stays as a marked blank. Download it in Word or PDF. See <a href="/plaint-drafting">civil pleadings in DifAi</a>.</p>`,
+    faq: [
+      { q: 'What is the time limit to file a written statement?', a: '30 days from service of summons under Order VIII Rule 1 CPC, extendable up to 90 days for reasons recorded in writing. In a commercial suit the outer limit is 120 days.' },
+      { q: 'What happens if a plaint paragraph is not replied to?', a: 'Under Order VIII Rule 5 CPC, an allegation of fact that is not specifically denied, or stated to be not admitted, is taken as admitted, except against a person under disability.' },
+      { q: 'Can a counter-claim be included in the written statement?', a: 'Yes. Order VIII Rule 6A CPC lets the defendant set up a counter-claim in the written statement. It is treated as a plaint and carries its own court fee.' },
+    ],
+    sources: [
+      { label: 'Code of Civil Procedure, 1908, Order VI Rule 15 and Order VIII (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/2191' },
+      { label: 'Family Courts Act, 1984, Section 10 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/1844' },
+      { label: 'Commercial Courts Act, 2015 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/2156' },
+    ],
+    checkedAgainst: 'the Code of Civil Procedure, 1908, the Family Courts Act, 1984 and the Commercial Courts Act, 2015',
+    cta: 'Draft a written statement with DifAi',
+  },
+  {
+    slug: 'writ-petition-format',
+    kind: 'format',
+    crumb: 'Writ petition format',
+    updated: '2026-11-30',
+    published: '2026-11-30',
+    draft: true,
+    title: 'Writ Petition Format under Article 226 | DifAi',
+    description: `Writ petition format under Article 226: High Court cause title, facts, lettered grounds, prayer, affidavit. ${FREE}`,
+    h1: 'Writ petition format under Article 226',
+    answer:
+      'A writ petition under Article 226 of the Constitution of India asks a High Court to issue a writ, order or direction against the State or a public authority. It contains the cause title, the parties, the facts, the impugned order, lettered grounds, an averment on alternative remedy, a declaration that no similar petition is filed, the prayer, and a supporting affidavit.',
+    body: `
+<h2>The format</h2>
+<p>This is the order DifAi uses, shown with the Madras High Court heading. For another High Court, use that Court's own heading and case type.</p>
+<pre class="format">IN THE HIGH COURT OF JUDICATURE AT MADRAS
+[(MADURAI BENCH), if filed at Madurai]
+(SPECIAL ORIGINAL JURISDICTION)
+
+W.P. No. ______ of [Year]
+
+[Name of the petitioner], [parentage, age, occupation and
+address]                                             ... Petitioner
+
+-Vs-
+
+1. [The State of ______, represented by its Secretary to
+   Government, (Department), (Address)]
+2. [The (authority that passed the order), (Address)]
+3. [Private party, if any, named last]               ... Respondents
+
+WRIT PETITION FILED UNDER ARTICLE 226 OF THE CONSTITUTION OF INDIA
+
+MOST RESPECTFULLY SHOWETH:
+
+1. The petitioner is [who the petitioner is and why the petitioner
+   is affected], and has the locus standi to maintain this
+   petition.
+
+2. The respondents are [description of each]. The [1st and 2nd]
+   respondents are authorities within the meaning of Article 12
+   of the Constitution of India.
+
+3. [Facts in date order, one event per paragraph.]
+
+4. IMPUGNED ORDER: [Order No. ___ dated ___ passed by ___],
+   a copy of which is annexed.
+
+5. [Representation dated ___ made by the petitioner, and the
+   reply, or that no reply was given.]
+
+6. GROUNDS:
+   A. [First ground.]
+   B. [Second ground.]
+   C. [Further grounds.]
+
+7. ALTERNATIVE REMEDY: [There is no alternative remedy / the
+   alternative remedy is not efficacious because ___.]
+
+8. DELAY: [Only if the order is not recent: explanation of
+   the time taken.]
+
+9. The petitioner has not filed any other petition on the same
+   cause of action before this Hon'ble Court or the Hon'ble
+   Supreme Court.
+
+10. INTERIM PRAYER: as set out in the accompanying application.
+
+PRAYER
+
+It is therefore prayed that this Hon'ble Court may be pleased to
+issue a Writ of [Certiorari / Mandamus / Certiorarified Mandamus /
+Prohibition / Quo Warranto], or any other appropriate writ, order
+or direction, [calling for the records relating to Order No. ___
+dated ___ on the file of the [__] respondent and quashing the same,
+and consequently directing the respondents to ___], and pass such
+further or other orders as this Hon'ble Court may deem fit, and
+thus render justice.
+
+                                                    PETITIONER
+Place: [Place]
+Date:  [Date]                         Counsel for the Petitioner
+
+VERIFICATION
+
+Verified at [place] on this [date] that the contents of paras 1 to
+[__] are true to my knowledge and the last para is the humble prayer
+to this Hon'ble Court. It is further declared that no other
+petition on the same cause of action has been filed by the
+petitioner before this Hon'ble Court or the Hon'ble Supreme Court
+of India.
+
+                                                    PETITIONER
+
+MEMO OF PARTIES
+[Full description of the petitioner and each respondent.]
+
+AFFIDAVIT FILED IN SUPPORT OF THE WRIT PETITION
+
+I, [Name of the petitioner], [parentage, age and address], do
+hereby solemnly affirm and sincerely state as follows:
+
+1. I am the petitioner herein and am well acquainted with the
+   facts of the case. I am competent to swear to this affidavit.
+2. The facts and grounds stated in paras 1 to [__] of the writ
+   petition are true to my knowledge, information and belief,
+   and I adopt them as part of this affidavit.
+3. I have not filed any other petition on the same cause of
+   action before this Hon'ble Court or the Hon'ble Supreme Court
+   of India.
+4. I pray that this Hon'ble Court may be pleased to grant the
+   relief prayed for in the writ petition.
+
+Solemnly affirmed at [place] on this [date]
+and signed [his / her] name in my presence.          DEPONENT
+
+BEFORE ME,
+[ADVOCATE / NOTARY PUBLIC]</pre>
+<h2>Parts of a writ petition</h2>
+<table>
+<tr><th>Part</th><th>What to write</th></tr>
+<tr><td>Cause title</td><td>The High Court, its jurisdiction side and bench, the case type and the parties. Authorities come first, private parties last.</td></tr>
+<tr><td>Locus standi</td><td>Who the petitioner is and how the action affects the petitioner.</td></tr>
+<tr><td>Respondents</td><td>At least one State authority or instrumentality under Article 12, or a body performing a public function.</td></tr>
+<tr><td>Facts and impugned order</td><td>Events in date order. Identify the order by number and date, and annex it.</td></tr>
+<tr><td>Grounds</td><td>Lettered A, B, C, each a separate legal reason the action is wrong.</td></tr>
+<tr><td>Alternative remedy and delay</td><td>Why no appeal or other statutory remedy is available or adequate, and why any delay should be excused.</td></tr>
+<tr><td>No similar petition</td><td>A declaration that no other petition on the same cause of action is filed in the High Court or the Supreme Court.</td></tr>
+<tr><td>Prayer</td><td>The specific writ and the exact order sought. Interim relief goes in a separate application.</td></tr>
+<tr><td>Verification and affidavit</td><td>The petitioner verifies the petition and swears an affidavit in support.</td></tr>
+</table>
+<h2>Which writ to ask for</h2>
+<table>
+<tr><th>Writ</th><th>Used when</th></tr>
+<tr><td>Habeas corpus</td><td>A person is held in unlawful detention.</td></tr>
+<tr><td>Mandamus</td><td>An authority fails to perform a public duty. Plead the legal right, the duty, and your demand and its refusal.</td></tr>
+<tr><td>Certiorari</td><td>To quash an order passed by a body acting judicially or quasi-judicially, without jurisdiction or in breach of law.</td></tr>
+<tr><td>Prohibition</td><td>To stop a lower court or tribunal from acting without jurisdiction.</td></tr>
+<tr><td>Quo warranto</td><td>A person holds a public office without legal authority.</td></tr>
+</table>
+<h2>Writ petition format for the Madras High Court</h2>
+<p>The heading is "IN THE HIGH COURT OF JUDICATURE AT MADRAS", with "(SPECIAL ORIGINAL JURISDICTION)" below it, and "(MADURAI BENCH)" added for a case filed at Madurai. A writ petition is numbered W.P. No. ___ of [year], and a habeas corpus petition H.C.P. No. ___ of [year]. Article 226(2) lets a High Court hear a petition where the cause of action arises wholly or partly within its territory, even if the authority sits outside it.</p>
+<h2>Writ petition format in Word, PDF, Tamil or Hindi</h2>
+<p>DifAi gives the finished writ petition as a Word file and as a PDF. A writ petition is a High Court document, so it stays in English. Translation into the 11 Indian languages DifAi supports is for district-court and other non-High-Court documents only.</p>
+<h2>Draft it in DifAi</h2>
+<p>Describe what the authority did and what your client wants. DifAi checks that the writ matches the relief, asks for what is missing, such as the order number and date or the alternative-remedy point, and never invents facts: any detail you have not given stays as a marked blank. Download it in Word or PDF, then track the case through <a href="/ecourts-case-status">eCourts case status</a>. See <a href="/legal-drafting-software-india">legal drafting software</a>.</p>`,
+    faq: [
+      { q: 'Under which article is a writ petition filed in a High Court?', a: 'Article 226 of the Constitution of India. It lets a High Court issue directions, orders or writs, including habeas corpus, mandamus, prohibition, quo warranto and certiorari, to enforce fundamental rights and for any other purpose.' },
+      { q: 'Can a writ petition be filed against a private person?', a: 'Generally not alone. A writ lies against the State or an authority under Article 12, or a body performing a public function, so at least one such respondent must be named.' },
+      { q: 'Can a writ petition be drafted in Tamil?', a: "No. A writ petition is a High Court document and DifAi drafts it in English. DifAi's translation into Indian languages is for district-court documents only." },
+    ],
+    sources: [
+      { label: 'Constitution of India, Articles 12 and 226 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/15240' },
+    ],
+    checkedAgainst: 'the Constitution of India, Articles 12, 32 and 226',
+    cta: 'Draft a writ petition with DifAi',
+  },
+  {
+    slug: 'vakalatnama-format',
+    kind: 'format',
+    crumb: 'Vakalatnama format',
+    updated: '2026-11-30',
+    published: '2026-11-30',
+    draft: true,
+    title: 'Vakalatnama Format: Civil, Criminal, High Court | DifAi',
+    description: `Vakalatnama format for civil, criminal and High Court cases: appointment, powers, certificate, acceptance. ${FREE}`,
+    h1: 'Vakalatnama format for civil and criminal courts',
+    answer:
+      'A vakalatnama is the written authority by which a party appoints an advocate to appear and act in a case. In civil courts it is filed under Order III Rule 4 of the Code of Civil Procedure, 1908. It names the court, case and parties, the advocate appointed and the powers given, and carries the client signature, a certificate, and the advocate acceptance with enrolment number.',
+    body: `
+<h2>The format</h2>
+<p>This is the civil form DifAi uses for a District Munsif, Subordinate Judge or District Court in Tamil Nadu. The criminal and Small Causes forms differ as shown below.</p>
+<pre class="format">IN THE COURT OF THE [NAME OF THE COURT], [PLACE]
+
+[O.S. / O.P. / I.A. / E.P.] No. ______ of [Year]
+
+[Name of the client]                       ... Plaintiff / Petitioner
+
+Versus
+
+[Name of the opposite party]               ... Defendant / Respondent
+
+VAKALAT
+
+I/We, [Name of the client], the [Plaintiff / Petitioner / Defendant /
+Respondent] above-named, appoint and retain [Name(s) of the
+advocate(s)] to appear for me/us in the above [suit / petition] and
+to conduct, prosecute or defend it and every proceeding in it,
+including interlocutory applications, execution of any decree or
+order passed in it, and appeals, until all decrees and orders are
+fully satisfied or adjusted. I/We also authorise the advocate(s) to
+obtain the return of documents, to draw any money payable to me/us
+in the matter, and to depute another advocate to act for them.
+
+Dated at [Place] this [__] day of [Month] [Year].
+
+                                   [Signature of the client]
+
+I certify that the contents of this vakalat were read out and
+explained in my presence to the executant, who appeared perfectly
+to understand them and signed in my presence.
+
+                                                    Advocate
+
+ACCEPTED. The address for service of the said advocate is:
+[Office address of the advocate]
+
+[Name of the advocate]
+Enrolment No. [__/____]  Mobile [__________]  Email [__________]
+Advocate for the [Plaintiff / Petitioner / Defendant / Respondent]
+
+[Advocates' Welfare Fund stamp, where the State requires one]
+
+--- Backing sheet ---
+IN THE COURT OF THE [NAME OF THE COURT], [PLACE]
+[Case type] No. ______ of [Year]
+[Client]  Versus  [Opposite party]
+VAKALAT
+[Name of the advocate], Advocate for the [party]</pre>
+<h2>Parts of a vakalatnama</h2>
+<table>
+<tr><th>Part</th><th>What to write</th></tr>
+<tr><td>Cause title</td><td>The court, the case number (blank for a fresh case) and the parties with their roles.</td></tr>
+<tr><td>Appointment</td><td>Who appoints whom, in which case. Name every advocate being appointed.</td></tr>
+<tr><td>Powers</td><td>What the advocate may do: appear, plead, file, accept service of notices, take back documents, draw money, act in execution and appeals, depute another advocate.</td></tr>
+<tr><td>Fee clause</td><td>Only in forms that carry one, such as the Court of Small Causes form: the fee agreed and a declaration that there is no counter-agreement.</td></tr>
+<tr><td>Client signature</td><td>Signature or thumb impression of every client, with place and date.</td></tr>
+<tr><td>Certificate</td><td>The advocate certifies that the contents were read out or read over and explained to the client.</td></tr>
+<tr><td>Acceptance</td><td>The advocate's acceptance, address for service, Bar Council enrolment number and contact details.</td></tr>
+<tr><td>Backing sheet</td><td>The court, case number, parties and the advocate's name on the outer sheet.</td></tr>
+</table>
+<h2>Vakalatnama for a district court in Tamil Nadu</h2>
+<ul>
+<li><strong>Civil courts:</strong> the form above, titled VAKALAT, with "Dated at", a read-out certificate and the ACCEPTED address for service.</li>
+<li><strong>Criminal courts:</strong> titled VAKALATNAMA. The client is the petitioner, accused or complainant. The advocate is appointed to appear and plead, and to accept service of notices until disposal of the case. The certificate says the contents were read over and explained in the State language, and a details block records the advocate's enrolment number and the client's name, ID number, mobile and address.</li>
+<li><strong>Court of Small Causes, Chennai:</strong> titled VAKALAT, with a clause stating the fee and a declaration by both client and advocate that no counter-agreement on fees has been made.</li>
+</ul>
+<p>Affix the Advocates' Welfare Fund stamp where the State's welfare fund law requires one.</p>
+<h2>Vakalatnama in criminal cases</h2>
+<p>The Code of Civil Procedure does not govern criminal courts. An accused has the right to be defended by an advocate of choice under Section 340 of the Bharatiya Nagarik Suraksha Sanhita, 2023 (old Section 303 CrPC), and the vakalatnama follows the criminal court's form. Use it for bail applications, discharge, quash petitions and trials.</p>
+<h2>Vakalatnama for the High Court</h2>
+<p>A High Court vakalatnama has the same parts, with the High Court's heading and its case type, such as W.P., C.R.P. or Crl.O.P. Follow the High Court's own rules and form for any extra details it requires. Where an advocate is already on record, a fresh vakalat by a new advocate usually needs the earlier advocate's no-objection or the court's leave, because under Order III Rule 4(2) an appointment continues until it is ended with the court's leave.</p>
+<h2>Vakalatnama format in Word, PDF, Tamil or Hindi</h2>
+<p>DifAi gives the finished vakalatnama as a Word file and as a PDF. A vakalatnama for a district or other non-High-Court court can be translated into any of 11 Indian languages: Hindi, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Bengali, Punjabi, Odia and Assamese. A High Court vakalatnama stays in English.</p>
+<h2>Draft it in DifAi</h2>
+<p>Tell DifAi the court, the case and the client. It picks the civil, criminal or Small Causes form, asks for what is missing, such as the enrolment number, and never invents facts: any detail you have not given stays as a marked blank. Download it in Word or PDF, and track the case in your <a href="/case-management-software-for-advocates">case management</a> list.</p>`,
+    faq: [
+      { q: 'Which provision governs a vakalatnama in a civil case?', a: 'Order III Rule 4 of the Code of Civil Procedure, 1908. The appointment must be in writing, signed by the party, and filed in court.' },
+      { q: 'How long does a vakalatnama remain valid?', a: 'Under Order III Rule 4(2) CPC it continues until it is ended with the leave of the court, until the client or advocate dies, or until all proceedings in the suit end for that client.' },
+      { q: 'Can a vakalatnama be in Tamil?', a: 'For a district court in Tamil Nadu, DifAi can give the vakalatnama in Tamil. A High Court vakalatnama is drafted in English.' },
+    ],
+    sources: [
+      { label: 'Code of Civil Procedure, 1908, Order III Rule 4 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/2191' },
+      { label: 'Bharatiya Nagarik Suraksha Sanhita, 2023, Section 340 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/20099' },
+    ],
+    checkedAgainst: 'the Code of Civil Procedure, 1908, Order III Rule 4, and the Bharatiya Nagarik Suraksha Sanhita, 2023, Section 340',
+    cta: 'Draft a vakalatnama with DifAi',
+  },
+  {
+    slug: 'affidavit-format',
+    kind: 'format',
+    crumb: 'Affidavit format',
+    updated: '2026-11-30',
+    published: '2026-11-30',
+    draft: true,
+    title: 'Affidavit Format for Court, with Verification | DifAi',
+    description: `Affidavit format for an Indian court: deponent details, numbered facts, prayer, verification, attestation. ${FREE}`,
+    h1: 'Affidavit format for court',
+    answer:
+      'An affidavit is a written statement of facts sworn or affirmed before an authorised person. In civil courts, Order XIX of the Code of Civil Procedure, 1908 lets facts be proved by affidavit, and Section 139 says who may administer the oath. It contains the cause title, the deponent details, numbered facts, the prayer, a verification and the attestation.',
+    body: `
+<h2>The format</h2>
+<p>This is the order DifAi uses for an affidavit filed in a pending suit or petition, such as one in support of an interlocutory application.</p>
+<pre class="format">IN THE COURT OF THE [NAME OF THE COURT], [PLACE]
+
+[I.A. No. ______ of [Year] in] O.S. No. [__] of [Year]
+
+[Name of the plaintiff / petitioner]   ... Plaintiff / Petitioner
+
+-Vs-
+
+[Name of the defendant / respondent]   ... Defendant / Respondent
+
+AFFIDAVIT OF [NAME OF THE DEPONENT], [SON / DAUGHTER / WIFE] OF
+[NAME], AGED ABOUT [__] YEARS, RESIDING AT [ADDRESS]
+
+I, [Name of the deponent], the deponent above-named, do hereby
+solemnly affirm and sincerely state as follows:
+
+1. I am the [plaintiff / petitioner / defendant] in the above
+   [suit / petition] and am well acquainted with the facts of the
+   case.
+   [For a company or firm: I am the (designation) of (entity) and
+   am authorised to swear this affidavit by (board resolution /
+   power of attorney) dated (date).]
+   [For a person who is not a party: My knowledge of these facts
+   comes from (source).]
+
+2. [First fact.]
+
+3. [Next fact. One fact per paragraph, in date order.]
+
+4. [A true copy of (document) dated (date) is annexed as
+   Annexure (__).]
+
+5. It is therefore prayed that this Hon'ble Court may be pleased
+   to [relief sought], and pass such further or other orders as
+   this Hon'ble Court may deem fit.
+
+                                                    DEPONENT
+
+VERIFICATION
+
+I, [Name of the deponent], do hereby verify on this [date] at
+[place] that the contents of the above affidavit are true and
+correct to my knowledge and information, and that nothing material
+has been concealed.
+
+                                                    DEPONENT
+
+Solemnly affirmed at [place]         )
+on this [date] and signed            )
+[his / her] name in my presence.     )          DEPONENT
+
+BEFORE ME
+
+[Advocate / Notary Public / Oath Commissioner]</pre>
+<h2>Parts of an affidavit</h2>
+<table>
+<tr><th>Part</th><th>What to write</th></tr>
+<tr><td>Cause title</td><td>The court, the application and main case numbers, and the parties. A standalone affidavit for an authority has no cause title.</td></tr>
+<tr><td>Deponent details</td><td>Name, parentage, age, occupation and address of the person swearing.</td></tr>
+<tr><td>Competence</td><td>Para 1: who the deponent is and why they know the facts. A company deponent states the authority to swear; a non-party states the source of knowledge.</td></tr>
+<tr><td>Facts</td><td>Numbered paragraphs, one fact each. Order XIX Rule 3 confines an affidavit to facts within the deponent's own knowledge, except in interlocutory applications, where belief may be stated with its grounds.</td></tr>
+<tr><td>Annexures</td><td>Each document relied on, marked and referred to in the paragraph that relies on it.</td></tr>
+<tr><td>Prayer</td><td>The order sought from the court. A pure proof-of-facts affidavit may have none.</td></tr>
+<tr><td>Verification</td><td>That the contents are true to knowledge and information and nothing material is concealed, with place and date.</td></tr>
+<tr><td>Attestation</td><td>Sworn or affirmed before an advocate, notary or oath commissioner, who signs under "BEFORE ME".</td></tr>
+</table>
+<h2>The verification clause</h2>
+<p>The verification is the deponent's statement, at the foot, that the contents are true. Separate what is from personal knowledge and what is from information or records, and name the source. A plaint or written statement carries its own verification under Order VI Rule 15 CPC, and Rule 15(4) adds a supporting affidavit. A false statement in an affidavit can be prosecuted as false evidence.</p>
+<h2>Affidavit for name change and other purposes</h2>
+<p>Affidavits are also sworn for use outside a pending case: a name change, correction of a name or date of birth in a record, or before a Tahsildar, Sub-Registrar or bank. These have no cause title and are addressed to the authority. DifAi drafts these on request from the facts you give.</p>
+<h2>Affidavit format in Word, PDF, Tamil or Hindi</h2>
+<p>DifAi gives the finished affidavit as a Word file and as a PDF. An affidavit for a district court or a non-court authority can be translated into any of 11 Indian languages: Hindi, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Bengali, Punjabi, Odia and Assamese. An affidavit filed in a High Court or the Supreme Court stays in English.</p>
+<h2>Draft it in DifAi</h2>
+<p>Describe the facts and the case the affidavit is for. DifAi numbers the paragraphs, asks for what is missing, such as the deponent's age or the authority to swear, and never invents facts: any detail you have not given stays as a marked blank. Download it in Word or PDF. See <a href="/legal-drafting-software-india">legal drafting software</a> and <a href="/plaint-drafting">plaint drafting</a>.</p>`,
+    faq: [
+      { q: 'Who can attest an affidavit for court?', a: 'Under Section 139 CPC, an oath on an affidavit may be administered by a court or magistrate, a notary, or an officer or other person the High Court or another empowered court appoints, such as an oath commissioner.' },
+      { q: 'Can an affidavit state facts on belief?', a: 'Only in interlocutory applications. Order XIX Rule 3 CPC allows statements of belief there if the grounds for the belief are stated. Otherwise an affidavit is confined to facts the deponent knows.' },
+      { q: 'Does DifAi draft a name change affidavit?', a: 'Yes, on request. Give the old and new names, the reason and where it will be used, and DifAi drafts it with any missing detail left as a marked blank.' },
+    ],
+    sources: [
+      { label: 'Code of Civil Procedure, 1908, Section 139, Order VI Rule 15 and Order XIX (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/2191' },
+      { label: 'Oaths Act, 1969 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/1643' },
+    ],
+    checkedAgainst: 'the Code of Civil Procedure, 1908 and the Oaths Act, 1969',
+    cta: 'Draft an affidavit with DifAi',
+  },
+  {
     slug: 'pricing',
     kind: 'hub',
     draft: !v4,

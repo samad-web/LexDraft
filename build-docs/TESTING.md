@@ -1,4 +1,10 @@
 # Testing
+## SEO/AEO Phase 2 — 15 format pages (P2-H batch 1, drafts) — 2026-11-30
+- Drafted from the engine templates (lexdraft-engine/templates/shared, golden outputs); every page passes the guide rules (official India Code sources, Last checked, error link, Article schema, links into DifAi) + CTR length rules, in both offer variants.
+- Review fixes before merge: dropped the Powers of Attorney Act source (India Code handle 2360 shows another Act's title); flagged-word scan (free / research / citator) clean apart from the `${FREE}` placeholder.
+- Result: seo all pass; full web suite 728/729 (pre-existing password-rule mirror failure only).
+- Found: engine court affidavit prints the "Solemnly affirmed ... BEFORE ME" jurat only when there is no court (templates/shared/affidavit.docx) — owner question, not changed.
+
 ## SEO/AEO Phase 2 — IndexNow (P2-E) + format page type — 2026-11-30
 - New tests: key file public/<key>.txt holds exactly the key; request body uses our host + keyLocation and drops foreign URLs. Guide rules (official sources, Last checked, error link, Article schema, links into DifAi) now also apply to kind `format`.
 - Bug found + fixed while building: llms.txt would print an empty "## Formats" heading while all formats are drafts -> sections now print only when they have pages (a first attempt left `block` undefined; the suite failed to load, caught by the test count dropping to 13).

@@ -1,4 +1,6 @@
 # Changelog
+- SEO/AEO P2-H batch 1 (2026-11-30): 15 format pages as drafts (not built until the owner approves): legal notice, reply to legal notice, cheque bounce notice, bail application, anticipatory bail, plaint, written statement, writ petition, vakalatnama, affidavit, divorce petition, rent agreement, sale deed, power of attorney, consumer complaint. Preview + review points in LEXDRAFT/sales/format-pages-preview/.
+
 - SEO/AEO P2-E (2026-11-30): IndexNow ping `node apps/web/seo/indexnow.mjs` after each web deploy (sends every sitemap URL; never fails a deploy). New page kind `format` (Article schema, sources, Last checked) + `pre.format` style; llms.txt skips empty sections.
 
 - DEPLOYED 2026-11-30 07:39 UTC (c3d5891, web only, no migration; server on main): SEO/AEO Phase 2 steps 1-2 LIVE — new homepage title, Why-DifAi box on every public page, /why-difai + 4 buyer pages; sitemap 20 URLs. Verified: all new pages 200, unknown path 404, app route 200, Google client ID in bundle, API sign-in POST 400. Rollback lexdraft-web:prev-20261130-073849.

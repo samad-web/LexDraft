@@ -146,4 +146,5 @@ Owner: "add many hooks how advocates search" + every page must tell advocates wh
 | "limitation period for" + appeal in civil cases / recovery of money / execution of decree / partition suit / consumer complaint / sale agreement / cancellation of sale deed | `/limitation/<topic>` guides (Limitation Act article quoted + linked) | limitation calculator |
 | "ai for advocates india", "best ai for lawyers india", "ai tools for advocates india", "legal drafting software india", "advocate diary app", "lawyer diary app", "lawyer app india", "legal software for lawyers in india" | P2-B buyer pages + existing feature pages | whole product |
 
+Batch 1 (15 format pages) drafted 2026-11-30 as `draft: true`; publish = owner OK per page, drop `draft`, add the link to index.html "Learn more" (test enforces).
 Build order inside P2-H: top 15 format pages → limitation guides → case-status state pages → rest of the 84 formats, in batches of 10 a week (same review rule as guides).
