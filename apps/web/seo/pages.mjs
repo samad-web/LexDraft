@@ -2425,6 +2425,234 @@ BEFORE ME
     cta: 'Draft an affidavit with DifAi',
   },
   {
+    slug: 'compare',
+    kind: 'compare',
+    crumb: 'Compare',
+    updated: '2026-11-30',
+    draft: true,
+    title: 'Legal Software for Advocates in India Compared | DifAi',
+    description: `DifAi, Lawgger, Provakil and ChatGPT compared on drafting, eCourts tracking, research and price, with sources. ${FREE}`,
+    h1: 'Legal software for Indian advocates: how the options compare',
+    answer:
+      'No single legal software is best for every Indian advocate. DifAi suits advocates who mainly draft and track District Court and High Court cases. Lawgger adds judgment research and Supreme Court tracking. Provakil serves in-house legal teams and larger firms. ChatGPT is a general writing assistant. The table compares them on facts from each public site.',
+    body: `
+<h2>The options at a glance</h2>
+<table>
+<tr><th>Product</th><th>Made for</th><th>Drafting</th><th>Case tracking</th><th>Judgment research</th><th>Starting price</th></tr>
+<tr><td>DifAi</td><td>Advocates, chambers and law firms</td><td>84 Indian court formats, plus any other document on request</td><td>District Courts and High Courts, from eCourts by CNR</td><td>Not offered</td><td>${inr(V5.advocate.monthly)} + GST a month</td></tr>
+<tr><td>Lawgger</td><td>Indian advocates</td><td>3,500+ Indian formats across 61 categories</td><td>Around 700 district courts, the Supreme Court, all 25 High Courts and tribunals</td><td>Supreme Court and all 25 High Courts</td><td>₹1,999 a month (GST treatment not stated)</td></tr>
+<tr><td>Provakil</td><td>In-house legal teams, banks and NBFCs, advocates and law firms</td><td>Contract drafting and editing in Word or Google Docs</td><td>19,000+ courts, tribunals and forums</td><td>Not stated on its site</td><td>Not published; demo on request</td></tr>
+<tr><td>ChatGPT</td><td>Anyone; a general AI assistant</td><td>Writes text from your prompt; no built-in court formats</td><td>Not a feature</td><td>General answers; OpenAI warns citations can be fabricated</td><td>Go plan ₹399 a month, GST included</td></tr>
+</table>
+<h2>When to choose which</h2>
+<ul>
+<li><strong>DifAi</strong> when most of your day is drafting notices, plaints, bail and writ petitions and following District Court and High Court cases.</li>
+<li><strong>Lawgger</strong> when you want judgment research and Supreme Court and tribunal tracking in the same app.</li>
+<li><strong>Provakil</strong> when you run a large legal team that needs contract lifecycle management, integrations or its own servers.</li>
+<li><strong>ChatGPT</strong> when you need general writing help and will check the format, facts and citations yourself.</li>
+</ul>
+<h2>Detailed comparisons</h2>
+<ul>
+<li><a href="/difai-vs-lawgger">DifAi vs Lawgger</a></li>
+<li><a href="/difai-vs-provakil">DifAi vs Provakil</a></li>
+<li><a href="/chatgpt-for-legal-drafting">ChatGPT for legal drafting</a></li>
+</ul>
+<h2>How we compare</h2>
+<p>Facts about other products come only from their own public pages, linked under Sources, with the date we checked them. We list what each one does, including where another product does more than DifAi. More products will be added once we have checked them the same way. See also <a href="/why-difai">why advocates choose DifAi</a>.</p>`,
+    faq: [
+      { q: 'Which legal software is cheapest for an Indian advocate?', a: `On 30 November 2026: DifAi from ${inr(V5.advocate.monthly)} + GST a month; Lawgger from ₹1,999 a month; Provakil does not publish prices. ChatGPT Go is ₹399 a month with GST, but it is a general assistant, not legal software.` },
+      { q: 'Which one tracks Supreme Court cases?', a: 'Lawgger and Provakil say they track the Supreme Court. DifAi tracks District Court and High Court cases; Supreme Court hearing dates can be added to the DifAi diary by hand.' },
+      { q: 'Which one has judgment research?', a: 'Lawgger lists judgment research. DifAi does not offer it today.' },
+    ],
+    sources: [
+      { label: 'Lawgger pricing (lawgger.com)', url: 'https://lawgger.com/pricing/' },
+      { label: 'Lawgger case status (lawgger.com)', url: 'https://lawgger.com/case-status/' },
+      { label: 'Lawgger drafting (lawgger.com)', url: 'https://lawgger.com/drafting/' },
+      { label: 'Provakil case updates (provakil.com)', url: 'https://www.provakil.com/legal-case-management/case-updates' },
+      { label: 'Provakil home page (provakil.com)', url: 'https://www.provakil.com/' },
+      { label: 'ChatGPT Go price in India (help.openai.com)', url: 'https://help.openai.com/en/articles/6825453-chatgpt-release-notes' },
+      { label: 'Does ChatGPT tell the truth? (help.openai.com)', url: 'https://help.openai.com/en/articles/8313428-does-chatgpt-tell-the-truth' },
+      { label: 'DifAi plans and pricing', url: 'https://difai.sirahdigital.in/pricing' },
+    ],
+    cta: 'Try drafting your next matter in DifAi',
+  },
+  {
+    slug: 'difai-vs-lawgger',
+    kind: 'compare',
+    crumb: 'DifAi vs Lawgger',
+    updated: '2026-11-30',
+    draft: true,
+    title: 'Lawgger Alternative: DifAi vs Lawgger Compared',
+    description: `DifAi and Lawgger side by side: drafting, eCourts tracking, research, languages and price, from each public site. ${FREE}`,
+    h1: 'DifAi vs Lawgger: how the two compare',
+    answer: `DifAi and Lawgger are both software for Indian advocates. DifAi focuses on drafting in 84 Indian court formats and eCourts tracking for District Courts and High Courts, from ${inr(V5.advocate.monthly)} + GST a month. Lawgger adds judgment research, Supreme Court and tribunal tracking and 3,500+ templates, from ₹1,999 a month. Choose by the work you do most.`,
+    body: `
+<h2>Side by side</h2>
+<table>
+<tr><th>What you need</th><th>DifAi</th><th>Lawgger</th></tr>
+<tr><td>Drafting</td><td>AI drafts in 84 built-in Indian court formats, plus any other document on request. Facts you did not give stay as marked blanks.</td><td>Describe the document in a sentence; it builds an intake form and writes the draft section by section. 3,500+ Indian formats across 61 categories.</td></tr>
+<tr><td>File formats</td><td>Word and PDF download</td><td>Export-ready drafts; PDF and DOCX conversion</td></tr>
+<tr><td>Indian languages</td><td>District-court drafts translated into 11 Indian languages; High Court documents stay in English</td><td>Ten Indian languages, described for its AI and research features</td></tr>
+<tr><td>Case tracking</td><td>District Court and High Court cases from eCourts by CNR, synced twice a day</td><td>Around 700 district courts, the Supreme Court, all 25 High Courts and tribunals</td></tr>
+<tr><td>Hearing alerts</td><td>Reminders on your phone and a 7 AM brief of the day's hearings</td><td>Next date pushed to your phone; WhatsApp listing alerts and order digests (WhatsApp on the Counsel plan)</td></tr>
+<tr><td>Judgment research</td><td>Not offered</td><td>2.07 crore judgments of the Supreme Court and all 25 High Courts</td></tr>
+<tr><td>Client billing</td><td>Invoices with GST</td><td>GST invoices with UPI and bank details</td></tr>
+<tr><td>Team</td><td>${plans[1].name} plan ${plans[1].seats} seats, ${plans[2].name} plan ${plans[2].seats} seats; Munshi seat for clerks ${inr(V5.munshi.monthly)} + GST a month</td><td>Clerk logins with roles; Chambers plan priced per seat</td></tr>
+<tr><td>Data</td><td>Documents encrypted; data stored in India</td><td>Encrypted in transit and at rest (AES-256); storage location not stated on its site</td></tr>
+<tr><td>Monthly price</td><td>${inr(V5.advocate.monthly)} + GST a month (${V5.advocate.name})</td><td>₹1,999 a month (Advocate); its site does not say whether GST is extra</td></tr>
+<tr><td>Yearly price</td><td>${inr(V5.advocate.yearly)} + GST a year (${V5.advocate.name})</td><td>₹19,999 a year (Counsel)</td></tr>
+<tr><td>Before you pay</td><td>Paid plans; no trial</td><td>14-day free trial, no card</td></tr>
+</table>
+<h2>When to choose Lawgger</h2>
+<ul>
+<li>You want judgment research in the same app as your cases.</li>
+<li>You need Supreme Court and tribunal cases tracked automatically.</li>
+<li>You want to try the software for 14 days before paying.</li>
+<li>You prefer a very large template library to pick from.</li>
+</ul>
+<h2>When to choose DifAi</h2>
+<ul>
+<li>Most of your work is drafting notices, plaints, bail and writ petitions and following District Court and High Court cases.</li>
+<li>You want a lower monthly price: ${inr(V5.advocate.monthly)} + GST.</li>
+<li>You want district-court drafts translated into Tamil, Hindi, Telugu, Kannada and 7 more languages.</li>
+<li>You want clerks on low-cost Munshi seats and your data stored in India.</li>
+</ul>
+<p>More on DifAi: <a href="/legal-drafting-software-india">legal drafting software</a> and <a href="/case-management-software-for-advocates">case management for advocates</a>.</p>`,
+    faq: [
+      { q: 'Is DifAi cheaper than Lawgger?', a: `DifAi's ${V5.advocate.name} plan is ${inr(V5.advocate.monthly)} + GST a month. Lawgger lists its Advocate plan at ₹1,999 a month and does not say whether GST is extra (checked 30 November 2026).` },
+      { q: 'Does DifAi have judgment research like Lawgger?', a: 'No. DifAi does not offer judgment research today. Lawgger lists it.' },
+      { q: 'Does DifAi track Supreme Court cases?', a: 'Not automatically. DifAi tracks District Court and High Court cases from eCourts; you can add Supreme Court hearing dates to the diary yourself.' },
+    ],
+    sources: [
+      { label: 'Lawgger pricing (lawgger.com/pricing)', url: 'https://lawgger.com/pricing/' },
+      { label: 'Lawgger drafting (lawgger.com/drafting)', url: 'https://lawgger.com/drafting/' },
+      { label: 'Lawgger case status (lawgger.com/case-status)', url: 'https://lawgger.com/case-status/' },
+      { label: 'Lawgger case management (lawgger.com)', url: 'https://lawgger.com/case-management-software-for-advocates/' },
+      { label: 'Lawgger home page: judgment research', url: 'https://lawgger.com/' },
+      { label: 'Lawgger AI: languages (lawgger.com/ai)', url: 'https://lawgger.com/ai/' },
+      { label: 'Lawgger practice: billing (lawgger.com/practice)', url: 'https://lawgger.com/practice/' },
+      { label: 'Lawgger trust: security (lawgger.com/trust)', url: 'https://lawgger.com/trust/' },
+      { label: 'Lawgger on Google Play', url: 'https://play.google.com/store/apps/details?id=com.lawgger.app' },
+      { label: 'DifAi plans and pricing', url: 'https://difai.sirahdigital.in/pricing' },
+    ],
+    cta: 'Draft your next matter in DifAi',
+  },
+  {
+    slug: 'difai-vs-provakil',
+    kind: 'compare',
+    crumb: 'DifAi vs Provakil',
+    updated: '2026-11-30',
+    draft: true,
+    title: 'Provakil Alternative: DifAi vs Provakil Compared',
+    description: `DifAi and Provakil side by side: drafting, court tracking, alerts, contracts and price, from each public site. ${FREE}`,
+    h1: 'DifAi vs Provakil: how the two compare',
+    answer: `DifAi and Provakil serve different buyers. DifAi is for advocates and chambers who draft pleadings in Indian court formats and track District Court and High Court cases, with published plans from ${inr(V5.advocate.monthly)} + GST a month. Provakil serves in-house legal teams, banks and law firms with litigation, contract and collections management across 19,000+ courts and forums, priced on request.`,
+    body: `
+<h2>Side by side</h2>
+<table>
+<tr><th>What you need</th><th>DifAi</th><th>Provakil</th></tr>
+<tr><td>Made for</td><td>Advocates, chambers and law firms</td><td>In-house legal teams, banks and NBFCs, advocates and law firms</td></tr>
+<tr><td>Drafting</td><td>AI drafts notices, plaints, bail and writ petitions and deeds in 84 Indian court formats, plus any other document on request</td><td>Contract drafting with language suggestions, edited in MS Word or Google Docs; drafting of pleadings is not described on its site</td></tr>
+<tr><td>Court tracking</td><td>District Court and High Court cases from eCourts by CNR, synced twice a day</td><td>19,000+ courts and tribunals: Supreme Court, High Courts, District Courts, tribunals and consumer, tax and RERA forums</td></tr>
+<tr><td>Alerts</td><td>Reminders on your phone and a 7 AM brief of the day's hearings</td><td>Web dashboard, mobile app, email and WhatsApp</td></tr>
+<tr><td>Contracts</td><td>Contract review, clause by clause</td><td>Contract lifecycle management: drafting, approvals, e-signing and obligation tracking</td></tr>
+<tr><td>Billing</td><td>Invoices with GST</td><td>Time tracking and branded invoices</td></tr>
+<tr><td>Languages</td><td>District-court drafts translated into 11 Indian languages</td><td>Not stated for drafting</td></tr>
+<tr><td>Security</td><td>Documents encrypted; data stored in India</td><td>ISO/IEC 27001:2013 certified; cloud or in-house servers</td></tr>
+<tr><td>Price</td><td>Published: ${inr(V5.advocate.monthly)} + GST a month; sign up online</td><td>Not published on its site; book a demo</td></tr>
+</table>
+<h2>When to choose Provakil</h2>
+<ul>
+<li>You run an in-house legal team, a bank or a large firm with many matters.</li>
+<li>You need Supreme Court, tribunal and consumer, tax or RERA forum cases tracked.</li>
+<li>You need contract lifecycle management with approvals and e-signing.</li>
+<li>You need an ISO 27001 certified vendor, integrations such as SAP or Salesforce, or software on your own servers.</li>
+</ul>
+<h2>When to choose DifAi</h2>
+<ul>
+<li>You are a solo advocate or a small chamber and draft pleadings and notices every day.</li>
+<li>You want a published price and to start the same day, without a sales call.</li>
+<li>You want district-court drafts translated into Tamil, Hindi and 9 more Indian languages.</li>
+<li>Your cases are in District Courts and High Courts.</li>
+</ul>
+<p>More on DifAi: <a href="/ai-for-advocates-india">AI for advocates in India</a> and <a href="/pricing">plans and pricing</a>.</p>`,
+    faq: [
+      { q: 'Does Provakil publish its prices?', a: 'Not on its website when we checked on 30 November 2026. It offers a demo on request.' },
+      { q: 'Does DifAi do contract lifecycle management?', a: 'No. DifAi reviews contracts clause by clause and drafts documents, but it has no contract approval or e-signing workflow.' },
+      { q: 'Can a solo advocate use Provakil?', a: 'Provakil says its practice management is designed for individual advocates as well as law firms.' },
+    ],
+    sources: [
+      { label: 'Provakil home page (provakil.com)', url: 'https://www.provakil.com/' },
+      { label: 'Provakil case updates', url: 'https://www.provakil.com/legal-case-management/case-updates' },
+      { label: 'Provakil contract editor', url: 'https://www.provakil.com/ai-contract-lifecycle-management/editor' },
+      { label: 'Provakil digital case workspace', url: 'https://www.provakil.com/legal-case-management/digital-case-workspace' },
+      { label: 'Provakil practice management', url: 'https://www.provakil.com/legal-practice-management' },
+      { label: 'Provakil about us', url: 'https://www.provakil.com/about-us' },
+      { label: 'Provakil request a demo', url: 'https://www.provakil.com/request-demo' },
+      { label: 'DifAi plans and pricing', url: 'https://difai.sirahdigital.in/pricing' },
+    ],
+    cta: 'Draft your next matter in DifAi',
+  },
+  {
+    slug: 'chatgpt-for-legal-drafting',
+    kind: 'compare',
+    crumb: 'ChatGPT for legal drafting',
+    updated: '2026-11-30',
+    draft: true,
+    title: 'ChatGPT for Legal Drafting in India vs DifAi',
+    description: `What ChatGPT can and cannot do for an advocate's drafts, from OpenAI's own pages, and where DifAi fits in. ${FREE}`,
+    h1: 'ChatGPT for legal drafting: what it does well and where DifAi fits',
+    answer:
+      'ChatGPT can write, summarise and rewrite legal text and reads Word and PDF files. OpenAI\'s own terms say its output may not always be accurate and should not replace professional advice. DifAi is built for Indian advocates: it drafts in 84 Indian court formats, leaves missing facts as marked blanks, and tracks your eCourts cases.',
+    body: `
+<h2>ChatGPT and DifAi side by side</h2>
+<table>
+<tr><th>What you need</th><th>DifAi</th><th>ChatGPT</th></tr>
+<tr><td>Made for</td><td>Indian advocates and law firms</td><td>Anyone; a general AI assistant</td></tr>
+<tr><td>Court formats</td><td>84 built-in Indian court formats, plus any other document on request</td><td>You describe the format in your prompt</td></tr>
+<tr><td>Missing facts</td><td>Facts you did not give stay as marked blanks</td><td>OpenAI's help pages warn it can produce fabricated quotes, citations or references</td></tr>
+<tr><td>Your own files</td><td>Open your Word or PDF document and edit it in DifAi</td><td>Reads DOCX and PDF uploads</td></tr>
+<tr><td>Case tracking</td><td>District Court and High Court cases from eCourts by CNR, with hearing reminders</td><td>Not a feature</td></tr>
+<tr><td>Your data</td><td>Stored in India on every plan</td><td>Free, Go, Plus and Pro: may be used to train models unless you turn it off; storage in India only on Enterprise and Edu</td></tr>
+<tr><td>Price</td><td>${inr(V5.advocate.monthly)} + GST a month</td><td>Go ₹399 a month, GST included; Plus $20 a month</td></tr>
+</table>
+<h2>When to use ChatGPT</h2>
+<ul>
+<li>General questions and first ideas for an argument.</li>
+<li>Rewording a paragraph or summarising a long document you are allowed to upload.</li>
+<li>A quick letter where court format does not matter.</li>
+</ul>
+<h2>When to choose DifAi</h2>
+<ul>
+<li>You need a court-ready draft in Indian format, with the cause title, verification and prayer in place.</li>
+<li>You want gaps marked as blanks so nothing unchecked goes out under your name.</li>
+<li>You want your drafts and your eCourts cases in one app, with data stored in India.</li>
+</ul>
+<h2>If you use ChatGPT for drafts</h2>
+<ol>
+<li>Check every section number and citation against the bare Act on India Code.</li>
+<li>Before pasting client details on a personal plan, turn off "Improve the model for everyone" in Settings, Data controls.</li>
+<li>Remove names and phone numbers you do not need for the draft.</li>
+</ol>
+<p>See also <a href="/legal-notice-drafting">legal notice drafting</a> and <a href="/why-difai">why advocates choose DifAi</a>.</p>`,
+    faq: [
+      { q: 'Can ChatGPT draft a legal notice for India?', a: 'It can write one if you give it the facts and the format. Check the sections, dates and amounts yourself: OpenAI says its output may not always be accurate.' },
+      { q: 'Is it safe to put client details into ChatGPT?', a: 'On Free, Go, Plus and Pro, OpenAI may use your content to train its models unless you opt out in Data controls. OpenAI says it does not train on Business and Enterprise data by default.' },
+      { q: 'Can DifAi work on a draft I already have?', a: 'Yes. Open your own Word or PDF document in DifAi and edit it there.' },
+    ],
+    sources: [
+      { label: 'OpenAI Terms of Use', url: 'https://openai.com/policies/terms-of-use/' },
+      { label: 'Does ChatGPT tell the truth? (help.openai.com)', url: 'https://help.openai.com/en/articles/8313428-does-chatgpt-tell-the-truth' },
+      { label: 'How your data is used to improve model performance (help.openai.com)', url: 'https://help.openai.com/en/articles/5722486-how-your-data-is-used-to-improve-model-performance' },
+      { label: 'Data controls in ChatGPT (help.openai.com)', url: 'https://help.openai.com/en/articles/7730893-data-controls-in-chatgpt' },
+      { label: 'Data residency for ChatGPT (help.openai.com)', url: 'https://help.openai.com/en/articles/9903489-data-residency-and-inference-residency-for-chatgpt' },
+      { label: 'File uploads FAQ (help.openai.com)', url: 'https://help.openai.com/en/articles/8555545-file-uploads-faq' },
+      { label: 'ChatGPT release notes: Go price in India', url: 'https://help.openai.com/en/articles/6825453-chatgpt-release-notes' },
+      { label: 'ChatGPT pricing (learn.chatgpt.com)', url: 'https://learn.chatgpt.com/docs/pricing' },
+    ],
+    cta: 'Draft your next matter in DifAi',
+  },
+  {
     slug: 'pricing',
     kind: 'hub',
     draft: !v4,

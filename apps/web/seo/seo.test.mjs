@@ -12,6 +12,19 @@ const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 const published = PAGES.filter((p) => !p.draft);
 const drafts = PAGES.filter((p) => p.draft);
 const words = (s) => s.trim().split(/\s+/).length;
+const cells = (tr) => [...tr.matchAll(/<t[dh]>([\s\S]*?)<\/t[dh]>/g)].map((m) => m[1]);
+/** A page with other products' table cells and "When to choose <them>" lists removed. */
+const ownPart = (p) => {
+  if (p.kind !== 'compare') return p;
+  const body = p.body
+    .replace(/<table>[\s\S]*?<\/table>/g, (table) => {
+      const [head, ...rows] = (table.match(/<tr>[\s\S]*?<\/tr>/g) ?? []).map(cells);
+      const col = head.indexOf('DifAi');
+      return rows.map((c) => (col > 0 ? `${c[0]} ${c[col]}` : c[0] === 'DifAi' ? c.join(' ') : '')).join('\n');
+    })
+    .replace(/<h2>When to (choose|use) (?!DifAi)[\s\S]*?(?=<h2>|$)/g, '');
+  return { ...p, body, sources: [] };
+};
 const ldOf = (html) => JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
 
 const nginx = read('nginx.conf');
@@ -65,12 +78,15 @@ describe('pricing v5 (pricing-v5.md)', () => {
     expect(buildPages(true).find((p) => p.slug === 'pricing').draft).toBe(false);
     expect(PAGES.find((p) => p.slug === 'pricing').draft).toBe(!PRICING_LIVE);
   });
+  // Compare pages quote other products' prices and trials (with sources);
+  // these guards are about DifAi's own offer, so they read only DifAi's text.
+  const ownText = () => JSON.stringify(buildPages(true).map(ownPart)) + JSON.stringify(offerFor(true));
   it('AC13 no page says prices include GST, and no old v4 plan is advertised', () => {
-    const text = JSON.stringify(buildPages(true)) + JSON.stringify(offerFor(true));
+    const text = ownText();
     expect(text).not.toMatch(/GST included|incl\. GST|includes? 18% GST|\bSanad\b|\bAssociates\b|\bPartners\b/);
   });
   it('after paid pricing no page promises the old free plan or a firm trial to new sign-ups', () => {
-    const text = JSON.stringify(buildPages(true)) + JSON.stringify(offerFor(true));
+    const text = ownText();
     expect(text).not.toMatch(/Free for solo advocates|14-day|free trial/i);
   });
   it('pricing page shows every price + GST and makes no unconfirmed Enterprise claims', () => {
@@ -281,6 +297,65 @@ describe('P2-B buyer pages (searches advocates type)', () => {
     expect(html).toContain(`₹${V5.chambers.monthly.toLocaleString('en-IN')} + GST`);
     expect(html).toContain(`₹${V5.law_firm.monthly.toLocaleString('en-IN')} + GST`);
     expect(html).toContain(`₹${V5.munshi.monthly} + GST`);
+  });
+});
+
+describe('P2-C comparison pages (fair, sourced, dated)', () => {
+  const SLUGS = ['compare', 'difai-vs-lawgger', 'difai-vs-provakil', 'chatgpt-for-legal-drafting'];
+  // Checked on drafts too: owner reviews before publish, rules hold either way.
+  for (const slug of SLUGS) {
+    const p = PAGES.find((x) => x.slug === slug);
+    it(`${slug}: exists as a compare page naming DifAi in the answer`, () => {
+      expect(p?.kind).toBe('compare');
+      expect(p.answer).toContain('DifAi');
+    });
+    it(`${slug}: every other-product fact has a source and the page shows the checked-on date`, () => {
+      expect(p.sources?.length).toBeGreaterThan(0);
+      for (const s of p.sources) expect(s.url).toMatch(/^https:\/\//);
+      expect(renderPage(p, published)).toContain(`checked on ${p.updated} from their own public pages`);
+    });
+    it(`${slug}: has a fair "when to choose" section`, () => {
+      expect(p.body).toMatch(/<h2>When [^<]*(choose|pick|use)/i);
+    });
+    it(`${slug}: no disparaging words`, () => {
+      expect(renderPage(p, published)).not.toMatch(/\b(worse|inferior|outdated|scam|clunky|overpriced|useless|poor quality)\b/i);
+    });
+    // Other products' strengths (research, Supreme Court, trials) must be
+    // named to be fair, so only DifAi's own claims are checked.
+    it(`${slug}: DifAi's own column, row and "choose DifAi" list claim nothing it cannot back`, () => {
+      const mine = [];
+      for (const table of p.body.match(/<table>[\s\S]*?<\/table>/g) ?? []) {
+        const rows = (table.match(/<tr>[\s\S]*?<\/tr>/g) ?? []).map(cells);
+        const col = rows[0].indexOf('DifAi');
+        for (const r of rows.slice(1)) {
+          if (col > 0) mine.push(r[col]);
+          if (r[0] === 'DifAi') mine.push(...r);
+        }
+      }
+      mine.push(p.body.match(/<h2>When to choose DifAi<\/h2>([\s\S]*?)(<h2>|$)/)?.[1] ?? '');
+      expect(mine.join(' ').length).toBeGreaterThan(50);
+      const text = mine.join(' ').replace(/Not offered/g, '');
+      expect(text).not.toMatch(/200\+|file directly|judgment research|citator|free trial|Supreme Court|tribunal|e-filing/i);
+    });
+  }
+  it('the pricing guards still see DifAi\'s own cells on compare pages', () => {
+    const fake = {
+      kind: 'compare',
+      body: '<table><tr><th>x</th><th>DifAi</th><th>Other</th></tr><tr><td>Price</td><td>GST included</td><td>14-day trial</td></tr></table><h2>When to choose Other</h2><p>free trial</p>',
+    };
+    const text = JSON.stringify(ownPart(fake));
+    expect(text).toContain('GST included');
+    expect(text).not.toMatch(/14-day|free trial/);
+  });
+  it('DifAi prices on compare pages come from the V5 mirror', () => {
+    const html = SLUGS.map((s) => renderPage(PAGES.find((x) => x.slug === s), published)).join('');
+    expect(html).toContain(`₹${V5.advocate.monthly} + GST`);
+  });
+  it('llms.txt lists published compare pages under Comparisons', () => {
+    const live = published.filter((p) => p.kind === 'compare');
+    const llms = renderLlms(published);
+    if (live.length) expect(llms).toMatch(/## Comparisons\n- \[/);
+    else expect(llms).not.toContain('## Comparisons');
   });
 });
 

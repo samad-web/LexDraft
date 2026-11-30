@@ -186,9 +186,11 @@ export function renderPage(page, published) {
         .map((s) => `<li><a href="${esc(s.url)}" rel="noopener">${esc(s.label)}</a></li>`)
         .join('')}</ul>`
     : '';
-  const checked =
-    isArticle(page)
-      ? `<p class="note">Last checked ${esc(page.updated)} against ${esc(page.checkedAgainst ?? 'the bare Act')}. This is general information, not legal advice. Spotted an error? <a href="mailto:support@sirahdigital.in?subject=${encodeURIComponent(`Error on /${page.slug}`)}">Report it</a>.</p>`
+  const report = `Spotted an error? <a href="mailto:support@sirahdigital.in?subject=${encodeURIComponent(`Error on /${page.slug}`)}">Report it</a>.`;
+  const checked = isArticle(page)
+    ? `<p class="note">Last checked ${esc(page.updated)} against ${esc(page.checkedAgainst ?? 'the bare Act')}. This is general information, not legal advice. ${report}</p>`
+    : page.kind === 'compare'
+      ? `<p class="note">Facts about other products checked on ${esc(page.updated)} from their own public pages, listed under Sources. Prices and features change, so check their site before you decide. ${report}</p>`
       : '';
   const related = `<h2>More from ${BRAND}</h2><ul>${others
     .map((p) => `<li><a href="/${p.slug}">${esc(p.h1)}</a></li>`)
@@ -254,7 +256,7 @@ export function renderLlms(published) {
 ## Product
 ${section('feature')}
 
-${block('For advocates and firms', 'solution')}${block('Formats', 'format')}## Guides
+${block('For advocates and firms', 'solution')}${block('Comparisons', 'compare')}${block('Formats', 'format')}## Guides
 ${section('guide')}
 
 ## About
