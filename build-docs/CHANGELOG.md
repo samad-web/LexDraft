@@ -1,4 +1,6 @@
 # Changelog
+- DEPLOYED 2026-11-30 10:54 UTC (b87a019, web only, no migration; server on main): P2-J layout + 2 libraries LIVE; sitemap 81 URLs; batch 5 still drafts (404). Verified pages 200, rail present, Google client ID in bundle, /api/auth/sign-in POST 400; IndexNow 81 -> 200. Rollback lexdraft-web:prev-20261130-105417.
+
 - SEO/AEO P2-J layout (2026-11-30, owner: "fit fully with desktop page and mobile friendly"): public pages use a 1180px layout with a sticky "On this page" + CTA rail on desktop; tables scroll inside their own box on phones; related links cut to 6 same-kind pages + libraries; footer lists product pages + libraries (not every format); new /legal-formats and /legal-guides libraries in the top menu and llms.txt.
 
 - SEO/AEO P2-H batch 5 (2026-11-30): 10 format pages as drafts (habeas corpus, SLP, probate, restitution of conjugal rights, judicial separation, dissolution of partnership, summary suit, indigent petition, surrender petition, substituted service). Preview + points in LEXDRAFT/sales/format-pages-5-preview/.
