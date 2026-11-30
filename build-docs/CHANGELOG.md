@@ -1,4 +1,6 @@
 # Changelog
+- DEPLOYED 2026-11-30 07:39 UTC (c3d5891, web only, no migration; server on main): SEO/AEO Phase 2 steps 1-2 LIVE — new homepage title, Why-DifAi box on every public page, /why-difai + 4 buyer pages; sitemap 20 URLs. Verified: all new pages 200, unknown path 404, app route 200, Google client ID in bundle, API sign-in POST 400. Rollback lexdraft-web:prev-20261130-073849.
+
 - SEO/AEO Phase 2 step 2 (2026-11-30): 4 buyer pages for how advocates search — /ai-for-advocates-india, /legal-drafting-software-india, /case-management-software-for-advocates, /law-firm-software-india; llms.txt "For advocates and firms" section; landing links. Directory-listing copy for the owner in LEXDRAFT/sales/directory-listings.md. Not deployed.
 
 - SEO/AEO Phase 2 step 1 (2026-11-30, owner): homepage title "DifAi: AI Drafting + eCourts Case Tracking for Advocates"; "What is DifAi / Why advocates choose DifAi" box under the answer on every public page; new /why-difai page; llms.txt opens with "one platform ... drafting and eCourts case tracking"; CTA no longer promises a free account. features/seo-aeo.md (Phase 2). Not deployed.
