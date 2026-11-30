@@ -3205,6 +3205,1378 @@ BEFORE ME
     cta: 'Draft your next matter in DifAi',
   },
   {
+    slug: 'will-format',
+    kind: 'format',
+    crumb: 'Will format',
+    updated: '2026-11-30',
+    published: '2026-11-30',
+    draft: true,
+    title: 'Will Format in India: Last Will and Testament | DifAi',
+    description: `Will format in English with sound-mind declaration, bequests, residue, executor, schedule and attestation. ${FREE}`,
+    h1: 'Will format (last will and testament)',
+    answer:
+      'A will is a legal declaration of how a person wants their property to pass after death. Under Section 63 of the Indian Succession Act, 1925, the testator signs it and at least two witnesses attest it. It contains the testator\'s details, a sound-mind declaration, revocation of earlier wills, the bequests, the residue clause, the executor, a property schedule and the attestation.',
+    body: `
+<h2>The format</h2>
+<pre class="format">WILL
+
+I, [Name of the testator], [S/o, D/o or W/o] [name of parent or
+spouse], aged [age] years, residing at [address], make this my
+LAST WILL AND TESTAMENT at [Place] on [Date].
+
+1. I make this Will of my own free will, in a sound and disposing
+   state of mind, and without any coercion or undue influence by
+   anyone.
+2. I hereby revoke all former wills, codicils and testamentary
+   dispositions made by me.
+3. [Family recital: my spouse, children and other near relatives,
+   or the beneficiaries under this Will and how each is related
+   to me.]
+4. I bequeath my properties described in the Schedule hereunder
+   as follows:
+   (1) the property described as Item 1 of the Schedule, namely
+       [short description], to [Name of beneficiary]
+       ([relationship]), absolutely;
+   (2) the property described as Item 2 of the Schedule, namely
+       [short description], to [Name of beneficiary]
+       ([relationship]), absolutely;
+5. RESIDUE: All the rest and residue of my properties, movable
+   and immovable, not otherwise disposed of by this Will,
+   including any property I may hereafter acquire, I bequeath to
+   [Name of residuary legatee] absolutely.
+6. EXECUTOR: I appoint [Name of the executor], [address], as the
+   executor of this Will, to give effect to its provisions.
+7. This Will has been prepared under my instructions, and I have
+   read and understood its contents.
+
+SCHEDULE OF PROPERTIES
+Item 1: [Survey No. / Door No., extent, village or locality,
+        taluk, district and boundaries]
+Item 2: [Bank accounts, deposits, shares, vehicles or jewellery,
+        with account or folio numbers]
+
+IN WITNESS WHEREOF I, [Name of the testator], have signed this
+Will at [Place] on [Date] in the presence of the witnesses below,
+who have signed it in my presence.
+
+TESTATOR
+([Name])
+
+ATTESTATION: We, the undersigned, declare that the Testator
+signed this Will in our presence, and that each of us, in the
+presence of the Testator, has signed this Will as an attesting
+witness.
+
+WITNESSES (name, parentage and address):
+1. [Witness 1]
+2. [Witness 2]</pre>
+<h2>Parts of a will</h2>
+<table>
+<tr><th>Part</th><th>What to write</th></tr>
+<tr><td>Testator</td><td>Full name, parentage, age and address, with the place and date of the will.</td></tr>
+<tr><td>Sound-mind declaration</td><td>That the will is made freely, in a sound and disposing state of mind, without coercion or undue influence.</td></tr>
+<tr><td>Revocation</td><td>That all earlier wills and codicils are revoked.</td></tr>
+<tr><td>Family recital</td><td>The family members or beneficiaries and how each is related. Explain here why a near relative is left out, if one is.</td></tr>
+<tr><td>Bequests</td><td>Each property and who takes it, one item at a time, matched to the schedule.</td></tr>
+<tr><td>Residue</td><td>Who takes everything not specifically given, including property acquired later.</td></tr>
+<tr><td>Executor</td><td>The person who will carry out the will. Optional, but useful.</td></tr>
+<tr><td>Schedule</td><td>Each property described clearly enough to identify it: survey or door number for land, account numbers for deposits.</td></tr>
+<tr><td>Signature and attestation</td><td>The testator\'s signature and at least two attesting witnesses with their addresses.</td></tr>
+</table>
+<h2>Will format in Word, PDF, Tamil or Hindi</h2>
+<p>DifAi gives the finished will as a Word file and as a PDF. A will is not a High Court document, so DifAi can also give it in any of 11 Indian languages: Hindi, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Bengali, Punjabi, Odia and Assamese. Make sure the testator understands the language the will is written in.</p>
+<h2>Execution, registration and codicils</h2>
+<ul>
+<li><strong>Who can make a will:</strong> any person of sound mind who is not a minor (Section 59, Indian Succession Act, 1925).</li>
+<li><strong>Signing:</strong> the testator signs or puts a mark on the will, or another person signs in the testator\'s presence and by the testator\'s direction (Section 63).</li>
+<li><strong>Attestation:</strong> at least two witnesses, each of whom saw the testator sign or received the testator\'s personal acknowledgment of the signature, and each of whom signs in the testator\'s presence. The witnesses need not sign in each other\'s presence (Section 63).</li>
+<li><strong>Do not use a beneficiary as a witness.</strong> A bequest to an attesting witness, or to the witness\'s spouse, is void, though the will itself still stands (Section 67).</li>
+<li><strong>Registration is optional.</strong> Section 18 of the Registration Act, 1908 lists wills among documents that may be registered but need not be. No stamp duty is payable on a will.</li>
+<li><strong>Codicil:</strong> a codicil explains, alters or adds to a will and is treated as part of it (Section 2(b)). Sign and attest it the same way as the will.</li>
+<li><strong>Changing the will:</strong> a will can be revoked or altered by the testator at any time while competent to dispose of the property (Section 62). A later will should revoke the earlier one in clear words.</li>
+<li><strong>Muslim wills</strong> are governed by Muslim personal law, not by the attestation rules above.</li>
+</ul>
+<h2>Draft it in DifAi</h2>
+<p>Tell DifAi who is making the will, who gets which property, the executor and the witnesses, and it drafts the will in this layout. It asks for anything missing, never invents facts, and leaves unknown details as marked blanks. Download it in Word or PDF. See <a href="/legal-drafting-software-india">legal drafting software</a>.</p>`,
+    faq: [
+      { q: 'How many witnesses does a will need in India?', a: 'At least two. Under Section 63 of the Indian Succession Act, 1925, each witness must see the testator sign, or receive the testator\'s acknowledgment of the signature, and must sign in the testator\'s presence.' },
+      { q: 'Is it compulsory to register a will?', a: 'No. Under Section 18 of the Registration Act, 1908, registration of a will is optional. An unregistered will is valid if it is properly signed and attested.' },
+      { q: 'Can a beneficiary sign as a witness to a will?', a: 'They should not. Under Section 67 of the Indian Succession Act, a bequest to an attesting witness or to the witness\'s spouse is void, although the rest of the will remains valid.' },
+    ],
+    sources: [
+      { label: 'Indian Succession Act, 1925, Sections 2, 59, 62, 63 and 67 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/2385' },
+      { label: 'Registration Act, 1908, Section 18 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/2190' },
+    ],
+    checkedAgainst: 'the Indian Succession Act, 1925 and the Registration Act, 1908',
+    cta: 'Draft a will with DifAi',
+  },
+  {
+    slug: 'gift-deed-format',
+    kind: 'format',
+    crumb: 'Gift deed format',
+    updated: '2026-11-30',
+    published: '2026-11-30',
+    draft: true,
+    title: 'Gift Deed Format for Property in India | DifAi',
+    description: `Gift deed format for immovable property with title recital, gift, acceptance, possession and schedule. ${FREE}`,
+    h1: 'Gift deed format',
+    answer:
+      'A gift deed transfers property from a donor to a donee voluntarily and without consideration. Under Sections 122 and 123 of the Transfer of Property Act, 1882, a gift of immovable property needs a registered deed signed by the donor, attested by at least two witnesses and accepted in the donor\'s lifetime. It sets out the parties, relationship, title, gift, acceptance, possession and schedule.',
+    body: `
+<h2>The format</h2>
+<pre class="format">GIFT DEED
+
+THIS DEED OF GIFT is made and executed at [Place] on [Date] BY
+[Name of the donor], [S/o, D/o or W/o], aged [age], residing at
+[address] (hereinafter called the "DONOR", which expression
+shall, unless repugnant to the context, include his/her heirs,
+executors, administrators, legal representatives and assigns)
+of the ONE PART;
+IN FAVOUR OF
+[Name of the donee], [S/o, D/o or W/o], aged [age], residing at
+[address] (hereinafter called the "DONEE", which expression
+shall include his/her heirs and assigns) of the OTHER PART.
+
+WHEREAS the property described in the Schedule hereunder (the
+"Schedule Property") absolutely belongs to the Donor, whose
+title is as follows: [how the donor acquired it, with the
+document number, year and Sub-Registrar office];
+AND WHEREAS the Schedule Property is free from all encumbrances,
+and the Donor is fully entitled to dispose of it;
+AND WHEREAS the Donee is the Donor's [relationship], and the
+Donor, out of natural love and affection for the Donee, desires
+to gift the Schedule Property to the Donee without any
+consideration;
+
+NOW THIS DEED OF GIFT WITNESSETH AS FOLLOWS:
+1. GIFT: Out of natural love and affection, and without any
+   monetary consideration, the Donor hereby voluntarily and
+   irrevocably gifts, transfers and conveys the Schedule Property
+   unto the Donee, TO HAVE AND TO HOLD the same absolutely and
+   forever.
+2. ACCEPTANCE: The Donee hereby accepts the gift during the
+   lifetime of the Donor, and in token of acceptance has signed
+   this deed.
+3. POSSESSION: The Donor has this day delivered possession of the
+   Schedule Property to the Donee, who shall hold and enjoy it as
+   absolute owner, with full rights of alienation.
+4. NO RESERVATION: The Donor retains no right, title, interest or
+   lien in the Schedule Property.
+5. TITLE: The Donor covenants that he/she has good title to the
+   Schedule Property and that it is free from encumbrances.
+6. MUTATION: The Donee may have the [patta / revenue records],
+   property tax and service connections transferred to his/her
+   name, and the Donor shall sign all papers needed.
+7. VALUE: The market value of the Schedule Property is
+   Rs. [amount]/- (Rupees [in words] only).
+
+SCHEDULE OF PROPERTY
+[Survey No. / Plot No. / Door No.], [extent], [village or
+locality], [taluk], [district], within the Sub-Registration
+District of [name]
+Boundaries:
+   North by : [boundary]
+   South by : [boundary]
+   East by  : [boundary]
+   West by  : [boundary]
+
+IN WITNESS WHEREOF the Donor has signed this deed of gift, and the
+Donee has signed it in token of acceptance of the gift, on the
+date and at the place first above written, in the presence of:
+
+DONOR                                  DONEE (gift accepted)
+([Name])                               ([Name])
+
+WITNESSES (name, parentage and address):
+1. [Witness 1]
+2. [Witness 2]</pre>
+<h2>Parts of a gift deed</h2>
+<table>
+<tr><th>Part</th><th>What to write</th></tr>
+<tr><td>Parties</td><td>Names, parentage, age and addresses of the donor and donee.</td></tr>
+<tr><td>Title recital</td><td>How the donor came to own the property, with the earlier document\'s number, year and registration office.</td></tr>
+<tr><td>Relationship and motive</td><td>How the donee is related to the donor, and that the gift is out of love and affection, without consideration.</td></tr>
+<tr><td>Gift clause</td><td>The operative words that transfer the property.</td></tr>
+<tr><td>Acceptance</td><td>That the donee accepts the gift in the donor\'s lifetime, shown by the donee signing the deed.</td></tr>
+<tr><td>Possession and no reservation</td><td>That possession is handed over and the donor keeps no right in the property.</td></tr>
+<tr><td>Title and mutation</td><td>Clear title, and the donee\'s right to transfer revenue records, tax and connections.</td></tr>
+<tr><td>Market value</td><td>The value of the property, which the registration office uses for stamp duty.</td></tr>
+<tr><td>Schedule and execution</td><td>Property description with four boundaries, signatures of donor and donee, and two witnesses.</td></tr>
+</table>
+<h2>Gift deed format in Word, PDF, Tamil or Hindi</h2>
+<p>DifAi gives the finished deed as a Word file and as a PDF. A gift deed is not a High Court document, so DifAi can also give it in any of 11 Indian languages: Hindi, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Bengali, Punjabi, Odia and Assamese. Check which language the registration office accepts.</p>
+<h2>Registration, acceptance and family gifts</h2>
+<ul>
+<li><strong>Registration is compulsory for immovable property.</strong> Section 123 of the Transfer of Property Act requires a registered instrument signed by or on behalf of the donor and attested by at least two witnesses. Section 17(1)(a) of the Registration Act, 1908 lists instruments of gift of immovable property as compulsorily registrable.</li>
+<li><strong>Acceptance in the donor\'s lifetime.</strong> Under Section 122, the donee must accept while the donor is alive and still capable of giving. If the donee dies before accepting, the gift is void.</li>
+<li><strong>Movable property</strong> can be gifted by a registered instrument or by delivery (Section 123).</li>
+<li><strong>Future property:</strong> a gift of property not yet in existence is void to that extent (Section 124).</li>
+<li><strong>Revocation:</strong> a gift cannot be revoked at the donor\'s mere wish. It can be suspended or revoked only on a condition agreed with the donee that does not depend on the donor\'s will alone, or where a contract could be rescinded (Section 126).</li>
+<li><strong>Gift by a senior citizen:</strong> if the gift is made on condition that the donee will look after the donor, and the donee fails to do so, the Maintenance Tribunal can declare it void under Section 23 of the Maintenance and Welfare of Parents and Senior Citizens Act, 2007. State that condition in the deed if it is part of the bargain.</li>
+<li><strong>Gift from father to son, daughter or spouse:</strong> the layout is the same; recite the relationship. Stamp duty is set by each State, and many States charge a lower rate for gifts within the family.</li>
+<li><strong>Muslim law gifts (hiba)</strong> follow their own rules, which Section 129 saves.</li>
+</ul>
+<h2>Draft it in DifAi</h2>
+<p>Give DifAi the donor, the donee, their relationship, the donor\'s title and the property details, and it drafts the gift deed in this layout. It asks for anything missing, never invents facts, and leaves unknown details as marked blanks. Download it in Word or PDF. See <a href="/legal-drafting-software-india">legal drafting software</a>.</p>`,
+    faq: [
+      { q: 'Is a gift deed valid without registration?', a: 'Not for immovable property. Section 123 of the Transfer of Property Act requires a registered deed attested by at least two witnesses. Movable property can also be gifted by delivery.' },
+      { q: 'Can a gift deed be cancelled by the donor?', a: 'Not at the donor\'s wish alone. Under Section 126, a gift can be revoked only on a condition agreed with the donee that does not depend on the donor\'s will, or where a contract could be rescinded, such as for fraud.' },
+      { q: 'When must the donee accept the gift?', a: 'During the donor\'s lifetime and while the donor is still capable of giving (Section 122). The donee signing the deed in token of acceptance records this.' },
+    ],
+    sources: [
+      { label: 'Transfer of Property Act, 1882, Sections 122 to 126 and 129 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/12924' },
+      { label: 'Registration Act, 1908, Section 17 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/2190' },
+    ],
+    checkedAgainst: 'the Transfer of Property Act, 1882, the Registration Act, 1908 and the Maintenance and Welfare of Parents and Senior Citizens Act, 2007',
+    cta: 'Draft a gift deed with DifAi',
+  },
+  {
+    slug: 'partnership-deed-format',
+    kind: 'format',
+    crumb: 'Partnership deed format',
+    updated: '2026-11-30',
+    published: '2026-11-30',
+    draft: true,
+    title: 'Partnership Deed Format for a Firm | DifAi',
+    description: `Partnership deed format with firm name, capital, profit sharing, working partners, banking, accounts and disputes. ${FREE}`,
+    h1: 'Partnership deed format',
+    answer:
+      'A partnership deed is the written agreement that sets the terms of a firm under the Indian Partnership Act, 1932. It records the firm name, partners, business, place of business, commencement and duration, capital, profit-sharing ratio, working partners\' remuneration, banking, books of account, duties and dispute resolution. The firm may then be registered with the Registrar of Firms under Section 58.',
+    body: `
+<h2>The format</h2>
+<pre class="format">DEED OF PARTNERSHIP
+
+THIS DEED OF PARTNERSHIP is made and executed at [Place] on
+[Date] BETWEEN:
+   1. [Name of partner 1], [S/o, D/o or W/o], aged [age],
+      residing at [address];
+   2. [Name of partner 2], [S/o, D/o or W/o], aged [age],
+      residing at [address];
+(hereinafter collectively called the "PARTNERS", which expression
+shall include their respective heirs, executors, administrators
+and legal representatives).
+
+WHEREAS the Partners have agreed to carry on business in
+partnership on the terms and conditions hereinafter set out, and
+to reduce those terms into writing;
+
+NOW THIS DEED OF PARTNERSHIP WITNESSETH AS FOLLOWS:
+1. NAME: The business shall be carried on in the name and style
+   of [Firm name] (hereinafter called the "Firm").
+2. BUSINESS: The business of the Firm shall be [nature of
+   business], and such other business as the Partners may
+   mutually agree upon from time to time.
+3. PLACE OF BUSINESS: The principal place of business of the Firm
+   shall be at [address], or at such other place as the Partners
+   may mutually decide.
+4. COMMENCEMENT AND DURATION: The partnership shall commence on
+   [Date]. [The partnership shall be a partnership at will, and
+   any partner may dissolve the Firm by giving notice in writing
+   to all the other partners. / The partnership shall continue
+   for [period or until a stated venture is complete].]
+5. CAPITAL: The capital of the Firm shall be Rs. [total]/-,
+   contributed by the Partners as follows:
+   - [Partner 1]: Rs. [amount]/-
+   - [Partner 2]: Rs. [amount]/-
+6. PROFIT AND LOSS: The net profits and losses of the Firm, after
+   deducting all expenses including the remuneration payable to
+   the working partners, shall be shared as follows:
+   - [Partner 1]: [share] %
+   - [Partner 2]: [share] %
+7. WORKING PARTNERS: [Names] shall be working partners, shall
+   devote their time and attention to the business of the Firm,
+   and shall each be paid, as remuneration authorised by this
+   deed, Rs. [amount]/- per month.
+8. BANKING: The bank account(s) of the Firm shall be opened in
+   the name of the Firm and operated [jointly by / singly by]
+   [names].
+9. BOOKS OF ACCOUNT: Proper books of account shall be kept at the
+   principal place of business, and every partner may inspect and
+   copy them. The accounts shall be closed on 31st March of every
+   year and the profit or loss ascertained.
+10. DUTIES: Every partner shall be just and faithful to the
+    others and carry on the business to the greatest common
+    advantage, and no partner shall, without the written consent
+    of the others, stand surety, borrow or lend money on behalf of
+    the Firm, or carry on any business competing with the Firm.
+11. DISPUTES: Any dispute between the Partners touching the Firm
+    shall be referred to arbitration under the Arbitration and
+    Conciliation Act, 1996.
+12. In all matters not provided for in this deed, the Indian
+    Partnership Act, 1932 shall apply.
+
+IN WITNESS WHEREOF the Partners have signed this deed on the date
+and at the place first above written, in the presence of:
+
+[Partner 1] (PARTNER 1)
+[Partner 2] (PARTNER 2)
+
+WITNESSES (name, parentage and address):
+1. [Witness 1]
+2. [Witness 2]</pre>
+<h2>Parts of a partnership deed</h2>
+<table>
+<tr><th>Part</th><th>What to write</th></tr>
+<tr><td>Partners</td><td>Full name, parentage, age and address of each partner. There must be at least two.</td></tr>
+<tr><td>Firm name and business</td><td>The name and style of the firm and the nature of its business.</td></tr>
+<tr><td>Place of business</td><td>The principal place of business, and any branches.</td></tr>
+<tr><td>Commencement and duration</td><td>The start date, and whether the firm is at will or for a fixed term or venture.</td></tr>
+<tr><td>Capital</td><td>Each partner\'s contribution, and interest on capital if agreed.</td></tr>
+<tr><td>Profit and loss</td><td>Each partner\'s share in percentages that add up to 100.</td></tr>
+<tr><td>Working partners</td><td>Who works in the business and the monthly remuneration each is paid.</td></tr>
+<tr><td>Banking</td><td>Who operates the firm\'s bank accounts, jointly or singly.</td></tr>
+<tr><td>Accounts, duties and disputes</td><td>Books of account and accounting year, limits on partners\' powers, and arbitration.</td></tr>
+<tr><td>Execution</td><td>Signatures of every partner and two witnesses.</td></tr>
+</table>
+<h2>Partnership deed format in Word, PDF, Tamil or Hindi</h2>
+<p>DifAi gives the finished deed as a Word file and as a PDF. A partnership deed is not a High Court document, so DifAi can also give it in any of 11 Indian languages: Hindi, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Bengali, Punjabi, Odia and Assamese. Check which language the Registrar of Firms and the bank accept.</p>
+<h2>Registration of the firm and what the deed should cover</h2>
+<ul>
+<li><strong>Registration with the Registrar of Firms.</strong> Under Section 58 of the Indian Partnership Act, 1932, the firm is registered by filing a statement in the prescribed form, with the fee, before the Registrar of the area where a place of business is situated. It gives the firm name, places of business, each partner\'s name, address and date of joining, and the duration of the firm. Every partner, or an agent, signs it.</li>
+<li><strong>Effect of not registering (Section 69).</strong> A partner cannot sue the firm or the other partners to enforce a right under the contract of partnership or the Act, and the firm cannot sue a third party to enforce a contract, unless the firm is registered and the persons suing are shown in the register as partners. A suit for dissolution or for accounts of a dissolved firm is still allowed.</li>
+<li><strong>Later changes.</strong> Notify the Registrar when the firm name or place of business changes, or when a partner joins or retires (Sections 60 to 63).</li>
+<li><strong>Partnership at will.</strong> If the deed fixes no term, the firm is at will (Section 7), and any partner can dissolve it by written notice to all the others (Section 43).</li>
+<li><strong>If the deed is silent (Section 13):</strong> partners share profits and losses equally, get no remuneration for working in the business, and get interest on capital only if agreed, payable only out of profits. So write out shares, remuneration and interest in the deed.</li>
+<li><strong>Income tax:</strong> remuneration and interest paid to partners are allowed as a deduction only within limits and when the deed authorises them. Check the current income-tax rules before fixing the amounts.</li>
+<li><strong>Stamp duty</strong> on a partnership deed is set by each State.</li>
+</ul>
+<h2>Draft it in DifAi</h2>
+<p>Give DifAi the partners, the firm name, the business, the capital and the profit shares, and it drafts the deed in this layout. It asks for anything missing, never invents facts, and leaves unknown details as marked blanks. Download it in Word or PDF. See <a href="/legal-drafting-software-india">legal drafting software</a>.</p>`,
+    faq: [
+      { q: 'Is registration of a partnership firm compulsory?', a: 'The Act does not force registration, but Section 69 of the Indian Partnership Act, 1932 bars an unregistered firm, and its partners, from suing to enforce contract rights. Most firms therefore register under Section 58.' },
+      { q: 'What happens if the deed does not state the profit-sharing ratio?', a: 'Under Section 13 of the Indian Partnership Act, partners then share profits and losses equally. State each partner\'s share in the deed to avoid this.' },
+      { q: 'How is a partnership at will dissolved?', a: 'Any partner can dissolve it by giving notice in writing to all the other partners of the intention to dissolve the firm (Section 43).' },
+    ],
+    sources: [
+      { label: 'Indian Partnership Act, 1932, Sections 4, 7, 13, 43, 58 to 63 and 69 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/2394' },
+    ],
+    checkedAgainst: 'the Indian Partnership Act, 1932',
+    cta: 'Draft a partnership deed with DifAi',
+  },
+  {
+    slug: 'relinquishment-deed-format',
+    kind: 'format',
+    crumb: 'Relinquishment deed format',
+    updated: '2026-11-30',
+    published: '2026-11-30',
+    draft: true,
+    title: 'Relinquishment Deed Format (Release Deed) | DifAi',
+    description: `Relinquishment (release) deed format for a co-owner or legal heir giving up a share in inherited property. ${FREE}`,
+    h1: 'Relinquishment deed format (release deed)',
+    answer:
+      'A relinquishment deed, also called a release deed, is the document by which a co-owner gives up their share in jointly owned property in favour of the other co-owners. Because it extinguishes a right in immovable property, it must be registered under Section 17(1)(b) of the Registration Act, 1908. It recites how the co-ownership arose, the share released, the release, no-claim and mutation clauses, and the property schedule.',
+    body: `
+<h2>The format</h2>
+<pre class="format">DEED OF RELEASE (RELINQUISHMENT)
+
+THIS DEED OF RELEASE (RELINQUISHMENT) is made and executed at
+[Place] on [Date] BY
+   1. [Name of releasor 1], [S/o, D/o or W/o], aged [age],
+      residing at [address];
+   2. [Name of releasor 2], [S/o, D/o or W/o], aged [age],
+      residing at [address];
+(hereinafter called the "RELEASORS", which expression shall,
+unless repugnant to the context, include their respective heirs,
+executors, administrators, legal representatives and assigns)
+of the ONE PART;
+IN FAVOUR OF
+[Name of the releasee], [S/o, D/o or W/o], aged [age], residing
+at [address] (hereinafter called the "RELEASEE", which expression
+shall include his/her heirs and assigns) of the OTHER PART.
+
+WHEREAS the property described in the Schedule hereunder (the
+"Schedule Property") belonged absolutely to the late [Name of
+the deceased owner];
+AND WHEREAS the said [Name] died on [date of death], and on
+his/her death the Releasors and the Releasee, as his/her legal
+heirs, became entitled to undivided shares in the Schedule
+Property by inheritance;
+AND WHEREAS the Releasors are entitled to [share, e.g. 2/3rd]
+share in the Schedule Property, and desire to release and
+relinquish the same in favour of the Releasee [out of natural
+love and affection and without any consideration / for a
+consideration of Rs. [amount]/- paid by the Releasee];
+
+NOW THIS DEED OF RELEASE WITNESSETH AS FOLLOWS:
+1. RELEASE: The Releasors, of their own free will [and without
+   any consideration], hereby release and relinquish unto the
+   Releasee all their right, title, interest, claim and demand to
+   the extent of [share] share in the Schedule Property, TO HOLD
+   the same unto the Releasee absolutely.
+2. NO CLAIM: Henceforth the Releasors and their heirs and legal
+   representatives shall have no right, title, interest or claim
+   whatsoever in the share hereby released, and the Releasee
+   shall hold and enjoy the same as absolute owner.
+3. TITLE: The Releasors covenant that the share hereby released
+   is free from encumbrances, and that they have not dealt with
+   it in any manner.
+4. MUTATION: The Releasee may have the [patta / revenue records]
+   mutated to reflect the share released, and the Releasors shall
+   sign all papers needed.
+
+SCHEDULE OF PROPERTY
+[Survey No. / Door No.], [extent], [village or locality],
+[taluk], [district], with boundaries
+
+IN WITNESS WHEREOF the Releasors have signed this deed of release,
+and the Releasee has signed it in token of acceptance, on the date
+and at the place first above written, in the presence of:
+
+[Releasor 1] (RELEASOR)
+[Releasor 2] (RELEASOR)
+
+RELEASEE
+([Name])
+
+WITNESSES (name, parentage and address):
+1. [Witness 1]
+2. [Witness 2]</pre>
+<h2>Parts of a relinquishment deed</h2>
+<table>
+<tr><th>Part</th><th>What to write</th></tr>
+<tr><td>Releasors and releasee</td><td>Names, parentage, age and addresses of each person giving up a share, and of the co-owner who receives it.</td></tr>
+<tr><td>Source of co-ownership</td><td>Who owned the property, when that person died, and that the parties inherited it, or how else they came to own it jointly.</td></tr>
+<tr><td>Share released</td><td>The exact fraction each releasor gives up.</td></tr>
+<tr><td>Consideration</td><td>Whether the release is out of love and affection without consideration, or for a stated sum.</td></tr>
+<tr><td>Release and no-claim</td><td>The operative release, and that the releasors and their heirs keep no claim.</td></tr>
+<tr><td>Title and mutation</td><td>That the share is unencumbered, and the releasee\'s right to mutate the records.</td></tr>
+<tr><td>Schedule and execution</td><td>Property description, signatures of all releasors and the releasee, and two witnesses.</td></tr>
+</table>
+<h2>Relinquishment deed format in Word, PDF, Tamil or Hindi</h2>
+<p>DifAi gives the finished deed as a Word file and as a PDF. A relinquishment deed is not a High Court document, so DifAi can also give it in any of 11 Indian languages: Hindi, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Bengali, Punjabi, Odia and Assamese. Check which language the registration office accepts.</p>
+<h2>Registration, legal heirs and who can receive a release</h2>
+<ul>
+<li><strong>Registration is compulsory.</strong> A release extinguishes a right in immovable property, so Section 17(1)(b) of the Registration Act, 1908 makes it compulsorily registrable where the property is worth one hundred rupees or more.</li>
+<li><strong>Time to register.</strong> Under Section 23 of the Registration Act, the deed must be presented for registration within four months of execution.</li>
+<li><strong>Release goes to a co-owner.</strong> A relinquishment is made in favour of another person who already holds a share. Transferring a share to someone who is not a co-owner is a sale or a gift, and needs that kind of deed.</li>
+<li><strong>Only an existing share can be released.</strong> A child cannot give up a share in a living parent\'s property, because the chance of inheriting cannot be transferred (Section 6(a), Transfer of Property Act, 1882).</li>
+<li><strong>Release by a sister in favour of a brother, or by heirs in favour of the mother:</strong> the layout is the same. Recite the death, the legal heirs and each person\'s share, and keep the death certificate and proof of heirship ready for registration.</li>
+<li><strong>Stamp duty</strong> is set by each State, and many States charge less for a release between family members.</li>
+</ul>
+<h2>Draft it in DifAi</h2>
+<p>Give DifAi the releasors, the releasee, how the property was inherited, the share released and the property details, and it drafts the deed in this layout. It asks for anything missing, never invents facts, and leaves unknown details as marked blanks. Download it in Word or PDF. See <a href="/legal-drafting-software-india">legal drafting software</a>.</p>`,
+    faq: [
+      { q: 'Is registration of a relinquishment deed compulsory?', a: 'Yes, for immovable property worth one hundred rupees or more. A release extinguishes a right in the property, so Section 17(1)(b) of the Registration Act, 1908 makes it compulsorily registrable.' },
+      { q: 'What is the difference between a relinquishment deed and a gift deed?', a: 'A relinquishment deed releases a co-owner\'s existing share to the other co-owners. A gift deed transfers property to any person, co-owner or not, without consideration, under Section 122 of the Transfer of Property Act.' },
+      { q: 'Can a legal heir relinquish a share for money?', a: 'Yes. A release can be with or without consideration. State the amount and how it was paid in the deed.' },
+    ],
+    sources: [
+      { label: 'Registration Act, 1908, Sections 17 and 23 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/2190' },
+      { label: 'Transfer of Property Act, 1882, Section 6 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/12924' },
+    ],
+    checkedAgainst: 'the Registration Act, 1908 and the Transfer of Property Act, 1882',
+    cta: 'Draft a relinquishment deed with DifAi',
+  },
+  {
+    slug: 'agreement-for-sale-format',
+    kind: 'format',
+    crumb: 'Agreement for sale format',
+    updated: '2026-11-30',
+    published: '2026-11-30',
+    draft: true,
+    title: 'Agreement for Sale Format for Property | DifAi',
+    description: `Agreement for sale format for land or a house: price, advance, balance, time, title, possession and default. ${FREE}`,
+    h1: 'Agreement for sale format (agreement to sell)',
+    answer:
+      'An agreement for sale is a contract by which an owner agrees to sell immovable property to a buyer on settled terms, with the sale completed later by a registered sale deed. Under Section 54 of the Transfer of Property Act, 1882, it does not by itself create any interest in the property. It records the price, advance, balance, time for completion, title, possession, default and the property schedule.',
+    body: `
+<h2>The format</h2>
+<pre class="format">AGREEMENT FOR SALE
+
+THIS AGREEMENT FOR SALE is made and executed at [Place] on [Date]
+BETWEEN
+[Name of the vendor], [S/o, D/o or W/o], aged [age], residing at
+[address] (hereinafter called the "VENDOR", which expression
+shall, unless repugnant to the context, include his/her heirs,
+executors, administrators, legal representatives and assigns)
+of the ONE PART;
+AND
+[Name of the purchaser], [S/o, D/o or W/o], aged [age], residing
+at [address] (hereinafter called the "PURCHASER", which
+expression shall include his/her heirs and assigns) of the
+OTHER PART.
+
+WHEREAS the Vendor is the absolute owner in possession of the
+property described in the Schedule hereunder (the "Schedule
+Property"), having acquired it by [document, number, year and
+Sub-Registrar office];
+AND WHEREAS the Vendor has agreed to sell, and the Purchaser has
+agreed to purchase, the Schedule Property for a total sale
+consideration of Rs. [amount]/- (Rupees [in words] only), on the
+terms and conditions hereinafter set out;
+
+NOW THIS AGREEMENT WITNESSETH AND IT IS HEREBY AGREED AS FOLLOWS:
+1. PRICE: The Vendor agrees to sell, and the Purchaser agrees to
+   purchase, the Schedule Property free from all encumbrances for
+   a total sale consideration of Rs. [amount]/-.
+2. ADVANCE: The Purchaser has this day paid to the Vendor
+   Rs. [amount]/- as [advance / earnest money] and part of the
+   sale consideration by [cheque No. / bank transfer, with date
+   and bank], the receipt of which the Vendor acknowledges.
+3. BALANCE: The balance of Rs. [amount]/- shall be paid within
+   [period] from the date hereof, at the time of execution and
+   registration of the sale deed.
+4. TITLE DOCUMENTS: The Vendor shall deliver to the Purchaser,
+   for scrutiny, the original title deeds and an up-to-date
+   encumbrance certificate, and such other documents as may
+   reasonably be required to verify the title.
+5. TITLE AND NON-ALIENATION: The Vendor shall make out a good and
+   marketable title, and shall not, while this agreement
+   subsists, sell, mortgage, lease or otherwise encumber the
+   Schedule Property or agree to do so with any other person.
+6. SALE DEED AND POSSESSION: On receipt of the balance, the
+   Vendor shall execute a sale deed in favour of the Purchaser,
+   present it for registration, and deliver vacant possession.
+7. DEFAULT: If the Vendor fails to make out a marketable title or
+   to perform his/her part, the Purchaser may enforce specific
+   performance of this agreement or, at his/her option, claim
+   refund of the advance. If the Purchaser fails to pay the
+   balance within [period], the Vendor may, after notice in
+   writing, terminate this agreement [and forfeit Rs. [amount]/-
+   of the earnest money].
+8. EXPENSES: The stamp duty, registration charges and other
+   expenses of the sale deed shall be borne by [the Purchaser].
+
+SCHEDULE OF PROPERTY
+[Survey No. / Plot No. / Door No.], [extent], [village or
+locality], [taluk], [district], with boundaries
+
+IN WITNESS WHEREOF the parties have signed this agreement on the
+date and at the place first above written, in the presence of:
+
+VENDOR                                 PURCHASER
+([Name])                               ([Name])
+
+WITNESSES (name, parentage and address):
+1. [Witness 1]
+2. [Witness 2]</pre>
+<h2>Parts of an agreement for sale</h2>
+<table>
+<tr><th>Part</th><th>What to write</th></tr>
+<tr><td>Parties</td><td>Names, parentage, age and addresses of the vendor and the purchaser.</td></tr>
+<tr><td>Title recital</td><td>That the vendor owns and possesses the property, and the document under which it was acquired.</td></tr>
+<tr><td>Price</td><td>The total sale consideration in figures and words.</td></tr>
+<tr><td>Advance</td><td>The amount paid now, its mode, number and date, and whether it is earnest money or only part payment.</td></tr>
+<tr><td>Balance and time</td><td>The balance and the period within which the sale deed must be executed.</td></tr>
+<tr><td>Title documents and non-alienation</td><td>Title deeds and encumbrance certificate for scrutiny, and the vendor\'s promise not to deal with the property meanwhile.</td></tr>
+<tr><td>Sale deed and possession</td><td>When the sale deed is executed and possession handed over.</td></tr>
+<tr><td>Default</td><td>What each side may do if the other fails: specific performance, refund, termination after notice, forfeiture.</td></tr>
+<tr><td>Expenses, schedule and execution</td><td>Who pays stamp duty and registration, the property description, signatures and two witnesses.</td></tr>
+</table>
+<h2>Agreement for sale format in Word, PDF, Tamil or Hindi</h2>
+<p>DifAi gives the finished agreement as a Word file and as a PDF. An agreement for sale is not a High Court document, so DifAi can also give it in any of 11 Indian languages: Hindi, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Bengali, Punjabi, Odia and Assamese.</p>
+<h2>Agreement for sale vs sale deed, registration and breach</h2>
+<ul>
+<li><strong>It does not transfer ownership.</strong> Under Section 54 of the Transfer of Property Act, a contract for sale does not by itself create any interest in or charge on the property. Ownership passes only by the registered sale deed.</li>
+<li><strong>Possession under the agreement (Section 53A).</strong> A buyer let into possession in part performance can resist the seller\'s attempt to take the property back only if the contract is in writing and, for documents executed after the 2001 amendment, registered. Section 17(1A) of the Registration Act, 1908 says an unregistered agreement has no effect for this purpose.</li>
+<li><strong>Registration and stamp duty by State.</strong> Some States require agreements for sale to be registered, and some stamp an agreement that hands over possession like a sale deed. Check the State\'s rules before execution.</li>
+<li><strong>Earnest money or advance.</strong> Say clearly which it is. Earnest money is security for performance and may be forfeited on the buyer\'s default if the agreement says so; a plain advance is part of the price.</li>
+<li><strong>Time for completion.</strong> Fix a date or period for the sale deed. Courts generally do not treat time as essential in a sale of immovable property unless the agreement makes that intention clear, so say so in plain words if it is.</li>
+<li><strong>If the seller backs out.</strong> The buyer can sue for specific performance under the Specific Relief Act, 1963, and must plead and prove readiness and willingness to perform. The suit must be filed within three years under Article 54 of the Limitation Act, 1963: see the <a href="/limitation-period-specific-performance">limitation period for specific performance</a>.</li>
+<li><strong>Unregistered agreement as evidence.</strong> Under the proviso to Section 49 of the Registration Act, an unregistered agreement can still be received as evidence of the contract in a suit for specific performance.</li>
+</ul>
+<h2>Draft it in DifAi</h2>
+<p>Give DifAi the parties, the property, the price, the advance and the time for completion, and it drafts the agreement in this layout. It asks for anything missing, never invents facts, and leaves unknown details as marked blanks. Download it in Word or PDF. If the deal breaks down, DifAi also drafts the suit: see <a href="/plaint-drafting">plaint drafting</a>.</p>`,
+    faq: [
+      { q: 'Does an agreement for sale make the buyer the owner?', a: 'No. Under Section 54 of the Transfer of Property Act, 1882, a contract for sale does not by itself create any interest in the property. The buyer becomes owner only when the registered sale deed is executed.' },
+      { q: 'Should an agreement for sale be registered?', a: 'Register it if the buyer is given possession and wants the protection of Section 53A, because Section 17(1A) of the Registration Act requires such agreements to be registered. Some States also require registration of every agreement for sale.' },
+      { q: 'What is the time limit to sue on an agreement for sale?', a: 'Three years under Article 54 of the Limitation Act, 1963: from the date fixed for performance or, if none is fixed, from when the buyer has notice that the seller refuses to perform.' },
+    ],
+    sources: [
+      { label: 'Transfer of Property Act, 1882, Sections 53A and 54 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/12924' },
+      { label: 'Registration Act, 1908, Sections 17(1A) and 49 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/2190' },
+      { label: 'Limitation Act, 1963, Article 54 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/1565' },
+    ],
+    checkedAgainst: 'the Transfer of Property Act, 1882, the Registration Act, 1908, the Specific Relief Act, 1963 and the Limitation Act, 1963',
+    cta: 'Draft an agreement for sale with DifAi',
+  },
+  {
+    slug: 'caveat-petition-format',
+    kind: 'format',
+    crumb: 'Caveat petition format',
+    updated: '2026-11-30',
+    published: '2026-11-30',
+    draft: true,
+    title: 'Caveat Petition Format under Section 148A CPC | DifAi',
+    description: `Caveat petition format under Section 148A CPC: the order to be challenged, service on the other side, affidavit. ${FREE}`,
+    h1: 'Caveat petition format under Section 148A CPC',
+    answer:
+      'A caveat is filed under Section 148A of the Code of Civil Procedure, 1908 by a person who expects an application to be made against them in a suit or proceeding, so that no order is passed without notice to them. It names the expected applicant, the order or proceeding concerned, the right to be heard, service of the caveat by registered post, the prayer and an affidavit.',
+    body: `
+<h2>The format</h2>
+<p>This is the order DifAi uses. The example heading is the Madras High Court; for a district court, change the cause title to that court.</p>
+<pre class="format">IN THE HIGH COURT OF JUDICATURE AT MADRAS
+(or: IN THE COURT OF THE [PRINCIPAL DISTRICT JUDGE / SUBORDINATE JUDGE], [PLACE])
+
+Caveat No. ______ of [Year]
+(Against the [order / decree / judgment] in [Case No.] dated [Date of the order] passed by the [Court that passed it])
+
+[Name of the expected applicant], [son / daughter / wife of ____],
+residing at [Address].                          ... Petitioner (proposed)
+
+-Vs-
+
+[Name of the caveator], [son / daughter / wife of ____], aged about
+[__] years, residing at [Address].              ... Respondent/Caveator
+
+CAVEAT PETITION FILED UNDER SECTION 148-A OF THE CODE OF CIVIL PROCEDURE, 1908
+
+MOST RESPECTFULLY SHOWETH:
+
+1. That the [Court that passed the order] passed the [order / decree]
+   in [Case No.] on [Date], the caveator and the petitioner being
+   parties to that proceeding.
+
+2. That the caveator apprehends that the petitioner may file
+   [the expected proceeding, e.g. an appeal / a revision / a petition
+   under Article 227 of the Constitution of India] against the said
+   [order / decree] before this Hon'ble Court, and this caveat is
+   filed for that reason.
+
+3. That the caveator has a right to appear and contest the said
+   proceeding if the petitioner files it.
+
+4. That the caveator seeks notice of the filing of the said
+   proceeding so as to appear at the hearing, and that no stay or
+   other interim order be granted without hearing the caveator.
+
+5. That a copy of this caveat has been sent by registered post with
+   acknowledgment due to the petitioner on [Date of posting].
+
+PRAYER:
+
+It is therefore prayed that this Hon'ble Court may be pleased to
+direct that no order be passed in any proceeding that may be filed
+by the petitioner against the said [order / decree] without notice
+to the caveator or the caveator's counsel, and pass such further or
+other orders as this Hon'ble Court may deem fit and proper in the
+circumstances of the case, and thus render justice.
+
+                                                    CAVEATOR
+Place: [Place]
+Date:  [Date]                           Counsel for the Caveator
+
+AFFIDAVIT OF THE CAVEATOR
+
+I, [Name of the caveator], [son / daughter / wife of ____], aged
+about [__] years, residing at [Address], do hereby solemnly affirm
+and sincerely state as follows:
+
+1. I am the caveator herein and I am well acquainted with the facts
+   of the case.
+2. The facts stated in the above caveat petition are true and correct
+   to the best of my knowledge, information and belief.
+3. A copy of the caveat has been sent by registered post with
+   acknowledgment due to the petitioner, as required by Section
+   148-A(2) of the Code of Civil Procedure, 1908.
+
+Solemnly affirmed at [Place] on this ____ day of ________ [Year]
+and signed [his / her] name in my presence.          DEPONENT
+
+BEFORE ME,
+[ADVOCATE / NOTARY PUBLIC]</pre>
+<h2>Parts of a caveat petition</h2>
+<table>
+<tr><th>Part</th><th>What to write</th></tr>
+<tr><td>Cause title</td><td>The court where the application is expected, the caveat number left blank for the registry, and the order the caveat relates to, with its case number, date and court.</td></tr>
+<tr><td>Parties</td><td>The person expected to file, shown as the proposed petitioner, and the caveator as respondent. Give names, parentage and addresses, because the caveat must reach the right person.</td></tr>
+<tr><td>The order</td><td>The order, decree or judgment that will be challenged. A caveat that does not identify it is of no use, and DifAi will not draft one without it.</td></tr>
+<tr><td>Expected proceeding</td><td>What the other side is likely to file: an appeal, a revision, an application for injunction, or a petition under Article 227.</td></tr>
+<tr><td>Right to be heard</td><td>That the caveator has a right to appear and wants notice before any stay or interim order.</td></tr>
+<tr><td>Service</td><td>That a copy was sent by registered post with acknowledgment due to the expected applicant, with the date of posting.</td></tr>
+<tr><td>Prayer</td><td>That no order be passed without notice to the caveator or counsel.</td></tr>
+<tr><td>Affidavit</td><td>The caveator's affidavit confirming the facts and the service.</td></tr>
+</table>
+<h2>Section 148A CPC: the rules a caveat must meet</h2>
+<table>
+<tr><th>Sub-section</th><th>Rule</th></tr>
+<tr><td>148A(1)</td><td>Any person who claims a right to appear on the hearing of an application, made or expected to be made in a suit or proceeding already filed or about to be filed, may lodge a caveat.</td></tr>
+<tr><td>148A(2)</td><td>The caveator must serve notice of the caveat, by registered post with acknowledgment due, on the person expected to make the application.</td></tr>
+<tr><td>148A(3)</td><td>If the application is then filed, the court must serve notice of it on the caveator.</td></tr>
+<tr><td>148A(4)</td><td>The applicant must give the caveator, at the caveator's cost, copies of the application and the papers and documents filed with it.</td></tr>
+<tr><td>148A(5)</td><td>The caveat lapses 90 days after it is lodged, unless the application is made within that time.</td></tr>
+</table>
+<p>Because the caveat lapses after 90 days, note the date of lodging in your diary. If the other side has still not filed and the risk remains, a fresh caveat is usually lodged. Section 148A sits in the Code of Civil Procedure, so it applies to civil suits and proceedings.</p>
+<h2>Caveat in a district court or the High Court</h2>
+<p>The format is the same in both. Change the court in the cause title and describe the expected proceeding: for example, an application for an interim injunction in a suit about to be filed in a district court, or an appeal or revision against a decree in the High Court. In the Madras High Court the heading reads "In the High Court of Judicature at Madras", with the Madurai Bench named for cases from the southern districts. DifAi leaves the caveat number blank for the registry.</p>
+<h2>Caveat petition format in Word, PDF, Tamil or Hindi</h2>
+<p>DifAi gives the finished caveat as a Word file and as a PDF. A caveat for a district court or other court below the High Court can also be translated into any of 11 Indian languages: Hindi, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Bengali, Punjabi, Odia and Assamese. A caveat in a High Court stays in English.</p>
+<h2>Draft it in DifAi</h2>
+<p>Describe the order your client won and what you expect the other side to file. DifAi asks for anything missing, such as the order date or the date of posting, and never invents a fact: what you have not told it stays as a marked blank. Download it in Word or PDF, keep the 90 days in your <a href="/advocate-diary">advocate diary</a>, and watch for a filing with <a href="/ecourts-case-status">eCourts case status</a>.</p>`,
+    faq: [
+      { q: 'How long is a caveat valid?', a: 'Ninety days from the date it is lodged, under Section 148A(5) of the Code of Civil Procedure. If the expected application is filed within that time, the court must give the caveator notice of it.' },
+      { q: 'Who can file a caveat?', a: 'Any person who claims a right to appear when an application is heard in a suit or proceeding, whether the application is already made or only expected. It is usually the party who won an order, or a party who expects an injunction application.' },
+      { q: 'Is it necessary to serve the caveat on the other side?', a: 'Yes. Section 148A(2) requires the caveator to serve notice of the caveat by registered post with acknowledgment due on the person expected to make the application. The caveat should say that this was done.' },
+    ],
+    sources: [
+      { label: 'Code of Civil Procedure, 1908, Section 148A (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/2191' },
+    ],
+    checkedAgainst: 'the Code of Civil Procedure, 1908, Section 148A',
+    cta: 'Draft a caveat with DifAi',
+  },
+  {
+    slug: 'quash-petition-format',
+    kind: 'format',
+    crumb: 'Quash petition format',
+    updated: '2026-11-30',
+    published: '2026-11-30',
+    draft: true,
+    title: 'Quash Petition Format under Section 528 BNSS | DifAi',
+    description: `Quash petition format under Section 528 BNSS (old 482 CrPC): Crl.O.P. title, grounds, affidavit and stay petition. ${FREE}`,
+    h1: 'Quash petition format under Section 528 BNSS',
+    answer:
+      'A quash petition asks the High Court to use its inherent powers to quash an FIR, a charge sheet, a private complaint or a pending criminal case. It is filed under Section 528 of the Bharatiya Nagarik Suraksha Sanhita, 2023 (old Section 482 CrPC). Its parts are the cause title, the proceeding to be quashed, the offences, facts, lettered grounds, prayer, a supporting affidavit and usually a stay petition.',
+    body: `
+<h2>The format</h2>
+<p>This is the order DifAi uses, with the Madras High Court heading and numbering. For another High Court, use that Court's own heading and case type.</p>
+<pre class="format">IN THE HIGH COURT OF JUDICATURE AT MADRAS
+[(MADURAI BENCH), if filed at Madurai]
+(CRIMINAL JURISDICTION)
+
+CRL.O.P.[(MD)] No. ______ of [Year]
+
+[Name of the petitioner / accused], [parentage, age and address]
+                                                ... PETITIONER
+
+Vs.
+
+1. State rep. by the Inspector of Police, [Police station],
+   [District]. (Crime No. [Crime No.])
+2. [De facto complainant, name and address, where arrayed]
+                                                ... RESPONDENTS
+
+PETITION UNDER SECTION 528 BNSS
+
+Criminal Original Petition filed under Section 528 of the Bharatiya
+Nagarik Suraksha Sanhita, 2023 to call for the records relating to
+[Crime No. / C.C. No. / S.T.C. No.] on the file of [the police
+station / the court where it is pending] and quash the same as
+against the petitioner.
+
+MOST RESPECTFULLY SHOWETH:
+
+1. The petitioner is arrayed as accused in [Crime No. / C.C. No.]
+   on the file of [police station / court], registered for the
+   alleged offences under [Sections and Act]. This petition seeks to
+   quash [the FIR / the final report / the private complaint / the
+   proceedings] and all further proceedings therein.
+
+2. The address of the petitioner for the service of all notices and
+   processes is that of the counsel, M/s. [Name], Advocates.
+
+3. FACTS: [The facts in date order, and what the FIR or complaint
+   alleges against the petitioner.]
+
+4. [On merits:] Even if the allegations are taken at their face
+   value and accepted in their entirety, they do not disclose the
+   ingredients of the offences alleged, and the continuation of the
+   proceedings is an abuse of the process of Court.
+   [On compromise:] The petitioner and the de facto complainant have
+   settled the dispute. The joint compromise memo / affidavit of the
+   de facto complainant is filed with this petition, and the de facto
+   complainant is arrayed as a respondent so that the consent may be
+   recorded by this Hon'ble Court.
+
+5. GROUNDS:
+   A. [First ground.]
+   B. [Second ground.]
+   C. [Further grounds.]
+
+6. The petitioner has no other effective or efficacious alternative
+   remedy except to invoke the inherent jurisdiction of this Hon'ble
+   Court under Section 528 BNSS.
+
+7. The petitioner has not filed any other petition for the same
+   relief before this Hon'ble Court or the Hon'ble Supreme Court of
+   India.
+
+PRAYER:
+
+It is, therefore, most respectfully prayed that this Hon'ble Court
+may be pleased to call for the records relating to [Crime No. /
+C.C. No.] on the file of [police station / court] and quash the
+same as against the petitioner, and pass such other and further
+orders as this Hon'ble Court may deem fit and proper in the
+circumstances of the case, and thus render justice.
+
+Place: [Place]
+Date:  [Date]                       Counsel for the Petitioner
+
+AFFIDAVIT
+
+I, [Name of the petitioner], [age, parentage and address], do
+hereby solemnly affirm and sincerely state as follows:
+
+1. I am the petitioner herein and as such I am well acquainted with
+   the facts of the case.
+2. The facts stated in the accompanying Criminal Original Petition
+   and in the petition for stay are true and correct to the best of
+   my knowledge, information and belief. A copy of [the FIR / the
+   final report / the complaint] is annexed.
+3. I pray that this Hon'ble Court may be pleased to quash [Crime No.
+   / C.C. No.] on the file of [police station / court] as prayed
+   for, and to stay all further proceedings therein pending disposal
+   of the petition.
+
+Solemnly affirmed at [Place] on this ____ day of ________ [Year]
+and signed in my presence.                           DEPONENT
+
+BEFORE ME,
+ADVOCATE, [PLACE]
+
+-----------------------------------------------------------------
+
+IN THE HIGH COURT OF JUDICATURE AT MADRAS
+(CRIMINAL JURISDICTION)
+
+CRL.M.P.[(MD)] No. ______ of [Year]
+in
+CRL.O.P.[(MD)] No. ______ of [Year]
+
+[Petitioner]                                    ... PETITIONER
+Vs.
+[Respondents]                                   ... RESPONDENTS
+
+PETITION UNDER SECTION 528 BNSS
+
+MOST RESPECTFULLY SHOWETH:
+
+1. For the reasons stated in the accompanying Criminal Original
+   Petition, which may be read as part of this petition, the
+   petitioner prays that [Crime No. / C.C. No.] and all further
+   proceedings therein be quashed.
+
+2. The petitioner has a strong prima facie case. If all further
+   proceedings are not stayed, the petitioner will be put to
+   irreparable hardship and the main petition will be rendered
+   infructuous. The balance of convenience is in favour of the
+   petitioner.
+
+PRAYER:
+
+It is, therefore, prayed that this Hon'ble Court may be pleased to
+stay all further proceedings in [Crime No. / C.C. No.] on the file
+of [police station / court], pending disposal of the Criminal
+Original Petition, and pass such further or other orders as this
+Hon'ble Court may deem fit and proper in the circumstances of the
+case, and thus render justice.
+
+Place: [Place]
+Date:  [Date]                       Counsel for the Petitioner</pre>
+<h2>Parts of a quash petition</h2>
+<table>
+<tr><th>Part</th><th>What to write</th></tr>
+<tr><td>Cause title</td><td>The High Court, its criminal jurisdiction, the Crl.O.P. number left blank, the accused as petitioners, and the State through the Inspector of Police as the first respondent.</td></tr>
+<tr><td>Proceeding to be quashed</td><td>Its number and where it stands: Crime No. and police station for an FIR, or C.C. or S.T.C. number and court for a case already in court. The High Court is asked to call for that record.</td></tr>
+<tr><td>Offences</td><td>The sections and Act named in the FIR, final report or complaint.</td></tr>
+<tr><td>Facts</td><td>Events in date order, and what is alleged against each petitioner.</td></tr>
+<tr><td>Grounds</td><td>Lettered A, B, C. For example: the allegations do not make out the offence even if accepted; a civil dispute has been given a criminal colour; the proceeding is barred by law; the case is an abuse of process.</td></tr>
+<tr><td>Compromise</td><td>Where the basis is a settlement, the de facto complainant is made a respondent and a joint compromise memo or affidavit is annexed.</td></tr>
+<tr><td>Earlier remedies</td><td>If a revision against the same order was already dismissed, plead the special circumstances that justify a petition under Section 528. DifAi asks for them before drafting.</td></tr>
+<tr><td>Prayer and affidavit</td><td>The prayer to call for the record and quash it, and the petitioner's affidavit with a copy of the FIR, final report or complaint annexed.</td></tr>
+<tr><td>Stay petition</td><td>A separate Crl.M.P. in the Crl.O.P. to stay further proceedings until the main petition is decided.</td></tr>
+</table>
+<h2>Quash petition format for the Madras High Court</h2>
+<p>A quash petition in the Madras High Court is a Criminal Original Petition, numbered Crl.O.P. No. ___ of [year], under the heading "In the High Court of Judicature at Madras" and "(Criminal Jurisdiction)". At the Madurai Bench, the heading names the Bench and the number reads Crl.O.P.(MD). The stay petition is a Crl.M.P. filed in the Crl.O.P. A quash petition is filed only in the High Court, because the inherent power belongs to the High Court alone.</p>
+<h2>Quash petition under BNSS or CrPC</h2>
+<table>
+<tr><th>Provision</th><th>BNSS section</th><th>Old CrPC section</th></tr>
+<tr><td>Inherent powers of the High Court (quash petition)</td><td>528</td><td>482</td></tr>
+<tr><td>Anticipatory bail</td><td>482</td><td>438</td></tr>
+<tr><td>Repeal and savings</td><td>531</td><td>none</td></tr>
+</table>
+<p>Do not cite Section 482 BNSS for a quash petition: under the BNSS, Section 482 is anticipatory bail. For an FIR registered or a case pending before 1 July 2024, check whether the petition should cite Section 528 BNSS or Section 482 CrPC under the saving clause in Section 531 BNSS. DifAi picks the code from the dates of the offence and the proceeding.</p>
+<h2>Quash petition format in Word, PDF, Tamil or Hindi</h2>
+<p>DifAi gives the finished quash petition, affidavit and stay petition as a Word file and as a PDF. A quash petition is a High Court document, so it stays in English. Translation into the 11 Indian languages DifAi supports is for district-court and other non-High-Court documents only.</p>
+<h2>Draft it in DifAi</h2>
+<p>Describe the case: the crime or case number, the sections, what is alleged and why it should be quashed. DifAi asks for what is missing, such as the police station or the compromise memo, and never invents a fact: any detail you have not given stays as a marked blank. Download it in Word or PDF, then follow the hearings with <a href="/ecourts-case-status">eCourts case status</a>. See also <a href="/legal-drafting-software-india">legal drafting software</a>.</p>`,
+    faq: [
+      { q: 'Under which section is a quash petition filed after BNSS?', a: 'Section 528 of the Bharatiya Nagarik Suraksha Sanhita, 2023, which replaced Section 482 of the CrPC. Section 482 of the BNSS is now anticipatory bail, so do not reuse the old number.' },
+      { q: 'Can an FIR be quashed on a compromise?', a: 'The High Court may quash proceedings where the parties have settled a dispute that is mainly private in nature, such as a matrimonial or commercial dispute. The de facto complainant is made a respondent and files a compromise memo or affidavit. Serious offences against society are generally not quashed on a settlement.' },
+      { q: 'Can a quash petition be drafted in Tamil?', a: "No. A quash petition is filed only in the High Court, and DifAi drafts it in English. DifAi's translation into Indian languages is for district-court documents only." },
+    ],
+    sources: [
+      { label: 'Bharatiya Nagarik Suraksha Sanhita, 2023, Sections 482, 528 and 531 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/20099' },
+    ],
+    checkedAgainst: 'the Bharatiya Nagarik Suraksha Sanhita, 2023',
+    cta: 'Draft a quash petition with DifAi',
+  },
+  {
+    slug: 'maintenance-petition-format',
+    kind: 'format',
+    crumb: 'Maintenance petition format',
+    updated: '2026-11-30',
+    published: '2026-11-30',
+    draft: true,
+    title: 'Maintenance Petition Format under Section 144 BNSS | DifAi',
+    description: `Maintenance petition format under Section 144 BNSS (old 125 CrPC): wife, child or parent, and interim maintenance. ${FREE}`,
+    h1: 'Maintenance petition format under Section 144 BNSS',
+    answer:
+      'A maintenance petition asks the court to order a person with sufficient means to pay a monthly allowance to a wife, child or parent whom that person has neglected or refused to maintain. It is filed under Section 144 of the Bharatiya Nagarik Suraksha Sanhita, 2023 (old Section 125 CrPC) before a Magistrate or Family Court. It states the relationship, neglect, means, inability, amount, jurisdiction and prayer.',
+    body: `
+<h2>The format</h2>
+<p>This is the order DifAi uses for a wife's petition, with a minor child joined where needed.</p>
+<pre class="format">IN THE [FAMILY COURT / COURT OF THE JUDICIAL MAGISTRATE NO. __], [PLACE]
+
+M.C. No. ______ of [Year]
+
+1. [Name of the petitioner], aged about [__] years
+2. [Name of the child], minor, aged about [__] years, represented by
+   the mother and natural guardian, the 1st petitioner
+Both residing at [Address].                     ... Petitioners
+
+-Vs-
+
+[Name of the respondent], residing at [Address]. ... Respondent
+
+PETITION FILED UNDER SECTION 144 OF THE BHARATIYA NAGARIK SURAKSHA SANHITA, 2023 FOR MAINTENANCE
+
+MOST RESPECTFULLY SHOWETH:
+
+1. The petitioner No. 1 [Name] is the [wife / divorced wife] of the
+   respondent [Name]. The petitioner No. 2 [Name] is the minor child
+   of the petitioner No. 1 and the respondent.
+
+2. The marriage between the petitioner No. 1 and the respondent was
+   solemnised on [Date of marriage] at [Place of marriage].
+
+3. NEGLECT: [How and from when the respondent has neglected or
+   refused to maintain the petitioners.]
+
+4. The respondent has sufficient means: [occupation, income,
+   property]. [The standard of living of the parties during
+   cohabitation.]
+
+5. The petitioners are unable to maintain themselves: [their income,
+   if any, and their needs].
+
+6. The maintenance sought is Rs. [Amount]/- per month for the
+   petitioner No. 1 and Rs. [Amount]/- per month for the petitioner
+   No. 2. Basis: [how the amount is worked out].
+
+6A. [For a divorced wife:] The petitioner has not remarried.
+
+7. JURISDICTION: This Hon'ble Court has jurisdiction under Section
+   145 of the Bharatiya Nagarik Suraksha Sanhita, 2023: [the
+   respondent is / the petitioner resides / the parties last resided
+   together] within the jurisdiction of this Hon'ble Court.
+
+8. The petitioner's affidavit of assets and liabilities, in the form
+   prescribed by the Hon'ble Supreme Court, is filed herewith.
+
+PRAYER:
+
+It is therefore prayed that this Hon'ble Court may be pleased to:
+(a) direct the respondent to pay maintenance to the petitioner No. 1
+    at Rs. [Amount]/- per month from the date of this petition;
+(b) direct the respondent to pay maintenance to the petitioner No. 2,
+    the minor child, at Rs. [Amount]/- per month from the date of
+    this petition;
+(c) direct the respondent to pay interim maintenance to the
+    petitioners during the pendency of this petition under the
+    second proviso to sub-section (1) of Section 144 BNSS;
+(d) award the costs of this petition; and
+(e) pass such further or other orders as this Hon'ble Court may deem
+    fit and proper in the circumstances of the case, and thus render
+    justice.
+
+                                                    PETITIONERS
+Place: [Place]
+Date:  [Date]                       Counsel for the Petitioners
+
+VERIFICATION:
+
+The above-named petitioner No. 1, for herself and on behalf of the
+minor petitioner No. 2, states on solemn affirmation that the
+contents of paras 1 to 8 of the petition are true to her knowledge,
+information and belief, and that nothing material has been
+concealed.
+
+Verified at [Place] on this [Date].
+
+                                                    PETITIONER No. 1
+
+[Note: To be supported by an affidavit and the petitioner's
+affidavit of assets and liabilities.]</pre>
+<h2>Parts of a maintenance petition</h2>
+<table>
+<tr><th>Part</th><th>What to write</th></tr>
+<tr><td>Cause title</td><td>The Family Court or Magistrate's court, the case number left blank, the claimants (a minor child through the mother as guardian) and the respondent.</td></tr>
+<tr><td>Relationship</td><td>Wife, divorced wife, child or parent, with the date and place of marriage or the parentage.</td></tr>
+<tr><td>Neglect or refusal</td><td>The respondent's neglect or refusal to maintain. This is what the section turns on, so plead it in so many words, with dates.</td></tr>
+<tr><td>Respondent's means</td><td>Occupation, salary or business income, property, and the standard of living during cohabitation.</td></tr>
+<tr><td>Inability to maintain</td><td>The claimant's own income, if any, and why it is not enough.</td></tr>
+<tr><td>Amount</td><td>A monthly figure for each claimant, with the basis on which it is worked out. A bare figure without a basis is weak.</td></tr>
+<tr><td>Divorced wife</td><td>A statement that she has not remarried.</td></tr>
+<tr><td>Jurisdiction</td><td>Why this court: where the respondent is, where he or his wife resides, or where he last resided with his wife.</td></tr>
+<tr><td>Assets and liabilities affidavit</td><td>The petitioner's affidavit of assets and liabilities in the form prescribed by the Supreme Court. DifAi will not draft the petition without it.</td></tr>
+<tr><td>Prayer</td><td>Monthly maintenance for each claimant, interim maintenance, and costs.</td></tr>
+</table>
+<h2>Who can claim maintenance under Section 144 BNSS</h2>
+<table>
+<tr><th>Claimant</th><th>Condition</th></tr>
+<tr><td>Wife</td><td>Unable to maintain herself. "Wife" includes a divorced wife who has not remarried.</td></tr>
+<tr><td>Minor child</td><td>Legitimate or illegitimate, married or not, unable to maintain itself.</td></tr>
+<tr><td>Adult child</td><td>Legitimate or illegitimate, other than a married daughter, unable to maintain itself because of a physical or mental abnormality or injury.</td></tr>
+<tr><td>Father or mother</td><td>Unable to maintain himself or herself.</td></tr>
+</table>
+<p>A wife is not entitled if she is living in adultery, refuses without sufficient reason to live with her husband, or lives separately by mutual consent (Section 144(4)). The section sets no upper limit on the monthly amount. The allowance runs from the date of the order or, if the court so orders, from the date of the application.</p>
+<h2>Interim maintenance</h2>
+<p>Under the second proviso to Section 144(1), the court may order interim maintenance and the expenses of the proceeding while the petition is pending. Under the third proviso, an application for interim maintenance should, as far as possible, be decided within 60 days of service of notice on the respondent. Ask for it in the prayer, or in a separate application where local practice requires one.</p>
+<h2>Family Court or Magistrate, and Section 24 HMA</h2>
+<p>Section 144 BNSS gives the power to a Magistrate of the first class. Where a Family Court has been set up, it hears these petitions instead, under Section 7(2)(a) of the Family Courts Act, 1984. Section 144 applies whatever the parties' religion. Separately, in a pending proceeding under the Hindu Marriage Act, 1955, either spouse may ask for maintenance during the case and the expenses of the proceeding under Section 24 of that Act. DifAi numbers the petition M.C. No. ___, as courts in Tamil Nadu do; use your court's own case type elsewhere.</p>
+<table>
+<tr><th>Provision</th><th>BNSS section</th><th>Old CrPC section</th></tr>
+<tr><td>Order for maintenance of wives, children and parents</td><td>144</td><td>125</td></tr>
+<tr><td>Procedure and jurisdiction</td><td>145</td><td>126</td></tr>
+<tr><td>Alteration in allowance</td><td>146</td><td>127</td></tr>
+<tr><td>Enforcement of the order</td><td>147</td><td>128</td></tr>
+</table>
+<h2>Maintenance petition format in Word, PDF, Tamil or Hindi</h2>
+<p>DifAi gives the finished petition as a Word file and as a PDF. A maintenance petition before a Family Court or Magistrate can also be translated into any of 11 Indian languages: Hindi, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Bengali, Punjabi, Odia and Assamese.</p>
+<h2>Draft it in DifAi</h2>
+<p>Describe the family: who is claiming, the marriage, when the neglect began, the respondent's income and the amount you want. DifAi asks for anything missing, such as the basis of the amount or the not-remarried statement for a divorced wife, and never invents a fact: what you have not told it stays as a marked blank. Download it in Word or PDF and track the case with <a href="/ecourts-case-status">eCourts case status</a>.</p>`,
+    faq: [
+      { q: 'Who can file a maintenance petition under Section 144 BNSS?', a: 'A wife (including a divorced wife who has not remarried) unable to maintain herself, a minor child, an adult child unable to maintain itself because of a physical or mental abnormality or injury, and a father or mother unable to maintain themselves.' },
+      { q: 'Can interim maintenance be asked for?', a: 'Yes. The second proviso to Section 144(1) BNSS lets the court order interim maintenance and the expenses of the proceeding while the petition is pending. The application should, as far as possible, be decided within 60 days of notice to the respondent.' },
+      { q: 'Can a husband claim maintenance under Section 144 BNSS?', a: 'No. Section 144 covers wives, children and parents. In a pending proceeding under the Hindu Marriage Act, either spouse, including the husband, may claim maintenance during the case and its expenses under Section 24 of that Act.' },
+    ],
+    sources: [
+      { label: 'Bharatiya Nagarik Suraksha Sanhita, 2023, Sections 144 to 147 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/20099' },
+      { label: 'Family Courts Act, 1984, Section 7 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/1844' },
+      { label: 'Hindu Marriage Act, 1955, Section 24 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/1560' },
+    ],
+    checkedAgainst: 'the Bharatiya Nagarik Suraksha Sanhita, 2023, the Family Courts Act, 1984 and the Hindu Marriage Act, 1955',
+    cta: 'Draft a maintenance petition with DifAi',
+  },
+  {
+    slug: 'cheque-bounce-complaint-format',
+    kind: 'format',
+    crumb: 'Cheque bounce complaint format',
+    updated: '2026-11-30',
+    published: '2026-11-30',
+    draft: true,
+    title: 'Cheque Bounce Complaint Format under Section 138 | DifAi',
+    description: `Cheque bounce complaint format under Sections 138 and 142 NI Act for the Magistrate, with the documents to file. ${FREE}`,
+    h1: 'Cheque bounce complaint format under Section 138',
+    answer:
+      'A cheque bounce complaint is a private complaint to a Magistrate for the offence under Section 138 of the Negotiable Instruments Act, 1881, filed under Section 142 by the payee or holder in due course. It sets out the debt, the cheque, its dishonour, the demand notice and non-payment, the cause of action, jurisdiction and limitation, the prayer, and the lists of documents and witnesses.',
+    body: `
+<h2>The format</h2>
+<p>This is the order DifAi uses. The example court is a Metropolitan Magistrate in Chennai; change the court and case type for your district.</p>
+<pre class="format">IN THE COURT OF THE [METROPOLITAN MAGISTRATE / JUDICIAL MAGISTRATE
+OF THE FIRST CLASS], [COURT NO. __], [PLACE]
+
+[S.T.C. / C.C.] No. ______ of [Year]
+
+[Name of the complainant], [parentage / trade name], [Address]
+                                                ...Complainant
+-VERSUS-
+[Name of the accused], [parentage / trade name], [Address]
+                                                ...Accused
+
+COMPLAINT FILED UNDER SECTION 210 READ WITH SECTION 223 OF THE
+BHARATIYA NAGARIK SURAKSHA SANHITA, 2023, FOR THE OFFENCE COMMITTED
+UNDER SECTION 138 READ WITH SECTION 142 OF THE NEGOTIABLE
+INSTRUMENTS ACT, 1881
+
+1. Description of the Complainant: [Name and address]. The address
+   for service of all notices and process on the Complainant is that
+   of the counsel, [Name of counsel and office address].
+
+2. Description of the Accused: [Name and address].
+
+The above-named Complainant humbly submits as follows:
+
+3. The Complainant is the payee and holder of the cheque(s)
+   described below, and [how the debt arose: loan / goods supplied /
+   services rendered, with dates], so that a legally enforceable
+   debt and liability arose payable by the Accused.
+
+4. In discharge of that debt, the Accused issued the following
+   cheque(s):
+   (1) Cheque No. [______] dated [Date] for Rs. [Amount]/- ([amount
+       in words]), drawn on [Bank and branch].
+
+5. The cheque(s) were presented on [Date] and were returned
+   dishonoured by memo dated [Date] with the endorsement "[Funds
+   Insufficient / Exceeds Arrangement / Payment Stopped]". The memo
+   was received on [Date].
+
+6. The Complainant issued a statutory notice dated [Date] under
+   Section 138 of the Negotiable Instruments Act, 1881, demanding
+   payment of the cheque amount, by [registered post / speed post
+   / courier].
+
+7. The notice was served on the Accused on [Date] [or: returned
+   "refused" / "unclaimed" on [Date], and is deemed served]. The
+   Accused has not paid the cheque amount within 15 days of receipt
+   [and sent a reply dated [Date] / and sent no reply].
+
+8. [Where the Accused is a company or firm:] Accused Nos. [__] were,
+   at the time the offence was committed, in charge of and
+   responsible to the company for the conduct of its business, and
+   are liable under Section 141 of the Negotiable Instruments Act,
+   1881.
+
+9. JURISDICTION: This Hon'ble Court has territorial jurisdiction
+   under Section 142(2) of the Negotiable Instruments Act, 1881, as
+   the cheque(s) were delivered for collection through the
+   Complainant's account at [Bank and branch], which is within the
+   jurisdiction of this Hon'ble Court.
+
+10. CAUSE OF ACTION AND LIMITATION: The cause of action arose on
+    [Date], when 15 days from receipt of the notice ended without
+    payment, under clause (c) of the proviso to Section 138. This
+    complaint is filed within one month of that date, as required
+    by Section 142(1)(b). [If late: a petition to condone the delay
+    is filed with this complaint.]
+
+11. The Complainant seeks leave to file an additional list of
+    witnesses and documents, if found necessary.
+
+PRAYER
+
+It is, therefore, humbly prayed that this Hon'ble Court may be
+pleased to take cognizance of the offence, summon, try and punish
+the Accused under Section 138 read with Section 142 of the
+Negotiable Instruments Act, 1881, direct the Accused to pay
+compensation of Rs. [Amount] [up to twice the cheque amount] under
+Section 395 of the Bharatiya Nagarik Suraksha Sanhita, 2023, and
+pass such further or other orders as this Hon'ble Court may deem
+fit and proper, and thus render justice.
+
+Place: [Place]                   Solemnly filed by the Complainant
+Date:  [Date]                    through Counsel
+
+LIST OF DOCUMENTS FILED BY THE COMPLAINANT
+Sr. No. | Date   | Description of document               | Remarks
+1       | [Date] | Cheque No. [______] for Rs. [Amount]  | Original
+2       | [Date] | Return memo of the bank               | Original
+3       | [Date] | Statutory notice                      | Office copy
+4       | [Date] | Postal receipt for the notice         | Original
+5       | [Date] | Acknowledgment card / tracking report | Original
+6       | [Date] | Reply notice of the Accused, if any   | Original
+7       | [Date] | [Documents of the debt]               | [ ]
+
+LIST OF WITNESSES
+1. [Name of the complainant / authorised representative]
+2. The Manager, [collecting bank and branch]
+3. The Manager, [drawee bank and branch]
+
+VERIFICATION
+
+I, [Name], the Complainant above-named, declare and verify that the
+facts stated above are true and correct to the best of my
+knowledge, information and belief.
+
+Verified at [Place] on [Date].                      Complainant</pre>
+<h2>Parts of a cheque bounce complaint</h2>
+<table>
+<tr><th>Part</th><th>What to write</th></tr>
+<tr><td>Cause title</td><td>The Magistrate's court, the case number left blank, the complainant and the accused. For a company complainant, name the authorised representative and plead the authorisation.</td></tr>
+<tr><td>Debt</td><td>How the legally enforceable debt arose: the loan, goods or services, with dates and amounts.</td></tr>
+<tr><td>Cheque details</td><td>Number, date, amount in figures and words, and the bank and branch, for each cheque.</td></tr>
+<tr><td>Dishonour</td><td>Date of presentation, the return memo and its reason, and the date you received the memo.</td></tr>
+<tr><td>Notice and non-payment</td><td>Date and mode of the notice, date of service (or the refused / unclaimed endorsement), and failure to pay within 15 days.</td></tr>
+<tr><td>Company or firm accused</td><td>The Section 141 averment that each director or partner named was in charge of and responsible for the conduct of the business at the time. DifAi will not draft a complaint against a company accused without it.</td></tr>
+<tr><td>Jurisdiction</td><td>The payee's bank branch where the cheque was delivered for collection, under Section 142(2)(a).</td></tr>
+<tr><td>Cause of action and limitation</td><td>The date the 15 days ended and the last date to file, which is one month later.</td></tr>
+<tr><td>Prayer</td><td>To take cognizance, summon, try and punish the accused, and to award compensation.</td></tr>
+<tr><td>Lists and verification</td><td>The documents, the witnesses, and the complainant's verification.</td></tr>
+</table>
+<h2>Documents to file with a cheque bounce complaint</h2>
+<ul>
+<li>The original dishonoured cheque.</li>
+<li>The bank's return memo.</li>
+<li>The office copy of the demand notice.</li>
+<li>The postal receipt, and the acknowledgment card or tracking report as proof of service.</li>
+<li>The accused's reply, if any.</li>
+<li>Documents showing the debt, such as invoices, an agreement or account statements.</li>
+<li>For a company complainant, the board resolution or authorisation of the person filing.</li>
+<li>The complainant's affidavit for the sworn statement, and a vakalatnama.</li>
+</ul>
+<h2>After filing: sworn statement and summons</h2>
+<p>The Magistrate takes cognizance under Section 210 BNSS (old Section 190 CrPC) and examines the complainant on oath under Section 223 BNSS (old Section 200 CrPC). Section 145 of the NI Act lets the complainant give evidence on affidavit, so the sworn statement is usually filed as an affidavit. Section 223 BNSS also requires the Magistrate to give the accused an opportunity of being heard before taking cognizance on a complaint. Cases under Section 138 are tried summarily under Section 143, the court may order interim compensation of up to 20 percent of the cheque amount under Section 143A, and the offence is compoundable under Section 147. The punishment is imprisonment up to two years, or a fine up to twice the cheque amount, or both.</p>
+<h2>Cheque bounce complaint format in Word, PDF, Tamil or Hindi</h2>
+<p>DifAi gives the finished complaint, with its lists of documents and witnesses, as a Word file and as a PDF. A complaint before a Magistrate can also be translated into any of 11 Indian languages: Hindi, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Bengali, Punjabi, Odia and Assamese.</p>
+<h2>Draft it in DifAi</h2>
+<p>Give the cheque details, the dates of presentation, return memo, notice and service, and how the debt arose. DifAi works out the cause of action and the last date to file, asks for anything missing, and never invents a fact: what you have not told it stays as a marked blank. Download it in Word or PDF. Check the dates with the <a href="/limitation-period-cheque-bounce-complaint">cheque bounce complaint limitation guide</a> and the <a href="/limitation-calculator">limitation calculator</a>, and see the <a href="/cheque-bounce-notice-section-138">Section 138 notice guide</a> for the notice that comes first.</p>`,
+    faq: [
+      { q: 'Under which section is a cheque bounce complaint filed?', a: 'Under Section 138 read with Section 142 of the Negotiable Instruments Act, 1881. The Magistrate takes cognizance under Section 210 BNSS and examines the complainant under Section 223 BNSS (old Sections 190 and 200 CrPC).' },
+      { q: 'In which court is a cheque bounce complaint filed?', a: 'Before a Metropolitan Magistrate or a Judicial Magistrate of the first class (Section 142(1)(c)). Where the cheque was delivered for collection through an account, it is the court where the payee\'s bank branch is (Section 142(2)(a)).' },
+      { q: 'What documents are filed with a cheque bounce complaint?', a: 'The original cheque, the return memo, the notice, the postal receipt and proof of service, any reply, documents of the debt, the authorisation for a company complainant, the complainant\'s affidavit and a vakalatnama.' },
+    ],
+    sources: [
+      { label: 'Negotiable Instruments Act, 1881, Sections 138, 141, 142, 143, 143A, 145 and 147 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/2189' },
+      { label: 'Bharatiya Nagarik Suraksha Sanhita, 2023, Sections 210, 223 and 395 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/20099' },
+    ],
+    checkedAgainst: 'the Negotiable Instruments Act, 1881 and the Bharatiya Nagarik Suraksha Sanhita, 2023',
+    cta: 'Draft a cheque bounce complaint with DifAi',
+  },
+  {
+    slug: 'succession-certificate-format',
+    kind: 'format',
+    crumb: 'Succession certificate format',
+    updated: '2026-11-30',
+    published: '2026-11-30',
+    draft: true,
+    title: 'Succession Certificate Format under Section 372 | DifAi',
+    description: `Succession certificate format under Section 372, Indian Succession Act: heirs, schedule of debts, verification. ${FREE}`,
+    h1: 'Succession certificate petition format',
+    answer:
+      'A succession certificate petition asks the District Judge to certify a person\'s right to collect the debts and securities of someone who has died, such as bank deposits. It is filed under Section 372 of the Indian Succession Act, 1925. It states the date and place of death, residence, the heirs, the petitioner\'s right, that no legal bar applies, a schedule of debts and securities, the prayer and verification.',
+    body: `
+<h2>The format</h2>
+<p>This is the order DifAi uses, shown for a District Court in Tamil Nadu, where the petition is numbered as an O.P.</p>
+<pre class="format">IN THE COURT OF THE [PRINCIPAL DISTRICT JUDGE], [PLACE]
+
+O.P. No. ______ of [Year]
+
+[Name of the petitioner], [parentage, age and address]
+                                                ... Petitioner
+-Vs-
+
+1. [Name and address of each other legal heir / next of kin of the
+   deceased]                                    ... Respondent(s)
+
+PETITION FILED UNDER SECTION 372 OF THE INDIAN SUCCESSION ACT, 1925
+FOR THE GRANT OF A SUCCESSION CERTIFICATE IN RESPECT OF THE DEBTS
+AND SECURITIES OF [NAME OF THE DECEASED] (DECEASED)
+
+MOST RESPECTFULLY SHOWETH:
+
+1. That [Name of the deceased] died at [Place of death] on or about
+   [Date of death].
+
+2. That the deceased died intestate, and a diligent search has been
+   made for a will but none has been found.
+
+3. That the deceased was, at the time of death, ordinarily residing
+   at [Address], within the jurisdiction of this Court, and was
+   governed by [the personal law that applies].
+   [If not residing within the jurisdiction: the property of the
+   deceased within the jurisdiction of this Court.]
+
+4. That the deceased left surviving [him / her] the following
+   family members and near relatives: [name, relationship and
+   address of each].
+
+5. That the petitioner, being the [relationship] of the deceased,
+   claims to be entitled to [the right in which the petitioner
+   claims].
+
+6. That there is no impediment under Section 370 of the Indian
+   Succession Act, 1925 or under any other provision to the grant
+   of the certificate.
+
+7. That the debts and securities for which the certificate is
+   applied for are set out in Schedule I below, and are of the total
+   value of Rs. [Amount]/-.
+
+8. That no application for probate, letters of administration or a
+   succession certificate in respect of the estate has been made to
+   any court.
+
+9. That the court fee payable on the grant of the succession
+   certificate [has been paid / will be paid].
+
+10. That this application is made bona fide.
+
+SCHEDULE I (DEBTS AND SECURITIES)
+1. [Account / deposit / share details, institution and branch]
+                                                Rs. [Amount]/-
+2. [Further item]                               Rs. [Amount]/-
+TOTAL:                                          Rs. [Amount]/-
+
+PRAYER:
+
+It is therefore prayed that this Hon'ble Court may be pleased to:
+(a) grant a succession certificate to the petitioner in respect of
+    the debts and securities set out in Schedule I, with power to
+    collect, receive and realise them together with all interest
+    accrued;
+(b) exempt the petitioner from furnishing security [or: accept the
+    security offered]; and
+(c) pass such further or other orders as this Hon'ble Court may deem
+    fit and proper in the circumstances of the case, and thus render
+    justice.
+
+                                                    PETITIONER
+Place: [Place]
+Date:  [Date]                       Counsel for the Petitioner
+
+VERIFICATION:
+
+I, the petitioner above-named, declare that what is stated in
+paragraphs [__] is true to my knowledge, and that what is stated in
+the remaining paragraphs is true to information received and
+believed to be true. Verified at [Place] on [Date].
+
+                                                    PETITIONER
+
+AFFIDAVIT OF THE PETITIONER IN SUPPORT OF THE PETITION
+
+I, [Name of the petitioner], do hereby solemnly affirm and sincerely
+state as follows:
+
+1. I am the petitioner in the above petition and am well acquainted
+   with the facts of the case.
+2. The facts stated in the accompanying petition are true to my
+   knowledge, information and belief, and I adopt them as part of
+   this affidavit.
+3. I pray that this Hon'ble Court may be pleased to grant the
+   succession certificate prayed for, and thus render justice.
+
+Solemnly affirmed at [Place] on this ____ day of ________ [Year]
+and signed in my presence.                           DEPONENT
+
+BEFORE ME,
+[ADVOCATE / NOTARY PUBLIC]</pre>
+<h2>Parts of a succession certificate petition</h2>
+<table>
+<tr><th>Part</th><th>What to write</th></tr>
+<tr><td>Cause title</td><td>The District Court, the petition number left blank, the petitioner, and the other legal heirs as respondents.</td></tr>
+<tr><td>Death</td><td>The date and place of death of the deceased (Section 372(1)(a)).</td></tr>
+<tr><td>Residence</td><td>Where the deceased ordinarily resided at death. If that is outside the court's area, the property within it (Section 372(1)(b)).</td></tr>
+<tr><td>Family and relatives</td><td>Every member of the family or near relative, with their address (Section 372(1)(c)). Leaving out an heir is a common reason for objections.</td></tr>
+<tr><td>Petitioner's right</td><td>The relationship and the right in which the petitioner claims (Section 372(1)(d)).</td></tr>
+<tr><td>No impediment</td><td>That Section 370 or any other provision does not bar the grant (Section 372(1)(e)).</td></tr>
+<tr><td>Schedule of debts and securities</td><td>Each bank deposit, share, debenture or other debt, with its institution and value (Section 372(1)(f)).</td></tr>
+<tr><td>Prayer</td><td>The certificate with power to collect the scheduled items, and an order on security.</td></tr>
+<tr><td>Verification</td><td>Signed and verified in the way the Code of Civil Procedure requires for a plaint, as Section 372(1) directs.</td></tr>
+</table>
+<h2>Which court, court fee and procedure</h2>
+<ul>
+<li><strong>Court:</strong> the District Judge within whose jurisdiction the deceased ordinarily resided at death or, if there was no fixed residence, where any part of the property is found (Section 371). A State Government may invest a lower civil court with this power (Section 388).</li>
+<li><strong>Court fee:</strong> charged on the value of the debts and securities at the rate fixed by the State's court-fees law. The rate varies from State to State, so check the current schedule for your State.</li>
+<li><strong>Notice and hearing:</strong> the court fixes a date, issues notice, and decides the right to the certificate (Section 373).</li>
+<li><strong>Security:</strong> the court may require the holder to give a bond with sureties (Section 375).</li>
+<li><strong>Effect:</strong> payment of a debt to the holder of the certificate is a good discharge to the person who pays (Section 381).</li>
+</ul>
+<h2>Succession certificate, legal heir certificate and letters of administration</h2>
+<table>
+<tr><th>Document</th><th>Issued by</th><th>Used for</th></tr>
+<tr><td>Succession certificate</td><td>Civil court, under Section 372 of the Indian Succession Act</td><td>Collecting debts and securities of the deceased, such as deposits and shares. It does not cover immovable property.</td></tr>
+<tr><td>Legal heir certificate</td><td>Revenue authorities, under State procedure</td><td>Showing who the heirs are, for pensions, utility transfers and similar purposes.</td></tr>
+<tr><td>Probate or letters of administration</td><td>Civil court, under the same Act</td><td>Administering the estate under a will (probate) or without one (letters of administration).</td></tr>
+</table>
+<h2>Succession certificate format in Word, PDF, Tamil or Hindi</h2>
+<p>DifAi gives the finished petition as a Word file and as a PDF. A succession certificate petition before a District Court can also be translated into any of 11 Indian languages: Hindi, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Bengali, Punjabi, Odia and Assamese.</p>
+<h2>Draft it in DifAi</h2>
+<p>Tell DifAi who died, when and where, the family members, and the deposits and shares to be collected. It asks for anything missing, such as an heir's address or an account number, and never invents a fact: what you have not told it stays as a marked blank. Download it in Word or PDF, and follow the case with <a href="/ecourts-case-status">eCourts case status</a>. See also <a href="/legal-drafting-software-india">legal drafting software</a>.</p>`,
+    faq: [
+      { q: 'Which court grants a succession certificate?', a: 'The District Judge within whose jurisdiction the deceased ordinarily resided at the time of death or, if there was no fixed residence, where any part of the property is found (Section 371, Indian Succession Act, 1925). A State may invest a lower civil court with this power under Section 388.' },
+      { q: 'Does a succession certificate cover land or a house?', a: 'No. A succession certificate covers debts and securities, such as bank deposits, shares and other money due to the deceased. Immovable property is not collected under it.' },
+      { q: 'What is the court fee for a succession certificate?', a: "It is charged on the value of the debts and securities, at the rate set by the State's court-fees law. The rate differs between States, so check the current schedule before filing." },
+    ],
+    sources: [
+      { label: 'Indian Succession Act, 1925, Sections 370 to 375, 381 and 388 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/2385' },
+    ],
+    checkedAgainst: 'the Indian Succession Act, 1925, Part X (Sections 370 to 390)',
+    cta: 'Draft a succession certificate petition with DifAi',
+  },
+  {
     slug: 'pricing',
     kind: 'hub',
     draft: !v4,

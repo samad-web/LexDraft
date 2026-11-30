@@ -83,7 +83,11 @@ describe('pricing v5 (pricing-v5.md)', () => {
   const ownText = () => JSON.stringify(buildPages(true).map(ownPart)) + JSON.stringify(offerFor(true));
   it('AC13 no page says prices include GST, and no old v4 plan is advertised', () => {
     const text = ownText();
-    expect(text).not.toMatch(/GST included|incl\. GST|includes? 18% GST|\bSanad\b|\bAssociates\b|\bPartners\b/);
+    expect(text).not.toMatch(/GST included|incl\. GST|includes? 18% GST/);
+    // Old plan names: legal pages (formats, guides) may use "Partners" as the
+    // parties to a partnership deed, so plan names are checked on the others.
+    const product = JSON.stringify(buildPages(true).filter((p) => p.kind !== 'format' && p.kind !== 'guide').map(ownPart));
+    expect(product + JSON.stringify(offerFor(true))).not.toMatch(/\bSanad\b|\bAssociates\b|\bPartners\b/);
   });
   it('after paid pricing no page promises the old free plan or a firm trial to new sign-ups', () => {
     const text = ownText();
