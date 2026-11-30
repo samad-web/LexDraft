@@ -41,6 +41,47 @@ export function buildPages(v4 = PRICING_LIVE) {
 const { hook: FREE, cost: COST } = offerFor(v4);
 const plans = ['advocate', 'chambers', 'law_firm'].map((k) => V5[k]);
 return [
+  // Libraries: the renderer adds a card for every published page of `lists`.
+  {
+    slug: 'legal-formats',
+    kind: 'library',
+    lists: 'format',
+    listTitle: 'legal formats',
+    nav: 'Formats',
+    crumb: 'Legal formats',
+    updated: '2026-11-30',
+    title: 'Legal Formats for Indian Courts and Advocates | DifAi',
+    description: `Legal formats for Indian advocates: notices, petitions, bail, plaints, deeds and affidavits, each part explained. ${FREE}`,
+    h1: 'Legal formats for Indian advocates',
+    answer:
+      "This library holds DifAi's public formats for Indian courts: legal notices, bail and criminal petitions, plaints and civil applications, family petitions, deeds and affidavits. Each page shows the full layout with blanks, explains every part, names the governing sections and links the bare Act. DifAi drafts any of them with your facts, in Word and PDF.",
+    body: `
+<p>Pick a format below. To draft one with your client's facts, describe the matter in DifAi: it fills the format, asks for anything missing, and leaves gaps as marked blanks instead of guessing.</p>`,
+    faq: [
+      { q: 'Can I download these formats in Word?', a: 'Each page shows the format to read and copy. To get a finished draft with your facts as a Word or PDF file, draft it in DifAi.' },
+      { q: 'Are these formats for a particular court?', a: 'They follow the layout Indian courts expect. Where a court uses its own heading or numbering, the page says so, with Madras High Court and Tamil Nadu practice shown where they differ.' },
+    ],
+  },
+  {
+    slug: 'legal-guides',
+    kind: 'library',
+    lists: 'guide',
+    listTitle: 'legal guides',
+    nav: 'Guides',
+    crumb: 'Legal guides',
+    updated: '2026-11-30',
+    title: 'Legal Guides for Indian Advocates | DifAi',
+    description: `Legal guides for Indian advocates: limitation periods, notices, cheque bounce, eCourts and BNSS, with sources. ${FREE}`,
+    h1: 'Legal guides for Indian advocates',
+    answer:
+      "DifAi's legal guides answer the questions Indian advocates search most: limitation periods for suits, appeals and complaints, notices under Section 80 CPC and Section 138 NI Act, eCourts case status, and the new BNSS procedure. Each guide quotes the section, links the bare Act on India Code and shows the date it was last checked.",
+    body: `
+<p>Every guide is general information, not legal advice, and names the date it was last checked against the Act. Spotted an error on any guide? Each one has a link to report it.</p>`,
+    faq: [
+      { q: 'How often are the guides checked?', a: 'Each guide shows the date it was last checked against the bare Act. Guides are rechecked when the law changes.' },
+      { q: 'Can DifAi work out a limitation date for me?', a: 'Yes. The DifAi limitation calculator works out the last date and tracks it with reminders.' },
+    ],
+  },
   {
     slug: 'legal-notice-drafting',
     kind: 'feature',

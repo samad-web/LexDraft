@@ -148,3 +148,9 @@ Owner: "add many hooks how advocates search" + every page must tell advocates wh
 
 Batch 1 (15 format pages) drafted 2026-11-30 and PUBLISHED the same day (owner: "publish all"); publish = owner OK per page, drop `draft`, add the link to index.html "Learn more" (test enforces).
 Build order inside P2-H: top 15 format pages → limitation guides → case-status state pages → rest of the 84 formats, in batches of 10 a week (same review rule as guides).
+
+## P2-J Layout and libraries (owner, 2026-11-30)
+- Desktop: 1180px wrap; >=1000px two columns (article + 280px sticky rail: On this page, CTA). Phones: single column, rail hidden, tables in .tw scroll boxes, smaller type.
+- Libraries: kind `library` with `lists: 'format'|'guide'`; renderer adds a card per published page. Formats/guides reach users via libraries; footer no longer lists them all.
+- Related: next 6 pages of the same kind (spreads links evenly) + libraries + /why-difai + /pricing.
+- Tests: seo.test.mjs P2-J.

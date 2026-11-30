@@ -82,7 +82,25 @@ const CSS = `
 *{box-sizing:border-box}
 body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.65 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
 a{color:inherit}
-.wrap{max-width:820px;margin:0 auto;padding:0 16px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+article{min-width:0;overflow-wrap:break-word}
+.rail{display:none}
+@media (min-width:1000px){.page{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:56px;align-items:start}
+.rail{display:block;position:sticky;top:24px;margin-top:56px;font-size:15px}}
+.rail-h{font-weight:600;margin:0 0 8px}
+.rail ol{margin:0 0 20px;padding-left:20px;line-height:1.5}
+.rail li{margin:6px 0}
+.rail a{text-decoration:none}
+.rail a:hover{text-decoration:underline}
+.rail-cta{border:2px solid var(--ink);border-radius:12px;padding:16px}
+.rail-cta p{margin:0 0 10px}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:16px 0}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.card{display:block;border:1px solid var(--line);border-radius:10px;padding:14px 16px;text-decoration:none}
+.card:hover{border-color:var(--ink)}
+.card-h{display:block;font-weight:600;margin-bottom:4px}
+.card-p{display:block;font-size:14px;color:var(--muted);line-height:1.5}
+.related ul{columns:2 280px;column-gap:32px}
 header{border-bottom:1px solid var(--line)}
 header .wrap{display:flex;align-items:center;gap:20px;min-height:64px;flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:20px;text-decoration:none}
@@ -97,7 +115,7 @@ h2{font-size:26px;margin:40px 0 12px}
 h3{font-size:20px;margin:24px 0 8px}
 .answer{font-size:19px;border-left:3px solid var(--ink);padding-left:16px}
 table{border-collapse:collapse;width:100%;font-size:15px}
-th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top;min-width:110px}
 details{border-top:1px solid var(--line);padding:12px 0}
 summary{cursor:pointer;font-weight:600}
 .why{border:2px solid var(--ink);border-radius:12px;padding:20px 24px;margin:28px 0}
@@ -106,7 +124,9 @@ summary{cursor:pointer;font-weight:600}
 .cta{border:1px solid var(--ink);border-radius:12px;padding:24px;margin:48px 0}
 .note{font-size:14px;color:var(--muted)}
 pre.format{white-space:pre-wrap;font:15px/1.6 Georgia,'Times New Roman',serif;border:1px solid var(--line);border-radius:8px;padding:20px;overflow-x:auto}
-@media (max-width:640px){header .wrap{gap:10px;padding-top:10px}nav.top{order:3;width:100%;margin:0;flex-wrap:nowrap;overflow-x:auto;gap:18px;padding-bottom:10px;white-space:nowrap}header .btn{margin-left:auto;padding:8px 14px}}
+@media (max-width:640px){body{font-size:16px}.wrap{padding:0 16px}h2{font-size:23px}.answer{font-size:18px}
+.why{padding:16px}.cta{padding:18px}pre.format{font-size:14px;padding:14px}
+header .wrap{gap:10px;padding-top:10px}nav.top{order:3;width:100%;margin:0;flex-wrap:nowrap;overflow-x:auto;gap:18px;padding-bottom:10px;white-space:nowrap}header .btn{margin-left:auto;padding:8px 14px}}
 footer{border-top:1px solid var(--line);margin-top:64px;padding:32px 0;font-size:14px;color:var(--muted)}
 footer ul{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:8px 20px}
 `.trim();
@@ -160,8 +180,12 @@ function navHtml(pages) {
   return [...top, '<a href="/auth">Sign in</a>'].join('');
 }
 
+// Product pages and the libraries; each format and guide is reached through its library.
 function footerHtml(pages) {
-  const links = pages.map((p) => `<li><a href="/${p.slug}">${esc(p.crumb)}</a></li>`).join('');
+  const links = pages
+    .filter((p) => p.kind !== 'format' && p.kind !== 'guide')
+    .map((p) => `<li><a href="/${p.slug}">${esc(p.crumb)}</a></li>`)
+    .join('');
   return `<ul><li><a href="/">${BRAND} home</a></li>${links}<li><a href="/terms">Terms</a></li><li><a href="/privacy">Privacy</a></li></ul>
 <p>${BRAND} is built by Sirah Digital, India. ${OFFER.line}</p>`;
 }
@@ -172,6 +196,44 @@ function whyHtml() {
 <h3>Why advocates choose ${BRAND}</h3>
 <ul>${WHY.why.map((w) => `<li>${esc(w)}</li>`).join('')}</ul>
 <p>${esc(OFFER.line)} <a href="/why-difai">Why ${BRAND}</a> · <a href="${SIGNUP}">Get started</a></p></aside>`;
+}
+
+const tablesWrapped = (html) => html.replace(/<table>/g, '<div class="tw"><table>').replace(/<\/table>/g, '</table></div>');
+
+/** Gives every h2 a unique id and returns the list for "On this page". */
+function withIds(html) {
+  const toc = [];
+  const seen = new Set();
+  const out = html.replace(/<h2>([\s\S]*?)<\/h2>/g, (_, inner) => {
+    const text = inner.replace(/<[^>]+>/g, '');
+    let id = text.toLowerCase().replace(/&[a-z]+;/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'section';
+    for (let n = 2; seen.has(id); n++) id = `${id.replace(/-\d+$/, '')}-${n}`;
+    seen.add(id);
+    toc.push({ id, text });
+    return `<h2 id="${id}">${inner}</h2>`;
+  });
+  return { html: out, toc };
+}
+
+/** Library page: a card for every published page of the listed kind. */
+function libraryHtml(page, published) {
+  const items = published.filter((p) => p.kind === page.lists).sort((a, b) => a.h1.localeCompare(b.h1));
+  const first = (s) => s.split(/(?<=\.)\s/)[0];
+  return `<h2>All ${esc(page.listTitle)}</h2><div class="cards">${items
+    .map((p) => `<a class="card" href="/${p.slug}"><span class="card-h">${esc(p.h1)}</span><span class="card-p">${esc(first(p.answer))}</span></a>`)
+    .join('')}</div>`;
+}
+
+/** A few pages of the same kind (the next ones, so links spread evenly) + the libraries. */
+function relatedHtml(page, others) {
+  const same = others.filter((p) => p.kind === page.kind);
+  const at = same.findIndex((p) => p.slug > page.slug);
+  const next = [...same.slice(Math.max(at, 0)), ...same.slice(0, Math.max(at, 0))].slice(0, 6);
+  const hubs = others.filter((p) => p.kind === 'library' || p.slug === 'why-difai' || p.slug === 'pricing');
+  const links = [...next, ...hubs.filter((h) => !next.includes(h))];
+  return `<section class="related"><h2>More from ${BRAND}</h2><ul>${links
+    .map((p) => `<li><a href="/${p.slug}">${esc(p.h1)}</a></li>`)
+    .join('')}</ul></section>`;
 }
 
 export function renderPage(page, published) {
@@ -192,23 +254,28 @@ export function renderPage(page, published) {
     : page.kind === 'compare'
       ? `<p class="note">Facts about other products checked on ${esc(page.updated)} from their own public pages, listed under Sources. Prices and features change, so check their site before you decide. ${report}</p>`
       : '';
-  const related = `<h2>More from ${BRAND}</h2><ul>${others
-    .map((p) => `<li><a href="/${p.slug}">${esc(p.h1)}</a></li>`)
-    .join('')}</ul>`;
-  const body = `<p class="crumbs"><a href="/">${BRAND}</a> › ${esc(page.crumb)}</p>
+  // Tables scroll sideways inside their own box on phones; h2s get ids for "On this page".
+  const { html: content, toc } = withIds(
+    `${tablesWrapped(page.body)}${page.kind === 'library' ? libraryHtml(page, published) : ''}${faq}${sources}`,
+  );
+  const body = `<div class="page">
 <article>
+<p class="crumbs"><a href="/">${BRAND}</a> › ${esc(page.crumb)}</p>
 <h1>${esc(page.h1)}</h1>
 <p class="answer">${esc(page.answer)}</p>
 ${whyHtml()}
-${page.body}
-${faq}
-${sources}
+${content}
 ${checked}
 </article>
+<aside class="rail" aria-label="On this page">
+${toc.length > 1 ? `<p class="rail-h">On this page</p><ol>${toc.map((t) => `<li><a href="#${t.id}">${t.text}</a></li>`).join('')}</ol>` : ''}
+<div class="rail-cta"><p><strong>${esc(page.cta ?? `Draft your next matter in ${BRAND}`)}</strong></p><p>${OFFER.line}</p><a class="btn" href="${SIGNUP}">Get started</a></div>
+</aside>
+</div>
 <section class="cta"><h2 style="margin-top:0">${esc(page.cta ?? `Draft your next matter in ${BRAND}`)}</h2>
 <p>${OFFER.line}</p>
 <a class="btn" href="${SIGNUP}">Create your ${BRAND} account</a></section>
-${related}`;
+${relatedHtml(page, others)}`;
   return layout({
     page: { ...page, footer: footerHtml(published) },
     body,
@@ -256,7 +323,7 @@ export function renderLlms(published) {
 ## Product
 ${section('feature')}
 
-${block('For advocates and firms', 'solution')}${block('Comparisons', 'compare')}${block('Formats', 'format')}## Guides
+${block('Libraries', 'library')}${block('For advocates and firms', 'solution')}${block('Comparisons', 'compare')}${block('Formats', 'format')}## Guides
 ${section('guide')}
 
 ## About

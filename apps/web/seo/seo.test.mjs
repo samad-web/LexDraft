@@ -363,6 +363,42 @@ describe('P2-C comparison pages (fair, sourced, dated)', () => {
   });
 });
 
+describe('P2-J layout: desktop width, phones, libraries (owner 2026-11-30)', () => {
+  const css = renderPage(published[0], published).match(/<style>([\s\S]*?)<\/style>/)[1];
+  it('uses the full desktop width with a side rail, and stacks on phones', () => {
+    expect(css).toContain('.wrap{max-width:1180px');
+    expect(css).toMatch(/@media \(min-width:1000px\)\{\.page\{display:grid;grid-template-columns:minmax\(0,1fr\) 280px/);
+    expect(css).toContain('.rail{display:none}');
+    expect(renderPage(published[0], published)).toContain('name="viewport" content="width=device-width,initial-scale=1"');
+  });
+  for (const p of published) {
+    const html = renderPage(p, published);
+    it(`${p.slug}: every table scrolls inside its own box on phones`, () => {
+      expect((html.match(/<table>/g) ?? []).length).toBe((html.match(/<div class="tw"><table>/g) ?? []).length);
+    });
+    it(`${p.slug}: "On this page" links all point at real headings`, () => {
+      const ids = new Set([...html.matchAll(/<h2 id="([^"]+)"/g)].map((m) => m[1]));
+      const rail = html.match(/<aside class="rail"[\s\S]*?<\/aside>/)[0];
+      for (const [, id] of rail.matchAll(/href="#([^"]+)"/g)) expect(ids.has(id)).toBe(true);
+      expect(ids.size).toBe([...html.matchAll(/<h2 id="/g)].length); // ids unique
+    });
+    it(`${p.slug}: related links are a short list that includes the libraries`, () => {
+      const rel = html.match(/<section class="related">[\s\S]*?<\/section>/)[0];
+      expect((rel.match(/<li>/g) ?? []).length).toBeLessThanOrEqual(10);
+      for (const lib of ['legal-formats', 'legal-guides']) if (p.slug !== lib) expect(rel).toContain(`href="/${lib}"`);
+    });
+  }
+  for (const [slug, kind] of [['legal-formats', 'format'], ['legal-guides', 'guide']]) {
+    it(`${slug} lists every published ${kind} page and is in the top menu`, () => {
+      const lib = published.find((p) => p.slug === slug);
+      const html = renderPage(lib, published);
+      for (const p of published.filter((x) => x.kind === kind)) expect(html).toContain(`<a class="card" href="/${p.slug}">`);
+      expect(html).toMatch(new RegExp(`<nav class="top"[^>]*>[\\s\\S]*href="/${slug}"`));
+      expect(read('index.html')).toContain(`href="/${slug}"`);
+    });
+  }
+});
+
 describe('P2-E IndexNow ping', async () => {
   const { INDEXNOW_KEY, indexNowBody } = await import('./indexnow.mjs');
   it('key file is served from public/ and holds exactly the key', () => {
