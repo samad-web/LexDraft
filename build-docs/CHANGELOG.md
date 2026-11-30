@@ -1,4 +1,6 @@
 # Changelog
+- DEPLOYED 2026-11-30 11:20 UTC (284b3c1, web only, no migration; server on main): format batch 5 + guides batch 2 LIVE; sitemap 101 URLs. Verified pages 200, unknown 404, Google client ID in bundle, /api/auth/sign-in POST 400; IndexNow 101 -> 200. Rollback lexdraft-web:prev-20261130-112025.
+
 - SEO/AEO PUBLISHED (2026-11-30, owner "yes publish all"): format batch 5 (10) + guides batch 2 (10). 55 of 84 formats public; 25 guides. Engine fixes (indigent R.5(c), summary suit R.3(4), dissolution TN stamp) NOT done — not clearly approved.
 
 - SEO/AEO P2-G batch 2 (2026-11-30): 10 guides as drafts (CrPC→BNSS, IPC→BNS, Evidence Act→BSA tables; bail vs anticipatory bail; zero FIR; cognizable vs non-cognizable; summons vs warrant; decree/judgment/order; certified copy; how to calculate limitation). Preview + points in LEXDRAFT/sales/guides-2-preview/.
