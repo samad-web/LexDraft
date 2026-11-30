@@ -1,4 +1,6 @@
 # Changelog
+- fix(drafting-quality) 2026-11-30 (owner "fix the engine"): indigent petition cites O.XXXIII R.5(c) (was 5(e)) for fraudulent disposal; summary suit para 11: summons for judgment served after the defendant appears (O.XXXVII R.3(4)), not "upon institution"; dissolution deed stamp note no longer hard-codes Tamil Nadu. Templates patched in place (docx are the source; build_templates.py summary text kept in step).
+
 - DEPLOYED 2026-11-30 11:20 UTC (284b3c1, web only, no migration; server on main): format batch 5 + guides batch 2 LIVE; sitemap 101 URLs. Verified pages 200, unknown 404, Google client ID in bundle, /api/auth/sign-in POST 400; IndexNow 101 -> 200. Rollback lexdraft-web:prev-20261130-112025.
 
 - SEO/AEO PUBLISHED (2026-11-30, owner "yes publish all"): format batch 5 (10) + guides batch 2 (10). 55 of 84 formats public; 25 guides. Engine fixes (indigent R.5(c), summary suit R.3(4), dissolution TN stamp) NOT done — not clearly approved.

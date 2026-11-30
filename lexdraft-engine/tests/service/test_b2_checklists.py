@@ -80,7 +80,7 @@ def test_indigent_application_item8_o33_r5e_no_disposal():
     text = _text("indigent_application", INDIGENT, allow_placeholders=True)
     assert ("has not, within two months next before the presentation of this petition, disposed of any "
             "property fraudulently or in order to be able to apply for permission to sue as an indigent "
-            "person, and has no other means to pay the court fee (Order XXXIII Rule 5(e) CPC)") in text
+            "person, and has no other means to pay the court fee (Order XXXIII Rule 5(c) CPC)") in text
 
 
 def test_indigent_application_item11_co_heirs_accounted_for():

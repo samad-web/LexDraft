@@ -1,4 +1,8 @@
 # Testing
+## drafting-quality: 3 law slips found via the format pages (owner: "fix the engine") — 2026-11-30
+- New tests/documents/test_law_slip_fixes_20261130.py (3 tests, one per slip) + goldens updated (indigent_application, summary_suit, dissolution_deed) + test_b2_checklists assertion moved to R.5(c).
+- Engine full suite: 2207 passed.
+
 ## SEO/AEO format batch 5 + guides batch 2 published — 2026-11-30
 - `draft` removed from 20 pages; linked from index.html.
 

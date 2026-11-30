@@ -1271,8 +1271,9 @@ def build_summary_suit():
           "10. COURT FEE: valued at {{ valuation_basis }}; court fee of "
           "Rs. {{ court_fee }}/- is paid.")
     _line(doc,
-          "11. Upon institution, the plaintiff shall serve summons for judgment "
-          "in the prescribed form. The defendant shall not be entitled to defend "
+          "11. If the defendant enters an appearance, the plaintiff shall "
+          "thereafter serve on the defendant a summons for judgment in the "
+          "prescribed form (Order XXXVII Rule 3(4) CPC). The defendant shall not be entitled to defend "
           "the suit unless leave to defend is granted by this Hon'ble Court.")
     _line(doc)
     _line(doc, "PRAYER:")
