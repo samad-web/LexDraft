@@ -1,4 +1,6 @@
 # Changelog
+- SEO/AEO P2-G batch 1 (2026-11-30): 10 limitation guides as drafts (cheque bounce complaint, civil appeal, criminal appeal, revision, execution, specific performance, possession, consumer complaint, written statement time limit, condonation of delay). Preview + points in LEXDRAFT/sales/limitation-guides-preview/. P2-D High Court pages ON HOLD (no HC case verified on prod).
+
 - DEPLOYED 2026-11-30 09:40 UTC (c7b2966, web only, no migration; server on main): 4 comparison pages LIVE; sitemap 39 URLs; llms.txt Comparisons section. Verified: pages 200, unknown 404, Google client ID in bundle, /api/auth/sign-in POST 400. IndexNow 39 URLs -> HTTP 200. Rollback lexdraft-web:prev-20261130-094054.
 
 - SEO/AEO P2-C PUBLISHED (2026-11-30, owner "publish all"): /compare, /difai-vs-lawgger, /difai-vs-provakil, /chatgpt-for-legal-drafting public; review points accepted as written. Recheck competitor facts monthly.

@@ -665,6 +665,572 @@ return [
     cta: 'Track limitation deadlines with DifAi',
   },
   {
+    slug: 'limitation-period-cheque-bounce-complaint',
+    kind: 'guide',
+    nav: null,
+    crumb: 'Cheque bounce complaint limit',
+    updated: '2026-11-30',
+    published: '2026-11-30',
+    draft: true,
+    title: 'Limitation for Cheque Bounce Complaint (s.138) | DifAi',
+    description:
+      'A Section 138 cheque bounce complaint is due within one month of the cause of action, under Section 142(1)(b) NI Act. How to count it, and late filing.',
+    h1: 'Limitation period for a cheque bounce complaint',
+    answer:
+      'A cheque bounce complaint under Section 138 of the Negotiable Instruments Act, 1881 must be filed within one month of the date the cause of action arises, under Section 142(1)(b). The cause of action arises when the drawer fails to pay within 15 days of receiving the demand notice. The court may take a later complaint if the complainant shows sufficient cause, under the proviso.',
+    body: `
+<h2>The Section 138 time limits (Negotiable Instruments Act, 1881)</h2>
+<table>
+<tr><th>Section</th><th>Description</th><th>Period</th><th>Time runs from</th></tr>
+<tr><td>138, proviso (a)</td><td>Presenting the cheque to the bank</td><td>Six months, or the period of the cheque's validity, whichever is earlier</td><td>The date on which the cheque is drawn</td></tr>
+<tr><td>138, proviso (b)</td><td>Demand notice in writing to the drawer</td><td>Thirty days</td><td>Receipt of information from the bank that the cheque was returned unpaid</td></tr>
+<tr><td>138, proviso (c)</td><td>Drawer's time to pay the cheque amount</td><td>Fifteen days</td><td>Receipt of the notice by the drawer</td></tr>
+<tr><td>142(1)(b)</td><td>Filing the complaint</td><td>One month</td><td>The date on which the cause of action arises under proviso (c), that is, when the 15 days end without payment</td></tr>
+</table>
+<p>Under RBI directions, banks treat a cheque as valid for three months from its date. So in practice the cheque must be presented within three months.</p>
+<h2>How to count the one month</h2>
+<ul>
+<li><strong>A month is a calendar month</strong>, not 30 days (Section 3(35), General Clauses Act, 1897).</li>
+<li><strong>The 15 days</strong> run from the day after the drawer receives the notice. The cause of action arises on the day after those 15 days end without payment.</li>
+<li><strong>Leave out the day the cause of action arises</strong>, then count one calendar month.</li>
+<li><strong>Example:</strong> the notice is received on 1 March. The 15 days end on 16 March and the cause of action arises on 17 March. The complaint is due by 17 April.</li>
+<li><strong>If the court is closed</strong> on the last day, the complaint filed on the next day it opens is in time (Section 10, General Clauses Act, 1897).</li>
+</ul>
+<h2>Filing late</h2>
+<p>The proviso to Section 142(1)(b) lets the court take cognizance of a complaint filed after one month if the complainant shows sufficient cause for not filing in time. File an application to condone the delay with the complaint, and explain the whole period of delay. This proviso is the route, not Section 5 of the Limitation Act, 1963.</p>
+<p>There is no matching power for the notice. A notice sent more than 30 days after the bank's information cannot support a complaint on that dishonour.</p>
+<h2>Rules to remember</h2>
+<ul>
+<li><strong>Keep proof of every date:</strong> the bank's return memo, the postal receipt, the tracking record and the acknowledgment card.</li>
+<li><strong>A notice returned "refused" or "unclaimed"</strong> at the correct address may be presumed served (Section 27, General Clauses Act, 1897). Check the latest Supreme Court position on which date to count from.</li>
+<li><strong>Payment within the 15 days</strong> means no offence is made out.</li>
+<li><strong>Where to file:</strong> before a Metropolitan Magistrate or a Judicial Magistrate of the first class (Section 142(1)(c)). For a cheque deposited through an account, the court where the payee's bank branch is (Section 142(2)(a)).</li>
+</ul>
+<p>Work out each date with the <a href="/limitation-calculator">DifAi limitation calculator</a>. For the notice itself, see the <a href="/cheque-bounce-notice-section-138">Section 138 notice guide</a>.</p>`,
+    faq: [
+      { q: 'What is the limitation period for filing a cheque bounce case?', a: 'One month from the date the cause of action arises, under Section 142(1)(b) of the Negotiable Instruments Act. The cause of action arises when the drawer fails to pay within 15 days of receiving the demand notice.' },
+      { q: 'Can a cheque bounce complaint be filed after one month?', a: 'Yes, with an application to condone the delay. Under the proviso to Section 142(1)(b), the court may take a late complaint if the complainant shows sufficient cause for the delay.' },
+      { q: 'Can the 30-day time limit for the notice be extended?', a: 'No. Section 138 has no provision to condone a late notice. A notice sent more than 30 days after the bank\'s information that the cheque was returned cannot support a complaint on that dishonour.' },
+    ],
+    sources: [
+      { label: 'Negotiable Instruments Act, 1881: Sections 138 and 142 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/2189' },
+      { label: 'General Clauses Act, 1897: Sections 3(35), 10 and 27 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/2328' },
+    ],
+    checkedAgainst: 'the Negotiable Instruments Act, 1881 and the General Clauses Act, 1897',
+    cta: 'Track limitation deadlines with DifAi',
+  },
+  {
+    slug: 'limitation-period-for-appeal',
+    kind: 'guide',
+    nav: null,
+    crumb: 'Limitation for civil appeal',
+    updated: '2026-11-30',
+    published: '2026-11-30',
+    draft: true,
+    title: 'Limitation Period for Civil Appeal under CPC | DifAi',
+    description:
+      'A civil appeal is due in 90 days to a High Court and 30 days to any other court, from the decree or order (Articles 116, 117). Exclusions and delay.',
+    h1: 'Limitation period for a civil appeal',
+    answer:
+      'Under Article 116 of the Limitation Act, 1963, a civil appeal under the CPC must be filed within 90 days if it lies to a High Court and 30 days if it lies to any other court. An appeal from a High Court to the same High Court gets 30 days (Article 117). Time runs from the date of the decree or order. Delay can be condoned under Section 5.',
+    body: `
+<h2>Appeal periods (Schedule, Limitation Act, 1963)</h2>
+<table>
+<tr><th>Article</th><th>Description of appeal</th><th>Period</th><th>Time runs from</th></tr>
+<tr><td>116(a)</td><td>Under the Code of Civil Procedure, 1908, to a High Court</td><td>Ninety days</td><td>The date of the decree or order</td></tr>
+<tr><td>116(b)</td><td>Under the Code of Civil Procedure, 1908, to any other court</td><td>Thirty days</td><td>The date of the decree or order</td></tr>
+<tr><td>117</td><td>From a decree or order of any High Court to the same court</td><td>Thirty days</td><td>The date of the decree or order</td></tr>
+</table>
+<p>The period depends on the court that hears the appeal, not on the type of appeal. A first appeal (Section 96 CPC) or an appeal from an order (Section 104 and Order XLIII) gets 90 days if it lies to the High Court and 30 days if it lies to the District Court. A second appeal (Section 100) always lies to the High Court, so it gets 90 days. The decree bears the date the judgment was pronounced (Order XX Rule 7 CPC).</p>
+<p>Commercial disputes differ. An appeal under Section 13 of the Commercial Courts Act, 2015 is due within 60 days from the judgment or order.</p>
+<h2>How to count (Section 12)</h2>
+<ul>
+<li><strong>Leave out the day</strong> the judgment was pronounced.</li>
+<li><strong>Leave out the time needed to get a certified copy</strong> of the decree or order appealed from, and of the judgment it is based on.</li>
+<li><strong>Time the court took to draw up the decree</strong> before you applied for a copy is not left out. Apply for copies promptly.</li>
+<li><strong>If the court is closed</strong> on the last day, file on the day it reopens (Section 4).</li>
+<li><strong>Section 14</strong> (time spent in the wrong court) covers suits and applications, not appeals. For an appeal, explain that time in a Section 5 application.</li>
+</ul>
+<h2>Filing late (Section 5)</h2>
+<p>An appeal may be admitted after the period if the appellant satisfies the court of sufficient cause for the delay. File a condonation application with the appeal, supported by an affidavit, and explain the whole period of delay. Being misled by an order, practice or judgment of the High Court in computing the period may be sufficient cause (Explanation to Section 5).</p>
+<h2>Rules to remember</h2>
+<ul>
+<li><strong>Count from the decree or order,</strong> not from the day you received the copy. Then add the Section 12 exclusions.</li>
+<li><strong>An appeal filed late without a condonation application</strong> is dismissed (Section 3).</li>
+<li><strong>A cross-objection</strong> by the respondent is due within one month of service of notice of the day fixed for hearing the appeal, or any further time the appellate court allows (Order XLI Rule 22 CPC).</li>
+</ul>
+<p>Work out the last date with the <a href="/limitation-calculator">DifAi limitation calculator</a> and keep it in your <a href="/advocate-diary">advocate diary</a>.</p>`,
+    faq: [
+      { q: 'What is the limitation period for a first appeal to the High Court?', a: 'Ninety days from the date of the decree, under Article 116(a) of the Limitation Act, 1963. The day of the judgment and the time needed to get a certified copy are left out under Section 12.' },
+      { q: 'What is the limitation period for an appeal to the District Court?', a: 'Thirty days from the date of the decree or order, under Article 116(b) of the Limitation Act, 1963, plus the Section 12 exclusions.' },
+      { q: 'Can delay in filing an appeal be condoned?', a: 'Yes. Under Section 5 of the Limitation Act, the court may admit a late appeal if the appellant shows sufficient cause. File a condonation application with the appeal and explain the whole delay.' },
+    ],
+    sources: [
+      { label: 'Limitation Act, 1963: Sections 3, 4, 5, 12, 14 and Articles 116, 117 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/1565' },
+      { label: 'Code of Civil Procedure, 1908: Sections 96, 100, 104, Orders XX, XLI and XLIII (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/2191' },
+      { label: 'Commercial Courts Act, 2015: Section 13 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/2156' },
+    ],
+    checkedAgainst: 'the Limitation Act, 1963, the Code of Civil Procedure, 1908 and the Commercial Courts Act, 2015',
+    cta: 'Track limitation deadlines with DifAi',
+  },
+  {
+    slug: 'limitation-period-criminal-appeal',
+    kind: 'guide',
+    nav: null,
+    crumb: 'Limitation for criminal appeal',
+    updated: '2026-11-30',
+    published: '2026-11-30',
+    draft: true,
+    title: 'Limitation for Criminal Appeal (Art. 114, 115) | DifAi',
+    description:
+      'Criminal appeal limitation: 60 days to the High Court, 30 days to other courts, 90 days for a State appeal against acquittal. Articles 114 and 115.',
+    h1: 'Limitation period for a criminal appeal',
+    answer:
+      'Under Article 115 of the Limitation Act, 1963, an appeal against a conviction must be filed within 60 days if it lies to the High Court and 30 days if it lies to any other court, from the date of the sentence. An appeal from a death sentence gets 30 days. A State appeal against an acquittal gets 90 days (Article 114). Delay can be condoned under Section 5.',
+    body: `
+<h2>Criminal appeal periods (Schedule, Limitation Act, 1963)</h2>
+<table>
+<tr><th>Article</th><th>Description of appeal</th><th>Period</th><th>Time runs from</th></tr>
+<tr><td>114(a)</td><td>Appeal from an order of acquittal by the State or the Central Government</td><td>Ninety days</td><td>The date of the order appealed from</td></tr>
+<tr><td>114(b)</td><td>Appeal from an order of acquittal by a complainant, after special leave</td><td>Thirty days</td><td>The date of the grant of special leave</td></tr>
+<tr><td>115(a)</td><td>Appeal from a sentence of death passed by a Court of Session, or by a High Court in its original criminal jurisdiction</td><td>Thirty days</td><td>The date of the sentence</td></tr>
+<tr><td>115(b)(i)</td><td>Appeal from any other sentence, or any order other than an acquittal, to the High Court</td><td>Sixty days</td><td>The date of the sentence or order</td></tr>
+<tr><td>115(b)(ii)</td><td>Appeal from any other sentence, or any order other than an acquittal, to any other court</td><td>Thirty days</td><td>The date of the sentence or order</td></tr>
+</table>
+<p>The Schedule still names the Code of Criminal Procedure, 1898. Its references are read as the matching provisions of the later codes. Appeals against acquittal are now under Section 419 of the Bharatiya Nagarik Suraksha Sanhita, 2023 (Section 378 CrPC). In practice, a conviction by a Magistrate is appealed to the Sessions Court within 30 days, and a conviction by a Sessions Court to the High Court within 60 days.</p>
+<h2>Appeal against acquittal</h2>
+<ul>
+<li><strong>By the State:</strong> 90 days from the order of acquittal. An appeal to the High Court also needs the High Court's leave (Section 419(3) BNSS).</li>
+<li><strong>By a complainant:</strong> first apply to the High Court for special leave. The application is due within six months of the acquittal if the complainant is a public servant, and within sixty days in every other case (Section 419(5) BNSS). Once leave is granted, the appeal is due within 30 days of the grant (Article 114(b)).</li>
+</ul>
+<h2>How to count (Section 12)</h2>
+<ul>
+<li><strong>Leave out the day</strong> the judgment was pronounced.</li>
+<li><strong>Leave out the time needed to get a copy</strong> of the sentence or order appealed from, and of the judgment.</li>
+<li><strong>If the court is closed</strong> on the last day, file on the day it reopens (Section 4).</li>
+</ul>
+<h2>Filing late (Section 5)</h2>
+<p>Section 5 of the Limitation Act applies to criminal appeals and to applications for leave or special leave to appeal. File an application to condone the delay with the appeal, and explain the whole period of delay.</p>
+<h2>Rules to remember</h2>
+<ul>
+<li><strong>Count from the date of the sentence or order,</strong> then add the Section 12 exclusions.</li>
+<li><strong>For a case begun before 1 July 2024,</strong> check whether the CrPC still governs under the saving clause in Section 531 BNSS. The periods in the Limitation Act are the same either way.</li>
+<li><strong>A victim's appeal</strong> under the proviso to Section 413 BNSS has no article of its own in the Schedule. Check the latest Supreme Court position before relying on any period.</li>
+</ul>
+<p>Work out the last date with the <a href="/limitation-calculator">DifAi limitation calculator</a> and follow the case on <a href="/ecourts-case-status">eCourts case status</a>.</p>`,
+    faq: [
+      { q: 'What is the limitation period for a criminal appeal to the High Court?', a: 'Sixty days from the date of the sentence or order, under Article 115(b)(i) of the Limitation Act, 1963. An appeal from a death sentence gets 30 days under Article 115(a).' },
+      { q: 'What is the limitation period for a criminal appeal to the Sessions Court?', a: 'Thirty days from the date of the sentence or order, under Article 115(b)(ii) of the Limitation Act, 1963, plus the Section 12 exclusions.' },
+      { q: 'What is the limitation period for an appeal against acquittal?', a: 'Ninety days from the order for an appeal by the State (Article 114(a)). A complainant must seek special leave within sixty days, or six months if a public servant, and then appeal within 30 days of the grant (Article 114(b)).' },
+    ],
+    sources: [
+      { label: 'Limitation Act, 1963: Sections 4, 5, 12 and Articles 114, 115 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/1565' },
+      { label: 'Bharatiya Nagarik Suraksha Sanhita, 2023: Sections 413, 419 and 531 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/20099' },
+    ],
+    checkedAgainst: 'the Limitation Act, 1963 and the Bharatiya Nagarik Suraksha Sanhita, 2023',
+    cta: 'Track limitation deadlines with DifAi',
+  },
+  {
+    slug: 'limitation-period-revision-petition',
+    kind: 'guide',
+    nav: null,
+    crumb: 'Limitation for revision',
+    updated: '2026-11-30',
+    published: '2026-11-30',
+    draft: true,
+    title: 'Limitation for Revision Petition (Article 131) | DifAi',
+    description:
+      'A civil or criminal revision petition is due within 90 days of the decree, order or sentence, under Article 131. What is excluded, and late filing.',
+    h1: 'Limitation period for a revision petition',
+    answer:
+      'A civil or criminal revision petition must be filed within 90 days under Article 131 of the Limitation Act, 1963. Time runs from the date of the decree, order or sentence sought to be revised. The day of the order and the time needed to get a certified copy are left out (Section 12), and the court may condone delay under Section 5.',
+    body: `
+<h2>Revision and review periods (Schedule, Limitation Act, 1963)</h2>
+<table>
+<tr><th>Article</th><th>Description of application</th><th>Period</th><th>Time runs from</th></tr>
+<tr><td>131</td><td>To any court for the exercise of its powers of revision under the Code of Civil Procedure, 1908 or the Code of Criminal Procedure</td><td>Ninety days</td><td>The date of the decree, order or sentence sought to be revised</td></tr>
+<tr><td>124</td><td>For a review of judgment by a court other than the Supreme Court</td><td>Thirty days</td><td>The date of the decree or order</td></tr>
+</table>
+<p>Article 131 names the Code of Criminal Procedure, 1898. It is read as the revision provisions of the later codes, now Section 438 of the Bharatiya Nagarik Suraksha Sanhita, 2023 (Section 397 CrPC). Do not confuse a revision with a review: a review goes to the same court that passed the order, and has only 30 days.</p>
+<h2>When a revision lies</h2>
+<ul>
+<li><strong>Civil (Section 115 CPC):</strong> to the High Court, against a case decided by a subordinate court where no appeal lies, on a question of jurisdiction or a material irregularity. An order can be reversed only if, had it gone the applicant's way, it would have finally disposed of the suit or proceeding. Some States have amended Section 115, so check the local amendment.</li>
+<li><strong>Commercial courts:</strong> no civil revision lies against an interlocutory order of a Commercial Court (Section 8, Commercial Courts Act, 2015). Raise it in the appeal against the decree.</li>
+<li><strong>Criminal (Section 438 BNSS):</strong> no revision lies against an interlocutory order. If a person has applied to either the Sessions Judge or the High Court, that person cannot file a further revision before the other.</li>
+</ul>
+<h2>How to count (Section 12)</h2>
+<ul>
+<li><strong>Leave out the day</strong> the order was pronounced.</li>
+<li><strong>Leave out the time needed to get a certified copy</strong> of the decree, order or sentence, and of the judgment.</li>
+<li><strong>Time the court took to draw up the order</strong> before you applied for a copy is not left out.</li>
+<li><strong>If the court is closed</strong> on the last day, file on the day it reopens (Section 4).</li>
+</ul>
+<h2>Filing late (Section 5)</h2>
+<p>The court may admit a revision petition after 90 days if the petitioner shows sufficient cause for the delay. File a condonation application with the petition, supported by an affidavit, and explain the whole period of delay.</p>
+<h2>Rules to remember</h2>
+<ul>
+<li><strong>Check first whether an appeal lies.</strong> Where it does, a civil revision under Section 115 does not.</li>
+<li><strong>Count from the date of the order,</strong> not from the day you received the copy. Then add the Section 12 exclusions.</li>
+<li><strong>Revision and review have different periods:</strong> 90 days and 30 days.</li>
+</ul>
+<p>Work out the last date with the <a href="/limitation-calculator">DifAi limitation calculator</a> and follow the case on <a href="/ecourts-case-status">eCourts case status</a>.</p>`,
+    faq: [
+      { q: 'What is the limitation period for a civil revision petition?', a: 'Ninety days from the date of the decree or order sought to be revised, under Article 131 of the Limitation Act, 1963, plus the Section 12 exclusions.' },
+      { q: 'What is the limitation period for a criminal revision petition?', a: 'The same 90 days under Article 131, from the date of the order or sentence. Criminal revisions are now filed under Section 438 BNSS (Section 397 CrPC).' },
+      { q: 'Can delay in filing a revision petition be condoned?', a: 'Yes. Under Section 5 of the Limitation Act, the court may admit a late revision petition if the petitioner shows sufficient cause and explains the whole delay.' },
+    ],
+    sources: [
+      { label: 'Limitation Act, 1963: Sections 4, 5, 12 and Articles 124, 131 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/1565' },
+      { label: 'Code of Civil Procedure, 1908: Section 115 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/2191' },
+      { label: 'Bharatiya Nagarik Suraksha Sanhita, 2023: Section 438 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/20099' },
+      { label: 'Commercial Courts Act, 2015: Section 8 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/2156' },
+    ],
+    checkedAgainst: 'the Limitation Act, 1963, the Code of Civil Procedure, 1908, the Bharatiya Nagarik Suraksha Sanhita, 2023 and the Commercial Courts Act, 2015',
+    cta: 'Track limitation deadlines with DifAi',
+  },
+  {
+    slug: 'limitation-period-execution-of-decree',
+    kind: 'guide',
+    nav: null,
+    crumb: 'Limitation for execution',
+    updated: '2026-11-30',
+    published: '2026-11-30',
+    draft: true,
+    title: 'Limitation for Execution of Decree (12 Years) | DifAi',
+    description:
+      'Execute a decree within 12 years of when it becomes enforceable (Article 136). Mandatory injunction: 3 years (Article 135). Perpetual injunction: no limit.',
+    h1: 'Limitation period for execution of a decree',
+    answer:
+      'An application to execute a civil court decree must be filed within 12 years from when the decree becomes enforceable, under Article 136 of the Limitation Act, 1963. A decree granting a mandatory injunction must be enforced within 3 years (Article 135). A decree granting a perpetual injunction has no limitation period. Section 5 condonation does not apply to execution applications under Order XXI CPC.',
+    body: `
+<h2>Execution periods (Schedule, Limitation Act, 1963)</h2>
+<table>
+<tr><th>Article</th><th>Description of application</th><th>Period</th><th>Time runs from</th></tr>
+<tr><td>135</td><td>For the enforcement of a decree granting a mandatory injunction</td><td>Three years</td><td>The date of the decree, or where a date is fixed for performance, that date</td></tr>
+<tr><td>136</td><td>For the execution of any decree (other than a decree granting a mandatory injunction) or order of any civil court</td><td>Twelve years</td><td>When the decree or order becomes enforceable. Where it directs payment of money or delivery of property on a certain date or at recurring periods, when the default for which execution is sought takes place</td></tr>
+<tr><td>136, proviso</td><td>Enforcement or execution of a decree granting a perpetual injunction</td><td>No limit</td><td>Not subject to any period of limitation</td></tr>
+</table>
+<p>For a decree payable in instalments, each default starts its own 12 years for that instalment. A decree that is conditional, or that fixes a later date, becomes enforceable only when the condition is met or the date arrives.</p>
+<h2>How to count</h2>
+<ul>
+<li><strong>Stay of execution:</strong> if a court has stayed execution, the time the stay was in force, the day it was made and the day it was withdrawn are left out (Section 15(1)).</li>
+<li><strong>After an appeal,</strong> time generally runs from the appellate decree, which takes the place of the trial court's decree.</li>
+<li><strong>If the court is closed</strong> on the last day, file on the day it reopens (Section 4).</li>
+</ul>
+<h2>Filing late</h2>
+<p>Section 5 of the Limitation Act expressly excludes applications under Order XXI of the CPC. So the court cannot condone delay in an execution application. An application filed after 12 years, or 3 years for a mandatory injunction, is dismissed (Section 3).</p>
+<h2>Rules to remember</h2>
+<ul>
+<li><strong>The 12 years run once.</strong> A dismissed or closed execution petition does not start a fresh period. Every later petition must still fall within 12 years of when the decree became enforceable.</li>
+<li><strong>Notice to the judgment-debtor:</strong> if execution is sought more than two years after the date of the decree, the court must first issue a notice to show cause (Order XXI Rule 22 CPC).</li>
+<li><strong>Injunction decrees</strong> are enforced by detention, attachment of property, or both (Order XXI Rule 32 CPC).</li>
+<li><strong>Section 48 CPC</strong>, which once set its own 12-year limit, has been repealed. Article 136 now governs.</li>
+</ul>
+<p>Work out the last date with the <a href="/limitation-calculator">DifAi limitation calculator</a> and track the execution petition by <a href="/case-status-by-cnr-number">CNR number</a>.</p>`,
+    faq: [
+      { q: 'What is the limitation period for executing a decree?', a: 'Twelve years from when the decree becomes enforceable, under Article 136 of the Limitation Act, 1963. A decree granting a mandatory injunction must be enforced within 3 years under Article 135.' },
+      { q: 'Is there a time limit to enforce a perpetual injunction?', a: 'No. The proviso to Article 136 says an application to enforce or execute a decree granting a perpetual injunction is not subject to any period of limitation.' },
+      { q: 'Can delay in filing an execution petition be condoned?', a: 'No. Section 5 of the Limitation Act does not apply to applications under Order XXI of the CPC, so a late execution application cannot be saved by condonation.' },
+    ],
+    sources: [
+      { label: 'Limitation Act, 1963: Sections 3, 4, 5, 15 and Articles 135, 136 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/1565' },
+      { label: 'Code of Civil Procedure, 1908: Order XXI Rules 22 and 32 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/2191' },
+    ],
+    checkedAgainst: 'the Limitation Act, 1963 and the Code of Civil Procedure, 1908',
+    cta: 'Track limitation deadlines with DifAi',
+  },
+  {
+    slug: 'limitation-period-specific-performance',
+    kind: 'guide',
+    nav: null,
+    crumb: 'Specific performance limitation',
+    updated: '2026-11-30',
+    published: '2026-11-30',
+    draft: true,
+    title: 'Limitation Period for Specific Performance Suit | DifAi',
+    description:
+      'Three years under Article 54: from the date fixed for performance, or if no date is fixed, from notice that performance is refused.',
+    h1: 'Limitation period for a specific performance suit',
+    answer:
+      'A suit for specific performance of a contract must be filed within three years under Article 54 of the Limitation Act, 1963. Time runs from the date fixed for performance. If the contract fixes no date, time runs from when the plaintiff has notice that performance is refused. Section 5 condonation does not apply to suits, so a late suit is dismissed.',
+    body: `
+<h2>The article that applies (Schedule, Limitation Act, 1963)</h2>
+<table>
+<tr><th>Article</th><th>Description of suit</th><th>Period</th><th>Time runs from</th></tr>
+<tr><td>54</td><td>For specific performance of a contract</td><td>Three years</td><td>The date fixed for performance or, if no date is fixed, when the plaintiff has notice that performance is refused</td></tr>
+<tr><td>55</td><td>For compensation for breach of a contract, express or implied, not specially provided for elsewhere</td><td>Three years</td><td>When the contract is broken; for successive breaches, when the breach sued on occurs; for a continuing breach, when it ceases</td></tr>
+</table>
+<p>Article 55 matters when the plaint also asks, in the alternative, for damages for breach of the same contract.</p>
+<h2>Which limb of Article 54 applies</h2>
+<ul>
+<li><strong>Date fixed in the contract:</strong> three years run from that date.</li>
+<li><strong>No date fixed:</strong> three years run from the day the plaintiff learns that the defendant refuses to perform. Plead that date and how the refusal was conveyed, such as a reply notice or a sale to a third party.</li>
+</ul>
+<h2>How to count</h2>
+<ul>
+<li><strong>First day left out:</strong> the day from which the period runs is excluded (Section 12(1)).</li>
+<li><strong>Court closed on the last day:</strong> the suit may be filed on the day the court reopens (Section 4).</li>
+<li><strong>Wrong court:</strong> time spent prosecuting the same matter in good faith in a court without jurisdiction is excluded (Section 14).</li>
+<li><strong>Acknowledgment:</strong> a written acknowledgment of liability signed before expiry starts a fresh period (Section 18).</li>
+</ul>
+<h2>Delay</h2>
+<p>Section 5 does not apply to suits. A suit filed after three years is dismissed under Section 3, even if the defendant does not raise limitation.</p>
+<h2>Rules to remember</h2>
+<ul>
+<li><strong>Find the right limb first:</strong> a date fixed in the agreement decides the start date.</li>
+<li><strong>Record the refusal date</strong> when no date is fixed, and plead it in the plaint.</li>
+<li><strong>Readiness and willingness</strong> to perform must also be pleaded (Section 16(c), Specific Relief Act, 1963).</li>
+</ul>
+<p>Work out the last date with the <a href="/limitation-calculator">DifAi limitation calculator</a>, and see the <a href="/plaint-format">plaint format</a>.</p>`,
+    faq: [
+      { q: 'What is the limitation period for specific performance of an agreement to sell?', a: 'Three years under Article 54 of the Limitation Act, 1963, from the date fixed for performance or, if no date is fixed, from when the buyer has notice that the seller refuses to perform.' },
+      { q: 'When does limitation start if the agreement fixes no date?', a: 'From the date the plaintiff has notice that performance is refused. Plead that date and how the refusal came to the plaintiff\'s notice.' },
+      { q: 'Can delay in filing a specific performance suit be condoned?', a: 'No. Section 5 of the Limitation Act covers appeals and applications, not suits. A late suit is dismissed under Section 3.' },
+    ],
+    sources: [
+      { label: 'Limitation Act, 1963: Sections 3, 4, 5, 12, 14, 18 and Articles 54, 55 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/1565' },
+    ],
+    checkedAgainst: 'the Limitation Act, 1963 (Sections 3, 4, 5, 12, 14, 18 and Articles 54 and 55 of the Schedule)',
+    cta: 'Track limitation deadlines with DifAi',
+  },
+  {
+    slug: 'limitation-period-suit-for-possession',
+    kind: 'guide',
+    nav: null,
+    crumb: 'Limitation for possession suits',
+    updated: '2026-11-30',
+    published: '2026-11-30',
+    draft: true,
+    title: 'Limitation Period for Suit for Possession | DifAi',
+    description:
+      'Twelve years under Articles 64 and 65: from dispossession for a suit on prior possession, or from when the defendant\'s possession turns adverse.',
+    h1: 'Limitation period for a suit for possession of immovable property',
+    answer:
+      'A suit for possession of immovable property must be filed within twelve years under the Limitation Act, 1963. Under Article 64, a suit based on previous possession runs from the date of dispossession. Under Article 65, a suit based on title runs only from when the defendant\'s possession becomes adverse to the plaintiff. Once the period expires, the owner\'s right itself is extinguished (Section 27).',
+    body: `
+<h2>The articles that apply (Schedule, Limitation Act, 1963)</h2>
+<table>
+<tr><th>Article</th><th>Description of suit</th><th>Period</th><th>Time runs from</th></tr>
+<tr><td>64</td><td>For possession of immovable property based on previous possession and not on title, where the plaintiff was dispossessed while in possession</td><td>Twelve years</td><td>The date of dispossession</td></tr>
+<tr><td>65</td><td>For possession of immovable property, or any interest in it, based on title</td><td>Twelve years</td><td>When the possession of the defendant becomes adverse to the plaintiff</td></tr>
+<tr><td>66</td><td>For possession of immovable property where the plaintiff became entitled to possession because of a forfeiture or breach of condition</td><td>Twelve years</td><td>When the forfeiture is incurred or the condition is broken</td></tr>
+<tr><td>67</td><td>By a landlord to recover possession from a tenant</td><td>Twelve years</td><td>When the tenancy is determined</td></tr>
+</table>
+<h2>Article 64 or Article 65</h2>
+<ul>
+<li><strong>Article 64</strong> suits rest on prior possession alone. The clock starts on the day of dispossession.</li>
+<li><strong>Article 65</strong> suits rest on title. The plaintiff proves title. Time does not run merely because someone else is in possession; it runs only from when that possession becomes adverse. A defendant who says the suit is barred must show when and how his possession became adverse.</li>
+<li><strong>Explanation to Article 65:</strong> for a remainderman, reversioner (other than a landlord) or devisee, possession becomes adverse only when their estate falls into possession; for a Hindu or Muslim entitled on the death of a Hindu or Muslim female, only when she dies.</li>
+</ul>
+<h2>How adverse possession is pleaded</h2>
+<p>A party relying on adverse possession should plead, with dates:</p>
+<ul>
+<li>when and how possession began, and that it did not begin by permission, lease or licence;</li>
+<li>the date from which the possession became hostile to the true owner, and who that owner is;</li>
+<li>that the possession was actual, open and continuous, known to the owner, and not by force or in secret;</li>
+<li>that it lasted twelve years from that date before the suit or claim.</li>
+</ul>
+<p>Long possession alone is not enough. A tenant, licensee or co-owner holds with the owner's consent or on the owner's behalf, so time does not run until there is a clear, open assertion of hostile title.</p>
+<h2>How to count and delay</h2>
+<ul>
+<li><strong>Court closed on the last day:</strong> the suit may be filed on the day the court reopens (Section 4).</li>
+<li><strong>Wrong court:</strong> time spent in good faith in a court without jurisdiction is excluded (Section 14).</li>
+<li><strong>No condonation:</strong> Section 5 does not apply to suits. A late suit is dismissed under Section 3.</li>
+</ul>
+<h2>Rules to remember</h2>
+<ul>
+<li><strong>Expiry ends the right, not just the remedy</strong> (Section 27).</li>
+<li><strong>Government suits</strong> get thirty years, counted as for a like suit by a private person (Article 112).</li>
+<li><strong>Recent dispossession:</strong> a suit within six months of dispossession under Section 6 of the Specific Relief Act, 1963 needs no proof of title, but cannot be brought against the Government.</li>
+</ul>
+<p>Work out the last date with the <a href="/limitation-calculator">DifAi limitation calculator</a>, and see the <a href="/plaint-format">plaint format</a>.</p>`,
+    faq: [
+      { q: 'What is the limitation period for a suit for possession based on title?', a: 'Twelve years under Article 65 of the Limitation Act, 1963, counted from when the defendant\'s possession becomes adverse to the plaintiff, not from when the defendant entered.' },
+      { q: 'What is the limitation for a suit after dispossession, without relying on title?', a: 'Twelve years from the date of dispossession under Article 64. A summary suit under Section 6 of the Specific Relief Act, 1963 must be filed within six months of dispossession.' },
+      { q: 'What happens when the twelve years expire?', a: 'The suit is barred under Section 3 and, under Section 27, the owner\'s right to the property is extinguished. Section 5 condonation does not apply to suits.' },
+    ],
+    sources: [
+      { label: 'Limitation Act, 1963: Sections 3, 4, 5, 14, 27 and Articles 64 to 67, 112 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/1565' },
+    ],
+    checkedAgainst: 'the Limitation Act, 1963 (Sections 3, 4, 5, 14, 27 and Articles 64, 65, 66, 67 and 112 of the Schedule)',
+    cta: 'Track limitation deadlines with DifAi',
+  },
+  {
+    slug: 'limitation-period-consumer-complaint',
+    kind: 'guide',
+    nav: null,
+    crumb: 'Limitation for consumer cases',
+    updated: '2026-11-30',
+    published: '2026-11-30',
+    draft: true,
+    title: 'Limitation Period for Consumer Complaint | DifAi',
+    description:
+      'Two years from the date the cause of action arises, under Section 69 of the Consumer Protection Act, 2019. Later complaints need sufficient cause.',
+    h1: 'Limitation period for a consumer complaint',
+    answer:
+      'A consumer complaint must be filed within two years from the date on which the cause of action arose, under Section 69(1) of the Consumer Protection Act, 2019. The District, State or National Commission may admit a later complaint under Section 69(2) if the complainant shows sufficient cause for the delay, but only after recording its reasons for condoning it.',
+    body: `
+<h2>The periods that apply (Consumer Protection Act, 2019)</h2>
+<table>
+<tr><th>Section</th><th>Description</th><th>Period</th><th>Time runs from</th></tr>
+<tr><td>69(1)</td><td>Complaint to the District, State or National Commission</td><td>Two years</td><td>The date on which the cause of action arises</td></tr>
+<tr><td>41</td><td>Appeal to the State Commission against a District Commission order</td><td>45 days</td><td>The date of the order</td></tr>
+<tr><td>51(1)</td><td>Appeal to the National Commission against a State Commission order in its original jurisdiction</td><td>30 days</td><td>The date of the order</td></tr>
+<tr><td>67</td><td>Appeal to the Supreme Court against a National Commission order in its original jurisdiction</td><td>30 days</td><td>The date of the order</td></tr>
+</table>
+<p>Each of these appeals needs a deposit of fifty per cent of the amount ordered before it is entertained, and each allows a later appeal for sufficient cause.</p>
+<h2>How to count</h2>
+<ul>
+<li><strong>Fix the cause of action date:</strong> the day the deficiency in service, defective goods or unfair trade practice gave the right to complain, such as a refusal of a refund or a repudiation of a claim.</li>
+<li><strong>First day left out:</strong> a period counted "from" a date excludes that date (Section 9, General Clauses Act, 1897).</li>
+<li><strong>Commission closed on the last day:</strong> filing on the next working day is in time (Section 10, General Clauses Act, 1897).</li>
+</ul>
+<h2>Delay</h2>
+<p>The Act has its own rule. Under Section 69(2) a late complaint may be entertained if the complainant satisfies the Commission that there was sufficient cause. No such complaint is entertained unless the Commission records its reasons for condoning the delay. File an application for condonation with an affidavit that explains the whole period of delay with dates and documents.</p>
+<h2>Rules to remember</h2>
+<ul>
+<li><strong>Two years</strong> from the cause of action, not from a legal notice. A notice does not extend time.</li>
+<li><strong>Delay needs a separate application</strong> and reasons recorded by the Commission.</li>
+<li><strong>Appeals need the fifty per cent deposit</strong> as well as filing in time.</li>
+</ul>
+<p>Work out the last date with the <a href="/limitation-calculator">DifAi limitation calculator</a>, and see the <a href="/consumer-complaint-format">consumer complaint format</a>.</p>`,
+    faq: [
+      { q: 'What is the time limit to file a consumer complaint?', a: 'Two years from the date on which the cause of action arose, under Section 69(1) of the Consumer Protection Act, 2019.' },
+      { q: 'Can a consumer complaint be filed after two years?', a: 'Yes, if the Commission is satisfied there was sufficient cause for the delay. Under Section 69(2) it must record its reasons for condoning the delay.' },
+      { q: 'What is the time limit to appeal a District Commission order?', a: '45 days from the date of the order, to the State Commission under Section 41, with a deposit of fifty per cent of the amount ordered.' },
+    ],
+    sources: [
+      { label: 'Consumer Protection Act, 2019: Sections 41, 51, 67 and 69 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/15256' },
+      { label: 'General Clauses Act, 1897: Sections 9 and 10 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/2328' },
+    ],
+    checkedAgainst: 'the Consumer Protection Act, 2019 (Sections 41, 51, 67 and 69) and the General Clauses Act, 1897 (Sections 9 and 10)',
+    cta: 'Track limitation deadlines with DifAi',
+  },
+  {
+    slug: 'time-limit-for-written-statement',
+    kind: 'guide',
+    nav: null,
+    crumb: 'Written statement time limit',
+    updated: '2026-11-30',
+    published: '2026-11-30',
+    draft: true,
+    title: 'Time Limit for Written Statement under CPC | DifAi',
+    description:
+      'Thirty days from service of summons under Order VIII Rule 1 CPC, up to 90 days with reasons, and a hard 120-day limit in commercial suits.',
+    h1: 'Time limit for filing a written statement',
+    answer:
+      'Under Order VIII Rule 1 of the Code of Civil Procedure, 1908, a defendant must file the written statement within 30 days from service of summons. The court may allow it up to 90 days from service, for reasons recorded in writing. In a commercial suit the outer limit is 120 days, with costs, after which the right to file is forfeited.',
+    body: `
+<h2>The time limits (Order VIII, CPC)</h2>
+<table>
+<tr><th>Provision</th><th>Description</th><th>Period</th><th>Time runs from</th></tr>
+<tr><td>Order VIII Rule 1</td><td>Written statement of defence, any suit</td><td>30 days</td><td>The date of service of summons on the defendant</td></tr>
+<tr><td>Order VIII Rule 1, first proviso</td><td>Later filing, on a day the court specifies, for reasons recorded in writing</td><td>Not later than 90 days</td><td>The date of service of summons</td></tr>
+<tr><td>Order VIII Rule 1, proviso for commercial disputes</td><td>Later filing in a commercial suit, for reasons recorded in writing and on payment of costs</td><td>Not later than 120 days</td><td>The date of service of summons; after 120 days the right is forfeited and the court cannot take it on record</td></tr>
+</table>
+<p>The commercial proviso applies to commercial disputes of a specified value (Rs. 3,00,000 or more), because Section 16 of the Commercial Courts Act, 2015 amends the CPC for those suits. A proviso to Order VIII Rule 10 also bars the court from extending the time in a commercial suit.</p>
+<h2>Commercial and ordinary suits are treated differently</h2>
+<ul>
+<li><strong>Commercial suits:</strong> the 120-day limit is mandatory. After it, the written statement cannot be taken on record.</li>
+<li><strong>Ordinary civil suits:</strong> courts have treated the 90-day limit as directory, not mandatory. A written statement may still be accepted after 90 days in exceptional cases, for reasons recorded and usually with costs. Do not rely on this; check the latest Supreme Court position.</li>
+</ul>
+<h2>How to count</h2>
+<ul>
+<li><strong>Start from service:</strong> the day the summons was served is left out (Section 9, General Clauses Act, 1897).</li>
+<li><strong>Court closed on the last day:</strong> filing on the day it reopens is in time (Section 10, General Clauses Act, 1897).</li>
+</ul>
+<h2>Delay</h2>
+<p>Section 5 of the Limitation Act does not govern this time. Seek leave under the proviso: file the written statement with an application, supported by an affidavit, explaining why it could not be filed in 30 days. If no written statement is filed, the court may pronounce judgment or make another order under Order VIII Rule 10.</p>
+<h2>Rules to remember</h2>
+<ul>
+<li><strong>Diarise day 30, day 90 and, in commercial suits, day 120</strong> from service of summons.</li>
+<li><strong>Counter-claim and set-off</strong> go in the written statement (Order VIII Rules 6 and 6A).</li>
+<li><strong>Commercial suits</strong> also need a statement of truth and specific denials.</li>
+</ul>
+<p>Track the dates with the <a href="/limitation-calculator">DifAi limitation calculator</a>, and see the <a href="/written-statement-format">written statement format</a>.</p>`,
+    faq: [
+      { q: 'What is the time limit to file a written statement under CPC?', a: '30 days from service of summons under Order VIII Rule 1. The court may extend it up to 90 days from service for reasons recorded in writing.' },
+      { q: 'Can a written statement be filed after 120 days in a commercial suit?', a: 'No. After 120 days from service of summons the defendant forfeits the right, and the court cannot take the written statement on record.' },
+      { q: 'Can a written statement be filed after 90 days in an ordinary suit?', a: 'Courts have treated the 90 days as directory in non-commercial suits, so late filing may be allowed in exceptional cases with reasons and costs. Check the latest Supreme Court position before relying on it.' },
+    ],
+    sources: [
+      { label: 'Code of Civil Procedure, 1908: Order VIII Rules 1, 6, 6A and 10 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/2191' },
+      { label: 'Commercial Courts Act, 2015: Section 16 and Schedule (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/2156' },
+      { label: 'General Clauses Act, 1897: Sections 9 and 10 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/2328' },
+    ],
+    checkedAgainst: 'the Code of Civil Procedure, 1908 (Order VIII), the Commercial Courts Act, 2015 and the General Clauses Act, 1897',
+    cta: 'Track limitation deadlines with DifAi',
+  },
+  {
+    slug: 'condonation-of-delay-section-5-limitation-act',
+    kind: 'guide',
+    nav: null,
+    crumb: 'Condonation of delay (s.5)',
+    updated: '2026-11-30',
+    published: '2026-11-30',
+    draft: true,
+    title: 'Condonation of Delay under Section 5 Limitation Act | DifAi',
+    description:
+      'Section 5 lets a court admit a late appeal or application for sufficient cause. It does not apply to suits or Order XXI applications.',
+    h1: 'Condonation of delay under Section 5 of the Limitation Act',
+    answer:
+      'Section 5 of the Limitation Act, 1963 lets a court admit an appeal or application filed after the limitation period if the party shows sufficient cause for not filing in time. It does not apply to suits, or to applications under Order XXI CPC in execution. The delay is counted after exclusions such as Section 12 and must be explained in an affidavit.',
+    body: `
+<h2>Common periods where Section 5 applies (Schedule, Limitation Act, 1963)</h2>
+<table>
+<tr><th>Article</th><th>Description</th><th>Period</th><th>Time runs from</th></tr>
+<tr><td>116</td><td>Appeal under the CPC to a High Court</td><td>Ninety days</td><td>The date of the decree or order</td></tr>
+<tr><td>116</td><td>Appeal under the CPC to any other court</td><td>Thirty days</td><td>The date of the decree or order</td></tr>
+<tr><td>117</td><td>Appeal from a decree or order of a High Court to the same court</td><td>Thirty days</td><td>The date of the decree or order</td></tr>
+<tr><td>122</td><td>To restore a suit or appeal dismissed for default</td><td>Thirty days</td><td>The date of dismissal</td></tr>
+<tr><td>123</td><td>To set aside an ex parte decree</td><td>Thirty days</td><td>The date of the decree or, where summons was not duly served, when the applicant learns of the decree</td></tr>
+<tr><td>124</td><td>For review of a judgment</td><td>Thirty days</td><td>The date of the decree or order</td></tr>
+<tr><td>131</td><td>Revision under the CPC</td><td>Ninety days</td><td>The date of the decree or order sought to be revised</td></tr>
+<tr><td>137</td><td>Any other application with no period provided elsewhere</td><td>Three years</td><td>When the right to apply accrues</td></tr>
+</table>
+<h2>What Section 5 says</h2>
+<ul>
+<li><strong>Covers:</strong> any appeal or any application, other than an application under Order XXI CPC.</li>
+<li><strong>Test:</strong> the appellant or applicant must satisfy the court that there was sufficient cause for not filing within the period.</li>
+<li><strong>Explanation:</strong> being misled by an order, practice or judgment of the High Court in working out the period may be sufficient cause.</li>
+<li><strong>Does not cover suits.</strong> Under Section 3, a suit, appeal or application filed late is dismissed even if limitation is not raised as a defence, unless Sections 4 to 24 save it.</li>
+</ul>
+<h2>Count the delay correctly first</h2>
+<ul>
+<li><strong>Section 12(2):</strong> for an appeal, revision or review, leave out the day the judgment was pronounced and the time needed to obtain a certified copy of the decree or order.</li>
+<li><strong>Section 4:</strong> if the court is closed on the last day, filing on the reopening day is in time.</li>
+<li><strong>Section 14:</strong> time spent in good faith in a court without jurisdiction is excluded for applications.</li>
+</ul>
+<p>Only the days left after these exclusions need to be condoned.</p>
+<h2>How the application is framed</h2>
+<ol>
+<li><strong>Title:</strong> application under Section 5 of the Limitation Act, 1963 to condone a delay of a stated number of days in filing the appeal or application.</li>
+<li><strong>Dates:</strong> the date of the order, the date the copy was applied for and received, the last date to file, and the date of filing.</li>
+<li><strong>Explanation:</strong> account for the whole period of delay, day by day or period by period, with the reason for each gap.</li>
+<li><strong>Affidavit and documents:</strong> support the facts with the party's affidavit and documents such as medical certificates or correspondence.</li>
+<li><strong>Prayer:</strong> to condone the delay and take the appeal or application on file.</li>
+</ol>
+<p>For a late appeal under the CPC, Order XLI Rule 3A requires this application, supported by affidavit, to accompany the memorandum of appeal. Notice goes to the respondent and the court decides it before hearing the appeal.</p>
+<h2>Rules to remember</h2>
+<ul>
+<li><strong>Section 5 is for appeals and applications only,</strong> never suits, and not Order XXI applications.</li>
+<li><strong>Special laws can exclude or cap it</strong> (Section 29(2)); some have their own proviso, such as Section 142(1)(b) NI Act and Section 69(2) Consumer Protection Act, 2019.</li>
+<li><strong>Explain every period of delay</strong> with dates; an unexplained gap is the usual reason for refusal.</li>
+</ul>
+<p>Work out the last date with the <a href="/limitation-calculator">DifAi limitation calculator</a>. For suits, where Section 5 does not help, see the <a href="/limitation-period-money-recovery-suit">limitation for money recovery suits</a>.</p>`,
+    faq: [
+      { q: 'Does Section 5 of the Limitation Act apply to suits?', a: 'No. It applies to appeals and applications only. A suit filed after limitation is dismissed under Section 3, unless a provision in Sections 4 to 24 saves it.' },
+      { q: 'What must an application for condonation of delay contain?', a: 'The number of days of delay, the key dates, an explanation for the whole period of delay, and a supporting affidavit with documents. For a CPC appeal, Order XLI Rule 3A requires it to accompany the appeal.' },
+      { q: 'Does Section 5 apply to execution applications?', a: 'No. Section 5 expressly excludes applications under any provision of Order XXI of the Code of Civil Procedure, 1908.' },
+    ],
+    sources: [
+      { label: 'Limitation Act, 1963: Sections 3, 4, 5, 12, 14, 29 and Articles 116 to 137 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/1565' },
+      { label: 'Code of Civil Procedure, 1908: Order XLI Rule 3A and Order XXI (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/2191' },
+    ],
+    checkedAgainst: 'the Limitation Act, 1963 (Sections 3, 4, 5, 12, 14, 29 and Articles 116, 117, 122, 123, 124, 131 and 137) and the Code of Civil Procedure, 1908 (Order XLI Rule 3A)',
+    cta: 'Track limitation deadlines with DifAi',
+  },
+  {
     slug: 'legal-notice-format',
     kind: 'format',
     crumb: 'Legal notice format',
