@@ -5866,6 +5866,1482 @@ Note: Vakalatnama to be duly attested by the Jail Authorities.</pre>
     cta: 'Draft a default bail application with DifAi',
   },
   {
+    slug: 'counter-affidavit-format',
+    kind: 'format',
+    crumb: 'Counter affidavit format',
+    updated: '2026-11-30',
+    published: '2026-11-30',
+    draft: true,
+    title: 'Counter Affidavit Format: Para-wise Reply | DifAi',
+    description: `Counter affidavit format for a writ petition or interim application: objections, para-wise reply and oath. ${FREE}`,
+    h1: 'Counter affidavit format (para-wise reply)',
+    answer:
+      "A counter affidavit is the respondent's sworn reply to a writ petition, an interlocutory application or another petition supported by affidavit. Affidavits are governed by Order XIX of the Code of Civil Procedure and the court's own rules. Its parts are the cause title, the deponent and his authority, preliminary objections, a para-wise reply admitting or denying every paragraph, the prayer and the oath.",
+    body: `
+<h2>The format</h2>
+<p>This is the order DifAi uses, with the Madras High Court heading for a writ petition as the example. For a counter to an interim application, or in a district court, change the heading and the case number.</p>
+<pre class="format">IN THE HIGH COURT OF JUDICATURE AT MADRAS
+[(MADURAI BENCH), if filed at Madurai]
+(SPECIAL ORIGINAL JURISDICTION)
+
+W.P.[(MD)] No. ______ of [Year]
+[or: W.M.P. / I.A. No. ______ of [Year] in W.P. / O.S. No. ______ of [Year]]
+
+[Name of the petitioner], [description and address]
+                                                ... PETITIONER
+Vs.
+
+1. [Name or designation of the first respondent], [address]
+2. [Name or designation of the second respondent], [address]
+                                                ... RESPONDENTS
+
+COUNTER AFFIDAVIT FILED ON BEHALF OF THE [2nd] RESPONDENT
+
+I, [Name of the deponent], [son / daughter / wife of ____, aged
+about __ years, residing at ____] [or: working as [designation],
+[office]], do hereby solemnly affirm and sincerely state as follows:
+
+1. I am the [designation], the [2nd] respondent herein, and am
+   authorised to swear to this affidavit on its behalf. I am
+   acquainted with the facts of the case from the records and am
+   competent to swear to this affidavit. [Or, for a private
+   respondent: I am the [2nd] respondent herein and well acquainted
+   with the facts of the case.] I have read the affidavit filed in
+   support of [W.P. No. / I.A. No.] and understood its contents.
+
+2. I deny all the averments in the affidavit except those that are
+   specifically admitted herein, and the petitioner is put to strict
+   proof of the same.
+
+3. PRELIMINARY OBJECTIONS:
+   (1) [The petition is not maintainable because ____.]
+   (2) [The petitioner has an effective alternative remedy under ____.]
+   (3) [Delay and laches / suppression of material facts / disputed
+       questions of fact / non-joinder of a necessary party.]
+
+PARA-WISE REPLY:
+
+1. The averments in paragraph 1 are admitted.
+2. The averments in paragraph 2 are denied. [The true facts are ____.]
+3. The averments in paragraph 3 are not admitted, and the petitioner
+   is put to strict proof of the same. [Reasons.]
+[One reply for every paragraph of the petitioner's affidavit, in the
+same order and with the same numbers.]
+
+SUBMISSIONS ON THE INTERIM RELIEF:
+[Only in a counter to an interim application:] The petitioner has not
+made out a prima facie case. The balance of convenience is not in
+favour of the petitioner, who will suffer no irreparable injury if the
+petition is dismissed, whereas the respondent would suffer hardship if
+the interim relief is granted.
+
+PRAYER:
+
+It is, therefore, prayed that this Hon'ble Court may be pleased to
+dismiss the [writ petition / interim application] with costs, and
+thus render justice.
+
+Solemnly affirmed at [Place] on this ____ day of
+________ [Year] and signed his / her name in my presence.
+                                                     DEPONENT
+BEFORE ME,
+ADVOCATE / NOTARY PUBLIC
+
+VERIFICATION
+[Where the court's rules call for a separate verification:]
+I, [Name of the deponent], the deponent above-named, verify that the
+contents of paragraphs [__] are true to my knowledge, those of
+paragraphs [__] are based on the records and believed to be true, and
+paragraphs [__] are legal submissions. Verified at [Place] on [Date].
+                                                     DEPONENT
+
+DOCUMENTS RELIED ON BY THE RESPONDENT:
+Sl. No.   Description of document
+1.        [Document, with its date]
+2.        [Document, with its date]</pre>
+<h2>Parts of a counter affidavit</h2>
+<table>
+<tr><th>Part</th><th>What to write</th></tr>
+<tr><td>Cause title</td><td>The same court, case number and parties as the petition being answered. For a counter in an interim application, give the application number and the main case it is filed in.</td></tr>
+<tr><td>Heading</td><td>Which respondent files it: "Counter affidavit filed on behalf of the 2nd respondent". A sole respondent is simply "the respondent".</td></tr>
+<tr><td>Deponent</td><td>Name, parentage, age and address. For a government or company respondent, the officer's designation, that he is authorised to swear, and that he knows the facts from the records.</td></tr>
+<tr><td>General denial</td><td>That every averment not specifically admitted is denied, and the petitioner is put to strict proof.</td></tr>
+<tr><td>Preliminary objections</td><td>Points that defeat the petition before the merits: maintainability, an alternative remedy, delay, suppression of facts, disputed facts, or a missing party.</td></tr>
+<tr><td>Para-wise reply</td><td>One reply for each paragraph of the petition, numbered the same way. Say whether it is admitted, denied or not admitted, then give the respondent's version.</td></tr>
+<tr><td>Interim relief</td><td>In a counter to an interim application, answer prima facie case, balance of convenience and irreparable injury.</td></tr>
+<tr><td>Prayer</td><td>Dismissal of the petition, usually with costs.</td></tr>
+<tr><td>Oath and verification</td><td>The jurat before an advocate, notary or oath commissioner, and a verification where the court's rules ask for one, saying which paragraphs are from knowledge and which from records.</td></tr>
+<tr><td>Documents</td><td>A list of the documents the respondent relies on, each with its date, filed with the counter.</td></tr>
+</table>
+<h2>Counter affidavit in a writ petition, an application or a suit</h2>
+<table>
+<tr><th>Proceeding</th><th>What the respondent files</th></tr>
+<tr><td>Writ petition in the High Court</td><td>A counter affidavit to the petitioner's affidavit, often sworn by an officer for a government respondent.</td></tr>
+<tr><td>Interim application in a suit or petition</td><td>A counter affidavit (often just called the counter) to the affidavit filed with the application, answering the interim relief as well as the facts.</td></tr>
+<tr><td>Suit</td><td>Not a counter affidavit. The defendant answers the plaint with a written statement under Order VIII CPC.</td></tr>
+</table>
+<p>Under Order XIX Rule 3 CPC, an affidavit is confined to facts the deponent can prove from his own knowledge. In an interlocutory application, statements of belief may be included if the grounds for the belief are stated. An averment the counter does not deal with risks being treated as admitted, so answer every paragraph. The petitioner may then file a reply affidavit (rejoinder) to the counter.</p>
+<h2>Counter affidavit format in Word, PDF, Tamil or Hindi</h2>
+<p>DifAi gives the finished counter affidavit as a Word file and as a PDF. A counter in a High Court writ petition stays in English. A counter to an application in a district court can also be translated into any of 11 Indian languages: Hindi, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Bengali, Punjabi, Odia and Assamese.</p>
+<h2>Draft it in DifAi</h2>
+<p>Give DifAi the petition being answered and the respondent's version. It checks that every paragraph of the petition has a reply, pleads any paragraph you have not answered as "not admitted" instead of leaving it unanswered, asks for what is missing, and never invents a fact: details you have not given stay as marked blanks. Download it in Word or PDF and follow the case with <a href="/ecourts-case-status">eCourts case status</a>. See also <a href="/legal-drafting-software-india">legal drafting software</a>.</p>`,
+    faq: [
+      { q: 'What is the difference between a counter affidavit and a written statement?', a: 'A written statement answers a plaint in a suit, under Order VIII CPC. A counter affidavit answers a petition supported by an affidavit, such as a writ petition or an interim application, and is itself sworn evidence.' },
+      { q: 'Who signs the counter affidavit for a government respondent?', a: 'An officer of the respondent department who is authorised to swear it and knows the facts from the records. The counter states his designation and that authority.' },
+      { q: 'What if a paragraph of the petition is not answered?', a: 'An averment the counter does not deal with risks being treated as admitted. Reply to every paragraph: admit it, deny it, or say it is not admitted and put the petitioner to strict proof.' },
+    ],
+    sources: [
+      { label: 'Code of Civil Procedure, 1908, Order VIII Rule 5 and Order XIX Rule 3 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/2191' },
+    ],
+    checkedAgainst: 'the Code of Civil Procedure, 1908, Order VIII Rule 5 and Order XIX Rule 3',
+    cta: 'Draft a counter affidavit with DifAi',
+  },
+  {
+    slug: 'civil-appeal-format',
+    kind: 'format',
+    crumb: 'Civil appeal format',
+    updated: '2026-11-30',
+    published: '2026-11-30',
+    draft: true,
+    title: 'Civil Appeal Format under Section 96 CPC | DifAi',
+    description: `First appeal format under Section 96 and Order XLI CPC: grounds, valuation, decree copy and delay affidavit. ${FREE}`,
+    h1: 'Civil appeal format: first appeal under Section 96 CPC',
+    answer:
+      'A civil first appeal challenges the decree passed by a trial court in an original suit. It is filed under Section 96 and Order XLI Rule 1 of the Code of Civil Procedure, 1908, as a memorandum of appeal with a copy of the judgment. Its parts are the cause title, the decree appealed against, brief facts, numbered grounds of objection, valuation and court fee, limitation, and the prayer.',
+    body: `
+<h2>The format</h2>
+<p>This is the order DifAi uses, with Tamil Nadu numbering (A.S., Appeal Suit) as the example. Change the court and case type to yours.</p>
+<pre class="format">IN THE COURT OF THE [PRINCIPAL DISTRICT JUDGE], [PLACE]
+[or: IN THE HIGH COURT OF JUDICATURE AT MADRAS, where the value
+of the appeal takes it to the High Court]
+
+A.S. No. ______ of [Year]
+
+[Name of the appellant], [parentage, age and address]
+                                                ... APPELLANT
+(Plaintiff / Defendant in the suit)
+
+Vs.
+
+[Name of the respondent], [parentage, age and address]
+                                                ... RESPONDENT
+(Defendant / Plaintiff in the suit)
+
+MEMORANDUM OF APPEAL UNDER SECTION 96 READ WITH ORDER XLI RULE 1
+OF THE CODE OF CIVIL PROCEDURE, 1908
+
+Appeal Suit filed against the judgment and decree dated [Date of
+decree] passed in [O.S. No. ___ of ___] on the file of [Trial court].
+
+The appellant above-named begs to present this Memorandum of Appeal
+and sets forth the following among other grounds of objection:
+
+1. The appellant was the [plaintiff / defendant] in [O.S. No.] on the
+   file of [Trial court], which by its judgment and decree dated
+   [Date] decided the suit against the appellant.
+
+2. BRIEF FACTS: [The case in the suit, the issues framed, the
+   witnesses and exhibits, and what the trial court held.]
+
+3. The judgment and decree of the trial court are contrary to law,
+   the weight of evidence and the probabilities of the case.
+
+4. GROUNDS:
+   A. [First ground, e.g. the trial court failed to decide issue
+      No. __.]
+   B. [Second ground.]
+   C. [Further grounds, each distinct, without argument or
+      narrative.]
+
+5. The appeal is valued at [Rs. ____], the value of the subject-matter
+   of the appeal as valued in the suit, and a court fee of [Rs. ____]
+   is paid thereon under [Section ___ of the State Court Fees Act].
+
+6. This appeal is presented within the period prescribed by Article
+   116 of the Schedule to the Limitation Act, 1963, excluding the time
+   requisite for obtaining the copy of the decree.
+   [If late:] There is a delay of [__] days in presenting this appeal.
+   An application under Section 5 of the Limitation Act, 1963,
+   supported by affidavit, accompanies this appeal as required by
+   Order XLI Rule 3A of the Code of Civil Procedure, 1908.
+
+PRAYER:
+
+The appellant therefore prays that this Hon'ble Court may be pleased
+to allow this appeal, set aside the judgment and decree dated [Date]
+passed in [O.S. No.] on the file of [Trial court] [and dismiss the
+suit / and decree the suit as prayed for], with costs throughout, and
+pass such other and further orders as this Hon'ble Court may deem fit
+and proper in the circumstances of the case, and thus render justice.
+
+Place: [Place]
+Date:  [Date]                           Counsel for the Appellant
+
+Enclosures:
+1. Certified copy of the judgment and decree appealed against.
+2. [Application under Section 5, Limitation Act, with affidavit, if
+   the appeal is late.]
+3. [Petition under Order XLI Rule 5 CPC to stay execution, if
+   needed.]
+4. Vakalatnama.</pre>
+<h2>Parts of a civil appeal</h2>
+<table>
+<tr><th>Part</th><th>What to write</th></tr>
+<tr><td>Cause title</td><td>The appellate court, the A.S. number left blank, and the parties as appellant and respondent, each with their position in the suit.</td></tr>
+<tr><td>Decree appealed against</td><td>The suit number, the trial court and the date of the judgment and decree.</td></tr>
+<tr><td>Brief facts</td><td>A short account of the suit, the issues, the evidence and the findings. Keep argument for the grounds.</td></tr>
+<tr><td>Grounds of objection</td><td>Under Order XLI Rule 1(2), set out concisely under distinct heads, without argument or narrative, and numbered. DifAi letters them A, B, C.</td></tr>
+<tr><td>Valuation and court fee</td><td>The value of the subject-matter of the appeal and the court fee paid on it under your State's court fees law.</td></tr>
+<tr><td>Limitation</td><td>That the appeal is within time under Article 116, or that a delay application under Order XLI Rule 3A is filed with it.</td></tr>
+<tr><td>Prayer</td><td>To set aside the decree and dismiss or decree the suit, with costs throughout.</td></tr>
+<tr><td>Enclosures</td><td>The certified copy of the judgment and decree, the delay application if late, any stay petition, and the vakalatnama.</td></tr>
+</table>
+<h2>Civil first appeal: the rules</h2>
+<table>
+<tr><th>Point</th><th>Rule</th></tr>
+<tr><td>What can be appealed</td><td>Every decree passed by a court in its original jurisdiction, including an ex parte decree (Section 96(1) and (2) CPC).</td></tr>
+<tr><td>Consent decree</td><td>No appeal lies from a decree passed with the consent of the parties (Section 96(3) CPC). DifAi will not draft one.</td></tr>
+<tr><td>Where to file</td><td>The District Court or the High Court, depending on the value of the suit under your State's civil courts law. Check the pecuniary limit before you file.</td></tr>
+<tr><td>Copy of the judgment</td><td>The memorandum must be accompanied by a copy of the judgment (Order XLI Rule 1(1)). File the certified copy of the decree too, as court practice requires.</td></tr>
+<tr><td>Money decree</td><td>In an appeal against a decree for payment of money, the appellate court may require the amount in dispute to be deposited or security furnished (Order XLI Rule 1(3)).</td></tr>
+<tr><td>Time limit</td><td>90 days to the High Court and 30 days to any other court, from the date of the decree (Article 116, Limitation Act). The day of the decree and the time to obtain copies are excluded (Section 12). See the <a href="/limitation-period-for-appeal">limitation period for an appeal</a>.</td></tr>
+<tr><td>Late appeal</td><td>The memorandum must be accompanied by an application, supported by affidavit, to condone the delay (Order XLI Rule 3A).</td></tr>
+<tr><td>Stay</td><td>An appeal does not by itself stay the decree. Apply separately for a stay of execution under Order XLI Rule 5.</td></tr>
+</table>
+<p>A second appeal to the High Court under Section 100 CPC lies only on a substantial question of law, and an appeal from an order goes under Section 104 and Order XLIII. Those need different formats.</p>
+<h2>Civil appeal format in Word, PDF, Tamil or Hindi</h2>
+<p>DifAi gives the finished memorandum of appeal as a Word file and as a PDF. An appeal to the District Court can also be translated into any of 11 Indian languages: Hindi, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Bengali, Punjabi, Odia and Assamese. An appeal to the High Court stays in English.</p>
+<h2>Draft it in DifAi</h2>
+<p>Give DifAi the suit number, the trial court, the date of the decree and what went wrong. It works out the last day under Article 116, adds the Order XLI Rule 3A paragraph if the appeal is late, asks for what is missing, such as the valuation, and never invents a fact: details you have not given stay as marked blanks. Download it in Word or PDF and track the appeal with <a href="/ecourts-case-status">eCourts case status</a>. See also <a href="/plaint-drafting">plaint and petition drafting</a>.</p>`,
+    faq: [
+      { q: 'What is the time limit for a civil first appeal?', a: 'Ninety days to the High Court and thirty days to any other court, from the date of the decree, under Article 116 of the Limitation Act, 1963. The time taken to obtain copies is excluded under Section 12.' },
+      { q: 'Can an appeal be filed against a consent decree?', a: 'No. Section 96(3) CPC bars an appeal from a decree passed by the court with the consent of the parties.' },
+      { q: 'Does filing an appeal stay the decree?', a: 'No. An appeal does not operate as a stay of proceedings under the decree. The appellant must apply for a stay of execution under Order XLI Rule 5 CPC, and the court may ask for security.' },
+    ],
+    sources: [
+      { label: 'Code of Civil Procedure, 1908, Section 96 and Order XLI Rules 1, 3A and 5 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/2191' },
+      { label: 'Limitation Act, 1963, Sections 5 and 12 and Article 116 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/1565' },
+    ],
+    checkedAgainst: 'the Code of Civil Procedure, 1908 and the Limitation Act, 1963',
+    cta: 'Draft a civil appeal with DifAi',
+  },
+  {
+    slug: 'criminal-appeal-format',
+    kind: 'format',
+    crumb: 'Criminal appeal format',
+    updated: '2026-11-30',
+    published: '2026-11-30',
+    draft: true,
+    title: 'Criminal Appeal Format under Section 415 BNSS | DifAi',
+    description: `Criminal appeal format under Section 415 BNSS (old 374 CrPC), with a petition to suspend the sentence. ${FREE}`,
+    h1: 'Criminal appeal format against conviction under Section 415 BNSS',
+    answer:
+      'A criminal appeal asks a higher court to set aside a conviction or reduce the sentence. It is filed under Section 415 of the Bharatiya Nagarik Suraksha Sanhita, 2023 (old Section 374 CrPC): to the High Court after a Sessions trial or a sentence above seven years, otherwise to the Sessions Court. Its parts are the cause title, judgment appealed, facts, grounds, limitation and prayer.',
+    body: `
+<h2>The format</h2>
+<p>This is the order DifAi uses, with the Madras High Court heading as the example. For an appeal from a Magistrate, use the Sessions Court heading and Section 415(3).</p>
+<pre class="format">IN THE HIGH COURT OF JUDICATURE AT MADRAS
+[(MADURAI BENCH), if filed at Madurai]
+(CRIMINAL APPELLATE JURISDICTION)
+[or: IN THE COURT OF THE PRINCIPAL SESSIONS JUDGE, [PLACE]]
+
+CRL.A.[(MD)] No. ______ of [Year]
+
+[Name of the appellant], aged [__] years, [occupation], residing at
+[Address].                                ... APPELLANT/ACCUSED
+
+Vs.
+
+State rep. by the Inspector of Police, [Police station], [District].
+(Crime No. [Crime No.])
+[or, in a private complaint case: [Name of the complainant],
+[address]]                                ... RESPONDENT/COMPLAINANT
+
+MEMORANDUM OF CRIMINAL APPEAL UNDER SECTION 415(2) BNSS
+[Section 415(3) BNSS for an appeal to the Sessions Court]
+
+Criminal Appeal filed under Section 415(2) of the Bharatiya Nagarik
+Suraksha Sanhita, 2023 against the judgment of conviction and
+sentence dated [Date] passed in [S.C. No. / C.C. No. ___ of ___] by
+[Trial court].
+
+MOST RESPECTFULLY SHOWETH:
+
+1. The appellant stands convicted by [Trial court] in [S.C. No. /
+   C.C. No.] by judgment dated [Date] for the offences under
+   [Sections and Act], and sentenced to [sentence and fine].
+
+2. Aggrieved by the said judgment of conviction and sentence, the
+   appellant prefers this appeal on the following among other
+   grounds.
+
+3. THE PROSECUTION CASE AND THE TRIAL: [The charge, the prosecution
+   witnesses, exhibits and material objects, the defence, and the
+   findings of the trial court.]
+
+4. The judgment of the trial court is contrary to law, the weight of
+   evidence and the probabilities of the case.
+
+5. GROUNDS:
+   A. [First ground, e.g. the prosecution failed to prove the charge
+      beyond reasonable doubt.]
+   B. [Second ground.]
+   C. [Further grounds.]
+
+6. This appeal is filed within the period prescribed by Article 115
+   of the Schedule to the Limitation Act, 1963.
+   [If late:] There is a delay of [__] days in filing this appeal, the
+   condonation of which is sought by a separate petition under
+   Section 5 of the Limitation Act, 1963.
+
+7. [The appellant is in custody, undergoing the sentence imposed.]
+
+PRAYER:
+
+It is, therefore, most respectfully prayed that this Hon'ble Court
+may be pleased to allow this appeal, set aside the judgment of
+conviction and sentence dated [Date] passed in [S.C. No. / C.C. No.]
+by [Trial court], acquit the appellant of all the charges, or, in the
+alternative, reduce the sentence imposed on the appellant, and pass
+such other and further orders as this Hon'ble Court may deem fit and
+proper in the circumstances of the case, and thus render justice.
+
+Place: [Place]
+Date:  [Date]                           Counsel for the Appellant
+
+[The petition of appeal is accompanied by a copy of the judgment
+appealed against. An appellant in jail may present it through the
+officer in charge of the jail.]
+
+-----------------------------------------------------------------
+
+IN THE HIGH COURT OF JUDICATURE AT MADRAS
+[(MADURAI BENCH)]
+
+CRL.M.P.[(MD)] No. ______ of [Year]
+in
+CRL.A.[(MD)] No. ______ of [Year]
+
+[Name of the appellant]                      ... PETITIONER
+Vs.
+[Respondent]                                 ... RESPONDENT
+
+PETITION UNDER SECTION 430 BNSS
+
+MOST RESPECTFULLY SHOWETH:
+
+1. The petitioner has preferred the accompanying appeal against the
+   judgment dated [Date] in [S.C. No. / C.C. No.] of [Trial court],
+   by which the petitioner was sentenced to [sentence]. The facts and
+   grounds stated in the appeal may be read as part of this petition.
+
+2. The sentence imposed is imprisonment for a fixed term. The
+   petitioner has been in custody since [Date]. The appeal is not
+   likely to be heard in the near future, and if the sentence is not
+   suspended, the petitioner would have undergone the whole or a
+   substantial part of it before the appeal is heard, rendering the
+   appeal infructuous.
+
+3. The appeal raises substantial and arguable grounds on the
+   appreciation of the evidence, and the petitioner has a fair chance
+   of success.
+
+4. The petitioner undertakes to abide by any condition this Hon'ble
+   Court may impose, to furnish sufficient sureties and to appear
+   whenever required.
+
+PRAYER:
+
+It is, therefore, prayed that this Hon'ble Court may be pleased to
+suspend the sentence imposed by the judgment dated [Date] in [S.C.
+No. / C.C. No.] of [Trial court], pending disposal of the appeal, and
+release the petitioner on bail, and pass such further or other orders
+as this Hon'ble Court may deem fit and proper in the circumstances of
+the case, and thus render justice.
+
+Place: [Place]
+Date:  [Date]                           Counsel for the Petitioner
+
+AFFIDAVIT
+
+I, [Name of the appellant], [age, parentage and address], do hereby
+solemnly affirm and sincerely state as follows:
+
+1. I am the petitioner herein and as such I am well acquainted with
+   the facts of the case.
+2. I have preferred the accompanying appeal against the judgment
+   dated [Date] in [S.C. No. / C.C. No.] of [Trial court], by which I
+   was sentenced to [sentence]. [I have been in custody since [Date].]
+3. The facts stated in the accompanying petition are true and correct
+   to the best of my knowledge, information and belief, and I pray
+   that this Hon'ble Court may be pleased to suspend the sentence
+   pending disposal of the appeal and release me on bail.
+
+Solemnly affirmed at [Place] on this ____ day of ________ [Year]
+and signed in my presence.                           DEPONENT
+
+BEFORE ME,
+ADVOCATE, [PLACE]</pre>
+<h2>Parts of a criminal appeal</h2>
+<table>
+<tr><th>Part</th><th>What to write</th></tr>
+<tr><td>Cause title</td><td>The appellate court, the Crl.A. number left blank, the convicted person as appellant, and the State through the Inspector of Police as respondent. In a private complaint case, such as a cheque bounce case, the complainant is the respondent.</td></tr>
+<tr><td>Judgment appealed against</td><td>The S.C. or C.C. number, the trial court, the date of the judgment, the sections of conviction and the sentence and fine.</td></tr>
+<tr><td>Prosecution case</td><td>The charge, the witnesses and exhibits, the defence and the trial court's findings, in short.</td></tr>
+<tr><td>Grounds</td><td>Lettered A, B, C: for example, contradictions in the evidence, a missing link in circumstantial evidence, a defect in the procedure, or a sentence that is excessive.</td></tr>
+<tr><td>Limitation</td><td>That the appeal is within time under Article 115, or that a petition to condone the delay is filed with it.</td></tr>
+<tr><td>Prayer</td><td>To set aside the conviction and acquit, or in the alternative to reduce the sentence.</td></tr>
+<tr><td>Suspension petition</td><td>A separate petition under Section 430 BNSS, with the appellant's affidavit, to suspend the sentence and grant bail until the appeal is decided.</td></tr>
+</table>
+<h2>Criminal appeal under BNSS or CrPC</h2>
+<table>
+<tr><th>Provision</th><th>BNSS section</th><th>Old CrPC section</th></tr>
+<tr><td>Appeal to the High Court from a Sessions trial, or a sentence above seven years</td><td>415(2)</td><td>374(2)</td></tr>
+<tr><td>Appeal to the Sessions Court from a Magistrate's conviction</td><td>415(3)</td><td>374(3)</td></tr>
+<tr><td>No appeal on a plea of guilty, except on the extent or legality of the sentence</td><td>416</td><td>375</td></tr>
+<tr><td>Petition of appeal, with a copy of the judgment</td><td>423</td><td>382</td></tr>
+<tr><td>Suspension of sentence pending appeal, and bail</td><td>430</td><td>389</td></tr>
+</table>
+<p>The time limit is 60 days for an appeal to the High Court and 30 days for an appeal to any other court, from the date of the sentence. An appeal from a sentence of death has 30 days (Article 115, Limitation Act). See the <a href="/limitation-period-criminal-appeal">limitation period for a criminal appeal</a>. For a trial that began before 1 July 2024, check whether the appeal should cite the BNSS or the CrPC under the saving clause in Section 531 BNSS. DifAi picks the code from the dates of the offence and the proceeding.</p>
+<h2>Criminal appeal format in Word, PDF, Tamil or Hindi</h2>
+<p>DifAi gives the finished appeal and suspension petition as a Word file and as a PDF. An appeal to the Sessions Court can also be translated into any of 11 Indian languages: Hindi, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Bengali, Punjabi, Odia and Assamese. An appeal to the High Court stays in English.</p>
+<h2>Draft it in DifAi</h2>
+<p>Give DifAi the case number, the trial court, the date of the judgment, the sections and the sentence. It checks the forum under Section 415, works out the last day under Article 115, asks for what is missing, and never invents a fact: details you have not given stay as marked blanks. Download it in Word or PDF and track the appeal with <a href="/ecourts-case-status">eCourts case status</a>. See also <a href="/legal-drafting-software-india">legal drafting software</a>.</p>`,
+    faq: [
+      { q: 'Where does an appeal against conviction lie?', a: 'To the High Court if the trial was held by a Sessions Judge or Additional Sessions Judge, or if any court passed a sentence of more than seven years (Section 415(2) BNSS). A conviction by a Magistrate otherwise goes to the Sessions Court (Section 415(3) BNSS).' },
+      { q: 'What is the time limit for a criminal appeal?', a: 'Sixty days to the High Court and thirty days to any other court, from the date of the sentence, under Article 115 of the Limitation Act, 1963. An appeal from a death sentence has thirty days.' },
+      { q: 'Can the sentence be suspended while the appeal is pending?', a: 'Yes. Under Section 430 BNSS (old Section 389 CrPC) the appellate court may, for reasons recorded in writing, suspend the sentence and release the appellant on bail. The trial court can also grant bail to a convict who means to appeal in some cases, such as a person on bail sentenced to three years or less.' },
+    ],
+    sources: [
+      { label: 'Bharatiya Nagarik Suraksha Sanhita, 2023, Sections 415, 416, 423, 430 and 531 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/20099' },
+      { label: 'Limitation Act, 1963, Sections 5 and 12 and Article 115 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/1565' },
+    ],
+    checkedAgainst: 'the Bharatiya Nagarik Suraksha Sanhita, 2023 and the Limitation Act, 1963',
+    cta: 'Draft a criminal appeal with DifAi',
+  },
+  {
+    slug: 'revision-petition-format',
+    kind: 'format',
+    crumb: 'Revision petition format',
+    updated: '2026-11-30',
+    published: '2026-11-30',
+    draft: true,
+    title: 'Revision Petition Format: Civil and Criminal | DifAi',
+    description: `Revision petition format: civil revision under Section 115 CPC, criminal revision under Section 438 BNSS (old 397). ${FREE}`,
+    h1: 'Revision petition format: civil and criminal',
+    answer:
+      'A revision petition asks a superior court to call for the record of a lower court and correct an order passed without jurisdiction, illegally or improperly. A civil revision lies to the High Court under Section 115 CPC. A criminal revision lies to the Sessions Judge or the High Court under Section 438 BNSS (old Section 397 CrPC). It sets out the impugned order, facts, grounds and prayer.',
+    body: `
+<h2>The format: civil revision petition</h2>
+<p>This is the order DifAi uses, with the Madras High Court heading as the example. For another High Court, use that Court's heading and case type.</p>
+<pre class="format">IN THE HIGH COURT OF JUDICATURE AT MADRAS
+[(MADURAI BENCH), if filed at Madurai]
+
+C.R.P.[(PD) / (NPD)] No. ______ of [Year]
+
+[Name of the petitioner], [description and address]
+                                    ... PETITIONER/[Plaintiff / Defendant]
+Vs.
+
+[Name of the respondent], [description and address]
+                                    ... RESPONDENT/[Defendant / Plaintiff]
+
+CIVIL REVISION PETITION UNDER SECTION 115 OF THE CODE OF CIVIL
+PROCEDURE, 1908
+[or: UNDER ARTICLE 227 OF THE CONSTITUTION OF INDIA]
+
+Civil Revision Petition filed under Section 115 of the Code of Civil
+Procedure, 1908 against the order dated [Date] passed in [I.A. No. /
+E.P. No. ___ of ___ in O.S. No. ___ of ___] on the file of [Court
+below].
+
+MOST RESPECTFULLY SHOWETH:
+
+1. This revision is directed against the order dated [Date] passed in
+   [I.A. No. / O.S. No.] on the file of [Court below].
+
+2. The address of the petitioner for the service of all notices and
+   processes is that of the counsel, M/s. [Name], Advocates.
+
+3. FACTS: [The suit, the application, what each side said and what
+   the court below ordered.]
+
+4. No appeal lies against the impugned order. The court below has
+   exercised a jurisdiction not vested in it by law, or failed to
+   exercise a jurisdiction so vested, or acted in the exercise of its
+   jurisdiction illegally or with material irregularity; and the
+   impugned order, had it been made in favour of the petitioner,
+   would have finally disposed of the proceedings.
+   [Under Article 227: The impugned order is an order made in the
+   course of the proceeding. The petitioner invokes the power of
+   superintendence of this Hon'ble Court over the court below, which
+   has acted beyond its jurisdiction or in flagrant disregard of the
+   law, occasioning a failure of justice.]
+
+5. GROUNDS:
+   A. [First ground.]
+   B. [Second ground.]
+   C. [Further grounds.]
+
+6. This revision is filed within ninety days of the impugned order,
+   the period prescribed by Article 131 of the Schedule to the
+   Limitation Act, 1963.
+   [If late: There is a delay of [__] days in filing this revision,
+   the condonation of which is sought by a separate petition under
+   Section 5 of the Limitation Act, 1963.]
+
+PRAYER:
+
+It is, therefore, most respectfully prayed that this Hon'ble Court
+may be pleased to set aside the order dated [Date] passed in [I.A.
+No.] on the file of [Court below] [and allow / dismiss I.A. No. ___],
+and pass such other and further orders as this Hon'ble Court may deem
+fit and proper in the circumstances of the case, and thus render
+justice.
+
+INTERIM PRAYER:
+
+[Pending disposal of this Civil Revision Petition, to stay all
+further proceedings in [O.S. No.] on the file of [Court below].]
+
+Place: [Place]
+Date:  [Date]                           Counsel for the Petitioner
+
+[File the certified copy of the impugned order with the revision.
+The interim stay is moved by a separate C.M.P. under Section 151 CPC
+with the petitioner's affidavit.]</pre>
+<h2>The format: criminal revision petition</h2>
+<pre class="format">IN THE HIGH COURT OF JUDICATURE AT MADRAS
+[(MADURAI BENCH), if filed at Madurai]
+(CRIMINAL REVISIONAL JURISDICTION)
+[or: IN THE COURT OF THE PRINCIPAL SESSIONS JUDGE, [PLACE]]
+
+CRL.R.C.[(MD)] No. ______ of [Year]
+[CRL.R.P. No. ______ of [Year], before the Sessions Court]
+
+[Name of the petitioner], [description and address]
+                                    ... PETITIONER/[Accused / Complainant]
+Vs.
+
+[State rep. by the Inspector of Police, [Police station], [District]
+/ Name of the other party]                  ... RESPONDENT
+
+CRIMINAL REVISION PETITION UNDER SECTIONS 438 AND 442 BNSS
+[Sections 438 and 440 BNSS before the Sessions Judge]
+
+Criminal Revision filed under Sections 438 and 442 of the Bharatiya
+Nagarik Suraksha Sanhita, 2023 to call for the records and set aside
+the [judgment / order] dated [Date] passed by [Court below] in
+[Crl.A. No. / C.C. No. / Crl.M.P. No.].
+
+MOST RESPECTFULLY SHOWETH:
+
+1. This revision is directed against the [judgment / order] dated
+   [Date] passed by [Court below] in [case number], which is not an
+   interlocutory order.
+   [Where the petitioner stands convicted: The petitioner stands
+   convicted for the offences under [Sections and Act].]
+
+2. The address of the petitioner for the service of all notices and
+   processes is that of the counsel, M/s. [Name], Advocates.
+
+3. FACTS: [The case, the order of the trial court and, where there
+   was an appeal, the order of the appellate court.]
+
+4. The impugned order suffers from illegality, impropriety and
+   incorrectness which call for the exercise of the revisional
+   jurisdiction of this Hon'ble Court.
+
+5. GROUNDS:
+   A. [First ground.]
+   B. [Second ground.]
+   C. [Further grounds.]
+
+6. No appeal lies against the impugned order, and the petitioner has
+   not applied in revision against it before any other court.
+
+7. This revision is filed within the period of ninety days prescribed
+   by Article 131 of the Schedule to the Limitation Act, 1963.
+   [If late: a separate petition under Section 5 of the Limitation
+   Act, 1963 is filed to condone the delay of [__] days.]
+
+PRAYER:
+
+It is, therefore, most respectfully prayed that this Hon'ble Court
+may be pleased to call for the records relating to the [judgment /
+order] dated [Date] passed by [Court below] in [case number], set
+aside the same [and acquit the petitioner of the offences under
+____], and pass such other and further orders as this Hon'ble Court
+may deem fit and proper in the circumstances of the case, and thus
+render justice.
+
+Place: [Place]
+Date:  [Date]                           Counsel for the Petitioner
+
+[File the certified copy of the impugned order with the revision.
+Where the petitioner is serving a sentence, a petition under Section
+430 read with Section 442 BNSS to suspend it is filed with the
+revision, with the petitioner's affidavit.]</pre>
+<h2>Parts of a revision petition</h2>
+<table>
+<tr><th>Part</th><th>What to write</th></tr>
+<tr><td>Cause title</td><td>The revisional court, the case number left blank, and the parties with their position in the court below.</td></tr>
+<tr><td>Impugned order</td><td>What the order is, its date, the court that passed it and the case it was passed in.</td></tr>
+<tr><td>Facts</td><td>How the order came to be passed, in date order.</td></tr>
+<tr><td>Jurisdiction paragraph</td><td>Civil: that no appeal lies and the court below erred in jurisdiction or acted illegally or with material irregularity. Criminal: that the order is not interlocutory and is illegal, improper or incorrect.</td></tr>
+<tr><td>Grounds</td><td>Lettered A, B, C, each a distinct legal error in the order.</td></tr>
+<tr><td>Limitation</td><td>That the revision is within 90 days under Article 131, or that a delay petition is filed with it.</td></tr>
+<tr><td>Prayer and interim prayer</td><td>To set aside the order, and a stay of the proceedings below (civil) or suspension of sentence (criminal) by a separate petition.</td></tr>
+</table>
+<h2>Civil and criminal revision: the rules</h2>
+<table>
+<tr><th>Point</th><th>Civil revision</th><th>Criminal revision</th></tr>
+<tr><td>Provision</td><td>Section 115 CPC</td><td>Section 438 BNSS, with Section 440 (Sessions Judge) or Section 442 (High Court). Old Sections 397, 399 and 401 CrPC.</td></tr>
+<tr><td>Which court</td><td>The High Court only</td><td>The Sessions Judge or the High Court. Once a person has applied to one, that person cannot apply again to the other (Section 438(3) BNSS).</td></tr>
+<tr><td>Against what</td><td>A case decided by a subordinate court in which no appeal lies, on a jurisdictional error, illegality or material irregularity</td><td>Any finding, sentence or order of an inferior criminal court, on its correctness, legality or propriety</td></tr>
+<tr><td>Interlocutory orders</td><td>Only if the order, had it gone the applicant's way, would have finally disposed of the suit or proceeding. Otherwise, consider Article 227.</td><td>No revision lies (Section 438(2) BNSS)</td></tr>
+<tr><td>Where an appeal lies</td><td>No revision (Section 115(2) CPC)</td><td>No revision at the instance of a party who could have appealed and did not (Section 442(4) BNSS)</td></tr>
+<tr><td>Time limit</td><td>90 days from the order (Article 131, Limitation Act)</td><td>90 days from the order or sentence (Article 131, Limitation Act)</td></tr>
+<tr><td>Stay</td><td>The revision does not stay the suit unless the High Court stays it (Section 115(3) CPC)</td><td>Suspension of sentence by a petition under Section 430 read with Section 442 BNSS</td></tr>
+<tr><td>Madras High Court case type</td><td>C.R.P.(PD) or C.R.P.(NPD)</td><td>Crl.R.C.; before the Sessions Court, Crl.R.P.</td></tr>
+</table>
+<p>Some States have amended Section 115 CPC, so check the local amendment. No civil revision lies against an interlocutory order of a Commercial Court (Section 8, Commercial Courts Act, 2015). In a criminal revision, the High Court cannot convert a finding of acquittal into one of conviction. For the counting rules, see the <a href="/limitation-period-revision-petition">limitation period for a revision petition</a>.</p>
+<h2>Revision petition format in Word, PDF, Tamil or Hindi</h2>
+<p>DifAi gives the finished revision petition as a Word file and as a PDF. A civil revision is filed only in the High Court, so it stays in English, as does a criminal revision in the High Court. A criminal revision before the Sessions Court can also be translated into any of 11 Indian languages: Hindi, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Bengali, Punjabi, Odia and Assamese.</p>
+<h2>Draft it in DifAi</h2>
+<p>Tell DifAi which order you want revised, when and by which court it was passed, and what went wrong. It checks that a revision lies and not an appeal, works out the 90 days, asks for what is missing, and never invents a fact: details you have not given stay as marked blanks. Download it in Word or PDF and follow the case with <a href="/ecourts-case-status">eCourts case status</a>. Track the deadline with the <a href="/limitation-calculator">limitation calculator</a>.</p>`,
+    faq: [
+      { q: 'What is the difference between a revision and an appeal?', a: 'An appeal is a right given by statute and reopens facts and law. A revision is a supervisory power: the higher court calls for the record and corrects errors of jurisdiction, illegality or impropriety. Where an appeal lies, a revision generally does not.' },
+      { q: 'Can a revision be filed against an interlocutory order?', a: 'In a criminal case, no: Section 438(2) BNSS bars it. In a civil case, only if the order, had it gone the applicant\'s way, would have finally disposed of the suit or proceeding. Other interlocutory orders are usually challenged under Article 227.' },
+      { q: 'What is the time limit for a revision petition?', a: 'Ninety days from the date of the decree, order or sentence, for both civil and criminal revisions, under Article 131 of the Limitation Act, 1963. The court may condone delay under Section 5.' },
+    ],
+    sources: [
+      { label: 'Code of Civil Procedure, 1908, Section 115 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/2191' },
+      { label: 'Bharatiya Nagarik Suraksha Sanhita, 2023, Sections 438, 440, 442 and 430 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/20099' },
+      { label: 'Limitation Act, 1963, Section 5 and Article 131 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/1565' },
+    ],
+    checkedAgainst: 'the Code of Civil Procedure, 1908, the Bharatiya Nagarik Suraksha Sanhita, 2023 and the Limitation Act, 1963',
+    cta: 'Draft a revision petition with DifAi',
+  },
+  {
+    slug: 'cheque-bounce-notice-reply-format',
+    kind: 'format',
+    crumb: 'Cheque bounce notice reply format',
+    updated: '2026-11-30',
+    published: '2026-11-30',
+    draft: true,
+    title: 'Cheque Bounce Notice Reply Format (Section 138) | DifAi',
+    description: `Reply to a Section 138 cheque bounce notice: denial of debt, security cheque defence, demand to return the cheque. ${FREE}`,
+    h1: 'Reply to cheque bounce notice format (Section 138 NI Act)',
+    answer:
+      "A reply to a cheque bounce notice is the drawer's advocate's letter answering the payee's demand notice under Section 138 of the Negotiable Instruments Act, 1881. No law requires a reply, but it records the defence early. It denies that the cheque was issued for a legally enforceable debt, gives the true facts, such as a security cheque, and asks for the cheque back.",
+    body: `
+<h2>The format</h2>
+<pre class="format">REPLY TO LEGAL NOTICE UNDER SECTION 138 OF THE NEGOTIABLE
+INSTRUMENTS ACT, 1881
+
+[Name of the advocate]
+Advocate
+[Chamber address]
+Ph. [Phone number]
+
+By [Registered Post with Acknowledgment Due / Speed Post]
+Dated: [Date of reply]
+
+To,
+[Name of the payee's advocate], Advocate,
+[Address]
+
+SUB: Reply to your legal notice dated [Date of notice] under Section
+138 of the Negotiable Instruments Act, 1881, issued on behalf of
+[Name of the payee].
+
+Dear Sir / Madam,
+
+Your legal notice dated [Date of notice] has been placed before me by
+my client [Name of the drawer], residing at [Address], and I am
+instructed to reply on behalf of my client as under:
+
+A. That the notice under reply contains false and frivolous facts and
+   deserves to be withdrawn, as no claim is made out against my
+   client. All the averments in the notice are denied, except those
+   specifically admitted in this reply.
+
+B. That the true facts are: [How and when the cheque came into your
+   client's hands, e.g. a signed cheque given on [Date] as security
+   for ____; the transaction it related to; payments already made,
+   with dates and modes; and why no amount is due.]
+
+C. That it is specifically denied that Cheque No. [Cheque No.] dated
+   [Date] for Rs. [Amount] drawn on [Bank and branch] was issued by my
+   client in discharge of any legally enforceable debt or other
+   liability towards your client.
+
+D. That my client denies any liability whatsoever towards your
+   client. [The averments in paragraph [__] of the notice are false
+   and denied, because ____.]
+
+E. That your client is called upon to return the said cheque [and
+   the other signed cheques / documents held by him] to my client
+   within [7] days of receipt of this reply.
+
+In view of the aforesaid facts, your client is advised to withdraw the
+said notice and to return the said cheque to my client within [7]
+days of receipt of this reply, and not to drag my client into
+frivolous litigation, failing which my client shall be constrained to
+contest the same and to proceed against your client under the
+relevant provisions of law, at the costs, risks and consequences of
+your client.
+
+Yours sincerely,
+
+[Name of the advocate]
+Advocate
+Place: [Place]
+
+Copy kept in my office for future reference and use.</pre>
+<h2>Parts of a reply to a cheque bounce notice</h2>
+<table>
+<tr><th>Part</th><th>What to write</th></tr>
+<tr><td>Letterhead and dispatch</td><td>The advocate's name, address and phone, the mode of dispatch, and the date of the reply.</td></tr>
+<tr><td>Addressee and subject</td><td>The payee's advocate who sent the notice, and the date of the notice being answered.</td></tr>
+<tr><td>Instructions</td><td>That the notice was placed before you by the drawer, named with address.</td></tr>
+<tr><td>General denial</td><td>That the notice is false and every averment not admitted is denied.</td></tr>
+<tr><td>True facts</td><td>Why the payee holds the cheque, what it was given for, what has been paid, and why nothing is due. This is the heart of the reply.</td></tr>
+<tr><td>Specific denial</td><td>That the cheque, identified by number, date, amount and bank, was not issued for a legally enforceable debt or liability.</td></tr>
+<tr><td>Return of the cheque</td><td>A demand that the cheque and any other signed cheques or documents be returned within a stated time.</td></tr>
+<tr><td>Closing</td><td>A call to withdraw the notice, and that the drawer will contest any case.</td></tr>
+</table>
+<h2>Defences to set out in the reply</h2>
+<table>
+<tr><th>Defence</th><th>What to state</th></tr>
+<tr><td>Security cheque</td><td>What the cheque secured, when it was given, and that no amount was actually due when it was presented. A cheque given as security can still found a complaint if the debt was due on presentation, so give the facts, not just the word "security".</td></tr>
+<tr><td>No legally enforceable debt</td><td>That the amount was never lent or owed, was already repaid, or is not recoverable in law, with the facts that show it.</td></tr>
+<tr><td>Amount already paid</td><td>Each payment, with its date and mode, and that the cheque amount was not due when presented.</td></tr>
+<tr><td>Blank cheque filled in</td><td>When and why a signed blank cheque was handed over, and that the amount and date were filled in without authority. A signature on a blank cheque does not by itself rebut the presumption, so state the facts precisely.</td></tr>
+<tr><td>Defects in the notice</td><td>For example, a notice sent more than 30 days after the bank's return memo, or a demand for a sum different from the cheque amount.</td></tr>
+</table>
+<p>Under Section 139 of the NI Act, the court presumes that the holder received the cheque for the discharge of a debt or liability, unless the contrary is proved. A reply alone does not rebut that presumption, but a prompt, specific reply puts the defence on record before any complaint is filed. If the amount is in fact due, paying the cheque amount within 15 days of receiving the notice means no offence under Section 138 is made out; sending a reply does not stop those 15 days running. See the <a href="/cheque-bounce-notice-section-138">Section 138 notice timeline</a>.</p>
+<h2>After the reply</h2>
+<p>If the drawer does not pay within the 15 days, the payee may file a complaint within one month after those 15 days end (Section 142(1)(b)). See the <a href="/limitation-period-cheque-bounce-complaint">limitation for a cheque bounce complaint</a>. The offence is compoundable (Section 147), so the parties can settle at any stage of the case.</p>
+<h2>Cheque bounce notice reply format in Word, PDF, Tamil or Hindi</h2>
+<p>DifAi gives the finished reply as a Word file and as a PDF. A reply notice is not a High Court document, so it can also be translated into any of 11 Indian languages: Hindi, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Bengali, Punjabi, Odia and Assamese.</p>
+<h2>Draft it in DifAi</h2>
+<p>Give DifAi the notice you received and your client's version: why the cheque was given and why nothing is due. It writes the denials and the true facts, asks for what is missing, such as the cheque number or the payments made, and never invents a fact: details you have not given stay as marked blanks. Download it in Word or PDF. See also <a href="/legal-notice-drafting">legal notice drafting</a>.</p>`,
+    faq: [
+      { q: 'Is it compulsory to reply to a cheque bounce notice?', a: 'No. The NI Act does not require a reply. But a specific reply records the defence early, before any complaint is filed, and asks for the cheque back.' },
+      { q: 'What is the time limit to reply to a Section 138 notice?', a: 'There is no fixed time to reply. What matters is the 15 days from receipt of the notice: if the cheque amount is paid within them, no offence under Section 138 is made out. A reply does not extend that period.' },
+      { q: 'Is a security cheque a defence to a Section 138 notice?', a: 'It depends on the facts. If no debt was due when the cheque was presented, that is a defence. If the debt it secured had become due, a complaint can still lie. State exactly what the cheque secured and what was due.' },
+    ],
+    sources: [
+      { label: 'Negotiable Instruments Act, 1881, Sections 138, 139, 142 and 147 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/2189' },
+    ],
+    checkedAgainst: 'the Negotiable Instruments Act, 1881, Sections 138, 139, 142 and 147',
+    cta: 'Draft a cheque bounce notice reply with DifAi',
+  },
+  {
+    slug: 'specific-performance-suit-format',
+    kind: 'format',
+    crumb: 'Specific performance suit format',
+    updated: '2026-11-30',
+    published: '2026-11-30',
+    draft: true,
+    title: 'Specific Performance Suit Format (SRA s.10, 16) | DifAi',
+    description: `Plaint for specific performance of an agreement for sale: readiness and willingness, Article 54, refund prayer. ${FREE}`,
+    h1: 'Specific performance suit format (agreement for sale)',
+    answer:
+      'A suit for specific performance asks the civil court to compel the seller to execute the sale deed promised in an agreement for sale. It is a plaint under Order VII Rule 1 CPC for relief under Section 10 of the Specific Relief Act, 1963. It pleads the agreement, advance, refusal, legal notice, readiness and willingness under Section 16(c), cause of action, limitation, valuation and the prayer.',
+    body: `
+<h2>The format</h2>
+<p>This is the order DifAi uses for a buyer\'s suit against a seller who will not complete the sale. Every fact is a [bracketed] blank.</p>
+<pre class="format">IN THE COURT OF THE [PRINCIPAL SUBORDINATE JUDGE / DISTRICT JUDGE], [PLACE]
+
+O.S. No. ______ of [Year]
+
+[Name of the plaintiff], [son / daughter / wife] of [Name],
+aged about [__] years, residing at [full address].   ... Plaintiff
+
+-Vs-
+
+[Name of the defendant], [son / daughter / wife] of [Name],
+aged about [__] years, residing at [full address].   ... Defendant
+
+PLAINT FILED UNDER ORDER VII RULE 1 OF THE CODE OF CIVIL PROCEDURE,
+1908 FOR SPECIFIC PERFORMANCE OF CONTRACT
+
+MOST RESPECTFULLY SHOWETH:
+
+1. The plaintiff is [description of the plaintiff].
+
+2. The defendant is the absolute owner of the property bearing
+   [survey number / door number, village, taluk] (hereinafter
+   referred to as the suit property), more fully described in the
+   Schedule below.
+
+3. On [date of the agreement], the plaintiff and the defendant entered
+   into [an agreement in writing / a registered agreement of sale,
+   Document No. ___ of ____, Sub-Registrar Office, ______], by which
+   the defendant agreed to sell the suit property to the plaintiff for
+   Rs. [total consideration]/-.
+
+4. The plaintiff paid Rs. [amount]/- to the defendant as earnest money
+   on [date] by [mode]. The balance of Rs. [amount]/- was to be paid at
+   the time of execution of the sale deed, [on or before (date fixed
+   for performance) / within (period) from the agreement].
+
+5. [How the defendant avoided or refused to perform: requests made by
+   the plaintiff, the defendant\'s replies, any attempt to sell to
+   others, with dates.]
+
+6. The plaintiff issued a legal notice dated [date], served on [date],
+   calling upon the defendant to receive the balance and execute the
+   sale deed. [The defendant sent a reply dated (date) / The defendant
+   has neither replied nor complied.]
+
+7. READINESS AND WILLINGNESS: The plaintiff has always been and is
+   still ready and willing to perform his/her part of the agreement by
+   paying the balance of Rs. [amount]/- [and has the funds: (bank
+   balance / loan sanction / other proof)]. [Steps taken to show it,
+   with dates.] (Section 16(c) of the Specific Relief Act, 1963.)
+
+8. CAUSE OF ACTION: The cause of action arose on [date of the
+   agreement], on [date fixed for performance / date the plaintiff had
+   notice of refusal] and on [date of the legal notice], at [place],
+   and is still subsisting as the defendant has refused to perform.
+
+9. LIMITATION: The suit is within time under Article 54 of the
+   Schedule to the Limitation Act, 1963: three years from [the date
+   fixed for performance, (date) / the date the plaintiff had notice
+   that performance was refused, (date)].
+
+10. JURISDICTION: This Court has territorial jurisdiction under
+    Section 16 of the Code of Civil Procedure, 1908, as the suit
+    property is situate within its limits, and pecuniary jurisdiction,
+    the suit being valued at Rs. [amount]/-.
+
+11. VALUATION AND COURT FEE: The suit is valued on the amount of the
+    consideration, Rs. [amount]/-, under [section of the State court
+    fees and suits valuation Act] [, together with the fee for the
+    relief of injunction], and court fee of Rs. [amount]/- is paid.
+
+PRAYER:
+
+It is, therefore, most respectfully prayed that this Hon\'ble Court
+may be pleased to:
+(a) pass a decree of specific performance of the agreement dated
+    [date], directing the defendant to receive the balance of
+    Rs. [amount]/-, execute the sale deed in favour of the plaintiff
+    and hand over possession of the suit property [, and in default,
+    to have the sale deed executed through this Hon\'ble Court];
+[(b) in the alternative, if specific performance is refused, direct
+    the defendant to refund the earnest money of Rs. [amount]/- with
+    interest at [__]% per annum from [date of payment] till
+    realisation (Section 22(1)(b) of the Specific Relief Act, 1963);]
+[(c) grant a permanent injunction restraining the defendant, his/her
+    men and agents from alienating or encumbering the suit property
+    to any third party;]
+(d) award the costs of the suit; and
+(e) pass such further or other orders as this Hon\'ble Court may deem
+    fit and proper, and thus render justice.
+
+                                                    PLAINTIFF
+Place: [Place]
+Date:  [Date]                           Counsel for the Plaintiff
+
+VERIFICATION:
+Verified at [place] on this [date] that the contents of paras 1 to
+[__] of the plaint are true to my knowledge, the remaining paras are
+true on information received and believed to be true, and the last
+para is the humble prayer to this Hon\'ble Court.
+
+                                                    PLAINTIFF
+
+[The plaint is supported by an affidavit of the plaintiff.]
+
+SCHEDULE OF THE SUIT PROPERTY
+[Registration district, sub-district, village, survey number,
+extent, door number and the four boundaries.]</pre>
+<h2>Parts of a specific performance suit</h2>
+<table>
+<tr><th>Part</th><th>What to write</th></tr>
+<tr><td>Cause title</td><td>The court, the suit number left blank, and the buyer and seller with parentage, age and address.</td></tr>
+<tr><td>The agreement</td><td>Its date, whether it is registered, its document number if any, and the total price. DifAi will not draft the suit without a written agreement identified by date.</td></tr>
+<tr><td>Earnest money and balance</td><td>What was paid, when and how, and the balance. Earnest plus balance must equal the price; DifAi checks the sum.</td></tr>
+<tr><td>Refusal and notice</td><td>How the seller avoided the sale, and the legal notice with its dates of issue and service and any reply.</td></tr>
+<tr><td>Readiness and willingness</td><td>A separate paragraph that the plaintiff has always been and still is ready and willing, with the proof of funds. DifAi refuses to draft a suit silent on it.</td></tr>
+<tr><td>Cause of action and limitation</td><td>The date and place, and Article 54 with the date time runs from.</td></tr>
+<tr><td>Jurisdiction, valuation and court fee</td><td>Section 16 CPC (property within the court\'s limits), the value on the consideration, and the fee under the State\'s court fees law.</td></tr>
+<tr><td>Prayer</td><td>Specific performance with execution of the sale deed and possession, and, if wanted, refund of earnest money in the alternative and an injunction against alienation.</td></tr>
+<tr><td>Verification, affidavit and schedule</td><td>Order VI Rule 15 verification, the supporting affidavit, and the property schedule with boundaries.</td></tr>
+</table>
+<h2>Specific performance after the 2018 amendment</h2>
+<ul>
+<li><strong>Relief is no longer discretionary.</strong> Section 10 of the Specific Relief Act, as amended in 2018, says the court shall enforce specific performance, subject only to Section 11(2), Section 14 and Section 16. The old discretion under Section 20 was removed.</li>
+<li><strong>Readiness and willingness (Section 16(c)).</strong> Relief is barred to a plaintiff who fails to prove that he has performed, or has always been ready and willing to perform, the essential terms he had to perform. Plead it in its own paragraph and prove it with evidence of funds. The plaintiff need not tender or deposit the money unless the court directs.</li>
+<li><strong>Possession and refund must be claimed (Section 22).</strong> Possession, and refund of the earnest money if specific performance is refused, are granted only if specifically claimed. Ask for them in the plaint. The court may allow an amendment at any stage to add them.</li>
+<li><strong>Compensation (Section 21).</strong> Compensation for breach, in addition to or instead of performance, must also be claimed in the plaint.</li>
+<li><strong>Time limit for trial (Section 20C).</strong> Suits under the Act are to be disposed of within twelve months from service of summons on the defendant, extendable by up to six months with reasons.</li>
+<li><strong>Unregistered agreement.</strong> Under the proviso to Section 49 of the Registration Act, 1908, an unregistered agreement can be received as evidence of the contract in a suit for specific performance.</li>
+<li><strong>Limitation.</strong> Three years under Article 54 of the Limitation Act, 1963: see the <a href="/limitation-period-specific-performance">limitation period for specific performance</a>.</li>
+</ul>
+<h2>Specific performance suit format in Word, PDF, Tamil or Hindi</h2>
+<p>DifAi gives the finished plaint as a Word file and as a PDF. A suit in a Subordinate Judge\'s or District Court can also be translated into any of 11 Indian languages: Hindi, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Bengali, Punjabi, Odia and Assamese. A suit on the original side of a High Court stays in English.</p>
+<h2>Draft it in DifAi</h2>
+<p>Describe the agreement, the payments and how the seller backed out. DifAi asks for what is missing, checks the price arithmetic and the Article 54 period, and never invents facts: anything you have not given stays as a marked blank. Download the plaint in Word or PDF. See <a href="/plaint-drafting">plaint drafting</a>.</p>`,
+    faq: [
+      { q: 'Is specific performance still a discretionary relief?', a: 'No. Since the 2018 amendment, Section 10 of the Specific Relief Act, 1963 says the court shall enforce specific performance, subject to Section 11(2), Section 14 and Section 16.' },
+      { q: 'What does readiness and willingness mean in a specific performance suit?', a: 'Under Section 16(c), the plaintiff must prove that he has performed, or has always been ready and willing to perform, his essential terms, such as paying the balance. Plead it expressly and show the funds.' },
+      { q: 'What is the limitation for a suit for specific performance?', a: 'Three years under Article 54 of the Limitation Act, 1963: from the date fixed for performance or, if none is fixed, from when the plaintiff has notice that performance is refused.' },
+    ],
+    sources: [
+      { label: 'Specific Relief Act, 1963, Sections 10, 16, 20C, 21 and 22 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/1583' },
+      { label: 'Code of Civil Procedure, 1908, Section 16, Order VI Rule 15 and Order VII Rule 1 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/2191' },
+      { label: 'Limitation Act, 1963, Article 54 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/1565' },
+      { label: 'Registration Act, 1908, Section 49 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/2190' },
+    ],
+    checkedAgainst: 'the Specific Relief Act, 1963 (as amended in 2018), the Code of Civil Procedure, 1908, the Limitation Act, 1963 and the Registration Act, 1908',
+    cta: 'Draft a specific performance suit with DifAi',
+  },
+  {
+    slug: 'permanent-injunction-suit-format',
+    kind: 'format',
+    crumb: 'Permanent injunction suit format',
+    updated: '2026-11-30',
+    published: '2026-11-30',
+    draft: true,
+    title: 'Permanent Injunction Suit Format (SRA s.38) | DifAi',
+    description: `Suit for permanent injunction to protect possession: settled possession, the threat, valuation, specific prayer. ${FREE}`,
+    h1: 'Permanent injunction suit format',
+    answer:
+      'A suit for permanent injunction asks the civil court for a decree forever restraining the defendant from a specific act, usually interfering with the plaintiff\'s possession of property. It is a plaint under Order VII Rule 1 CPC for relief under Sections 37(2) and 38 of the Specific Relief Act, 1963. It pleads possession and its basis, the threat, cause of action, valuation, jurisdiction and a precise prayer.',
+    body: `
+<h2>The format</h2>
+<p>This is the order DifAi uses for a bare injunction suit by a plaintiff in settled possession, before a District Munsif. Every fact is a [bracketed] blank.</p>
+<pre class="format">IN THE COURT OF THE [PRINCIPAL DISTRICT MUNSIF], [PLACE]
+
+O.S. No. ______ of [Year]
+
+[Name of the plaintiff], [son / daughter / wife] of [Name],
+aged about [__] years, [occupation],
+residing at [full address].                          ... Plaintiff
+
+-Vs-
+
+1. [Name of the defendant 1], [relationship to the plaintiff, if
+   any], residing at [address].
+2. [Name of the defendant 2], residing at [address]. ... Defendants
+
+PLAINT FILED UNDER ORDER VII RULE 1 OF THE CODE OF CIVIL PROCEDURE,
+1908 FOR PERMANENT INJUNCTION
+
+MOST RESPECTFULLY SHOWETH:
+
+1. The plaintiff is in settled possession of the suit property,
+   namely [description], more fully described in the Schedule below.
+   Basis of possession: [title deed / patta / partition / lease, with
+   date and number; tax receipts, electricity connection and other
+   proof of possession].
+
+2. [What the defendants did or threatened to do, with dates: e.g. on
+   (date) the defendants attempted to trespass into the suit property
+   and threatened to dispossess the plaintiff.]
+
+[2A. The plaintiff lodged a complaint at [police station] on [date],
+    but no action was taken.]
+
+3. The plaintiff has no other efficacious remedy except to approach
+   this Hon\'ble Court for the relief of injunction against the
+   defendants.
+
+4. CAUSE OF ACTION: The cause of action arose on [date] at [place],
+   when the defendants threatened to disturb the plaintiff\'s
+   possession, and is a continuing one.
+
+5. VALUATION AND COURT FEE: The suit is for a bare injunction and is
+   valued under [section of the State court fees and suits valuation
+   Act] at Rs. [amount]/- for the purposes of court fee and
+   jurisdiction, and court fee of Rs. [amount]/- is paid. The suit, so
+   valued, is within the pecuniary jurisdiction of this Hon\'ble Court.
+
+6. JURISDICTION: This Hon\'ble Court has territorial jurisdiction as
+   [the suit property is situate within its limits].
+
+PRAYER:
+
+It is, therefore, most respectfully prayed that this Hon\'ble Court
+may be pleased to:
+(a) pass a decree for permanent injunction in favour of the
+    plaintiff, restraining the defendants, their men, agents, servants
+    and all persons claiming under them from [the specific act, e.g.
+    trespassing into or interfering with the plaintiff\'s peaceful
+    possession and enjoyment of the suit property];
+(b) award the costs of the suit; and
+(c) pass such further or other orders as this Hon\'ble Court may deem
+    fit and proper, and thus render justice.
+
+                                                    PLAINTIFF
+Place: [Place]
+Date:  [Date]                           Counsel for the Plaintiff
+
+VERIFICATION:
+Verified at [place] on this [date] that the contents of paras 1 to
+[__] of the plaint are true to my knowledge, the remaining paras are
+true on information received and believed to be true, and the last
+para is the humble prayer to this Hon\'ble Court.
+
+                                                    PLAINTIFF
+
+SCHEDULE OF THE SUIT PROPERTY
+[Registration district, sub-registration district, taluk, village,
+survey number, extent, door number, and the four boundaries.]
+
+[This plaint is supported by an affidavit of the plaintiff.]</pre>
+<h2>Parts of a permanent injunction suit</h2>
+<table>
+<tr><th>Part</th><th>What to write</th></tr>
+<tr><td>Cause title</td><td>The court, the suit number left blank, the plaintiff with parentage, age, occupation and address, and each defendant, with any relationship to the plaintiff.</td></tr>
+<tr><td>Possession</td><td>That the plaintiff is in settled possession and on what basis, with the documents that prove it. DifAi will not draft the suit without it.</td></tr>
+<tr><td>The threat</td><td>What the defendants did or threatened, on which dates. A police complaint and its result, if any.</td></tr>
+<tr><td>No other remedy</td><td>That an injunction is the only efficacious relief.</td></tr>
+<tr><td>Cause of action</td><td>The date and the place, and that it continues.</td></tr>
+<tr><td>Valuation and court fee</td><td>The value for a bare injunction and the fee under the State\'s court fees law, and that the suit is within the court\'s pecuniary limit.</td></tr>
+<tr><td>Jurisdiction</td><td>Why the court has territorial jurisdiction, usually that the property lies within its limits.</td></tr>
+<tr><td>Prayer</td><td>The exact act to be restrained. "Restrain the defendants" alone is too vague, and DifAi will not draft it.</td></tr>
+<tr><td>Verification, schedule and affidavit</td><td>Order VI Rule 15 verification, the property schedule with boundaries, and the supporting affidavit.</td></tr>
+</table>
+<h2>The interim application filed with the suit</h2>
+<p>A permanent injunction is granted only by the decree at the end of the trial. To protect possession meanwhile, the plaintiff files, along with the plaint, an interlocutory application for a temporary injunction under Order XXXIX Rules 1 and 2 read with Section 151 CPC, supported by an affidavit. It pleads a prima facie case, the balance of convenience and irreparable injury, and asks for the same restraint "pending disposal of the suit", often ad-interim at the first hearing. DifAi drafts that application as a separate document.</p>
+<table>
+<tr><th></th><th>Permanent injunction</th><th>Temporary injunction</th></tr>
+<tr><td>Granted by</td><td>Decree, after hearing the suit on merits (Section 37(2) SRA)</td><td>Order on an interlocutory application (Section 37(1) SRA, Order XXXIX CPC)</td></tr>
+<tr><td>Lasts</td><td>For good</td><td>Until disposal of the suit or further orders</td></tr>
+<tr><td>Document</td><td>Plaint</td><td>I.A. with affidavit</td></tr>
+</table>
+<h2>When a permanent injunction is granted or refused</h2>
+<ul>
+<li><strong>Section 38.</strong> A perpetual injunction may be granted to prevent the breach of an obligation in the plaintiff\'s favour. Where the defendant invades or threatens the plaintiff\'s right to or enjoyment of property, it may be granted where there is no standard for measuring the damage, where money would not be adequate relief, or where it prevents a multiplicity of suits.</li>
+<li><strong>Title in dispute (Section 34).</strong> If the defendant denies the plaintiff\'s title, a bare injunction may not be enough. Consider a suit for declaration of title with injunction, and plead title and its documents.</li>
+<li><strong>Mandatory injunction (Section 39).</strong> To compel the defendant to undo something, such as removing a construction, ask for a mandatory injunction as well.</li>
+<li><strong>Section 41.</strong> An injunction is refused where equally efficacious relief can be had by another usual mode of proceeding, where the plaintiff\'s own conduct disentitles him, or where he has no personal interest in the matter.</li>
+</ul>
+<h2>Permanent injunction suit format in Word, PDF, Tamil or Hindi</h2>
+<p>DifAi gives the finished plaint as a Word file and as a PDF. An injunction suit in a District Munsif or other civil court below the High Court can also be translated into any of 11 Indian languages: Hindi, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Bengali, Punjabi, Odia and Assamese. A suit on the original side of a High Court stays in English.</p>
+<h2>Draft it in DifAi</h2>
+<p>Describe the property, how the plaintiff came to possess it and what the defendants are doing. DifAi asks for what is missing, such as the schedule or the exact act to restrain, and never invents a fact: what you have not told it stays as a marked blank. Download the plaint in Word or PDF. See <a href="/plaint-drafting">plaint drafting</a>, and track the suit once filed with <a href="/ecourts-case-status">eCourts case status</a>.</p>`,
+    faq: [
+      { q: 'Which law governs a suit for permanent injunction?', a: 'Sections 36 to 42 of the Specific Relief Act, 1963. Section 37(2) says a perpetual injunction is granted by a decree made at the hearing and on the merits, and Section 38 sets out when it may be granted.' },
+      { q: 'What is the difference between a permanent and a temporary injunction?', a: 'A permanent injunction is part of the final decree and lasts for good. A temporary injunction is granted on an interlocutory application under Order XXXIX CPC and lasts until the suit is decided or the court orders otherwise.' },
+      { q: 'Can I file only for injunction if the defendant disputes my title?', a: 'A bare injunction suit rests on possession. If title is seriously disputed, a suit for declaration of title with injunction under Section 34 of the Specific Relief Act is usually the safer course.' },
+    ],
+    sources: [
+      { label: 'Specific Relief Act, 1963, Sections 34 and 36 to 42 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/1583' },
+      { label: 'Code of Civil Procedure, 1908, Section 151, Order VII Rule 1 and Order XXXIX (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/2191' },
+    ],
+    checkedAgainst: 'the Specific Relief Act, 1963, Sections 34 and 36 to 42, and the Code of Civil Procedure, 1908',
+    cta: 'Draft an injunction suit with DifAi',
+  },
+  {
+    slug: 'execution-petition-format',
+    kind: 'format',
+    crumb: 'Execution petition format',
+    updated: '2026-11-30',
+    published: '2026-11-30',
+    draft: true,
+    title: 'Execution Petition Format under Order XXI Rule 11 | DifAi',
+    description: `Execution petition under Order XXI Rule 11(2) CPC: the tabular particulars, mode of execution, attachment schedule. ${FREE}`,
+    h1: 'Execution petition format (Order XXI Rule 11 CPC)',
+    answer:
+      'An execution petition is the decree-holder\'s written application asking the court to enforce a decree against the judgment-debtor. It is filed under Order XXI Rule 11(2) of the Code of Civil Procedure, 1908. It sets out, in tabular form, the suit, the parties, the decree date, any appeal, payments, earlier applications, the amount due with interest, costs, the person proceeded against and the mode of execution.',
+    body: `
+<h2>The format</h2>
+<p>This is the order DifAi uses for a money decree executed in a District Munsif\'s court. Items (a) to (j) follow Order XXI Rule 11(2). Every fact is a [bracketed] blank.</p>
+<pre class="format">IN THE COURT OF THE [PRINCIPAL DISTRICT MUNSIF / SUBORDINATE JUDGE], [PLACE]
+
+E.P. No. ______ of [Year]
+in [O.S. No. ___ of ____]
+
+[Name of the decree-holder]             ... Petitioner/Decree Holder
+
+-Vs-
+
+[Name of the judgment-debtor]           ... Respondent/Judgment Debtor
+
+EXECUTION PETITION FILED UNDER ORDER XXI RULE 11(2) OF THE CODE OF
+CIVIL PROCEDURE, 1908
+
+The Decree Holder prays for execution of the decree dated [date], the
+particulars whereof are stated hereunder:
+
+(a) Number of the suit: [O.S. No. ___ of ____]
+(b) Names of the parties: [Decree Holder] and [Judgment Debtor]
+(c) Date of the decree: [date]
+(d) Whether any appeal has been preferred from the decree:
+    [No / Yes: A.S. No. ___, result or stay, if any]
+(e) Whether any payment or other adjustment has been made between the
+    parties after the decree: [Nil / details, with dates]
+(f) Whether any previous applications have been made for execution
+    of the decree, their dates and results: [Nil / details]
+(g) The amount with interest due upon the decree, or other relief
+    granted by it: principal Rs. [__]/-; interest at [__]% per annum
+    from [date] to [date], Rs. [__]/-; total due with costs
+    Rs. [__]/-, besides further interest till realisation
+(h) The amount of the costs, if any, awarded: Rs. [__]/-
+(i) The name of the person against whom enforcement of the decree is
+    sought: [Judgment Debtor]
+(j) The mode in which the assistance of the Court is required:
+    [attachment and sale of the immovable property in the Schedule /
+    attachment of salary / attachment and sale of movables / arrest
+    and detention / delivery of possession / appointment of receiver]
+[(k) For attachment of salary: the employer or disbursing officer,
+    [name and address], [and the bank through which it is drawn].
+    Attachment is sought only of the portion liable to attachment
+    under Section 60(1) CPC.]
+[(l) The property to be attached and sold is described in the
+    Schedule below (Order XXI Rule 13 CPC).]
+
+Police station within whose limits the judgment-debtor / the property
+is situated: [police station]
+
+PRAYER:
+
+It is therefore prayed that this Hon\'ble Court may be pleased to
+execute the decree dated [date] in [O.S. No.] in the mode stated in
+item (j) above, and pass such further or other orders as this
+Hon\'ble Court may deem fit and proper, and thus render justice.
+
+                                                    DECREE HOLDER
+Place: [Place]
+Date:  [Date]                      Counsel for the Decree Holder
+
+VERIFICATION:
+Verified at [place] on this [date] that the contents of this
+application are true to my knowledge and belief.
+
+                                                    DECREE HOLDER
+
+SCHEDULE OF PROPERTY
+[District, sub-district, village, survey number, extent, door number]
+Boundaries: North by [__], South by [__], East by [__], West by [__]
+
+[Enclosure: certified copy of the decree (Order XXI Rule 11(3) CPC).]</pre>
+<h2>Parts of an execution petition</h2>
+<table>
+<tr><th>Part</th><th>What to write</th></tr>
+<tr><td>Cause title</td><td>The executing court, the E.P. number left blank, the suit number, and the parties as decree-holder and judgment-debtor.</td></tr>
+<tr><td>Items (a) to (c)</td><td>The suit number, the parties and the date of the decree. DifAi will not draft the petition without the decree identified.</td></tr>
+<tr><td>Items (d) to (f)</td><td>Any appeal, any payment or adjustment after the decree, and earlier execution petitions with their results.</td></tr>
+<tr><td>Items (g) and (h)</td><td>The principal, interest with rate and period, costs, and the total due. DifAi works out the interest when you give the rate and dates.</td></tr>
+<tr><td>Item (i)</td><td>The person the decree is enforced against.</td></tr>
+<tr><td>Item (j)</td><td>The mode of execution. It must be stated; DifAi refuses a petition without it.</td></tr>
+<tr><td>Salary and property items</td><td>For salary attachment, the employer and disbursing officer. For property, a schedule that identifies it with boundaries.</td></tr>
+<tr><td>Prayer and verification</td><td>Execution in the mode at item (j), signed and verified by the decree-holder or a person acquainted with the facts.</td></tr>
+<tr><td>Enclosure</td><td>A certified copy of the decree, which the court may require under Order XXI Rule 11(3).</td></tr>
+</table>
+<h2>Modes of execution and the rules that go with them</h2>
+<table>
+<tr><th>Mode</th><th>Provision</th><th>What to add</th></tr>
+<tr><td>Attachment and sale of immovable property</td><td>Order XXI Rules 13, 54 and 64</td><td>Description sufficient to identify the property: survey number, extent and boundaries.</td></tr>
+<tr><td>Attachment of movables</td><td>Order XXI Rules 12 and 43</td><td>An inventory, if the movables are not in the judgment-debtor\'s possession.</td></tr>
+<tr><td>Attachment of salary</td><td>Order XXI Rules 48 and 48A; Section 60(1) CPC</td><td>The employer. The first Rs. 1,000 and two-thirds of the rest of the monthly salary are exempt.</td></tr>
+<tr><td>Arrest and detention</td><td>Section 51 and Order XXI Rule 37</td><td>Grounds; for a money decree the court first gives the judgment-debtor a chance to show cause.</td></tr>
+<tr><td>Delivery of possession</td><td>Order XXI Rules 31 and 35</td><td>The property decreed, as described in the decree.</td></tr>
+<tr><td>Decree for specific performance or injunction</td><td>Order XXI Rules 32 and 34</td><td>The act the judgment-debtor has failed to do; for a sale deed, a draft for the court to execute.</td></tr>
+</table>
+<h2>Which court, time limit and notice</h2>
+<ul>
+<li><strong>Court.</strong> A decree is executed by the court that passed it or the court to which it is sent for execution (Section 38 CPC); transfer is under Section 39.</li>
+<li><strong>Limitation.</strong> Twelve years from when the decree becomes enforceable, under Article 136 of the Limitation Act, 1963. A decree granting a perpetual injunction has no time limit. See the <a href="/limitation-period-execution-of-decree">limitation period for execution of a decree</a>.</li>
+<li><strong>Notice to the judgment-debtor.</strong> Under Order XXI Rule 22, a notice to show cause is issued if the petition is filed more than two years after the decree, or against a legal representative of a party.</li>
+<li><strong>Transferee of the decree.</strong> A person to whom the decree is transferred applies under Order XXI Rule 16.</li>
+<li><strong>Payment out of court.</strong> A payment or adjustment made outside court should be certified to the court under Order XXI Rule 2; show it at item (e).</li>
+</ul>
+<h2>Execution petition format in Word, PDF, Tamil or Hindi</h2>
+<p>DifAi gives the finished petition as a Word file and as a PDF. An execution petition in a District Munsif, Subordinate Judge or District Court can also be translated into any of 11 Indian languages: Hindi, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Bengali, Punjabi, Odia and Assamese. A petition to execute a High Court decree on its original side stays in English.</p>
+<h2>Draft it in DifAi</h2>
+<p>Give DifAi the decree, the amount, what has been paid and how you want it enforced. It asks for what is missing, computes interest to the date of the petition, and never invents facts: an unknown detail stays as a marked blank. Download it in Word or PDF. Use the <a href="/limitation-calculator">limitation calculator</a> to check the twelve-year period.</p>`,
+    faq: [
+      { q: 'Under which provision is an execution petition filed?', a: 'Under Order XXI Rule 11(2) of the Code of Civil Procedure, 1908. The application is in writing, signed and verified, and gives the particulars in clauses (a) to (j) in tabular form.' },
+      { q: 'Is a certified copy of the decree necessary?', a: 'Order XXI Rule 11(3) lets the court require the decree-holder to produce a certified copy of the decree, so it is usual to file one with the petition.' },
+      { q: 'What is the time limit to execute a decree?', a: 'Twelve years from when the decree becomes enforceable, under Article 136 of the Limitation Act, 1963. A decree granting a perpetual injunction can be enforced at any time.' },
+    ],
+    sources: [
+      { label: 'Code of Civil Procedure, 1908, Sections 38, 39, 51 and 60 and Order XXI (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/2191' },
+      { label: 'Limitation Act, 1963, Article 136 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/1565' },
+    ],
+    checkedAgainst: 'the Code of Civil Procedure, 1908, Order XXI, and the Limitation Act, 1963, Article 136',
+    cta: 'Draft an execution petition with DifAi',
+  },
+  {
+    slug: 'amendment-petition-format',
+    kind: 'format',
+    crumb: 'Amendment petition format',
+    updated: '2026-11-30',
+    published: '2026-11-30',
+    draft: true,
+    title: 'Amendment Petition Format under Order VI Rule 17 | DifAi',
+    description: `Petition to amend a plaint or written statement under Order VI Rule 17 CPC: the changes, reasons, due diligence. ${FREE}`,
+    h1: 'Amendment petition format (Order VI Rule 17 CPC)',
+    answer:
+      'An amendment petition asks the civil court to permit a party to alter its plaint or written statement. It is an interlocutory application under Order VI Rule 17 read with Section 151 CPC. It identifies the suit and the pleading, sets out each proposed amendment word for word, explains why it is necessary, pleads due diligence if the trial has begun, and is supported by an affidavit.',
+    body: `
+<h2>The format</h2>
+<p>This is the order DifAi uses for an application to amend a plaint in a district court. For a written statement, swap the roles. Every fact is a [bracketed] blank.</p>
+<pre class="format">IN THE COURT OF THE [PRINCIPAL DISTRICT MUNSIF / SUBORDINATE JUDGE], [PLACE]
+
+I.A. No. ______ of [Year]
+in
+[O.S. No. ___ of ____]
+
+[Name of the applicant]                 ... PETITIONER / [PLAINTIFF]
+
+Vs.
+
+[Name of the respondent]                ... RESPONDENT / [DEFENDANT]
+
+PETITION UNDER ORDER VI RULE 17 READ WITH SECTION 151 OF THE CODE OF
+CIVIL PROCEDURE, 1908
+
+MOST RESPECTFULLY SHOWETH:
+
+1. The petitioner is the [plaintiff] in [O.S. No.]. The petitioner
+   seeks to amend the [plaint / written statement] filed on [date] as
+   set out below.
+
+2. The proposed amendments are:
+   (1) In paragraph [__], after the words "[existing words]", insert
+       "[new words]".
+   (2) Insert the following as paragraph [5A] after paragraph [5]:
+       "[text of the new paragraph]".
+   (3) In the prayer, [add / substitute] clause [__]: "[text]".
+   (4) [Delete the words "[__]" in paragraph [__].]
+
+3. REASONS FOR THE AMENDMENT: [Why the amendment is needed, and how
+   and when the petitioner came to know of the matter.]
+
+4. The proposed amendments are necessary for determining the real
+   questions in controversy between the parties. They do not change
+   the nature of the [suit / defence], and no prejudice will be caused
+   to the respondent, who will have an opportunity to answer them.
+
+5. [If the trial has not commenced:] The trial has not commenced.
+   [If the trial has commenced:] The trial has commenced. In spite of
+   due diligence, the petitioner could not have raised the matter
+   before the commencement of trial, because [explanation, with
+   dates].
+
+PRAYER:
+
+It is, therefore, prayed that this Hon\'ble Court may be pleased to
+permit the petitioner to amend the [plaint / written statement] by
+carrying out the proposed amendments set out above, and pass such
+other and further orders as this Hon\'ble Court may deem fit and
+proper, and thus render justice.
+
+Place: [Place]
+Date:  [Date]                           Counsel for the Petitioner
+
+AFFIDAVIT FILED IN SUPPORT OF THE PETITION
+
+I, [Name], [son / daughter / wife of ____], aged about [__] years,
+residing at [address], do hereby solemnly affirm and sincerely state
+as follows:
+1. I am the petitioner herein and as such I am well acquainted with
+   the facts of the case. I am competent to swear to this affidavit.
+2. The facts stated in the accompanying petition are true to my
+   knowledge, information and belief, and I adopt them as part of
+   this affidavit.
+3. For the reasons stated therein, I pray that this Hon\'ble Court may
+   be pleased to grant the relief prayed for in the petition, and thus
+   render justice.
+
+VERIFICATION: I, the deponent above named, verify that the contents of
+this affidavit are true and correct to my knowledge, information and
+belief, and that nothing material has been concealed.
+
+Solemnly affirmed at [place] on this the ___ day of ______ [Year] and
+signed [his / her] name in my presence.                 DEPONENT
+
+BEFORE ME,
+[ADVOCATE / NOTARY PUBLIC]</pre>
+<h2>Parts of an amendment petition</h2>
+<table>
+<tr><th>Part</th><th>What to write</th></tr>
+<tr><td>Cause title</td><td>The court, the I.A. number left blank, the suit number, and the parties with their roles in the suit.</td></tr>
+<tr><td>Pleading to be amended</td><td>Whether it is the plaint or the written statement, and the date it was filed.</td></tr>
+<tr><td>Proposed amendments</td><td>Each change word for word: what is inserted, substituted or deleted, and where. A bare prayer to "amend the plaint" is refused by DifAi, because the court allows a specific text.</td></tr>
+<tr><td>Reasons</td><td>Why the amendment is needed and when the party learnt of the matter.</td></tr>
+<tr><td>Necessity and no prejudice</td><td>That it is needed to decide the real questions, does not change the nature of the case, and the other side can answer it.</td></tr>
+<tr><td>Trial stage and due diligence</td><td>Whether the trial has begun. If it has, why the matter could not have been raised earlier despite due diligence. DifAi will not draft the petition without this averment once trial has begun.</td></tr>
+<tr><td>Prayer</td><td>Leave to carry out the amendments as set out.</td></tr>
+<tr><td>Affidavit</td><td>The applicant\'s affidavit in support, with verification.</td></tr>
+</table>
+<h2>Before and after the trial begins: the proviso</h2>
+<p>Order VI Rule 17 lets the court, at any stage of the proceedings, allow either party to alter or amend its pleadings in such manner and on such terms as may be just, and all amendments necessary for determining the real questions in controversy shall be made. The proviso, added in 2002, bars an amendment after the trial has commenced unless the court concludes that, in spite of due diligence, the party could not have raised the matter before the trial began. Explain the diligence with facts and dates: when the document or fact came to light and why it could not have been found earlier.</p>
+<h2>Points courts look at</h2>
+<ul>
+<li><strong>Changes in the case.</strong> An amendment that only adds facts or particulars to the same cause of action is more readily allowed than one that sets up a wholly new case.</li>
+<li><strong>Limitation.</strong> An amendment that introduces a fresh claim already barred by limitation is likely to be opposed on that ground.</li>
+<li><strong>Written statement.</strong> A defendant may add new defences, but an admission already made is not easily withdrawn.</li>
+<li><strong>Costs.</strong> The court may allow an amendment on terms, including costs to the other side.</li>
+<li><strong>Time to amend (Order VI Rule 18).</strong> Once leave is granted, the amendment must be carried out within the time the order fixes or, if none, within fourteen days of the order.</li>
+<li><strong>Valuation.</strong> If the amendment raises the value of the suit, pay the extra court fee, and check that the suit stays within the court\'s pecuniary limit.</li>
+<li><strong>Other provisions.</strong> Adding or striking out a party is under Order I Rule 10. Clerical or arithmetical mistakes in a judgment, decree or order are corrected under Section 152 CPC.</li>
+</ul>
+<h2>Amendment petition format in Word, PDF, Tamil or Hindi</h2>
+<p>DifAi gives the finished petition and affidavit as a Word file and as a PDF. An amendment petition in a District Munsif, Subordinate Judge or District Court can also be translated into any of 11 Indian languages: Hindi, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Bengali, Punjabi, Odia and Assamese. A petition in a High Court stays in English.</p>
+<h2>Draft it in DifAi</h2>
+<p>Tell DifAi which pleading you want to change, what you want to add or remove, and the stage of the suit. It asks for anything missing, such as the due-diligence facts after trial has begun, and never invents a fact: what you have not given stays as a marked blank. Download it in Word or PDF. Keep the next hearing in your <a href="/advocate-diary">advocate diary</a>.</p>`,
+    faq: [
+      { q: 'Can a pleading be amended after the trial has started?', a: 'Only if the court concludes that, in spite of due diligence, the party could not have raised the matter before the trial commenced. This is the proviso to Order VI Rule 17 CPC.' },
+      { q: 'How soon must the amended plaint be filed after the order?', a: 'Within the time fixed by the order or, if none is fixed, within fourteen days of the order, under Order VI Rule 18 CPC. After that, the party needs the court\'s extension.' },
+      { q: 'Should the petition set out the exact amendment?', a: 'Yes. Set out each insertion, substitution or deletion word for word, with the paragraph it falls in, so the court can allow it as drafted.' },
+    ],
+    sources: [
+      { label: 'Code of Civil Procedure, 1908, Sections 151 and 152, Order I Rule 10 and Order VI Rules 17 and 18 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/2191' },
+    ],
+    checkedAgainst: 'the Code of Civil Procedure, 1908, Order VI Rules 17 and 18 and Sections 151 and 152',
+    cta: 'Draft an amendment petition with DifAi',
+  },
+  {
+    slug: 'mortgage-deed-format',
+    kind: 'format',
+    crumb: 'Mortgage deed format',
+    updated: '2026-11-30',
+    published: '2026-11-30',
+    draft: true,
+    title: 'Mortgage Deed Format: Simple Mortgage, Section 58 | DifAi',
+    description: `Simple mortgage deed format under Section 58(b) TPA: loan, personal covenant, redemption, schedule, registration. ${FREE}`,
+    h1: 'Mortgage deed format (simple mortgage)',
+    answer:
+      'A mortgage deed transfers an interest in specific immovable property to secure repayment of a loan. In a simple mortgage under Section 58(b) of the Transfer of Property Act, 1882, the mortgagor keeps possession, binds himself personally to repay, and agrees that on default the mortgagee may have the property sold. The deed records the loan, interest, repayment, redemption, the schedule and two attesting witnesses.',
+    body: `
+<h2>The format</h2>
+<p>This is the order DifAi uses for a simple mortgage between individuals. Every fact is a [bracketed] blank.</p>
+<pre class="format">DEED OF SIMPLE MORTGAGE
+
+THIS DEED OF SIMPLE MORTGAGE is made and executed at [Place] on [Date]
+BY
+[Name of the mortgagor], [S/o, D/o or W/o], aged [age], residing at
+[address] (hereinafter called the "MORTGAGOR", which expression
+shall, unless repugnant to the context, include his/her heirs,
+executors, administrators, legal representatives and assigns) of the
+ONE PART;
+IN FAVOUR OF
+[Name of the mortgagee], [S/o, D/o or W/o], aged [age], residing at
+[address] (hereinafter called the "MORTGAGEE", which expression
+shall include his/her heirs, executors, administrators and assigns)
+of the OTHER PART.
+
+WHEREAS the property more fully described in the Schedule hereunder
+(the "Mortgaged Property") absolutely belongs to the Mortgagor, whose
+title is as follows: [prior deed, document number, year and
+Sub-Registrar office];
+[AND WHEREAS (purpose of the loan);]
+AND WHEREAS the Mortgagor requested the Mortgagee for a loan of
+Rs. [amount]/- (Rupees [in words] only), and the Mortgagee agreed to
+advance it on the security of the Mortgaged Property by way of simple
+mortgage, on the terms set out below;
+
+NOW THIS DEED OF MORTGAGE WITNESSETH AS FOLLOWS:
+1. LOAN AND REPAYMENT: In consideration of Rs. [amount]/- advanced by
+   the Mortgagee, the receipt of which the Mortgagor acknowledges, the
+   Mortgagor covenants to repay the principal with simple interest at
+   [__]% per annum as follows: [instalments / lump sum on (date)].
+2. PERSONAL COVENANT: The Mortgagor binds himself/herself personally
+   to pay the mortgage money and interest in accordance with clause 1.
+3. MORTGAGE: As security, the Mortgagor mortgages the Mortgaged
+   Property to the Mortgagee by way of simple mortgage, without
+   delivering possession, and agrees that on default the Mortgagee
+   shall have the right to cause the Mortgaged Property to be sold and
+   the proceeds applied, so far as necessary, in payment of the
+   mortgage money (Section 58(b), Transfer of Property Act, 1882).
+4. REMEDY ON DEFAULT: On default, the Mortgagee\'s remedy is to sue for
+   sale of the Mortgaged Property through the Court and to recover the
+   amount due. Nothing in this deed authorises a sale without the
+   intervention of the Court.
+5. REDEMPTION: The Mortgagor may repay the entire mortgage money with
+   interest at any time within the period in clause 1. On payment, the
+   Mortgagee shall acknowledge full discharge in writing, execute a
+   deed of release at the Mortgagor\'s cost, and return the title
+   documents held (Section 60, Transfer of Property Act, 1882).
+6. POSSESSION AND PRESERVATION: The Mortgagor shall remain in
+   possession, pay all taxes and charges, commit no waste, and not
+   sell, mortgage, lease or otherwise encumber the Mortgaged Property
+   without the Mortgagee\'s written consent while any amount is due.
+7. TITLE: The Mortgagor covenants that he/she has good and marketable
+   title, and that the Mortgaged Property is free from all
+   encumbrances, charges, attachments and court proceedings.
+
+SCHEDULE (MORTGAGED PROPERTY)
+[Survey No. / Plot No. / Door No.], [extent], [village or locality],
+[taluk], [district]
+Boundaries:
+   North by : [__]
+   South by : [__]
+   East by  : [__]
+   West by  : [__]
+
+IN WITNESS WHEREOF the Mortgagor has signed this deed of mortgage on
+the date and at the place first above written, in the presence of the
+following attesting witnesses.
+
+MORTGAGOR
+([Name])
+
+WITNESSES (name, parentage and address):
+1. [Witness 1]
+2. [Witness 2]</pre>
+<h2>Parts of a mortgage deed</h2>
+<table>
+<tr><th>Part</th><th>What to write</th></tr>
+<tr><td>Parties</td><td>The mortgagor (borrower and owner) and the mortgagee (lender), with parentage, age and address. DifAi will not draft the deed unless both are named.</td></tr>
+<tr><td>Title recital</td><td>How the mortgagor owns the property: the prior deed, its number, year and registry office.</td></tr>
+<tr><td>Loan recital</td><td>The amount advanced and, if useful, its purpose. The principal must be stated, or DifAi will not draft the deed.</td></tr>
+<tr><td>Loan and repayment</td><td>The principal, the rate of interest and the repayment terms.</td></tr>
+<tr><td>Personal covenant and mortgage</td><td>The mortgagor\'s personal promise to pay, and the mortgage without possession with the right to have the property sold. These two together make it a simple mortgage.</td></tr>
+<tr><td>Remedy on default</td><td>Sale through the court.</td></tr>
+<tr><td>Redemption</td><td>Repayment, release deed and return of title documents.</td></tr>
+<tr><td>Possession, preservation and title</td><td>Who keeps possession, who pays taxes, no further encumbrance without consent, and the title promise.</td></tr>
+<tr><td>Schedule and execution</td><td>The property with boundaries, the mortgagor\'s signature and two attesting witnesses.</td></tr>
+</table>
+<h2>Simple, English and other mortgages under Section 58</h2>
+<table>
+<tr><th>Kind</th><th>Section</th><th>Key feature</th></tr>
+<tr><td>Simple mortgage</td><td>58(b)</td><td>No possession; personal covenant to pay; mortgagee may have the property sold through court.</td></tr>
+<tr><td>Mortgage by conditional sale</td><td>58(c)</td><td>An ostensible sale that becomes absolute on default, or void on payment. The condition must be in the same document.</td></tr>
+<tr><td>Usufructuary mortgage</td><td>58(d)</td><td>Possession goes to the mortgagee, who takes the rents or profits in place of interest or principal.</td></tr>
+<tr><td>English mortgage</td><td>58(e)</td><td>Personal covenant to repay on a certain date, and an absolute transfer of the property subject to re-transfer on repayment.</td></tr>
+<tr><td>Mortgage by deposit of title deeds</td><td>58(f)</td><td>Delivery of title documents with intent to create security, in the towns the State Government notifies. The usual form for bank loans.</td></tr>
+<tr><td>Anomalous mortgage</td><td>58(g)</td><td>Any mortgage that is none of the above.</td></tr>
+</table>
+<p>DifAi\'s built-in format is the simple mortgage. DifAi also drafts other documents on request, so for an English or usufructuary mortgage, ask for that deed and give its terms.</p>
+<h2>Registration, stamp duty and redemption</h2>
+<ul>
+<li><strong>Registration (Section 59 TPA).</strong> Where the principal money secured is one hundred rupees or more, a mortgage other than by deposit of title deeds can be made only by a registered instrument signed by the mortgagor and attested by at least two witnesses. Section 17(1)(b) of the Registration Act, 1908 also makes it compulsorily registrable.</li>
+<li><strong>Stamp duty.</strong> Payable on the amount secured, at the rate of the State where the deed is executed. Check the State\'s schedule before execution.</li>
+<li><strong>Right of redemption (Section 60 TPA).</strong> Once the principal is due, the mortgagor may pay or tender the mortgage money and require the return of the title documents and a written acknowledgement or re-transfer. A clause that defeats this right is liable to be struck down.</li>
+<li><strong>Enforcing the mortgage.</strong> A simple mortgagee sues for sale under Section 67 TPA and Order XXXIV CPC, which provides for a preliminary and then a final decree. The time limit is twelve years from when the money becomes due, under Article 62 of the Limitation Act, 1963.</li>
+<li><strong>Suit for redemption.</strong> The mortgagor\'s suit to redeem must be filed within thirty years from when the right to redeem accrues, under Article 61(a).</li>
+</ul>
+<h2>Mortgage deed format in Word, PDF, Tamil or Hindi</h2>
+<p>DifAi gives the finished deed as a Word file and as a PDF. A mortgage deed is not a High Court document, so DifAi can also give it in any of 11 Indian languages: Hindi, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Bengali, Punjabi, Odia and Assamese. Check the language the Sub-Registrar accepts before registration.</p>
+<h2>Draft it in DifAi</h2>
+<p>Give DifAi the parties, the property, the loan amount, the interest and the repayment terms, and it drafts the deed in this layout. It asks for anything missing, never invents facts, and leaves unknown details as marked blanks. Download it in Word or PDF. If the loan is not repaid, DifAi drafts the <a href="/legal-notice-drafting">legal notice</a> and the suit as well.</p>`,
+    faq: [
+      { q: 'Is registration compulsory for a mortgage deed?', a: 'Yes, where the principal money secured is one hundred rupees or more. Section 59 of the Transfer of Property Act requires a registered instrument signed by the mortgagor and attested by at least two witnesses, except for a mortgage by deposit of title deeds.' },
+      { q: 'What is the difference between a simple and an English mortgage?', a: 'In a simple mortgage, the mortgagor keeps the property and the mortgagee may have it sold through court on default. In an English mortgage, the property is transferred absolutely to the mortgagee, subject to re-transfer when the loan is repaid on the agreed date.' },
+      { q: 'What is the limitation for a suit on a mortgage?', a: 'Twelve years from when the money becomes due, for a suit to enforce payment out of the mortgaged property (Article 62, Limitation Act, 1963). A mortgagor\'s suit for redemption has thirty years (Article 61(a)).' },
+    ],
+    sources: [
+      { label: 'Transfer of Property Act, 1882, Sections 58, 59, 60 and 67 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/12924' },
+      { label: 'Registration Act, 1908, Section 17 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/2190' },
+      { label: 'Code of Civil Procedure, 1908, Order XXXIV (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/2191' },
+      { label: 'Limitation Act, 1963, Articles 61 and 62 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/1565' },
+    ],
+    checkedAgainst: 'the Transfer of Property Act, 1882, the Registration Act, 1908, the Code of Civil Procedure, 1908, Order XXXIV, and the Limitation Act, 1963',
+    cta: 'Draft a mortgage deed with DifAi',
+  },
+  {
     slug: 'pricing',
     kind: 'hub',
     draft: !v4,
