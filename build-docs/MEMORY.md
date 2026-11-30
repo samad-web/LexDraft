@@ -175,3 +175,4 @@
 - 2026-11-30 — Owner approved the 10 limitation guides as written ("publish all"), incl. BNSS 419/413/438 mappings and the written-statement 90/120-day wording.
 - 2026-11-30 — Owner approved format batch 2 (10 pages) as written ("publish all"). 25 of 84 formats now public.
 - 2026-11-30 — Open question for owner: engine mact_claim template pleads the s.166(3) MV Act six-month limit and cites ss.147/149 for insurer liability (possibly renumbered in 2019); public MACT page states no time limit. Engine unchanged pending owner.
+- 2026-11-30 — Owner approved format batch 3 (10 pages) as written ("publish all"). MACT engine question still unanswered.
