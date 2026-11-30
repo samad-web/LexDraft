@@ -1,4 +1,6 @@
 # Changelog
+- SEO/AEO P2-H batch 4 PUBLISHED (2026-11-30, owner "publish all"): 10 format pages public; 45 of 84 formats now public.
+
 - SEO/AEO P2-H batch 4 (2026-11-30): 10 format pages as drafts (counter affidavit, civil appeal, criminal appeal, revision, cheque bounce notice reply, specific performance suit, permanent injunction suit, execution petition, amendment petition, mortgage deed). Preview + points in LEXDRAFT/sales/format-pages-4-preview/.
 
 - DEPLOYED 2026-11-30 10:20 UTC (a91a462, web only, no migration; server on main): format batch 3 LIVE; sitemap 69 URLs. Verified pages 200, unknown 404, Google client ID in bundle, /api/auth/sign-in POST 400; IndexNow sent. Rollback lexdraft-web:prev-20261130-102029.

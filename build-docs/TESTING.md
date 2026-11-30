@@ -1,4 +1,7 @@
 # Testing
+## SEO/AEO P2-H format batch 4 published (owner: "publish all") — 2026-11-30
+- `draft` removed from the 10; linked from index.html.
+
 ## SEO/AEO P2-H format batch 4 (drafts) — 2026-11-30
 - 10 format drafts merged; seo all pass; web 1281/1282 (only the pre-existing password-rule mirror test).
 
