@@ -1,4 +1,6 @@
 # Changelog
+- SEO/AEO P2-G batch 2 (2026-11-30): 10 guides as drafts (CrPC→BNSS, IPC→BNS, Evidence Act→BSA tables; bail vs anticipatory bail; zero FIR; cognizable vs non-cognizable; summons vs warrant; decree/judgment/order; certified copy; how to calculate limitation). Preview + points in LEXDRAFT/sales/guides-2-preview/.
+
 - DEPLOYED 2026-11-30 10:54 UTC (b87a019, web only, no migration; server on main): P2-J layout + 2 libraries LIVE; sitemap 81 URLs; batch 5 still drafts (404). Verified pages 200, rail present, Google client ID in bundle, /api/auth/sign-in POST 400; IndexNow 81 -> 200. Rollback lexdraft-web:prev-20261130-105417.
 
 - SEO/AEO P2-J layout (2026-11-30, owner: "fit fully with desktop page and mobile friendly"): public pages use a 1180px layout with a sticky "On this page" + CTA rail on desktop; tables scroll inside their own box on phones; related links cut to 6 same-kind pages + libraries; footer lists product pages + libraries (not every format); new /legal-formats and /legal-guides libraries in the top menu and llms.txt.

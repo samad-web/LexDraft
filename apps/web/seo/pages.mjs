@@ -1262,6 +1262,801 @@ return [
     cta: 'Track limitation deadlines with DifAi',
   },
   {
+    slug: 'crpc-to-bnss-section-table',
+    kind: 'guide',
+    nav: null,
+    crumb: 'CrPC to BNSS table',
+    updated: '2026-11-30',
+    published: '2026-11-30',
+    draft: true,
+    title: 'CrPC to BNSS Section Table (1973 to 2023) | DifAi',
+    description:
+      'Old CrPC sections and their BNSS numbers: FIR 154 to 173, remand 167 to 187, bail 437, 438, 439 to 480, 482, 483, and inherent powers 482 to 528.',
+    h1: 'CrPC to BNSS section table',
+    answer:
+      'The Bharatiya Nagarik Suraksha Sanhita, 2023 (BNSS) replaced the Code of Criminal Procedure, 1973 from 1 July 2024. Key moves: the FIR went from Section 154 to 173, remand from 167 to 187, regular bail from 437 and 439 to 480 and 483, anticipatory bail from 438 to 482, and inherent powers from 482 to 528. Under Section 531, matters pending on that date continue under the CrPC.',
+    body: `
+<h2>FIR and investigation</h2>
+<table>
+<tr><th>Subject</th><th>CrPC, 1973</th><th>BNSS, 2023</th></tr>
+<tr><td>Information in cognizable cases (FIR)</td><td>154(1)</td><td>173(1)</td></tr>
+<tr><td>Zero FIR: information given irrespective of where the offence was committed</td><td>No express provision</td><td>173(1)</td></tr>
+<tr><td>Copy of the FIR to the informant</td><td>154(2)</td><td>173(2)</td></tr>
+<tr><td>Preliminary enquiry for offences punishable with 3 years or more but less than 7 years</td><td>No provision</td><td>173(3)</td></tr>
+<tr><td>Refusal to record the FIR: information to the Superintendent of Police</td><td>154(3)</td><td>173(4)</td></tr>
+<tr><td>Information as to non-cognizable cases</td><td>155</td><td>174</td></tr>
+<tr><td>Police power to investigate a cognizable case</td><td>156</td><td>175</td></tr>
+<tr><td>Magistrate ordering investigation</td><td>156(3)</td><td>175(3)</td></tr>
+<tr><td>Procedure for investigation</td><td>157</td><td>176</td></tr>
+<tr><td>Examination of witnesses by police</td><td>161</td><td>180</td></tr>
+<tr><td>Recording of confessions and statements by a Magistrate</td><td>164</td><td>183</td></tr>
+<tr><td>Medical examination of a rape victim</td><td>164A</td><td>184</td></tr>
+<tr><td>Police report on completion of investigation (charge sheet)</td><td>173</td><td>193</td></tr>
+<tr><td>Further investigation</td><td>173(8)</td><td>193(9)</td></tr>
+<tr><td>Summons to produce a document or other thing</td><td>91</td><td>94</td></tr>
+</table>
+<h2>Arrest, remand and bail</h2>
+<table>
+<tr><th>Subject</th><th>CrPC, 1973</th><th>BNSS, 2023</th></tr>
+<tr><td>When police may arrest without warrant</td><td>41</td><td>35</td></tr>
+<tr><td>Notice of appearance instead of arrest</td><td>41A</td><td>35(3) to 35(6)</td></tr>
+<tr><td>Right of an arrested person to meet an advocate</td><td>41D</td><td>38</td></tr>
+<tr><td>Arrest how made</td><td>46</td><td>43</td></tr>
+<tr><td>Person arrested to be told the grounds of arrest</td><td>50</td><td>47</td></tr>
+<tr><td>Arrested person not to be detained more than 24 hours</td><td>57</td><td>58</td></tr>
+<tr><td>Remand when investigation cannot be completed in 24 hours</td><td>167</td><td>187</td></tr>
+<tr><td>Default bail when investigation is not completed in 60 or 90 days</td><td>167(2)</td><td>187(3)</td></tr>
+<tr><td>Bail in bailable offences</td><td>436</td><td>478</td></tr>
+<tr><td>Maximum detention of an undertrial prisoner</td><td>436A</td><td>479</td></tr>
+<tr><td>Bail in non-bailable offences (Magistrate)</td><td>437</td><td>480</td></tr>
+<tr><td>Bond to appear before the appellate court</td><td>437A</td><td>481</td></tr>
+<tr><td>Anticipatory bail</td><td>438</td><td>482</td></tr>
+<tr><td>Special powers of the High Court or Court of Session regarding bail</td><td>439</td><td>483</td></tr>
+</table>
+<h2>Cognizance, process and trial</h2>
+<table>
+<tr><th>Subject</th><th>CrPC, 1973</th><th>BNSS, 2023</th></tr>
+<tr><td>Cognizance of offences by a Magistrate</td><td>190</td><td>210</td></tr>
+<tr><td>Cognizance by a Court of Session</td><td>193</td><td>213</td></tr>
+<tr><td>Sanction to prosecute judges and public servants</td><td>197</td><td>218</td></tr>
+<tr><td>Examination of the complainant</td><td>200</td><td>223</td></tr>
+<tr><td>Postponement of issue of process</td><td>202</td><td>225</td></tr>
+<tr><td>Issue of process (summons or warrant)</td><td>204</td><td>227</td></tr>
+<tr><td>Dispensing with the personal attendance of the accused</td><td>205</td><td>228</td></tr>
+<tr><td>Form of summons</td><td>61</td><td>63</td></tr>
+<tr><td>Form of warrant of arrest</td><td>70</td><td>72</td></tr>
+<tr><td>Proclamation for a person absconding</td><td>82</td><td>84</td></tr>
+<tr><td>Supply of police report and documents to the accused</td><td>207</td><td>230</td></tr>
+<tr><td>Discharge and framing of charge (Sessions case)</td><td>227, 228</td><td>250, 251</td></tr>
+<tr><td>Discharge and framing of charge (warrant case on police report)</td><td>239, 240</td><td>262, 263</td></tr>
+<tr><td>Plea bargaining</td><td>265A to 265L</td><td>289 to 300</td></tr>
+<tr><td>Power to postpone or adjourn proceedings</td><td>309</td><td>346</td></tr>
+<tr><td>Power to summon or recall a witness</td><td>311</td><td>348</td></tr>
+<tr><td>Examination of the accused</td><td>313</td><td>351</td></tr>
+<tr><td>Proceeding against a person who appears to be guilty</td><td>319</td><td>358</td></tr>
+<tr><td>Compounding of offences</td><td>320</td><td>359</td></tr>
+<tr><td>Withdrawal from prosecution</td><td>321</td><td>360</td></tr>
+<tr><td>Maintenance of wives, children and parents</td><td>125</td><td>144</td></tr>
+</table>
+<h2>Appeals, revision and other powers</h2>
+<table>
+<tr><th>Subject</th><th>CrPC, 1973</th><th>BNSS, 2023</th></tr>
+<tr><td>No appeal unless provided for</td><td>372</td><td>413</td></tr>
+<tr><td>Appeals from convictions</td><td>374</td><td>415</td></tr>
+<tr><td>Appeal against acquittal</td><td>378</td><td>419</td></tr>
+<tr><td>Suspension of sentence pending appeal</td><td>389</td><td>430</td></tr>
+<tr><td>Revision: calling for records</td><td>397</td><td>438</td></tr>
+<tr><td>High Court's powers of revision</td><td>401</td><td>442</td></tr>
+<tr><td>Transfer of cases by the High Court</td><td>407</td><td>447</td></tr>
+<tr><td>Victim compensation scheme</td><td>357A</td><td>396</td></tr>
+<tr><td>Custody and disposal of property during trial</td><td>451</td><td>497</td></tr>
+<tr><td>Limitation for taking cognizance</td><td>468</td><td>514</td></tr>
+<tr><td>Extension of the period of limitation</td><td>473</td><td>519</td></tr>
+<tr><td>Inherent powers of the High Court</td><td>482</td><td>528</td></tr>
+<tr><td>Repeal and savings</td><td>484</td><td>531</td></tr>
+</table>
+<h2>Changes worth knowing</h2>
+<ul>
+<li><strong>FIR (Section 173):</strong> information may be given at any police station, irrespective of where the offence was committed, and by electronic communication, which the informant must sign within three days.</li>
+<li><strong>Magistrate's order to investigate (Section 175(3)):</strong> the application must be supported by an affidavit made under Section 173(4), that is, after approaching the Superintendent of Police. The Magistrate may make an inquiry and consider the police officer's submission.</li>
+<li><strong>Police custody (Section 187(2)):</strong> up to 15 days, in whole or in parts, at any time during the first 40 days (60-day cases) or the first 60 days (90-day cases).</li>
+<li><strong>Further investigation during trial (Section 193(9) proviso):</strong> only with the court's permission, to be completed within 90 days unless the court extends it.</li>
+<li><strong>Copies to the accused (Section 230):</strong> within 14 days of production or appearance.</li>
+<li><strong>Discharge applications:</strong> within 60 days of commitment in a Sessions case (Section 250(1)), and within 60 days of supply of copies in a warrant case (Section 262(1)).</li>
+<li><strong>Undertrial detention (Section 479):</strong> a first-time offender is released on bond after one-third of the maximum sentence. The section does not apply to offences punishable with death or life imprisonment, and Section 479(2) bars release where more than one case is pending.</li>
+</ul>
+<h2>Which code applies</h2>
+<p>Under Section 531(2)(a) BNSS, an appeal, application, trial, inquiry or investigation pending immediately before 1 July 2024 continues under the CrPC as if the BNSS had not come into force. Anything started after that date follows the BNSS. For proceedings that straddle the date, check the latest Supreme Court position.</p>
+<h2>Rules to remember</h2>
+<ul>
+<li><strong>Section 482 has changed meaning.</strong> Old Section 482 CrPC (inherent powers, quash petitions) is now Section 528 BNSS. Section 482 BNSS is anticipatory bail.</li>
+<li><strong>Cite both numbers</strong> while courts and colleagues adjust, for example "Section 528 BNSS (old Section 482 CrPC)".</li>
+<li><strong>The offence and the procedure can come from different Acts.</strong> An offence committed before 1 July 2024 stays under the Indian Penal Code, even where the procedure now follows the BNSS.</li>
+<li><strong>Check the heading of old precedents</strong> before you reuse them, since the section numbers they discuss have moved.</li>
+</ul>
+<p>For the petitions themselves, see the <a href="/bail-application-format">bail application format</a>, the <a href="/anticipatory-bail-format">anticipatory bail format</a> and the <a href="/quash-petition-format">quash petition format</a>.</p>`,
+    faq: [
+      { q: 'What is Section 482 CrPC in BNSS?', a: 'Section 528 BNSS. The inherent powers of the High Court, used for quash petitions, moved from Section 482 CrPC to Section 528 BNSS. Section 482 BNSS now deals with anticipatory bail.' },
+      { q: 'Which BNSS section replaced Section 156(3) CrPC?', a: 'Section 175(3) BNSS. The application to the Magistrate must be supported by an affidavit made under Section 173(4), after the information has been sent to the Superintendent of Police.' },
+      { q: 'Does the BNSS apply to cases pending before 1 July 2024?', a: 'No. Under Section 531(2)(a) BNSS, an appeal, application, trial, inquiry or investigation pending immediately before 1 July 2024 continues under the CrPC as if the BNSS had not come into force.' },
+    ],
+    sources: [
+      { label: 'Bharatiya Nagarik Suraksha Sanhita, 2023: Sections 35, 173, 175, 187, 193, 478 to 483, 528 and 531 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/20099' },
+    ],
+    checkedAgainst: 'the Bharatiya Nagarik Suraksha Sanhita, 2023 and the Code of Criminal Procedure, 1973',
+    cta: 'Draft your next matter in DifAi',
+  },
+  {
+    slug: 'ipc-to-bns-section-table',
+    kind: 'guide',
+    nav: null,
+    crumb: 'IPC to BNS table',
+    updated: '2026-11-30',
+    published: '2026-11-30',
+    draft: true,
+    title: 'IPC to BNS Section Table: Old and New Sections | DifAi',
+    description:
+      'IPC to BNS table for the offences you charge and defend most: murder 302 to 103(1), cheating 420 to 318(4), 498A to 85, rape 376 to 64, and new offences.',
+    h1: 'IPC to BNS section table',
+    answer:
+      'The Bharatiya Nyaya Sanhita, 2023 (BNS) replaced the Indian Penal Code, 1860 from 1 July 2024. Most offences have new numbers: murder moved from Section 302 to 103(1), cheating under 420 to 318(4), cruelty under 498A to 85, rape under 376 to 64, and criminal intimidation under 506 to 351(2) and (3). An offence committed before 1 July 2024 stays under the IPC (Section 358 BNS).',
+    body: `
+<h2>General principles</h2>
+<table>
+<tr><th>Subject</th><th>IPC, 1860</th><th>BNS, 2023</th></tr>
+<tr><td>Acts done by several persons in furtherance of common intention</td><td>34</td><td>3(5)</td></tr>
+<tr><td>Abetment of a thing</td><td>107</td><td>45</td></tr>
+<tr><td>Criminal conspiracy: definition and punishment</td><td>120A, 120B</td><td>61(1), 61(2)</td></tr>
+<tr><td>Attempt to commit offences (general)</td><td>511</td><td>62</td></tr>
+</table>
+<h2>Offences against the body</h2>
+<table>
+<tr><th>Offence</th><th>IPC, 1860</th><th>BNS, 2023</th></tr>
+<tr><td>Culpable homicide</td><td>299</td><td>100</td></tr>
+<tr><td>Murder</td><td>300</td><td>101</td></tr>
+<tr><td>Punishment for murder</td><td>302</td><td>103(1)</td></tr>
+<tr><td>Culpable homicide not amounting to murder: punishment</td><td>304</td><td>105</td></tr>
+<tr><td>Causing death by negligence</td><td>304A</td><td>106(1)</td></tr>
+<tr><td>Abetment of suicide</td><td>306</td><td>108</td></tr>
+<tr><td>Attempt to murder</td><td>307</td><td>109</td></tr>
+<tr><td>Attempt to commit culpable homicide</td><td>308</td><td>110</td></tr>
+<tr><td>Hurt</td><td>319</td><td>114</td></tr>
+<tr><td>Punishment for voluntarily causing hurt</td><td>323</td><td>115(2)</td></tr>
+<tr><td>Grievous hurt</td><td>320</td><td>116</td></tr>
+<tr><td>Punishment for voluntarily causing grievous hurt</td><td>325</td><td>117(2)</td></tr>
+<tr><td>Voluntarily causing hurt by dangerous weapons or means</td><td>324</td><td>118(1)</td></tr>
+<tr><td>Voluntarily causing grievous hurt by dangerous weapons or means</td><td>326</td><td>118(2)</td></tr>
+<tr><td>Grievous hurt by use of acid; throwing or attempting to throw acid</td><td>326A, 326B</td><td>124(1), 124(2)</td></tr>
+<tr><td>Punishment for wrongful restraint</td><td>341</td><td>126(2)</td></tr>
+<tr><td>Punishment for wrongful confinement</td><td>342</td><td>127(2)</td></tr>
+<tr><td>Punishment for kidnapping</td><td>363</td><td>137(2)</td></tr>
+<tr><td>Kidnapping for ransom</td><td>364A</td><td>140(2)</td></tr>
+</table>
+<h2>Offences against women and marriage</h2>
+<table>
+<tr><th>Offence</th><th>IPC, 1860</th><th>BNS, 2023</th></tr>
+<tr><td>Rape</td><td>375</td><td>63</td></tr>
+<tr><td>Punishment for rape</td><td>376</td><td>64</td></tr>
+<tr><td>Gang rape</td><td>376D</td><td>70(1)</td></tr>
+<tr><td>Assault or criminal force to a woman with intent to outrage her modesty</td><td>354</td><td>74</td></tr>
+<tr><td>Sexual harassment</td><td>354A</td><td>75</td></tr>
+<tr><td>Assault or criminal force with intent to disrobe</td><td>354B</td><td>76</td></tr>
+<tr><td>Voyeurism</td><td>354C</td><td>77</td></tr>
+<tr><td>Stalking</td><td>354D</td><td>78</td></tr>
+<tr><td>Word, gesture or act intended to insult the modesty of a woman</td><td>509</td><td>79</td></tr>
+<tr><td>Dowry death</td><td>304B</td><td>80</td></tr>
+<tr><td>Marrying again during the lifetime of husband or wife</td><td>494</td><td>82(1)</td></tr>
+<tr><td>Cruelty by husband or his relatives</td><td>498A</td><td>85 (offence) and 86 (cruelty defined)</td></tr>
+</table>
+<h2>Offences against property</h2>
+<table>
+<tr><th>Offence</th><th>IPC, 1860</th><th>BNS, 2023</th></tr>
+<tr><td>Theft: definition and punishment</td><td>378, 379</td><td>303(1), 303(2)</td></tr>
+<tr><td>Theft in a dwelling house</td><td>380</td><td>305</td></tr>
+<tr><td>Extortion: definition and punishment</td><td>383, 384</td><td>308(1), 308(2)</td></tr>
+<tr><td>Punishment for robbery</td><td>392</td><td>309(4)</td></tr>
+<tr><td>Punishment for dacoity</td><td>395</td><td>310(2)</td></tr>
+<tr><td>Dishonest misappropriation of property</td><td>403</td><td>314</td></tr>
+<tr><td>Criminal breach of trust: definition and punishment</td><td>405, 406</td><td>316(1), 316(2)</td></tr>
+<tr><td>Criminal breach of trust by a public servant, banker, merchant or agent</td><td>409</td><td>316(5)</td></tr>
+<tr><td>Dishonestly receiving stolen property</td><td>411</td><td>317(2)</td></tr>
+<tr><td>Cheating: definition and punishment</td><td>415, 417</td><td>318(1), 318(2)</td></tr>
+<tr><td>Cheating and dishonestly inducing delivery of property</td><td>420</td><td>318(4)</td></tr>
+<tr><td>Punishment for cheating by personation</td><td>419</td><td>319(2)</td></tr>
+<tr><td>Punishment for mischief</td><td>426</td><td>324(2)</td></tr>
+<tr><td>Punishment for criminal trespass</td><td>447</td><td>329(3)</td></tr>
+<tr><td>Punishment for house-trespass</td><td>448</td><td>329(4)</td></tr>
+</table>
+<h2>Documents, intimidation, defamation and public order</h2>
+<table>
+<tr><th>Offence</th><th>IPC, 1860</th><th>BNS, 2023</th></tr>
+<tr><td>Making a false document</td><td>464</td><td>335</td></tr>
+<tr><td>Forgery: definition and punishment</td><td>463, 465</td><td>336(1), 336(2)</td></tr>
+<tr><td>Forgery for the purpose of cheating</td><td>468</td><td>336(3)</td></tr>
+<tr><td>Forgery of a valuable security, will, etc.</td><td>467</td><td>338</td></tr>
+<tr><td>Using as genuine a forged document or electronic record</td><td>471</td><td>340(2)</td></tr>
+<tr><td>Criminal intimidation: definition and punishment</td><td>503, 506</td><td>351(1), 351(2); threat to cause death or grievous hurt, 351(3)</td></tr>
+<tr><td>Intentional insult with intent to provoke breach of the peace</td><td>504</td><td>352</td></tr>
+<tr><td>Defamation: definition and punishment</td><td>499, 500</td><td>356(1), 356(2)</td></tr>
+<tr><td>Unlawful assembly</td><td>141</td><td>189(1)</td></tr>
+<tr><td>Every member of an unlawful assembly guilty of an offence committed in prosecution of the common object</td><td>149</td><td>190</td></tr>
+<tr><td>Punishment for rioting; rioting armed with a deadly weapon</td><td>147, 148</td><td>191(2), 191(3)</td></tr>
+<tr><td>Promoting enmity between different groups</td><td>153A</td><td>196</td></tr>
+<tr><td>Deliberate and malicious acts intended to outrage religious feelings</td><td>295A</td><td>299</td></tr>
+<tr><td>Rash driving or riding on a public way</td><td>279</td><td>281</td></tr>
+</table>
+<h2>New offences with no IPC equivalent</h2>
+<ul>
+<li><strong>Section 69:</strong> sexual intercourse by deceitful means, including a false promise to marry, not amounting to rape.</li>
+<li><strong>Section 103(2):</strong> murder by a group of five or more persons acting in concert on the ground of race, caste or community, sex, place of birth, language, personal belief or any other similar ground (mob lynching).</li>
+<li><strong>Section 111:</strong> organised crime. <strong>Section 112:</strong> petty organised crime. <strong>Section 113:</strong> terrorist act.</li>
+<li><strong>Section 304:</strong> snatching.</li>
+<li><strong>Section 152:</strong> act endangering sovereignty, unity and integrity of India. Sedition under Section 124A IPC has no counterpart in the BNS; Section 152 is a new offence with different wording, so do not treat it as a renumbered 124A.</li>
+</ul>
+<p>Section 106(2) BNS (causing death by rash and negligent driving and escaping without reporting) was not brought into force with the rest of the Sanhita. Check whether it has been notified before you invoke it.</p>
+<h2>Rules to remember</h2>
+<ul>
+<li><strong>Go by the date of the offence.</strong> Section 358 BNS keeps the IPC alive for offences committed before 1 July 2024, so those are still charged and punished under the IPC.</li>
+<li><strong>Many IPC sections are now sub-sections.</strong> Cite the sub-section, for example 318(4) BNS, not just 318.</li>
+<li><strong>Check the punishment, not just the number.</strong> Some offences carry changed punishments in the BNS, which matters for bail, limitation and the court of trial.</li>
+<li><strong>Cite both numbers</strong> during the transition, for example "Section 318(4) BNS (old Section 420 IPC)".</li>
+</ul>
+<p>For bail and quash petitions on these offences, see the <a href="/bail-application-format">bail application format</a> and the <a href="/quash-petition-format">quash petition format</a>.</p>`,
+    faq: [
+      { q: 'What is Section 420 IPC in BNS?', a: 'Section 318(4) of the Bharatiya Nyaya Sanhita, 2023: cheating and dishonestly inducing delivery of property. Cheating itself is defined in Section 318(1), and simple cheating is punished under Section 318(2).' },
+      { q: 'What is Section 498A IPC in BNS?', a: 'Section 85 BNS punishes cruelty by the husband or his relatives, and Section 86 defines cruelty. Dowry death, old Section 304B IPC, is Section 80 BNS.' },
+      { q: 'What replaced sedition (Section 124A IPC) in BNS?', a: 'Section 124A has no counterpart in the BNS. Section 152 BNS creates a new offence of acts endangering the sovereignty, unity and integrity of India, with its own wording and punishment.' },
+    ],
+    sources: [
+      { label: 'Bharatiya Nyaya Sanhita, 2023: Sections 3, 61 to 64, 69, 74 to 86, 100 to 118, 152, 303 to 340, 351, 356 and 358 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/20062' },
+    ],
+    checkedAgainst: 'the Bharatiya Nyaya Sanhita, 2023 and the Indian Penal Code, 1860',
+    cta: 'Draft your next matter in DifAi',
+  },
+  {
+    slug: 'evidence-act-to-bsa-section-table',
+    kind: 'guide',
+    nav: null,
+    crumb: 'Evidence Act to BSA table',
+    updated: '2026-11-30',
+    published: '2026-11-30',
+    draft: true,
+    title: 'Evidence Act to BSA Section Table (65B to 63) | DifAi',
+    description:
+      'Evidence Act to BSA table: 65B to 63 with the Schedule certificate, confessions 24-27 to 22-23, dying declaration 32 to 26, burden of proof 101 to 104.',
+    h1: 'Evidence Act to BSA section table',
+    answer:
+      'The Bharatiya Sakshya Adhiniyam, 2023 (BSA) replaced the Indian Evidence Act, 1872 from 1 July 2024. Key moves: electronic records under Section 65B are now Section 63, with a certificate in the Schedule form; confessions under Sections 24 to 27 are now Sections 22 and 23; the dying declaration in Section 32(1) is Section 26(a); and burden of proof, Sections 101 to 106, is now 104 to 109.',
+    body: `
+<h2>Relevancy, admissions and confessions</h2>
+<table>
+<tr><th>Subject</th><th>Evidence Act, 1872</th><th>BSA, 2023</th></tr>
+<tr><td>Definitions (interpretation clause)</td><td>3</td><td>2</td></tr>
+<tr><td>Facts forming part of the same transaction (res gestae)</td><td>6</td><td>4</td></tr>
+<tr><td>Motive, preparation and previous or subsequent conduct</td><td>8</td><td>6</td></tr>
+<tr><td>Things said or done by a conspirator in reference to the common design</td><td>10</td><td>8</td></tr>
+<tr><td>Admission defined</td><td>17</td><td>15</td></tr>
+<tr><td>Proof of admissions against persons making them</td><td>21</td><td>19</td></tr>
+<tr><td>Confession caused by inducement, threat or promise; confession after the impression is removed; confession under promise of secrecy</td><td>24, 28, 29</td><td>22 and its two provisos</td></tr>
+<tr><td>Confession to a police officer</td><td>25</td><td>23(1)</td></tr>
+<tr><td>Confession while in police custody, unless before a Magistrate</td><td>26</td><td>23(2)</td></tr>
+<tr><td>How much of information received from an accused may be proved (discovery)</td><td>27</td><td>Proviso to 23(2)</td></tr>
+<tr><td>Confession of a co-accused in a joint trial</td><td>30</td><td>24</td></tr>
+</table>
+<h2>Statements, judgments and opinions</h2>
+<table>
+<tr><th>Subject</th><th>Evidence Act, 1872</th><th>BSA, 2023</th></tr>
+<tr><td>Statement by a person who is dead or cannot be found: dying declaration</td><td>32(1)</td><td>26(a)</td></tr>
+<tr><td>Evidence in a former proceeding, for proving truth of facts stated</td><td>33</td><td>27</td></tr>
+<tr><td>Previous judgments relevant to bar a second suit or trial</td><td>40</td><td>34</td></tr>
+<tr><td>Opinions of experts</td><td>45</td><td>39(1)</td></tr>
+<tr><td>Opinion of the Examiner of Electronic Evidence</td><td>45A</td><td>39(2)</td></tr>
+<tr><td>Opinion as to handwriting</td><td>47</td><td>41(1)</td></tr>
+<tr><td>Facts of which the court shall take judicial notice</td><td>57</td><td>52</td></tr>
+</table>
+<h2>Oral, documentary and electronic evidence</h2>
+<table>
+<tr><th>Subject</th><th>Evidence Act, 1872</th><th>BSA, 2023</th></tr>
+<tr><td>Proof of facts by oral evidence</td><td>59</td><td>54</td></tr>
+<tr><td>Oral evidence must be direct</td><td>60</td><td>55</td></tr>
+<tr><td>Proof of contents of documents</td><td>61</td><td>56</td></tr>
+<tr><td>Primary evidence</td><td>62</td><td>57</td></tr>
+<tr><td>Secondary evidence</td><td>63</td><td>58</td></tr>
+<tr><td>Cases in which secondary evidence may be given</td><td>65</td><td>60</td></tr>
+<tr><td>Electronic or digital record not to be denied admissibility for that reason</td><td>No provision</td><td>61</td></tr>
+<tr><td>Special provisions as to evidence relating to electronic records</td><td>65A</td><td>62</td></tr>
+<tr><td>Admissibility of electronic records (certificate)</td><td>65B</td><td>63</td></tr>
+<tr><td>Public documents</td><td>74</td><td>74(1)</td></tr>
+<tr><td>Certified copies of public documents</td><td>76</td><td>75</td></tr>
+<tr><td>Evidence of terms of contracts, grants and dispositions reduced to a document</td><td>91</td><td>94</td></tr>
+<tr><td>Exclusion of evidence of oral agreement</td><td>92</td><td>95</td></tr>
+</table>
+<h2>Burden of proof, presumptions and estoppel</h2>
+<table>
+<tr><th>Subject</th><th>Evidence Act, 1872</th><th>BSA, 2023</th></tr>
+<tr><td>Burden of proof</td><td>101</td><td>104</td></tr>
+<tr><td>On whom the burden of proof lies</td><td>102</td><td>105</td></tr>
+<tr><td>Burden of proof as to a particular fact</td><td>103</td><td>106</td></tr>
+<tr><td>Burden of proving a fact especially within knowledge</td><td>106</td><td>109</td></tr>
+<tr><td>Birth during marriage, conclusive proof of legitimacy</td><td>112</td><td>116</td></tr>
+<tr><td>Presumption as to abetment of suicide by a married woman</td><td>113A</td><td>117</td></tr>
+<tr><td>Presumption as to dowry death</td><td>113B</td><td>118</td></tr>
+<tr><td>Court may presume existence of certain facts</td><td>114</td><td>119</td></tr>
+<tr><td>Presumption as to absence of consent in certain rape prosecutions</td><td>114A</td><td>120</td></tr>
+<tr><td>Estoppel</td><td>115</td><td>121</td></tr>
+</table>
+<h2>Witnesses and examination</h2>
+<table>
+<tr><th>Subject</th><th>Evidence Act, 1872</th><th>BSA, 2023</th></tr>
+<tr><td>Who may testify</td><td>118</td><td>124</td></tr>
+<tr><td>Witness unable to communicate verbally</td><td>119</td><td>125</td></tr>
+<tr><td>Professional communications with an advocate</td><td>126</td><td>132</td></tr>
+<tr><td>Witness not excused from answering on the ground that the answer will criminate</td><td>132</td><td>137</td></tr>
+<tr><td>Accomplice</td><td>133</td><td>138</td></tr>
+<tr><td>Number of witnesses</td><td>134</td><td>139</td></tr>
+<tr><td>Examination-in-chief, cross-examination and re-examination</td><td>137</td><td>142</td></tr>
+<tr><td>Order of examinations</td><td>138</td><td>143</td></tr>
+<tr><td>Leading questions</td><td>141</td><td>146(1)</td></tr>
+<tr><td>Cross-examination as to previous statements in writing</td><td>145</td><td>148</td></tr>
+<tr><td>Questions by a party to his own witness (hostile witness)</td><td>154</td><td>157</td></tr>
+<tr><td>Impeaching the credit of a witness</td><td>155</td><td>158</td></tr>
+<tr><td>Former statements to corroborate later testimony</td><td>157</td><td>160</td></tr>
+<tr><td>Refreshing memory</td><td>159</td><td>162</td></tr>
+<tr><td>Judge's power to put questions or order production</td><td>165</td><td>168</td></tr>
+</table>
+<h2>Electronic evidence under Section 63</h2>
+<ul>
+<li><strong>The certificate is in a set form.</strong> Section 63(4) requires a certificate in the form specified in the Schedule. Part A is filled by the party producing the record; Part B is filled by an expert.</li>
+<li><strong>Two signatures:</strong> the certificate is signed by the person in charge of the computer or communication device, or of the relevant activities, and by an expert.</li>
+<li><strong>File it every time:</strong> the certificate is submitted along with the electronic record at each instance where the record is submitted for admission.</li>
+<li><strong>Wider scope:</strong> Section 63 covers records produced by a computer or any communication device, including semiconductor memory.</li>
+</ul>
+<h2>Rules to remember</h2>
+<ul>
+<li><strong>Pending matters stay on the old Act.</strong> Under Section 170(2) BSA, an application, trial, inquiry, investigation, proceeding or appeal pending immediately before 1 July 2024 is dealt with under the Indian Evidence Act.</li>
+<li><strong>Several old sections are now provisos or sub-sections.</strong> Old Section 27 is the proviso to Section 23(2); old Sections 28 and 29 are provisos to Section 22. Cite them that way.</li>
+<li><strong>The BSA applies in civil and criminal cases alike,</strong> so update affidavits of evidence and documents lists as well as criminal pleadings.</li>
+<li><strong>Cite both numbers</strong> during the transition, for example "Section 63 BSA (old Section 65B of the Evidence Act)".</li>
+</ul>
+<p>For civil pleadings that rely on documents and electronic records, see the <a href="/plaint-format">plaint format</a> and the <a href="/written-statement-format">written statement format</a>.</p>`,
+    faq: [
+      { q: 'What is Section 65B of the Evidence Act in BSA?', a: 'Section 63 of the Bharatiya Sakshya Adhiniyam, 2023. The certificate must be in the form in the Schedule, with Part A filled by the party and Part B by an expert, and filed with the record each time it is submitted for admission.' },
+      { q: 'Where is Section 27 of the Evidence Act in BSA?', a: 'It is the proviso to Section 23(2) BSA. So much of information received from an accused in police custody as relates distinctly to a fact discovered may be proved.' },
+      { q: 'What is the dying declaration section in BSA?', a: 'Section 26(a) BSA, which replaces Section 32(1) of the Evidence Act. A statement by a person as to the cause of their death, or the circumstances of the transaction that resulted in it, is relevant where the cause of death is in question.' },
+    ],
+    sources: [
+      { label: 'Bharatiya Sakshya Adhiniyam, 2023: Sections 2 to 63, 74 to 75, 94 to 95, 104 to 170 and the Schedule (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/20063' },
+    ],
+    checkedAgainst: 'the Bharatiya Sakshya Adhiniyam, 2023 and the Indian Evidence Act, 1872',
+    cta: 'Draft your next matter in DifAi',
+  },
+  {
+    slug: 'bail-vs-anticipatory-bail',
+    kind: 'guide',
+    nav: null,
+    crumb: 'Bail vs anticipatory bail',
+    updated: '2026-11-30',
+    published: '2026-11-30',
+    draft: true,
+    title: 'Bail vs Anticipatory Bail: BNSS 480, 482, 483 | DifAi',
+    description:
+      'Bail or anticipatory bail? Stage, court, BNSS section (480, 482, 483), old CrPC section, conditions and the Section 482(4) bar, compared side by side.',
+    h1: 'Bail vs anticipatory bail',
+    answer:
+      'Anticipatory bail is sought before arrest: under Section 482 of the BNSS (old Section 438 CrPC), the Sessions Court or High Court directs that the person be released on bail if arrested for a non-bailable offence. Regular bail is sought after arrest or appearance: before a Magistrate under Section 480 (old 437), or before the Sessions Court or High Court under Section 483 (old 439).',
+    body: `
+<h2>Regular bail and anticipatory bail compared</h2>
+<table>
+<tr><th>Point</th><th>Regular bail</th><th>Anticipatory bail</th></tr>
+<tr><td>Stage</td><td>After arrest or detention, or when the accused appears or is brought before the court</td><td>Before arrest, when the person has reason to believe they may be arrested</td></tr>
+<tr><td>BNSS section</td><td>480 (Magistrate); 483 (Sessions Court or High Court)</td><td>482</td></tr>
+<tr><td>Old CrPC section</td><td>437; 439</td><td>438</td></tr>
+<tr><td>Court</td><td>Magistrate under 480; Sessions Court or High Court under 483</td><td>Sessions Court or High Court only</td></tr>
+<tr><td>Offences</td><td>Non-bailable offences. For bailable offences, bail is a right under Section 478 (old 436)</td><td>Non-bailable offences</td></tr>
+<tr><td>What the court orders</td><td>Release of the person in custody on bail</td><td>A direction that, in the event of arrest, the person shall be released on bail</td></tr>
+<tr><td>Conditions</td><td>Mandatory conditions under 480(3) for offences punishable with 7 years or more, or under Chapters VI, VII or XVII of the BNS; the court may add others</td><td>Conditions under 482(2): available for police interrogation, no inducement or threat to witnesses, not leaving India without permission, and any condition under 480(3)</td></tr>
+<tr><td>Excluded offences</td><td>A Magistrate cannot grant it where there are reasonable grounds to believe the offence is punishable with death or life imprisonment, or for certain repeat offenders, unless the accused is a child, a woman, or sick or infirm (480(1))</td><td>Not available for offences under Section 65 or Section 70(2) of the BNS (482(4))</td></tr>
+<tr><td>Cancellation</td><td>The court that granted it (480(5)), or the Sessions Court or High Court (483(3))</td><td>The Sessions Court or High Court (483(3))</td></tr>
+</table>
+<h2>Which one to file</h2>
+<table>
+<tr><th>Situation</th><th>Remedy</th><th>BNSS section</th></tr>
+<tr><td>Not yet arrested; fears arrest for a non-bailable offence</td><td>Anticipatory bail</td><td>482</td></tr>
+<tr><td>Arrested for a bailable offence</td><td>Bail as of right</td><td>478</td></tr>
+<tr><td>Arrested for a non-bailable offence not punishable with death or life imprisonment</td><td>Regular bail before the Magistrate</td><td>480</td></tr>
+<tr><td>Arrested for an offence punishable with death or life imprisonment, or bail refused by the Magistrate</td><td>Regular bail before the Sessions Court or High Court</td><td>483</td></tr>
+<tr><td>Investigation not completed within 60 or 90 days of remand</td><td>Default bail</td><td>187(3)</td></tr>
+<tr><td>Undertrial detained for half the maximum sentence (one-third for a first-time offender)</td><td>Release under the undertrial provision</td><td>479</td></tr>
+</table>
+<h2>Hearing the Public Prosecutor and the informant</h2>
+<ul>
+<li><strong>Magistrate (480(1), fourth proviso):</strong> no bail for an offence punishable with death, life imprisonment or 7 years or more without giving the Public Prosecutor an opportunity of hearing.</li>
+<li><strong>Sessions Court or High Court (483(1), provisos):</strong> notice to the Public Prosecutor before granting bail for an offence triable exclusively by the Court of Session or punishable with life imprisonment, unless it is not practicable. For offences under Section 65 or 70(2) BNS, notice must be given within 15 days of receiving notice of the application.</li>
+<li><strong>Informant (483(2)):</strong> for offences under Section 65 or 70(2) BNS, the presence of the informant or a person authorised by them is obligatory at the bail hearing.</li>
+</ul>
+<h2>Rules to remember</h2>
+<ul>
+<li><strong>Once arrested, anticipatory bail is gone.</strong> The remedy is regular bail under Section 480 or 483.</li>
+<li><strong>If arrested after an anticipatory bail order,</strong> the person must be released on bail if prepared to give bail (482(3)). If a Magistrate taking cognizance decides to issue a warrant in the first instance, it must be a bailable warrant.</li>
+<li><strong>Special Acts can bar anticipatory bail,</strong> for example Section 18 of the SC/ST (Prevention of Atrocities) Act, 1989. Check the special statute before filing.</li>
+<li><strong>Section 482 BNSS is not old Section 482 CrPC.</strong> The inherent powers are now Section 528 BNSS.</li>
+<li><strong>Whether to approach the Sessions Court before the High Court</strong> is a matter of practice that varies by High Court; check the latest Supreme Court position and your High Court's practice.</li>
+</ul>
+<p>Draft from the <a href="/anticipatory-bail-format">anticipatory bail format</a>, the <a href="/bail-application-format">bail application format</a> or the <a href="/default-bail-application-format">default bail application format</a>.</p>`,
+    faq: [
+      { q: 'What is the difference between bail and anticipatory bail?', a: 'Regular bail releases a person who has been arrested or is in custody, under Section 480 or 483 BNSS. Anticipatory bail is a direction, given before arrest under Section 482 BNSS, that the person be released on bail if arrested.' },
+      { q: 'Can a Magistrate grant anticipatory bail?', a: 'No. Section 482 BNSS gives the power only to the High Court and the Court of Session. A Magistrate can grant regular bail under Section 480, subject to its limits.' },
+      { q: 'For which offences is anticipatory bail not available under BNSS?', a: 'Section 482(4) BNSS excludes offences under Section 65 (rape of a woman under sixteen or under twelve) and Section 70(2) (gang rape of a woman under eighteen) of the Bharatiya Nyaya Sanhita. Special Acts may add their own bars.' },
+    ],
+    sources: [
+      { label: 'Bharatiya Nagarik Suraksha Sanhita, 2023: Sections 187, 478, 479, 480, 482 and 483 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/20099' },
+      { label: 'Bharatiya Nyaya Sanhita, 2023: Sections 65 and 70 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/20062' },
+    ],
+    checkedAgainst: 'the Bharatiya Nagarik Suraksha Sanhita, 2023 and the Bharatiya Nyaya Sanhita, 2023',
+    cta: 'Draft your next matter in DifAi',
+  },
+  {
+    slug: 'zero-fir-under-bnss',
+    kind: 'guide',
+    nav: null,
+    crumb: 'Zero FIR under BNSS',
+    updated: '2026-11-30',
+    published: '2026-11-30',
+    draft: true,
+    title: 'Zero FIR under Section 173 BNSS: Rules and Remedy | DifAi',
+    description:
+      'Zero FIR under Section 173 BNSS: report a cognizable offence at any police station, e-FIR, preliminary enquiry, and what to do if the police refuse.',
+    h1: 'Zero FIR under the BNSS',
+    answer:
+      'Under Section 173(1) BNSS, information about a cognizable offence can be given at any police station, irrespective of where the offence was committed. This is the zero FIR. It may be oral or electronic; an electronic one must be signed within three days. If the police refuse to record it, send it in writing by post to the Superintendent of Police (Section 173(4)), then apply to the Magistrate (Section 175(3)).',
+    body: `
+<h2>Section 173 BNSS at a glance</h2>
+<table>
+<tr><th>Provision</th><th>What it says</th><th>Old CrPC</th></tr>
+<tr><td>173(1)</td><td>Information about a cognizable offence, irrespective of the area where the offence was committed, may be given orally or by electronic communication to the officer in charge of a police station.</td><td>154(1), without the words on area or electronic communication</td></tr>
+<tr><td>173(1)(i)</td><td>Oral information is reduced to writing, read over to the informant, and signed by the informant.</td><td>154(1)</td></tr>
+<tr><td>173(1)(ii)</td><td>Information by electronic communication is taken on record once the informant signs it within three days.</td><td>No provision</td></tr>
+<tr><td>173(1), provisos</td><td>Information from a woman about offences under Sections 64 to 71, 74 to 79 or 124 of the BNS is recorded by a woman police officer or any woman officer. If she is mentally or physically disabled, it is recorded at her residence or a place of her choice, with an interpreter or special educator, and videographed.</td><td>Provisos to 154(1)</td></tr>
+<tr><td>173(2)</td><td>A copy of the information as recorded is given at once, without charge, to the informant or the victim.</td><td>154(2)</td></tr>
+<tr><td>173(3)</td><td>For a cognizable offence punishable with 3 years or more but less than 7 years, the officer may, with prior permission of an officer not below the rank of Deputy Superintendent of Police, hold a preliminary enquiry within 14 days to see if there is a prima facie case, or proceed with investigation where there is one.</td><td>No provision</td></tr>
+<tr><td>173(4)</td><td>If the officer in charge refuses to record the information, the person aggrieved may send its substance, in writing and by post, to the Superintendent of Police. If satisfied that it discloses a cognizable offence, the SP investigates or directs an investigation; failing which, the person may apply to the Magistrate.</td><td>154(3), without the last part on the Magistrate</td></tr>
+<tr><td>175(3)</td><td>A Magistrate empowered under Section 210 may order an investigation on an application supported by an affidavit made under Section 173(4), after such inquiry as the Magistrate thinks necessary and after considering the police officer's submission.</td><td>156(3)</td></tr>
+</table>
+<h2>If the police refuse to register the FIR</h2>
+<ol>
+<li><strong>Give the information at any police station.</strong> Under Section 173(1), the station need not be the one where the offence happened. Ask for your copy under Section 173(2).</li>
+<li><strong>Write to the Superintendent of Police.</strong> If the station refuses, send the substance of the information in writing, by post, to the SP concerned under Section 173(4). Keep the postal receipt and tracking record.</li>
+<li><strong>Apply to the Magistrate.</strong> If the SP does not act, file an application under Section 175(3) before a Magistrate empowered under Section 210. Support it with an affidavit, and attach the information, the letter to the SP and the proof of posting.</li>
+</ol>
+<h2>Zero FIR in practice</h2>
+<ul>
+<li><strong>The phrase "zero FIR" is not in the Sanhita.</strong> Its basis is the words "irrespective of the area where the offence is committed" in Section 173(1).</li>
+<li><strong>Section 173 does not itself say how the FIR then reaches the police station with jurisdiction.</strong> Ask the receiving station which station it will go to, and follow up there.</li>
+<li><strong>A non-cognizable offence is different.</strong> Under Section 174, the officer enters the substance in a book and refers the informant to the Magistrate, and the police cannot investigate without the Magistrate's order.</li>
+</ul>
+<h2>Rules to remember</h2>
+<ul>
+<li><strong>An e-FIR is not on record until signed.</strong> Information sent electronically must be signed by the informant within three days (Section 173(1)(ii)).</li>
+<li><strong>A preliminary enquiry is limited.</strong> It applies only to offences punishable with 3 years or more but less than 7 years, needs a DSP's prior permission, and must be done within 14 days (Section 173(3)).</li>
+<li><strong>Go to the SP before the Magistrate.</strong> The application under Section 175(3) must be supported by an affidavit made under Section 173(4).</li>
+<li><strong>For an FIR registered before 1 July 2024,</strong> the CrPC continues to apply to a pending investigation (Section 531(2)(a) BNSS).</li>
+</ul>
+<p>If you act for the person named in the FIR, see the <a href="/anticipatory-bail-format">anticipatory bail format</a> and the <a href="/quash-petition-format">quash petition format</a>.</p>`,
+    faq: [
+      { q: 'What is a zero FIR under BNSS?', a: 'An FIR recorded at a police station that does not have jurisdiction over the place of the offence. Section 173(1) BNSS allows information about a cognizable offence to be given irrespective of the area where it was committed.' },
+      { q: 'Can an FIR be filed online under BNSS?', a: 'Yes. Section 173(1) allows information by electronic communication. It is taken on record only when the informant signs it within three days.' },
+      { q: 'What can I do if the police refuse to register an FIR?', a: 'Send the substance of the information in writing, by post, to the Superintendent of Police under Section 173(4) BNSS. If the SP does not act, apply to the Magistrate under Section 175(3), supported by an affidavit.' },
+    ],
+    sources: [
+      { label: 'Bharatiya Nagarik Suraksha Sanhita, 2023: Sections 173, 174, 175 and 531 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/20099' },
+    ],
+    checkedAgainst: 'the Bharatiya Nagarik Suraksha Sanhita, 2023 and the Code of Criminal Procedure, 1973',
+    cta: 'Draft your next matter in DifAi',
+  },
+  {
+    slug: 'cognizable-vs-non-cognizable-offence',
+    kind: 'guide',
+    nav: null,
+    crumb: 'Cognizable vs non-cognizable',
+    updated: '2026-11-30',
+    published: '2026-11-30',
+    draft: true,
+    title: 'Cognizable vs Non-Cognizable Offence (BNSS) | DifAi',
+    description:
+      'Police can arrest without warrant and must register an FIR for a cognizable offence; a non-cognizable case needs a Magistrate\'s order. Section 2 BNSS.',
+    h1: 'Cognizable and non-cognizable offences: the difference',
+    answer:
+      'A cognizable offence is one for which police may arrest without a warrant, under Section 2(1)(g) of the Bharatiya Nagarik Suraksha Sanhita, 2023 (old CrPC Section 2(c)). Police must register an FIR and may investigate. In a non-cognizable case police only record the information and need a Magistrate\'s order to investigate (Section 174). The First Schedule classifies each offence.',
+    body: `
+<h2>The difference at a glance (BNSS, 2023)</h2>
+<table>
+<tr><th>Point</th><th>Cognizable</th><th>Non-cognizable</th></tr>
+<tr><td>Definition</td><td>Section 2(1)(g): police may arrest without warrant, under the First Schedule or any other law in force</td><td>Section 2(1)(o) (old CrPC Section 2(l)): police have no authority to arrest without warrant</td></tr>
+<tr><td>Information to police</td><td>Section 173: recorded as an FIR, read over and signed by the informant, with a copy to the informant at no cost</td><td>Section 174(1): the substance is entered in a book and the informant is referred to the Magistrate</td></tr>
+<tr><td>Investigation</td><td>Police may investigate without a Magistrate's order (Section 175)</td><td>Only on the order of a Magistrate who can try the case or commit it for trial (Section 174(2))</td></tr>
+<tr><td>Arrest</td><td>Without warrant, subject to the conditions in Section 35</td><td>Only under a warrant</td></tr>
+<tr><td>How it reaches court</td><td>Police report after investigation</td><td>Complaint to the Magistrate; a police report after a Magistrate-ordered investigation is treated as a complaint (Explanation to Section 2(1)(h))</td></tr>
+</table>
+<h2>Where to check the classification</h2>
+<ul>
+<li><strong>First Schedule, Part I:</strong> lists each offence under the Bharatiya Nyaya Sanhita, 2023 with columns for punishment, cognizable or non-cognizable, bailable or non-bailable, and the court that tries it.</li>
+<li><strong>First Schedule, Part II:</strong> for offences under other laws. Punishable with death, life imprisonment or more than seven years: cognizable. Three years up to seven years: cognizable. Less than three years or fine only: non-cognizable.</li>
+<li><strong>The special law first:</strong> if the other Act itself says whether an offence is cognizable, that governs.</li>
+</ul>
+<table>
+<tr><th>Example (BNS, 2023)</th><th>Classification</th></tr>
+<tr><td>Murder (Section 103)</td><td>Cognizable</td></tr>
+<tr><td>Theft (Section 303)</td><td>Cognizable</td></tr>
+<tr><td>Voluntarily causing hurt (Section 115(2))</td><td>Non-cognizable</td></tr>
+</table>
+<h2>When police will not act</h2>
+<ul>
+<li><strong>Cognizable offence, FIR refused:</strong> send the substance of the information in writing to the Superintendent of Police (Section 173(4)), then apply to the Magistrate, who may order an investigation (Section 175(3)).</li>
+<li><strong>Preliminary enquiry:</strong> for a cognizable offence punishable with three years or more but less than seven years, the officer may, with a Deputy Superintendent's prior permission, hold a preliminary enquiry for up to 14 days before deciding to investigate (Section 173(3)).</li>
+<li><strong>Non-cognizable offence:</strong> apply to the Magistrate for an order under Section 174(2), or file a private complaint.</li>
+</ul>
+<h2>Rules to remember</h2>
+<ul>
+<li><strong>Cognizable is not the same as non-bailable.</strong> Bailability is a separate column in the First Schedule.</li>
+<li><strong>Mixed cases:</strong> if at least one offence in the case is cognizable, the whole case is treated as cognizable (Section 174(4)).</li>
+<li><strong>The FIR can be lodged at any police station,</strong> whatever the area where the offence took place (Section 173(1)).</li>
+<li><strong>Information sent electronically</strong> is taken on record once the informant signs it within three days (Section 173(1)).</li>
+</ul>
+<p>For the next step after arrest, see the <a href="/bail-application-format">bail application format</a>.</p>`,
+    faq: [
+      { q: 'What is the difference between a cognizable and a non-cognizable offence?', a: 'For a cognizable offence police may arrest without a warrant and investigate without a Magistrate\'s order. For a non-cognizable offence they cannot arrest without a warrant and need a Magistrate\'s order to investigate (Sections 2(1)(g), 2(1)(o) and 174 BNSS).' },
+      { q: 'Can police register an FIR for a non-cognizable offence?', a: 'No. Under Section 174(1) BNSS the officer enters the substance of the information in a book kept for the purpose and refers the informant to the Magistrate.' },
+      { q: 'Is every cognizable offence non-bailable?', a: 'No. Whether an offence is cognizable and whether it is bailable are two separate columns in the First Schedule to the BNSS. Check both for the specific section.' },
+    ],
+    sources: [
+      { label: 'Bharatiya Nagarik Suraksha Sanhita, 2023: Sections 2(1)(g), 2(1)(h), 2(1)(o), 35, 173, 174, 175 and the First Schedule (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/20099' },
+    ],
+    checkedAgainst: 'the Bharatiya Nagarik Suraksha Sanhita, 2023 (Sections 2, 35, 173 to 175 and the First Schedule)',
+    cta: 'Draft your next matter in DifAi',
+  },
+  {
+    slug: 'summons-vs-warrant',
+    kind: 'guide',
+    nav: null,
+    crumb: 'Summons vs warrant',
+    updated: '2026-11-30',
+    published: '2026-11-30',
+    draft: true,
+    title: 'Summons vs Warrant in Criminal Cases (BNSS) | DifAi',
+    description:
+      'A summons asks a person to appear; a warrant orders police to arrest and produce them. Summons-case, warrant-case, bailable warrant and recall (BNSS).',
+    h1: 'Summons and warrant: the difference',
+    answer:
+      'A summons orders a person to appear in court; a warrant of arrest directs police to arrest the person and bring them before the court. Under the BNSS, 2023, summons are governed from Section 63 and warrants from Section 72 (old CrPC Sections 61 and 70). In a summons-case the Magistrate issues a summons; in a warrant-case, a warrant or, if fit, a summons (Section 227).',
+    body: `
+<h2>Summons and warrant compared (BNSS, 2023)</h2>
+<table>
+<tr><th>Point</th><th>Summons</th><th>Warrant of arrest</th></tr>
+<tr><td>Form</td><td>In writing, in duplicate, signed by the presiding officer and sealed; may also be issued in electronic form bearing the court seal image or a digital signature (Section 63)</td><td>In writing, signed by the presiding officer and sealed (Section 72(1))</td></tr>
+<tr><td>What it does</td><td>Requires the person to appear at a stated time and place</td><td>Directs the officer to arrest the person and produce them before the court</td></tr>
+<tr><td>Who acts on it</td><td>Served by a police officer or a court officer or other public servant, by tendering one duplicate (Section 64)</td><td>Usually executed by a police officer (Section 74); in limited cases it may be directed to another person (Section 75)</td></tr>
+<tr><td>How long it lasts</td><td>For the date of appearance given</td><td>Until the issuing court cancels it or it is executed (Section 72(2))</td></tr>
+<tr><td>If ignored</td><td>The court may issue a warrant (Section 90)</td><td>Proclamation (Section 84) and attachment of property (Section 85)</td></tr>
+</table>
+<h2>Summons-case and warrant-case</h2>
+<table>
+<tr><th>Type</th><th>Definition (BNSS)</th><th>Process on cognizance (Section 227(1))</th></tr>
+<tr><td>Warrant-case</td><td>An offence punishable with death, life imprisonment or imprisonment for more than two years (Section 2(1)(z); old CrPC Section 2(x))</td><td>A warrant, or a summons if the Magistrate thinks fit</td></tr>
+<tr><td>Summons-case</td><td>Any case that is not a warrant-case (Section 2(1)(x); old CrPC Section 2(w))</td><td>A summons</td></tr>
+</table>
+<p>The labels describe the type of case and its trial procedure, not only the process issued. A warrant-case may still start with a summons.</p>
+<h2>When a warrant replaces a summons</h2>
+<p>Under Section 90 the court may issue a warrant instead of, or as well as, a summons if:</p>
+<ul>
+<li>it has reason to believe the person has absconded or will not obey a summons; or</li>
+<li>the person fails to appear on the date fixed, the summons was duly served in time, and there is no reasonable excuse.</li>
+</ul>
+<h2>Bailable warrant</h2>
+<p>Under Section 73 (old CrPC Section 71) the court may endorse on the warrant that, if the person executes a bond with sufficient sureties to attend court, the officer shall take the security and release them. This is a bailable warrant. A warrant without the endorsement is commonly called a non-bailable warrant: the person must be produced before the court.</p>
+<h2>Recall of a warrant (practice)</h2>
+<ol>
+<li><strong>Act quickly:</strong> the warrant stays in force until the issuing court cancels it (Section 72(2)).</li>
+<li><strong>Apply to the same court</strong> to recall or cancel the warrant, explaining the absence with documents such as a medical certificate.</li>
+<li><strong>Appear as the court requires:</strong> for a non-bailable warrant courts usually expect the accused to appear in person.</li>
+<li><strong>Expect terms:</strong> the court may cancel the warrant on costs or a fresh bond for appearance (Section 91).</li>
+</ol>
+<h2>Rules to remember</h2>
+<ul>
+<li><strong>Proof of service matters:</strong> a warrant for non-appearance needs a summons that was duly served.</li>
+<li><strong>A proclamation</strong> gives at least 30 days to appear (Section 84).</li>
+<li><strong>Watch the next date:</strong> missed dates are the usual reason a warrant issues.</li>
+</ul>
+<p>Keep track of hearing dates with <a href="/ecourts-case-status">eCourts case status</a>, and see the <a href="/bail-application-format">bail application format</a>.</p>`,
+    faq: [
+      { q: 'What is the difference between a summons and a warrant?', a: 'A summons requires a person to appear in court. A warrant of arrest directs police to arrest the person and bring them before the court. Summons are dealt with from Section 63 BNSS and warrants from Section 72.' },
+      { q: 'What is a bailable warrant?', a: 'A warrant endorsed under Section 73 BNSS directing the officer to release the person once they execute a bond with sufficient sureties to appear in court.' },
+      { q: 'Can a warrant be cancelled?', a: 'Yes. Under Section 72(2) BNSS a warrant stays in force until the issuing court cancels it or it is executed. Apply to that court to recall it, explaining the absence.' },
+    ],
+    sources: [
+      { label: 'Bharatiya Nagarik Suraksha Sanhita, 2023: Sections 2(1)(x), 2(1)(z), 63, 64, 72 to 75, 84, 85, 90, 91 and 227 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/20099' },
+    ],
+    checkedAgainst: 'the Bharatiya Nagarik Suraksha Sanhita, 2023 (Sections 2, 63 to 93 and 227)',
+    cta: 'Draft your next matter in DifAi',
+  },
+  {
+    slug: 'decree-judgment-order-difference',
+    kind: 'guide',
+    nav: null,
+    crumb: 'Decree vs judgment vs order',
+    updated: '2026-11-30',
+    published: '2026-11-30',
+    draft: true,
+    title: 'Decree, Judgment and Order: Difference (CPC) | DifAi',
+    description:
+      'Decree, judgment and order under Sections 2(2), 2(9) and 2(14) CPC: what each means, preliminary and final decrees, and which ones you can appeal.',
+    h1: 'Decree, judgment and order: the difference',
+    answer:
+      'Under the Code of Civil Procedure, 1908, a judgment is the judge\'s statement of the grounds of a decree or order (Section 2(9)). A decree formally expresses an adjudication that conclusively determines the parties\' rights in the suit (Section 2(2)). An order formally expresses any other decision of a civil court (Section 2(14)). Decrees are appealed under Section 96; listed orders under Section 104 and Order XLIII.',
+    body: `
+<h2>The three terms (Code of Civil Procedure, 1908)</h2>
+<table>
+<tr><th>Term</th><th>Section</th><th>What it is</th><th>Appeal</th></tr>
+<tr><td>Judgment</td><td>2(9)</td><td>The statement given by the judge of the grounds of a decree or order</td><td>The appeal lies against the decree or order it supports</td></tr>
+<tr><td>Decree</td><td>2(2)</td><td>The formal expression of an adjudication which, so far as that court is concerned, conclusively determines the rights of the parties on all or any of the matters in controversy in the suit</td><td>First appeal under Section 96; second appeal under Section 100 on a substantial question of law</td></tr>
+<tr><td>Order</td><td>2(14)</td><td>The formal expression of any decision of a civil court which is not a decree</td><td>Only orders listed in Section 104 and Order XLIII Rule 1</td></tr>
+</table>
+<p>The decree is drawn up separately from the judgment and must agree with it (Order XX Rule 6).</p>
+<h2>What counts as a decree</h2>
+<ul>
+<li><strong>Included:</strong> rejection of a plaint (for example under Order VII Rule 11) and the determination of any question under Section 144 (restitution).</li>
+<li><strong>Excluded:</strong> an adjudication from which an appeal lies as an appeal from an order, and an order dismissing a suit for default.</li>
+<li><strong>Preliminary decree:</strong> when further proceedings are needed before the suit is completely disposed of, as in partition, mortgage or accounts suits.</li>
+<li><strong>Final decree:</strong> when the adjudication completely disposes of the suit. A decree may be partly preliminary and partly final.</li>
+</ul>
+<h2>Which route to challenge</h2>
+<table>
+<tr><th>Decision</th><th>Remedy</th></tr>
+<tr><td>Decree in a suit</td><td>First appeal (Section 96), including an ex parte decree (Section 96(2)); no appeal from a consent decree (Section 96(3))</td></tr>
+<tr><td>Preliminary decree</td><td>Appeal it in time: if you do not, its correctness cannot be disputed in an appeal from the final decree (Section 97)</td></tr>
+<tr><td>Order listed in Order XLIII Rule 1</td><td>Appeal under Section 104, for example orders returning a plaint (Order VII Rule 10), rejecting an application to set aside an ex parte decree (Order IX Rule 13), on temporary injunctions (Order XXXIX Rules 1, 2, 2A, 4 and 10) and remanding a case (Order XLI Rule 23)</td></tr>
+<tr><td>Order made in an appeal under Section 104</td><td>No further appeal (Section 104(2))</td></tr>
+<tr><td>Other orders</td><td>No appeal, but an error in the order may be raised as a ground in the appeal from the decree (Section 105); revision to the High Court where no appeal lies (Section 115)</td></tr>
+</table>
+<h2>Rules to remember</h2>
+<ul>
+<li><strong>Dismissal for default is not a decree.</strong> Apply to restore the suit under Order IX Rule 9; an order rejecting that application is appealable under Order XLIII.</li>
+<li><strong>Rejection of a plaint is a decree,</strong> so it is challenged by a first appeal, not a revision.</li>
+<li><strong>Same limitation for both:</strong> appeals under the CPC from a decree or an order are due in 90 days to a High Court and 30 days to any other court, from the date of the decree or order (Article 116, Limitation Act, 1963).</li>
+</ul>
+<p>Work out the appeal deadline with the <a href="/limitation-period-for-appeal">limitation period for appeal guide</a>, and see the <a href="/civil-appeal-format">civil appeal format</a>.</p>`,
+    faq: [
+      { q: 'What is the difference between a judgment and a decree?', a: 'The judgment states the judge\'s reasons (Section 2(9) CPC). The decree is the formal expression of the result that conclusively determines the parties\' rights in the suit (Section 2(2)). The appeal is filed against the decree.' },
+      { q: 'Is every order appealable under the CPC?', a: 'No. Only orders listed in Section 104 and Order XLIII Rule 1 are appealable. An error in other orders can be raised in the appeal from the decree (Section 105), or by revision where no appeal lies (Section 115).' },
+      { q: 'What is a preliminary decree?', a: 'A decree that decides the parties\' rights but leaves further proceedings before the suit is fully disposed of, as in partition or mortgage suits. If it is not appealed, it cannot be challenged in an appeal from the final decree (Section 97).' },
+    ],
+    sources: [
+      { label: 'Code of Civil Procedure, 1908: Sections 2(2), 2(9), 2(14), 96, 97, 100, 104, 105, 115, Order XX Rule 6 and Order XLIII Rule 1 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/2191' },
+      { label: 'Limitation Act, 1963: Article 116 of the Schedule (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/1565' },
+    ],
+    checkedAgainst: 'the Code of Civil Procedure, 1908 and the Limitation Act, 1963 (Article 116)',
+    cta: 'Draft your next matter in DifAi',
+  },
+  {
+    slug: 'certified-copy-of-court-order',
+    kind: 'guide',
+    nav: null,
+    crumb: 'Certified copy of court order',
+    updated: '2026-11-30',
+    published: '2026-11-30',
+    draft: true,
+    title: 'Certified Copy of Court Order: How to Apply | DifAi',
+    description:
+      'Apply in the copying section of the court that passed the order. The time to get the copy is excluded from limitation for appeals under Section 12.',
+    h1: 'How to get a certified copy of a court order',
+    answer:
+      'A certified copy of a court order is obtained by filing a copy application in the copying section of the court that passed it, with the prescribed fee; many courts also issue urgent copies for a higher fee. For an appeal, revision or review, the time needed to obtain the copy is excluded from limitation under Section 12(2) of the Limitation Act, 1963, so apply promptly.',
+    body: `
+<h2>How to apply</h2>
+<ol>
+<li><strong>Collect the details:</strong> the court, case type, number and year, and the date of the order or judgment.</li>
+<li><strong>Fill the copy application</strong> in the court's form, listing each document you need: judgment, decree, order, deposition or exhibit.</li>
+<li><strong>Pay the copying fee</strong> under the court's rules. Ask for an urgent copy if a deadline is close.</li>
+<li><strong>Keep the receipt.</strong> The date of the application is the date that counts for limitation.</li>
+<li><strong>Check when the copy is ready</strong> and collect it without delay.</li>
+<li><strong>Check the copy:</strong> the certification, seal, signature and the dates endorsed on it.</li>
+</ol>
+<p>Copying fees, forms and who may apply differ between courts and are set by each High Court's rules. Many courts accept copy applications online; check the court's website.</p>
+<h2>Who is entitled to a copy</h2>
+<ul>
+<li><strong>Civil:</strong> the parties may apply for certified copies of the judgment and decree, at their own expense (Order XX Rule 20, CPC).</li>
+<li><strong>Criminal:</strong> an accused sentenced to imprisonment gets a copy of the judgment at no cost immediately after it is pronounced, and any person affected by a judgment or order may apply for a copy on paying the charges (Section 404, BNSS, 2023; old CrPC Section 363).</li>
+</ul>
+<h2>Why it matters for limitation (Section 12, Limitation Act, 1963)</h2>
+<table>
+<tr><th>Provision</th><th>What is excluded</th><th>Applies to</th></tr>
+<tr><td>12(1)</td><td>The day from which the period is reckoned</td><td>Every suit, appeal and application</td></tr>
+<tr><td>12(2)</td><td>The day the judgment was pronounced, and the time requisite to obtain a copy of the decree, sentence or order</td><td>Appeals, applications for leave to appeal, revisions and reviews</td></tr>
+<tr><td>12(3)</td><td>The time requisite to obtain a copy of the judgment as well</td><td>Appeals, revisions and reviews of a decree or order, and leave to appeal</td></tr>
+<tr><td>12(4)</td><td>The time requisite to obtain a copy of the award</td><td>Applications to set aside an award</td></tr>
+</table>
+<p>Under the Explanation to Section 12, time the court takes to prepare the decree or order before you apply for a copy is not excluded. Courts generally count the time requisite from the date of the copy application to the date the copy is ready, so a late application or late collection does not help. Check the latest Supreme Court position if the dates are disputed.</p>
+<h2>eCourts copies are not certified copies</h2>
+<p>Orders and judgments in many courts can be viewed and downloaded through eCourts case status. These downloads help you read the order quickly but are not certified copies. Where a rule requires a certified copy, apply for one. An appeal under the CPC must be filed with a copy of the judgment (Order XLI Rule 1).</p>
+<h2>Rules to remember</h2>
+<ul>
+<li><strong>Apply for the copy within the limitation period;</strong> copy time cannot rescue an appeal that was already late.</li>
+<li><strong>Record four dates:</strong> order, copy application, copy ready, copy delivered.</li>
+<li><strong>If you are still late,</strong> file an application under Section 5 with the appeal.</li>
+</ul>
+<p>Count the deadline with the <a href="/limitation-calculator">DifAi limitation calculator</a>, and read the order first through <a href="/case-status-by-cnr-number">case status by CNR number</a>.</p>`,
+    faq: [
+      { q: 'How do I get a certified copy of a court order?', a: 'File a copy application in the copying section of the court that passed the order, with case details, the date of the order and the copying fee. Collect the copy when it is ready.' },
+      { q: 'Is the time taken to get a certified copy excluded from limitation?', a: 'Yes, for appeals, revisions and reviews. Section 12(2) and 12(3) of the Limitation Act, 1963 exclude the day of judgment and the time requisite to obtain copies of the decree or order and the judgment.' },
+      { q: 'Is an order downloaded from eCourts a certified copy?', a: 'No. It is useful to read the order, but where a certified copy is required for filing, apply to the court\'s copying section for one.' },
+    ],
+    sources: [
+      { label: 'Limitation Act, 1963: Sections 5 and 12 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/1565' },
+      { label: 'Code of Civil Procedure, 1908: Order XX Rule 20 and Order XLI Rule 1 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/2191' },
+      { label: 'Bharatiya Nagarik Suraksha Sanhita, 2023: Section 404 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/20099' },
+    ],
+    checkedAgainst: 'the Limitation Act, 1963 (Section 12), the Code of Civil Procedure, 1908 and the Bharatiya Nagarik Suraksha Sanhita, 2023',
+    cta: 'Draft your next matter in DifAi',
+  },
+  {
+    slug: 'how-to-calculate-limitation-period',
+    kind: 'guide',
+    nav: null,
+    crumb: 'Calculate limitation period',
+    updated: '2026-11-30',
+    published: '2026-11-30',
+    draft: true,
+    title: 'How to Calculate Limitation Period in India | DifAi',
+    description:
+      'Find the Article in the Limitation Act Schedule, fix when time starts, leave out the first day and copy time, then check Sections 4, 14, 18 and 5.',
+    h1: 'How to calculate the limitation period',
+    answer:
+      'To calculate limitation, find the Article in the Schedule to the Limitation Act, 1963 that fits the suit, appeal or application, note when time starts and leave out the first day (Section 12(1)). For appeals and revisions also exclude copy time (Section 12(2)). If the court is closed on the last day, file on reopening (Section 4). Late appeals and applications may be condoned under Section 5; suits cannot.',
+    body: `
+<p>To skip the arithmetic, enter the dates in the <a href="/limitation-calculator">DifAi limitation calculator</a>. The method below is what it follows.</p>
+<h2>Step by step (Limitation Act, 1963)</h2>
+<ol>
+<li><strong>Find the Article.</strong> The Schedule has three divisions: suits (Articles 1 to 113), appeals (114 to 117) and applications (118 to 137). If a special law prescribes its own period, that period applies (Section 29(2)).</li>
+<li><strong>Find when time starts.</strong> The third column of the Article says when the period begins to run. If no Article fits, use Article 113 for suits or Article 137 for applications: three years from when the right to sue or apply accrues. Where fraud or mistake is involved, time runs from its discovery (Section 17).</li>
+<li><strong>Leave out the first day</strong> from which the period is reckoned (Section 12(1)).</li>
+<li><strong>For an appeal, revision or review,</strong> also leave out the day of the judgment and the time requisite to obtain certified copies of the decree or order and the judgment (Section 12(2) and (3)). For an application to set aside an award, leave out copy time for the award (Section 12(4)).</li>
+<li><strong>Add back excluded time:</strong> time spent with due diligence and in good faith in a court that could not entertain the case for want of jurisdiction or a similar defect (Section 14); time during which a suit or execution application was stayed by an injunction or order, and any statutory notice period such as Section 80 CPC (Section 15).</li>
+<li><strong>Check for a fresh start.</strong> A written, signed acknowledgment of liability (Section 18) or a part payment of the debt or interest (Section 19), made before the period expires, starts a new period from that date.</li>
+<li><strong>Check disability.</strong> If the person was a minor, insane or an idiot when time began, a suit or execution application may be filed within the same period after the disability ends (Section 6), but not more than three years after it ends (Section 8).</li>
+<li><strong>Last day a holiday:</strong> if the court is closed on the last day, filing on the day it reopens is in time (Section 4).</li>
+<li><strong>Still late:</strong> an appeal or application may be admitted for sufficient cause (Section 5), except applications under Order XXI CPC. A late suit is dismissed (Section 3).</li>
+</ol>
+<h2>Common periods (Schedule, Limitation Act, 1963)</h2>
+<table>
+<tr><th>Article</th><th>Description</th><th>Period</th><th>Time runs from</th></tr>
+<tr><td>113</td><td>Any suit with no period provided elsewhere in the Schedule</td><td>Three years</td><td>When the right to sue accrues</td></tr>
+<tr><td>116</td><td>Appeal under the CPC to a High Court</td><td>Ninety days</td><td>The date of the decree or order</td></tr>
+<tr><td>116</td><td>Appeal under the CPC to any other court</td><td>Thirty days</td><td>The date of the decree or order</td></tr>
+<tr><td>123</td><td>To set aside an ex parte decree</td><td>Thirty days</td><td>The date of the decree or, where summons was not duly served, when the applicant learns of the decree</td></tr>
+<tr><td>131</td><td>Revision under the CPC</td><td>Ninety days</td><td>The date of the decree or order sought to be revised</td></tr>
+<tr><td>136</td><td>Execution of a decree or order of a civil court</td><td>Twelve years</td><td>When the decree or order becomes enforceable</td></tr>
+<tr><td>137</td><td>Any other application with no period provided elsewhere</td><td>Three years</td><td>When the right to apply accrues</td></tr>
+</table>
+<h2>Rules to remember</h2>
+<ul>
+<li><strong>The court must dismiss a late case</strong> even if the other side does not raise limitation (Section 3).</li>
+<li><strong>Once time starts, it keeps running.</strong> A later disability or inability to sue does not stop it (Section 9).</li>
+<li><strong>An acknowledgment after expiry does not revive the claim.</strong> Section 18 needs it before the period ends.</li>
+<li><strong>Section 5 does not help suits.</strong> Count suits carefully from day one.</li>
+</ul>
+<p>Work out and track the date with the <a href="/limitation-calculator">DifAi limitation calculator</a>. For late appeals, see <a href="/condonation-of-delay-section-5-limitation-act">condonation of delay under Section 5</a>.</p>`,
+    faq: [
+      { q: 'How is the limitation period calculated?', a: 'Find the Article in the Schedule to the Limitation Act, 1963, note when time starts, leave out the first day (Section 12(1)), exclude copy time for appeals and revisions (Section 12(2)), and apply Sections 4, 14, 15, 18 and 19 where they fit.' },
+      { q: 'Is the day of the order counted in limitation?', a: 'No. Section 12(1) leaves out the day from which the period is reckoned. For appeals, revisions and reviews, Section 12(2) also leaves out the day the judgment was pronounced.' },
+      { q: 'What happens if the last day of limitation is a court holiday?', a: 'Under Section 4 of the Limitation Act, if the prescribed period expires on a day the court is closed, the case may be filed on the day the court reopens.' },
+    ],
+    sources: [
+      { label: 'Limitation Act, 1963: Sections 3 to 6, 8, 9, 12, 14, 15, 17 to 19, 29 and the Schedule (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/1565' },
+      { label: 'Code of Civil Procedure, 1908: Section 80 and Order XXI (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/2191' },
+    ],
+    checkedAgainst: 'the Limitation Act, 1963 (Sections 3 to 29 and the Schedule)',
+    cta: 'Track limitation deadlines with DifAi',
+  },
+  {
     slug: 'legal-notice-format',
     kind: 'format',
     crumb: 'Legal notice format',

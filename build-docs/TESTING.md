@@ -1,4 +1,7 @@
 # Testing
+## SEO/AEO P2-G guides batch 2 (drafts) — 2026-11-30
+- 10 guides merged as drafts; code-table rows spot-checked by hand (IPC/CrPC/IEA key rows); seo all pass; web 1764/1765 (only the pre-existing password-rule mirror test).
+
 ## SEO/AEO P2-J layout (desktop width, phones, libraries) — 2026-11-30
 - New P2-J tests: 1180px wrap + 2-column grid >=1000px + rail hidden on phones + viewport meta; every table wrapped in a scroll box (all pages); every "On this page" link hits a real unique h2 id; related list <= 10 and includes both libraries; /legal-formats and /legal-guides list every published format/guide, are in the top menu and the static landing.
 - One failure found: /legal-guides description 156 chars; fixed the copy (rule unchanged).
