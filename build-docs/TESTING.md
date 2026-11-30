@@ -1,4 +1,9 @@
 # Testing
+## SEO/AEO Phase 2 — 4 buyer pages (P2-B) — 2026-11-30
+- seo.test.mjs new "P2-B": each page published as kind solution, answer names DifAi, linked from static landing + in llms.txt, no unbackable claim (200+, direct filing, Hindi templates, judgment research, citator, free trial), team-page prices from the V5 mirror; llms.txt "For advocates and firms" section.
+- Failures found + fixed: 3 descriptions over 155 chars and 1 title at 61 chars (CTR rules) -> rewritten shorter.
+- Result: seo 258 -> all pass with new tests; full web suite 576/577, the 1 failure is the pre-existing password-rule mirror test (fails on main too).
+
 ## SEO/AEO Phase 2 — homepage title + "What is / Why DifAi" + /why-difai — 2026-11-30
 - seo/seo.test.mjs new: P2-A (title = owner's, <= 60, og/twitter match, description <= 155, not a competitor title, llms.txt opening line) and P2-I (box under the answer on every page, no "free account", /why-difai published + linked, box claims exclude research/Supreme Court/eFiling/free).
 - Failures found + fixed: /why-difai description 171 then 158 chars (rule 120-155) -> shortened; my own test wrongly forbade the page's "Why advocates choose" h2 -> now checks the h3 inside the box only.

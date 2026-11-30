@@ -248,6 +248,9 @@ export function renderLlms(published) {
 ## Product
 ${section('feature')}
 
+## For advocates and firms
+${section('solution')}
+
 ## Guides
 ${section('guide')}
 

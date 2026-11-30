@@ -243,6 +243,145 @@ return [
     ],
   },
   {
+    slug: 'ai-for-advocates-india',
+    kind: 'solution',
+    crumb: 'AI for advocates',
+    updated: '2026-11-30',
+    title: 'AI for Advocates in India: Drafts and eCourts Cases | DifAi',
+    description: `AI for Indian advocates: court-format drafts that never invent facts, and your eCourts cases tracked for you. ${FREE}`,
+    h1: 'AI for advocates in India that drafts and tracks your cases',
+    answer:
+      'For an Indian advocate, useful AI has to know Indian court formats and your own cases. DifAi drafts notices, plaints, bail and writ petitions, affidavits and deeds from the facts you give, never fills in what you did not give, and keeps your District Court and High Court cases in sync with eCourts, with hearing reminders.',
+    body: `
+<h2>What AI can do in an advocate's day</h2>
+<table>
+<tr><th>Task</th><th>How DifAi helps</th></tr>
+<tr><td>Drafting a notice, plaint or petition</td><td>Describe the matter in plain words or dictate it; get a complete draft in Indian court format, ready to edit in Word</td></tr>
+<tr><td>A client who needs the regional language</td><td>Translate a district-court draft into 11 Indian languages, including Tamil, Hindi, Telugu and Kannada</td></tr>
+<tr><td>Knowing tomorrow's hearings</td><td>Cases synced from eCourts every morning and evening; a brief of the day's hearings at 7 AM and tomorrow's list each evening</td></tr>
+<tr><td>Limitation dates</td><td>Limitation Act and NI Act deadlines calculated, with alerts 90, 30, 7 and 1 day before</td></tr>
+<tr><td>A long contract from a client</td><td>Clause-by-clause risks with suggested redlines</td></tr>
+</table>
+<h2>Where general AI chatbots go wrong for advocates</h2>
+<ul>
+<li><strong>They fill gaps with guesses.</strong> A made-up date or amount in a notice is worse than a blank. DifAi leaves a marked blank, such as <em>[date of return memo]</em>, and asks you for it.</li>
+<li><strong>They don't know Indian formats.</strong> DifAi drafts into 84 built-in Indian court formats, with the cause title, verification and prayer where the court expects them.</li>
+<li><strong>They don't know your cases.</strong> DifAi works from your matters and your eCourts data, so drafts and reminders are about your actual cases.</li>
+</ul>
+<h2>What stays with you</h2>
+<p>You review, sign and file every document. DifAi is a drafting and practice tool for advocates; it does not give legal advice to clients or file in court for you.</p>`,
+    faq: [
+      { q: 'Is AI drafting safe for court documents?', a: 'It is safe when the tool does not invent facts and you review the draft. DifAi drafts only from what you give it, marks anything missing as a blank, and every draft is yours to edit before it is signed.' },
+      { q: 'Can AI draft in Tamil or Hindi?', a: 'Yes. DifAi drafts in English and translates district-court drafts into 11 Indian languages, including Tamil and Hindi. High Court and Supreme Court drafts stay in English.' },
+      { q: 'Do I need to be good with technology?', a: 'No. You describe the matter as you would brief a junior, by typing or dictating, and DifAi asks for anything it needs.' },
+    ],
+  },
+  {
+    slug: 'legal-drafting-software-india',
+    kind: 'solution',
+    crumb: 'Legal drafting software',
+    updated: '2026-11-30',
+    title: 'Legal Drafting Software for Indian Courts | DifAi',
+    description: `Notices, plaints, bail and writ petitions, affidavits and deeds in Indian court formats. Gaps marked, not invented. ${FREE}`,
+    h1: 'Legal drafting software built for Indian courts',
+    answer:
+      'DifAi is legal drafting software for Indian advocates. It has 84 built-in Indian court formats, from legal notices and plaints to bail applications, writ petitions, affidavits, vakalatnamas and deeds, and drafts any other document on request. You give the facts; DifAi fills the format, marks anything missing, and gives you an editable Word file.',
+    body: `
+<h2>What DifAi drafts</h2>
+<table>
+<tr><th>Family</th><th>Examples</th></tr>
+<tr><td>Notices</td><td>Section 138 cheque bounce notice and reply, Section 80 CPC notice, Section 106 TPA notice to quit, general demand notice</td></tr>
+<tr><td>Civil pleadings</td><td>Plaint, written statement, summary suit, injunction, specific performance, execution application, civil appeal and revision</td></tr>
+<tr><td>Criminal</td><td>Regular bail, anticipatory bail, default bail, quash petition, criminal appeal and revision, Section 138 complaint</td></tr>
+<tr><td>Writs and High Court</td><td>Writ petition, criminal writ, contempt petition, transfer petition, special leave petition</td></tr>
+<tr><td>Family</td><td>Mutual consent and contested divorce, maintenance, domestic violence application, restitution of conjugal rights</td></tr>
+<tr><td>Deeds and agreements</td><td>Sale deed, agreement for sale, lease deed, gift deed, will, power of attorney, partnership deed, relinquishment deed</td></tr>
+<tr><td>Court papers</td><td>Vakalatnama, affidavit, caveat, adjournment petition, condone delay petition, memo of appearance, surety papers</td></tr>
+</table>
+<h2>How a draft is made</h2>
+<ol>
+<li><strong>Describe the matter</strong> in plain words, or dictate it.</li>
+<li><strong>DifAi checks the facts</strong> against what that document needs and asks only for what is missing.</li>
+<li><strong>You get the draft</strong> in the court's format, with the provisions cited, ready to edit in Word. Anything still missing stays a marked blank.</li>
+</ol>
+<h2>Your own documents too</h2>
+<p>Open a Word or PDF file you drafted elsewhere, edit it in DifAi for a case, and download it with your own layout. District-court drafts can be translated into 11 Indian languages.</p>`,
+    faq: [
+      { q: 'How many formats does DifAi have?', a: '84 built-in Indian court formats, and it drafts any other document on request.' },
+      { q: 'Can I edit the draft?', a: 'Yes. Every draft downloads as a Word document, and you can also edit it inside DifAi before downloading.' },
+      { q: 'Does it cite the right law?', a: 'Each format cites the provisions that document rests on, such as Section 138 of the NI Act for a cheque bounce notice. You review every draft before signing it.' },
+    ],
+  },
+  {
+    slug: 'case-management-software-for-advocates',
+    kind: 'solution',
+    crumb: 'Case management software',
+    updated: '2026-11-30',
+    title: 'Case Management Software for Indian Advocates | DifAi',
+    description: `Cases synced from eCourts by CNR, a hearing diary, a 7 AM brief and limitation alerts, all in one place. ${FREE}`,
+    h1: 'Case management for advocates, kept in sync with eCourts',
+    answer:
+      'DifAi keeps each case in one place and in step with eCourts. Add the CNR number once and DifAi fills in the court, parties and stage, syncs the next hearing date every morning and evening, and reminds you before each hearing. Drafts, documents, notes and limitation dates sit with the case they belong to.',
+    body: `
+<h2>What each case holds</h2>
+<ul>
+<li><strong>From eCourts:</strong> court, parties, case type, stage and next hearing date, refreshed at 9 AM and 7 PM IST.</li>
+<li><strong>Your work:</strong> drafts, uploaded documents, case notes and review copies.</li>
+<li><strong>Deadlines:</strong> limitation dates with alerts 90, 30, 7 and 1 day before.</li>
+</ul>
+<h2>Your day with DifAi</h2>
+<ul>
+<li><strong>7 AM:</strong> a brief of today's hearings.</li>
+<li><strong>Evening:</strong> tomorrow's hearings, after the evening eCourts sync.</li>
+<li><strong>One summary per sync</strong> of what changed across all your cases, instead of one alert per case.</li>
+</ul>
+<h2>Courts covered</h2>
+<p>District Courts and High Courts listed on eCourts. Supreme Court and tribunal cases are not tracked automatically today; you can add their hearing dates to the diary yourself.</p>
+<p>See also: <a href="/ecourts-case-status">eCourts case tracking by CNR</a> and the <a href="/advocate-diary">advocate diary</a>.</p>`,
+    faq: [
+      { q: 'Do I have to type in my cases?', a: 'No. Add each case by its CNR number and DifAi fills in the details from eCourts.' },
+      { q: 'What if eCourts is down?', a: 'DifAi retries every 30 minutes and tells you if a case could not be refreshed.' },
+      { q: 'Can my junior see the same cases?', a: 'Yes, on the Chambers and Firm plans, which have 3 and 8 seats.' },
+    ],
+  },
+  {
+    slug: 'law-firm-software-india',
+    kind: 'solution',
+    crumb: 'Law firm software',
+    updated: '2026-11-30',
+    title: 'Law Firm Software in India for Chambers and Firms | DifAi',
+    description: `Shared cases and drafts, tasks between advocates, Munshi seats for clerks, GST invoices and data stored in India. ${FREE}`,
+    h1: 'Software for Indian chambers and law firms',
+    answer:
+      'DifAi gives chambers and law firms one shared place for cases, drafts and deadlines. Advocates see who made each document and who is working on it, send work to a teammate as a task, add Munshi seats for clerks, and bill clients with GST invoices. Documents are encrypted and stored in India.',
+    body: `
+<h2>Plans for teams</h2>
+<table>
+<tr><th>Plan</th><th>Seats</th><th>Price</th></tr>
+<tr><td>${plans[1].name}</td><td>${plans[1].seats}</td><td>${inr(plans[1].monthly)} + GST a month</td></tr>
+<tr><td>${plans[2].name}</td><td>${plans[2].seats}</td><td>${inr(plans[2].monthly)} + GST a month</td></tr>
+<tr><td>${V5.munshi.name}</td><td>1 clerk</td><td>${inr(V5.munshi.monthly)} + GST a month, on any plan</td></tr>
+</table>
+<h2>Working as a team</h2>
+<ul>
+<li><strong>Shared cases and documents</strong>, with the maker of each document shown and copies kept under the original.</li>
+<li><strong>"Working on this now"</strong> shows when a colleague has a document open.</li>
+<li><strong>Send to teammate:</strong> hand a draft over as a task, and see when it is done.</li>
+<li><strong>Munshi seats</strong> for clerks who handle filings and dates.</li>
+</ul>
+<h2>Billing and security</h2>
+<ul>
+<li>Invoices with GST, and payment receipts.</li>
+<li>Documents encrypted, data stored in India, and secure links for sharing a document with a client.</li>
+</ul>
+<p>See all prices on the <a href="/pricing">pricing page</a>.</p>`,
+    faq: [
+      { q: 'Can clerks use DifAi?', a: `Yes. Add a Munshi seat for ${inr(V5.munshi.monthly)} + GST a month on any plan.` },
+      { q: 'Can clients log in?', a: 'No. DifAi is for advocates and their staff. Share documents with clients through secure links or WhatsApp.' },
+      { q: 'Where is our data stored?', a: 'In India. Documents are encrypted.' },
+    ],
+  },
+  {
     slug: 'why-difai',
     kind: 'hub',
     crumb: 'Why DifAi',

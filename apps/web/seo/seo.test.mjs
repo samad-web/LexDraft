@@ -248,3 +248,38 @@ describe('P2-I What is DifAi / Why DifAi on every page', () => {
     expect(text).not.toMatch(/research|judgment|citator|Supreme Court|e-?filing|free/i);
   });
 });
+
+describe('P2-B buyer pages (searches advocates type)', () => {
+  const SLUGS = [
+    'ai-for-advocates-india',
+    'legal-drafting-software-india',
+    'case-management-software-for-advocates',
+    'law-firm-software-india',
+  ];
+  const llms = renderLlms(published);
+  const index = read('index.html');
+  for (const slug of SLUGS) {
+    const p = published.find((x) => x.slug === slug);
+    it(`${slug}: published, names DifAi in the quotable answer`, () => {
+      expect(p?.kind).toBe('solution');
+      expect(p.answer).toContain('DifAi');
+    });
+    it(`${slug}: linked from the static landing and listed in llms.txt`, () => {
+      expect(index).toContain(`href="/${slug}"`);
+      expect(llms).toContain(`${ORIGIN}/${slug}`);
+    });
+    it(`${slug}: no claim the product cannot back`, () => {
+      const html = renderPage(p, published);
+      expect(html).not.toMatch(/200\+|file directly|Hindi templates|judgment research|citator|free trial/i);
+    });
+  }
+  it('llms.txt has a "For advocates and firms" section', () => {
+    expect(llms).toMatch(/## For advocates and firms\n- \[/);
+  });
+  it('team page prices come from the V5 mirror', () => {
+    const html = renderPage(published.find((x) => x.slug === 'law-firm-software-india'), published);
+    expect(html).toContain(`₹${V5.chambers.monthly.toLocaleString('en-IN')} + GST`);
+    expect(html).toContain(`₹${V5.law_firm.monthly.toLocaleString('en-IN')} + GST`);
+    expect(html).toContain(`₹${V5.munshi.monthly} + GST`);
+  });
+});

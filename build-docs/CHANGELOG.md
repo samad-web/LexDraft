@@ -1,4 +1,6 @@
 # Changelog
+- SEO/AEO Phase 2 step 2 (2026-11-30): 4 buyer pages for how advocates search — /ai-for-advocates-india, /legal-drafting-software-india, /case-management-software-for-advocates, /law-firm-software-india; llms.txt "For advocates and firms" section; landing links. Directory-listing copy for the owner in LEXDRAFT/sales/directory-listings.md. Not deployed.
+
 - SEO/AEO Phase 2 step 1 (2026-11-30, owner): homepage title "DifAi: AI Drafting + eCourts Case Tracking for Advocates"; "What is DifAi / Why advocates choose DifAi" box under the answer on every public page; new /why-difai page; llms.txt opens with "one platform ... drafting and eCourts case tracking"; CTA no longer promises a free account. features/seo-aeo.md (Phase 2). Not deployed.
 
 - Team documents (2026-11-26, owner): who made each document is shown; copies sit under their original; "X is working on this now" on documents and case notes; Send to teammate (task + notification) with Done ticks and replies, tasks closed and the marker told when all are done. Migration 0125. features/team-docs.md. **LIVE 2026-11-26** (7d83211; 0125 applied on prod, backup pre-0125-20261126-063145.dump, rollback tags prev-20261126-063145).

@@ -85,7 +85,7 @@ Each page leads with a 40–60 word direct answer (the part AI engines quote), t
 
 ---
 
-# Phase 2 (2026-11-30, APPROVED "go"; P2-A + P2-I built): get named for "all-in-one" queries
+# Phase 2 (2026-11-30, APPROVED "go"; P2-A, P2-I, P2-B built; P2-F copy ready): get named for "all-in-one" queries
 
 ## Purpose
 - Owner asked ChatGPT "best application for handling drafting and case section in one platform". It named Lawgger first; DifAi was absent. A web search for "DifAi legal drafting app India" returns nothing.
@@ -100,13 +100,13 @@ Each page leads with a 40–60 word direct answer (the part AI engines quote), t
 
 ## Features (priority order)
 1. **P2-A Homepage + llms.txt wording.** Title (owner chose 2026-11-30): "DifAi: AI Drafting + eCourts Case Tracking for Advocates" (56 chars). llms.txt opening line says DifAi does drafting and case tracking in one platform. SoftwareApplication JSON-LD `offers` at ₹699.
-2. **P2-B 4 buyer pages:** `/legal-software-for-advocates` (all-in-one), `/case-management-software-for-advocates`, `/law-firm-software-india` (seats, Munshi, team docs), `/software-for-solo-advocates`. Each opens with a 40–70 word answer that names DifAi and the drafting + case-tracking combination.
+2. **P2-B 4 buyer pages (BUILT 2026-11-30, kind `solution`):** `/ai-for-advocates-india`, `/legal-drafting-software-india`, `/case-management-software-for-advocates`, `/law-firm-software-india`. Slugs follow Google India autocomplete ("ai for advocates india", "legal drafting software india"); the solo-advocate and "all-in-one" pages were dropped (low search, and "all-in-one" is the competitor's wording). Each opens with a 40–70 word answer that names DifAi and the drafting + case-tracking combination.
 3. **P2-C Comparison:** `/compare` hub ("Best legal software for advocates in India: how the options compare") + `/compare/difai-vs-lawgger`, `/compare/difai-vs-provakil`, `/compare/chatgpt-for-legal-drafting`. Rules: competitor facts only from their own public pages, each with source link + "checked on" date; feature/price table, no quality claims; a fair "when to pick them instead" section (engines trust balanced pages); no disparagement (Trade Marks Act s.30 honest practice). DraftBotPro still excluded until its real drafts are scored (earlier rule).
 4. **P2-D High Court case-status pages:** first batch of 6 (Madras, Karnataka, Kerala, Bombay, Delhi, Andhra Pradesh) — only courts where our eCourts sync is verified on prod. Unique content each: CNR prefix, benches, how to find status, what DifAi syncs. Owner skims each before publish. More courts later, one by one.
 5. **P2-E IndexNow ping on deploy** (Bing → ChatGPT search picks up new pages in days, not weeks).
 6. **P2-G Legal answer-guide library (owner chose 10 a week, 2026-11-30).** Questions advocates actually search (notices, limitation, bail, CNR/eCourts, deeds, procedure under BNSS/BSA/CPC). Same rules as the first 5 guides: bare-act section quoted + linked, "Last checked" date, "Report an error" link, ends with the matching DifAi draft; owner skims each before publish. Topic list drawn from GSC/Bing queries + "People also ask"; no two guides on the same question.
 7. **P2-H Activity keyword map (owner, 2026-11-30: "any search related to this activity").** One table in this doc: every search phrase for what DifAi does (each document type it drafts, case status / CNR / cause list / next hearing, limitation, advocate diary, contract review, legal billing/GST invoice, team/munshi, regional-language drafting, review copy) → exactly one page that answers it. Phrases from Google/Bing autocomplete + GSC queries. Missing pages get built in priority order; no two pages chase the same phrase. Re-check rank per phrase monthly in GSC.
-8. **P2-F Off-site listings — OWNER DECISION (reverses 2026-11-14 "no off-site").** Free software-directory listings (Techjockey, Capterra India, SaaSworthy, SourceForge/Slashdot, Freedom251, Stanford Legal Tech Index); owner signs up, I write the copy. Not business profiles or social sameAs.
+8. **P2-F Off-site listings — APPROVED by owner 2026-11-30 ("yes"; business profiles / social sameAs still no).** Paste-ready copy: LEXDRAFT/sales/directory-listings.md (outside the repo). Free software-directory listings (Techjockey, Capterra India, SaaSworthy, SourceForge/Slashdot, Freedom251, Stanford Legal Tech Index); owner signs up, I write the copy. Not business profiles or social sameAs.
 
 ## Out of scope
 - Copying competitor wording: every title, H1 and answer is our own text (owner, 2026-11-30). Generic search-term slugs are fine.
