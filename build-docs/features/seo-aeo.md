@@ -82,3 +82,68 @@ Each page leads with a 40–60 word direct answer (the part AI engines quote), t
 - Titles ≤ 60 chars and descriptions ≤ 155 chars, enforced by a test over `pages.ts`.
 - Android build contains no prerendered pages.
 - After deploy: all pages submitted in GSC + Bing; CTR baseline recorded in TESTING.md.
+
+---
+
+# Phase 2 (2026-11-30, APPROVED "go"; P2-A + P2-I built): get named for "all-in-one" queries
+
+## Purpose
+- Owner asked ChatGPT "best application for handling drafting and case section in one platform". It named Lawgger first; DifAi was absent. A web search for "DifAi legal drafting app India" returns nothing.
+- Why Lawgger shows (checked 2026-11-30): title "Legal Software for Advocates in India, All-in-One"; 91 public pages vs our 15; buyer pages (`/case-management-software-for-advocates/`, `/law-firm-software-india/`, `/for-solo-advocates/`); `/compare/` whose H1 is "The best software for advocates in India" + "X alternative" pages; 25 High Court pages; 12 city pages; listed on Freedom251 and macmyths (where ChatGPT's "Listed price ₹1,999/month" comes from). No independent reviews found.
+- Goal: DifAi named in ChatGPT / Perplexity / Google AI answers for these queries. **No one can guarantee position 1**; answers vary per user and wording. We measure it (below).
+
+## What we have that we can say truthfully
+- 84 court-ready formats + any document on request; missing facts left blank, never invented.
+- eCourts tracking (District + High Courts) twice a day, diary, reminders, limitation alerts, team work, review copy, 11 Indian languages for drafts, billing + GST invoices.
+- Price: Advocate ₹699 + GST vs Lawgger ₹1,999 (their public page).
+- NOT claimable yet: judgment research / citator (corpus not on prod), Supreme Court or tribunal tracking, eFiling (coming soon).
+
+## Features (priority order)
+1. **P2-A Homepage + llms.txt wording.** Title (owner chose 2026-11-30): "DifAi: AI Drafting + eCourts Case Tracking for Advocates" (56 chars). llms.txt opening line says DifAi does drafting and case tracking in one platform. SoftwareApplication JSON-LD `offers` at ₹699.
+2. **P2-B 4 buyer pages:** `/legal-software-for-advocates` (all-in-one), `/case-management-software-for-advocates`, `/law-firm-software-india` (seats, Munshi, team docs), `/software-for-solo-advocates`. Each opens with a 40–70 word answer that names DifAi and the drafting + case-tracking combination.
+3. **P2-C Comparison:** `/compare` hub ("Best legal software for advocates in India: how the options compare") + `/compare/difai-vs-lawgger`, `/compare/difai-vs-provakil`, `/compare/chatgpt-for-legal-drafting`. Rules: competitor facts only from their own public pages, each with source link + "checked on" date; feature/price table, no quality claims; a fair "when to pick them instead" section (engines trust balanced pages); no disparagement (Trade Marks Act s.30 honest practice). DraftBotPro still excluded until its real drafts are scored (earlier rule).
+4. **P2-D High Court case-status pages:** first batch of 6 (Madras, Karnataka, Kerala, Bombay, Delhi, Andhra Pradesh) — only courts where our eCourts sync is verified on prod. Unique content each: CNR prefix, benches, how to find status, what DifAi syncs. Owner skims each before publish. More courts later, one by one.
+5. **P2-E IndexNow ping on deploy** (Bing → ChatGPT search picks up new pages in days, not weeks).
+6. **P2-G Legal answer-guide library (owner chose 10 a week, 2026-11-30).** Questions advocates actually search (notices, limitation, bail, CNR/eCourts, deeds, procedure under BNSS/BSA/CPC). Same rules as the first 5 guides: bare-act section quoted + linked, "Last checked" date, "Report an error" link, ends with the matching DifAi draft; owner skims each before publish. Topic list drawn from GSC/Bing queries + "People also ask"; no two guides on the same question.
+7. **P2-H Activity keyword map (owner, 2026-11-30: "any search related to this activity").** One table in this doc: every search phrase for what DifAi does (each document type it drafts, case status / CNR / cause list / next hearing, limitation, advocate diary, contract review, legal billing/GST invoice, team/munshi, regional-language drafting, review copy) → exactly one page that answers it. Phrases from Google/Bing autocomplete + GSC queries. Missing pages get built in priority order; no two pages chase the same phrase. Re-check rank per phrase monthly in GSC.
+8. **P2-F Off-site listings — OWNER DECISION (reverses 2026-11-14 "no off-site").** Free software-directory listings (Techjockey, Capterra India, SaaSworthy, SourceForge/Slashdot, Freedom251, Stanford Legal Tech Index); owner signs up, I write the copy. Not business profiles or social sameAs.
+
+## Out of scope
+- Copying competitor wording: every title, H1 and answer is our own text (owner, 2026-11-30). Generic search-term slugs are fine.
+- "Top for any legal question": not achievable (owner told 2026-11-30); goal is the guide library above.
+- City pages (near-duplicate doorway pages risk a site-wide Google penalty).
+- Fake reviews / aggregateRating, bulk AI articles, any research/citator claim before it is live.
+
+## Impact map
+- `apps/web/seo/pages.mjs` (new entries; `kind: 'compare' | 'court'` may need render support in `render.mjs`), `seo.test.mjs` (length rules, routes), `claims.test.mjs` (add: no "judgment research", no "Supreme Court tracking", competitor price must carry a checked-on date).
+- `apps/web/index.html` title/description/JSON-LD — risk: brand query "DifAi" must still rank; keep "DifAi" first in title.
+- `apps/web/nginx.conf` 404 prefix list — new slugs are prerendered files, served before the 404 rule; test covers it.
+- Deploy script (IndexNow): needs a key file in `public/`; failure must never fail the deploy.
+- No API, DB or migration change.
+
+## Edge cases
+- Competitor changes price/features → page shows "checked on" date; recheck monthly (reminder in TESTING.md).
+- A court's eCourts sync breaks → its court page says what works today; claims test reads a single list of verified courts.
+- Engines quote a stale price → prices come from the `V5` mirror (test-enforced), never typed by hand.
+
+## Acceptance criteria
+- All new pages curl-readable without JS, unique title/description/h1, in sitemap + llms.txt; seo + claims tests pass.
+- Homepage title ≤ 60 chars and still starts with "DifAi".
+- IndexNow returns 200/202 after deploy; deploy succeeds if it doesn't.
+- Measurement: 10 fixed prompts (incl. the owner's) asked in ChatGPT search + Perplexity on deploy day, week 2, week 4, week 8; results in TESTING.md. Success = DifAi named in ≥ 3 of 10 by week 8.
+
+## P2-I What is / Why DifAi (owner, 2026-11-30)
+- `WHY` in seo/render.mjs: one source; bordered box right under the answer on every public page + `/why-difai` hub page. Claims limited to live features (test-enforced).
+
+## P2-H Keyword map (Google India autocomplete, collected 2026-11-30)
+Owner: "add many hooks how advocates search" + every page must tell advocates what DifAi is. Each page: 40–70 word answer → the format/answer itself → a "What is DifAi" box (one line: drafts this with your facts in Indian court format, tracks your eCourts cases; plans ₹699 + GST) → CTA.
+
+| Search family (real autocomplete phrases) | Page type | DifAi basis |
+|---|---|---|
+| "<document> format" + pdf / word / in tamil / in hindi / district court / madras high court / under bnss — legal notice, reply to legal notice, bail application, anticipatory bail, plaint, written statement, writ petition, vakalatnama, affidavit, divorce petition (mutual / by wife / by husband), rent agreement, sale deed, power of attorney, cheque bounce notice | `/formats/<doc>` — one page per document, modifiers answered as sections (Word download after drafting; regional-language drafting; court-specific heading) | 84 engine formats (engine-doc-contract.json); 11 languages for district-level drafts, HC/SC English only |
+| "case status by cnr number" + tamil nadu / district court / high court / kerala / up / bihar / telangana; "ecourts <district>"; "next hearing date" | `/case-status/<state>` (only states verified on prod) + existing CNR guide | eCourts sync |
+| "cause list" + madras high court / madurai bench / city civil court | `/cause-list/<court>` — ONLY if DifAi shows cause lists today (to verify; else skip) | verify first |
+| "limitation period for" + appeal in civil cases / recovery of money / execution of decree / partition suit / consumer complaint / sale agreement / cancellation of sale deed | `/limitation/<topic>` guides (Limitation Act article quoted + linked) | limitation calculator |
+| "ai for advocates india", "best ai for lawyers india", "ai tools for advocates india", "legal drafting software india", "advocate diary app", "lawyer diary app", "lawyer app india", "legal software for lawyers in india" | P2-B buyer pages + existing feature pages | whole product |
+
+Build order inside P2-H: top 15 format pages → limitation guides → case-status state pages → rest of the 84 formats, in batches of 10 a week (same review rule as guides).

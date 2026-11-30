@@ -1,3 +1,5 @@
+# PLAN — SEO/AEO Phase 2: get named for "all-in-one" queries (APPROVED 2026-11-30) → features/seo-aeo.md#phase-2
+
 # PLAN — Open and edit your own document (APPROVED 2026-11-23; LIVE e22a280)
 
 ## Goal and scope

@@ -166,3 +166,4 @@
 
 - 2026-11-20 — Owner approved the competitive plan (PLAN.md top: stages 0–4, fast track ≈12 working days); go for 0098/0099 on the prod DB (lexdraft-postgres-1, db `lexdraft`, pgvector 0.8.2 available). Wants ALL High Courts in the corpus — flagged: ~15.9M HC judgments vs VPS 23 GB free / 2 CPU / no embed service on prod; scope decision pending (see Open questions). Trial option answer "okay" was unclear — re-asked.
 - 2026-11-20 — Prod has no EMBED_SERVICE_URL and no LAWS_DATABASE_URL: corpus search on prod is keyword (FTS) only until an embed service exists.
+- 2026-11-30 — SEO/AEO Phase 2 (features/seo-aeo.md): homepage title "DifAi: AI Drafting + eCourts Case Tracking for Advocates" (owner picked; must not copy competitor wording). Legal answer guides grow at 10 a week, owner skims each. Told owner no site can top every legal question (Indian Kanoon/LiveLaw/govt sites; scaled-content penalty). Off-site directory listings: pending owner decision.

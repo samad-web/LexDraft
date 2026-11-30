@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { PAGES, V5, PRICING_LIVE, buildPages, offerFor } from './pages.mjs';
-import { ORIGIN, render404, renderLlms, renderPage, renderSitemap, schemaFor } from './render.mjs';
+import { ORIGIN, WHY, render404, renderLlms, renderPage, renderSitemap, schemaFor } from './render.mjs';
 
 const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 const published = PAGES.filter((p) => !p.draft);
@@ -198,5 +198,53 @@ describe('prerender script', () => {
     for (const p of published) expect(files).toContain(`${p.slug}.html`);
     for (const d of drafts) expect(files).not.toContain(`${d.slug}.html`);
     expect(files).toEqual(expect.arrayContaining(['404.html', 'sitemap.xml', 'llms.txt']));
+  });
+});
+
+// Phase 2 (seo-aeo.md, 2026-11-30): own homepage title + "What is / Why DifAi" everywhere.
+describe('P2-A homepage title', () => {
+  const index = read('index.html');
+  const title = index.match(/<title>([^<]*)<\/title>/)[1];
+  it('is the owner-chosen title: starts with DifAi, <= 60 chars', () => {
+    expect(title).toBe('DifAi: AI Drafting + eCourts Case Tracking for Advocates');
+    expect(title.length).toBeLessThanOrEqual(60);
+  });
+  it('og and twitter titles match, description <= 155 chars', () => {
+    expect(index).toContain(`property="og:title" content="${title}"`);
+    expect(index).toContain(`name="twitter:title" content="${title}"`);
+    const desc = index.match(/name="description" content="([^"]*)"/)[1];
+    expect(desc.length).toBeLessThanOrEqual(155);
+  });
+  it('does not reuse a competitor title', () => {
+    expect(title.toLowerCase()).not.toContain('all-in-one');
+  });
+  it('llms.txt opens by saying drafting and case tracking are one platform', () => {
+    expect(renderLlms(published).split('\n')[2]).toMatch(/one platform .* legal drafting and eCourts case tracking/);
+  });
+});
+
+describe('P2-I What is DifAi / Why DifAi on every page', () => {
+  for (const p of published) {
+    const html = renderPage(p, published);
+    it(`${p.slug}: box sits right under the answer, before the body`, () => {
+      const a = html.indexOf('class="answer"');
+      const w = html.indexOf('class="why"');
+      expect(a).toBeGreaterThan(0);
+      expect(w).toBeGreaterThan(a);
+      const box = html.slice(w, html.indexOf('</aside>', w));
+      expect(box).toContain('<h3>Why advocates choose'); // h3 inside the box, so the page's own h2 outline is untouched
+      expect(html).toContain(WHY.what);
+    });
+    it(`${p.slug}: no 'free account' promise (sign-up is paid-only)`, () => {
+      expect(html).not.toMatch(/free account|Try DifAi free/i);
+    });
+  }
+  it('/why-difai is published and linked from the static landing', () => {
+    expect(published.some((p) => p.slug === 'why-difai')).toBe(true);
+    expect(read('index.html')).toContain('href="/why-difai"');
+  });
+  it('box claims stay within what is live (no research, Supreme Court or eFiling claims)', () => {
+    const text = [WHY.what, ...WHY.why].join(' ');
+    expect(text).not.toMatch(/research|judgment|citator|Supreme Court|e-?filing|free/i);
   });
 });

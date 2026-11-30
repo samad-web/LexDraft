@@ -11,6 +11,18 @@ export const LOGO_SVG = '<svg viewBox="0 -1.5 272.32 101.5" fill="currentColor" 
 const ORG_ID = `${ORIGIN}/#org`;
 const SIGNUP = '/auth?signup=1';
 
+/** "What is DifAi / Why DifAi": on every public page, right under the answer
+ * (owner 2026-11-30). Only claims the product meets today (claims.test.mjs). */
+export const WHY = {
+  what: `${BRAND} is an AI assistant for Indian advocates: it drafts court-ready documents in Indian formats and tracks your eCourts cases, in one app.`,
+  why: [
+    'Never invents facts: anything you did not give stays a marked blank, so nothing wrong goes out under your name.',
+    '84 Indian court formats (notices, plaints, bail, writs, deeds) plus any other document on request, downloaded in Word.',
+    'Translate district-court drafts into 11 Indian languages, including Tamil, Hindi, Telugu and Kannada.',
+    'Your District Court and High Court cases sync from eCourts twice a day, with hearing reminders on your phone.',
+    'Data stored in India.',
+  ],
+};
 const esc = (s) =>
   String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
@@ -85,6 +97,9 @@ table{border-collapse:collapse;width:100%;font-size:15px}
 th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
 details{border-top:1px solid var(--line);padding:12px 0}
 summary{cursor:pointer;font-weight:600}
+.why{border:2px solid var(--ink);border-radius:12px;padding:20px 24px;margin:28px 0}
+.why h2{margin:0 0 8px;font-size:22px}
+.why ul{margin:8px 0 12px;padding-left:20px}
 .cta{border:1px solid var(--ink);border-radius:12px;padding:24px;margin:48px 0}
 .note{font-size:14px;color:var(--muted)}
 @media (max-width:640px){header .wrap{gap:10px;padding-top:10px}nav.top{order:3;width:100%;margin:0;flex-wrap:nowrap;overflow-x:auto;gap:18px;padding-bottom:10px;white-space:nowrap}header .btn{margin-left:auto;padding:8px 14px}}
@@ -147,6 +162,14 @@ function footerHtml(pages) {
 <p>${BRAND} is built by Sirah Digital, India. ${OFFER.line}</p>`;
 }
 
+function whyHtml() {
+  return `<aside class="why" aria-label="What is ${BRAND}"><h2>What is ${BRAND}?</h2>
+<p>${esc(WHY.what)}</p>
+<h3>Why advocates choose ${BRAND}</h3>
+<ul>${WHY.why.map((w) => `<li>${esc(w)}</li>`).join('')}</ul>
+<p>${esc(OFFER.line)} <a href="/why-difai">Why ${BRAND}</a> · <a href="${SIGNUP}">Get started</a></p></aside>`;
+}
+
 export function renderPage(page, published) {
   const others = published.filter((p) => p.slug !== page.slug);
   const faq = page.faq?.length
@@ -170,14 +193,15 @@ export function renderPage(page, published) {
 <article>
 <h1>${esc(page.h1)}</h1>
 <p class="answer">${esc(page.answer)}</p>
+${whyHtml()}
 ${page.body}
 ${faq}
 ${sources}
 ${checked}
 </article>
-<section class="cta"><h2 style="margin-top:0">${esc(page.cta ?? `Try ${BRAND} free`)}</h2>
+<section class="cta"><h2 style="margin-top:0">${esc(page.cta ?? `Draft your next matter in ${BRAND}`)}</h2>
 <p>${OFFER.line}</p>
-<a class="btn" href="${SIGNUP}">Create your free account</a></section>
+<a class="btn" href="${SIGNUP}">Create your ${BRAND} account</a></section>
 ${related}`;
   return layout({
     page: { ...page, footer: footerHtml(published) },
@@ -219,7 +243,7 @@ export function renderLlms(published) {
       .join('\n');
   return `# ${BRAND}
 
-> ${BRAND} is legal drafting and practice management software for Indian advocates and law firms, built by Sirah Digital. It drafts notices, plaints, petitions and deeds in Indian court formats (84 built-in formats, plus any other document on request), tracks District Court and High Court cases through eCourts by CNR number, reviews contracts clause by clause, tracks limitation deadlines, and handles billing. Web and Android. ${OFFER.line} Data is stored in India.
+> ${BRAND} is one platform for Indian advocates and law firms that does both legal drafting and eCourts case tracking, built by Sirah Digital. It drafts notices, plaints, petitions and deeds in Indian court formats (84 built-in formats, plus any other document on request), tracks District Court and High Court cases through eCourts by CNR number, reviews contracts clause by clause, tracks limitation deadlines, and handles billing. Web and Android. ${OFFER.line} Data is stored in India.
 
 ## Product
 ${section('feature')}

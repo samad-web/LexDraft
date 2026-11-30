@@ -243,6 +243,41 @@ return [
     ],
   },
   {
+    slug: 'why-difai',
+    kind: 'hub',
+    crumb: 'Why DifAi',
+    updated: '2026-11-30',
+    title: 'Why Advocates Choose DifAi for Drafting and Cases | DifAi',
+    description: `What DifAi is and why Indian advocates use it: drafts that never invent facts, and eCourts case tracking. ${FREE}`,
+    h1: 'What is DifAi, and why advocates choose it',
+    answer:
+      'DifAi is an AI assistant built for Indian advocates. It drafts notices, plaints, bail and writ petitions, affidavits and deeds in Indian court formats from the facts you give, leaves a marked blank instead of guessing, and keeps your District Court and High Court cases in sync with eCourts, with hearing reminders on your phone.',
+    body: `
+<h2>Why advocates choose DifAi</h2>
+<table>
+<tr><th>What slows a chamber down</th><th>What DifAi does</th></tr>
+<tr><td>Hunting for the right format and retyping it</td><td>84 built-in Indian court formats, and any other document on request, filled with your facts and downloaded in Word</td></tr>
+<tr><td>General AI chatbots that make up facts or citations</td><td>Drafts only from what you give it; anything missing stays a marked blank such as <em>[date of return memo]</em>, and it asks you for it</td></tr>
+<tr><td>Clients and courts that need the regional language</td><td>District-court drafts translate into 11 Indian languages, including Tamil, Hindi, Telugu, Kannada, Malayalam and Marathi</td></tr>
+<tr><td>Checking eCourts case by case for the next date</td><td>Add each CNR number once; DifAi syncs every morning and evening and sends one summary of what changed</td></tr>
+<tr><td>Missing a limitation date</td><td>Limitation Act and NI Act deadlines calculated, with alerts 90, 30, 7 and 1 day before</td></tr>
+<tr><td>Juniors and clerks working from different copies</td><td>Team work for chambers and firms, with Munshi seats for clerks</td></tr>
+</table>
+<h2>Who DifAi is for</h2>
+<ul>
+<li><strong>Solo advocates</strong> who draft and track their own matters.</li>
+<li><strong>Chambers</strong> with juniors who share drafts and the hearing diary.</li>
+<li><strong>Law firms</strong> that need seats, billing and GST invoices in one place.</li>
+</ul>
+<h2>See it for your own practice</h2>
+<p>Start with the document you draft most often: a <a href="/legal-notice-drafting">legal notice</a>, a <a href="/plaint-drafting">plaint or petition</a>, or add your cases for <a href="/ecourts-case-status">eCourts tracking</a>. Prices are on the <a href="/pricing">pricing page</a>.</p>`,
+    faq: [
+      { q: 'Is DifAi just ChatGPT with a legal prompt?', a: 'No. DifAi drafts into fixed Indian court formats, checks your facts against what each document needs, and leaves gaps blank instead of inventing them. It also tracks your eCourts cases, which a chatbot cannot do.' },
+      { q: 'Which courts does DifAi track?', a: 'District Courts and High Courts listed on eCourts. Supreme Court and tribunal cases are not tracked automatically today.' },
+      { q: 'Does DifAi work on a phone?', a: 'Yes. It runs in any browser and as an Android app, and hearing reminders arrive as phone notifications.' },
+    ],
+  },
+  {
     slug: 'about',
     kind: 'hub',
     nav: null,
