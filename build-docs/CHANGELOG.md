@@ -1,4 +1,6 @@
 # Changelog
+- DEPLOYED 2026-11-30 09:21 UTC (ef0573d, web only, no migration; server on main): IndexNow + 15 format pages LIVE; sitemap 35 URLs. Verified: format pages 200, unknown path 404, key file served, Google client ID in bundle, /api/auth/sign-in POST 400. IndexNow: 35 URLs -> HTTP 202. Rollback lexdraft-web:prev-20261130-092139.
+
 - SEO/AEO P2-H batch 1 PUBLISHED (2026-11-30, owner "publish all"): the 15 format pages are public (sitemap, llms.txt Formats section, homepage links). Review points accepted as written.
 
 - SEO/AEO P2-H batch 1 (2026-11-30): 15 format pages as drafts (not built until the owner approves): legal notice, reply to legal notice, cheque bounce notice, bail application, anticipatory bail, plaint, written statement, writ petition, vakalatnama, affidavit, divorce petition, rent agreement, sale deed, power of attorney, consumer complaint. Preview + review points in LEXDRAFT/sales/format-pages-preview/.
