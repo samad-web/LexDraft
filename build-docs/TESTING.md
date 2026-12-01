@@ -1,4 +1,9 @@
 # Testing
+## drafting-quality: offence table matches the Gazette — 2026-12-01 (owner: "fix the offence table")
+- apps/api/src/data/offence-kb.json corrected against the BNSS First Schedule (page images): 75 non-bailable + Court of Session; 117(2) bailable + any Magistrate; 137 bailable; 308 extortion non-bailable; 340(2) cognizable + bailable + MFC; 351(2) non-cognizable (State notifications flagged); 336 bailable -> conditional.
+- New src/lib/__tests__/offence-kb-gazette.test.ts: every BNS entry's cognizable/bailable vs the main Schedule row in apps/web/seo/statutes/bns.json (77 checks). It found 308, which the first cross-check had missed.
+- validate-offence-kb: 0 errors (6 pre-existing warnings). API unit suite: 1290 passed; share-links.test.ts needs a local DB .env (fails identically without this change).
+
 ## SEO/AEO S1 BNS section pages pilot (50 drafts) — 2026-12-01
 - Extractor validators: 358/358 sections, 465 Schedule rows, 0 held after overrides, 0 fatal.
 - Hand check: all 121 First Schedule rows on the 50 pilot pages compared with Gazette page images (pages 159-189) — all match.

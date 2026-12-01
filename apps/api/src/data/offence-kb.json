@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-08-10",
+  "updatedAt": "2026-12-01",
   "laws": [
     "BNS",
     "BNSS"
@@ -196,10 +196,10 @@
         "permanent injury",
         "voluntarily causing grievous hurt"
       ],
-      "bailable": "non-bailable",
+      "bailable": "bailable",
       "cognizable": "cognizable",
       "compoundable": "conditional",
-      "triableBy": "Magistrate of the First Class",
+      "triableBy": "Any Magistrate",
       "punishment": "Imprisonment which may extend to seven years and fine.",
       "essentialIngredients": [
         "the accused voluntarily caused hurt",
@@ -212,7 +212,7 @@
         "bns-109-attempt-to-murder"
       ],
       "verification": "verified",
-      "notes": "IPC 325 -> BNS 117(2). Turn on the statutory definition of 'grievous' — confirm the injury falls within an enumerated clause before pleading. [section-verified: IPC 325 -> BNS 117(2) corroborated by sanhita-map. Bail/cognizable/punishment attributes still require counsel review against the bare Act.]"
+      "notes": "IPC 325 -> BNS 117(2). Turn on the statutory definition of 'grievous' — confirm the injury falls within an enumerated clause before pleading. [section-verified: IPC 325 -> BNS 117(2) corroborated by sanhita-map. Bail/cognizable/punishment attributes still require counsel review against the bare Act.] [Gazette-checked 2026-12-01 against the BNSS First Schedule, Part I, p.165: 117(2) cognizable, bailable, any Magistrate; 117(3) and 117(4) are non-bailable, Court of Session.]"
     },
     {
       "id": "bns-118-hurt-by-dangerous-weapon",
@@ -479,7 +479,7 @@
         "fabricated document",
         "false document made"
       ],
-      "bailable": "bailable",
+      "bailable": "conditional",
       "cognizable": "conditional",
       "compoundable": false,
       "triableBy": "Magistrate of the First Class",
@@ -492,7 +492,7 @@
         "bns-318-cheating"
       ],
       "verification": "verified",
-      "notes": "IPC 463 -> BNS 336(1) per sanhita-map.json (forgery cluster). oldRef is 463 (the forgery definition/punishment cluster), NOT 420. Punishment quantum varies by the TYPE of document forged (e.g. court records, valuable security) — resolve the specific limb before citing quantum. [section-verified: IPC 463 -> BNS 336(1) corroborated by sanhita-map. Bail/cognizable/punishment attributes still require counsel review against the bare Act.]"
+      "notes": "IPC 463 -> BNS 336(1) per sanhita-map.json (forgery cluster). oldRef is 463 (the forgery definition/punishment cluster), NOT 420. Punishment quantum varies by the TYPE of document forged (e.g. court records, valuable security) — resolve the specific limb before citing quantum. [section-verified: IPC 463 -> BNS 336(1) corroborated by sanhita-map. Bail/cognizable/punishment attributes still require counsel review against the bare Act.] [Gazette-checked 2026-12-01 against the BNSS First Schedule, Part I, p.186: 336(2) non-cognizable, bailable; 336(3) cognizable, non-bailable; 336(4) cognizable, bailable; all Magistrate of the first class.]"
     },
     {
       "id": "bns-351-criminal-intimidation",
@@ -513,7 +513,7 @@
         "jaan se maarne ki dhamki"
       ],
       "bailable": "bailable",
-      "cognizable": "conditional",
+      "cognizable": "non-cognizable",
       "compoundable": "conditional",
       "triableBy": "Any Magistrate",
       "punishment": "Imprisonment which may extend to two years, or fine, or both; aggravated limb (threat to cause death/grievous hurt etc.) up to seven years (verify sub-section).",
@@ -526,7 +526,7 @@
         "bns-352-insult-to-provoke-breach-of-peace"
       ],
       "verification": "verified",
-      "notes": "IPC 506 -> BNS 351(2). Two limbs (simple vs aggravated); the aggravated limb is the one usually pleaded. Cognizability often depends on State notification — flag for advocate. [section-verified: IPC 506 -> BNS 351(2) corroborated by sanhita-map. Bail/cognizable/punishment attributes still require counsel review against the bare Act.]"
+      "notes": "IPC 506 -> BNS 351(2). Two limbs (simple vs aggravated); the aggravated limb is the one usually pleaded. Cognizability often depends on State notification — flag for advocate. [section-verified: IPC 506 -> BNS 351(2) corroborated by sanhita-map. Bail/cognizable/punishment attributes still require counsel review against the bare Act.] [Gazette-checked 2026-12-01 against the BNSS First Schedule, Part I, p.188: 351(2), 351(3) and 351(4) non-cognizable and bailable. Some States have made criminal intimidation cognizable by State notification or amendment: check the State before pleading.]"
     },
     {
       "id": "bns-85-cruelty-by-husband",
@@ -678,7 +678,7 @@
         "child taken away",
         "minor removed from guardian"
       ],
-      "bailable": "non-bailable",
+      "bailable": "bailable",
       "cognizable": "cognizable",
       "compoundable": false,
       "triableBy": "Magistrate of the First Class",
@@ -691,7 +691,7 @@
         "bns-140-abduction-cluster"
       ],
       "verification": "verified",
-      "notes": "IPC 363 -> BNS 137. Kidnapping (137) vs abduction (separate cluster) is a classic confusion — abduction requires force/deceit and is not itself punishable unless coupled with an aggravating intent. Confirm age thresholds against the Act. [section-verified: IPC 363 -> BNS 137 corroborated by sanhita-map. Bail/cognizable/punishment attributes still require counsel review against the bare Act.]"
+      "notes": "IPC 363 -> BNS 137. Kidnapping (137) vs abduction (separate cluster) is a classic confusion — abduction requires force/deceit and is not itself punishable unless coupled with an aggravating intent. Confirm age thresholds against the Act. [section-verified: IPC 363 -> BNS 137 corroborated by sanhita-map. Bail/cognizable/punishment attributes still require counsel review against the bare Act.] [Gazette-checked 2026-12-01 against the BNSS First Schedule, Part I, p.167: 137(2) cognizable, bailable, Magistrate of the first class.]"
     },
     {
       "id": "bns-189-unlawful-assembly",
@@ -822,10 +822,10 @@
         "IPC 354A",
         "BNS 75"
       ],
-      "bailable": "bailable",
+      "bailable": "non-bailable",
       "cognizable": "cognizable",
       "compoundable": false,
-      "triableBy": "Any Magistrate",
+      "triableBy": "Court of Session",
       "punishment": "Where the harassment involves physical contact and unwelcome advances, or a demand or request for sexual favours, or showing pornography against a woman's will (Section 75(1)(i)-(iii)): rigorous imprisonment for a term up to 3 years, or fine, or both. Where it involves making sexually coloured remarks (Section 75(1)(iv)): imprisonment up to 1 year, or fine, or both.",
       "essentialIngredients": [
         "The victim is a woman",
@@ -836,7 +836,7 @@
       ],
       "commonlyConfusedWith": [],
       "verification": "needs-review",
-      "notes": "IPC 354A -> BNS 75 per sanhita-map.json. Generated (plausibility-grade) for advocate drafting; ALL attributes — bailable/cognizable/compoundable/triable-by/punishment/ingredients — require counsel review against the bare Bharatiya Nyaya Sanhita, 2023 before assertion."
+      "notes": "IPC 354A -> BNS 75 per sanhita-map.json. Generated (plausibility-grade) for advocate drafting; ALL attributes — bailable/cognizable/compoundable/triable-by/punishment/ingredients — require counsel review against the bare Bharatiya Nyaya Sanhita, 2023 before assertion. [Gazette-checked 2026-12-01 against the BNSS First Schedule, Part I, p.161: 75(2) and 75(3) cognizable, non-bailable, Court of Session. Ingredients still need review.]"
     },
     {
       "id": "bns-308-extortion",
@@ -860,7 +860,7 @@
         "dhamki dekar paise",
         "protection money demand"
       ],
-      "bailable": "bailable",
+      "bailable": "non-bailable",
       "cognizable": "cognizable",
       "compoundable": false,
       "triableBy": "Magistrate of the First Class",
@@ -873,7 +873,7 @@
       ],
       "commonlyConfusedWith": [],
       "verification": "needs-review",
-      "notes": "IPC 383 -> BNS 308(1) per sanhita-map.json. Generated (plausibility-grade) for advocate drafting; ALL attributes — bailable/cognizable/compoundable/triable-by/punishment/ingredients — require counsel review against the bare Bharatiya Nyaya Sanhita, 2023 before assertion."
+      "notes": "IPC 383 -> BNS 308(1) per sanhita-map.json. Generated (plausibility-grade) for advocate drafting; ALL attributes — bailable/cognizable/compoundable/triable-by/punishment/ingredients — require counsel review against the bare Bharatiya Nyaya Sanhita, 2023 before assertion. [Gazette-checked 2026-12-01 against the BNSS First Schedule, Part I, p.181: 308(2) extortion cognizable, non-bailable, Magistrate of the first class; 308(3), 308(6) and 308(7) are bailable.]"
     },
     {
       "id": "bns-77-voyeurism",
@@ -1121,10 +1121,10 @@
         "old IPC 471",
         "uttering forged document"
       ],
-      "bailable": "conditional",
-      "cognizable": "conditional",
+      "bailable": "bailable",
+      "cognizable": "cognizable",
       "compoundable": false,
-      "triableBy": "Same court as would try the underlying forgery offence — ordinarily Magistrate of the First Class (or Court of Session where the forged document falls under BNS 338/339-type aggravated forgery)",
+      "triableBy": "Magistrate of the first class",
       "punishment": "Whoever fraudulently or dishonestly uses as genuine any document or electronic record which he knows or has reason to believe to be a forged document or electronic record shall be punished in the same manner as if he had forged such document or electronic record himself. The quantum therefore mirrors the underlying forgery: up to two years / seven years / or imprisonment for life plus fine, according to the class of document forged.",
       "essentialIngredients": [
         "The document or electronic record in question was in fact a forged document or forged electronic record",
@@ -1134,7 +1134,7 @@
       ],
       "commonlyConfusedWith": [],
       "verification": "needs-review",
-      "notes": "IPC 471 -> BNS 340(2) per sanhita-map.json. Generated (plausibility-grade) for advocate drafting; ALL attributes — bailable/cognizable/compoundable/triable-by/punishment/ingredients — require counsel review against the bare Bharatiya Nyaya Sanhita, 2023 before assertion."
+      "notes": "IPC 471 -> BNS 340(2) per sanhita-map.json. Generated (plausibility-grade) for advocate drafting; ALL attributes — bailable/cognizable/compoundable/triable-by/punishment/ingredients — require counsel review against the bare Bharatiya Nyaya Sanhita, 2023 before assertion. [Gazette-checked 2026-12-01 against the BNSS First Schedule, Part I, p.186: 340(2) cognizable, bailable, Magistrate of the first class.]"
     },
     {
       "id": "bns-319-cheating-by-personation",
