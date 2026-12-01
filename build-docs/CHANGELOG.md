@@ -1,4 +1,5 @@
 # Changelog
+- feat(seo-aeo): BNSS section pages (531) built from the Gazette as drafts; sections.mjs handles any Act; library pages per Act.
 - feat(seo-aeo): all 358 BNS section pages published (owner "publish all" 2026-12-01). DEPLOYED (web only) 5fe3b0e: sitemap 514, sign-in 400; IndexNow 200. Rollback lexdraft-web:prev-20261201-091123.
 - feat(seo-aeo): remaining 208 BNS sections checked and added as drafts; fix(seo-aeo): BNS data — confirmed-only old IPC numbers, clean headings, hyphenation, s.358 tail (live pages 62, 80, 81, 190 etc. correct on next deploy).
 - feat(seo-aeo): BNS batch 3 (50 offence sections, ss.50-166) published 2026-12-01 (owner "publish all"). DEPLOYED (web only) 3451920: 150 section pages live, sitemap 306, sign-in 400; IndexNow 200. Rollback lexdraft-web:prev-20261201-085754.

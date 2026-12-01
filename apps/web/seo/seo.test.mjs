@@ -159,8 +159,10 @@ describe('sitemap, llms.txt, 404', () => {
   // Statute sections (hundreds) are reached through their Act index page, which is listed
   // (statute-section-pages plan, approved 2026-12-01); every other page is listed itself.
   it('llms.txt links every published page (statute sections via their index)', () => {
-    for (const p of published) if (p.kind !== 'section') expect(llms).toContain(`${ORIGIN}/${p.slug}`);
-    if (published.some((p) => p.kind === 'section')) expect(llms).toContain(`${ORIGIN}/bns-sections`);
+    for (const p of published) {
+      if (p.kind === 'section') expect(llms).toContain(`${ORIGIN}/${p.act.toLowerCase()}-sections`);
+      else expect(llms).toContain(`${ORIGIN}/${p.slug}`);
+    }
   });
   it('404 page is noindex with no canonical', () => {
     const html = render404(published);
@@ -198,7 +200,7 @@ describe('internal links and crawl rules', () => {
   it('landing (static and React) links every published page (statute sections via their index)', () => {
     for (const p of published) {
       if (p.kind === 'section') {
-        expect(index).toContain('href="/bns-sections"');
+        expect(index).toContain(`href="/${p.act.toLowerCase()}-sections"`);
         continue;
       }
       expect(index).toContain(`href="/${p.slug}"`);
@@ -449,5 +451,34 @@ describe('BNS data from the Gazette', () => {
         expect(r.punishment, `${r.section}`).not.toMatch(/\b(for|to|than|of)\s+(years?|months?|lakh|rupees)\b/);
         expect(r.cognizable + r.bailable, `${r.section}`).not.toMatch(/(Cognizable|Bailable)\.\s+(Non-)?(Cognizable|Bailable)\./i);
       }
+  });
+});
+
+describe('BNSS data from the Gazette', () => {
+  const bnss = JSON.parse(readFileSync(new URL('./statutes/bnss.json', import.meta.url), 'utf8'));
+  const old = (n) => bnss.sections[n - 1].old.map((o) => o.ipc);
+  it('has all 531 sections in order, each with a heading and text', () => {
+    expect(bnss.sections.map((s) => s.n)).toEqual(Array.from({ length: 531 }, (_, i) => i + 1));
+    for (const s of bnss.sections) expect(s.heading && s.text.length > 20, `s.${s.n}`).toBeTruthy();
+  });
+  it('headings and text carry no Gazette furniture', () => {
+    for (const s of bnss.sections) {
+      expect(s.heading, `s.${s.n}`).not.toMatch(/\b\d+ of \d{4}\b|Digitally|GAZETTE/);
+      expect(s.text, `s.${s.n}`).not.toMatch(/GAZETTE OF INDIA|\[Part II|Joint Secretary/);
+    }
+  });
+  it('s.531 stops where the Schedules begin (no forms, no "Seal of the Court")', () => {
+    expect(bnss.sections[530].text).not.toMatch(/Seal of the Court|FIRST SCHEDULE/);
+  });
+  it('known CrPC mappings: 173=154, 187=167, 480=437, 482=438, 483=439, 528=482', () => {
+    expect(old(173)).toEqual(['154']);
+    expect(old(187)).toEqual(['167']);
+    expect(old(480)).toEqual(['437']);
+    expect(old(482)).toEqual(['438']);
+    expect(old(483)).toEqual(['439']);
+    expect(old(528)).toEqual(['482']);
+  });
+  it('an old section split over several new sub-sections gets no single label (154 is not "now 173(4)")', () => {
+    expect(bnss.sections[172].old).toEqual([{ ipc: '154' }]);
   });
 });

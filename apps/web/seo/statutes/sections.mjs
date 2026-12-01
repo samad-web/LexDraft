@@ -1,12 +1,41 @@
 // Statute section pages (build-docs/features/statute-section-pages.md), generated from
-// bns.json, which extract_bns.py builds from the Gazette. Only sections listed in
-// released.json become pages: "preview" ones as drafts (owner skims), "published" ones live.
+// <act>.json files that extract_bns.py / extract_act.py build from the Gazette. Only sections
+// listed in released.json become pages: "preview" ones as drafts, "published" ones live.
 import { readFileSync } from 'node:fs';
 
 const here = (f) => new URL(f, import.meta.url);
 const load = (f) => JSON.parse(readFileSync(here(f), 'utf8'));
-const BNS = load('./bns.json');
 const RELEASED = load('./released.json');
+
+// One entry per Act. `schedule`: offences classified in the BNSS First Schedule (BNS only).
+const ACTS = [
+  {
+    key: 'bns', file: './bns.json', short: 'BNS', name: 'Bharatiya Nyaya Sanhita, 2023', actNo: 'Act 45 of 2023',
+    old: 'IPC', oldName: 'Indian Penal Code, 1860', chapters: 20,
+    table: { slug: 'ipc-to-bns-section-table', label: 'IPC to BNS section table' },
+    cta: 'Draft your next criminal matter in DifAi',
+    index: {
+      title: 'BNS Sections List with Old IPC Numbers | DifAi',
+      description:
+        'Every Bharatiya Nyaya Sanhita, 2023 section with its old IPC number, punishment, and whether it is cognizable and bailable, from the Gazette.',
+      answer:
+        'The Bharatiya Nyaya Sanhita, 2023 (BNS) replaced the Indian Penal Code from 1 July 2024. It has 358 sections in 20 chapters. Each page below gives a section’s full text from the Gazette, the IPC section it replaces, and for offences the punishment, whether it is cognizable and bailable, and the court that tries it, from the First Schedule to the BNSS.',
+    },
+  },
+  {
+    key: 'bnss', file: './bnss.json', short: 'BNSS', name: 'Bharatiya Nagarik Suraksha Sanhita, 2023', actNo: 'Act 46 of 2023',
+    old: 'CrPC', oldName: 'Code of Criminal Procedure, 1973', chapters: 39,
+    table: { slug: 'crpc-to-bnss-section-table', label: 'CrPC to BNSS section table' },
+    cta: 'Draft your next criminal matter in DifAi',
+    index: {
+      title: 'BNSS Sections List with Old CrPC Numbers | DifAi',
+      description:
+        'Every Bharatiya Nagarik Suraksha Sanhita, 2023 section with its full text from the Gazette and the old CrPC section it replaces, in section order.',
+      answer:
+        'The Bharatiya Nagarik Suraksha Sanhita, 2023 (BNSS) replaced the Code of Criminal Procedure, 1973 from 1 July 2024. It has 531 sections in 39 chapters. Each page below gives a section’s full text from the Gazette, the CrPC section it replaces where that is confirmed, and links to the sections before and after it.',
+    },
+  },
+];
 
 const UPDATED = '2026-12-01';
 const esc = (s) =>
@@ -15,7 +44,7 @@ const words = (s) => s.trim().split(/\s+/).length;
 const lc1 = (s) => s.charAt(0).toLowerCase() + s.slice(1);
 const noDot = (s) => s.replace(/\.\s*$/, '');
 const list = (a) => (a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}`);
-const slugOf = (n) => `section-${n}-bns`;
+const slugOf = (A, n) => `section-${n}-${A.key}`;
 
 /** "Cognizable." -> "cognizable"; long or conditional Schedule text -> a short phrase. */
 function cog(v) {
@@ -38,13 +67,13 @@ function court(v) {
 /** Schedule offence text for use mid-sentence: "Punishment for subjecting ..." -> "subjecting ...". */
 const offencePhrase = (o) => lc1(noDot(o).replace(/^Punishment for /i, ''));
 
-/** Old IPC numbers, with the BNS sub-section where only part of the section matches. */
-const ipcNums = (s) => s.old.map((o) => o.ipc);
-const ipcLong = (s) => list(s.old.map((o) => `Section ${o.ipc}${o.bns ? ` (now Section ${o.bns})` : ''}`));
-// Summary text: a section that merged many IPC sections (s.179 merged 11) is condensed;
+/** Old-law numbers, with the new sub-section where only part of the section matches. */
+const oldNums = (s) => s.old.map((o) => o.ipc);
+const oldLong = (s) => list(s.old.map((o) => `Section ${o.ipc}${o.bns ? ` (now Section ${o.bns})` : ''}`));
+// Summary text: a section that merged many old sections (BNS 179 merged 11) is condensed;
 // the facts table on the page still lists every one.
-const ipcShort = (s) =>
-  s.old.length > 4 ? `Sections ${s.old.slice(0, 3).map((o) => o.ipc).join(', ')} and ${s.old.length - 3} more` : ipcLong(s);
+const oldShort = (s) =>
+  s.old.length > 4 ? `Sections ${s.old.slice(0, 3).map((o) => o.ipc).join(', ')} and ${s.old.length - 3} more` : oldLong(s);
 const COUNT = ['', 'one', 'both', 'all three', 'all four', 'all five', 'all six', 'all seven', 'all eight'];
 
 // Words a title or description must not end on after trimming.
@@ -57,58 +86,60 @@ function trimWords(s, fits) {
 }
 
 /** Title within 60 characters: the heading, or the Schedule's shorter name, trimmed at a word. */
-function titleFor(s) {
-  const fits = (h) => `Section ${s.n} BNS: ${h} | DifAi`.length <= 60;
+function titleFor(A, s) {
+  const fits = (h) => `Section ${s.n} ${A.short}: ${h} | DifAi`.length <= 60;
   const names = [noDot(s.heading), noDot(s.heading).replace(/^Punishment for /i, ''),
     ...s.schedule.slice(0, 1).map((r) => noDot(r.offence).replace(/^Punishment for /i, ''))];
   const whole = names.find((h) => h && fits(h));
   const h = whole ?? trimWords(names[1], fits);
-  return h ? `Section ${s.n} BNS: ${h.charAt(0).toUpperCase()}${h.slice(1)} | DifAi` : `Section ${s.n} BNS, Bharatiya Nyaya Sanhita | DifAi`;
+  return h
+    ? `Section ${s.n} ${A.short}: ${h.charAt(0).toUpperCase()}${h.slice(1)} | DifAi`
+    : `Section ${s.n} ${A.short}, ${A.name.replace(/, \d{4}$/, '')} | DifAi`;
 }
 
 /** Description 120-155 characters. */
-function descriptionFor(s) {
-  const old = s.old.length ? ` (old IPC ${ipcNums(s).slice(0, 3).join(', ')}${s.old.length > 3 ? ' and more' : ''})` : '';
+function descriptionFor(A, s) {
+  const old = s.old.length ? ` (old ${A.old} ${oldNums(s).slice(0, 3).join(', ')}${s.old.length > 3 ? ' and more' : ''})` : '';
   const what = s.schedule.length
     ? 'Punishment, cognizable or not, bailable or not, the trial court and the full text.'
     : 'The full text from the Gazette and the chapter it sits in.';
-  const fits = (h) => `Section ${s.n} BNS${old}: ${h}. ${what}`.length <= 155;
+  const fits = (h) => `Section ${s.n} ${A.short}${old}: ${h}. ${what}`.length <= 155;
   const h = trimWords(noDot(s.heading), fits) || noDot(s.heading).split(' ')[0];
-  let d = `Section ${s.n} BNS${old}: ${h}. ${what}`;
+  let d = `Section ${s.n} ${A.short}${old}: ${h}. ${what}`;
   // pad short ones with plain facts, never past 155
-  for (const extra of [' Bharatiya Nyaya Sanhita, 2023.', ' It replaced the IPC from 1 July 2024.']) {
+  for (const extra of [` ${A.name}.`, ` It replaced the ${A.old} from 1 July 2024.`, ` ${A.short}, 2023.`]) {
     if (d.length < 120 && (d + extra).length <= 155) d += extra;
   }
   return d;
 }
 
 /** The 40-70 word quotable answer. */
-function answerFor(s) {
-  const old = s.old.length ? ` Old IPC: ${ipcShort(s)}.` : '';
+function answerFor(A, s) {
+  const old = s.old.length ? ` Old ${A.old}: ${oldShort(s)}.` : '';
   if (s.schedule.length) {
     const r = s.schedule[0];
     const many = s.schedule.length > 1 ? ` The table below gives ${COUNT[s.schedule.length] ?? `all ${s.schedule.length}`} entries.` : '';
-    const core = `Section ${s.n} of the Bharatiya Nyaya Sanhita, 2023 (BNS) deals with ${lc1(noDot(s.heading))}.${old} Under the First Schedule to the BNSS, ${offencePhrase(r.offence)} is ${cog(r.cognizable)}, ${bail(r.bailable)} and triable by ${court(r.triable)}`;
+    const core = `Section ${s.n} of the ${A.name} (${A.short}) deals with ${lc1(noDot(s.heading))}.${old} Under the First Schedule to the BNSS, ${offencePhrase(r.offence)} is ${cog(r.cognizable)}, ${bail(r.bailable)} and triable by ${court(r.triable)}`;
     const withPun = `${core}, with ${lc1(noDot(r.punishment))}.${many}`;
     let a = words(withPun) <= 70 ? withPun : `${core}.${many}`;
-    if (words(a) > 70) a = `Section ${s.n} of the Bharatiya Nyaya Sanhita, 2023 (BNS) deals with ${lc1(noDot(s.heading))}.${old} The First Schedule to the BNSS says whether it is cognizable and bailable and which court tries it; the table below gives each entry.`;
+    if (words(a) > 70) a = `Section ${s.n} of the ${A.name} (${A.short}) deals with ${lc1(noDot(s.heading))}.${old} The First Schedule to the BNSS says whether it is cognizable and bailable and which court tries it; the table below gives each entry.`;
     if (words(a) < 40) a += ' The full text of the section and the First Schedule entries are below.';
     return a;
   }
-  const lead = `Section ${s.n} of the Bharatiya Nyaya Sanhita, 2023 (BNS), in Chapter ${s.chapter}, is headed "${noDot(s.heading)}".${old} It reads:`;
+  const lead = `Section ${s.n} of the ${A.name} (${A.short}), in Chapter ${s.chapter}, is headed "${noDot(s.heading)}".${old} It reads:`;
   const text = s.text.replace(/^\d+\.\s*/, '').replace(/\n/g, ' ').split(/\s+/);
   const room = Math.max(8, 62 - words(lead));
   const quote = text.length > room ? `${text.slice(0, room).join(' ')}…` : text.join(' ');
   const a = `${lead} “${quote}”`;
-  // a one-line section (s.114 "Hurt") is short: add where to read on
+  // a one-line section (BNS 114 "Hurt") is short: add where to read on
   return words(a) >= 40 ? a : `${a} The full text is below, with links to the sections before and after it.`;
 }
 
-function bodyFor(s, prev, next) {
+function bodyFor(A, s, prev, next) {
   const facts = [
-    ['Act', 'Bharatiya Nyaya Sanhita, 2023 (Act 45 of 2023)'],
+    ['Act', `${A.name} (${A.actNo})`],
     ['Chapter', s.chapter],
-    ['Old IPC section', s.old.length ? ipcLong(s) : 'No single corresponding IPC section listed'],
+    [`Old ${A.old} section`, s.old.length ? oldLong(s) : `Not shown: see the ${A.table.label}`],
   ];
   if (s.schedule.length === 1) {
     const r = s.schedule[0];
@@ -126,14 +157,14 @@ ${s.schedule
 </table>`
     : '';
   const nav = [
-    prev ? `<a href="/${slugOf(prev.n)}">← Section ${prev.n}: ${esc(noDot(prev.heading))}</a>` : '',
-    next ? `<a href="/${slugOf(next.n)}">Section ${next.n}: ${esc(noDot(next.heading))} →</a>` : '',
+    prev ? `<a href="/${slugOf(A, prev.n)}">← Section ${prev.n}: ${esc(noDot(prev.heading))}</a>` : '',
+    next ? `<a href="/${slugOf(A, next.n)}">Section ${next.n}: ${esc(noDot(next.heading))} →</a>` : '',
   ].filter(Boolean);
   const guides = s.schedule.length
     ? '<p>What the classification means in practice: <a href="/bailable-vs-non-bailable-offence">bailable vs non-bailable offences</a>, <a href="/cognizable-vs-non-cognizable-offence">cognizable vs non-cognizable offences</a> and <a href="/bail-application-format">the bail application format</a>.</p>'
     : '';
   return `
-<h2>Section ${s.n} BNS at a glance</h2>
+<h2>Section ${s.n} ${A.short} at a glance</h2>
 <table>${factRows}</table>
 <h2>Text of Section ${s.n}</h2>
 <blockquote>${s.text.split('\n').map((p) => `<p>${esc(p)}</p>`).join('')}</blockquote>
@@ -141,81 +172,93 @@ ${sched}
 ${guides}
 <h2>Nearby sections</h2>
 <p>${nav.join(' · ')}</p>
-<p>Every section: <a href="/bns-sections">BNS sections list</a>. Old IPC numbers: <a href="/ipc-to-bns-section-table">IPC to BNS section table</a>.</p>`;
+<p>Every section: <a href="/${A.key}-sections">${A.short} sections list</a>. Old ${A.old} numbers: <a href="/${A.table.slug}">${A.table.label}</a>.</p>`;
 }
 
-function faqFor(s) {
-  const faq = [{ q: `What is Section ${s.n} of the BNS?`, a: answerFor(s).split(/(?<=\.)\s/).slice(0, 2).join(' ') }];
+function faqFor(A, s) {
+  const faq = [{ q: `What is Section ${s.n} of the ${A.short}?`, a: answerFor(A, s).split(/(?<=\.)\s/).slice(0, 2).join(' ') }];
   if (s.schedule.length) {
     faq.push({
-      q: `Is Section ${s.n} BNS bailable or non-bailable?`,
+      q: `Is Section ${s.n} ${A.short} bailable or non-bailable?`,
       a: s.schedule
         .map((r) => `${noDot(r.offence)}: ${bail(r.bailable)}, ${cog(r.cognizable)}, triable by ${court(r.triable)}.`)
         .join(' ')
         .slice(0, 600),
     });
     faq.push({
-      q: `What is the punishment under Section ${s.n} BNS?`,
+      q: `What is the punishment under Section ${s.n} ${A.short}?`,
       a: s.schedule.map((r) => `${noDot(r.offence)}: ${lc1(noDot(r.punishment))}.`).join(' ').slice(0, 600),
     });
   }
   if (s.old.length) {
     faq.push({
-      q: `What was Section ${s.n} BNS in the IPC?`,
-      a: `In the Indian Penal Code, 1860: ${ipcLong(s)}. The BNS replaced the IPC from 1 July 2024.`,
+      q: `What was Section ${s.n} ${A.short} in the ${A.old}?`,
+      a: `In the ${A.oldName}: ${oldLong(s)}. The ${A.short} replaced the ${A.old} from 1 July 2024.`,
     });
   }
   return faq;
 }
 
-/** Section pages for released sections, plus the BNS index page. */
+/** Section pages for released sections of every Act, plus each Act's index page. */
 export function sectionPages() {
-  const preview = new Set(RELEASED.bns.preview);
-  const live = new Set(RELEASED.bns.published);
-  const all = BNS.sections;
-  const pages = [];
-  for (const [i, s] of all.entries()) {
-    if (s.held || !(preview.has(s.n) || live.has(s.n))) continue;
-    pages.push({
-      slug: slugOf(s.n),
-      kind: 'section',
-      nav: null,
-      order: s.n,
-      crumb: `Section ${s.n} BNS`,
-      updated: UPDATED,
-      published: UPDATED,
-      ...(live.has(s.n) ? {} : { draft: true }),
-      title: titleFor(s),
-      description: descriptionFor(s),
-      h1: `Section ${s.n} BNS: ${noDot(s.heading)}`,
-      answer: answerFor(s),
-      body: bodyFor(s, all[i - 1], all[i + 1]),
-      faq: faqFor(s),
-      sources: [
-        { label: 'Bharatiya Nyaya Sanhita, 2023 (India Code)', url: BNS.source.indiacode },
-        { label: 'Bharatiya Nagarik Suraksha Sanhita, 2023, First Schedule (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/20099' },
-      ],
-      checkedAgainst: 'the Gazette text of the BNS, 2023 and the First Schedule to the BNSS, 2023',
-      cta: 'Draft your next criminal matter in DifAi',
-    });
+  const out = [];
+  for (const A of ACTS) {
+    const rel = RELEASED[A.key] ?? { preview: [], published: [] };
+    const preview = new Set(rel.preview);
+    const live = new Set(rel.published);
+    if (!preview.size && !live.size) continue;
+    const all = load(A.file).sections;
+    const pages = [];
+    for (const [i, s] of all.entries()) {
+      if (s.held || !(preview.has(s.n) || live.has(s.n))) continue;
+      pages.push({
+        slug: slugOf(A, s.n),
+        kind: 'section',
+        act: A.short,
+        nav: null,
+        order: s.n,
+        crumb: `Section ${s.n} ${A.short}`,
+        updated: UPDATED,
+        published: UPDATED,
+        ...(live.has(s.n) ? {} : { draft: true }),
+        title: titleFor(A, s),
+        description: descriptionFor(A, s),
+        h1: `Section ${s.n} ${A.short}: ${noDot(s.heading)}`,
+        answer: answerFor(A, s),
+        body: bodyFor(A, s, all[i - 1], all[i + 1]),
+        faq: faqFor(A, s),
+        sources: [
+          { label: `${A.name} (India Code)`, url: load(A.file).source.indiacode },
+          ...(s.schedule.length
+            ? [{ label: 'Bharatiya Nagarik Suraksha Sanhita, 2023, First Schedule (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/20099' }]
+            : []),
+        ],
+        checkedAgainst: s.schedule.length
+          ? `the Gazette text of the ${A.short}, 2023 and the First Schedule to the BNSS, 2023`
+          : `the Gazette text of the ${A.short}, 2023`,
+        cta: A.cta,
+      });
+    }
+    const anyLive = pages.some((p) => !p.draft);
+    out.push(
+      {
+        slug: `${A.key}-sections`,
+        kind: 'library',
+        lists: 'section',
+        listAct: A.short,
+        listTitle: `${A.short} sections`,
+        nav: null,
+        crumb: `${A.short} sections`,
+        updated: UPDATED,
+        ...(anyLive ? {} : { draft: true }),
+        title: A.index.title,
+        description: A.index.description,
+        h1: `${A.name.replace(/, \d{4}$/, '')} (${A.short}) sections`,
+        answer: A.index.answer,
+        body: `<p>Open a section for its text${A.key === 'bns' ? ' and classification' : ''}. For the old-to-new numbers in one table, see the <a href="/${A.table.slug}">${A.table.label}</a>.</p>`,
+      },
+      ...pages,
+    );
   }
-  const anyLive = pages.some((p) => !p.draft);
-  pages.unshift({
-    slug: 'bns-sections',
-    kind: 'library',
-    lists: 'section',
-    listTitle: 'BNS sections',
-    nav: null,
-    crumb: 'BNS sections',
-    updated: UPDATED,
-    ...(anyLive ? {} : { draft: true }),
-    title: 'BNS Sections List with Old IPC Numbers | DifAi',
-    description:
-      'Every Bharatiya Nyaya Sanhita, 2023 section with its old IPC number, punishment, and whether it is cognizable and bailable, from the Gazette.',
-    h1: 'Bharatiya Nyaya Sanhita (BNS) sections',
-    answer:
-      'The Bharatiya Nyaya Sanhita, 2023 (BNS) replaced the Indian Penal Code from 1 July 2024. It has 358 sections in 20 chapters. Each page below gives a section’s full text from the Gazette, the IPC section it replaces, and for offences the punishment, whether it is cognizable and bailable, and the court that tries it, from the First Schedule to the BNSS.',
-    body: '<p>Open a section for its text and classification. For the old-to-new numbers in one table, see the <a href="/ipc-to-bns-section-table">IPC to BNS section table</a>.</p>',
-  });
-  return pages;
+  return out;
 }

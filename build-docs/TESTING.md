@@ -1,4 +1,10 @@
 # Testing
+## SEO/AEO S2 BNSS section pages (531 drafts) — 2026-12-01
+- extract_act.py (no Schedule) reuses the BNS Gazette reader. Source: egazette 2023/250884 (byte-identical to the BNSS PDF used for the Schedule). 531/531 sections, 0 invalid; 422 with a confirmed old CrPC number (crpc table, sanhita-map, BPR&D rows whose subject matches the heading).
+- Fixed: s.531 ran into the Schedules (reader now stops at "THE FIRST SCHEDULE"); old sections split over several new sub-sections got the last label ("154 -> 173(4)"), now no label; old sub-sections kept ("156(3)") and collapsed when the whole section is known.
+- sections.mjs generalised (per-Act config); library pages filter by act. Sample of 22 mappings eye-checked: correct.
+- New seo.test guards for BNSS data. vitest seo: all pass.
+
 ## SEO/AEO S1 BNS remaining 208 sections (drafts) + data fixes — 2026-12-01
 - All 209 remaining Schedule rows hand-checked vs Gazette pages 169-189 (new: 173, 175, 176, 177, 180, 187): all match. Every Schedule row of the BNS is now eye-checked.
 - Data bugs found and fixed: (1) old-IPC parser took the BNS's own number ("Section 178 of BNS merges ..."); (2) handbook map has copy errors (s.80 dowry death -> 354D, s.81 -> 509: repeated footnotes) — handbook numbers now kept only when the BPR&D correspondence table (Act numbering, verified 102/149 subject matches) agrees; heading-matched correspondence rows added. 257/358 sections now have a confirmed old IPC number (was 310 incl. unconfirmed); (3) margin citations in headings ("28 of 1961") and the Gazette signature block in s.358's heading; (4) signing officer line at the end of s.358's text; (5) "one-/fourth" joined as "onefourth" (10 sections).

@@ -63,6 +63,9 @@ def act_sections(path, last):
     secs, cur = [], None
     for pno, y0, x0, text in body:
         t = clean(text)
+        # the Act ends where its Schedules begin (BNSS: classification table, forms)
+        if secs and re.match(r"^(EXPLANATORY NOTES:\s*)?THE (FIRST|SECOND) SCHEDULE\b", t):
+            break
         m = re.match(r"^CHAPTER\s+([IVXL]+)\b", t)
         if m:
             chapter = m.group(1)
@@ -212,7 +215,10 @@ def ipc_map(path, table=None, sanhita=None, cmp=None, heads=None):
     def add(base, ipc, sub=""):
         cur = out.setdefault(base, {})
         if sub and sub != str(base):
-            cur[ipc] = sub            # "34" -> "3(5)": the IPC section is only part of s.3
+            # "34" -> "3(5)": the old section is only part of the new one. An old section split
+            # over several new sub-sections (CrPC 154 -> 173(1), (2), (4)) gets no single label.
+            prev = cur.get(ipc)
+            cur[ipc] = sub if prev in (None, "", sub) else "*"
         else:
             cur.setdefault(ipc, "")
     confirm = {}
@@ -246,7 +252,7 @@ def ipc_map(path, table=None, sanhita=None, cmp=None, heads=None):
             if to and frm:
                 for ipc in frm:
                     add(int(re.match(r"\d+", to[0]).group()), ipc, to[0] if len(to) == 1 else "")
-    return {b: [{"ipc": i, **({"bns": m[i]} if m[i] else {})} for i in sorted(m, key=key)] for b, m in out.items()}
+    return {b: [{"ipc": i, **({"bns": m[i]} if m[i] not in ("", "*") else {})} for i in sorted(m, key=key)] for b, m in out.items()}
 
 
 # One value per cell. Qualified forms are real Schedule text (s.67 "Cognizable (only on the

@@ -219,7 +219,7 @@ function withIds(html) {
 function libraryHtml(page, published) {
   // statute sections in section order; everything else A-Z
   const items = published
-    .filter((p) => p.kind === page.lists)
+    .filter((p) => p.kind === page.lists && (!page.listAct || p.act === page.listAct))
     .sort((a, b) => (a.order ?? 0) - (b.order ?? 0) || a.h1.localeCompare(b.h1));
   const first = (s) => s.split(/(?<=\.)\s/)[0];
   return `<h2>All ${esc(page.listTitle)}</h2><div class="cards">${items
