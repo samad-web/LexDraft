@@ -1,4 +1,8 @@
 # Testing
+## SEO/AEO guides batch 5 (10) as drafts — 2026-12-01
+- civil: stages of a suit, O.IX R.9, O.XXII, O.XXI execution, vakalatnama; criminal: s.223, s.359, custody, plea bargaining, s.193 BNSS. BNSS numbers checked against Gazette text; writer corrected my brief on s.293 (half / one-fourth of minimum).
+- vitest seo: 2170 passed. Preview + POINTS-TO-CHECK in LEXDRAFT/sales/guides5-preview.
+
 ## drafting-quality: 13B second motion six months from presentation — 2026-12-01
 - Bug (found writing the public second-motion page): six months counted from the first-motion ORDER date; s.13B(2) counts from PRESENTATION. Both limits now use presentation (order date only as fallback).
 - New tests: presented 1 Jan / order 15 Feb / motion 2 Jul builds without waiver; motion 20 Jun refused. Full engine suite: 2218 passed.

@@ -12223,6 +12223,717 @@ Enrolment No.: [Enrolment number]</pre>
     cta: 'Draft a memo of appearance with DifAi',
   },
   {
+    slug: 'stages-of-a-civil-suit',
+    kind: 'guide',
+    nav: null,
+    crumb: 'Stages of a civil suit',
+    updated: '2026-12-01',
+    published: '2026-12-01',
+    draft: true,
+    title: 'Stages of a Civil Suit under the CPC | DifAi',
+    description:
+      'The stages of a civil suit under the CPC, from plaint and summons to written statement, issues, evidence, judgment, decree, appeal and execution.',
+    h1: 'Stages of a civil suit under the CPC',
+    answer:
+      'A civil suit under the Code of Civil Procedure, 1908 starts with a plaint (Order VII) and summons (Order V). The defendant files a written statement within 30 days of service, extendable to 90 days (Order VIII Rule 1). The court then examines the parties (Order X), frames issues (Order XIV), records evidence (Order XVIII), hears arguments and pronounces judgment and decree (Order XX).',
+    body: `
+<h2>The stages at a glance (CPC, 1908)</h2>
+<table>
+<tr><th>Stage</th><th>Provision</th><th>Time limit in the CPC</th></tr>
+<tr><td>Plaint presented; suit instituted</td><td>Section 26, Order IV Rule 1, Order VII</td><td>None in the CPC (the suit must be within limitation)</td></tr>
+<tr><td>Copies of the plaint and process fee for service, after the plaint is admitted</td><td>Order VII Rule 9</td><td>Within 7 days from the order</td></tr>
+<tr><td>Summons to the defendant to appear and file a written statement</td><td>Section 27, Order V Rule 1</td><td>Served on a day not beyond 30 days from institution (Section 27)</td></tr>
+<tr><td>Written statement, with the documents relied on</td><td>Order VIII Rules 1 and 1A</td><td>30 days from service of summons; up to 90 days for reasons recorded in writing; 120 days in a commercial suit</td></tr>
+<tr><td>First hearing: admissions and denials recorded, parties examined</td><td>Order X Rules 1 and 2</td><td>None fixed</td></tr>
+<tr><td>Referral to settlement (arbitration, conciliation, Lok Adalat, judicial settlement or mediation)</td><td>Section 89, Order X Rule 1A</td><td>None fixed</td></tr>
+<tr><td>Original documents produced</td><td>Order XIII Rule 1</td><td>On or before the settlement of issues</td></tr>
+<tr><td>Issues framed</td><td>Order XIV Rule 1(5)</td><td>At the first hearing</td></tr>
+<tr><td>List of witnesses filed</td><td>Order XVI Rule 1</td><td>Not later than 15 days after the issues are settled</td></tr>
+<tr><td>Evidence: chief examination on affidavit, cross-examination and re-examination</td><td>Order XVIII Rules 1 to 4</td><td>None fixed; adjournments capped at three per party (Order XVII Rule 1)</td></tr>
+<tr><td>Arguments, oral and written</td><td>Order XVIII Rule 2</td><td>None fixed; written arguments go in before oral arguments conclude, if the court permits</td></tr>
+<tr><td>Judgment</td><td>Order XX Rule 1</td><td>Every endeavour within 30 days of the end of the hearing; not ordinarily beyond 60 days</td></tr>
+<tr><td>Decree drawn up</td><td>Order XX Rule 6A</td><td>Every endeavour within 15 days of the judgment</td></tr>
+<tr><td>Appeal</td><td>Section 96, Order XLI</td><td>None in the CPC; see Limitation below</td></tr>
+<tr><td>Execution</td><td>Sections 36 to 74, Order XXI</td><td>None in the CPC; see Limitation below</td></tr>
+</table>
+<h2>How each stage works in practice</h2>
+<ol>
+<li><strong>Plaint.</strong> Draft it with the particulars in Order VII Rule 1, verify it (Order VI Rule 15) and file the documents sued on with it (Order VII Rule 14). The court may reject it under Order VII Rule 11 or return it for presentation to the proper court under Order VII Rule 10.</li>
+<li><strong>Summons.</strong> The court issues summons once the plaint is admitted. Service may be through the court, by registered post, speed post, courier, fax or email (Order V Rule 9), or by the plaintiff with the court's permission (Order V Rule 9A).</li>
+<li><strong>Written statement.</strong> The defendant answers each allegation specifically (Order VIII Rules 3 to 5) and may plead a set-off or counter-claim (Order VIII Rules 6 and 6A). If none is filed in time, the court may pronounce judgment or make another order (Order VIII Rule 10).</li>
+<li><strong>First hearing.</strong> The court asks each party whether it admits or denies the facts in the other's pleading and records it (Order X Rule 1). It may examine a party orally (Order X Rule 2). Discovery (Order XI) and admissions (Order XII) can narrow the dispute here.</li>
+<li><strong>Settlement referral.</strong> After recording admissions and denials, the court directs the parties to opt for one of the modes in Section 89 (Order X Rule 1A). If the effort fails, the suit returns to the court (Order X Rule 1C).</li>
+<li><strong>Issues.</strong> An issue arises where one party affirms and the other denies a material proposition of fact or law (Order XIV Rule 1). A pure issue of law on jurisdiction or a legal bar may be tried first (Order XIV Rule 2(2)). If the parties are not at issue, the suit may be decided at once (Order XV).</li>
+<li><strong>Witnesses and evidence.</strong> File the list of witnesses and apply for summons (Order XVI Rule 1). The plaintiff usually begins (Order XVIII Rule 1). A party who wishes to give evidence appears before its other witnesses (Order XVIII Rule 3A). Chief examination is on affidavit, with copies to the other side (Order XVIII Rule 4(1)); cross-examination is before the court or a commissioner.</li>
+<li><strong>Arguments.</strong> Each side addresses oral arguments and may file concise written arguments under distinct headings (Order XVIII Rule 2(3A)). The court may limit the time for oral arguments (Order XVIII Rule 2(3D)).</li>
+<li><strong>Judgment and decree.</strong> The court pronounces judgment in open court with its findings on each issue (Order XX Rules 1 and 5), and the decree follows (Order XX Rule 6). In suits such as partition or accounts, a preliminary decree comes first and a final decree later.</li>
+<li><strong>Appeal and execution.</strong> A first appeal lies from an original decree (Section 96). The decree-holder executes the decree under Order XXI.</li>
+</ol>
+<h2>Limitation</h2>
+<ul>
+<li><strong>Filing the suit:</strong> the period depends on the claim, under the Schedule to the Limitation Act, 1963. A suit filed late is dismissed even if limitation is not set up as a defence (Section 3).</li>
+<li><strong>Appeal from a decree:</strong> 90 days to a High Court and 30 days to any other court, from the date of the decree (Article 116). The time taken to obtain a copy of the decree is excluded (Section 12(2)).</li>
+<li><strong>Execution:</strong> 12 years from when the decree becomes enforceable (Article 136); 3 years for a mandatory injunction (Article 135).</li>
+</ul>
+<h2>Rules to remember</h2>
+<ul>
+<li><strong>Diarise day 30 and day 90 from service</strong> for the written statement, and day 120 in a commercial suit. In an ordinary suit, for filing after 90 days, check the latest Supreme Court position.</li>
+<li><strong>File every document with the pleading.</strong> Documents not filed with the plaint or written statement need the court's leave later (Order VII Rule 14(3), Order VIII Rule 1A(3)).</li>
+<li><strong>No more than three adjournments</strong> to a party during the hearing of the suit (Order XVII Rule 1).</li>
+<li><strong>Commercial suits differ:</strong> pre-institution mediation, a case management hearing (Order XV-A) and stricter time limits apply.</li>
+</ul>
+<p>Start with the <a href="/plaint-format">plaint format</a>, and see the <a href="/time-limit-for-written-statement">time limit for a written statement</a>.</p>`,
+    faq: [
+      { q: 'What are the stages of a civil suit in India?', a: 'Plaint (Order VII), summons (Order V), written statement (Order VIII), first hearing and examination of parties (Order X), referral under Section 89, framing of issues (Order XIV), list of witnesses (Order XVI), evidence (Order XVIII), arguments, judgment and decree (Order XX), then appeal and execution.' },
+      { q: 'When are issues framed in a civil suit?', a: 'At the first hearing of the suit, after the court reads the pleadings, examines the parties under Order X and hears them. Order XIV Rule 1(5) of the CPC requires the court to frame and record the issues on which the right decision depends.' },
+      { q: 'Is evidence in a civil suit given by affidavit?', a: 'Yes. Under Order XVIII Rule 4(1) of the CPC, the examination-in-chief of a witness is on affidavit, with copies supplied to the opposite party. Cross-examination and re-examination are then taken by the court or a commissioner.' },
+    ],
+    sources: [
+      { label: 'Code of Civil Procedure, 1908: Sections 26, 27, 89 and 96, Orders IV to VIII, X, XIII to XVIII, XX, XXI and XLI (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/2191' },
+      { label: 'Limitation Act, 1963: Sections 3 and 12 and Articles 116, 135 and 136 of the Schedule (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/1565' },
+    ],
+    checkedAgainst: 'the Code of Civil Procedure, 1908 (Sections 26, 27, 89, 96, Order IV Rule 1, Order V Rules 1, 9, 9A, Order VII Rules 9, 10, 11, 14, Order VIII Rules 1, 1A, 10, Order X Rules 1, 1A, 1C, 2, Order XIII Rule 1, Order XIV Rules 1, 2, Order XVI Rule 1, Order XVII Rule 1, Order XVIII Rules 1 to 4, Order XX Rules 1, 5, 6, 6A) and the Limitation Act, 1963 (Sections 3, 12, Articles 116, 135, 136)',
+    cta: 'Draft your next matter in DifAi',
+  },
+  {
+    slug: 'restoration-of-suit-order-9-rule-9',
+    kind: 'guide',
+    nav: null,
+    crumb: 'Restoration of suit',
+    updated: '2026-12-01',
+    published: '2026-12-01',
+    draft: true,
+    title: 'Restoration of Suit: Order IX Rule 9 CPC | DifAi',
+    description:
+      'Restore a suit dismissed for default under Order IX Rule 9 CPC: show sufficient cause within 30 days (Article 122), with an appeal under Order XLIII.',
+    h1: 'Restoration of a suit dismissed for default under Order IX Rule 9 CPC',
+    answer:
+      'Under Order IX Rule 9 of the Code of Civil Procedure, 1908, a plaintiff whose suit was dismissed under Rule 8 for non-appearance cannot file a fresh suit on the same cause of action, but may apply to set the dismissal aside by showing sufficient cause. Apply within 30 days from the dismissal under Article 122 of the Limitation Act, 1963. Rejection is appealable under Order XLIII Rule 1(c).',
+    body: `
+<h2>Dismissal for default and the remedy (CPC, 1908)</h2>
+<table>
+<tr><th>Dismissal under</th><th>When it happens</th><th>Fresh suit?</th><th>Remedy</th></tr>
+<tr><td>Order IX Rule 2</td><td>Summons not served because the plaintiff failed to pay the court-fee or postal charges for service, or to present copies of the plaint under Order VII Rule 9. No dismissal if the defendant attends anyway.</td><td>Yes, subject to limitation (Rule 4)</td><td>Apply to set aside on sufficient cause for the failure (Rule 4)</td></tr>
+<tr><td>Order IX Rule 3</td><td>Neither party appears when the suit is called on for hearing</td><td>Yes, subject to limitation (Rule 4)</td><td>Apply to set aside on sufficient cause for non-appearance (Rule 4)</td></tr>
+<tr><td>Order IX Rule 8</td><td>The defendant appears and the plaintiff does not. The suit is dismissed, unless the defendant admits the claim or part of it, in which case a decree follows on the admission and the rest is dismissed.</td><td>No: barred on the same cause of action (Rule 9(1))</td><td>Apply to set aside on sufficient cause for non-appearance (Rule 9)</td></tr>
+</table>
+<p>Where a party fails to appear on an adjourned date, Order XVII Rule 2 lets the court dispose of the suit in one of the modes in Order IX, so the same remedies follow.</p>
+<h2>What Order IX Rule 9 says</h2>
+<ul>
+<li><strong>Bar on a fresh suit.</strong> A suit dismissed wholly or partly under Rule 8 cannot be filed again on the same cause of action.</li>
+<li><strong>Sufficient cause.</strong> If the plaintiff shows sufficient cause for not appearing when the suit was called on for hearing, the court shall set the dismissal aside.</li>
+<li><strong>Terms.</strong> The court may restore the suit on terms as to costs or otherwise, and appoints a day for proceeding with it.</li>
+<li><strong>Notice.</strong> No order is made unless notice of the application has been served on the opposite party (Rule 9(2)).</li>
+</ul>
+<h2>Order IX Rule 9 and Order IX Rule 13 compared</h2>
+<table>
+<tr><th>Point</th><th>Order IX Rule 9</th><th>Order IX Rule 13</th></tr>
+<tr><td>Who applies</td><td>The plaintiff</td><td>The defendant</td></tr>
+<tr><td>Against what</td><td>Dismissal of the suit for the plaintiff's default</td><td>A decree passed ex parte against the defendant</td></tr>
+<tr><td>Ground</td><td>Sufficient cause for non-appearance</td><td>Summons not duly served, or sufficient cause for non-appearance</td></tr>
+<tr><td>Limitation</td><td>30 days from the dismissal (Article 122)</td><td>30 days from the decree, or from knowledge where summons was not duly served (Article 123)</td></tr>
+<tr><td>Appeal if rejected</td><td>Order XLIII Rule 1(c)</td><td>Order XLIII Rule 1(d)</td></tr>
+</table>
+<h2>How it works in practice</h2>
+<ol>
+<li><strong>Get the order sheet.</strong> Confirm the rule under which the suit was dismissed and the date. The remedy and the bar on a fresh suit turn on it.</li>
+<li><strong>State the cause with facts and dates.</strong> Explain why the plaintiff or counsel was absent, such as illness, a clash of hearings, or a wrong date noted, and support it with an affidavit and documents.</li>
+<li><strong>Add a delay application if late.</strong> If 30 days have passed, file an application under Section 5 of the Limitation Act with the petition.</li>
+<li><strong>Serve notice</strong> on the defendant, as Rule 9(2) requires.</li>
+<li><strong>Be ready for terms.</strong> The court may restore the suit on payment of costs.</li>
+<li><strong>If rejected,</strong> appeal under Order XLIII Rule 1(c) read with Section 104.</li>
+</ol>
+<h2>Limitation</h2>
+<ul>
+<li><strong>Article 122, Limitation Act, 1963:</strong> 30 days from the date of dismissal to restore a suit, appeal, review or revision dismissed for default of appearance, for want of prosecution, or for failure to pay costs of service of process or to furnish security for costs.</li>
+<li><strong>Delay:</strong> Section 5 applies to this application, so delay can be condoned on sufficient cause.</li>
+<li><strong>Appeal against rejection:</strong> 90 days to a High Court and 30 days to any other court, from the date of the order (Article 116).</li>
+</ul>
+<h2>Rules to remember</h2>
+<ul>
+<li><strong>Rule 8 dismissal bars a fresh suit;</strong> restoration under Rule 9 is the only way back.</li>
+<li><strong>Rules 2 and 3 do not bar a fresh suit,</strong> but limitation keeps running, so restoration under Rule 4 is often safer.</li>
+<li><strong>Only rejection is appealable</strong> under Order XLIII Rule 1(c), not an order restoring the suit.</li>
+<li><strong>An appeal dismissed for default</strong> is readmitted under Order XLI Rule 19, within the same 30 days under Article 122.</li>
+</ul>
+<p>If the defendant faces an ex parte decree instead, see <a href="/ex-parte-decree-order-9-rule-13">setting aside an ex parte decree</a>; if you are late, see <a href="/condonation-of-delay-section-5-limitation-act">condonation of delay under Section 5</a>.</p>`,
+    faq: [
+      { q: 'What is the limitation period to restore a suit dismissed for default?', a: 'Thirty days from the date of dismissal under Article 122 of the Limitation Act, 1963. Delay beyond that can be condoned under Section 5 if sufficient cause is shown.' },
+      { q: 'Can a plaintiff file a fresh suit after dismissal under Order IX Rule 8?', a: 'No. Order IX Rule 9(1) CPC bars a fresh suit on the same cause of action. The plaintiff must apply to set the dismissal aside by showing sufficient cause for non-appearance.' },
+      { q: 'Is an order refusing to restore a suit appealable?', a: 'Yes. Order XLIII Rule 1(c) CPC allows an appeal against an order under Order IX Rule 9 rejecting an application to set aside the dismissal of a suit, in a case open to appeal.' },
+    ],
+    sources: [
+      { label: 'Code of Civil Procedure, 1908: Section 104, Order VII Rule 9, Order IX Rules 2, 3, 4, 8, 9 and 13, Order XVII Rule 2, Order XLI Rule 19, Order XLIII Rule 1 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/2191' },
+      { label: 'Limitation Act, 1963: Section 5 and Articles 116, 122 and 123 of the Schedule (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/1565' },
+    ],
+    checkedAgainst: 'the Code of Civil Procedure, 1908 (Section 104, Order IX Rules 2, 3, 4, 8, 9, 13, Order XVII Rule 2, Order XLI Rule 19, Order XLIII Rule 1) and the Limitation Act, 1963 (Section 5, Articles 116, 122, 123)',
+    cta: 'Draft your next matter in DifAi',
+  },
+  {
+    slug: 'abatement-and-substitution-order-22',
+    kind: 'guide',
+    nav: null,
+    crumb: 'Abatement and substitution',
+    updated: '2026-12-01',
+    published: '2026-12-01',
+    draft: true,
+    title: 'Abatement and Substitution: Order XXII CPC | DifAi',
+    description:
+      'Death of a party under Order XXII CPC: bring legal representatives on record within 90 days (Article 120), or set aside abatement in 60 days (Article 121).',
+    h1: 'Abatement and substitution of legal representatives under Order XXII CPC',
+    answer:
+      'Under Order XXII of the Code of Civil Procedure, 1908, a suit does not abate on a party\'s death if the right to sue survives. An application to bring the legal representatives on record must be made within 90 days of the death (Article 120, Limitation Act, 1963). If none is made, the suit abates as to that party, and abatement may be set aside within 60 days (Article 121).',
+    body: `
+<h2>The rules on death of a party (Order XXII, CPC, 1908)</h2>
+<table>
+<tr><th>Rule</th><th>Situation</th><th>What happens</th></tr>
+<tr><td>Rule 1</td><td>A plaintiff or defendant dies</td><td>The suit does not abate if the right to sue survives.</td></tr>
+<tr><td>Rule 2</td><td>One of several plaintiffs or defendants dies, and the right to sue survives to or against the survivors alone</td><td>The court records the death and the suit proceeds with the survivors. No substitution is needed.</td></tr>
+<tr><td>Rule 3</td><td>A plaintiff dies and the right to sue does not survive to the other plaintiffs alone, or a sole or sole surviving plaintiff dies and the right to sue survives</td><td>On an application, the court makes the legal representative a party. If no application is made within time, the suit abates as to the deceased plaintiff, and the defendant may get costs from the estate.</td></tr>
+<tr><td>Rule 4</td><td>The same, for a deceased defendant</td><td>On an application, the legal representative is made a party and may raise any defence appropriate to that character. If no application is made within time, the suit abates against the deceased defendant.</td></tr>
+<tr><td>Rule 4(4)</td><td>The deceased defendant had not filed a written statement, or filed one but did not appear and contest at the hearing</td><td>The court may exempt the plaintiff from substituting that defendant's legal representatives. Judgment may then be pronounced against the defendant despite the death, with the same effect as if pronounced before it.</td></tr>
+<tr><td>Rule 6</td><td>Death after the hearing ends and before judgment</td><td>No abatement, whether or not the cause of action survives.</td></tr>
+<tr><td>Rule 9</td><td>The suit has abated or been dismissed under this Order</td><td>No fresh suit on the same cause of action. The abatement may be set aside on proof of sufficient cause for not continuing the suit.</td></tr>
+<tr><td>Rule 10A</td><td>The pleader of a party learns of the party's death</td><td>The pleader shall inform the court, which then gives notice of the death to the other party. The pleader's contract with the deceased is deemed to continue for this purpose.</td></tr>
+</table>
+<h2>Does the right to sue survive?</h2>
+<p>Most claims about property, money and contracts survive. Section 306 of the Indian Succession Act, 1925 states the general rule: rights to sue or defend survive to and against the executors or administrators, except causes of action for defamation, assault or other personal injuries not causing death, and cases where the relief could not be enjoyed after death, or granting it would be pointless. A legal representative is a person who in law represents the estate of the deceased, and includes a person who intermeddles with the estate (Section 2(11) CPC).</p>
+<h2>How it works in practice</h2>
+<ol>
+<li><strong>Inform the court.</strong> Counsel for the deceased party files a memo reporting the death (Rule 10A). Note the date of death; time runs from it.</li>
+<li><strong>Apply to bring the legal representatives on record</strong> under Rule 3 or Rule 4, with the death certificate and the names, addresses and relationship of each legal representative.</li>
+<li><strong>If there is a dispute</strong> over who the legal representative is, the court decides it (Rule 5). If there is none, the court may appoint the Administrator-General, an officer of the court or another person to represent the estate (Rule 4A).</li>
+<li><strong>Ask for exemption where it fits.</strong> If the deceased defendant had not filed a written statement, or did not contest at the hearing, apply under Rule 4(4) instead of substituting.</li>
+<li><strong>If time has run,</strong> file one petition to set aside the abatement (Rule 9), to condone delay (Section 5) and to bring the legal representatives on record. If the plaintiff did not know of the defendant's death, say so: the court must have due regard to proved ignorance (Rule 4(5)).</li>
+<li><strong>Amend the cause title</strong> once the order is made.</li>
+</ol>
+<h2>Limitation</h2>
+<ul>
+<li><strong>Article 120, Limitation Act, 1963:</strong> 90 days from the date of death to have the legal representative of a deceased plaintiff, appellant, defendant or respondent made a party.</li>
+<li><strong>Article 121:</strong> 60 days from the date of abatement for an order to set aside an abatement.</li>
+<li><strong>Delay:</strong> Section 5 applies to both applications (Rule 9(3) also applies it to applications to set aside abatement).</li>
+</ul>
+<h2>Rules to remember</h2>
+<ul>
+<li><strong>Order XXII applies to appeals too,</strong> with appellant and respondent in place of plaintiff and defendant (Rule 11).</li>
+<li><strong>Rules 3, 4 and 8 do not apply to execution proceedings</strong> (Rule 12).</li>
+<li><strong>Transfer or devolution of interest</strong> during the suit is handled by leave of the court under Rule 10, not by abatement.</li>
+<li><strong>Abatement against one of several defendants:</strong> whether the whole suit fails depends on whether the decree could be carried out without that defendant. Check the latest Supreme Court position.</li>
+</ul>
+<p>If you are late, see <a href="/condonation-of-delay-section-5-limitation-act">condonation of delay under Section 5</a>, and work out the dates with the <a href="/limitation-calculator">DifAi limitation calculator</a>.</p>`,
+    faq: [
+      { q: 'What is the limitation period to bring legal representatives on record?', a: 'Ninety days from the date of death of the party, under Article 120 of the Limitation Act, 1963. If no application is made in that time, the suit abates as to the deceased party under Order XXII Rule 3 or 4 CPC.' },
+      { q: 'How long do I have to set aside an abatement?', a: 'Sixty days from the date of abatement, under Article 121 of the Limitation Act, 1963. Delay beyond that can be condoned under Section 5 on sufficient cause, which Order XXII Rule 9(3) CPC expressly allows.' },
+      { q: 'Must legal representatives of every deceased defendant be brought on record?', a: 'Not always. Under Order XXII Rule 4(4) CPC the court may exempt the plaintiff where the defendant had not filed a written statement, or filed one but did not appear and contest at the hearing.' },
+    ],
+    sources: [
+      { label: 'Code of Civil Procedure, 1908: Section 2(11), Order XXII Rules 1 to 6, 9, 10, 10A, 11 and 12 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/2191' },
+      { label: 'Limitation Act, 1963: Section 5 and Articles 120 and 121 of the Schedule (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/1565' },
+      { label: 'Indian Succession Act, 1925: Section 306 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/2385' },
+    ],
+    checkedAgainst: 'the Code of Civil Procedure, 1908 (Section 2(11), Order XXII Rules 1 to 6, 9, 10, 10A, 11, 12), the Limitation Act, 1963 (Section 5, Articles 120, 121) and the Indian Succession Act, 1925 (Section 306)',
+    cta: 'Draft your next matter in DifAi',
+  },
+  {
+    slug: 'execution-of-decree-order-21',
+    kind: 'guide',
+    nav: null,
+    crumb: 'Execution of decree',
+    updated: '2026-12-01',
+    published: '2026-12-01',
+    draft: true,
+    title: 'Execution of Decree: Order XXI CPC Explained | DifAi',
+    description:
+      'Execution of a decree under Order XXI CPC: which court executes, the Rule 11 application, modes under Section 51, objections, and the 12-year limit.',
+    h1: 'Execution of a decree under Order XXI CPC',
+    answer:
+      'A decree is executed by the court that passed it or the court to which it is sent (Section 38, Code of Civil Procedure, 1908). The decree-holder applies under Order XXI Rule 11, and the court enforces it by the modes in Section 51, within 12 years from when the decree becomes enforceable (Article 136, Limitation Act, 1963). Questions between the parties go to the executing court under Section 47.',
+    body: `
+<h2>The framework (CPC, 1908)</h2>
+<table>
+<tr><th>Question</th><th>Provision</th><th>The rule</th></tr>
+<tr><td>Which court executes</td><td>Section 38</td><td>The court which passed the decree, or the court to which it is sent for execution.</td></tr>
+<tr><td>Transfer for execution</td><td>Section 39</td><td>On the decree-holder's application, the decree may be sent to another competent court where the judgment-debtor resides, carries on business or works for gain; where the judgment-debtor has property there and not enough in the original court's limits; where immovable property to be sold or delivered lies there; or for any other recorded reason. The court that passed the decree cannot itself execute it against a person or property outside its local limits (Section 39(4)).</td></tr>
+<tr><td>The application</td><td>Order XXI Rule 11</td><td>Oral, for arrest, if the judgment-debtor is in court when a money decree is passed; otherwise written, signed and verified, giving the suit number, parties, date of decree, any appeal, payments or adjustments, earlier execution applications, the amount due, costs, the person against whom execution is sought and the mode of execution asked for.</td></tr>
+<tr><td>Modes of execution</td><td>Section 51</td><td>Delivery of property specifically decreed; attachment and sale, or sale without attachment; arrest and detention in prison where Section 58 allows; appointing a receiver; or any other manner the relief requires.</td></tr>
+<tr><td>Questions between the parties</td><td>Section 47</td><td>All questions between the parties or their representatives about the execution, discharge or satisfaction of the decree are decided by the executing court, not by a separate suit.</td></tr>
+<tr><td>Third-party claims to attached property</td><td>Order XXI Rule 58</td><td>The executing court decides the claim or objection, including questions of title. It is not entertained if the property is already sold, or if the court finds the claim designedly or unnecessarily delayed. The order is treated as a decree.</td></tr>
+<tr><td>Resistance to delivery of possession</td><td>Order XXI Rules 97 to 101</td><td>The decree-holder or auction-purchaser complains of resistance or obstruction (Rule 97); a person other than the judgment-debtor who is dispossessed may apply (Rule 99). All questions, including title, are decided by the executing court (Rule 101), and the orders are treated as decrees (Rule 103).</td></tr>
+</table>
+<h2>Arrest and detention: the safeguards</h2>
+<ul>
+<li><strong>Show cause first.</strong> For a money decree, detention is not ordered unless the judgment-debtor has had a chance to show cause, and the court records reasons that the judgment-debtor is likely to abscond, has dishonestly transferred or concealed property, has the means to pay and refuses or neglects to pay, or owes the sum in a fiduciary capacity (proviso to Section 51).</li>
+<li><strong>Notice instead of warrant.</strong> In a money decree, the court shall issue a notice to appear and show cause instead of a warrant of arrest, unless it is satisfied that the judgment-debtor is likely to abscond to delay execution (Order XXI Rule 37). It then holds an inquiry (Rule 40).</li>
+<li><strong>Limits on arrest.</strong> No dwelling house may be entered between sunset and sunrise to make an arrest (Section 55), and a woman cannot be arrested or detained in execution of a decree for money (Section 56).</li>
+<li><strong>Limits on detention.</strong> Up to three months where the decree exceeds Rs. 5,000, up to six weeks where it exceeds Rs. 2,000 but not Rs. 5,000, and no detention where it does not exceed Rs. 2,000 (Section 58).</li>
+</ul>
+<h2>How it works in practice</h2>
+<ol>
+<li><strong>Get a certified copy of the decree</strong> and check when it became enforceable.</li>
+<li><strong>File the execution petition</strong> under Order XXI Rule 11 in the court that passed the decree, or apply for transfer under Section 39 if the property or judgment-debtor is elsewhere.</li>
+<li><strong>Describe the property.</strong> For movables not in the judgment-debtor's possession, attach an inventory (Rule 12); for immovable property, give a description enough to identify it (Rule 13).</li>
+<li><strong>Notice where needed.</strong> If execution is sought more than two years after the decree, or against a legal representative, the court first issues a notice to show cause (Rule 22).</li>
+<li><strong>Attachment.</strong> Movables are attached by seizure (Rule 43). Immovable property is attached by an order prohibiting transfer, proclaimed under Rule 54. A private transfer after attachment is void against claims under it (Section 64).</li>
+<li><strong>Sale.</strong> The court issues a proclamation of sale (Rule 66) and sells by public auction. The buyer of immovable property deposits 25% at once (Rule 84) and the balance within 15 days (Rule 85). The sale is then confirmed (Rule 92).</li>
+<li><strong>Specific decrees.</strong> A decree for possession is executed under Rule 35, and a decree for specific performance or an injunction by detention, attachment, or both (Rule 32).</li>
+</ol>
+<h2>Limitation</h2>
+<ul>
+<li><strong>Article 136, Limitation Act, 1963:</strong> 12 years from when the decree becomes enforceable; for payment or delivery due on a certain date or at recurring periods, from the default in question.</li>
+<li><strong>The injunction exception:</strong> a decree granting a mandatory injunction must be enforced within 3 years (Article 135), and a decree granting a perpetual injunction is not subject to any period of limitation (proviso to Article 136).</li>
+<li><strong>No condonation:</strong> Section 5 does not apply to applications under Order XXI.</li>
+<li><strong>Objections to a sale:</strong> 60 days from the sale to set it aside under Order XXI Rules 89 to 91 (Article 127).</li>
+<li><strong>Possession disputes:</strong> 30 days for a decree-holder or purchaser to complain of resistance (Article 129), and 30 days for a dispossessed person under Rule 99 (Article 128).</li>
+</ul>
+<h2>Rules to remember</h2>
+<ul>
+<li><strong>Payment outside court must be certified.</strong> An uncertified payment or adjustment is not recognised by the executing court (Order XXI Rule 2(3)).</li>
+<li><strong>Some property cannot be attached,</strong> such as necessary wearing apparel and tools of artisans; see the list in Section 60.</li>
+<li><strong>No separate suit</strong> on questions about execution between the parties (Section 47).</li>
+<li><strong>Raise claims to attached property promptly;</strong> a claim delayed by design is not entertained (Rule 58).</li>
+</ul>
+<p>Use the <a href="/execution-petition-format">execution petition format</a>, and check the <a href="/limitation-period-execution-of-decree">limitation period for execution</a>.</p>`,
+    faq: [
+      { q: 'Which court can execute a decree?', a: 'Under Section 38 CPC, the court which passed the decree, or the court to which it is sent for execution. Under Section 39, the decree may be sent to another court where the judgment-debtor lives or works, or where the property lies.' },
+      { q: 'What is the time limit to file an execution petition?', a: 'Twelve years from when the decree becomes enforceable, under Article 136 of the Limitation Act, 1963. A mandatory injunction must be enforced within 3 years (Article 135), and a perpetual injunction has no time limit.' },
+      { q: 'Can a third party object to attachment in execution?', a: 'Yes. Under Order XXI Rule 58 CPC, a claim or objection to attachment is decided by the executing court, including title. It is not entertained if the property is already sold or the claim was designedly or unnecessarily delayed.' },
+    ],
+    sources: [
+      { label: 'Code of Civil Procedure, 1908: Sections 38, 39, 47, 51, 55, 56, 58, 60 and 64, Order XXI Rules 2, 11 to 13, 22, 32, 35, 37, 40, 43, 54, 58, 66, 84, 85, 89 to 92 and 97 to 103 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/2191' },
+      { label: 'Limitation Act, 1963: Section 5 and Articles 127, 128, 129, 135 and 136 of the Schedule (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/1565' },
+    ],
+    checkedAgainst: 'the Code of Civil Procedure, 1908 (Sections 38, 39, 47, 51, 55, 56, 58, 60, 64 and Order XXI) and the Limitation Act, 1963 (Section 5, Articles 127, 128, 129, 135, 136)',
+    cta: 'Draft your next matter in DifAi',
+  },
+  {
+    slug: 'how-to-file-a-vakalatnama',
+    kind: 'guide',
+    nav: null,
+    crumb: 'How to file a vakalatnama',
+    updated: '2026-12-01',
+    published: '2026-12-01',
+    draft: true,
+    title: 'How to File a Vakalatnama (Order III Rule 4) | DifAi',
+    description:
+      'How to file a vakalatnama under Order III Rule 4 CPC: who signs it, what it contains, the welfare fund stamp, changing advocates and a memo of appearance.',
+    h1: 'How to file a vakalatnama',
+    answer:
+      'Under Order III Rule 4 of the Code of Civil Procedure, 1908, a party appoints an advocate in writing, signed by the party, and the appointment is filed in court. That document is the vakalatnama. The advocate signs to accept it and files it at the first appearance, with any welfare fund stamp the State requires. It remains in force until ended with the court\'s leave.',
+    body: `
+<h2>What the law requires (Order III Rule 4, CPC, 1908)</h2>
+<table>
+<tr><th>Point</th><th>Rule</th></tr>
+<tr><td>Form</td><td>The appointment of a pleader to appear, apply or act for a person must be in writing (Rule 4(1)). A pleader includes an advocate (Section 2(15)).</td></tr>
+<tr><td>Who signs</td><td>The party, the party's recognised agent, or a person duly authorised by power of attorney to act for the party (Rule 4(1)).</td></tr>
+<tr><td>Filing</td><td>Every appointment must be filed in court (Rule 4(2)).</td></tr>
+<tr><td>How long it lasts</td><td>Until it is ended with the court's leave by a writing signed by the client or the pleader and filed in court, until the client or the pleader dies, or until all proceedings in the suit end for that client (Rule 4(2)).</td></tr>
+<tr><td>What "proceedings" include</td><td>A review of the decree or order, applications under Sections 144 and 152, an appeal from the decree or order, and applications for copies, return of documents or refund of money paid into court (Explanation to Rule 4(2)).</td></tr>
+<tr><td>A party who cannot write</td><td>The High Court may direct how the party's mark is to be attested (Rule 4(4)).</td></tr>
+<tr><td>Advocate engaged only to plead</td><td>Files a memorandum of appearance instead, unless engaged by an advocate already appointed for that party (Rule 4(5)).</td></tr>
+</table>
+<h2>What a vakalatnama contains</h2>
+<ul>
+<li><strong>The heading:</strong> the court, the case type and number, and the cause title.</li>
+<li><strong>The appointment:</strong> the name and status of the party (plaintiff, defendant, petitioner, respondent) and the name of each advocate appointed.</li>
+<li><strong>The powers given:</strong> to appear, plead, act, file and receive papers, and to conduct interlocutory and connected proceedings. A power to compromise or withdraw should be stated expressly.</li>
+<li><strong>The party's signature</strong> with the date, and any attestation or identification the court's rules require.</li>
+<li><strong>The acceptance:</strong> the advocate's signature, enrolment number and address for service.</li>
+</ul>
+<h2>How to file it</h2>
+<ol>
+<li><strong>Use the court's form.</strong> District courts and High Courts follow their own civil rules of practice; use the form printed or prescribed under them.</li>
+<li><strong>Get it signed by the right person.</strong> For a company or other body, the person it has authorised, such as under a board resolution. For a minor or person of unsound mind, the next friend or guardian appointed under Order XXXII. For a party abroad, a holder of a power of attorney.</li>
+<li><strong>Accept it.</strong> The advocate signs the acceptance with the enrolment number and address for service.</li>
+<li><strong>Affix the Advocates' Welfare Fund stamp.</strong> The stamp and its value are fixed by each State's Advocates' Welfare Fund Act, so check the current rate where you file.</li>
+<li><strong>File it with the first appearance</strong>, with the plaint, written statement, petition or counter, or by itself on the first hearing date. Keep a copy with the filing number.</li>
+</ol>
+<h2>Changing your advocate</h2>
+<ul>
+<li><strong>With a no-objection.</strong> The new advocate files a fresh vakalatnama with the earlier advocate's no-objection endorsed on it or attached.</li>
+<li><strong>Without one.</strong> Apply for the court's leave. Because the earlier appointment lasts until ended with the court's leave (Rule 4(2)), the court decides the change.</li>
+<li><strong>An advocate withdrawing</strong> also needs the court's leave, by a writing filed in court, usually after notice to the client.</li>
+</ul>
+<h2>Time limits</h2>
+<ul>
+<li><strong>The CPC fixes no period</strong> for filing a vakalatnama. File it before or at the first appearance, because an advocate acts for a party only on an appointment filed in court.</li>
+<li><strong>The case's own deadlines still run,</strong> such as 30 days for the written statement under Order VIII Rule 1.</li>
+</ul>
+<h2>Rules to remember</h2>
+<ul>
+<li><strong>In an appeal,</strong> follow the appellate court's own rules; most require a fresh vakalatnama there.</li>
+<li><strong>A memo of appearance is the alternative</strong> only for an advocate engaged to plead (Rule 4(5)).</li>
+<li><strong>Criminal courts:</strong> an accused has the right to be defended by an advocate of choice under Section 340 of the BNSS, 2023 (Section 303 CrPC); the vakalatnama is filed under the court's rules.</li>
+<li><strong>Check the stamp</strong> every time; rates change by State notification.</li>
+</ul>
+<p>Use the <a href="/vakalatnama-format">vakalatnama format</a>, or the <a href="/memo-of-appearance-format">memo of appearance format</a> where you are engaged only to plead.</p>`,
+    faq: [
+      { q: 'Who signs a vakalatnama?', a: 'The party, the party\'s recognised agent, or a person authorised by power of attorney, under Order III Rule 4(1) CPC. The advocate then signs to accept it, with the enrolment number and address for service.' },
+      { q: 'How long is a vakalatnama valid?', a: 'Under Order III Rule 4(2) CPC it stays in force until it is ended with the court\'s leave, until the client or advocate dies, or until all proceedings in the suit end for that client.' },
+      { q: 'Can I change my advocate without a no-objection?', a: 'Yes, with the court\'s leave. The earlier appointment continues until ended with the court\'s leave under Order III Rule 4(2) CPC, so the new advocate files a vakalatnama with an application for leave.' },
+    ],
+    sources: [
+      { label: 'Code of Civil Procedure, 1908: Section 2(15), Order III Rules 2 and 4, Order VIII Rule 1, Order XXXII (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/2191' },
+      { label: 'Bharatiya Nagarik Suraksha Sanhita, 2023: Section 340 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/20099' },
+    ],
+    checkedAgainst: 'the Code of Civil Procedure, 1908 (Section 2(15), Order III Rules 2 and 4, Order VIII Rule 1, Order XXXII) and the Bharatiya Nagarik Suraksha Sanhita, 2023 (Section 340)',
+    cta: 'Draft your next matter in DifAi',
+  },
+  {
+    slug: 'private-complaint-section-223-bnss',
+    kind: 'guide',
+    nav: null,
+    crumb: 'Private complaint (223 BNSS)',
+    updated: '2026-12-01',
+    published: '2026-12-01',
+    draft: true,
+    title: 'Private Complaint under Section 223 BNSS (Old 200) | DifAi',
+    description:
+      'Private complaint under Section 223 BNSS: sworn statement of the complainant, hearing the accused before cognizance, inquiry, then dismissal or process.',
+    h1: 'Private complaint to a Magistrate under Section 223 BNSS',
+    answer:
+      'A complaint is an allegation made to a Magistrate, orally or in writing, that some person has committed an offence (Section 2(1)(h) BNSS). Under Section 223 (old Section 200 CrPC), the Magistrate examines the complainant and witnesses on oath, and must give the accused an opportunity of being heard before taking cognizance. The Magistrate then dismisses the complaint under Section 226 or issues process under Section 227.',
+    body: `
+<h2>The complaint route at a glance (BNSS, 2023)</h2>
+<table>
+<tr><th>Stage</th><th>Section</th><th>What it says</th><th>Old CrPC</th></tr>
+<tr><td>What a complaint is</td><td>2(1)(h)</td><td>Any allegation made orally or in writing to a Magistrate, with a view to his taking action, that some person, known or unknown, has committed an offence. It does not include a police report, but a police report that discloses only a non-cognizable offence after investigation is deemed a complaint.</td><td>2(d)</td></tr>
+<tr><td>Cognizance on a complaint</td><td>210(1)(a)</td><td>A Magistrate of the first class, or of the second class if specially empowered, may take cognizance on receiving a complaint of facts that constitute the offence, including one filed by a person authorised under a special law.</td><td>190(1)(a)</td></tr>
+<tr><td>Examination on oath</td><td>223(1)</td><td>The Magistrate examines the complainant and the witnesses present, if any, on oath. The substance is reduced to writing and signed by the complainant, the witnesses and the Magistrate.</td><td>200</td></tr>
+<tr><td>Hearing the accused</td><td>223(1), first proviso</td><td>No cognizance shall be taken without giving the accused an opportunity of being heard.</td><td>No provision</td></tr>
+<tr><td>When examination is not needed</td><td>223(1), further provisos</td><td>For a written complaint made by a public servant acting or purporting to act in his official duties, or by a Court; or where the case is made over to another Magistrate under Section 212. A Magistrate who receives the case after the examination need not repeat it.</td><td>Provisos to 200</td></tr>
+<tr><td>Complaint against a public servant</td><td>223(2)</td><td>For an offence alleged in the course of official functions or duties, no cognizance unless the public servant is given an opportunity to make assertions on the situation that led to the incident, and a report on the facts from his superior officer is received.</td><td>No provision</td></tr>
+<tr><td>Wrong court</td><td>224</td><td>A Magistrate not competent to take cognizance returns a written complaint for presentation to the proper Court, or directs the complainant there if it is oral.</td><td>201</td></tr>
+<tr><td>Inquiry or investigation</td><td>225</td><td>The Magistrate may postpone process and inquire himself, or direct an investigation by a police officer or another person, to decide whether there is sufficient ground for proceeding. Postponement is compulsory where the accused resides outside his jurisdiction.</td><td>202</td></tr>
+<tr><td>Dismissal</td><td>226</td><td>If there is no sufficient ground for proceeding, the Magistrate dismisses the complaint and briefly records his reasons.</td><td>203</td></tr>
+<tr><td>Issue of process</td><td>227</td><td>If there is sufficient ground: a summons in a summons case; a warrant or summons in a warrant case. Process may be issued by electronic means.</td><td>204</td></tr>
+</table>
+<h2>Limits on the inquiry under Section 225</h2>
+<ul>
+<li><strong>No police investigation</strong> where the offence is triable exclusively by the Court of Session, or where the complaint is not by a Court and the complainant and witnesses have not been examined on oath under Section 223.</li>
+<li><strong>Sessions offences:</strong> in an inquiry, the Magistrate must call on the complainant to produce all his witnesses and examine them on oath (Section 225(2), proviso).</li>
+<li><strong>A person other than a police officer</strong> who investigates has the powers of an officer in charge of a police station, except the power to arrest without warrant (Section 225(3)).</li>
+</ul>
+<h2>Filing a private complaint in practice</h2>
+<ol>
+<li><strong>Pick the route.</strong> For a cognizable offence, the first step is usually an FIR under Section 173, or an application under Section 175(3) if the police will not act. A complaint suits non-cognizable offences and cases the complainant wants to prove himself.</li>
+<li><strong>Draft the complaint</strong> with the facts that make up each ingredient of the offence, the BNS sections, the facts giving the court jurisdiction, the list of witnesses and the documents relied on.</li>
+<li><strong>Bring the witnesses</strong> on the date fixed for the sworn statement. The Magistrate decides on what is recorded on oath, so the statement must cover every ingredient.</li>
+<li><strong>Expect notice to the accused</strong> before cognizance under the first proviso to Section 223(1). The stage at which this hearing is given and how far it goes are still being settled; check the latest Supreme Court position.</li>
+<li><strong>Against a public servant,</strong> meet Section 223(2), and check whether sanction is needed under Section 218.</li>
+<li><strong>Once process is ordered,</strong> file the list of prosecution witnesses (Section 227(2)) and pay the process fees. Unpaid fees can lead to dismissal of the complaint (Section 227(4)).</li>
+</ol>
+<h2>Time limits</h2>
+<ul>
+<li><strong>Bar to cognizance (Section 514):</strong> six months if the offence is punishable with fine only; one year if punishable with imprisonment up to one year; three years if punishable with imprisonment above one year and up to three years. No period is fixed for graver offences.</li>
+<li><strong>The relevant date</strong> is the date the complaint is filed under Section 223 (Explanation to Section 514), and the period runs from the date of the offence or of knowledge of it (Section 515).</li>
+<li><strong>Delay can be condoned</strong> if it is properly explained or in the interests of justice (Section 519).</li>
+<li><strong>Special Acts set their own periods,</strong> such as one month for a cheque bounce complaint under Section 142(1)(b) of the Negotiable Instruments Act, 1881.</li>
+<li><strong>Revision against a dismissal:</strong> 90 days from the order (Article 131 of the Limitation Act, 1963).</li>
+</ul>
+<h2>Rules to remember</h2>
+<ul>
+<li><strong>The sworn statement is the case at this stage.</strong> Vague evidence on oath is the commonest reason for dismissal under Section 226.</li>
+<li><strong>Draft for two readers.</strong> The accused will be heard before cognizance, so every allegation should be specific and backed by a document or witness.</li>
+<li><strong>A dismissal is challenged by revision</strong> under Sections 438 and 442. A second complaint on the same facts is allowed only in limited cases; check the latest Supreme Court position.</li>
+<li><strong>For a complaint filed before 1 July 2024,</strong> check whether the CrPC still governs under the saving clause in Section 531 BNSS.</li>
+<li><strong>Cite both numbers,</strong> for example "Section 223 BNSS (old Section 200 CrPC)".</li>
+</ul>
+<p>Draft a cheque case from the <a href="/cheque-bounce-complaint-format">cheque bounce complaint format</a>; for a cognizable offence the police will not register, see <a href="/zero-fir-under-bnss">zero FIR under the BNSS</a>.</p>`,
+    faq: [
+      { q: 'What is Section 200 CrPC in BNSS?', a: 'Section 223 of the BNSS. The Magistrate examines the complainant and witnesses on oath before taking cognizance on a complaint, and the first proviso now requires the accused to be given an opportunity of being heard before cognizance.' },
+      { q: 'Is the accused heard before cognizance on a private complaint?', a: 'Yes. The first proviso to Section 223(1) BNSS says no cognizance shall be taken without giving the accused an opportunity of being heard. Check the latest Supreme Court position on the stage and scope of that hearing.' },
+      { q: 'What can be done if a complaint is dismissed under Section 226 BNSS?', a: 'The complainant may file a revision to the Sessions Court or the High Court under Sections 438 and 442 BNSS, within 90 days of the order under Article 131 of the Limitation Act, 1963.' },
+    ],
+    sources: [
+      { label: 'Bharatiya Nagarik Suraksha Sanhita, 2023: Sections 2, 173, 175, 210, 212, 218, 223 to 227, 438, 442, 514, 515, 519 and 531 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/20099' },
+      { label: 'Limitation Act, 1963: Schedule, Article 131 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/1565' },
+    ],
+    checkedAgainst: 'the Bharatiya Nagarik Suraksha Sanhita, 2023 (Sections 2(1)(h), 210 and 223 to 227), the Code of Criminal Procedure, 1973 (Sections 200 to 204) and the Limitation Act, 1963',
+    cta: 'Draft your next matter in DifAi',
+  },
+  {
+    slug: 'compounding-of-offences-section-359-bnss',
+    kind: 'guide',
+    nav: null,
+    crumb: 'Compounding (359 BNSS)',
+    updated: '2026-12-01',
+    published: '2026-12-01',
+    draft: true,
+    title: 'Compounding of Offences under Section 359 BNSS | DifAi',
+    description:
+      'Section 359 BNSS (old 320 CrPC): which offences can be compounded with or without the court\'s permission, who may compound, and the effect of an acquittal.',
+    h1: 'Compounding of offences under Section 359 BNSS',
+    answer:
+      'Under Section 359 of the BNSS (old Section 320 CrPC), offences in the table to sub-section (1) may be compounded by the person named there without the court\'s permission. Offences in the table to sub-section (2) need the permission of the court where the prosecution is pending. Composition has the effect of an acquittal. No other offence can be compounded under this section.',
+    body: `
+<h2>Section 359 BNSS at a glance</h2>
+<table>
+<tr><th>Sub-section</th><th>What it says</th><th>Old CrPC</th></tr>
+<tr><td>359(1)</td><td>Offences in the first table may be compounded by the person named in its third column.</td><td>320(1)</td></tr>
+<tr><td>359(2)</td><td>Offences in the second table may be compounded by the person named, with the permission of the court before which the prosecution is pending.</td><td>320(2)</td></tr>
+<tr><td>359(3)</td><td>Abetment of a compoundable offence, an attempt to commit it (where the attempt is itself an offence), and liability under Section 3(5) or Section 190 of the BNS may be compounded in the same way.</td><td>320(3)</td></tr>
+<tr><td>359(4)</td><td>If the person who may compound is a child or of unsound mind, a person competent to contract on his behalf may compound with the court\'s permission. If he is dead, his legal representative as defined in the Code of Civil Procedure, 1908 may compound with the court\'s consent.</td><td>320(4)</td></tr>
+<tr><td>359(5)</td><td>After committal for trial, or while an appeal against conviction is pending, composition needs the leave of the court of committal or of appeal.</td><td>320(5)</td></tr>
+<tr><td>359(6)</td><td>The High Court or Court of Session in revision under Section 442 may allow a person to compound an offence he is competent to compound.</td><td>320(6)</td></tr>
+<tr><td>359(7)</td><td>No compounding where the accused, because of a previous conviction, is liable to enhanced punishment or punishment of a different kind for the offence.</td><td>320(7)</td></tr>
+<tr><td>359(8)</td><td>Composition has the effect of an acquittal of the accused with whom the offence is compounded.</td><td>320(8)</td></tr>
+<tr><td>359(9)</td><td>No offence shall be compounded except as provided by this section.</td><td>320(9)</td></tr>
+</table>
+<h2>Examples from the two tables</h2>
+<table>
+<tr><th>Offence</th><th>BNS section</th><th>Who may compound</th><th>Court\'s permission</th></tr>
+<tr><td>Voluntarily causing hurt</td><td>115(2) (old IPC 323)</td><td>The person to whom the hurt is caused</td><td>Not needed</td></tr>
+<tr><td>Criminal intimidation</td><td>351(2) and 351(3) (old IPC 506)</td><td>The person intimidated</td><td>Not needed</td></tr>
+<tr><td>Criminal breach of trust</td><td>316(2) (old IPC 406)</td><td>The owner of the property in respect of which the breach of trust was committed</td><td>Needed</td></tr>
+<tr><td>Cheating and dishonestly inducing delivery of property</td><td>318(4) (old IPC 420)</td><td>The person cheated</td><td>Needed</td></tr>
+</table>
+<h2>Compounding in practice</h2>
+<ol>
+<li><strong>Match the exact sub-section.</strong> The tables list BNS sub-sections, so 318(2) cheating is in the first table while 318(4) is in the second. Check every offence in the charge sheet or complaint.</li>
+<li><strong>Identify who may compound</strong> from the third column. Only that person can compound, or the substitute allowed by Section 359(4).</li>
+<li><strong>File a joint compounding application</strong> signed by the accused and the person compounding, with supporting affidavits, and have both present before the court for identification.</li>
+<li><strong>For a second-table offence, ask for permission.</strong> The court satisfies itself that the settlement is voluntary before allowing it.</li>
+<li><strong>At the appeal or revision stage,</strong> apply to that court for leave under Section 359(5) or (6).</li>
+<li><strong>If some offences are not compoundable,</strong> only the compoundable ones end by composition. For the rest, the parties may approach the High Court under Section 528 to quash on the basis of the settlement; check the latest Supreme Court position on which offences it will quash.</li>
+</ol>
+<h2>Time limits</h2>
+<ul>
+<li><strong>No period is fixed</strong> by Section 359. Compounding is possible while the prosecution is pending, after committal and during an appeal (with leave, Section 359(5)), and in revision (Section 359(6)).</li>
+<li><strong>Section 528 petitions</strong> have no period fixed by statute, but explain any delay.</li>
+</ul>
+<h2>Rules to remember</h2>
+<ul>
+<li><strong>Only the listed offences, only the listed person.</strong> Section 359(9) shuts out compounding of anything else under this section.</li>
+<li><strong>A previous conviction can bar compounding</strong> where it makes the accused liable to enhanced punishment (Section 359(7)).</li>
+<li><strong>Composition is an acquittal</strong> of the accused with whom it is made, not a withdrawal (Section 359(8)).</li>
+<li><strong>Special Acts may have their own rule.</strong> For example, Section 147 of the Negotiable Instruments Act, 1881 makes every offence under that Act compoundable.</li>
+<li><strong>Cite both numbers,</strong> for example "Section 359(2) BNSS (old Section 320(2) CrPC)".</li>
+</ul>
+<p>For a settled case that cannot be compounded, see <a href="/section-482-crpc-section-528-bnss">Section 482 CrPC and Section 528 BNSS</a>, and draft from the <a href="/quash-petition-format">quash petition format</a>.</p>`,
+    faq: [
+      { q: 'Which offences are compoundable under BNSS?', a: 'Only those in the two tables to Section 359 BNSS. Those in the table to sub-section (1), such as voluntarily causing hurt under Section 115(2) BNS, need no permission; those in the table to sub-section (2), such as criminal breach of trust under Section 316(2) BNS, need the court\'s permission.' },
+      { q: 'Is Section 85 BNS (old 498A IPC) compoundable?', a: 'No. Cruelty by the husband or his relatives under Section 85 BNS is not in either table to Section 359 BNSS. Where the parties settle, the usual route is a petition to the High Court under Section 528 BNSS; check the latest Supreme Court position.' },
+      { q: 'What is the effect of compounding an offence?', a: 'Under Section 359(8) BNSS, the composition has the effect of an acquittal of the accused with whom the offence has been compounded.' },
+    ],
+    sources: [
+      { label: 'Bharatiya Nagarik Suraksha Sanhita, 2023: Sections 359, 442 and 528 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/20099' },
+      { label: 'Bharatiya Nyaya Sanhita, 2023: Sections 3, 85, 115, 190, 316, 318 and 351 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/20062' },
+    ],
+    checkedAgainst: 'the Bharatiya Nagarik Suraksha Sanhita, 2023 (Section 359 and its two tables), the Bharatiya Nyaya Sanhita, 2023 and the Code of Criminal Procedure, 1973 (Section 320)',
+    cta: 'Draft your next matter in DifAi',
+  },
+  {
+    slug: 'police-custody-vs-judicial-custody',
+    kind: 'guide',
+    nav: null,
+    crumb: 'Police vs judicial custody',
+    updated: '2026-12-01',
+    published: '2026-12-01',
+    draft: true,
+    title: 'Police Custody vs Judicial Custody under BNSS | DifAi',
+    description:
+      'Police custody under Section 187 BNSS: up to 15 days, in parts within the first 40 or 60 days. Judicial custody runs to the 60 or 90-day limit.',
+    h1: 'Police custody and judicial custody under the BNSS',
+    answer:
+      'Police custody keeps an arrested person with the police for investigation; judicial custody keeps him in prison on the Magistrate\'s order. Under Section 187 BNSS (old Section 167 CrPC), police custody cannot exceed fifteen days in the whole, taken at once or in parts within the first 40 days (60-day cases) or 60 days (90-day cases). Total detention during investigation is capped at 60 or 90 days.',
+    body: `
+<h2>The difference at a glance (Section 187 BNSS)</h2>
+<table>
+<tr><th>Point</th><th>Police custody</th><th>Judicial custody</th></tr>
+<tr><td>Where held</td><td>In a police station</td><td>In prison, or a place declared a prison by the Central or State Government</td></tr>
+<tr><td>Who may order</td><td>The Magistrate to whom the accused is forwarded. A Magistrate of the second class needs special powers from the High Court (Section 187(5)).</td><td>The Magistrate to whom the accused is forwarded</td></tr>
+<tr><td>How long</td><td>Not more than fifteen days in the whole, in one stretch or in parts, within the first 40 days (60-day cases) or 60 days (90-day cases) (Section 187(2))</td><td>The rest of the detention period, up to a total of 60 days, or 90 days for offences punishable with death, life imprisonment or ten years or more (Section 187(3))</td></tr>
+<tr><td>Production before the Magistrate</td><td>In person, the first time and every time while in police custody (Section 187(4))</td><td>In person the first time; later extensions in person or by audio-video electronic means (Section 187(4))</td></tr>
+<tr><td>Reasons</td><td>The Magistrate must record reasons for police custody (Section 187(7))</td><td>Beyond fifteen days, the Magistrate must be satisfied that adequate grounds exist (Section 187(3))</td></tr>
+<tr><td>Woman under eighteen</td><td>Not in police custody: detention is authorised in a remand home or recognised social institution (proviso to Explanation II, Section 187)</td><td>Same: a remand home or recognised social institution</td></tr>
+</table>
+<h2>Arrest to first remand</h2>
+<ul>
+<li><strong>The 24-hour rule:</strong> a person arrested without warrant cannot be held by the police for more than twenty-four hours without a special order of a Magistrate under Section 187, excluding the journey to the Magistrate\'s Court, whether or not that court has jurisdiction (Section 58, old 57; Article 22(2) of the Constitution).</li>
+<li><strong>Forwarding:</strong> if investigation cannot be completed in twenty-four hours, the officer in charge or an investigating officer not below the rank of sub-inspector sends the case diary entries and the accused to the nearest Magistrate (Section 187(1)).</li>
+<li><strong>Medical examination:</strong> every arrested person is examined by a government medical officer, or a registered medical practitioner if none is available, soon after arrest. A woman is examined only by or under the supervision of a female medical officer or practitioner. The record notes any injuries, and a copy goes to the arrested person or his nominee (Section 53, old 54).</li>
+<li><strong>Advocate during interrogation:</strong> an arrested person may meet an advocate of his choice during interrogation, though not throughout it (Section 38).</li>
+<li><strong>Executive Magistrate:</strong> where a Magistrate is not available, an Executive Magistrate may authorise detention for up to seven days in the aggregate. That period counts towards the 60 or 90 days (Section 187(6)).</li>
+</ul>
+<h2>At the remand hearing in practice</h2>
+<ol>
+<li><strong>Check the arrest and production times</strong> against the 24-hour limit, and note the date of the first remand.</li>
+<li><strong>Insist on production in person</strong> for any police custody, and use it to raise any complaint of ill-treatment and ask for the medical examination report.</li>
+<li><strong>Oppose police custody</strong> by showing what the police already have and why custody is not needed. Ask that the reasons be recorded under Section 187(7).</li>
+<li><strong>Keep a running count</strong> of police custody days used and of the 40-day or 60-day window, and of total detention towards the 60 or 90 days.</li>
+<li><strong>Apply for bail</strong> on the merits at any stage, and for default bail on the first day after the 60 or 90 days if no charge sheet is filed.</li>
+</ol>
+<h2>Time limits</h2>
+<ul>
+<li><strong>24 hours</strong> from arrest to production, excluding journey time (Section 58).</li>
+<li><strong>15 days</strong> of police custody in total, within the first 40 or 60 days (Section 187(2)).</li>
+<li><strong>60 or 90 days</strong> of total detention during investigation (Section 187(3)).</li>
+<li><strong>7 days</strong> on an Executive Magistrate\'s order (Section 187(6)).</li>
+<li><strong>After the charge sheet,</strong> remand is under Section 346(2), for not more than fifteen days at a time.</li>
+</ul>
+<h2>Rules to remember</h2>
+<ul>
+<li><strong>Police custody is the exception.</strong> The Magistrate must record reasons, and the accused must be produced in person.</li>
+<li><strong>The fifteen days need not be continuous.</strong> How courts apply the 40-day and 60-day windows is still being worked out; check the latest Supreme Court position.</li>
+<li><strong>Judicial custody does not end by itself</strong> at 60 or 90 days. The accused stays in custody until he furnishes bail (Explanation I to Section 187).</li>
+<li><strong>The custodian is responsible</strong> for the health and safety of the accused (Section 56).</li>
+<li><strong>Cite both numbers,</strong> for example "Section 187(2) BNSS (old Section 167(2) CrPC)".</li>
+</ul>
+<p>When the detention period runs out, see <a href="/default-bail-section-187-bnss">default bail under Section 187(3) BNSS</a>; for bail on the merits, draft from the <a href="/bail-application-format">bail application format</a>.</p>`,
+    faq: [
+      { q: 'What is the maximum police custody under BNSS?', a: 'Fifteen days in the whole under Section 187(2) BNSS. It may be taken at once or in parts, within the first 40 days where the detention limit is 60 days, or the first 60 days where it is 90 days.' },
+      { q: 'What is the difference between police custody and judicial custody?', a: 'In police custody the accused is held at a police station for investigation, for up to fifteen days in total. In judicial custody he is held in prison on the Magistrate\'s order, up to the 60-day or 90-day limit under Section 187(3) BNSS.' },
+      { q: 'Can custody be extended by video conference under BNSS?', a: 'Judicial custody can be extended on production in person or through audio-video electronic means. Police custody needs production in person the first time and every time after (Section 187(4) BNSS).' },
+    ],
+    sources: [
+      { label: 'Bharatiya Nagarik Suraksha Sanhita, 2023: Sections 38, 53, 56, 58, 187 and 346 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/20099' },
+      { label: 'Constitution of India: Article 22 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/15240' },
+    ],
+    checkedAgainst: 'the Bharatiya Nagarik Suraksha Sanhita, 2023 (Sections 53, 58 and 187), the Code of Criminal Procedure, 1973 (Sections 54, 57 and 167) and Article 22 of the Constitution',
+    cta: 'Draft your next matter in DifAi',
+  },
+  {
+    slug: 'plea-bargaining-bnss',
+    kind: 'guide',
+    nav: null,
+    crumb: 'Plea bargaining (BNSS)',
+    updated: '2026-12-01',
+    published: '2026-12-01',
+    draft: true,
+    title: 'Plea Bargaining under BNSS: Sections 289 to 300 | DifAi',
+    description:
+      'Plea bargaining under BNSS: offences up to 7 years, apply within 30 days of framing of charge, reduced sentence for a settlement, and a final judgment.',
+    h1: 'Plea bargaining under the BNSS',
+    answer:
+      'Plea bargaining under Chapter XXIII of the BNSS (Sections 289 to 300; old Sections 265A to 265L CrPC) lets an accused facing an offence punishable with up to seven years apply, within thirty days of framing of charge, for a mutually satisfactory disposition. It does not apply to offences affecting the socio-economic condition of the country, or committed against a woman or a child. The judgment is final.',
+    body: `
+<h2>Chapter XXIII at a glance</h2>
+<table>
+<tr><th>Section</th><th>What it says</th><th>Old CrPC</th></tr>
+<tr><td>289</td><td>Applies where a police report under Section 193, or a complaint on which the Magistrate has examined the complainant under Section 223 and issued process under Section 227, alleges an offence not punishable with death, life imprisonment or imprisonment above seven years. It does not apply where the offence affects the socio-economic condition of the country (as notified by the Central Government) or is committed against a woman or a child.</td><td>265A</td></tr>
+<tr><td>290</td><td>Application within thirty days from the date of framing of charge, in the court where the case is pending, with an affidavit that the accused chose plea bargaining voluntarily, understands the punishment, and has not previously been convicted by a court in a case where he was charged with the same offence. The court examines the accused in camera and, if satisfied, gives up to sixty days to work out a mutually satisfactory disposition.</td><td>265B</td></tr>
+<tr><td>291</td><td>The meeting: in a police report case, the Public Prosecutor, the investigating officer, the accused and the victim; in any other case, the accused and the victim. Each may bring an advocate, and the court ensures the process is voluntary.</td><td>265C</td></tr>
+<tr><td>292</td><td>A report of the disposition, signed by the presiding officer and everyone who took part. If none is reached, the case goes on from the stage of the application.</td><td>265D</td></tr>
+<tr><td>293</td><td>Compensation to the victim, and a hearing on sentence: probation or admonition under Section 401 or the Probation of Offenders Act, 1958; otherwise the reduced sentences below.</td><td>265E</td></tr>
+<tr><td>294 and 295</td><td>Judgment in open court. It is final, and no appeal lies except a special leave petition under Article 136 and a writ petition under Articles 226 and 227 of the Constitution.</td><td>265F and 265G</td></tr>
+<tr><td>296 to 300</td><td>The court\'s powers; set-off of detention already undergone under Section 468; overriding effect of the chapter; statements in the application not to be used for any other purpose; no application to a child under the Juvenile Justice (Care and Protection of Children) Act, 2015.</td><td>265H to 265L</td></tr>
+</table>
+<h2>The sentence (Section 293)</h2>
+<table>
+<tr><th>Offence</th><th>Sentence</th><th>First-time offender</th></tr>
+<tr><td>Minimum punishment provided</td><td>Half of the minimum</td><td>One-fourth of the minimum</td></tr>
+<tr><td>No minimum provided</td><td>One-fourth of the punishment provided or extendable</td><td>One-sixth of the punishment provided or extendable</td></tr>
+</table>
+<p>The reductions for a first-time offender, one who has not been convicted of any offence in the past, are new in the BNSS.</p>
+<h2>Plea bargaining in practice</h2>
+<ol>
+<li><strong>Check eligibility.</strong> Every offence charged must carry not more than seven years. Check the Central Government notification on socio-economic offences, whether the victim is a woman or a child, and the client\'s record for a past conviction for the same offence.</li>
+<li><strong>Mark the 30 days</strong> from the date of framing of charge. Where no formal charge is framed, as in a summons case, check how your High Court applies the time limit.</li>
+<li><strong>File the application with the affidavit</strong> and a brief description of the case and the offence.</li>
+<li><strong>Prepare the client for the in camera examination,</strong> where the court checks that the application is voluntary.</li>
+<li><strong>Work out the disposition</strong> within the sixty days, including compensation and case expenses for the victim.</li>
+<li><strong>Argue sentence</strong> on the report: probation first, then the reduced sentence for the category.</li>
+</ol>
+<h2>Time limits</h2>
+<ul>
+<li><strong>Application:</strong> within thirty days from the date of framing of charge (Section 290(1)). The CrPC set no period.</li>
+<li><strong>Working out the disposition:</strong> not more than sixty days from the court\'s order (Section 290(4)(a)).</li>
+<li><strong>Set-off:</strong> detention already undergone is set off against the sentence (Section 297).</li>
+</ul>
+<h2>Rules to remember</h2>
+<ul>
+<li><strong>Offences against a woman or a child are out,</strong> whatever the punishment.</li>
+<li><strong>The admission stays inside the chapter.</strong> Statements in the application cannot be used for any other purpose (Section 299).</li>
+<li><strong>If the bargain fails,</strong> the trial resumes from the stage of the application (Sections 290(4)(b) and 292).</li>
+<li><strong>The judgment is final.</strong> The only challenges are under Article 136, 226 or 227 of the Constitution (Section 295).</li>
+<li><strong>Cite both numbers,</strong> for example "Section 290 BNSS (old Section 265B CrPC)".</li>
+</ul>
+<p>Before choosing plea bargaining, check whether a discharge is open: see <a href="/discharge-vs-acquittal">discharge vs acquittal</a>.</p>`,
+    faq: [
+      { q: 'Who cannot apply for plea bargaining under BNSS?', a: 'An accused of an offence punishable with death, life imprisonment or more than seven years; of an offence affecting the socio-economic condition of the country or committed against a woman or a child; one previously convicted for the same offence; and a child under the Juvenile Justice Act, 2015.' },
+      { q: 'What is the time limit for plea bargaining under BNSS?', a: 'The application must be filed within thirty days from the date of framing of charge, under Section 290(1) BNSS. The CrPC set no time limit.' },
+      { q: 'Can a plea bargaining judgment be appealed?', a: 'No. Under Section 295 BNSS the judgment is final. Only a special leave petition under Article 136 or a writ petition under Articles 226 and 227 of the Constitution lies.' },
+    ],
+    sources: [
+      { label: 'Bharatiya Nagarik Suraksha Sanhita, 2023: Sections 193, 223, 227, 289 to 300, 401 and 468 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/20099' },
+      { label: 'Constitution of India: Articles 136, 226 and 227 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/15240' },
+    ],
+    checkedAgainst: 'the Bharatiya Nagarik Suraksha Sanhita, 2023 (Chapter XXIII, Sections 289 to 300) and the Code of Criminal Procedure, 1973 (Chapter XXIA, Sections 265A to 265L)',
+    cta: 'Draft your next matter in DifAi',
+  },
+  {
+    slug: 'charge-sheet-section-193-bnss',
+    kind: 'guide',
+    nav: null,
+    crumb: 'Charge sheet (193 BNSS)',
+    updated: '2026-12-01',
+    published: '2026-12-01',
+    draft: true,
+    title: 'Charge Sheet under Section 193 BNSS (Old 173 CrPC) | DifAi',
+    description:
+      'Charge sheet under Section 193 BNSS: what the police report contains, the 90-day progress update to the victim, further investigation, and default bail.',
+    h1: 'Charge sheet under Section 193 BNSS',
+    answer:
+      'A charge sheet is the police report under Section 193(3) of the BNSS (old Section 173 CrPC), sent to the Magistrate after investigation. It states the parties, the information, the witnesses, whether an offence appears to have been committed and by whom, and whether the accused is in custody or on bail. The Magistrate takes cognizance on it under Section 210(1)(b). Further investigation stays open under Section 193(9).',
+    body: `
+<h2>Section 193 BNSS at a glance</h2>
+<table>
+<tr><th>Sub-section</th><th>What it says</th><th>Old CrPC</th></tr>
+<tr><td>193(1)</td><td>Every investigation shall be completed without unnecessary delay.</td><td>173(1)</td></tr>
+<tr><td>193(2)</td><td>Investigation of offences under Sections 64 to 68, 70 and 71 of the BNS, or Sections 4, 6, 8 and 10 of the POCSO Act, 2012, shall be completed within two months from the date the information was recorded.</td><td>173(1A), for rape offences</td></tr>
+<tr><td>193(3)(i)</td><td>On completion, the officer in charge forwards the report, including by electronic communication, to a Magistrate empowered to take cognizance on a police report, in the form the State Government prescribes. It states: (a) the names of the parties; (b) the nature of the information; (c) the persons who appear to know the circumstances; (d) whether an offence appears to have been committed and by whom; (e) whether the accused has been arrested; (f) whether he is on bond or bail bond; (g) whether he was forwarded in custody under Section 190; (h) whether the medical examination report of the woman is attached, in offences under Sections 64 to 68, 70 and 71 of the BNS; (i) the sequence of custody of any electronic device.</td><td>173(2)(i); clause (i) is new</td></tr>
+<tr><td>193(3)(ii)</td><td>The police officer shall, within ninety days, inform the informant or the victim of the progress of the investigation, by any means including electronic communication.</td><td>No provision</td></tr>
+<tr><td>193(3)(iii)</td><td>The action taken is communicated to the person who first gave the information.</td><td>173(2)(ii)</td></tr>
+<tr><td>193(6)</td><td>In a case under Section 190, the report goes with all documents the prosecution relies on and the Section 180 statements of its proposed witnesses.</td><td>173(5)</td></tr>
+<tr><td>193(7) and (8)</td><td>The officer may ask the Magistrate to exclude irrelevant or sensitive parts of statements, and files indexed copies for supply to the accused under Section 230. Supply by electronic communication counts as service.</td><td>173(6) and (7)</td></tr>
+<tr><td>193(9)</td><td>Further investigation is not barred after the report is filed; further evidence goes to the Magistrate in a further report. Further investigation during the trial needs the permission of the court trying the case, and must be completed within ninety days, which the court may extend.</td><td>173(8), without the proviso</td></tr>
+</table>
+<h2>After the charge sheet is filed</h2>
+<ul>
+<li><strong>Cognizance:</strong> the Magistrate may take cognizance on a police report, submitted in any mode including electronic mode (Section 210(1)(b), old 190(1)(b)).</li>
+<li><strong>Copies:</strong> the Magistrate must supply the police report, the FIR, the statements and the documents to the accused, and to the victim if represented by an advocate, within fourteen days of the accused\'s production or appearance (Section 230).</li>
+<li><strong>Discharge:</strong> the accused may then seek a discharge within sixty days, under Section 262 in a warrant case or Section 250 in a sessions case after committal.</li>
+<li><strong>Closure report:</strong> where the police find the evidence deficient, the accused is released on a bond or bail bond (Section 189) and the report says so. The Magistrate may accept it, take cognizance anyway or direct further investigation. Check the latest Supreme Court position on hearing the informant first.</li>
+</ul>
+<h2>Using the charge sheet in practice</h2>
+<ol>
+<li><strong>Count from the first remand.</strong> If the charge sheet is not filed within 60 days, or 90 days for offences punishable with death, life imprisonment or ten years or more, the accused can claim default bail under Section 187(3).</li>
+<li><strong>Check the report is complete.</strong> Compare it with the clauses of Section 193(3)(i) and the documents required by Section 193(6). Whether an incomplete charge sheet defeats default bail is a question to check against the latest Supreme Court position.</li>
+<li><strong>For the victim,</strong> ask in writing for the progress update due within ninety days under Section 193(3)(ii), and keep the request on record.</li>
+<li><strong>Collect the copies</strong> under Section 230 and note the date, which starts the sixty days for discharge in a warrant case.</li>
+<li><strong>Watch for further reports</strong> under Section 193(9). In the trial court, further investigation needs the court\'s permission, so oppose an application that has no new material behind it.</li>
+</ol>
+<h2>Time limits</h2>
+<ul>
+<li><strong>Two months</strong> to complete investigation of the listed sexual offences (Section 193(2)).</li>
+<li><strong>Ninety days</strong> to inform the informant or victim of progress (Section 193(3)(ii)).</li>
+<li><strong>60 or 90 days</strong> of detention before default bail (Section 187(3)).</li>
+<li><strong>Fourteen days</strong> to supply copies to the accused (Section 230).</li>
+<li><strong>Ninety days,</strong> extendable by the court, for further investigation during the trial (proviso to Section 193(9)).</li>
+<li><strong>Bar to cognizance:</strong> for offences punishable with up to three years, the periods in Section 514 apply, counted to the date the information was recorded under Section 173 (Explanation to Section 514).</li>
+</ul>
+<h2>Rules to remember</h2>
+<ul>
+<li><strong>The ninety-day limit on further investigation applies during the trial.</strong> Before the trial begins, Section 193(9) sets no period.</li>
+<li><strong>The victim has a right to be told of progress,</strong> not only the first informant.</li>
+<li><strong>A charge sheet filed in time ends the right to default bail,</strong> unless the accused has already applied and offered bail.</li>
+<li><strong>Look at what is attached,</strong> not only the report: the documents and statements decide discharge and charge.</li>
+<li><strong>Cite both numbers,</strong> for example "Section 193(9) BNSS (old Section 173(8) CrPC)".</li>
+</ul>
+<p>If the charge sheet is late, see <a href="/default-bail-section-187-bnss">default bail under Section 187(3) BNSS</a>; once it is filed, see <a href="/discharge-vs-acquittal">discharge vs acquittal</a>.</p>`,
+    faq: [
+      { q: 'What is Section 173 CrPC in BNSS?', a: 'Section 193 of the BNSS. It governs the police report on completion of investigation (the charge sheet), adds a duty to inform the informant or victim of progress within ninety days, and limits further investigation during the trial.' },
+      { q: 'Can the police investigate further after filing a charge sheet?', a: 'Yes. Section 193(9) BNSS allows further investigation and further reports. During the trial it needs the permission of the court trying the case and must be completed within ninety days, which the court may extend.' },
+      { q: 'What happens if the charge sheet is not filed within 60 or 90 days?', a: 'The accused is entitled to default bail under Section 187(3) BNSS, if he applies and is prepared to and does furnish bail before the charge sheet is filed.' },
+    ],
+    sources: [
+      { label: 'Bharatiya Nagarik Suraksha Sanhita, 2023: Sections 173, 180, 187, 189, 190, 193, 210, 230, 250, 262 and 514 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/20099' },
+      { label: 'Bharatiya Nyaya Sanhita, 2023: Sections 64 to 71 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/20062' },
+    ],
+    checkedAgainst: 'the Bharatiya Nagarik Suraksha Sanhita, 2023 (Sections 187, 193, 210 and 230) and the Code of Criminal Procedure, 1973 (Sections 167, 173 and 190)',
+    cta: 'Draft your next matter in DifAi',
+  },
+  {
     slug: 'pricing',
     kind: 'hub',
     draft: !v4,
