@@ -1,4 +1,6 @@
 # Changelog
+- fix(drafting-quality): 13B second motion: six-month cooling period counted from presentation of the first-motion petition (s.13B(2)), not the order date. NOT deployed yet.
+- feat(seo-aeo): format batch 6 (10 pages) added as drafts (not published).
 - feat(seo-aeo): P2-D High Court case-status pages for Madras, Karnataka, Kerala, Andhra Pradesh published (owner "publish all" 2026-12-01). DEPLOYED (web only) 50cf2f3: 4 pages 200, sitemap 125, sign-in 400; IndexNow 200. Rollback lexdraft-web:prev-20261201-055852.
 - feat(seo-aeo): guides batch 4 (10) published (owner "publish all" 2026-12-01) and linked from index.html. DEPLOYED (web only) 7adebc8 05:47 UTC: 10 pages 200, sitemap 121, sign-in 400; IndexNow 200. Rollback lexdraft-web:prev-20261201-054726.
 - fix(drafting-quality): MACT cites s.150 (not s.149) for insurer liability on accidents from 1 Apr 2022 and flags the Supreme Court stay of s.166(3); court affidavits now carry the jurat; public MACT page states the s.166(3) position. DEPLOYED 2026-12-01 05:13 UTC (60472dd, ENGINE + WEB, owner "deploy the engine and the web"): engine compileall OK, recreated same token/network/volume/restart, /healthz ok, fixes verified in container; web 200/404 ok, MACT page live, sign-in 400, API untouched; IndexNow sent. Rollback lexdraft-engine:prev-20261201-051305 and lexdraft-web:prev-20261201-051305.

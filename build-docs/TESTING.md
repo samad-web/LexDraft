@@ -1,4 +1,12 @@
 # Testing
+## drafting-quality: 13B second motion six months from presentation — 2026-12-01
+- Bug (found writing the public second-motion page): six months counted from the first-motion ORDER date; s.13B(2) counts from PRESENTATION. Both limits now use presentation (order date only as fallback).
+- New tests: presented 1 Jan / order 15 Feb / motion 2 Jul builds without waiver; motion 20 Jun refused. Full engine suite: 2218 passed.
+
+## SEO/AEO format batch 6 (10) as drafts — 2026-12-01
+- mutual consent first/second motion, certified copy, affidavit of service, O.XXXIX R.2A, dispense with appearance (s.355/228 BNSS), recall of warrant (s.72(2)), bail bond, surety affidavit, memo of appearance. Sections checked against Acts + engine templates.
+- vitest seo: 2020 passed. Preview + POINTS-TO-CHECK in LEXDRAFT/sales/formats6-preview.
+
 ## SEO/AEO P2-D High Court pages (4) as drafts — 2026-12-01
 - Read-only on prod (raw eCourts client, no DB write): HC list has all 6 planned courts; benches read; real case history fetched for KAHC010054082023, KLHC010849332022, APHC010067752022 (+3 Madras earlier). Delhi/Bombay: no public CNR found, so held.
 - vitest seo: 1900 passed. Preview + POINTS-TO-CHECK in LEXDRAFT/sales/hc-pages-preview.

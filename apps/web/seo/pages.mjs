@@ -11088,6 +11088,1151 @@ ADVOCATE / NOTARY PUBLIC</pre>
     cta: 'Track your High Court cases with DifAi',
   },
   {
+    slug: 'mutual-consent-divorce-petition-format',
+    kind: 'format',
+    crumb: 'Mutual consent divorce format',
+    updated: '2026-12-01',
+    published: '2026-12-01',
+    draft: true,
+    title: 'Mutual Consent Divorce Petition Format, 13B | DifAi',
+    description: `Joint petition format for mutual consent divorce under Section 13B(1) HMA: separation, settlement, joint affidavit. ${FREE}`,
+    h1: 'Mutual consent divorce petition format under Section 13B(1)',
+    answer:
+      'A mutual consent divorce petition is the joint petition, or first motion, that both spouses present under Section 13B(1) of the Hindu Marriage Act, 1955. It states that they have lived separately for one year or more, cannot live together and have agreed to end the marriage. It sets out the settlement on alimony, custody and property, the Section 19 jurisdiction, the prayer and a joint affidavit.',
+    body: `
+<h2>The format</h2>
+<p>This is the order DifAi uses for the first motion, with Family Court numbering (F.C.O.P.) as the example. Where no Family Court has been set up, the petition goes to the District Court, where it is often numbered H.M.O.P.</p>
+<pre class="format">IN THE COURT OF THE [PRINCIPAL JUDGE, FAMILY COURT], [CITY]
+
+F.C.O.P. No. ______ of [Year]
+
+1. [Name of petitioner 1], Hindu, aged about [__] years,
+   residing at [address].
+2. [Name of petitioner 2], Hindu, aged about [__] years,
+   residing at [address].
+                                                ... Petitioners
+
+JOINT PETITION FILED UNDER SECTION 13B OF THE HINDU MARRIAGE ACT,
+1955 FOR DISSOLUTION OF MARRIAGE BY A DECREE OF DIVORCE BY MUTUAL
+CONSENT - FIRST MOTION
+
+MOST RESPECTFULLY SHOWETH:
+
+1. Both the petitioners are Hindus and are governed by the Hindu
+   Marriage Act, 1955. The marriage between [petitioner 1] and
+   [petitioner 2] was solemnised on [date of marriage] at [place
+   of marriage].
+
+2. The parties have been living separately since [date of
+   separation], a period of one year or more.
+
+3. The parties have not been able to live together.
+
+4. The parties have mutually agreed that the marriage should be
+   dissolved.
+
+5. SETTLEMENT:
+   - Maintenance / alimony: [terms, or "does not arise"].
+   - Custody: [terms for each child, or "does not arise"].
+   - Property / streedhan: [terms, or "does not arise"].
+
+6. The consent of each petitioner has not been obtained by force,
+   fraud or undue influence.
+
+7. This petition is not presented or prosecuted in collusion
+   between the parties, and there has been no unnecessary or
+   improper delay in instituting it.
+
+8. No other proceeding between the parties in respect of the
+   marriage is pending before any court. [Confirm before filing]
+
+9. This Hon'ble Court has jurisdiction to entertain this petition
+   under Section 19 of the Hindu Marriage Act, 1955 [ground, e.g.
+   the marriage having been solemnised at (place), within its
+   local limits].
+
+PRAYER
+
+It is therefore prayed that this Hon'ble Court may be pleased to:
+(a) record the statements of the parties on this first motion
+    under Section 13B(1) of the Hindu Marriage Act, 1955;
+(b) on the motion of both the parties made not earlier than six
+    months and not later than eighteen months after the
+    presentation of this petition, or on waiver of that period,
+    pass a decree of divorce by mutual consent under Section
+    13B(2) of the said Act dissolving the marriage between the
+    petitioners solemnised on [date of marriage]; and
+(c) pass such further or other orders as this Hon'ble Court may
+    deem fit and proper in the circumstances of the case, and
+    thus render justice.
+
+Place: [Place]
+Date:  [Date]                            Counsel for the Petitioners
+
+Verified and affirmed jointly by [petitioner 1] and [petitioner 2]
+as deponents, at [Place].
+
+PETITIONER NO. 1                                PETITIONER NO. 2
+
+JOINT AFFIDAVIT OF THE PETITIONERS FILED IN SUPPORT OF THE PETITION
+
+We, 1. [Name], [age, parentage and address], and 2. [Name], [age,
+parentage and address], do hereby jointly and solemnly affirm and
+sincerely state as follows:
+
+1. We are the petitioners herein and as such we are well
+   acquainted with the facts of the case. We are competent to
+   swear to this affidavit.
+2. The facts stated in the accompanying petition are true to our
+   knowledge, information and belief, and we adopt them as part
+   of this affidavit.
+3. For the reasons stated therein, we pray that this Hon'ble
+   Court may be pleased to grant the relief prayed for in the
+   petition, and thus render justice.
+
+VERIFICATION: We, the deponents above named, verify that the
+contents of this affidavit are true and correct to our knowledge,
+information and belief, and that nothing material has been
+concealed.
+
+Solemnly affirmed at [Place] on this the ____ day of
+____________, 20____, and signed their names in my presence.
+
+DEPONENT NO. 1                                  DEPONENT NO. 2
+BEFORE ME,
+ADVOCATE / NOTARY PUBLIC</pre>
+<h2>Parts of a mutual consent divorce petition</h2>
+<table>
+<tr><th>Part</th><th>What to write</th></tr>
+<tr><td>Cause title</td><td>The Family Court, the case number left blank for the registry, and both spouses as petitioners 1 and 2. There is no respondent.</td></tr>
+<tr><td>Marriage</td><td>That both are Hindus governed by the Act, and the date and place of the marriage.</td></tr>
+<tr><td>Separation</td><td>The date the parties began living separately. It must be one year or more before the petition is presented. DifAi checks this and will not draft the petition if the year is not complete.</td></tr>
+<tr><td>Grounds</td><td>The three averments of Section 13B(1): living separately for a year or more, unable to live together, and mutual agreement to dissolve the marriage.</td></tr>
+<tr><td>Settlement</td><td>Maintenance or alimony, custody of children, and property or streedhan. Address each head, even if only to record that it does not arise. DifAi will not draft the petition if a head is left out.</td></tr>
+<tr><td>Section 23 averments</td><td>Consent not obtained by force, fraud or undue influence, no collusion, and no unnecessary or improper delay.</td></tr>
+<tr><td>Other proceedings</td><td>That no other proceeding about the marriage is pending, or the details of any that is. Confirm this before filing.</td></tr>
+<tr><td>Jurisdiction</td><td>The limb of Section 19 relied on, such as where the marriage was solemnised or where the parties last resided together.</td></tr>
+<tr><td>Prayer</td><td>To record the first motion now, and to pass the decree on the second motion under Section 13B(2).</td></tr>
+<tr><td>Joint affidavit</td><td>Sworn by both petitioners together, adopting the facts in the petition. DifAi requires it.</td></tr>
+</table>
+<h2>Rules for the first motion</h2>
+<table>
+<tr><th>Point</th><th>Rule</th></tr>
+<tr><td>Who presents it</td><td>Both parties to the marriage, together, in one petition (Section 13B(1), Hindu Marriage Act).</td></tr>
+<tr><td>Which court</td><td>The court with jurisdiction under Section 19 of the Hindu Marriage Act. Where a Family Court is set up for the area, only the Family Court hears it (Sections 7 and 8, Family Courts Act, 1984).</td></tr>
+<tr><td>Bars to relief</td><td>Under Section 23(1), the court must be satisfied that consent was not obtained by force, fraud or undue influence, that there is no collusion, and that there was no unnecessary or improper delay.</td></tr>
+<tr><td>Reconciliation</td><td>The court must first try to bring about a reconciliation where the nature of the case allows (Section 23(2), Hindu Marriage Act), and a Family Court must make efforts for a settlement (Section 9, Family Courts Act). Expect counselling or mediation.</td></tr>
+<tr><td>What happens next</td><td>The court records the statements of the parties. The decree comes only on the second motion of both parties, made not earlier than six months and not later than eighteen months after the petition was presented (Section 13B(2)).</td></tr>
+<tr><td>Other marriages</td><td>This format is for marriages under the Hindu Marriage Act. A marriage under the Special Marriage Act, 1954 uses Section 28 of that Act.</td></tr>
+</table>
+<p>Diary the six-month and eighteen-month dates on the day the petition is presented, for example in your <a href="/advocate-diary">advocate diary</a>.</p>
+<h2>Mutual consent divorce petition format in Word, PDF, Tamil or Hindi</h2>
+<p>DifAi gives the finished petition and joint affidavit as a Word file and as a PDF. A mutual consent divorce petition is a Family Court or District Court document, so DifAi can also give it in any of 11 Indian languages: Hindi, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Bengali, Punjabi, Odia and Assamese. Use the language your court accepts.</p>
+<h2>Draft it in DifAi</h2>
+<p>Give DifAi the marriage and separation dates and the settlement terms, and it drafts the petition and joint affidavit in this layout. It asks for anything missing and never invents facts: an address or age you have not given stays as a marked blank. Download it in Word or PDF, read the full procedure in the <a href="/mutual-consent-divorce-section-13b">Section 13B guide</a>, and see contested petitions in the <a href="/divorce-petition-format">divorce petition format</a>.</p>`,
+    faq: [
+      { q: 'How long must spouses live apart before a mutual consent divorce petition?', a: 'One year or more before the joint petition is presented, under Section 13B(1) of the Hindu Marriage Act, 1955. The petition must also state that they cannot live together and have agreed that the marriage should be dissolved.' },
+      { q: 'Does presenting the joint petition dissolve the marriage?', a: 'No. The first motion starts the process. The decree is passed only on the second motion of both parties under Section 13B(2), made between six and eighteen months after the petition was presented, if it has not been withdrawn.' },
+      { q: 'Where is a mutual consent divorce petition filed?', a: 'In the Family Court where one has been set up for the area, otherwise in the District Court. The court must have jurisdiction under Section 19 of the Hindu Marriage Act, for example where the marriage was solemnised or where the parties last resided together.' },
+    ],
+    sources: [
+      { label: 'Hindu Marriage Act, 1955, Sections 13B, 19 and 23 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/1560' },
+      { label: 'Family Courts Act, 1984, Sections 7, 8 and 9 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/1844' },
+    ],
+    checkedAgainst: 'the Hindu Marriage Act, 1955 (Sections 13B, 19 and 23) and the Family Courts Act, 1984 (Sections 7, 8 and 9)',
+    cta: 'Draft a mutual consent divorce petition with DifAi',
+  },
+  {
+    slug: 'second-motion-mutual-divorce-format',
+    kind: 'format',
+    crumb: 'Second motion format',
+    updated: '2026-12-01',
+    published: '2026-12-01',
+    draft: true,
+    title: 'Second Motion Format for Mutual Divorce, 13B(2) | DifAi',
+    description: `Second motion format for mutual consent divorce under Section 13B(2) HMA, moved 6 to 18 months after the petition. ${FREE}`,
+    h1: 'Second motion format for mutual consent divorce under Section 13B(2)',
+    answer:
+      'The second motion is the joint motion both spouses make under Section 13B(2) of the Hindu Marriage Act, 1955, not earlier than six months and not later than eighteen months after the first-motion petition was presented. It is filed in the same case. It reaffirms their consent, records that the settlement is carried out and that there is no collusion, and prays for a decree dissolving the marriage.',
+    body: `
+<h2>The format</h2>
+<p>This is the order DifAi uses for the second motion, with Family Court numbering (F.C.O.P.) as the example. It carries the number of the first-motion petition, because it is moved in the same proceeding.</p>
+<pre class="format">IN THE COURT OF THE [PRINCIPAL JUDGE, FAMILY COURT], [CITY]
+
+F.C.O.P. No. [number of the first-motion petition] of [Year]
+
+1. [Name of petitioner 1]
+2. [Name of petitioner 2]                       ... Petitioners
+
+JOINT PETITION FILED UNDER SECTION 13B OF THE HINDU MARRIAGE ACT,
+1955 FOR DISSOLUTION OF MARRIAGE BY A DECREE OF DIVORCE BY MUTUAL
+CONSENT - SECOND MOTION
+
+MOST RESPECTFULLY SHOWETH:
+
+1. This second motion is in continuation of the first-motion
+   order dated [date of the first-motion order] in F.C.O.P.
+   No. [__] of [Year], between [petitioner 1] and [petitioner 2].
+   Their marriage was solemnised on [date of marriage] at [place
+   of marriage], and they have lived separately since [date of
+   separation].
+
+2. The parties reaffirm their mutual consent to the dissolution
+   of the marriage.
+
+3. This petition is not presented or prosecuted in collusion
+   between the parties.
+
+4. No other proceeding between the parties in respect of the
+   marriage is pending before any court. [Confirm before filing]
+
+5. Compliance with the settlement terms: [the settlement has been
+   implemented / the settlement is being implemented as
+   recorded].
+
+6. This second motion is moved within eighteen months of the
+   presentation of the first-motion petition on [date of
+   presentation], as required by Section 13B(2) of the Hindu
+   Marriage Act, 1955.
+
+[7. Only where moved before six months: an application to waive
+    the six-month period is filed with this motion, the
+    settlement having already been implemented.]
+
+PRAYER
+
+It is therefore prayed that this Hon'ble Court may be pleased to:
+(a) pass a decree of divorce by mutual consent under Section
+    13B(2) of the Hindu Marriage Act, 1955, dissolving the
+    marriage between the parties; and
+(b) pass such further or other orders as this Hon'ble Court may
+    deem fit and proper in the circumstances of the case, and
+    thus render justice.
+
+Place: [Place]
+Date:  [Date]                            Counsel for the Petitioners
+
+PETITIONER NO. 1                                PETITIONER NO. 2
+
+JOINT AFFIDAVIT OF THE PETITIONERS FILED IN SUPPORT OF THE PETITION
+
+We, 1. [Name], [age, parentage and address], and 2. [Name], [age,
+parentage and address], do hereby jointly and solemnly affirm and
+sincerely state as follows:
+
+1. We are the petitioners herein and as such we are well
+   acquainted with the facts of the case. We are competent to
+   swear to this affidavit.
+2. The facts stated in the accompanying petition are true to our
+   knowledge, information and belief, and we adopt them as part
+   of this affidavit.
+3. This second motion is moved within eighteen months of the
+   presentation of the first-motion petition on [date of
+   presentation], as required by Section 13B(2) of the Hindu
+   Marriage Act, 1955.
+4. For the reasons stated therein, we pray that this Hon'ble
+   Court may be pleased to grant the relief prayed for in the
+   petition, and thus render justice.
+
+VERIFICATION: We, the deponents above named, verify that the
+contents of this affidavit are true and correct to our knowledge,
+information and belief, and that nothing material has been
+concealed.
+
+Solemnly affirmed at [Place] on this the ____ day of
+____________, 20____, and signed their names in my presence.
+
+DEPONENT NO. 1                                  DEPONENT NO. 2
+BEFORE ME,
+ADVOCATE / NOTARY PUBLIC</pre>
+<h2>Parts of a second motion</h2>
+<table>
+<tr><th>Part</th><th>What to write</th></tr>
+<tr><td>Cause title</td><td>The same court and the same case number as the first motion, with both spouses as petitioners.</td></tr>
+<tr><td>Continuation</td><td>The date of the first-motion order and the case number, with the date of marriage and of separation.</td></tr>
+<tr><td>Consent</td><td>That both parties still consent to the dissolution of the marriage.</td></tr>
+<tr><td>No collusion</td><td>That the petition is not presented or prosecuted in collusion (Section 23(1)(c)).</td></tr>
+<tr><td>Other proceedings</td><td>That no other proceeding about the marriage is pending, or the details of any that is. Confirm before filing.</td></tr>
+<tr><td>Settlement</td><td>Whether the agreed terms on alimony, custody and property have been carried out, or are being carried out as recorded.</td></tr>
+<tr><td>Time</td><td>The date the first-motion petition was presented, and that this motion falls within eighteen months of it. DifAi will not draft a second motion after the eighteen months.</td></tr>
+<tr><td>Waiver line</td><td>Only where the motion is moved before six months: that a waiver application is filed. DifAi adds it only when the settlement is already carried out.</td></tr>
+<tr><td>Prayer and joint affidavit</td><td>The decree under Section 13B(2), and a joint affidavit by both parties that repeats the time averment.</td></tr>
+</table>
+<h2>When the second motion can be moved</h2>
+<table>
+<tr><th>Point</th><th>Rule</th></tr>
+<tr><td>Earliest date</td><td>Six months after the date the first-motion petition was presented (Section 13B(2)). Count from presentation, not from a later hearing date.</td></tr>
+<tr><td>Latest date</td><td>Eighteen months after the same date (Section 13B(2)).</td></tr>
+<tr><td>Both must move</td><td>The section needs a motion of both parties. If one spouse does not join, the court cannot pass a decree under Section 13B(2).</td></tr>
+<tr><td>Withdrawal</td><td>No decree follows if the petition has been withdrawn in the meantime (Section 13B(2)).</td></tr>
+<tr><td>Waiving the six months</td><td>The Supreme Court has held that the six-month period can be waived in suitable cases, on an application giving reasons, such as a long separation, failed mediation and a complete settlement. Check the latest Supreme Court position before applying.</td></tr>
+<tr><td>Decree</td><td>After hearing the parties and making such inquiry as it thinks fit, if the court is satisfied that the marriage was solemnised and the averments are true, it passes a decree dissolving the marriage from the date of the decree.</td></tr>
+<tr><td>Appearance</td><td>No party is entitled, as of right, to be represented by a legal practitioner in a Family Court (Section 13, Family Courts Act). Both spouses should expect to attend in person.</td></tr>
+<tr><td>Appeal</td><td>No appeal lies from a decree or order of a Family Court passed with the consent of the parties (Section 19(2), Family Courts Act).</td></tr>
+</table>
+<p>Keep the six-month and eighteen-month dates in your <a href="/advocate-diary">advocate diary</a>, and follow the hearing through <a href="/ecourts-case-status">eCourts case status</a>.</p>
+<h2>Second motion format in Word, PDF, Tamil or Hindi</h2>
+<p>DifAi gives the finished second motion and joint affidavit as a Word file and as a PDF. It is a Family Court or District Court document, so DifAi can also give it in any of 11 Indian languages: Hindi, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Bengali, Punjabi, Odia and Assamese. Use the language your court accepts.</p>
+<h2>Draft it in DifAi</h2>
+<p>Give DifAi the case number, the date the first motion was presented, the date of the first-motion order and how far the settlement has been carried out. It checks the six-to-eighteen-month window, asks for anything missing and never invents facts: a date you have not given stays as a marked blank. Download it in Word or PDF, and see the full procedure in the <a href="/mutual-consent-divorce-section-13b">Section 13B guide</a> and both motions in the <a href="/divorce-petition-format">divorce petition format</a>.</p>`,
+    faq: [
+      { q: 'When can the second motion for mutual consent divorce be filed?', a: 'Not earlier than six months and not later than eighteen months after the date the first-motion petition was presented, under Section 13B(2) of the Hindu Marriage Act, 1955, if the petition has not been withdrawn in the meantime.' },
+      { q: 'What if one spouse does not join the second motion?', a: 'Section 13B(2) needs a motion of both parties, so the court cannot pass a decree of divorce by mutual consent. Consent must continue until the decree.' },
+      { q: 'Can the six-month waiting period be waived?', a: 'The Supreme Court has held that it can be waived in suitable cases, on an application giving reasons. Courts look at the length of separation, failed mediation and whether the parties have fully settled. Check the latest Supreme Court position before applying.' },
+    ],
+    sources: [
+      { label: 'Hindu Marriage Act, 1955, Sections 13B and 23 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/1560' },
+      { label: 'Family Courts Act, 1984, Sections 13 and 19 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/1844' },
+    ],
+    checkedAgainst: 'the Hindu Marriage Act, 1955 (Sections 13B and 23) and the Family Courts Act, 1984 (Sections 13 and 19)',
+    cta: 'Draft a second motion with DifAi',
+  },
+  {
+    slug: 'certified-copy-application-format',
+    kind: 'format',
+    crumb: 'Copy application format',
+    updated: '2026-12-01',
+    published: '2026-12-01',
+    draft: true,
+    title: 'Certified Copy Application Format for Court | DifAi',
+    description: `Copy application format for certified copies of a judgment, decree, order or deposition, with the documents table. ${FREE}`,
+    h1: 'Certified copy application format',
+    answer:
+      'A certified copy application asks a court\'s copying section for certified copies of documents on its record, such as a judgment, decree, order, deposition or exhibit. It is made in the form set by the court\'s civil rules of practice, and parties are entitled to copies of the judgment and decree under Order XX Rule 20 CPC. It gives the case number, parties, applicant and a table of documents.',
+    body: `
+<h2>The format</h2>
+<p>This is the order DifAi uses for a civil copy application in a District Munsif, Subordinate Judge or City Civil Court. The rule number and form name differ from state to state, so DifAi leaves them as a blank.</p>
+<pre class="format">IN THE COURT OF THE [SUBORDINATE JUDGE / DISTRICT MUNSIF / CITY
+CIVIL COURT] AT [PLACE]
+
+O.S. No. [__] of 20[__]
+
+[Name of the plaintiff]                                Plaintiff
+Versus
+[Name of the defendant]                                Defendant
+
+To
+The Copying Officer / [The Deputy Registrar]
+
+APPLICATION FOR CERTIFIED COPIES
+UNDER [rule under the Civil Rules of Practice]
+
+It is requested that [ordinary / urgent] certified copies of the
+documents hereunder mentioned, namely [the judgment dated (date);
+the decree dated (date)], may be furnished to the [plaintiff /
+defendant] abovenamed for the purpose of [filing an appeal].
+
+Serial | Date of filing | Date of   | Description  | Order, if any,
+No.    | of document    | document  | of document  | under which the
+       |                |           |              | application is made
+-------+----------------+-----------+--------------+--------------------
+1      | [date]         | [date]    | [Judgment]   | [order, if any]
+2      | [date]         | [date]    | [Decree]     | [order, if any]
+
+Dated this [__] day of [Month] 20[__].
+
+                                Counsel for [Plaintiff / Defendant]</pre>
+<h2>Parts of a certified copy application</h2>
+<table>
+<tr><th>Part</th><th>What to write</th></tr>
+<tr><td>Court and case number</td><td>The court that holds the record and the suit number with its year, exactly as on the case papers.</td></tr>
+<tr><td>Parties</td><td>Plaintiff and defendant as in the suit. If you act for the defendant, the application is made for the defendant and signed by the defendant's counsel.</td></tr>
+<tr><td>Addressee</td><td>The copying officer, or the officer the court's rules name, such as the Deputy Registrar.</td></tr>
+<tr><td>Rule</td><td>The rule of your state's civil rules of practice under which copies are issued. Check the local rules.</td></tr>
+<tr><td>Ordinary or urgent</td><td>Mark the application urgent if a deadline is close and the court issues urgent copies.</td></tr>
+<tr><td>Documents</td><td>Each document in its own row: date of filing, date of the document, a description and any order under which the copy is sought.</td></tr>
+<tr><td>Purpose</td><td>Optional, such as filing an appeal or a connected case.</td></tr>
+<tr><td>Date and signature</td><td>The date of the application and the counsel's signature. Keep the receipt: the application date matters for limitation.</td></tr>
+</table>
+<h2>Copy rules that matter</h2>
+<table>
+<tr><th>Point</th><th>Rule</th></tr>
+<tr><td>Right to copies</td><td>Certified copies of the judgment and decree are furnished to the parties on application to the court, at their expense (Order XX Rule 20 CPC).</td></tr>
+<tr><td>Copies for an appeal</td><td>The memorandum of appeal must be accompanied by a copy of the judgment (Order XLI Rule 1 CPC). If the decree is not yet drawn up, an appeal may be filed without it (Order XX Rule 6A CPC).</td></tr>
+<tr><td>Limitation</td><td>For an appeal, revision or review, the day of the judgment and the time requisite to obtain copies of the decree or order and the judgment are excluded (Section 12(2) and (3), Limitation Act, 1963).</td></tr>
+<tr><td>Time not excluded</td><td>Time the court takes to prepare the decree or order before you apply for a copy is not excluded (Explanation to Section 12). Apply early.</td></tr>
+<tr><td>Fees and forms</td><td>Copying fees, urgent copies and who else may apply are set by each High Court's rules for its courts.</td></tr>
+<tr><td>High Court</td><td>Copies of High Court orders are applied for in the High Court's own copying section, under its rules.</td></tr>
+<tr><td>eCourts downloads</td><td>An order downloaded from eCourts helps you read it quickly but is not a certified copy.</td></tr>
+</table>
+<p>Read how to apply and how copy time is counted in the guide to the <a href="/certified-copy-of-court-order">certified copy of a court order</a>, and count the appeal deadline with the <a href="/limitation-calculator">limitation calculator</a>.</p>
+<h2>Certified copy application format in Word, PDF, Tamil or Hindi</h2>
+<p>DifAi gives the finished application as a Word file and as a PDF. An application in a District Munsif, Subordinate Judge, City Civil or District Court can be translated into any of 11 Indian languages: Hindi, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Bengali, Punjabi, Odia and Assamese. An application in a High Court stays in English.</p>
+<h2>Draft it in DifAi</h2>
+<p>Give DifAi the case number, the parties, which side you act for and the documents you need, and it fills the copy form with each document in the table. It never invents facts: a filing date or rule number you have not given stays as a blank line on the form. Download it in Word or PDF, and find the order first through <a href="/case-status-by-cnr-number">case status by CNR number</a>.</p>`,
+    faq: [
+      { q: 'Who can apply for a certified copy of a judgment and decree?', a: 'The parties to the case, on application to the court and at their expense, under Order XX Rule 20 CPC. Whether anyone else may apply, and on what terms, depends on the court\'s own rules.' },
+      { q: 'Is the time taken to get a certified copy excluded from limitation?', a: 'Yes, for appeals, revisions and reviews. Section 12(2) and (3) of the Limitation Act, 1963 exclude the time requisite to obtain copies of the decree or order and the judgment, but not time before the copy application was made.' },
+      { q: 'What documents can a copy application ask for?', a: 'Any document on the court record that the rules allow, such as the judgment, decree, orders, depositions and exhibits. List each one in its own row with its date.' },
+    ],
+    sources: [
+      { label: 'Code of Civil Procedure, 1908, Order XX Rules 6A and 20, Order XLI Rule 1 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/2191' },
+      { label: 'Limitation Act, 1963, Section 12 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/1565' },
+    ],
+    checkedAgainst: 'the Code of Civil Procedure, 1908 (Order XX Rules 6A and 20, Order XLI Rule 1) and the Limitation Act, 1963 (Section 12)',
+    cta: 'Draft a copy application with DifAi',
+  },
+  {
+    slug: 'affidavit-of-service-format',
+    kind: 'format',
+    crumb: 'Affidavit of service format',
+    updated: '2026-12-01',
+    published: '2026-12-01',
+    draft: true,
+    title: 'Affidavit of Service Format for Court Notice | DifAi',
+    description: `Affidavit of service format to prove notice in an I.A. or suit: personal service or a returned registered cover. ${FREE}`,
+    h1: 'Affidavit of service format',
+    answer:
+      'An affidavit of service is a sworn statement proving that a court notice or summons was served on the opposite party, or that the registered cover came back unserved. It is usually sworn by the advocate\'s clerk or by counsel. It gives the I.A. and suit numbers, the notice and its returnable date, how and when it was served or returned, and the postal endorsement, with the proof enclosed.',
+    body: `
+<h2>The format</h2>
+<p>This is the order DifAi uses for an affidavit of service in an interlocutory application, with the back sheet that goes on the file. Use the alternative in paragraph 3 that fits the facts.</p>
+<pre class="format">IN THE COURT OF [COURT] AT [PLACE]
+
+I.A. No. [__] of 20[__]
+in
+O.S. No. [__] of 20[__]
+
+[Name of the petitioner]                           ... Petitioner
+Versus
+[Name of the respondent]                          ... Respondent
+
+AFFIDAVIT OF SERVICE
+
+I, [Name of the deponent], son / daughter of [Name], [religion],
+aged about [__] years, residing at No. [address], do hereby
+solemnly and sincerely affirm and state as follows:
+
+1. I am the [registered clerk of the counsel on record / counsel
+   on record] for the petitioner and as such I am well aware of
+   the facts of the case.
+
+2. In the above application, notice to the respondent was
+   ordered, returnable by [returnable date]. As per the orders of
+   this Hon'ble Court, notice was taken out to the respondent.
+   [The copy of the notice with the acknowledgment / the returned
+   cover] is enclosed as proof of service.
+
+3. [Personal service] On [date] at [time], I personally served the
+   notice on the respondent [name] at [address], who received it
+   and signed the acknowledgment.
+   OR
+   [Registered post] The registered cover sent to the respondent
+   has been returned to the sender with the endorsement that the
+   addressee [has left / has refused to receive / has not
+   claimed]. This may kindly be recorded, and I pray that this
+   Hon'ble Court may pass further orders.
+
+Solemnly affirmed at [Place] on this the [__] day of [Month]
+20[__] and signed his/her name in my presence.
+
+                                                        DEPONENT
+BEFORE ME,
+ADVOCATE
+
+[BACK SHEET]
+IN THE COURT OF [COURT] AT [PLACE]
+I.A. No. [__] of 20[__] in O.S. No. [__] of 20[__]
+[Name of the petitioner]                            PETITIONER
+Versus
+[Name of the respondent]                            RESPONDENT
+AFFIDAVIT OF SERVICE
+Mr. / Ms. [Name of counsel]
+Counsel for the Petitioner</pre>
+<h2>Parts of an affidavit of service</h2>
+<table>
+<tr><th>Part</th><th>What to write</th></tr>
+<tr><td>Cause title</td><td>The court, the I.A. number and the main suit number, and the parties as petitioner and respondent. In a suit itself, use plaintiff and defendant.</td></tr>
+<tr><td>Deponent</td><td>The person who sent or served the notice, usually the registered clerk of the counsel on record or counsel, with parentage, age and address.</td></tr>
+<tr><td>The notice</td><td>That the court ordered notice, the returnable date, and that notice was taken out as ordered.</td></tr>
+<tr><td>How it was served</td><td>Either personal service, with the date, time, place and the signed acknowledgment, or a registered cover returned with the postal endorsement. Never both.</td></tr>
+<tr><td>Endorsement</td><td>The exact postal endorsement: left, refused or not claimed. Copy it from the cover.</td></tr>
+<tr><td>Enclosures</td><td>The copy of the notice with the acknowledgment, or the returned cover.</td></tr>
+<tr><td>Attestation and back sheet</td><td>Sworn before an advocate or other authorised person, with a back sheet naming the counsel who files it.</td></tr>
+</table>
+<h2>When an affidavit of service is filed</h2>
+<table>
+<tr><th>Situation</th><th>Rule</th></tr>
+<tr><td>Notice in an I.A.</td><td>In many courts, notice on an interlocutory application is taken out by the party's counsel and proved by an affidavit of service, under the court's civil rules of practice. Check the local rules.</td></tr>
+<tr><td>After an ex parte injunction</td><td>The applicant must deliver or send by registered post copies of the application, affidavit, plaint and documents to the opposite party, and file an affidavit that they were delivered or sent, on the day the injunction is granted or the next day (proviso to Order XXXIX Rule 3 CPC).</td></tr>
+<tr><td>Summons returned refused</td><td>The court declares a summons duly served where the postal endorsement says the defendant or his agent refused to take delivery. It does the same where the summons was properly addressed, prepaid and sent by registered post acknowledgment due and the acknowledgment is not received within thirty days (Order V Rule 9(5) CPC).</td></tr>
+<tr><td>Cover returned left or unclaimed</td><td>Whether service is complete is for the court. If it is not satisfied, it may order fresh service or substituted service under Order V Rule 20 CPC.</td></tr>
+<tr><td>Own knowledge</td><td>An affidavit must be confined to facts the deponent can prove from his own knowledge, except on interlocutory applications, where statements of belief may be admitted if the grounds are stated (Order XIX Rule 3 CPC). The person who actually served or posted the notice should swear it.</td></tr>
+<tr><td>Who attests</td><td>A court or Magistrate, a notary, or an officer or other person appointed by the High Court, such as an oath commissioner (Section 139 CPC).</td></tr>
+</table>
+<p>If the cover keeps coming back, see the <a href="/substituted-service-application-format">substituted service application format</a>. For the Rule 3 duty after an ex parte order, see the guide to the <a href="/temporary-injunction-order-39-rules-1-2">temporary injunction under Order XXXIX</a>.</p>
+<h2>Affidavit of service format in Word, PDF, Tamil or Hindi</h2>
+<p>DifAi gives the finished affidavit and back sheet as a Word file and as a PDF. An affidavit of service in a District Munsif, Subordinate Judge or District Court can be translated into any of 11 Indian languages: Hindi, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Bengali, Punjabi, Odia and Assamese. An affidavit in a High Court stays in English.</p>
+<h2>Draft it in DifAi</h2>
+<p>Give DifAi the case numbers, the deponent, the returnable date and what happened to the notice, and it fills the affidavit with the right alternative for personal service or a returned cover. It never invents facts: a name, date or endorsement you have not given stays as a blank line on the form. Download it in Word or PDF, and see the general <a href="/affidavit-format">affidavit format</a>.</p>`,
+    faq: [
+      { q: 'Who should swear an affidavit of service?', a: 'The person who actually served or posted the notice, usually the registered clerk of the counsel on record or counsel. Order XIX Rule 3 CPC confines an affidavit to facts within the deponent\'s own knowledge, except on interlocutory applications where grounds of belief are stated.' },
+      { q: 'Is a cover returned "refused" treated as service?', a: 'For a summons, yes. Order V Rule 9(5) CPC requires the court to declare the summons duly served where the postal endorsement says the defendant or his agent refused to take delivery. For "left" or "unclaimed", the court decides whether service is complete.' },
+      { q: 'When must the affidavit be filed after an ex parte injunction?', a: 'On the day the injunction is granted or the next day. The proviso to Order XXXIX Rule 3 CPC requires the applicant to deliver or send the papers to the opposite party and file an affidavit saying so.' },
+    ],
+    sources: [
+      { label: 'Code of Civil Procedure, 1908, Section 139, Order V Rules 9 and 20, Order XIX Rule 3, Order XXXIX Rule 3 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/2191' },
+    ],
+    checkedAgainst: 'the Code of Civil Procedure, 1908 (Section 139, Order V Rules 9 and 20, Order XIX Rule 3, Order XXXIX Rule 3)',
+    cta: 'Draft an affidavit of service with DifAi',
+  },
+  {
+    slug: 'order-39-rule-2a-application-format',
+    kind: 'format',
+    crumb: 'Order 39 Rule 2A format',
+    updated: '2026-12-01',
+    published: '2026-12-01',
+    draft: true,
+    title: 'Order 39 Rule 2A Application Format, Disobedience | DifAi',
+    description: `Order 39 Rule 2A CPC petition format for breach of an injunction: order, knowledge, acts of breach, attachment. ${FREE}`,
+    h1: 'Order XXXIX Rule 2A application format for disobedience of an injunction',
+    answer:
+      'An Order XXXIX Rule 2A application asks the civil court that granted a temporary injunction to act on its disobedience. It is filed under Order XXXIX Rule 2A read with Section 151 of the Code of Civil Procedure, 1908. It recites the injunction order, the respondent\'s knowledge of it and the specific acts of breach, and prays for attachment of property and civil detention of up to three months.',
+    body: `
+<h2>The format</h2>
+<p>This is the order DifAi uses for an interlocutory application in the pending suit. Choose the prayer in (b) that fits: removal of a construction put up in breach, or restoration of the earlier position.</p>
+<pre class="format">IN THE COURT OF THE [PRINCIPAL DISTRICT MUNSIF / SUBORDINATE
+JUDGE], [PLACE]
+
+I.A. No. ______ of [Year]
+in O.S. No. [__] of [Year]
+
+[Name of the plaintiff]                   ... Petitioner/Plaintiff
+-Vs-
+[Name of the defendant]                   ... Respondent/Defendant
+
+PETITION FILED UNDER ORDER XXXIX RULE 2-A READ WITH SECTION 151 OF
+THE CODE OF CIVIL PROCEDURE, 1908
+
+MOST RESPECTFULLY SHOWETH:
+
+1. That the above-noted suit is pending before this Hon'ble Court
+   and the contents of the plaint may be read as part of this
+   application.
+
+2. That on [date of the injunction order] this Hon'ble Court was
+   pleased to grant an injunction in favour of the
+   plaintiff/applicant and against the defendant/respondent.
+
+3. That the defendant/respondent, in spite of the service and
+   knowledge of the said injunction order dated [date], [specific
+   acts of disobedience: what was done, where and by whom] on
+   [date of the breach].
+
+4. That the defendant/respondent has thus knowingly and wilfully
+   disobeyed and violated the injunction order of this Hon'ble
+   Court and has rendered himself liable to be detained in civil
+   imprisonment and to attachment of his property. The property
+   of the respondent liable to attachment is: [description, survey
+   or door number and location].
+
+PRAYER
+
+It is, therefore, most respectfully prayed that this Hon'ble Court
+may be pleased to:
+(a) order the attachment of the property of the
+    respondent/defendant and his detention in the civil prison
+    for a term not exceeding three months under Order XXXIX Rule
+    2-A CPC for the disobedience of the injunction order dated
+    [date];
+(b) [direct the respondent/defendant to remove (the construction
+    put up in breach of the said order) at his own cost within a
+    time fixed by this Hon'ble Court and to restore the status quo
+    ante, and in default, permit the petitioner/plaintiff to
+    remove it through the process of this Hon'ble Court at the
+    cost of the respondent/defendant]
+    OR
+    [direct restoration of the status quo ante as it stood on the
+    date of the injunction order]; and
+(c) pass such further or other orders as this Hon'ble Court may
+    deem fit and proper in the circumstances of the case, and
+    thus render justice.
+
+                                                       PETITIONER
+Place: [Place]
+Date:  [Date]                             Counsel for the Petitioner
+
+AFFIDAVIT FILED IN SUPPORT OF THE PETITION
+
+I, [Name of the petitioner], [age, parentage and address], do
+hereby solemnly affirm and sincerely state as follows:
+
+1. I am the petitioner herein and as such I am well acquainted
+   with the facts of the case. I am competent to swear to this
+   affidavit.
+2. The facts stated in the accompanying petition are true to my
+   knowledge, information and belief, and I adopt them as part of
+   this affidavit.
+3. For the reasons stated therein, I pray that this Hon'ble Court
+   may be pleased to grant the relief prayed for in the petition,
+   and thus render justice.
+
+VERIFICATION: I, the deponent above named, verify that the
+contents of this affidavit are true and correct to my knowledge,
+information and belief, and that nothing material has been
+concealed.
+
+Solemnly affirmed at [Place] on this the ____ day of
+____________, 20____, and signed his/her name in my presence.
+
+                                                        DEPONENT
+BEFORE ME,
+ADVOCATE / NOTARY PUBLIC</pre>
+<h2>Parts of an Order 39 Rule 2A application</h2>
+<table>
+<tr><th>Part</th><th>What to write</th></tr>
+<tr><td>Cause title</td><td>The I.A. number left blank, the main suit number, and the parties as petitioner/plaintiff and respondent/defendant.</td></tr>
+<tr><td>Pending suit</td><td>That the suit is pending, adopting the plaint.</td></tr>
+<tr><td>The injunction</td><td>The date of the order and what it restrained. DifAi will not draft the petition without the date.</td></tr>
+<tr><td>Knowledge</td><td>That the respondent was served with or knew of the order before the breach, and how. DifAi requires this averment.</td></tr>
+<tr><td>Acts of disobedience</td><td>What was done, where, by whom and on what date. A bare allegation of disobedience is not enough, and DifAi will not draft without specific acts.</td></tr>
+<tr><td>Property to attach</td><td>The respondent's property liable to attachment, with survey or door number and location.</td></tr>
+<tr><td>Prayer</td><td>Attachment and detention under Rule 2A, removal of any construction or restoration of the earlier position, and further orders.</td></tr>
+<tr><td>Affidavit</td><td>The petitioner's affidavit adopting the facts. Attach photographs, the order copy and proof of service.</td></tr>
+</table>
+<h2>What Rule 2A allows</h2>
+<table>
+<tr><th>Point</th><th>Rule under the CPC</th></tr>
+<tr><td>Orders covered</td><td>Disobedience of an injunction granted or other order made under Order XXXIX Rule 1 or 2, or breach of any term on which it was granted (Rule 2A(1)).</td></tr>
+<tr><td>Which court</td><td>The court that granted the injunction or made the order, or any court to which the suit or proceeding is transferred (Rule 2A(1)).</td></tr>
+<tr><td>Consequences</td><td>Attachment of the property of the person guilty, and detention in the civil prison for up to three months unless the court directs release earlier (Rule 2A(1)). See also Section 94(c).</td></tr>
+<tr><td>Attachment period</td><td>No attachment lasts more than one year. If the breach continues after that, the property may be sold, compensation paid to the injured party, and any balance paid to the party entitled (Rule 2A(2)).</td></tr>
+<tr><td>Proof</td><td>Because detention can follow, courts look for clear proof of the order, the respondent's knowledge of it and a wilful breach.</td></tr>
+<tr><td>Restoring the position</td><td>The prayer to undo what was done in breach invokes Section 151, which saves the court's inherent power to make orders necessary for the ends of justice.</td></tr>
+<tr><td>Appeal</td><td>An appeal lies from an order under Rule 2A (Order XLIII Rule 1(r)): 90 days to a High Court and 30 days to any other court (Article 116, Limitation Act, 1963).</td></tr>
+<tr><td>Breach of a final decree</td><td>Rule 2A covers temporary orders. Disobedience of a decree for injunction is enforced in execution under Order XXI Rule 32, by detention, attachment or both.</td></tr>
+</table>
+<p>For the injunction itself, see the guide to the <a href="/temporary-injunction-order-39-rules-1-2">temporary injunction under Order XXXIX Rules 1 and 2</a> and the <a href="/temporary-injunction-application-format">temporary injunction application format</a>. To enforce a final decree, see the <a href="/execution-petition-format">execution petition format</a>.</p>
+<h2>Order 39 Rule 2A application format in Word, PDF, Tamil or Hindi</h2>
+<p>DifAi gives the finished petition and affidavit as a Word file and as a PDF. A petition in a District Munsif, Subordinate Judge or District Court can be translated into any of 11 Indian languages: Hindi, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Bengali, Punjabi, Odia and Assamese. A petition in a High Court stays in English.</p>
+<h2>Draft it in DifAi</h2>
+<p>Give DifAi the suit number, the date of the injunction order, how the respondent came to know of it and what was done in breach. It asks for anything missing and never invents facts: a property to attach that you have not described stays as a marked blank. Download it in Word or PDF, and keep the hearing in your <a href="/advocate-diary">advocate diary</a>.</p>`,
+    faq: [
+      { q: 'What can the court order under Order XXXIX Rule 2A?', a: 'Attachment of the property of the person guilty of the disobedience or breach, and detention in the civil prison for up to three months. An attachment lasts at most one year; if the breach continues, the property may be sold and compensation paid to the injured party.' },
+      { q: 'Does Rule 2A apply to breach of a decree of permanent injunction?', a: 'No. Rule 2A covers injunctions and orders under Order XXXIX Rules 1 and 2. A decree for injunction that is wilfully disobeyed is enforced in execution under Order XXI Rule 32 CPC.' },
+      { q: 'Is an order under Order XXXIX Rule 2A appealable?', a: 'Yes. Order XLIII Rule 1(r) CPC allows an appeal from an order under Rule 2A. The limitation is 90 days to a High Court and 30 days to any other court, under Article 116 of the Limitation Act, 1963.' },
+    ],
+    sources: [
+      { label: 'Code of Civil Procedure, 1908, Sections 94 and 151, Order XXXIX Rule 2A, Order XXI Rule 32, Order XLIII Rule 1(r) (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/2191' },
+      { label: 'Limitation Act, 1963, Article 116 of the Schedule (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/1565' },
+    ],
+    checkedAgainst: 'the Code of Civil Procedure, 1908 (Sections 94 and 151, Order XXXIX Rule 2A, Order XXI Rule 32, Order XLIII Rule 1(r)) and the Limitation Act, 1963 (Article 116)',
+    cta: 'Draft an Order 39 Rule 2A application with DifAi',
+  },
+  {
+    slug: 'petition-to-dispense-with-personal-appearance-format',
+    kind: 'format',
+    crumb: 'Dispense with appearance petition format',
+    updated: '2026-12-01',
+    published: '2026-12-01',
+    draft: true,
+    title: 'Petition to Dispense with Personal Appearance Format | DifAi',
+    description: `Petition to dispense with an accused's personal appearance under Section 355 BNSS, with supporting affidavit. ${FREE}`,
+    h1: 'Petition to dispense with personal appearance format',
+    answer:
+      'A petition to dispense with personal appearance asks a criminal court to excuse the accused from attending on a hearing date and let the advocate appear instead. It is filed under Section 355 of the Bharatiya Nagarik Suraksha Sanhita, 2023 (old Section 317 CrPC). It gives the reason for the absence, states that the absence is neither wanton nor wilful, and is supported by the accused\'s affidavit.',
+    body: `
+<h2>The format</h2>
+<p>This is the order DifAi uses. The petition is short: the reason for the absence, the averment that it is not wanton or wilful, and the prayer, followed by the accused's affidavit.</p>
+<pre class="format">PETITION UNDER SECTION 355 OF THE BHARATIYA NAGARIK SURAKSHA
+SANHITA, 2023
+
+IN THE COURT OF THE [JUDICIAL MAGISTRATE NO. __ / DESIGNATION OF
+THE COURT] AT [PLACE]
+
+[Case No., e.g. C.C. No. ____ of (Year)]
+
+[Name of the complainant / State rep. by the Inspector of Police,
+(Police station)]                           ... Complainant
+
+Versus
+
+[Name of the accused]                       ... Accused
+
+The accused is unable to appear before this Hon'ble Court on
+[Date of hearing], as [reason for the absence, e.g. the accused is
+undergoing treatment for (illness) at (hospital)].
+
+The absence of the accused is neither wanton nor wilful. It is
+prayed that this Hon'ble Court may be pleased to condone the
+absence of the accused, dispense with the personal attendance of
+the accused, and permit counsel for the accused to represent the
+accused in this case on [Date of hearing].
+
+[If offered: The accused is represented by counsel and undertakes
+not to dispute identity.]
+
+Place: [Place]          Dated: [Date]
+
+                                        Counsel for the Accused
+
+AFFIDAVIT
+
+I, [Name of the accused], [age, parentage and address of the
+deponent], do hereby solemnly affirm and sincerely state as follows:
+
+1. I am the accused in [Case No.] on the file of this Hon'ble Court
+   and as such I am well acquainted with the facts of the case.
+
+2. I am unable to appear before this Hon'ble Court on [Date of
+   hearing], as [reason for the absence, in the first person]. My
+   absence is neither wanton nor wilful.
+
+3. [If offered: I am represented by counsel, and I will not dispute
+   my identity.]
+
+4. The facts stated in the accompanying petition are true and
+   correct to the best of my knowledge, information and belief, and
+   I pray that this Hon'ble Court may be pleased to dispense with my
+   personal appearance on [Date of hearing] and permit my counsel to
+   represent me.
+
+Solemnly affirmed at [Place] on this ____ day of ________ [Year]
+and signed in my presence.
+
+BEFORE ME                                               DEPONENT
+
+ADVOCATE, [PLACE]</pre>
+<h2>Parts of a petition to dispense with personal appearance</h2>
+<table>
+<tr><th>Part</th><th>What to write</th></tr>
+<tr><td>Heading</td><td>The provision the petition is filed under: Section 355 BNSS for a case under the new law, or the CrPC section for an older case.</td></tr>
+<tr><td>Cause title</td><td>The court, the case number, the complainant or the State, and the accused.</td></tr>
+<tr><td>Reason for absence</td><td>The specific ground for the day: illness, a medical procedure, travel for work, a death in the family. DifAi will not draft the petition without it.</td></tr>
+<tr><td>Not wanton or wilful</td><td>The averment that the absence is neither wanton nor wilful. This is the foundation of the relief, and DifAi will not draft the petition without it.</td></tr>
+<tr><td>Prayer</td><td>To condone the absence, dispense with personal attendance for the hearing date, and permit counsel to represent the accused.</td></tr>
+<tr><td>Identity undertaking</td><td>Optional. An undertaking that the accused will not dispute identity, which courts often look for when the accused is absent.</td></tr>
+<tr><td>Affidavit</td><td>Sworn by the accused, repeating the reason in the first person. Attach proof of the reason, such as a medical certificate, where you have it.</td></tr>
+</table>
+<h2>Section 355 or Section 228 BNSS</h2>
+<table>
+<tr><th>Point</th><th>Rule</th></tr>
+<tr><td>Section 355 BNSS</td><td>At any stage of an inquiry or trial, the Judge or Magistrate may, for reasons recorded, dispense with the personal attendance of an accused who is represented by an advocate, if attendance is not necessary in the interests of justice. The court may later direct the accused to attend.</td></tr>
+<tr><td>Section 228 BNSS (old Section 205 CrPC)</td><td>When a Magistrate issues a summons, the Magistrate may dispense with the personal attendance of the accused and permit appearance by an advocate. The Magistrate may direct personal attendance at any later stage.</td></tr>
+<tr><td>Exemption for one date or the whole case</td><td>A petition under Section 355 usually covers a hearing date. A longer exemption at the summons stage is sought under Section 228. Either way, the court can still insist on attendance.</td></tr>
+<tr><td>Old cases</td><td>A case instituted before 1 July 2024 may continue under the CrPC under the saving clause in Section 531 BNSS. DifAi reads the year in the case number: up to 2023 it cites the CrPC, from 2025 the BNSS, and for a 2024 case it shows both for you to confirm.</td></tr>
+</table>
+<p>If the accused has missed a date and the court has already issued a warrant, this petition is too late; the accused needs a petition to recall the warrant. For moving a hearing date rather than excusing the accused, see the <a href="/adjournment-petition-format">adjournment petition format</a>, and for how summons and warrant cases differ, see <a href="/summons-vs-warrant">summons vs warrant</a>.</p>
+<h2>Petition to dispense with personal appearance format in Word, PDF, Tamil or Hindi</h2>
+<p>DifAi gives the finished petition and affidavit as a Word file and as a PDF. A petition before a Magistrate or Sessions Court can also be translated into any of 11 Indian languages: Hindi, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Bengali, Punjabi, Odia and Assamese. A petition in a High Court stays in English.</p>
+<h2>Draft it in DifAi</h2>
+<p>Give DifAi the case number, the parties, the hearing date and the reason for the absence. It picks the BNSS or CrPC section from the case year, asks for anything missing and never invents facts: a detail you have not given stays as a marked blank. Download it in Word or PDF, and keep the next date in your <a href="/advocate-diary">advocate diary</a>.</p>`,
+    faq: [
+      { q: 'Under which section is personal appearance of the accused dispensed with?', a: 'Under Section 355 of the Bharatiya Nagarik Suraksha Sanhita, 2023 at any stage of an inquiry or trial, and under Section 228 BNSS when the Magistrate issues a summons. For older cases the CrPC may still apply.' },
+      { q: 'What must the petition say about the absence?', a: 'It must give the specific reason for the absence on that date and state that the absence is neither wanton nor wilful. Attach proof of the reason, such as a medical certificate, where you have it.' },
+      { q: 'Can the court still order the accused to attend?', a: 'Yes. Dispensing with attendance is discretionary, and the court may direct the accused to attend at any later stage of the case.' },
+    ],
+    sources: [
+      { label: 'Bharatiya Nagarik Suraksha Sanhita, 2023, Sections 228, 355 and 531 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/20099' },
+    ],
+    checkedAgainst: 'the Bharatiya Nagarik Suraksha Sanhita, 2023, Sections 228, 355 and 531',
+    cta: 'Draft a petition to dispense with appearance with DifAi',
+  },
+  {
+    slug: 'petition-to-recall-warrant-format',
+    kind: 'format',
+    crumb: 'Recall warrant petition format',
+    updated: '2026-12-01',
+    published: '2026-12-01',
+    draft: true,
+    title: 'Petition to Recall Warrant Format (NBW) | DifAi',
+    description: `Petition to recall a non-bailable warrant under Section 72(2) BNSS, with the accused's affidavit and undertaking. ${FREE}`,
+    h1: 'Petition to recall warrant format',
+    answer:
+      'A petition to recall warrant asks the court that issued a non-bailable warrant to cancel it after the accused missed a hearing. Under Section 72(2) of the Bharatiya Nagarik Suraksha Sanhita, 2023 (old Section 70(2) CrPC), a warrant stays in force until the issuing court cancels it or it is executed. The petition explains the absence, states it was not wilful, and undertakes regular appearance.',
+    body: `
+<h2>The format</h2>
+<p>This is the order DifAi uses. The petition is filed in the court that issued the warrant, with the accused's affidavit.</p>
+<pre class="format">PETITION UNDER SECTION 72(2) OF THE BHARATIYA NAGARIK SURAKSHA
+SANHITA, 2023 TO RECALL WARRANT
+
+IN THE COURT OF THE [JUDICIAL MAGISTRATE NO. __ / DESIGNATION OF
+THE COURT] AT [PLACE]
+
+[Case No., e.g. C.C. No. ____ of (Year)]
+
+[Name of the accused]                       ... Petitioner/Accused
+
+Versus
+
+State rep. by the Inspector of Police, [Police station] Police
+Station                                     ... Respondent/Complainant
+
+1. The petitioner/accused was unable to appear before this Hon'ble
+   Court on [Date the warrant was issued], when this Hon'ble Court
+   issued a warrant against the petitioner/accused, as [reason for
+   the absence].
+
+2. The absence of the petitioner/accused was neither wilful nor
+   wanton; it was due to the reason stated above.
+
+3. The petitioner/accused undertakes to appear before this Hon'ble
+   Court on every date of hearing without fail, and to abide by any
+   condition this Hon'ble Court may impose.
+
+4. The petitioner/accused files herewith [documents, e.g. medical
+   certificate dated ____] in support of the above.
+
+It is, therefore, prayed that this Hon'ble Court may be pleased to
+recall the warrant pending against the petitioner/accused and
+render justice.
+
+Place: [Place]          Dated: [Date]
+
+                                        Counsel for the Accused
+
+AFFIDAVIT
+
+I, [Name of the accused], [age, parentage and address of the
+deponent], do hereby solemnly affirm and sincerely state as follows:
+
+1. I am the accused in [Case No.] on the file of this Hon'ble Court
+   and as such I am well acquainted with the facts of the case.
+
+2. I could not appear before this Hon'ble Court on [Date], as
+   [reason for the absence, in the first person]. My absence was
+   neither wilful nor wanton. I file herewith [documents] in support
+   of the same.
+
+3. I undertake to appear before this Hon'ble Court on every date of
+   hearing without fail.
+
+4. The facts stated in the accompanying petition are true and
+   correct to the best of my knowledge, information and belief, and
+   I pray that this Hon'ble Court may be pleased to recall the
+   warrant issued against me.
+
+Solemnly affirmed at [Place] on this ____ day of ________ [Year]
+and signed in my presence.
+
+BEFORE ME                                               DEPONENT
+
+ADVOCATE, [PLACE]</pre>
+<h2>Parts of a petition to recall warrant</h2>
+<table>
+<tr><th>Part</th><th>What to write</th></tr>
+<tr><td>Heading</td><td>Section 72(2) BNSS for a case under the new law, or the CrPC section for an older case.</td></tr>
+<tr><td>Cause title</td><td>The court that issued the warrant, the case number, the accused as petitioner, and the State or the complainant as respondent.</td></tr>
+<tr><td>Warrant pending</td><td>The date the warrant was issued. A warrant must actually be pending; DifAi will not draft a recall petition without one.</td></tr>
+<tr><td>Reason for absence</td><td>Why the accused missed the date. DifAi will not draft the petition without it.</td></tr>
+<tr><td>Not wilful</td><td>That the absence was neither wilful nor wanton.</td></tr>
+<tr><td>Undertaking</td><td>That the accused will appear on every date and abide by any condition. DifAi will not draft the petition without it.</td></tr>
+<tr><td>Documents</td><td>Proof of the reason, such as a medical certificate or travel record.</td></tr>
+<tr><td>Prayer and affidavit</td><td>To recall the warrant, with the accused's affidavit in support.</td></tr>
+</table>
+<h2>Recall of a non-bailable warrant: practical points</h2>
+<table>
+<tr><th>Point</th><th>Rule</th></tr>
+<tr><td>Which court</td><td>Only the court that issued the warrant can cancel it. File the petition in that court.</td></tr>
+<tr><td>Appearance</td><td>Many courts expect the accused to be present when the recall petition is moved. Check the practice of your court before filing.</td></tr>
+<tr><td>Warrant already executed</td><td>If the accused has been arrested on the warrant, there is nothing left to recall; the remedy is bail. See the <a href="/bail-application-format">bail application format</a>.</td></tr>
+<tr><td>Sureties</td><td>Where the accused was on bail, non-appearance can lead the court to forfeit the bond under Section 491 BNSS (old Section 446 CrPC) and issue notice to the sureties. Deal with that notice as well.</td></tr>
+<tr><td>Old cases</td><td>A case instituted before 1 July 2024 may continue under the CrPC under the saving clause in Section 531 BNSS. DifAi reads the year in the case number: up to 2023 it cites the CrPC, from 2025 the BNSS, and for a 2024 case it shows both for you to confirm.</td></tr>
+</table>
+<p>Where the accused wants to give himself up rather than seek recall, see the <a href="/surrender-petition-format">surrender petition format</a>. For the difference between a summons and a warrant, see <a href="/summons-vs-warrant">summons vs warrant</a>.</p>
+<h2>Petition to recall warrant format in Word, PDF, Tamil or Hindi</h2>
+<p>DifAi gives the finished petition and affidavit as a Word file and as a PDF. A petition before a Magistrate or Sessions Court can also be translated into any of 11 Indian languages: Hindi, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Bengali, Punjabi, Odia and Assamese. A petition in a High Court stays in English.</p>
+<h2>Draft it in DifAi</h2>
+<p>Give DifAi the case number, the date the warrant was issued, the reason for the absence and any supporting document. It picks the BNSS or CrPC section from the case year, asks for anything missing and never invents facts: a detail you have not given stays as a marked blank. Download it in Word or PDF, and follow the next date through <a href="/ecourts-case-status">eCourts case status</a>.</p>`,
+    faq: [
+      { q: 'Under which section is a non-bailable warrant recalled?', a: 'Section 72(2) of the Bharatiya Nagarik Suraksha Sanhita, 2023 says a warrant remains in force until the court that issued it cancels it or it is executed. The recall petition asks that court to cancel it.' },
+      { q: 'What should a recall petition contain?', a: 'The date the warrant was issued, the reason the accused missed the hearing, a statement that the absence was not wilful, an undertaking to appear on every date, any supporting document, and the accused\'s affidavit.' },
+      { q: 'Can a warrant be recalled after the accused is arrested?', a: 'No. Once the warrant has been executed there is nothing to recall. The accused is produced before the court and has to apply for bail.' },
+    ],
+    sources: [
+      { label: 'Bharatiya Nagarik Suraksha Sanhita, 2023, Sections 72, 491 and 531 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/20099' },
+    ],
+    checkedAgainst: 'the Bharatiya Nagarik Suraksha Sanhita, 2023, Sections 72, 491 and 531',
+    cta: 'Draft a petition to recall warrant with DifAi',
+  },
+  {
+    slug: 'bail-bond-format',
+    kind: 'format',
+    crumb: 'Bail bond format',
+    updated: '2026-12-01',
+    published: '2026-12-01',
+    draft: true,
+    title: 'Bail Bond Format with Sureties under BNSS | DifAi',
+    description: `Bail bond format for an accused granted bail, with surety undertakings, under Sections 478 to 485 BNSS. ${FREE}`,
+    h1: 'Bail bond format with sureties',
+    answer:
+      'A bail bond is the undertaking an accused signs after a court grants bail. The accused binds himself to attend court whenever required, failing which he forfeits a stated sum to the Government, and one or more sureties bind themselves to produce him. It is executed under Sections 478 to 485 of the Bharatiya Nagarik Suraksha Sanhita, 2023 (old Sections 436 to 441 CrPC).',
+    body: `
+<h2>The format</h2>
+<p>This is the order DifAi uses. The bond is executed before the court that granted bail, unless the order names another court.</p>
+<pre class="format">BAIL BOND
+(Under Sections 478 to 485 of the Bharatiya Nagarik Suraksha
+Sanhita, 2023)
+
+IN THE COURT OF THE [JUDICIAL MAGISTRATE NO. __ / DESIGNATION OF
+THE COURT] AT [PLACE]
+
+[Case No. / Crl.M.P. No. ____ of (Year)]
+
+State rep. by the Inspector of Police, [Police station]
+                                            ... Complainant
+Versus
+
+[Name of the accused]                       ... Accused
+
+Whereas I, [Name of the accused], [son / daughter / wife of ____],
+aged [__] years, residing at [Address], have been charged with the
+offence punishable under [Sections, e.g. Section ___ of the
+Bharatiya Nyaya Sanhita, 2023], and whereas I have been admitted to
+bail by [Court that granted bail] by its order dated [Date of the
+bail order];
+
+I do hereby bind myself to attend before this Court on [Date] and
+thereafter whenever required by the Court, pending disposal of the
+matter; and in case of default I bind myself to forfeit to the
+Government the sum of Rs. [Amount].
+
+Dated at [Place] on this [Date].
+
+                                        Signature of the Accused
+
+SURETIES:
+
+   1. [Name of the first surety], [Address] - in the sum of
+      Rs. [Amount], who binds himself/herself to produce the
+      accused before the Court whenever required, in default
+      whereof to forfeit the said sum to the Government.
+
+   2. [Name of the second surety], [Address] - in the sum of
+      Rs. [Amount], who binds himself/herself to produce the
+      accused before the Court whenever required, in default
+      whereof to forfeit the said sum to the Government.</pre>
+<h2>Parts of a bail bond</h2>
+<table>
+<tr><th>Part</th><th>What to write</th></tr>
+<tr><td>Heading and court</td><td>The provisions, and the court before which the bond is executed.</td></tr>
+<tr><td>Cause title</td><td>The case or petition number, the State or the complainant, and the accused.</td></tr>
+<tr><td>Recital</td><td>The accused's name and particulars, the offence charged, the court that granted bail and the date of the bail order. DifAi will not draft a bond unless bail has been granted and the order date is given.</td></tr>
+<tr><td>Undertaking to attend</td><td>To attend on the first date and thereafter whenever required.</td></tr>
+<tr><td>Forfeiture sum</td><td>The amount fixed in the bail order. DifAi will not draft a bond without it.</td></tr>
+<tr><td>Sureties</td><td>Each surety's name, address and sum, and the undertaking to produce the accused. At least one surety is required in DifAi; most orders fix two.</td></tr>
+<tr><td>Signatures</td><td>Signed by the accused and by each surety before the court officer.</td></tr>
+</table>
+<h2>Bail bond under BNSS: the rules</h2>
+<table>
+<tr><th>Point</th><th>Rule</th></tr>
+<tr><td>Amount</td><td>Section 484 BNSS: the amount is fixed with due regard to the circumstances of the case and must not be excessive. The High Court or Sessions Court may direct that it be reduced.</td></tr>
+<tr><td>Bond and sureties</td><td>Section 485 BNSS: the accused executes a bond for the sum the court thinks sufficient and, when released on bail, one or more sufficient sureties also execute the bond.</td></tr>
+<tr><td>Sureties' declaration</td><td>Section 486 BNSS: every surety declares before the court the number of persons, including the accused, for whom he stands surety. This goes in the surety affidavit.</td></tr>
+<tr><td>Release</td><td>Section 487 BNSS: once the bond is executed the accused is released. If he is in jail, the court sends a release order to the officer in charge of the jail.</td></tr>
+<tr><td>Forfeiture</td><td>Section 491 BNSS: if the bond is forfeited, the court records the grounds, calls on the person bound to pay the penalty or show cause, and may recover it.</td></tr>
+<tr><td>Old cases</td><td>A case instituted before 1 July 2024 may continue under the CrPC under the saving clause in Section 531 BNSS. DifAi reads the year in the case number: up to 2023 it cites the CrPC, from 2025 the BNSS, and for a 2024 case it shows both for you to confirm.</td></tr>
+</table>
+<p>The bond follows the bail order. For the application that comes first, see the <a href="/bail-application-format">bail application format</a>, and for bail before arrest, the <a href="/anticipatory-bail-format">anticipatory bail format</a>.</p>
+<h2>Bail bond format in Word, PDF, Tamil or Hindi</h2>
+<p>DifAi gives the finished bond as a Word file and as a PDF. A bond executed before a Magistrate or Sessions Court can also be translated into any of 11 Indian languages: Hindi, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Bengali, Punjabi, Odia and Assamese. A document filed in a High Court stays in English.</p>
+<h2>Draft it in DifAi</h2>
+<p>Give DifAi the bail order: the court, the date, the sum and the sureties. It fills the recital and the surety clauses, asks for anything missing and never invents facts: a detail you have not given stays as a marked blank. Download it in Word or PDF, and track the case with <a href="/ecourts-case-status">eCourts case status</a>.</p>`,
+    faq: [
+      { q: 'When is a bail bond executed?', a: 'Only after the court has granted bail. The accused and the sureties sign the bond for the sum fixed in the bail order, and the accused is then released.' },
+      { q: 'What happens if the accused does not appear?', a: 'The court may forfeit the bond under Section 491 of the Bharatiya Nagarik Suraksha Sanhita, 2023, call on the accused and the sureties to pay the sum or show cause, and recover it.' },
+      { q: 'Can the bail amount be reduced?', a: 'Yes. Under Section 484 BNSS the amount must not be excessive, and the High Court or Sessions Court may direct that the bail required by a police officer or Magistrate be reduced.' },
+    ],
+    sources: [
+      { label: 'Bharatiya Nagarik Suraksha Sanhita, 2023, Sections 478 to 487, 491 and 531 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/20099' },
+    ],
+    checkedAgainst: 'the Bharatiya Nagarik Suraksha Sanhita, 2023, Sections 478 to 487, 491 and 531',
+    cta: 'Draft a bail bond with DifAi',
+  },
+  {
+    slug: 'surety-affidavit-format',
+    kind: 'format',
+    crumb: 'Surety affidavit format',
+    updated: '2026-12-01',
+    published: '2026-12-01',
+    draft: true,
+    title: 'Surety Affidavit Format for Bail | DifAi',
+    description: `Surety affidavit format for bail: identity, property, income and other suretyships, as Section 486 BNSS requires. ${FREE}`,
+    h1: 'Surety affidavit format for bail',
+    answer:
+      'A surety affidavit is sworn by a person who offers to stand surety for an accused who has been granted bail. It names the accused, the offence and the bail sum, gives the surety\'s occupation, income, property and title documents, lists identity proofs, declares other suretyships as Section 486 of the Bharatiya Nagarik Suraksha Sanhita, 2023 requires (old Section 441A CrPC), and asks the court to accept the surety.',
+    body: `
+<h2>The format</h2>
+<p>DifAi produces two versions. This is the short surety affidavit, in the order DifAi uses. The long Affidavit of Surety form is described below it.</p>
+<pre class="format">SURETY AFFIDAVIT
+
+IN THE COURT OF THE [JUDICIAL MAGISTRATE NO. __ / DESIGNATION OF
+THE COURT] AT [PLACE]
+
+[Case No. / Crl.M.P. No. ____ of (Year)]
+
+State rep. by the Inspector of Police, [Police station]
+                                            ... Complainant
+(Crime No. [Crime No.])
+
+Versus
+
+[Name of the accused]                       ... Accused
+
+I, [Name of the surety], [son / daughter / wife of ____], aged [__]
+years, residing at [Address], [Occupation], do hereby solemnly
+affirm and state as follows:
+
+1. I beg to offer myself as a surety for the accused, [Name of the
+   accused], who is charged under [Sections] and who has been
+   ordered to be released on bail in the sum of Rs. [Bail sum].
+
+2. Particulars concerning myself:
+   Occupation/business: [Occupation]
+   Monthly income: [Monthly income]
+   Property owned: [value of the property], being [description of
+   the property: door / survey number, extent, village and taluk],
+   standing in my name under [title document: sale deed / patta
+   number and date].
+   Relationship to the accused: [Relationship, if any]
+   Prior suretyships: [Particulars, if any]
+
+3. In support of the above I produce the following proof of
+   identity and means:
+   (a) [Identity document, e.g. Passport, Voter ID or PAN card]
+   (b) [Proof of property, e.g. sale deed or patta]
+
+3A. The above proof of identity is produced as required by sub-rule
+   (4) of Rule 14 of the Criminal Rules of Practice, and two copies
+   of my latest passport size photograph are produced as required
+   by sub-rule (6) of that Rule.
+
+4. I am not a surety for any other person in any other case pending
+   before this or any other court, and I undertake that the above
+   property will not be alienated or encumbered while this
+   suretyship subsists.
+
+5. I undertake to secure the presence of the accused before this
+   Hon'ble Court on every date of hearing, and I am aware that the
+   sum of Rs. [Bail sum] is liable to be forfeited if the accused
+   fails to appear.
+
+6. I pray that I may be accepted as a surety for the above-mentioned
+   accused in the sum of Rs. [Bail sum].
+
+Solemnly affirmed at [Place] on this ____ day of ________ [Year]
+and signed before me.
+
+BEFORE ME                                     Signature of Surety
+
+ADVOCATE, [PLACE]</pre>
+<h2>Parts of a surety affidavit</h2>
+<table>
+<tr><th>Part</th><th>What to write</th></tr>
+<tr><td>Cause title</td><td>The court, the case or petition number, the crime number, the State and the accused.</td></tr>
+<tr><td>Deponent</td><td>The surety's name, parentage, age, address and occupation.</td></tr>
+<tr><td>Offer</td><td>The accused, the sections charged and the bail sum fixed by the court. DifAi will not draft the affidavit unless bail has been granted and the sum is given.</td></tr>
+<tr><td>Means</td><td>Occupation, income and the property relied on, with its description and title document.</td></tr>
+<tr><td>Identity proof</td><td>At least one identity document, and the photographs your court requires. DifAi will not draft the affidavit without an identity document.</td></tr>
+<tr><td>Other suretyships</td><td>Whether the surety stands surety for anyone else, with particulars. This is the declaration Section 486 BNSS requires.</td></tr>
+<tr><td>Undertaking and prayer</td><td>Not to alienate the property, to secure the accused's presence, and to be accepted as surety for the bail sum.</td></tr>
+</table>
+<h2>The long Affidavit of Surety form</h2>
+<p>Some courts ask for a longer questionnaire. DifAi also produces this Affidavit of Surety. It fills the cause title, the crime number, the accused, the sections, the bail sum in figures and words and the bail order date from the case, and leaves the rest as fill-in lines for the surety to complete.</p>
+<table>
+<tr><th>Section</th><th>What it asks</th></tr>
+<tr><td>(A) Residence</td><td>Full name, qualifications, address, how long at that address, rent, and whether the rent bill or property tax receipt is in the surety's name.</td></tr>
+<tr><td>(B) Business</td><td>Occupation, business address, nature of the business and the surety's share, and the rent or tax receipts for it.</td></tr>
+<tr><td>(C) Employment</td><td>Employer, place of service, length of service and provident fund at the surety's credit.</td></tr>
+<tr><td>(D) House property</td><td>Location, value, the surety's share and any encumbrance.</td></tr>
+<tr><td>(E) Tax and bank</td><td>Income tax paid in the last three years, bank accounts and balances.</td></tr>
+<tr><td>(F) Link to the accused and history</td><td>How long the surety has known the accused, any relationship, suretyships in the last six months, rejected suretyships, civil cases, and any case in which the surety was an accused.</td></tr>
+<tr><td>(G) Other particulars</td><td>Anything else on the surety's status, income or assets.</td></tr>
+<tr><td>Proof and photographs</td><td>The documents produced, one listed identity document (passport, voter identity card, PAN card, a bank card with photograph plus proof of residence, or a government identity card), and two passport-size photographs.</td></tr>
+</table>
+<p>The identity-proof and photograph clauses follow the Criminal Rules of Practice cited in the forms DifAi uses. Rules differ by State, so check your court's rules. The bond itself is a separate document; see the <a href="/bail-application-format">bail application format</a> for the step before it, and the <a href="/affidavit-format">affidavit format</a> for the general rules on affidavits.</p>
+<h2>Surety affidavit format in Word, PDF, Tamil or Hindi</h2>
+<p>DifAi gives the finished affidavit as a Word file and as a PDF. A surety affidavit before a Magistrate or Sessions Court can also be translated into any of 11 Indian languages: Hindi, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Bengali, Punjabi, Odia and Assamese. A document filed in a High Court stays in English.</p>
+<h2>Draft it in DifAi</h2>
+<p>Give DifAi the bail order, the surety's particulars and the documents the surety will produce. It asks for anything missing and never invents facts: a detail you have not given stays as a marked blank for the surety to fill. Download it in Word or PDF, and keep the date for producing the sureties in your <a href="/advocate-diary">advocate diary</a>.</p>`,
+    faq: [
+      { q: 'What documents does a surety need for bail?', a: 'Usually an identity document with photograph, proof of residence, proof of property or income such as a title deed, patta or salary certificate, and passport-size photographs. Check the list your court\'s rules require.' },
+      { q: 'Must a surety disclose other cases in which he is a surety?', a: 'Yes. Section 486 of the Bharatiya Nagarik Suraksha Sanhita, 2023 requires every surety to declare before the court the number of persons, including the accused, for whom he stands surety, with the particulars.' },
+      { q: 'Can a surety be a relative of the accused?', a: 'Yes. The affidavit states the relationship, if any. The court looks at whether the surety is solvent and able to secure the accused\'s appearance.' },
+    ],
+    sources: [
+      { label: 'Bharatiya Nagarik Suraksha Sanhita, 2023, Sections 485 and 486 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/20099' },
+    ],
+    checkedAgainst: 'the Bharatiya Nagarik Suraksha Sanhita, 2023, Sections 485 and 486',
+    cta: 'Draft a surety affidavit with DifAi',
+  },
+  {
+    slug: 'memo-of-appearance-format',
+    kind: 'format',
+    crumb: 'Memo of appearance format',
+    updated: '2026-12-01',
+    published: '2026-12-01',
+    draft: true,
+    title: 'Memo of Appearance Format for Advocates | DifAi',
+    description: `Memo of appearance format for an advocate entering appearance for a party, in district courts and High Courts. ${FREE}`,
+    h1: 'Memo of appearance format for advocates',
+    answer:
+      'A memo of appearance is a short filing by which an advocate tells the court that he or she appears for a party in a case. It gives the court, the case number and cause title, the party represented, and the advocate\'s name and enrolment number. In civil suits, Order III Rule 4 of the Code of Civil Procedure, 1908 requires one from an advocate engaged only to plead.',
+    body: `
+<h2>The format</h2>
+<p>This is the order DifAi uses. The cause title always shows the party who brought the case first, even when you appear for the respondent.</p>
+<pre class="format">MEMO OF APPEARANCE
+
+IN THE COURT OF [NAME OF THE COURT] AT [PLACE]
+
+[Case No., e.g. O.S. No. ____ of (Year)]
+
+[Name of the petitioner / plaintiff]        ... [Petitioner / Plaintiff]
+
+Versus
+
+[Name of the respondent / defendant]        ... [Respondent / Defendant]
+
+[In a High Court, where required:
+To,
+The Deputy Registrar, [Appellate Side / Original Side],
+High Court of [State], [Place].]
+
+Please enter my appearance on behalf of the [Petitioner /
+Respondent / Plaintiff / Defendant / Accused] ([Name of the party])
+in the above case, as I have been duly instructed in that behalf.
+
+Place: [Place]          Dated: [Date]
+
+                                        [Name of the advocate]
+                                        Counsel for [the party]
+Enrolment No.: [Enrolment number]</pre>
+<h2>Parts of a memo of appearance</h2>
+<table>
+<tr><th>Part</th><th>What to write</th></tr>
+<tr><td>Court and case number</td><td>The court and the number of the case, appeal or petition in which you appear.</td></tr>
+<tr><td>Cause title</td><td>Both parties with their roles, the party who brought the case first.</td></tr>
+<tr><td>Addressee</td><td>Optional. In a High Court, the officer of the registry the memo is addressed to, such as the Deputy Registrar.</td></tr>
+<tr><td>Party represented</td><td>The role and name of your client. DifAi will not draft the memo without the role.</td></tr>
+<tr><td>Statement</td><td>A request to enter your appearance, as you have been instructed.</td></tr>
+<tr><td>Signature block</td><td>Your name, "Counsel for" the party, and your enrolment number. DifAi will not draft the memo without the advocate's name.</td></tr>
+</table>
+<h2>Memo of appearance and vakalatnama</h2>
+<table>
+<tr><th>Point</th><th>Rule</th></tr>
+<tr><td>Vakalatnama</td><td>The vakalatnama is the client's written authority appointing you. It is signed by the client and accepted by you. See the <a href="/vakalatnama-format">vakalatnama format</a>.</td></tr>
+<tr><td>Memo of appearance</td><td>The memo is your own notice to the court and registry that you appear. It is signed by you alone.</td></tr>
+<tr><td>Advocate engaged only to plead</td><td>Under Order III Rule 4 CPC, an advocate engaged only to plead must file a memorandum of appearance, signed by the advocate, stating the names of the parties, the party for whom the advocate appears, and the person who authorised the appearance. This does not apply where the advocate is engaged by another advocate already appointed to act for that party.</td></tr>
+<tr><td>Caveats and notices</td><td>A memo is commonly filed when you appear for a caveator or for a respondent on notice, so that the registry lists your name and serves papers on you.</td></tr>
+<tr><td>Court practice</td><td>High Courts and district courts have their own rules on when a memo is needed and whom it is addressed to. Follow your court's practice.</td></tr>
+</table>
+<p>If you appear for a caveator, see the <a href="/caveat-petition-format">caveat petition format</a>. Once your name is on record, track the listings through <a href="/ecourts-case-status">eCourts case status</a>.</p>
+<h2>Memo of appearance format in Word, PDF, Tamil or Hindi</h2>
+<p>DifAi gives the finished memo as a Word file and as a PDF. A memo filed in a district court or other court below the High Court can also be translated into any of 11 Indian languages: Hindi, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Bengali, Punjabi, Odia and Assamese. A memo filed in a High Court stays in English.</p>
+<h2>Draft it in DifAi</h2>
+<p>Give DifAi the case number, the parties, the party you appear for and your enrolment number. It sets the cause title in the right order, asks for anything missing and never invents facts: a detail you have not given stays as a marked blank. Download it in Word or PDF, and add the case to your <a href="/advocate-diary">advocate diary</a>.</p>`,
+    faq: [
+      { q: 'What is the difference between a vakalatnama and a memo of appearance?', a: 'A vakalatnama is the client\'s authority appointing the advocate, signed by the client. A memo of appearance is the advocate\'s own notice that he or she appears for a party, signed by the advocate.' },
+      { q: 'When is a memo of appearance mandatory in a civil suit?', a: 'Under Order III Rule 4 of the Code of Civil Procedure, 1908, an advocate engaged only to plead must file one before pleading, unless engaged by another advocate already appointed to act for that party.' },
+      { q: 'What details go in a memo of appearance?', a: 'The court, the case number, the cause title, the party you appear for, your name, the words Counsel for the party, your enrolment number, and the place and date.' },
+    ],
+    sources: [
+      { label: 'Code of Civil Procedure, 1908, Order III Rule 4 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/2191' },
+    ],
+    checkedAgainst: 'the Code of Civil Procedure, 1908, Order III Rule 4',
+    cta: 'Draft a memo of appearance with DifAi',
+  },
+  {
     slug: 'pricing',
     kind: 'hub',
     draft: !v4,
