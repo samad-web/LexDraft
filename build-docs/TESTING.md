@@ -1,4 +1,10 @@
 # Testing
+## SEO/AEO S1 BNS batch 2 (50 drafts) — 2026-12-01
+- All 76 Schedule rows hand-checked vs Gazette page images (158, 160-168, 171-172, 174, 181-182, 185, 188-189): all match.
+- CTR fixes: s.2 description padded to >=120; one-line sections (s.114) get a "where to read on" sentence to reach 40 words.
+- Sitemap test matched draft slugs as substrings (section-223-bns inside private-complaint-section-223-bnss): now matches whole URLs.
+- vitest seo: 3433 passed. Planned release ~2026-12-08.
+
 ## drafting-quality: offence table matches the Gazette — 2026-12-01 (owner: "fix the offence table")
 - apps/api/src/data/offence-kb.json corrected against the BNSS First Schedule (page images): 75 non-bailable + Court of Session; 117(2) bailable + any Magistrate; 137 bailable; 308 extortion non-bailable; 340(2) cognizable + bailable + MFC; 351(2) non-cognizable (State notifications flagged); 336 bailable -> conditional.
 - New src/lib/__tests__/offence-kb-gazette.test.ts: every BNS entry's cognizable/bailable vs the main Schedule row in apps/web/seo/statutes/bns.json (77 checks). It found 308, which the first cross-check had missed.

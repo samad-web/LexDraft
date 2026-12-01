@@ -70,10 +70,12 @@ function descriptionFor(s) {
     : 'The full text from the Gazette and the chapter it sits in.';
   const fits = (h) => `Section ${s.n} BNS${old}: ${h}. ${what}`.length <= 155;
   const h = trimWords(noDot(s.heading), fits) || noDot(s.heading).split(' ')[0];
-  const d = `Section ${s.n} BNS${old}: ${h}. ${what}`;
-  if (d.length >= 120) return d;
-  const longer = `${d} Bharatiya Nyaya Sanhita, 2023.`;
-  return longer.length <= 155 ? longer : `${d} From the Gazette.`;
+  let d = `Section ${s.n} BNS${old}: ${h}. ${what}`;
+  // pad short ones with plain facts, never past 155
+  for (const extra of [' Bharatiya Nyaya Sanhita, 2023.', ' It replaced the IPC from 1 July 2024.']) {
+    if (d.length < 120 && (d + extra).length <= 155) d += extra;
+  }
+  return d;
 }
 
 /** The 40-70 word quotable answer. */
@@ -93,7 +95,9 @@ function answerFor(s) {
   const text = s.text.replace(/^\d+\.\s*/, '').replace(/\n/g, ' ').split(/\s+/);
   const room = Math.max(8, 62 - words(lead));
   const quote = text.length > room ? `${text.slice(0, room).join(' ')}…` : text.join(' ');
-  return `${lead} “${quote}”`;
+  const a = `${lead} “${quote}”`;
+  // a one-line section (s.114 "Hurt") is short: add where to read on
+  return words(a) >= 40 ? a : `${a} The full text is below, with links to the sections before and after it.`;
 }
 
 function bodyFor(s, prev, next) {

@@ -153,7 +153,8 @@ describe('sitemap, llms.txt, 404', () => {
   it('sitemap lists home and exactly the published pages', () => {
     const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
     expect(locs).toEqual([`${ORIGIN}/`, ...published.map((p) => `${ORIGIN}/${p.slug}`)]);
-    for (const d of drafts) expect(sitemap).not.toContain(d.slug);
+    // whole URL: a draft slug can be the tail of a live one (section-223-bns / private-complaint-section-223-bnss)
+    for (const d of drafts) expect(sitemap).not.toContain(`${ORIGIN}/${d.slug}<`);
   });
   // Statute sections (hundreds) are reached through their Act index page, which is listed
   // (statute-section-pages plan, approved 2026-12-01); every other page is listed itself.
