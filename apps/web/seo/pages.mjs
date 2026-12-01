@@ -12229,7 +12229,6 @@ Enrolment No.: [Enrolment number]</pre>
     crumb: 'Stages of a civil suit',
     updated: '2026-12-01',
     published: '2026-12-01',
-    draft: true,
     title: 'Stages of a Civil Suit under the CPC | DifAi',
     description:
       'The stages of a civil suit under the CPC, from plaint and summons to written statement, issues, evidence, judgment, decree, appeal and execution.',
@@ -12302,7 +12301,6 @@ Enrolment No.: [Enrolment number]</pre>
     crumb: 'Restoration of suit',
     updated: '2026-12-01',
     published: '2026-12-01',
-    draft: true,
     title: 'Restoration of Suit: Order IX Rule 9 CPC | DifAi',
     description:
       'Restore a suit dismissed for default under Order IX Rule 9 CPC: show sufficient cause within 30 days (Article 122), with an appeal under Order XLIII.',
@@ -12376,7 +12374,6 @@ Enrolment No.: [Enrolment number]</pre>
     crumb: 'Abatement and substitution',
     updated: '2026-12-01',
     published: '2026-12-01',
-    draft: true,
     title: 'Abatement and Substitution: Order XXII CPC | DifAi',
     description:
       'Death of a party under Order XXII CPC: bring legal representatives on record within 90 days (Article 120), or set aside abatement in 60 days (Article 121).',
@@ -12441,7 +12438,6 @@ Enrolment No.: [Enrolment number]</pre>
     crumb: 'Execution of decree',
     updated: '2026-12-01',
     published: '2026-12-01',
-    draft: true,
     title: 'Execution of Decree: Order XXI CPC Explained | DifAi',
     description:
       'Execution of a decree under Order XXI CPC: which court executes, the Rule 11 application, modes under Section 51, objections, and the 12-year limit.',
@@ -12512,7 +12508,6 @@ Enrolment No.: [Enrolment number]</pre>
     crumb: 'How to file a vakalatnama',
     updated: '2026-12-01',
     published: '2026-12-01',
-    draft: true,
     title: 'How to File a Vakalatnama (Order III Rule 4) | DifAi',
     description:
       'How to file a vakalatnama under Order III Rule 4 CPC: who signs it, what it contains, the welfare fund stamp, changing advocates and a memo of appearance.',
@@ -12585,7 +12580,6 @@ Enrolment No.: [Enrolment number]</pre>
     crumb: 'Private complaint (223 BNSS)',
     updated: '2026-12-01',
     published: '2026-12-01',
-    draft: true,
     title: 'Private Complaint under Section 223 BNSS (Old 200) | DifAi',
     description:
       'Private complaint under Section 223 BNSS: sworn statement of the complainant, hearing the accused before cognizance, inquiry, then dismissal or process.',
@@ -12658,7 +12652,6 @@ Enrolment No.: [Enrolment number]</pre>
     crumb: 'Compounding (359 BNSS)',
     updated: '2026-12-01',
     published: '2026-12-01',
-    draft: true,
     title: 'Compounding of Offences under Section 359 BNSS | DifAi',
     description:
       'Section 359 BNSS (old 320 CrPC): which offences can be compounded with or without the court\'s permission, who may compound, and the effect of an acquittal.',
@@ -12729,7 +12722,6 @@ Enrolment No.: [Enrolment number]</pre>
     crumb: 'Police vs judicial custody',
     updated: '2026-12-01',
     published: '2026-12-01',
-    draft: true,
     title: 'Police Custody vs Judicial Custody under BNSS | DifAi',
     description:
       'Police custody under Section 187 BNSS: up to 15 days, in parts within the first 40 or 60 days. Judicial custody runs to the 60 or 90-day limit.',
@@ -12799,7 +12791,6 @@ Enrolment No.: [Enrolment number]</pre>
     crumb: 'Plea bargaining (BNSS)',
     updated: '2026-12-01',
     published: '2026-12-01',
-    draft: true,
     title: 'Plea Bargaining under BNSS: Sections 289 to 300 | DifAi',
     description:
       'Plea bargaining under BNSS: offences up to 7 years, apply within 30 days of framing of charge, reduced sentence for a settlement, and a final judgment.',
@@ -12868,7 +12859,6 @@ Enrolment No.: [Enrolment number]</pre>
     crumb: 'Charge sheet (193 BNSS)',
     updated: '2026-12-01',
     published: '2026-12-01',
-    draft: true,
     title: 'Charge Sheet under Section 193 BNSS (Old 173 CrPC) | DifAi',
     description:
       'Charge sheet under Section 193 BNSS: what the police report contains, the 90-day progress update to the victim, further investigation, and default bail.',
