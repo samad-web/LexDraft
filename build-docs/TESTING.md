@@ -1,4 +1,8 @@
 # Testing
+## SEO/AEO S1 BNS batch 3 (50 drafts, ss.50-166 offences) — 2026-12-01
+- All 59 Schedule rows hand-checked vs Gazette pages 158-169: all match (incl. s.56 public-servant sub-row at the top of p.159).
+- vitest seo: 4083 passed.
+
 ## SEO/AEO S1 BNS batch 2 (50 drafts) — 2026-12-01
 - All 76 Schedule rows hand-checked vs Gazette page images (158, 160-168, 171-172, 174, 181-182, 185, 188-189): all match.
 - CTR fixes: s.2 description padded to >=120; one-line sections (s.114) get a "where to read on" sentence to reach 40 words.
