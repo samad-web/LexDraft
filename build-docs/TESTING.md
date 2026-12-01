@@ -1,4 +1,8 @@
 # Testing
+## SEO/AEO P2-D High Court pages (4) as drafts — 2026-12-01
+- Read-only on prod (raw eCourts client, no DB write): HC list has all 6 planned courts; benches read; real case history fetched for KAHC010054082023, KLHC010849332022, APHC010067752022 (+3 Madras earlier). Delhi/Bombay: no public CNR found, so held.
+- vitest seo: 1900 passed. Preview + POINTS-TO-CHECK in LEXDRAFT/sales/hc-pages-preview.
+
 ## SEO/AEO guides batch 4 (10) as drafts — 2026-12-01
 - 10 guides (O.VII R.11, res judicata, O.VI R.17, O.XXXIX R.1-2, s.12A CCA, s.35 BNSS, s.187 BNSS, s.143A NI Act, discharge vs acquittal, DV Act reliefs); every section checked against the Act.
 - Free-trial guard caught "14-day rule in Rule 18" in a description: reworded the page (guard kept). Then description 161 chars: shortened.

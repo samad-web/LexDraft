@@ -10852,6 +10852,246 @@ ADVOCATE / NOTARY PUBLIC</pre>
     cta: 'Draft your next matter in DifAi',
   },
   {
+    slug: 'madras-high-court-case-status',
+    kind: 'guide',
+    nav: null,
+    crumb: 'Madras High Court status',
+    updated: '2026-12-01',
+    published: '2026-12-01',
+    draft: true,
+    title: 'Madras High Court Case Status by CNR | DifAi',
+    description:
+      'Check Madras High Court case status by CNR on eCourts for the Principal Bench at Chennai or the Madurai Bench, and track hearing dates in DifAi.',
+    h1: 'Madras High Court case status by CNR number',
+    answer:
+      'To check a Madras High Court case, open hcservices.ecourts.gov.in, choose Madras High Court and its bench, the Principal Bench at Chennai or the Madurai Bench, and search by the 16-character CNR number, case number or party name. Principal Bench CNR numbers begin with HCMA01. DifAi can track the case by CNR and update the next hearing date twice a day.',
+    body: `
+<h2>Madras High Court on eCourts</h2>
+<table>
+<tr><th>Point</th><th>Detail</th></tr>
+<tr><td>Name on eCourts</td><td>Madras High Court</td></tr>
+<tr><td>Territory</td><td>Tamil Nadu and the Union Territory of Puducherry</td></tr>
+<tr><td>Benches listed on eCourts</td><td><ul><li>Principal Bench of Madras High Court, at Chennai</li><li>Madurai Bench of Madras High Court, at Madurai</li></ul></td></tr>
+<tr><td>CNR number</td><td>16 characters. CNR numbers of the Principal Bench begin with <strong>HCMA01</strong>, followed by 10 digits that end with the year of filing.</td></tr>
+<tr><td>Where to search</td><td><a href="https://hcservices.ecourts.gov.in/" rel="noopener">hcservices.ecourts.gov.in</a> or the eCourts Services app</td></tr>
+</table>
+<h2>How to check the case status</h2>
+<ol>
+<li><strong>Open the High Court services site</strong> at hcservices.ecourts.gov.in, or the eCourts Services app.</li>
+<li><strong>Choose the court and bench:</strong> Madras High Court, then the bench. Pick the bench where the case was filed. A case at the Madurai Bench will not be found under the Principal Bench.</li>
+<li><strong>Search by CNR number</strong> if you have it: all 16 characters, without hyphens or spaces.</li>
+<li><strong>No CNR?</strong> Use Case Status and search by case type, number and year, by party name, by advocate name or by filing number. The result shows the CNR; note it for next time.</li>
+<li><strong>Type the captcha</strong> and open the case to see its status.</li>
+</ol>
+<h2>What the status shows</h2>
+<p>The next hearing date, the stage of the case, the bench and judge, the parties and advocates, the hearing history, and orders where the court has uploaded them.</p>
+<h2>Tracking Madras High Court cases in DifAi</h2>
+<ul>
+<li><strong>Add the CNR once.</strong> DifAi links the matter to the case on eCourts.</li>
+<li><strong>Twice a day,</strong> at 9 AM and 7 PM IST, DifAi checks eCourts and updates the next hearing date and stage.</li>
+<li><strong>One summary</strong> of what changed across all your cases after each check, and a reminder before each hearing.</li>
+<li><strong>If eCourts is down,</strong> DifAi retries every 30 minutes instead of giving up.</li>
+</ul>
+<h2>Rules to remember</h2>
+<ul>
+<li><strong>The CNR never changes</strong> for the life of the case, even when the case number does.</li>
+<li><strong>Use the right bench.</strong> A search under the wrong bench returns no record.</li>
+<li><strong>A case number is not a CNR.</strong> "WP 1234/2024" is searched under Case Status; only the 16-character code works in the CNR search.</li>
+</ul>
+<p>For District Court cases and SMS status, see <a href="/case-status-by-cnr-number">how to check case status by CNR number</a>; for automatic tracking, see <a href="/ecourts-case-status">eCourts case tracking in DifAi</a>.</p>`,
+    faq: [
+      { q: 'How do I check Madras High Court case status by CNR?', a: 'Open hcservices.ecourts.gov.in, choose Madras High Court and the bench, select the CNR Number search, enter the 16-character CNR without spaces, type the captcha and search.' },
+      { q: 'What do Madras High Court CNR numbers look like?', a: 'They are 16 characters. CNR numbers of the Principal Bench begin with HCMA01, followed by digits ending with the year of filing.' },
+      { q: 'Can DifAi track Madras High Court cases?', a: 'Yes. Add the case\'s CNR number to the matter and DifAi checks eCourts twice a day, updates the next hearing date and stage, and reminds you before each hearing.' },
+    ],
+    sources: [
+      { label: 'eCourts High Court services (hcservices.ecourts.gov.in)', url: 'https://hcservices.ecourts.gov.in/' },
+      { label: 'eCourts portal (ecourts.gov.in)', url: 'https://ecourts.gov.in/ecourts2.0/' },
+    ],
+    checkedAgainst: 'the eCourts High Court services on 1 December 2026',
+    cta: 'Track your High Court cases with DifAi',
+  },
+  {
+    slug: 'karnataka-high-court-case-status',
+    kind: 'guide',
+    nav: null,
+    crumb: 'Karnataka High Court status',
+    updated: '2026-12-01',
+    published: '2026-12-01',
+    draft: true,
+    title: 'Karnataka High Court Case Status by CNR | DifAi',
+    description:
+      'Check Karnataka High Court case status by CNR on eCourts for the Bengaluru, Dharwad or Kalaburagi bench, and track hearing dates in DifAi.',
+    h1: 'High Court of Karnataka case status by CNR number',
+    answer:
+      'To check a Karnataka High Court case, open hcservices.ecourts.gov.in, choose High Court of Karnataka and its bench, Bengaluru, Dharwad or Kalaburagi, and search by the 16-character CNR number, case number or party name. CNR numbers of the Principal Bench at Bengaluru begin with KAHC01. DifAi can track the case by CNR and update the next hearing date twice a day.',
+    body: `
+<h2>High Court of Karnataka on eCourts</h2>
+<table>
+<tr><th>Point</th><th>Detail</th></tr>
+<tr><td>Name on eCourts</td><td>High Court of Karnataka</td></tr>
+<tr><td>Territory</td><td>the State of Karnataka</td></tr>
+<tr><td>Benches listed on eCourts</td><td><ul><li>Principal Bench at Bengaluru</li><li>Bench at Dharwad</li><li>Bench at Kalaburagi</li></ul></td></tr>
+<tr><td>CNR number</td><td>16 characters. CNR numbers of the Principal Bench at Bengaluru begin with <strong>KAHC01</strong>, followed by 10 digits that end with the year of filing.</td></tr>
+<tr><td>Where to search</td><td><a href="https://hcservices.ecourts.gov.in/" rel="noopener">hcservices.ecourts.gov.in</a> or the eCourts Services app</td></tr>
+</table>
+<h2>How to check the case status</h2>
+<ol>
+<li><strong>Open the High Court services site</strong> at hcservices.ecourts.gov.in, or the eCourts Services app.</li>
+<li><strong>Choose the court and bench:</strong> High Court of Karnataka, then the bench. Pick the bench where the case was filed: Bengaluru, Dharwad or Kalaburagi. Each bench keeps its own case numbers.</li>
+<li><strong>Search by CNR number</strong> if you have it: all 16 characters, without hyphens or spaces.</li>
+<li><strong>No CNR?</strong> Use Case Status and search by case type, number and year, by party name, by advocate name or by filing number. The result shows the CNR; note it for next time.</li>
+<li><strong>Type the captcha</strong> and open the case to see its status.</li>
+</ol>
+<h2>What the status shows</h2>
+<p>The next hearing date, the stage of the case, the bench and judge, the parties and advocates, the hearing history, and orders where the court has uploaded them.</p>
+<h2>Tracking High Court of Karnataka cases in DifAi</h2>
+<ul>
+<li><strong>Add the CNR once.</strong> DifAi links the matter to the case on eCourts.</li>
+<li><strong>Twice a day,</strong> at 9 AM and 7 PM IST, DifAi checks eCourts and updates the next hearing date and stage.</li>
+<li><strong>One summary</strong> of what changed across all your cases after each check, and a reminder before each hearing.</li>
+<li><strong>If eCourts is down,</strong> DifAi retries every 30 minutes instead of giving up.</li>
+</ul>
+<h2>Rules to remember</h2>
+<ul>
+<li><strong>The CNR never changes</strong> for the life of the case, even when the case number does.</li>
+<li><strong>Use the right bench.</strong> A search under the wrong bench returns no record.</li>
+<li><strong>A case number is not a CNR.</strong> "WP 1234/2024" is searched under Case Status; only the 16-character code works in the CNR search.</li>
+</ul>
+<p>For District Court cases and SMS status, see <a href="/case-status-by-cnr-number">how to check case status by CNR number</a>; for automatic tracking, see <a href="/ecourts-case-status">eCourts case tracking in DifAi</a>.</p>`,
+    faq: [
+      { q: 'How do I check High Court of Karnataka case status by CNR?', a: 'Open hcservices.ecourts.gov.in, choose High Court of Karnataka and the bench, select the CNR Number search, enter the 16-character CNR without spaces, type the captcha and search.' },
+      { q: 'What do High Court of Karnataka CNR numbers look like?', a: 'They are 16 characters. CNR numbers of the Principal Bench at Bengaluru begin with KAHC01, followed by digits ending with the year of filing.' },
+      { q: 'Can DifAi track High Court of Karnataka cases?', a: 'Yes. Add the case\'s CNR number to the matter and DifAi checks eCourts twice a day, updates the next hearing date and stage, and reminds you before each hearing.' },
+    ],
+    sources: [
+      { label: 'eCourts High Court services (hcservices.ecourts.gov.in)', url: 'https://hcservices.ecourts.gov.in/' },
+      { label: 'eCourts portal (ecourts.gov.in)', url: 'https://ecourts.gov.in/ecourts2.0/' },
+    ],
+    checkedAgainst: 'the eCourts High Court services on 1 December 2026',
+    cta: 'Track your High Court cases with DifAi',
+  },
+  {
+    slug: 'kerala-high-court-case-status',
+    kind: 'guide',
+    nav: null,
+    crumb: 'Kerala High Court status',
+    updated: '2026-12-01',
+    published: '2026-12-01',
+    draft: true,
+    title: 'Kerala High Court Case Status by CNR | DifAi',
+    description:
+      'Check Kerala High Court case status by CNR on eCourts: the 16-character CNR, case number or party search, and tracking hearing dates in DifAi.',
+    h1: 'High Court of Kerala case status by CNR number',
+    answer:
+      'To check a Kerala High Court case, open hcservices.ecourts.gov.in, choose High Court of Kerala and its single bench at Ernakulam, and search by the 16-character CNR number, case number or party name. Kerala High Court CNR numbers begin with KLHC01. DifAi can track the case by CNR and update the next hearing date twice a day, with one summary of changes.',
+    body: `
+<h2>High Court of Kerala on eCourts</h2>
+<table>
+<tr><th>Point</th><th>Detail</th></tr>
+<tr><td>Name on eCourts</td><td>High Court of Kerala</td></tr>
+<tr><td>Territory</td><td>the State of Kerala and the Union Territory of Lakshadweep</td></tr>
+<tr><td>Benches listed on eCourts</td><td><ul><li>High Court of Kerala, at Ernakulam, Kochi (one seat, no other bench)</li></ul></td></tr>
+<tr><td>CNR number</td><td>16 characters. CNR numbers of the High Court begin with <strong>KLHC01</strong>, followed by 10 digits that end with the year of filing.</td></tr>
+<tr><td>Where to search</td><td><a href="https://hcservices.ecourts.gov.in/" rel="noopener">hcservices.ecourts.gov.in</a> or the eCourts Services app</td></tr>
+</table>
+<h2>How to check the case status</h2>
+<ol>
+<li><strong>Open the High Court services site</strong> at hcservices.ecourts.gov.in, or the eCourts Services app.</li>
+<li><strong>Choose the court and bench:</strong> High Court of Kerala, then the bench. The High Court of Kerala sits only at Ernakulam, so there is one bench to choose.</li>
+<li><strong>Search by CNR number</strong> if you have it: all 16 characters, without hyphens or spaces.</li>
+<li><strong>No CNR?</strong> Use Case Status and search by case type, number and year, by party name, by advocate name or by filing number. The result shows the CNR; note it for next time.</li>
+<li><strong>Type the captcha</strong> and open the case to see its status.</li>
+</ol>
+<h2>What the status shows</h2>
+<p>The next hearing date, the stage of the case, the bench and judge, the parties and advocates, the hearing history, and orders where the court has uploaded them.</p>
+<h2>Tracking High Court of Kerala cases in DifAi</h2>
+<ul>
+<li><strong>Add the CNR once.</strong> DifAi links the matter to the case on eCourts.</li>
+<li><strong>Twice a day,</strong> at 9 AM and 7 PM IST, DifAi checks eCourts and updates the next hearing date and stage.</li>
+<li><strong>One summary</strong> of what changed across all your cases after each check, and a reminder before each hearing.</li>
+<li><strong>If eCourts is down,</strong> DifAi retries every 30 minutes instead of giving up.</li>
+</ul>
+<h2>Rules to remember</h2>
+<ul>
+<li><strong>The CNR never changes</strong> for the life of the case, even when the case number does.</li>
+<li><strong>Use the right bench.</strong> A search under the wrong bench returns no record.</li>
+<li><strong>A case number is not a CNR.</strong> "WP 1234/2024" is searched under Case Status; only the 16-character code works in the CNR search.</li>
+</ul>
+<p>For District Court cases and SMS status, see <a href="/case-status-by-cnr-number">how to check case status by CNR number</a>; for automatic tracking, see <a href="/ecourts-case-status">eCourts case tracking in DifAi</a>.</p>`,
+    faq: [
+      { q: 'How do I check High Court of Kerala case status by CNR?', a: 'Open hcservices.ecourts.gov.in, choose High Court of Kerala and the bench, select the CNR Number search, enter the 16-character CNR without spaces, type the captcha and search.' },
+      { q: 'What do High Court of Kerala CNR numbers look like?', a: 'They are 16 characters. CNR numbers of the High Court begin with KLHC01, followed by digits ending with the year of filing.' },
+      { q: 'Can DifAi track High Court of Kerala cases?', a: 'Yes. Add the case\'s CNR number to the matter and DifAi checks eCourts twice a day, updates the next hearing date and stage, and reminds you before each hearing.' },
+    ],
+    sources: [
+      { label: 'eCourts High Court services (hcservices.ecourts.gov.in)', url: 'https://hcservices.ecourts.gov.in/' },
+      { label: 'eCourts portal (ecourts.gov.in)', url: 'https://ecourts.gov.in/ecourts2.0/' },
+    ],
+    checkedAgainst: 'the eCourts High Court services on 1 December 2026',
+    cta: 'Track your High Court cases with DifAi',
+  },
+  {
+    slug: 'andhra-pradesh-high-court-case-status',
+    kind: 'guide',
+    nav: null,
+    crumb: 'AP High Court status',
+    updated: '2026-12-01',
+    published: '2026-12-01',
+    draft: true,
+    title: 'Andhra Pradesh High Court Case Status by CNR | DifAi',
+    description:
+      'Check Andhra Pradesh High Court case status by CNR on eCourts: the CNR, case number or party search, and tracking hearing dates in DifAi.',
+    h1: 'High Court of Andhra Pradesh case status by CNR number',
+    answer:
+      'To check an Andhra Pradesh High Court case, open hcservices.ecourts.gov.in, choose High Court of Andhra Pradesh and its Principal Bench at Amaravati, and search by the 16-character CNR number, case number or party name. Its CNR numbers begin with APHC01. DifAi can track the case by CNR and update the next hearing date twice a day.',
+    body: `
+<h2>High Court of Andhra Pradesh on eCourts</h2>
+<table>
+<tr><th>Point</th><th>Detail</th></tr>
+<tr><td>Name on eCourts</td><td>High Court of Andhra Pradesh</td></tr>
+<tr><td>Territory</td><td>the State of Andhra Pradesh</td></tr>
+<tr><td>Benches listed on eCourts</td><td><ul><li>Principal Bench, at Amaravati</li></ul></td></tr>
+<tr><td>CNR number</td><td>16 characters. CNR numbers of the High Court begin with <strong>APHC01</strong>, followed by 10 digits that end with the year of filing.</td></tr>
+<tr><td>Where to search</td><td><a href="https://hcservices.ecourts.gov.in/" rel="noopener">hcservices.ecourts.gov.in</a> or the eCourts Services app</td></tr>
+</table>
+<h2>How to check the case status</h2>
+<ol>
+<li><strong>Open the High Court services site</strong> at hcservices.ecourts.gov.in, or the eCourts Services app.</li>
+<li><strong>Choose the court and bench:</strong> High Court of Andhra Pradesh, then the bench. eCourts lists one bench for this High Court, the Principal Bench at Amaravati.</li>
+<li><strong>Search by CNR number</strong> if you have it: all 16 characters, without hyphens or spaces.</li>
+<li><strong>No CNR?</strong> Use Case Status and search by case type, number and year, by party name, by advocate name or by filing number. The result shows the CNR; note it for next time.</li>
+<li><strong>Type the captcha</strong> and open the case to see its status.</li>
+</ol>
+<h2>What the status shows</h2>
+<p>The next hearing date, the stage of the case, the bench and judge, the parties and advocates, the hearing history, and orders where the court has uploaded them.</p>
+<h2>Tracking High Court of Andhra Pradesh cases in DifAi</h2>
+<ul>
+<li><strong>Add the CNR once.</strong> DifAi links the matter to the case on eCourts.</li>
+<li><strong>Twice a day,</strong> at 9 AM and 7 PM IST, DifAi checks eCourts and updates the next hearing date and stage.</li>
+<li><strong>One summary</strong> of what changed across all your cases after each check, and a reminder before each hearing.</li>
+<li><strong>If eCourts is down,</strong> DifAi retries every 30 minutes instead of giving up.</li>
+</ul>
+<h2>Rules to remember</h2>
+<ul>
+<li><strong>The CNR never changes</strong> for the life of the case, even when the case number does.</li>
+<li><strong>Use the right bench.</strong> A search under the wrong bench returns no record.</li>
+<li><strong>A case number is not a CNR.</strong> "WP 1234/2024" is searched under Case Status; only the 16-character code works in the CNR search.</li>
+</ul>
+<p>For District Court cases and SMS status, see <a href="/case-status-by-cnr-number">how to check case status by CNR number</a>; for automatic tracking, see <a href="/ecourts-case-status">eCourts case tracking in DifAi</a>.</p>`,
+    faq: [
+      { q: 'How do I check High Court of Andhra Pradesh case status by CNR?', a: 'Open hcservices.ecourts.gov.in, choose High Court of Andhra Pradesh and the bench, select the CNR Number search, enter the 16-character CNR without spaces, type the captcha and search.' },
+      { q: 'What do High Court of Andhra Pradesh CNR numbers look like?', a: 'They are 16 characters. CNR numbers of the High Court begin with APHC01, followed by digits ending with the year of filing.' },
+      { q: 'Can DifAi track High Court of Andhra Pradesh cases?', a: 'Yes. Add the case\'s CNR number to the matter and DifAi checks eCourts twice a day, updates the next hearing date and stage, and reminds you before each hearing.' },
+    ],
+    sources: [
+      { label: 'eCourts High Court services (hcservices.ecourts.gov.in)', url: 'https://hcservices.ecourts.gov.in/' },
+      { label: 'eCourts portal (ecourts.gov.in)', url: 'https://ecourts.gov.in/ecourts2.0/' },
+    ],
+    checkedAgainst: 'the eCourts High Court services on 1 December 2026',
+    cta: 'Track your High Court cases with DifAi',
+  },
+  {
     slug: 'pricing',
     kind: 'hub',
     draft: !v4,
