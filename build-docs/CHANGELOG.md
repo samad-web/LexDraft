@@ -1,4 +1,5 @@
 # Changelog
+- feat(seo-aeo): Mediation Act, 2023 section pages (57) from the Gazette as drafts; generator handles Acts without a predecessor.
 - feat(seo-aeo): all 170 BSA section pages + /bsa-sections published (owner "publish all" 2026-12-01). DEPLOYED (web only) 948daff: sitemap 1217, sign-in 400; IndexNow 200. Rollback lexdraft-web:prev-20261201-093547.
 - feat(seo-aeo): BSA section pages (170) built from the Gazette as drafts; BNSS gains 3 confirmed CrPC numbers.
 - fix(seo-aeo): related list shows a statute index only on its own Act's pages (BNSS index made the list 11 > 10). dd22ac1 had been deployed with this test failing: my deploy chain filtered test output instead of checking the exit code — now gated on the exit code.

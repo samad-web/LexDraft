@@ -93,6 +93,9 @@ def act_sections(path, last):
         # page, the digital-signature block: neither is part of the heading
         h = re.split(r"\s*(?:Digitally signed|Kshitiz)", h)[0]
         h = re.sub(r"\s*\b\d+ of \d{4}\.?", "", h)
+        # a margin heading is one phrase; on the last page the Schedule's own notes follow it
+        # ("Transitory provision. Amendment of Act ..."): keep the first sentence
+        h = re.split(r"(?<=[a-z])\. (?=[A-Z])", h)[0]
         s["heading"] = re.sub(r"\s{2,}", " ", h).rstrip(".").strip()
     return secs
 

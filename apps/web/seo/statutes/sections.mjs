@@ -48,6 +48,20 @@ const ACTS = [
         'The Bharatiya Sakshya Adhiniyam, 2023 (BSA) replaced the Indian Evidence Act, 1872 from 1 July 2024. It has 170 sections in 12 chapters. Each page below gives a section’s full text from the Gazette, the Evidence Act section it replaces where that is confirmed, and links to the sections before and after it.',
     },
   },
+  {
+    key: 'mediation-act', file: './mediation.json', short: 'Mediation Act', name: 'Mediation Act, 2023', actNo: 'Act 32 of 2023',
+    old: null, oldName: null, chapters: 11, table: null,
+    note: 'The Mediation Act, 2023 is being brought into force in stages by notification, starting 9 October 2023. Check that a section has been notified before relying on it.',
+    cta: 'Draft your next matter in DifAi',
+    index: {
+      title: 'Mediation Act, 2023: All Sections with Full Text | DifAi',
+      h1: 'Mediation Act, 2023 sections',
+      description:
+        'Every section of the Mediation Act, 2023 with its full text from the Gazette: pre-litigation mediation, mediated settlements and their enforcement.',
+      answer:
+        'The Mediation Act, 2023 (Act 32 of 2023) sets out how mediation works in India: pre-litigation mediation, the appointment and conduct of mediators, the time limit for completing mediation, and how a mediated settlement agreement is registered and enforced. It has 57 sections in 11 chapters. Each page below gives a section’s full text from the Gazette.',
+    },
+  },
 ];
 
 const UPDATED = '2026-12-01';
@@ -58,6 +72,8 @@ const lc1 = (s) => s.charAt(0).toLowerCase() + s.slice(1);
 const noDot = (s) => s.replace(/\.\s*$/, '');
 const list = (a) => (a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}`);
 const slugOf = (A, n) => `section-${n}-${A.key}`;
+// "Bharatiya Nyaya Sanhita, 2023 (BNS)"; no echo for a plain name ("Mediation Act, 2023")
+const named = (A) => (A.name.startsWith(A.short) ? A.name : `${A.name} (${A.short})`);
 
 /** "Cognizable." -> "cognizable"; long or conditional Schedule text -> a short phrase. */
 function cog(v) {
@@ -82,6 +98,7 @@ const offencePhrase = (o) => lc1(noDot(o).replace(/^Punishment for /i, ''));
 
 /** Old-law numbers, with the new sub-section where only part of the section matches. */
 const oldNums = (s) => s.old.map((o) => o.ipc);
+// Acts with no predecessor (Mediation Act, 2023) have `old: null`: no old-law rows or text.
 const oldLong = (s) => list(s.old.map((o) => `Section ${o.ipc}${o.bns ? ` (now Section ${o.bns})` : ''}`));
 // Summary text: a section that merged many old sections (BNS 179 merged 11) is condensed;
 // the facts table on the page still lists every one.
@@ -112,7 +129,7 @@ function titleFor(A, s) {
 
 /** Description 120-155 characters. */
 function descriptionFor(A, s) {
-  const old = s.old.length ? ` (old ${A.old} ${oldNums(s).slice(0, 3).join(', ')}${s.old.length > 3 ? ' and more' : ''})` : '';
+  const old = A.old && s.old.length ? ` (old ${A.old} ${oldNums(s).slice(0, 3).join(', ')}${s.old.length > 3 ? ' and more' : ''})` : '';
   const what = s.schedule.length
     ? 'Punishment, cognizable or not, bailable or not, the trial court and the full text.'
     : 'The full text from the Gazette and the chapter it sits in.';
@@ -120,7 +137,7 @@ function descriptionFor(A, s) {
   const h = trimWords(noDot(s.heading), fits) || noDot(s.heading).split(' ')[0];
   let d = `Section ${s.n} ${A.short}${old}: ${h}. ${what}`;
   // pad short ones with plain facts, never past 155
-  for (const extra of [` ${A.name}.`, ` It replaced the ${A.old} from 1 July 2024.`, ` ${A.short}, 2023.`]) {
+  for (const extra of [` ${A.name}.`, ...(A.old ? [` It replaced the ${A.old} from 1 July 2024.`] : []), ` ${A.short}, 2023.`]) {
     if (d.length < 120 && (d + extra).length <= 155) d += extra;
   }
   return d;
@@ -128,18 +145,18 @@ function descriptionFor(A, s) {
 
 /** The 40-70 word quotable answer. */
 function answerFor(A, s) {
-  const old = s.old.length ? ` Old ${A.old}: ${oldShort(s)}.` : '';
+  const old = A.old && s.old.length ? ` Old ${A.old}: ${oldShort(s)}.` : '';
   if (s.schedule.length) {
     const r = s.schedule[0];
     const many = s.schedule.length > 1 ? ` The table below gives ${COUNT[s.schedule.length] ?? `all ${s.schedule.length}`} entries.` : '';
-    const core = `Section ${s.n} of the ${A.name} (${A.short}) deals with ${lc1(noDot(s.heading))}.${old} Under the First Schedule to the BNSS, ${offencePhrase(r.offence)} is ${cog(r.cognizable)}, ${bail(r.bailable)} and triable by ${court(r.triable)}`;
+    const core = `Section ${s.n} of the ${named(A)} deals with ${lc1(noDot(s.heading))}.${old} Under the First Schedule to the BNSS, ${offencePhrase(r.offence)} is ${cog(r.cognizable)}, ${bail(r.bailable)} and triable by ${court(r.triable)}`;
     const withPun = `${core}, with ${lc1(noDot(r.punishment))}.${many}`;
     let a = words(withPun) <= 70 ? withPun : `${core}.${many}`;
-    if (words(a) > 70) a = `Section ${s.n} of the ${A.name} (${A.short}) deals with ${lc1(noDot(s.heading))}.${old} The First Schedule to the BNSS says whether it is cognizable and bailable and which court tries it; the table below gives each entry.`;
+    if (words(a) > 70) a = `Section ${s.n} of the ${named(A)} deals with ${lc1(noDot(s.heading))}.${old} The First Schedule to the BNSS says whether it is cognizable and bailable and which court tries it; the table below gives each entry.`;
     if (words(a) < 40) a += ' The full text of the section and the First Schedule entries are below.';
     return a;
   }
-  const lead = `Section ${s.n} of the ${A.name} (${A.short}), in Chapter ${s.chapter}, is headed "${noDot(s.heading)}".${old} It reads:`;
+  const lead = `Section ${s.n} of the ${named(A)}, in Chapter ${s.chapter}, is headed "${noDot(s.heading)}".${old} It reads:`;
   const text = s.text.replace(/^\d+\.\s*/, '').replace(/\n/g, ' ').split(/\s+/);
   const room = Math.max(8, 62 - words(lead));
   const quote = text.length > room ? `${text.slice(0, room).join(' ')}…` : text.join(' ');
@@ -152,7 +169,7 @@ function bodyFor(A, s, prev, next) {
   const facts = [
     ['Act', `${A.name} (${A.actNo})`],
     ['Chapter', s.chapter],
-    [`Old ${A.old} section`, s.old.length ? oldLong(s) : `Not shown: see the ${A.table.label}`],
+    ...(A.old ? [[`Old ${A.old} section`, s.old.length ? oldLong(s) : `Not shown: see the ${A.table.label}`]] : []),
   ];
   if (s.schedule.length === 1) {
     const r = s.schedule[0];
@@ -176,7 +193,8 @@ ${s.schedule
   const guides = s.schedule.length
     ? '<p>What the classification means in practice: <a href="/bailable-vs-non-bailable-offence">bailable vs non-bailable offences</a>, <a href="/cognizable-vs-non-cognizable-offence">cognizable vs non-cognizable offences</a> and <a href="/bail-application-format">the bail application format</a>.</p>'
     : '';
-  return `
+  return `${A.note ? `
+<p class="note">${esc(A.note)}</p>` : ''}
 <h2>Section ${s.n} ${A.short} at a glance</h2>
 <table>${factRows}</table>
 <h2>Text of Section ${s.n}</h2>
@@ -185,7 +203,7 @@ ${sched}
 ${guides}
 <h2>Nearby sections</h2>
 <p>${nav.join(' · ')}</p>
-<p>Every section: <a href="/${A.key}-sections">${A.short} sections list</a>. Old ${A.old} numbers: <a href="/${A.table.slug}">${A.table.label}</a>.</p>`;
+<p>Every section: <a href="/${A.key}-sections">${A.short} sections list</a>.${A.table ? ` Old ${A.old} numbers: <a href="/${A.table.slug}">${A.table.label}</a>.` : ''}</p>`;
 }
 
 function faqFor(A, s) {
@@ -203,7 +221,7 @@ function faqFor(A, s) {
       a: s.schedule.map((r) => `${noDot(r.offence)}: ${lc1(noDot(r.punishment))}.`).join(' ').slice(0, 600),
     });
   }
-  if (s.old.length) {
+  if (A.old && s.old.length) {
     faq.push({
       q: `What was Section ${s.n} ${A.short} in the ${A.old}?`,
       a: `In the ${A.oldName}: ${oldLong(s)}. The ${A.short} replaced the ${A.old} from 1 July 2024.`,
@@ -266,9 +284,9 @@ export function sectionPages() {
         ...(anyLive ? {} : { draft: true }),
         title: A.index.title,
         description: A.index.description,
-        h1: `${A.name.replace(/, \d{4}$/, '')} (${A.short}) sections`,
+        h1: A.index.h1 ?? `${A.name.replace(/, \d{4}$/, '')} (${A.short}) sections`,
         answer: A.index.answer,
-        body: `<p>Open a section for its text${A.key === 'bns' ? ' and classification' : ''}. For the old-to-new numbers in one table, see the <a href="/${A.table.slug}">${A.table.label}</a>.</p>`,
+        body: `<p>Open a section for its text${A.key === 'bns' ? ' and classification' : ''}.${A.table ? ` For the old-to-new numbers in one table, see the <a href="/${A.table.slug}">${A.table.label}</a>.` : ''}</p>`,
       },
       ...pages,
     );

@@ -1,4 +1,10 @@
 # Testing
+## SEO/AEO Mediation Act, 2023 section pages (57 drafts) — 2026-12-01
+- Gazette 2023/248775 (reachable; India Code and legislative.gov.in block automated fetches — owner asked to download Limitation Act, CPC, Constitution, and current RERA/IBC/CPA copies). 57/57 sections, 0 invalid.
+- Fixed: last section's heading absorbed the Schedule's margin notes (headings now keep their first sentence; no BNS/BNSS/BSA heading affected). Generator supports Acts with no predecessor (old: null), drops "(Mediation Act)" echo, adds a staged-commencement note.
+- IBC 2016 / CPA 2019 Gazette texts NOT used: amended since; need current official copies.
+- vitest seo: all pass (exit 0).
+
 ## SEO/AEO S3 BSA section pages (170 drafts) — 2026-12-01
 - Gazette 2023/250882. 170/170 sections, 0 invalid; 149 with a confirmed old Evidence Act number. BPR&D BSA table has columns new|old|subject (added --cmp-layout old-subject); subject accepted on similarity >0.6 OR >=60% of its words in the heading (wrapped subjects). Random sample of 30 mappings eye-checked: all correct.
 - Fixed: s.170 ran into THE SCHEDULE (stop now also matches a single "THE SCHEDULE"); "Cross-/examination" lost its hyphen (cross, counter added). Rebuild changed 3 BNSS sections (new confirmed CrPC numbers 109=104, 170=151, 292=265D — correct); BNS unchanged.

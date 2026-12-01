@@ -504,3 +504,19 @@ describe('BSA data from the Gazette', () => {
     expect(bsa.sections[143].heading).toMatch(/^Cross-examination/);
   });
 });
+
+describe('Mediation Act, 2023 data from the Gazette', () => {
+  const med = JSON.parse(readFileSync(new URL('./statutes/mediation.json', import.meta.url), 'utf8'));
+  it('has all 57 sections in order, each with a heading and text', () => {
+    expect(med.sections.map((s) => s.n)).toEqual(Array.from({ length: 57 }, (_, i) => i + 1));
+    for (const s of med.sections) expect(s.heading && s.text.length > 20, `s.${s.n}`).toBeTruthy();
+  });
+  it('the last heading does not absorb the Schedule margin notes ("Amendment of Act")', () => {
+    expect(med.sections[56].heading).toBe('Transitory provision');
+  });
+  it('pages carry the staged-commencement note and no old-law rows', () => {
+    const p = PAGES.find((x) => x.slug === 'section-5-mediation-act');
+    expect(p.body).toContain('brought into force in stages');
+    expect(p.body).not.toMatch(/Old (IPC|CrPC|null)/);
+  });
+});
