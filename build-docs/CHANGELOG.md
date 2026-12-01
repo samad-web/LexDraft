@@ -1,4 +1,5 @@
 # Changelog
+- feat(seo-aeo): remaining 208 BNS sections checked and added as drafts; fix(seo-aeo): BNS data — confirmed-only old IPC numbers, clean headings, hyphenation, s.358 tail (live pages 62, 80, 81, 190 etc. correct on next deploy).
 - feat(seo-aeo): BNS batch 3 (50 offence sections, ss.50-166) published 2026-12-01 (owner "publish all"). DEPLOYED (web only) 3451920: 150 section pages live, sitemap 306, sign-in 400; IndexNow 200. Rollback lexdraft-web:prev-20261201-085754.
 - feat(seo-aeo): BNS batch 2 (50 sections) checked and published 2026-12-01 (owner "publish all", chose not to wait a week). DEPLOYED (web only) 8d8aac0 08:51 UTC: 100 section pages live, sitemap 256, sign-in 400; IndexNow 200. Rollback lexdraft-web:prev-20261201-085124.
 - feat(seo-aeo): S1 pilot published (owner "publish all" 2026-12-01): 50 BNS section pages + /bns-sections index, linked from index.html. DEPLOYED (web only) d5e4216 07:30 UTC: pages 200, unreleased 404, sitemap 206, sign-in 400; IndexNow 200. Rollback lexdraft-web:prev-20261201-073018. llms/landing tests: sections reached via their index; related list 5 same-kind + 5 hubs.

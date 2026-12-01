@@ -41,6 +41,10 @@ const offencePhrase = (o) => lc1(noDot(o).replace(/^Punishment for /i, ''));
 /** Old IPC numbers, with the BNS sub-section where only part of the section matches. */
 const ipcNums = (s) => s.old.map((o) => o.ipc);
 const ipcLong = (s) => list(s.old.map((o) => `Section ${o.ipc}${o.bns ? ` (now Section ${o.bns})` : ''}`));
+// Summary text: a section that merged many IPC sections (s.179 merged 11) is condensed;
+// the facts table on the page still lists every one.
+const ipcShort = (s) =>
+  s.old.length > 4 ? `Sections ${s.old.slice(0, 3).map((o) => o.ipc).join(', ')} and ${s.old.length - 3} more` : ipcLong(s);
 const COUNT = ['', 'one', 'both', 'all three', 'all four', 'all five', 'all six', 'all seven', 'all eight'];
 
 // Words a title or description must not end on after trimming.
@@ -64,7 +68,7 @@ function titleFor(s) {
 
 /** Description 120-155 characters. */
 function descriptionFor(s) {
-  const old = s.old.length ? ` (old IPC ${ipcNums(s).join(', ')})` : '';
+  const old = s.old.length ? ` (old IPC ${ipcNums(s).slice(0, 3).join(', ')}${s.old.length > 3 ? ' and more' : ''})` : '';
   const what = s.schedule.length
     ? 'Punishment, cognizable or not, bailable or not, the trial court and the full text.'
     : 'The full text from the Gazette and the chapter it sits in.';
@@ -80,7 +84,7 @@ function descriptionFor(s) {
 
 /** The 40-70 word quotable answer. */
 function answerFor(s) {
-  const old = s.old.length ? ` Old IPC equivalent: ${ipcLong(s)}.` : '';
+  const old = s.old.length ? ` Old IPC: ${ipcShort(s)}.` : '';
   if (s.schedule.length) {
     const r = s.schedule[0];
     const many = s.schedule.length > 1 ? ` The table below gives ${COUNT[s.schedule.length] ?? `all ${s.schedule.length}`} entries.` : '';

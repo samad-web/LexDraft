@@ -9,6 +9,7 @@ Run: python -I extract_bns.py --act 250883.pdf --schedule bnss.pdf --ipc-map bns
 Every record is validated; the script exits non-zero on any failure (nothing half-right ships).
 """
 import argparse
+import difflib
 import hashlib
 import json
 import re
@@ -28,7 +29,10 @@ def clean(s):
     s = s.replace("­", "")
     s = re.sub(r"�([^�\s][^�\n]{0,80}?)�", "“\\1”", s)
     s = s.replace("�", "—")
-    s = re.sub(r"-\n(?=[a-z])", "", s)          # hyphenated line breaks
+    # A hyphen at a line break joins the word ("imprison-/ment"), except after a prefix
+    # that is really hyphenated ("one-/fourth", "non-/bailable", "self-/defence").
+    s = re.sub(r"\b(one|two|three|four|half|non|self|ill|well|so)-\n(?=[a-z])", r"\1-", s, flags=re.I)
+    s = re.sub(r"-\n(?=[a-z])", "", s)
     s = re.sub(r"\s*\n\s*", " ", s)
     return re.sub(r"\s{2,}", " ", s).strip()
 
@@ -73,13 +77,20 @@ def act_sections(path, last):
         elif cur is not None:
             cur["text"] += ("\n" if PARA.match(t) else " ") + t
     secs = [s for s in secs if s["n"] <= last]
+    if secs:  # the Act ends with the signing officer's line, which is not part of the last section
+        secs[-1]["text"] = re.split(r"[\s—–-]*(?:[A-Z][A-Z .]+,\s*)?Joint Secretary", secs[-1]["text"])[0].rstrip()
     # heading = margin-note lines from this section's start down to the next start on the page
     for i, s in enumerate(secs):
         pno, y0 = s.pop("_at")
         nxt = secs[i + 1].get("_at") if i + 1 < len(secs) else None
         stop = nxt[1] - 3 if nxt and nxt[0] == pno else 1e9
         ln = [n[2] for n in notes if n[0] == pno and y0 - 3 <= n[1] < stop]
-        s["heading"] = clean("\n".join(ln)).rstrip(".").strip()
+        h = clean("\n".join(ln))
+        # the margin also carries citations of other Acts ("28 of 1961") and, on the last
+        # page, the digital-signature block: neither is part of the heading
+        h = re.split(r"\s*(?:Digitally signed|Kshitiz)", h)[0]
+        h = re.sub(r"\s*\b\d+ of \d{4}\.?", "", h)
+        s["heading"] = re.sub(r"\s{2,}", " ", h).rstrip(".").strip()
     return secs
 
 
@@ -172,11 +183,27 @@ def schedule_rows(path):
     return rows
 
 
-def ipc_map(path, table=None, sanhita=None):
-    """BNS section -> old IPC sections, the union of three sources: `path`, the handbook map
-    (Act numbering); `table`, our published IPC-to-BNS table (IPC<TAB>BNS); `sanhita`, the
-    app's apps/api/src/data/sanhita-map.json. (The official correspondence table uses the
-    Bill's numbering, not the Act's, so it is not used.)"""
+def cmp_map(path):
+    """The BPR&D BNS-IPC correspondence table (text of the PDF): BNS section -> IPC numbers in
+    its IPC column. Rows look like "94   Concealment of birth by secret   318  No change."."""
+    # IPC column: after 2+ spaces, or 1 space when 2+ spaces follow ("child under 369   No change")
+    row = re.compile(r"^(\d{1,3})(?:\s*\(\d+\))?\s+(\S.*?)\s+"
+                     r"((?:\d{1,3}[A-Z]{0,2}(?:\s*\(\d+\))?(?:\s*,\s*|\s+and\s+|\s*-\s*)?)+)(?:\s{2,}|$)")
+    rows = []
+    for line in open(path, encoding="cp1252", errors="replace"):
+        m = row.match(line.replace("", "").strip())  # page breaks start some lines
+        if m:
+            rows.append((int(m.group(1)), m.group(2).strip().rstrip(".").lower(),
+                         set(re.findall(r"(?<![\d(])\d{1,3}[A-Z]{0,2}", m.group(3)))))
+    return rows
+
+
+def ipc_map(path, table=None, sanhita=None, cmp=None, heads=None):
+    """BNS section -> old IPC sections. Checked sources are used as they are: `table`, our
+    published IPC-to-BNS table (IPC<TAB>BNS), and `sanhita`, the app's sanhita-map.json.
+    The handbook map (`path`) has copy errors (its footnote for s.80 dowry death repeats
+    s.78's "354D"), so a handbook number is kept only when the official BPR&D
+    correspondence table (`cmp`, Act numbering) also gives it for that section."""
     sec = re.compile(r"(?<![\d(])\d{1,3}[A-Z]*")   # "376(1)" -> "376", never the "1"
     full = re.compile(r"(?<![\d(])\d{1,3}(?:\(\d+\))?")  # BNS refs with their sub-section
     key = lambda s: (int(re.match(r"\d+", s).group()), s)
@@ -188,11 +215,23 @@ def ipc_map(path, table=None, sanhita=None):
             cur[ipc] = sub            # "34" -> "3(5)": the IPC section is only part of s.3
         else:
             cur.setdefault(ipc, "")
+    confirm = {}
+    for n_, subj, ipcs in cmp_map(cmp) if cmp else []:
+        confirm.setdefault(n_, set()).update(ipcs)
+        # a row whose subject is the section's own heading is reliable on its own
+        h = (heads or {}).get(n_, "")
+        if h and difflib.SequenceMatcher(None, subj[:40], h.lower()[:40]).ratio() > 0.6:
+            for ipc in ipcs:
+                add(n_, ipc)
     for line in open(path, encoding="utf8"):
         parts = [p.strip() for p in line.split("|")]
         if len(parts) >= 3 and parts[0].isdigit():
-            for ipc in sec.findall(parts[2].split("IPC")[0]) if parts[2] else []:
-                add(int(parts[0]), ipc)
+            # "Section 178 of BNS merges Sections 230, ... of IPC": drop the BNS's own number
+            note = re.sub(r"Section\s+\d+[A-Z]?\s*(?:\(\d+\))?\s*(?:,\s*|\s+of\s+)?BNS\b,?", "", parts[2])
+            n = int(parts[0])
+            for ipc in sec.findall(note.split("IPC")[0]) if note else []:
+                if ipc in confirm.get(n, set()):
+                    add(n, ipc)
     for line in open(table, encoding="utf8") if table else []:
         ipc_s, _, bns = line.rstrip("\n").partition("\t")
         ipcs, refs = sec.findall(ipc_s), full.findall(bns)
@@ -251,13 +290,14 @@ def main():
     ap.add_argument("--ipc-map", required=True)
     ap.add_argument("--ipc-table")
     ap.add_argument("--sanhita-map")
+    ap.add_argument("--cmp")
     ap.add_argument("--overrides")
     ap.add_argument("--out", required=True)
     ap.add_argument("--last", type=int, default=358)
     a = ap.parse_args()
     secs = act_sections(a.act, a.last)
     rows = schedule_rows(a.schedule)
-    ipc = ipc_map(a.ipc_map, a.ipc_table, a.sanhita_map)
+    ipc = ipc_map(a.ipc_map, a.ipc_table, a.sanhita_map, a.cmp, {s["n"]: s["heading"] for s in secs})
     errs = validate(secs, rows, a.last)
     # Act-text errors stop the build. A bad Schedule row holds back only its section, until
     # schedule_overrides.json gives that section's rows, hand-checked against the Gazette.

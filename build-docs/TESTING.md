@@ -1,4 +1,9 @@
 # Testing
+## SEO/AEO S1 BNS remaining 208 sections (drafts) + data fixes — 2026-12-01
+- All 209 remaining Schedule rows hand-checked vs Gazette pages 169-189 (new: 173, 175, 176, 177, 180, 187): all match. Every Schedule row of the BNS is now eye-checked.
+- Data bugs found and fixed: (1) old-IPC parser took the BNS's own number ("Section 178 of BNS merges ..."); (2) handbook map has copy errors (s.80 dowry death -> 354D, s.81 -> 509: repeated footnotes) — handbook numbers now kept only when the BPR&D correspondence table (Act numbering, verified 102/149 subject matches) agrees; heading-matched correspondence rows added. 257/358 sections now have a confirmed old IPC number (was 310 incl. unconfirmed); (3) margin citations in headings ("28 of 1961") and the Gazette signature block in s.358's heading; (4) signing officer line at the end of s.358's text; (5) "one-/fourth" joined as "onefourth" (10 sections).
+- New seo.test guards for each of these. vitest seo: 6003 passed.
+
 ## SEO/AEO S1 BNS batch 3 (50 drafts, ss.50-166 offences) — 2026-12-01
 - All 59 Schedule rows hand-checked vs Gazette pages 158-169: all match (incl. s.56 public-servant sub-row at the top of p.159).
 - vitest seo: 4083 passed.

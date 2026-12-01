@@ -419,3 +419,35 @@ describe('P2-E IndexNow ping', async () => {
     expect(b.urlList).toEqual([`${ORIGIN}/`, `${ORIGIN}/why-difai`]);
   });
 });
+
+// Statute data guards (statutes/bns.json, built from the Gazette). Each one is a bug found
+// while building the BNS pages on 2026-12-01.
+describe('BNS data from the Gazette', () => {
+  const bns = JSON.parse(readFileSync(new URL('./statutes/bns.json', import.meta.url), 'utf8'));
+  it('has all 358 sections in order, each with a heading and text', () => {
+    expect(bns.sections.map((s) => s.n)).toEqual(Array.from({ length: 358 }, (_, i) => i + 1));
+    for (const s of bns.sections) expect(s.heading && s.text.length > 20, `s.${s.n}`).toBeTruthy();
+  });
+  it('headings carry no margin citations or signature text ("28 of 1961", "Digitally signed")', () => {
+    for (const s of bns.sections) expect(s.heading, `s.${s.n}`).not.toMatch(/\b\d+ of \d{4}\b|Digitally|Kshitiz/);
+  });
+  it('no section lists its own number as its old IPC section (handbook "Section 178 of BNS merges ...")', () => {
+    for (const s of bns.sections) expect(s.old.map((o) => o.ipc), `s.${s.n}`).not.toContain(String(s.n));
+  });
+  it('known mappings: 80 dowry death = 304B (the handbook says 354D), 81 = 493, 318(4) = 420', () => {
+    const old = (n) => bns.sections[n - 1].old.map((o) => o.ipc);
+    expect(old(80)).toEqual(['304B']);
+    expect(old(81)).toEqual(['493']);
+    expect(bns.sections[317].old).toContainEqual({ ipc: '420', bns: '318(4)' });
+  });
+  it('the last section ends with the Act, not the signing officer', () => {
+    expect(bns.sections[357].text).not.toMatch(/Joint Secretary|Legislative Counsel/);
+  });
+  it('no number dropped from a punishment, no merged Schedule values', () => {
+    for (const s of bns.sections)
+      for (const r of s.schedule) {
+        expect(r.punishment, `${r.section}`).not.toMatch(/\b(for|to|than|of)\s+(years?|months?|lakh|rupees)\b/);
+        expect(r.cognizable + r.bailable, `${r.section}`).not.toMatch(/(Cognizable|Bailable)\.\s+(Non-)?(Cognizable|Bailable)\./i);
+      }
+  });
+});

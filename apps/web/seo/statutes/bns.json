@@ -15,7 +15,14 @@
    "heading": "Short title, commencement and application",
    "chapter": "I",
    "text": "1. (1) This Act may be called the Bharatiya Nyaya Sanhita, 2023.\n(2) It shall come into force on such date as the Central Government may, by notification in the Official Gazette, appoint, and different dates may be appointed for different provisions of this Sanhita.\n(3) Every person shall be liable to punishment under this Sanhita and not otherwise for every act or omission contrary to the provisions thereof, of which he shall be guilty within India.\n(4) Any person liable, by any law for the time being in force in India, to be tried for an offence committed beyond India shall be dealt with according to the provisions of this Sanhita for any act committed beyond India in the same manner as if such act had been committed within India.\n(5) The provisions of this Sanhita shall also apply to any offence committed by—\n(a) any citizen of India in any place without and beyond India;\n(b) any person on any ship or aircraft registered in India wherever it may be;\n(c) any person in any place without and beyond India committing offence targeting a computer resource located in India.\nExplanation.—In this section, the word “offence” includes every act committed outside India which, if committed in India, would be punishable under this Sanhita. Illustration. A, who is a citizen of India, commits a murder in any place without and beyond India. He can be tried and convicted of murder in any place in India in which he may be found.\n(6) Nothing in this Sanhita shall affect the provisions of any Act for punishing mutiny and desertion of officers, soldiers, sailors or airmen in the service of the Government of India or the provisions of any special or local law.",
-   "old": [],
+   "old": [
+    {
+     "ipc": "4"
+    },
+    {
+     "ipc": "5"
+    }
+   ],
    "schedule": []
   },
   {
@@ -35,6 +42,18 @@
     {
      "ipc": "34",
      "bns": "3(5)"
+    },
+    {
+     "ipc": "35"
+    },
+    {
+     "ipc": "36"
+    },
+    {
+     "ipc": "37"
+    },
+    {
+     "ipc": "38"
     }
    ],
    "schedule": []
@@ -58,9 +77,6 @@
    "text": "5. The appropriate Government may, without the consent of the offender, commute any punishment under this Sanhita to any other punishment in accordance with section 474 of the Bharatiya Nagarik Suraksha Sanhita, 2023.\nExplanation.––For the purposes of this section the expression “appropriate Government” means,––\n(a) in cases where the sentence is a sentence of death or is for an offence against any law relating to a matter to which the executive power of the Union extends, the Central Government; and\n(b) in cases where the sentence (whether of death or not) is for an offence against any law relating to a matter to which the executive power of the State extends, the Government of the State within which the offender is sentenced.",
    "old": [
     {
-     "ipc": "54"
-    },
-    {
      "ipc": "55"
     }
    ],
@@ -71,11 +87,7 @@
    "heading": "Fractions of terms of punishment",
    "chapter": "II",
    "text": "6. In calculating fractions of terms of punishment, imprisonment for life shall be reckoned as equivalent to imprisonment for twenty years unless otherwise provided.",
-   "old": [
-    {
-     "ipc": "57"
-    }
-   ],
+   "old": [],
    "schedule": []
   },
   {
@@ -95,7 +107,11 @@
    "heading": "Amount of fine, liability in default of payment of fine, etc",
    "chapter": "II",
    "text": "8. (1) Where no sum is expressed to which a fine may extend, the amount of fine to which the offender is liable is unlimited, but shall not be excessive.\n(2) In every case of an offence––\n(a) punishable with imprisonment as well as fine, in which the offender is sentenced to a fine, whether with or without imprisonment;\n(b) punishable with imprisonment or fine, or with fine only, in which the offender is sentenced to a fine, it shall be competent to the Court which sentences such offender to direct by the sentence that, in default of payment of the fine, the offender shall suffer imprisonment for a certain term, in which imprisonment shall be in excess of any other imprisonment to which he may have been sentenced or to which he may be liable under a commutation of a sentence.\n(3) The term for which the Court directs the offender to be imprisoned in default of payment of a fine shall not exceed one-fourth of the term of imprisonment which is the maximum fixed for the offence, if the offence be punishable with imprisonment as well as fine.\n(4) The imprisonment which the Court imposes in default of payment of a fine or in default of community service may be of any description to which the offender might have been sentenced for the offence.\n(5) If the offence is punishable with fine or community service, the imprisonment which the Court imposes in default of payment of the fine or in default of community service shall be simple, and the term for which the Court directs the offender to be imprisoned, in default of payment of fine or in default of community service, shall not exceed,—\n(a) two months when the amount of the fine does not exceed five thousand rupees;\n(b) four months when the amount of the fine does not exceed ten thousand rupees; and\n(c) one year in any other case.\n(6) (a) The imprisonment which is imposed in default of payment of a fine shall terminate whenever that fine is either paid or levied by process of law;\n(b) If, before the expiration of the term of imprisonment fixed in default of payment, such a proportion of the fine be paid or levied that the term of imprisonment suffered in default of payment is not less than proportional to the part of the fine still unpaid, the imprisonment shall terminate. Illustration. A is sentenced to a fine of one thousand rupees and to four months’ imprisonment in default of payment. Here, if seven hundred and fifty rupees of the fine be paid or levied before the expiration of one month of the imprisonment, A will be discharged as soon as the first month has expired. If seven hundred and fifty rupees be paid or levied at the time of the expiration of the first month, or at any later time while A continues in imprisonment, A will be immediately discharged. If five hundred rupees of the fine be paid or levied before the expiration of two months of the imprisonment, A will be discharged as soon as the two months are completed. If five hundred rupees be paid or levied at the time of the expiration of those two months, or at any later time while A continues in imprisonment, A will be immediately discharged.\n(7) The fine, or any part thereof which remains unpaid, may be levied at any time within six years after the passing of the sentence, and if, under the sentence, the offender be liable to imprisonment for a longer period than six years, then at any time previous to the expiration of that period; and the death of the offender does not discharge from the liability any property which would, after his death, be legally liable for his debts.",
-   "old": [],
+   "old": [
+    {
+     "ipc": "63"
+    }
+   ],
    "schedule": []
   },
   {
@@ -115,7 +131,11 @@
    "heading": "Punishment of person guilty of one of several offences, judgment stating that it is doubtful of which",
    "chapter": "II",
    "text": "10. In all cases in which judgment is given that a person is guilty of one of several offences specified in the judgment, but that it is doubtful of which of these offences he is guilty, the offender shall be punished for the offence for which the lowest punishment is provided if the same punishment is not provided for all.",
-   "old": [],
+   "old": [
+    {
+     "ipc": "72"
+    }
+   ],
    "schedule": []
   },
   {
@@ -555,11 +575,7 @@
    "heading": "Abetment in India of offences outside India",
    "chapter": "IV",
    "text": "47. A person abets an offence within the meaning of this Sanhita who, in India, abets the commission of any act without and beyond India which would constitute an offence if committed in India. Illustration. A, in India, instigates B, a foreigner in country X, to commit a murder in that country, A is guilty of abetting murder.",
-   "old": [
-    {
-     "ipc": "108A"
-    }
-   ],
+   "old": [],
    "schedule": []
   },
   {
@@ -753,7 +769,7 @@
    "text": "57. Whoever abets the commission of an offence by the public generally or by any number or class of persons exceeding ten, shall be punished with imprisonment of either description for a term which may extend to seven years and with fine. Illustration. A affixes in a public place a placard instigating a sect consisting of more than ten members to meet at a certain time and place, for the purpose of attacking the members of an adverse sect, while engaged in a procession. A has committed the offence defined in this section.",
    "old": [
     {
-     "ipc": "117"
+     "ipc": "115"
     }
    ],
    "schedule": [
@@ -772,11 +788,7 @@
    "heading": "Concealing design to commit offence punishable with death or imprisonment for life",
    "chapter": "IV",
    "text": "58. Whoever intending to facilitate or knowing it to be likely that he will thereby facilitate the commission of an offence punishable with death or imprisonment for life, voluntarily conceals by any act or omission, or by the use of encryption or any other information hiding tool, the existence of a design to commit such offence or makes any representation which he knows to be false respecting such design shall,––\n(a) if that offence be committed, be punished with imprisonment of either description for a term which may extend to seven years; or\n(b) if the offence be not committed, with imprisonment of either description, for a term which may extend to three years, and shall also be liable to fine. Illustration. A, knowing that dacoity is about to be committed at B, falsely informs the Magistrate that a dacoity is about to be committed at C, a place in an opposite direction, and thereby misleads the Magistrate with intent to facilitate the commission of the offence. The dacoity is committed at B in pursuance of the design. A is punishable under this section.",
-   "old": [
-    {
-     "ipc": "118"
-    }
-   ],
+   "old": [],
    "schedule": [
     {
      "section": "58 (a)",
@@ -801,11 +813,7 @@
    "heading": "Public servant concealing design to commit offence which it is his duty to prevent",
    "chapter": "IV",
    "text": "59. Whoever, being a public servant, intending to facilitate or knowing it to be likely that he will thereby facilitate the commission of an offence which it is his duty as such public servant to prevent, voluntarily conceals, by any act or omission or by the use of encryption or any other information hiding tool, the existence of a design to commit such offence, or makes any representation which he knows to be false respecting such design shall,––\n(a) if the offence be committed, be punished with imprisonment of any description provided for the offence, for a term which may extend to one-half of the longest term of such imprisonment, or with such fine as is provided for that offence, or with both; or\n(b) if the offence be punishable with death or imprisonment for life, with imprisonment of either description for a term which may extend to ten years; or\n(c) if the offence be not committed, shall be punished with imprisonment of any description provided for the offence for a term which may extend to one-fourth part of the longest term of such imprisonment or with such fine as is provided for the offence, or with both. Illustration. A, an officer of police, being legally bound to give information of all designs to commit robbery which may come to his knowledge, and knowing that B designs to commit robbery, omits to give such information, with intent to so facilitate the commission of that offence. Here A has by an illegal omission concealed the existence of B’s design, and is liable to punishment according to the provision of this section.",
-   "old": [
-    {
-     "ipc": "119"
-    }
-   ],
+   "old": [],
    "schedule": [
     {
      "section": "59(a)",
@@ -838,11 +846,7 @@
    "heading": "Concealing design to commit offence punishable with imprisonment",
    "chapter": "IV",
    "text": "60. Whoever, intending to facilitate or knowing it to be likely that he will thereby facilitate the commission of an offence punishable with imprisonment, voluntarily conceals, by any act or illegal omission, the existence of a design to commit such offence, or makes any representation which he knows to be false respecting such design shall,––\n(a) if the offence be committed, be punished with imprisonment of the description provided for the offence, for a term which may extend to one-fourth; and\n(b) if the offence be not committed, to one-eighth, of the longest term of such imprisonment, or with such fine as is provided for the offence, or with both. Of criminal conspiracy",
-   "old": [
-    {
-     "ipc": "120"
-    }
-   ],
+   "old": [],
    "schedule": [
     {
      "section": "60(a)",
@@ -910,7 +914,7 @@
     {
      "section": "62",
      "offence": "Attempting to commit offence punishable with imprisonment for life, or imprisonment, and in such attempt doing any act towards the commission of the offence.",
-     "punishment": "One half of the imprisonment for life, or imprisonment not exceeding onehalf of the longest term, provided for the offence, or fine, or both.",
+     "punishment": "One half of the imprisonment for life, or imprisonment not exceeding one-half of the longest term, provided for the offence, or fine, or both.",
      "cognizable": "According as the offence is cognizable or non-cognizable.",
      "bailable": "According as the offence attempted by the offender is bailable or non-bailable.",
      "triable": "The court by which the offence attempted is triable."
@@ -964,9 +968,6 @@
    "chapter": "V",
    "text": "65. (1) Whoever, commits rape on a woman under sixteen years of age shall be punished with rigorous imprisonment for a term which shall not be less than twenty years, but which may extend to imprisonment for life, which shall mean imprisonment for the remainder of that person’s natural life, and shall also be liable to fine:\nProvided that such fine shall be just and reasonable to meet the medical expenses and rehabilitation of the victim:\nProvided further that any fine imposed under this sub-section shall be paid to the victim.\n(2) Whoever, commits rape on a woman under twelve years of age shall be punished with rigorous imprisonment for a term which shall not be less than twenty years, but which may extend to imprisonment for life, which shall mean imprisonment for the remainder of that person’s natural life, and with fine or with death:\nProvided that such fine shall be just and reasonable to meet the medical expenses and rehabilitation of the victim:\nProvided further that any fine imposed under this sub-section shall be paid to the victim.",
    "old": [
-    {
-     "ipc": "376"
-    },
     {
      "ipc": "376AB",
      "bns": "65(2)"
@@ -1038,11 +1039,7 @@
    "heading": "Sexual intercourse by a person in authority",
    "chapter": "V",
    "text": "68. Whoever, being—\n(a) in a position of authority or in a fiduciary relationship; or\n(b) a public servant; or\n(c) superintendent or manager of a jail, remand home or other place of custody established by or under any law for the time being in force, or a women’s or children’s institution; or\n(d) on the management of a hospital or being on the staff of a hospital, abuses such position or fiduciary relationship to induce or seduce any woman either in his custody or under his charge or present in the premises to have sexual intercourse with him, such sexual intercourse not amounting to the offence of rape, shall be punished with rigorous imprisonment of either description for a term which shall not be less than five years, but which may extend to ten years, and shall also be liable to fine.\nExplanation 1.—In this section, “sexual intercourse” shall mean any of the acts mentioned in clauses (a) to (d) of section 63.\nExplanation 2.—For the purposes of this section, Explanation 1 to section 63 shall also be applicable.\nExplanation 3.—“Superintendent”, in relation to a jail, remand home or other place of custody or a women’s or children’s institution, includes a person holding any other office in such jail, remand home, place or institution by virtue of which such person can exercise any authority or control over its inmates.\nExplanation 4.—The expressions “hospital” and “women’s or children’s institution” shall respectively have the same meanings as in clauses (b) and (d) of the Explanation to sub-section (2) of section 64.",
-   "old": [
-    {
-     "ipc": "376C"
-    }
-   ],
+   "old": [],
    "schedule": [
     {
      "section": "68",
@@ -1078,9 +1075,6 @@
    "text": "70. (1) Where a woman is raped by one or more persons constituting a group or acting in furtherance of a common intention, each of those persons shall be deemed to have committed the offence of rape and shall be punished with rigorous imprisonment for a term which shall not be less than twenty years, but which may extend to imprisonment for life which shall mean imprisonment for the remainder of that person’s natural life, and with fine:\nProvided that such fine shall be just and reasonable to meet the medical expenses and rehabilitation of the victim:\nProvided further that any fine imposed under this sub-section shall be paid to the victim.\n(2) Where a woman under eighteen years of age is raped by one or more persons constituting a group or acting in furtherance of a common intention, each of those persons shall be deemed to have committed the offence of rape and shall be punished with imprisonment for life, which shall mean imprisonment for the remainder of that person’s natural life, and with fine, or with death:\nProvided that such fine shall be just and reasonable to meet the medical expenses and rehabilitation of the victim:\nProvided further that any fine imposed under this sub-section shall be paid to the victim.",
    "old": [
     {
-     "ipc": "376"
-    },
-    {
      "ipc": "376D",
      "bns": "70(1)"
     }
@@ -1109,11 +1103,7 @@
    "heading": "Punishment for repeat offenders",
    "chapter": "V",
    "text": "71. Whoever has been previously convicted of an offence punishable under section 64 or section 65 or section 66 or section 70 and is subsequently convicted of an offence punishable under any of the said sections shall be punished with imprisonment for life which shall mean imprisonment for the remainder of that person’s natural life, or with death.",
-   "old": [
-    {
-     "ipc": "376E"
-    }
-   ],
+   "old": [],
    "schedule": [
     {
      "section": "71",
@@ -1151,11 +1141,7 @@
    "heading": "Printing or publishing any matter relating to Court proceedings without permission",
    "chapter": "V",
    "text": "73. Whoever prints or publishes any matter in relation to any proceeding before a Court with respect to an offence referred to in section 72 without the previous permission of such Court shall be punished with imprisonment of either description for a term which may extend to two years and shall also be liable to fine.\nExplanation.—The printing or publication of the judgment of any High Court or the Supreme Court does not amount to an offence within the meaning of this section. Of criminal force and assault against woman",
-   "old": [
-    {
-     "ipc": "228A"
-    }
-   ],
+   "old": [],
    "schedule": [
     {
      "section": "73",
@@ -1319,15 +1305,12 @@
   },
   {
    "n": 80,
-   "heading": "Dowry death. 28 of 1961",
+   "heading": "Dowry death",
    "chapter": "V",
    "text": "80. (1) Where the death of a woman is caused by any burns or bodily injury or occurs otherwise than under normal circumstances within seven years of her marriage and it is shown that soon before her death she was subjected to cruelty or harassment by her husband or any relative of her husband for, or in connection with, any demand for dowry, such death shall be called “dowry death”, and such husband or relative shall be deemed to have caused her death.\nExplanation.—For the purposes of this sub-section, “dowry” shall have the same meaning as in section 2 of the Dowry Prohibition Act, 1961.\n(2) Whoever commits dowry death shall be punished with imprisonment for a term which shall not be less than seven years but which may extend to imprisonment for life.",
    "old": [
     {
      "ipc": "304B"
-    },
-    {
-     "ipc": "354D"
     }
    ],
    "schedule": [
@@ -1348,7 +1331,7 @@
    "text": "81. Every man who by deceit causes any woman who is not lawfully married to him to believe that she is lawfully married to him and to cohabit or have sexual intercourse with him in that belief, shall be punished with imprisonment of either description for a term which may extend to ten years, and shall also be liable to fine.",
    "old": [
     {
-     "ipc": "509"
+     "ipc": "493"
     }
    ],
    "schedule": [
@@ -1371,9 +1354,6 @@
     {
      "ipc": "494",
      "bns": "82(1)"
-    },
-    {
-     "ipc": "495"
     }
    ],
    "schedule": [
@@ -1400,14 +1380,7 @@
    "heading": "Marriage ceremony fraudulently gone through without lawful marriage",
    "chapter": "V",
    "text": "83. Whoever, dishonestly or with a fraudulent intention, goes through the ceremony of being married, knowing that he is not thereby lawfully married, shall be punished with imprisonment of either description for a term which may extend to seven years, and shall also be liable to fine.",
-   "old": [
-    {
-     "ipc": "186"
-    },
-    {
-     "ipc": "496"
-    }
-   ],
+   "old": [],
    "schedule": [
     {
      "section": "83",
@@ -1424,11 +1397,7 @@
    "heading": "Enticing or taking away or detaining with criminal intent a married woman",
    "chapter": "V",
    "text": "84. Whoever takes or entices away any woman who is and whom he knows or has reason to believe to be the wife of any other man, with intent that she may have illicit intercourse with any person, or conceals or detains with that intent any such woman, shall be punished with imprisonment of either description for a term which may extend to two years, or with fine, or with both.",
-   "old": [
-    {
-     "ipc": "498"
-    }
-   ],
+   "old": [],
    "schedule": [
     {
      "section": "84",
@@ -1478,11 +1447,7 @@
    "heading": "Kidnapping, abducting or inducing woman to compel her marriage, etc",
    "chapter": "V",
    "text": "87. Whoever kidnaps or abducts any woman with intent that she may be compelled, or knowing it to be likely that she will be compelled, to marry any person against her will, or in order that she may be forced or seduced to illicit intercourse, or knowing it to be likely that she will be forced or seduced to illicit intercourse, shall be punished with imprisonment of either description for a term which may extend to ten years, and shall also be liable to fine; and whoever, by means of criminal intimidation as defined in this Sanhita or of abuse of authority or any other method of compulsion, induces any woman to go from any place with intent that she may be, or knowing that it is likely that she will be, forced or seduced to illicit intercourse with another person shall also be punishable as aforesaid. Of causing miscarriage, etc.",
-   "old": [
-    {
-     "ipc": "366"
-    }
-   ],
+   "old": [],
    "schedule": [
     {
      "section": "87",
@@ -1499,11 +1464,7 @@
    "heading": "Causing miscarriage",
    "chapter": "V",
    "text": "88. Whoever voluntarily causes a woman with child to miscarry, shall, if such miscarriage be not caused in good faith for the purpose of saving the life of the woman, be punished with imprisonment of either description for a term which may extend to three years, or with fine, or with both; and, if the woman be quick with child, shall be punished with imprisonment of either description for a term which may extend to seven years, and shall also be liable to fine.\nExplanation.—A woman who causes herself to miscarry, is within the meaning of this section.",
-   "old": [
-    {
-     "ipc": "312"
-    }
-   ],
+   "old": [],
    "schedule": [
     {
      "section": "88",
@@ -1528,11 +1489,7 @@
    "heading": "Causing miscarriage without woman's consent",
    "chapter": "V",
    "text": "89. Whoever commits the offence under section 88 without the consent of the woman, whether the woman is quick with child or not, shall be punished with imprisonment for life, or with imprisonment of either description for a term which may extend to ten years, and shall also be liable to fine.",
-   "old": [
-    {
-     "ipc": "313"
-    }
-   ],
+   "old": [],
    "schedule": [
     {
      "section": "89",
@@ -1549,11 +1506,7 @@
    "heading": "Death caused by act done with intent to cause miscarriage",
    "chapter": "V",
    "text": "90. (1) Whoever, with intent to cause the miscarriage of a woman with child, does any act which causes the death of such woman, shall be punished with imprisonment of either description for a term which may extend to ten years, and shall also be liable to fine.\n(2) Where the act referred to in sub-section (1) is done without the consent of the woman, shall be punishable either with imprisonment for life, or with the punishment specified in said sub-section.\nExplanation.—It is not essential to this offence that the offender should know that the act is likely to cause death.",
-   "old": [
-    {
-     "ipc": "314"
-    }
-   ],
+   "old": [],
    "schedule": [
     {
      "section": "90(1)",
@@ -1578,11 +1531,7 @@
    "heading": "Act done with intent to prevent child being born alive or to cause to die after birth",
    "chapter": "V",
    "text": "91. Whoever before the birth of any child does any act with the intention of thereby preventing that child from being born alive or causing it to die after its birth, and does by such act prevent that child from being born alive, or causes it to die after its birth, shall, if such act be not caused in good faith for the purpose of saving the life of the mother, be punished with imprisonment of either description for a term which may extend to ten years, or with fine, or with both.",
-   "old": [
-    {
-     "ipc": "315"
-    }
-   ],
+   "old": [],
    "schedule": [
     {
      "section": "91",
@@ -1599,11 +1548,7 @@
    "heading": "Causing death of quick unborn child by act amounting to culpable homicide",
    "chapter": "V",
    "text": "92. Whoever does any act under such circumstances, that if he thereby caused death he would be guilty of culpable homicide, and does by such act cause the death of a quick unborn child, shall be punished with imprisonment of either description for a term which may extend to ten years, and shall also be liable to fine. Illustration. A, knowing that he is likely to cause the death of a pregnant woman, does an act which, if it caused the death of the woman, would amount to culpable homicide. The woman is injured, but does not die; but the death of an unborn quick child with which she is pregnant is thereby caused. A is guilty of the offence defined in this section. Of offences against child",
-   "old": [
-    {
-     "ipc": "316"
-    }
-   ],
+   "old": [],
    "schedule": [
     {
      "section": "92",
@@ -1620,11 +1565,7 @@
    "heading": "Exposure and abandonment of child under twelve years of age, by parent or person having care of it",
    "chapter": "V",
    "text": "93. Whoever being the father or mother of a child under the age of twelve years, or having the care of such child, shall expose or leave such child in any place with the intention of wholly abandoning such child, shall be punished with imprisonment of either description for a term which may extend to seven years, or with fine, or with both.\nExplanation.—This section is not intended to prevent the trial of the offender for murder or culpable homicide, as the case may be, if the child die in consequence of the exposure.",
-   "old": [
-    {
-     "ipc": "317"
-    }
-   ],
+   "old": [],
    "schedule": [
     {
      "section": "93",
@@ -1687,11 +1628,7 @@
    "heading": "Procuration of child",
    "chapter": "V",
    "text": "96. Whoever, by any means whatsoever, induces any child to go from any place or to do any act with intent that such child may be, or knowing that it is likely that such child will be, forced or seduced to illicit intercourse with another person shall be punishable with imprisonment which may extend to ten years, and shall also be liable to fine.",
-   "old": [
-    {
-     "ipc": "366A"
-    }
-   ],
+   "old": [],
    "schedule": [
     {
      "section": "96",
@@ -1729,7 +1666,11 @@
    "heading": "Selling child for purposes of prostitution, etc",
    "chapter": "V",
    "text": "98. Whoever sells, lets to hire, or otherwise disposes of any child with intent that such child shall at any age be employed or used for the purpose of prostitution or illicit intercourse with any person or for any unlawful and immoral purpose, or knowing it to be likely that such child will at any age be employed or used for any such purpose, shall be punished with imprisonment of either description for a term which may extend to ten years, and shall also be liable to fine.\nExplanation 1.—When a female under the age of eighteen years is sold, let for hire, or otherwise disposed of to a prostitute or to any person who keeps or manages a brothel, the person so disposing of such female shall, until the contrary is proved, be presumed to have disposed of her with the intent that she shall be used for the purpose of prostitution.\nExplanation 2.—For the purposes of this section “illicit intercourse” means sexual intercourse between persons not united by marriage or by any union or tie which, though not amounting to a marriage, is recognised by the personal law or custom of the community to which they belong or, where they belong to different communities, of both such communities, as constituting between them a quasi-marital relation.",
-   "old": [],
+   "old": [
+    {
+     "ipc": "372"
+    }
+   ],
    "schedule": [
     {
      "section": "98",
@@ -1746,7 +1687,11 @@
    "heading": "Buying child for purposes of prostitution, etc",
    "chapter": "V",
    "text": "99. Whoever buys, hires or otherwise obtains possession of any child with intent that such child shall at any age be employed or used for the purpose of prostitution or illicit intercourse with any person or for any unlawful and immoral purpose, or knowing it to be likely that such child will at any age be employed or used for any such purpose, shall be punished with imprisonment of either description for a term which shall not be less than seven years but which may extend to fourteen years, and shall also be liable to fine.\nExplanation 1.—Any prostitute or any person keeping or managing a brothel, who buys, hires or otherwise obtains possession of a female under the age of eighteen years shall, until the contrary is proved, be presumed to have obtained possession of such female with the intent that she shall be used for the purpose of prostitution.\nExplanation 2.—“Illicit intercourse” has the same meaning as in section 98. Of offences affecting life",
-   "old": [],
+   "old": [
+    {
+     "ipc": "373"
+    }
+   ],
    "schedule": [
     {
      "section": "99",
@@ -1776,9 +1721,6 @@
    "chapter": "VI",
    "text": "101. Except in the cases hereinafter excepted, culpable homicide is murder,––\n(a) if the act by which the death is caused is done with the intention of causing death; or\n(b) if the act by which the death is caused is done with the intention of causing such bodily injury as the offender knows to be likely to cause the death of the person to whom the harm is caused; or\n(c) if the act by which the death is caused is done with the intention of causing bodily injury to any person and the bodily injury intended to be inflicted is sufficient in the ordinary course of nature to cause death; or\n(d) if the person committing the act by which the death is caused, knows that it is so imminently dangerous that it must, in all probability, cause death, or such bodily injury as is likely to cause death, and commits such act without any excuse for incurring the risk of causing death or such injury as aforesaid. Illustrations.\n(a) A shoots Z with the intention of killing him. Z dies in consequence. A commits murder.\n(b) A, knowing that Z is labouring under such a disease that a blow is likely to cause his death, strikes him with the intention of causing bodily injury. Z dies in consequence of the blow. A is guilty of murder, although the blow might not have been sufficient in the ordinary course of nature to cause the death of a person in a sound state of health. But if A, not knowing that Z is labouring under any disease, gives him such a blow as would not in the ordinary course of nature kill a person in a sound state of health, here A, although he may intend to cause bodily injury, is not guilty of murder, if he did not intend to cause death, or such bodily injury as in the ordinary course of nature would cause death.\n(c) A intentionally gives Z a sword-cut or club-wound sufficient to cause the death of a man in the ordinary course of nature. Z dies in consequence. Here A is guilty of murder, although he may not have intended to cause Z’s death.\n(d) A without any excuse fires a loaded cannon into a crowd of persons and kills one of them. A is guilty of murder, although he may not have had a premeditated design to kill any particular individual.\nException 1.—Culpable homicide is not murder if the offender, whilst deprived of the power of self-control by grave and sudden provocation, causes the death of the person who gave the provocation or causes the death of any other person by mistake or accident:\nProvided that the provocation is not,––\n(a) sought or voluntarily provoked by the offender as an excuse for killing or doing harm to any person;\n(b) given by anything done in obedience to the law, or by a public servant in the lawful exercise of the powers of such public servant;\n(c) given by anything done in the lawful exercise of the right of private defence.\nExplanation.—Whether the provocation was grave and sudden enough to prevent the offence from amounting to murder is a question of fact. Illustrations.\n(a) A, under the influence of passion excited by a provocation given by Z, intentionally kills Y, Z’s child. This is murder, in as much as the provocation was not given by the child, and the death of the child was not caused by accident or misfortune in doing an act caused by the provocation.\n(b) Y gives grave and sudden provocation to A. A, on this provocation, fires a pistol at Y, neither intending nor knowing himself to be likely to kill Z, who is near him, but out of sight. A kills Z. Here A has not committed murder, but merely culpable homicide.\n(c) A is lawfully arrested by Z, a bailiff. A is excited to sudden and violent passion by the arrest, and kills Z. This is murder, in as much as the provocation was given by a thing done by a public servant in the exercise of his powers.\n(d) A appears as a witness before Z, a Magistrate. Z says that he does not believe a word of A’s deposition, and that A has perjured himself. A is moved to sudden passion by these words, and kills Z. This is murder.\n(e) A attempts to pull Z’s nose. Z, in the exercise of the right of private defence, lays hold of A to prevent him from doing so. A is moved to sudden and violent passion in consequence, and kills Z. This is murder, in as much as the provocation was giving by a thing done in the exercise of the right of private defence.\n(f) Z strikes B. B is by this provocation excited to violent rage. A, a bystander, intending to take advantage of B’s rage, and to cause him to kill Z, puts a knife into B’s hand for that purpose. B kills Z with the knife. Here B may have committed only culpable homicide, but A is guilty of murder.\nException 2.—Culpable homicide is not murder if the offender in the exercise in good faith of the right of private defence of person or property, exceeds the power given to him by law and causes the death of the person against whom he is exercising such right of defence without premeditation, and without any intention of doing more harm than is necessary for the purpose of such defence. Illustration. Z attempts to horsewhip A, not in such a manner as to cause grievous hurt to A. A draws out a pistol. Z persists in the assault. A believing in good faith that he can by no other means prevent himself from being horsewhipped, shoots Z dead. A has not committed murder, but only culpable homicide.\nException 3.—Culpable homicide is not murder if the offender, being a public servant or aiding a public servant acting for the advancement of public justice, exceeds the powers given to him by law, and causes death by doing an act which he, in good faith, believes to be lawful and necessary for the due discharge of his duty as such public servant and without ill-will towards the person whose death is caused.\nException 4.—Culpable homicide is not murder if it is committed without premeditation in a sudden fight in the heat of passion upon a sudden quarrel and without the offender’s having taken undue advantage or acted in a cruel or unusual manner.\nExplanation.—It is immaterial in such cases which party offers the provocation or commits the first assault.\nException 5.—Culpable homicide is not murder when the person whose death is caused, being above the age of eighteen years, suffers death or takes the risk of death with his own consent. Illustration. A, by instigation, voluntarily causes Z, a child to commit suicide. Here, on account of Z’s youth, he was incapable of giving consent to his own death; A has therefore abetted murder.",
    "old": [
-    {
-     "ipc": "299"
-    },
     {
      "ipc": "300"
     }
@@ -1879,7 +1821,7 @@
   },
   {
    "n": 106,
-   "heading": "Causing death by negligence. 30 of 2019",
+   "heading": "Causing death by negligence",
    "chapter": "VI",
    "text": "106. (1) Whoever causes death of any person by doing any rash or negligent act not amounting to culpable homicide, shall be punished with imprisonment of either description for a term which may extend to five years, and shall also be liable to fine; and if such act is done by a registered medical practitioner while performing medical procedure, he shall be punished with imprisonment of either description for a term which may extend to two years, and shall also be liable to fine.\nExplanation.— For the purposes of this sub-section, “registered medical practitioner” means a medical practitioner who possesses any medical qualification recognised under the National Medical Commission Act, 2019 and whose name has been entered in the National Medical Register or a State Medical Register under that Act.\n(2) Whoever causes death of any person by rash and negligent driving of vehicle not amounting to culpable homicide, and escapes without reporting it to a police officer or a Magistrate soon after the incident, shall be punished with imprisonment of either description of a term which may extend to ten years, and shall also be liable to fine.",
    "old": [
@@ -1920,7 +1862,11 @@
    "heading": "Abetment of suicide of child or person of unsound mind",
    "chapter": "VI",
    "text": "107. If any child, any person of unsound mind, any delirious person or any person in a state of intoxication, commits suicide, whoever abets the commission of such suicide, shall be punished with death or imprisonment for life, or imprisonment for a term not exceeding ten years, and shall also be liable to fine.",
-   "old": [],
+   "old": [
+    {
+     "ipc": "305"
+    }
+   ],
    "schedule": [
     {
      "section": "107",
@@ -2185,6 +2131,9 @@
    "text": "115. (1) Whoever does any act with the intention of thereby causing hurt to any person, or with the knowledge that he is likely thereby to cause hurt to any person, and does thereby cause hurt to any person, is said “voluntarily to cause hurt”.\n(2) Whoever, except in the case provided for by sub-section (1) of section 122 voluntarily causes hurt, shall be punished with imprisonment of either description for a term which may extend to one year, or with fine which may extend to ten thousand rupees, or with both.",
    "old": [
     {
+     "ipc": "321"
+    },
+    {
      "ipc": "323",
      "bns": "115(2)"
     }
@@ -2218,6 +2167,9 @@
    "chapter": "VI",
    "text": "117. (1) Whoever voluntarily causes hurt, if the hurt which he intends to cause or knows himself to be likely to cause is grievous hurt, and if the hurt which he causes is grievous hurt, is said “voluntarily to cause grievous hurt”.\nExplanation.—A person is not said voluntarily to cause grievous hurt except when he both causes grievous hurt and intends or knows himself to be likely to cause grievous hurt. But he is said voluntarily to cause grievous hurt, if intending or knowing himself to be likely to cause grievous hurt of one kind, he actually causes grievous hurt of another kind. Illustration. A, intending of knowing himself to be likely permanently to disfigure Z’s face, gives Z a blow which does not permanently disfigure Z’s face, but which causes Z to suffer severe bodily pain for the space of fifteen days. A has voluntarily caused grievous hurt.\n(2) Whoever, except in the case provided for by sub-section (2) of section 122, voluntarily causes grievous hurt, shall be punished with imprisonment of either description for a term which may extend to seven years, and shall also be liable to fine.\n(3) Whoever commits an offence under sub-section (1) and in the course of such commission causes any hurt to a person which causes that person to be in permanent disability or in persistent vegetative state, shall be punished with rigorous imprisonment for a term which shall not be less than ten years but which may extend to imprisonment for life, which shall mean imprisonment for the remainder of that person’s natural life.\n(4) When a group of five or more persons acting in concert, causes grievous hurt to a person on the ground of his race, caste or community, sex, place of birth, language, personal belief or any other similar ground, each member of such group shall be guilty of the offence of causing grievous hurt, and shall be punished with imprisonment of either description for a term which may extend to seven years, and shall also be liable to fine.",
    "old": [
+    {
+     "ipc": "322"
+    },
     {
      "ipc": "325",
      "bns": "117(2)"
@@ -2291,7 +2243,7 @@
    "text": "119. (1) Whoever voluntarily causes hurt for the purpose of extorting from the sufferer, or from any person interested in the sufferer, any property or valuable security, or of constraining the sufferer or any person interested in such sufferer to do anything which is illegal or which may facilitate the commission of an offence, shall be punished with imprisonment of either description for a term which may extend to ten years, and shall also be liable to fine.\n(2) Whoever voluntarily causes grievous hurt for any purpose referred to in sub-section (1), shall be punished with imprisonment for life, or imprisonment of either description for a term which may extend to ten years, and shall also be liable to fine.",
    "old": [
     {
-     "ipc": "327"
+     "ipc": "326"
     }
    ],
    "schedule": [
@@ -2318,7 +2270,11 @@
    "heading": "Voluntarily causing hurt or grievous hurt to extort confession, or to compel restoration of property",
    "chapter": "VI",
    "text": "120. (1) Whoever voluntarily causes hurt for the purpose of extorting from the sufferer or from any person interested in the sufferer, any confession or any information which may lead to the detection of an offence or misconduct, or for the purpose of constraining the sufferer or any person interested in the sufferer to restore or to cause the restoration of any property or valuable security or to satisfy any claim or demand, or to give information which may lead to the restoration of any property or valuable security, shall be punished with imprisonment of either description for a term which may extend to seven years, and shall also be liable to fine. Illustrations.\n(a) A, a police officer, tortures Z in order to induce Z to confess that he committed a crime. A is guilty of an offence under this section.\n(b) A, a police officer, tortures B to induce him to point out where certain stolen property is deposited. A is guilty of an offence under this section.\n(c) A, a revenue officer, tortures Z in order to compel him to pay certain arrears of revenue due from Z. A is guilty of an offence under this section.\n(2) Whoever voluntarily causes grievous hurt for any purpose referred to in sub-section (1), shall be punished with imprisonment of either description for a term which may extend to ten years, and shall also be liable to fine.",
-   "old": [],
+   "old": [
+    {
+     "ipc": "327"
+    }
+   ],
    "schedule": [
     {
      "section": "120(1)",
@@ -2368,7 +2324,11 @@
    "heading": "Voluntarily causing hurt or grievous hurt on provocation",
    "chapter": "VI",
    "text": "122. (1) Whoever voluntarily causes hurt on grave and sudden provocation, if he neither intends nor knows himself to be likely to cause hurt to any person other than the person who gave the provocation, shall be punished with imprisonment of either description for a term which may extend to one month, or with fine which may extend to five thousand rupees, or with both.\n(2) Whoever voluntarily causes grievous hurt on grave and sudden provocation, if he neither intends nor knows himself to be likely to cause grievous hurt to any person other than the person who gave the provocation, shall be punished with imprisonment of either description for a term which may extend to five years, or with fine which may extend to ten thousand rupees, or with both.\nExplanation.—This section is subject to the same proviso as Exception 1 of section 101.",
-   "old": [],
+   "old": [
+    {
+     "ipc": "329"
+    }
+   ],
    "schedule": [
     {
      "section": "122(1)",
@@ -2444,7 +2404,11 @@
    "heading": "Act endangering life or personal safety of others",
    "chapter": "VI",
    "text": "125. Whoever does any act so rashly or negligently as to endanger human life or the personal safety of others, shall be punished with imprisonment of either description for a term which may extend to three months or with fine which may extend to two thousand five hundred rupees, or with both, but—\n(a) where hurt is caused, shall be punished with imprisonment of either description for a term which may extend to six months, or with fine which may extend to five thousand rupees, or with both;\n(b) where grievous hurt is caused, shall be punished with imprisonment of either description for a term which may extend to three years, or with fine which may extend to ten thousand rupees, or with both. Of wrongful restraint and wrongful confinement",
-   "old": [],
+   "old": [
+    {
+     "ipc": "337"
+    }
+   ],
    "schedule": [
     {
      "section": "125",
@@ -2500,6 +2464,9 @@
    "chapter": "VI",
    "text": "127. (1) Whoever wrongfully restrains any person in such a manner as to prevent that person from proceedings beyond certain circumscribing limits, is said “wrongfully to confine” that person. Illustrations.\n(a) A causes Z to go within a walled space, and locks Z in. Z is thus prevented from proceeding in any direction beyond the circumscribing line of wall. A wrongfully confines Z.\n(b) A places men with firearms at the outlets of a building, and tells Z that they will fire at Z if Z attempts to leave the building. A wrongfully confines Z.\n(2) Whoever wrongfully confines any person shall be punished with imprisonment of either description for a term which may extend to one year, or with fine which may extend to five thousand rupees, or with both.\n(3) Whoever wrongfully confines any person for three days, or more, shall be punished with imprisonment of either description for a term which may extend to three years, or with fine which may extend to ten thousand rupees, or with both.\n(4) Whoever wrongfully confines any person for ten days or more, shall be punished with imprisonment of either description for a term which may extend to five years, and shall also be liable to fine which shall not be less than ten thousand rupees.\n(5) Whoever keeps any person in wrongful confinement, knowing that a writ for the liberation of that person has been duly issued, shall be punished with imprisonment of either description for a term which may extend to two years in addition to any term of imprisonment to which he may be liable under any other section of this Chapter and shall also be liable to fine.\n(6) Whoever wrongfully confines any person in such manner as to indicate an intention that the confinement of such person may not be known to any person interested in the person so confined, or to any public servant, or that the place of such confinement may not be known to or discovered by any such person or public servant as hereinbefore mentioned, shall be punished with imprisonment of either description for a term which may extend to three years in addition to any other punishment to which he may be liable for such wrongful confinement and shall also be liable to fine.\n(7) Whoever wrongfully confines any person for the purpose of extorting from the person confined, or from any person interested in the person confined, any property or valuable security or of constraining the person confined or any person interested in such person to do anything illegal or to give any information which may facilitate the commission of an offence, shall be punished with imprisonment of either description for a term which may extend to three years, and shall also be liable to fine.\n(8) Whoever wrongfully confines any person for the purpose of extorting from the person confined or any person interested in the person confined any confession or any information which may lead to the detection of an offence or misconduct, or for the purpose of constraining the person confined or any person interested in the person confined to restore or to cause the restoration of any property or valuable security or to satisfy any claim or demand, or to give information which may lead to the restoration of any property or valuable security, shall be punished with imprisonment of either description for a term which may extend to three years, and shall also be liable to fine. Of criminal force and assault",
    "old": [
+    {
+     "ipc": "340"
+    },
     {
      "ipc": "342",
      "bns": "127(2)"
@@ -2569,11 +2536,7 @@
    "heading": "Force",
    "chapter": "VI",
    "text": "128. A person is said to use force to another if he causes motion, change of motion, or cessation of motion to that other, or if he causes to any substance such motion, or change of motion, or cessation of motion as brings that substance into contact with any part of that other’s body, or with anything which that other is wearing or carrying, or with anything so situated that such contact affects that other’s sense of feeling:\nProvided that the person causing the motion, or change of motion, or cessation of motion, causes that motion, change of motion, or cessation of motion in one of the following three ways, namely:––\n(a) by his own bodily power;\n(b) by disposing any substance in such a manner that the motion or change or cessation of motion takes place without any further act on his part, or on the part of any other person;\n(c) by inducing any animal to move, to change its motion, or to cease to move.",
-   "old": [
-    {
-     "ipc": "349"
-    }
-   ],
+   "old": [],
    "schedule": []
   },
   {
@@ -2581,11 +2544,7 @@
    "heading": "Criminal force",
    "chapter": "VI",
    "text": "129. Whoever intentionally uses force to any person, without that person’s consent, in order to the committing of any offence, or intending by the use of such force to cause, or knowing it to be likely that by the use of such force he will cause injury, fear or annoyance to the person to whom the force is used, is said to use criminal force to that other. Illustrations.\n(a) Z is sitting in a moored boat on a river. A unfastens the moorings, and thus intentionally causes the boat to drift down the stream. Here A intentionally causes motion to Z, and he does this by disposing substances in such a manner that the motion is produced without any other action on any person’s part. A has therefore intentionally used force to Z; and if he has done so without Z’s consent, in order to the committing of any offence, or intending or knowing it to be likely that this use of force will cause injury, fear or annoyance to Z, A has used criminal force to Z.\n(b) Z is riding in a chariot. A lashes Z’s horses, and thereby causes them to quicken their pace. Here A has caused change of motion to Z by inducing the animals to change their motion. A has therefore used force to Z; and if A has done this without Z’s consent, intending or knowing it to be likely that he may thereby injure, frighten or annoy Z, A has used criminal force to Z.\n(c) Z is riding in a palanquin. A, intending to rob Z, seizes the pole and stops the palanquin. Here A has caused cessation of motion to Z, and he has done this by his own bodily power. A has therefore used force to Z; and as A has acted thus intentionally, without Z’s consent, in order to the commission of an offence. A has used criminal force to Z.\n(d) A intentionally pushes against Z in the street. Here A has by his own bodily power moved his own person so as to bring it into contact with Z. He has therefore intentionally used force to Z; and if he has done so without Z’s consent, intending or knowing it to be likely that he may thereby injure, frighten or annoy Z, he has used criminal force to Z.\n(e) A throws a stone, intending or knowing it to be likely that the stone will be thus brought into contact with Z, or with Z’s clothes, or with something carried by Z, or that it will strike water and dash up the water against Z’s clothes or something carried by Z. Here, if the throwing of the stone produce the effect of causing any substance to come into contact with Z, or Z’s clothes, A has used force to Z, and if he did so without Z’s consent, intending thereby to injure, frighten or annoy Z, he has used criminal force to Z.\n(f) A intentionally pulls up a woman’s veil. Here A intentionally uses force to her, and if he does so without her consent intending or knowing it to be likely that he may thereby injure, frighten or annoy her, he has used criminal force to her.\n(g) Z is bathing. A pours into the bath water which he knows to be boiling. Here A intentionally by his own bodily power causes such motion in the boiling water as brings that water into contact with Z, or with other water so situated that such contact must affect Z’s sense of feeling; A has therefore intentionally used force to Z; and if he has done this without Z’s consent intending or knowing it to be likely that he may thereby cause injury, fear or annoyance to Z, A has used criminal force.\n(h) A incites a dog to spring upon Z, without Z’s consent. Here, if A intends to cause injury, fear or annoyance to Z, he uses criminal force to Z.",
-   "old": [
-    {
-     "ipc": "350"
-    }
-   ],
+   "old": [],
    "schedule": []
   },
   {
@@ -2593,11 +2552,7 @@
    "heading": "Assault",
    "chapter": "VI",
    "text": "130. Whoever makes any gesture, or any preparation intending or knowing it to be likely that such gesture or preparation will cause any person present to apprehend that he who makes that gesture or preparation is about to use criminal force to that person, is said to commit an assault.\nExplanation.—Mere words do not amount to an assault. But the words which a person uses may give to his gestures or preparation such a meaning as may make those gestures or preparations amount to an assault. Illustrations.\n(a) A shakes his fist at Z, intending or knowing it to be likely that he may thereby cause Z to believe that A is about to strike Z. A has committed an assault.\n(b) A begins to unloose the muzzle of a ferocious dog, intending or knowing it to be likely that he may thereby cause Z to believe that he is about to cause the dog to attack Z. A has committed an assault upon Z.\n(c) A takes up a stick, saying to Z, “I will give you a beating”. Here, though the words used by A could in no case amount to an assault, and though the mere gesture, unaccompanied by any other circumstances, might not amount to an assault, the gesture explained by the words may amount to an assault.",
-   "old": [
-    {
-     "ipc": "351"
-    }
-   ],
+   "old": [],
    "schedule": []
   },
   {
@@ -2626,11 +2581,7 @@
    "heading": "Assault or criminal force to deter public servant from discharge of his duty",
    "chapter": "VI",
    "text": "132. Whoever assaults or uses criminal force to any person being a public servant in the execution of his duty as such public servant, or with intent to prevent or deter that person from discharging his duty as such public servant, or in consequence of anything done or attempted to be done by such person in the lawful discharge of his duty as such public servant, shall be punished with imprisonment of either description for a term which may extend to two years, or with fine, or with both.",
-   "old": [
-    {
-     "ipc": "353"
-    }
-   ],
+   "old": [],
    "schedule": [
     {
      "section": "132",
@@ -2647,11 +2598,7 @@
    "heading": "Assault or criminal force with intent to dishonour person, otherwise than on grave provocation",
    "chapter": "VI",
    "text": "133. Whoever assaults or uses criminal force to any person, intending thereby to dishonour that person, otherwise than on grave and sudden provocation given by that person, shall be punished with imprisonment of either description for a term which may extend to two years, or with fine, or with both.",
-   "old": [
-    {
-     "ipc": "355"
-    }
-   ],
+   "old": [],
    "schedule": [
     {
      "section": "133",
@@ -2670,7 +2617,7 @@
    "text": "134. Whoever assaults or uses criminal force to any person, in attempting to commit theft on any property which that person is then wearing or carrying, shall be punished with imprisonment of either description for a term which may extend to two years, or with fine, or with both.",
    "old": [
     {
-     "ipc": "356"
+     "ipc": "353"
     }
    ],
    "schedule": [
@@ -2691,9 +2638,6 @@
    "text": "135. Whoever assaults or uses criminal force to any person, in attempting wrongfully to confine that person, shall be punished with imprisonment of either description for a term which may extend to one year, or with fine which may extend to five thousand rupees, or with both.",
    "old": [
     {
-     "ipc": "357"
-    },
-    {
      "ipc": "359"
     }
    ],
@@ -2713,11 +2657,7 @@
    "heading": "Assault or criminal force on grave provocation",
    "chapter": "VI",
    "text": "136. Whoever assaults or uses criminal force to any person on grave and sudden provocation given by that person, shall be punished with simple imprisonment for a term which may extend to one month, or with fine which may extend to one thousand rupees, or with both.\nExplanation.—This section is subject to the same Explanation as section 131. Of kidnapping, abduction, slavery and forced labour",
-   "old": [
-    {
-     "ipc": "358"
-    }
-   ],
+   "old": [],
    "schedule": [
     {
      "section": "136",
@@ -2756,11 +2696,7 @@
    "heading": "Abduction",
    "chapter": "VI",
    "text": "138. Whoever by force compels, or by any deceitful means induces, any person to go from any place, is said to abduct that person.",
-   "old": [
-    {
-     "ipc": "362"
-    }
-   ],
+   "old": [],
    "schedule": []
   },
   {
@@ -2768,11 +2704,7 @@
    "heading": "Kidnapping or maiming a child for purposes of begging",
    "chapter": "VI",
    "text": "139. (1) Whoever kidnaps any child or, not being the lawful guardian of such child, obtains the custody of the child, in order that such child may be employed or used for the purposes of begging shall be punishable with rigorous imprisonment for a term which shall not be less than ten years but which may extend to imprisonment for life, and shall also be liable to fine.\n(2) Whoever maims any child in order that such child may be employed or used for the purposes of begging shall be punishable with imprisonment which shall not be less than twenty years, but which may extend to life which shall mean imprisonment for the remainder of that person’s natural life, and with fine.\n(3) Where any person, not being the lawful guardian of a child employs or uses such child for the purposes of begging, it shall be presumed, unless the contrary is proved, that he kidnapped or otherwise obtained the custody of such child in order that such child might be employed or used for the purposes of begging.\n(4) In this section “begging” means—\n(i) soliciting or receiving alms in a public place, whether under the pretence of singing, dancing, fortune telling, performing tricks or selling articles or otherwise;\n(ii) entering on any private premises for the purpose of soliciting or receiving alms;\n(iii) exposing or exhibiting, with the object of obtaining or extorting alms, any sore, wound, injury, deformity or disease, whether of himself or of any other person or of an animal;\n(iv) using such child as an exhibit for the purpose of soliciting or receiving alms.",
-   "old": [
-    {
-     "ipc": "363A"
-    }
-   ],
+   "old": [],
    "schedule": [
     {
      "section": "139(1)",
@@ -2801,6 +2733,9 @@
     {
      "ipc": "364A",
      "bns": "140(2)"
+    },
+    {
+     "ipc": "367"
     }
    ],
    "schedule": [
@@ -2864,11 +2799,7 @@
    "heading": "Wrongfully concealing or keeping in confinement, kidnapped or abducted person",
    "chapter": "VI",
    "text": "142. Whoever, knowing that any person has been kidnapped or has been abducted, wrongfully conceals or confines such person, shall be punished in the same manner as if he had kidnapped or abducted such person with the same intention or knowledge, or for the same purpose as that with or for which he conceals or detains such person in confinement.",
-   "old": [
-    {
-     "ipc": "368"
-    }
-   ],
+   "old": [],
    "schedule": [
     {
      "section": "142",
@@ -2885,11 +2816,7 @@
    "heading": "Trafficking of person",
    "chapter": "VI",
    "text": "143. (1) Whoever, for the purpose of exploitation recruits, transports, harbours, transfers, or receives a person or persons, by—\n(a) using threats; or\n(b) using force, or any other form of coercion; or\n(c) by abduction; or\n(d) by practising fraud, or deception; or\n(e) by abuse of power; or\n(f) by inducement, including the giving or receiving of payments or benefits, in order to achieve the consent of any person having control over the person recruited, transported, harboured, transferred or received, commits the offence of trafficking.\nExplanation 1.—The expression “exploitation” shall include any act of physical exploitation or any form of sexual exploitation, slavery or practices similar to slavery, servitude, beggary or forced removal of organs.\nExplanation 2.—The consent of the victim is immaterial in determination of the offence of trafficking.\n(2) Whoever commits the offence of trafficking shall be punished with rigorous imprisonment for a term which shall not be less than seven years, but which may extend to ten years, and shall also be liable to fine.\n(3) Where the offence involves the trafficking of more than one person, it shall be punishable with rigorous imprisonment for a term which shall not be less than ten years but which may extend to imprisonment for life, and shall also be liable to fine.\n(4) Where the offence involves the trafficking of a child, it shall be punishable with rigorous imprisonment for a term which shall not be less than ten years, but which may extend to imprisonment for life, and shall also be liable to fine.\n(5) Where the offence involves the trafficking of more than one child, it shall be punishable with rigorous imprisonment for a term which shall not be less than fourteen years, but which may extend to imprisonment for life, and shall also be liable to fine.\n(6) If a person is convicted of the offence of trafficking of a child on more than one occasion, then such person shall be punished with imprisonment for life, which shall mean imprisonment for the remainder of that person’s natural life, and shall also be liable to fine.\n(7) When a public servant or a police officer is involved in the trafficking of any person then, such public servant or police officer shall be punished with imprisonment for life, which shall mean imprisonment for the remainder of that person’s natural life, and shall also be liable to fine.",
-   "old": [
-    {
-     "ipc": "370"
-    }
-   ],
+   "old": [],
    "schedule": [
     {
      "section": "143(2)",
@@ -2946,11 +2873,7 @@
    "heading": "Exploitation of a trafficked person",
    "chapter": "VI",
    "text": "144. (1) Whoever, knowingly or having reason to believe that a child has been trafficked, engages such child for sexual exploitation in any manner, shall be punished with rigorous imprisonment for a term which shall not be less than five years, but which may extend to ten years, and shall also be liable to fine.\n(2) Whoever, knowingly or having reason to believe that a person has been trafficked, engages such person for sexual exploitation in any manner, shall be punished with rigorous imprisonment for a term which shall not be less than three years, but which may extend to seven years, and shall also be liable to fine.",
-   "old": [
-    {
-     "ipc": "370A"
-    }
-   ],
+   "old": [],
    "schedule": [
     {
      "section": "144(1)",
@@ -2975,11 +2898,7 @@
    "heading": "Habitual dealing in slaves",
    "chapter": "VI",
    "text": "145. Whoever habitually imports, exports, removes, buys, sells, traffics or deals in slaves, shall be punished with imprisonment for life, or with imprisonment of either description for a term not exceeding ten years, and shall also be liable to fine.",
-   "old": [
-    {
-     "ipc": "371"
-    }
-   ],
+   "old": [],
    "schedule": [
     {
      "section": "145",
@@ -2996,11 +2915,7 @@
    "heading": "Unlawful compulsory labour",
    "chapter": "VI",
    "text": "146. Whoever unlawfully compels any person to labour against the will of that person, shall be punished with imprisonment of either description for a term which may extend to one year, or with fine, or with both.",
-   "old": [
-    {
-     "ipc": "374"
-    }
-   ],
+   "old": [],
    "schedule": [
     {
      "section": "146",
@@ -3038,11 +2953,7 @@
    "heading": "Conspiracy to commit offences punishable by section 147",
    "chapter": "VII",
    "text": "148. Whoever within or without and beyond India conspires to commit any of the offences punishable by section 147, or conspires to overawe, by means of criminal force or the show of criminal force, the Central Government or any State Government, shall be punished with imprisonment for life, or with imprisonment of either description which may extend to ten years, and shall also be liable to fine.\nExplanation.—To constitute a conspiracy under this section, it is not necessary that any act or illegal omission shall take place in pursuance thereof.",
-   "old": [
-    {
-     "ipc": "121A"
-    }
-   ],
+   "old": [],
    "schedule": [
     {
      "section": "148",
@@ -3059,11 +2970,7 @@
    "heading": "Collecting arms, etc., with intention of waging war against Government of India",
    "chapter": "VII",
    "text": "149. Whoever collects men, arms or ammunition or otherwise prepares to wage war with the intention of either waging or being prepared to wage war against the Government of India, shall be punished with imprisonment for life or imprisonment of either description for a term not exceeding ten years, and shall also be liable to fine.",
-   "old": [
-    {
-     "ipc": "122"
-    }
-   ],
+   "old": [],
    "schedule": [
     {
      "section": "149",
@@ -3080,11 +2987,7 @@
    "heading": "Concealing with intent to facilitate design to wage war",
    "chapter": "VII",
    "text": "150. Whoever by any act, or by any illegal omission, conceals the existence of a design to wage war against the Government of India, intending by such concealment to facilitate, or knowing it to be likely that such concealment will facilitate, the waging of such war, shall be punished with imprisonment of either description for a term which may extend to ten years, and shall also be liable to fine.",
-   "old": [
-    {
-     "ipc": "123"
-    }
-   ],
+   "old": [],
    "schedule": [
     {
      "section": "150",
@@ -3101,11 +3004,7 @@
    "heading": "Assaulting President, Governor, etc., with intent to compel or restrain exercise of any lawful power",
    "chapter": "VII",
    "text": "151. Whoever, with the intention of inducing or compelling the President of India, or Governor of any State, to exercise or refrain from exercising in any manner any of the lawful powers of such President or Governor, assaults or wrongfully restrains, or attempts wrongfully to restrain, or overawes, by means of criminal force or the show of criminal force, or attempts so to overawe, such President or Governor, shall be punished with imprisonment of either description for a term which may extend to seven years, and shall also be liable to fine.",
-   "old": [
-    {
-     "ipc": "124"
-    }
-   ],
+   "old": [],
    "schedule": [
     {
      "section": "151",
@@ -3164,7 +3063,11 @@
    "heading": "Committing depredation on territories of foreign State at peace with Government of India",
    "chapter": "VII",
    "text": "154. Whoever commits depredation, or makes preparations to commit depredation, on the territories of any foreign State at peace with the Government of India, shall be punished with imprisonment of either description for a term which may extend to seven years, and shall also be liable to fine and to forfeiture of any property used or intended to be used in committing such depredation, or acquired by such depredation.",
-   "old": [],
+   "old": [
+    {
+     "ipc": "126"
+    }
+   ],
    "schedule": [
     {
      "section": "154",
@@ -3181,7 +3084,11 @@
    "heading": "Receiving property taken by war or depredation mentioned in sections 153 and 154",
    "chapter": "VII",
    "text": "155. Whoever receives any property knowing the same to have been taken in the commission of any of the offences mentioned in sections 153 and 154, shall be punished with imprisonment of either description for a term which may extend to seven years, and shall also be liable to fine and to forfeiture of the property so received.",
-   "old": [],
+   "old": [
+    {
+     "ipc": "127"
+    }
+   ],
    "schedule": [
     {
      "section": "155",
@@ -3426,7 +3333,7 @@
   },
   {
    "n": 167,
-   "heading": "Persons subject 45 of 1950. to certain 46 of 1950. Acts. 62 of 1957",
+   "heading": "Persons subject to certain Acts",
    "chapter": "VIII",
    "text": "167. No person subject to the Air Force Act, 1950, the Army Act, 1950 and the Navy Act, 1957, or shall be subject to punishment under this Sanhita for any of the offences defined in this Chapter.",
    "old": [
@@ -3462,11 +3369,7 @@
    "heading": "Candidate, electoral right defined",
    "chapter": "IX",
    "text": "169. For the purposes of this Chapter—\n(a) “candidate” means a person who has been nominated as a candidate at any election;\n(b) “electoral right” means the right of a person to stand, or not to stand as, or to withdraw from being, a candidate or to vote or refrain from voting at an election.",
-   "old": [
-    {
-     "ipc": "171A"
-    }
-   ],
+   "old": [],
    "schedule": []
   },
   {
@@ -3486,11 +3389,7 @@
    "heading": "Undue influence at elections",
    "chapter": "IX",
    "text": "171. (1) Whoever voluntarily interferes or attempts to interfere with the free exercise of any electoral right commits the offence of undue influence at an election.\n(2) Without prejudice to the generality of the provisions of sub-section (1), whoever—\n(a) threatens any candidate or voter, or any person in whom a candidate or voter is interested, with injury of any kind; or\n(b) induces or attempts to induce a candidate or voter to believe that he or any person in whom he is interested will become or will be rendered an object of Divine displeasure or of spiritual censure, shall be deemed to interfere with the free exercise of the electoral right of such candidate or voter, within the meaning of sub-section (1).\n(3) A declaration of public policy or a promise of public action or the mere exercise or a legal right without intent to interfere with an electoral right, shall not be deemed to be interference within the meaning of this section.",
-   "old": [
-    {
-     "ipc": "171C"
-    }
-   ],
+   "old": [],
    "schedule": []
   },
   {
@@ -3498,11 +3397,7 @@
    "heading": "Personation at elections",
    "chapter": "IX",
    "text": "172. Whoever at an election applies for a voting paper on votes in the name of any other person, whether living or dead, or in a fictitious name, or who having voted once at such election applies at the same election for a voting paper in his own name, and whoever abets, procures or attempts to procure the voting by any person in any such way, commits the offence of personation at an election:\nProvided that nothing in this section shall apply to a person who has been authorised to vote as proxy for an elector under any law for the time being in force in so far as he votes as a proxy for such elector.",
-   "old": [
-    {
-     "ipc": "171D"
-    }
-   ],
+   "old": [],
    "schedule": []
   },
   {
@@ -3510,11 +3405,7 @@
    "heading": "Punishment for bribery",
    "chapter": "IX",
    "text": "173. Whoever commits the offence of bribery shall be punished with imprisonment of either description for a term which may extend to one year, or with fine, or with both:\nProvided that bribery by treating shall be punished with fine only.\nExplanation.—“Treating” means that form of bribery where the gratification consists in food, drink, entertainment, or provision.",
-   "old": [
-    {
-     "ipc": "171E"
-    }
-   ],
+   "old": [],
    "schedule": [
     {
      "section": "173",
@@ -3531,11 +3422,7 @@
    "heading": "Punishment for undue influence or personation at an election",
    "chapter": "IX",
    "text": "174. Whoever commits the offence of undue influence or personation at an election shall be punished with imprisonment of either description for a term which may extend to one year or with fine, or with both.",
-   "old": [
-    {
-     "ipc": "171F"
-    }
-   ],
+   "old": [],
    "schedule": [
     {
      "section": "174",
@@ -3552,11 +3439,7 @@
    "heading": "False statement in connection with an election",
    "chapter": "IX",
    "text": "175. Whoever with intent to affect the result of an election makes or publishes any statement purporting to be a statement of fact which is false and which he either knows or believes to be false or does not believe to be true, in relation to the personal character or conduct of any candidate shall be punished with fine.",
-   "old": [
-    {
-     "ipc": "171G"
-    }
-   ],
+   "old": [],
    "schedule": [
     {
      "section": "175",
@@ -3573,11 +3456,7 @@
    "heading": "Illegal payments in connection with an election",
    "chapter": "IX",
    "text": "176. Whoever without the general or special authority in writing of a candidate incurs or authorises expenses on account of the holding of any public meeting, or upon any advertisement, circular or publication, or in any other way whatsoever for the purpose of promoting or procuring the election of such candidate, shall be punished with fine which may extend to ten thousand rupees:\nProvided that if any person having incurred any such expenses not exceeding the amount of ten rupees without authority obtains within ten days from the date on which such expenses were incurred the approval in writing of the candidate, he shall be deemed to have incurred such expenses with the authority of the candidate.",
-   "old": [
-    {
-     "ipc": "171H"
-    }
-   ],
+   "old": [],
    "schedule": [
     {
      "section": "176",
@@ -3594,11 +3473,7 @@
    "heading": "Failure to keep election accounts",
    "chapter": "IX",
    "text": "177. Whoever being required by any law for the time being in force or any rule having the force of law to keep accounts of expenses incurred at or in connection with an election fails to keep such accounts shall be punished with fine which may extend to five thousand rupees.",
-   "old": [
-    {
-     "ipc": "171I"
-    }
-   ],
+   "old": [],
    "schedule": [
     {
      "section": "177",
@@ -3612,37 +3487,10 @@
   },
   {
    "n": 178,
-   "heading": "Counterfeiting coin, Government stamps, currency-notes or bank-notes. 11 of 2011",
+   "heading": "Counterfeiting coin, Government stamps, currency-notes or bank-notes",
    "chapter": "X",
    "text": "178. Whoever counterfeits, or knowingly performs any part of the process of counterfeiting, any coin, stamp issued by Government for the purpose of revenue, currency-note or bank-note, shall be punished with imprisonment for life, or with imprisonment of either description for a term which may extend to ten years, and shall also be liable to fine.\nExplanation.—For the purposes of this Chapter,—\n(1) the expression “bank-note” means a promissory note or engagement for the payment of money to bearer on demand issued by any person carrying on the business of banking in any part of the world, or issued by or under the authority of any State or Sovereign Power, and intended to be used as equivalent to, or as a substitute for money;\n(2) “coin” shall have the same meaning as assigned to it in section 2 of the Coinage Act, 2011 and includes metal used for the time being as money and is stamped and issued by or under the authority of any State or Sovereign Power intended to be so used;\n(3) a person commits the offence of “counterfeiting Government stamp” who counterfeits by causing a genuine stamp of one denomination to appear like a genuine stamp of a different denomination;\n(4) a person commits the offence of counterfeiting coin who intending to practise deception, or knowing it to be likely that deception will thereby be practised, causes a genuine coin to appear like a different coin; and\n(5) the offence of “counterfeiting coin” includes diminishing the weight or alteration of the composition, or alteration of the appearance of the coin.",
    "old": [
-    {
-     "ipc": "178"
-    },
-    {
-     "ipc": "230"
-    },
-    {
-     "ipc": "231"
-    },
-    {
-     "ipc": "232"
-    },
-    {
-     "ipc": "246"
-    },
-    {
-     "ipc": "247"
-    },
-    {
-     "ipc": "248"
-    },
-    {
-     "ipc": "249"
-    },
-    {
-     "ipc": "255"
-    },
     {
      "ipc": "489A"
     }
@@ -3663,44 +3511,7 @@
    "heading": "Using as genuine, forged or counterfeit coin, Government stamp, currency-notes or bank-notes",
    "chapter": "X",
    "text": "179. Whoever imports or exports, or sells or delivers to, or buys or receives from, any other person, or otherwise traffics or uses as genuine, any forged or counterfeit coin, stamp, currency-note or bank-note, knowing or having reason to believe the same to be forged or counterfeit, shall be punished with imprisonment for life, or with imprisonment of either description for a term which may extend to ten years, and shall also be liable to fine.",
-   "old": [
-    {
-     "ipc": "179"
-    },
-    {
-     "ipc": "237"
-    },
-    {
-     "ipc": "238"
-    },
-    {
-     "ipc": "239"
-    },
-    {
-     "ipc": "240"
-    },
-    {
-     "ipc": "241"
-    },
-    {
-     "ipc": "250"
-    },
-    {
-     "ipc": "251"
-    },
-    {
-     "ipc": "254"
-    },
-    {
-     "ipc": "258"
-    },
-    {
-     "ipc": "260"
-    },
-    {
-     "ipc": "489B"
-    }
-   ],
+   "old": [],
    "schedule": [
     {
      "section": "179",
@@ -3717,29 +3528,7 @@
    "heading": "Possession of forged or counterfeit coin, Government stamp, currency-notes or bank-notes",
    "chapter": "X",
    "text": "180. Whoever has in his possession any forged or counterfeit coin, stamp, currency-note or bank-note, knowing or having reason to believe the same to be forged or counterfeit and intending to use the same as genuine or that it may be used as genuine, shall be punished with imprisonment of either description for a term which may extend to seven years, or with fine, or with both.\nExplanation.—If a person establishes the possession of the forged or counterfeit coin, stamp, currency-note or bank-note to be from a lawful source, it shall not constitute an offence under this section.",
-   "old": [
-    {
-     "ipc": "180"
-    },
-    {
-     "ipc": "242"
-    },
-    {
-     "ipc": "243"
-    },
-    {
-     "ipc": "252"
-    },
-    {
-     "ipc": "253"
-    },
-    {
-     "ipc": "259"
-    },
-    {
-     "ipc": "489C"
-    }
-   ],
+   "old": [],
    "schedule": [
     {
      "section": "180",
@@ -3756,29 +3545,7 @@
    "heading": "Making or possessing instruments or materials for forging or counterfeiting coin, Government stamp, currency-notes or bank-notes",
    "chapter": "X",
    "text": "181. Whoever makes or mends, or performs any part of the process of making or mending, or buys or sells or disposes of, or has in his possession, any machinery, die, or instrument or material for the purpose of being used, or knowing or having reason to believe that it is intended to be used, for forging or counterfeiting any coin, stamp issued by Government for the purpose of revenue, currency-note or bank-note, shall be punished with imprisonment for life, or with imprisonment of either description for a term which may extend to ten years, and shall also be liable to fine.",
-   "old": [
-    {
-     "ipc": "181"
-    },
-    {
-     "ipc": "233"
-    },
-    {
-     "ipc": "234"
-    },
-    {
-     "ipc": "235"
-    },
-    {
-     "ipc": "256"
-    },
-    {
-     "ipc": "257"
-    },
-    {
-     "ipc": "489D"
-    }
-   ],
+   "old": [],
    "schedule": [
     {
      "section": "181",
@@ -3824,11 +3591,7 @@
    "heading": "Effacing writing from substance bearing Government stamp, or removing from document a stamp used for it, with intent to cause loss to Government",
    "chapter": "X",
    "text": "183. Whoever, fraudulently or with intent to cause loss to the Government, removes or effaces from any substance, bearing any stamp issued by Government for the purpose of revenue, any writing or document for which such stamp has been used, or removes from any writing or document a stamp which has been used for such writing or document, in order that such stamp may be used for a different writing or document, shall be punished with imprisonment of either description for a term which may extend to three years, or with fine, or with both.",
-   "old": [
-    {
-     "ipc": "261"
-    }
-   ],
+   "old": [],
    "schedule": [
     {
      "section": "183",
@@ -3845,11 +3608,7 @@
    "heading": "Using Government stamp known to have been before used",
    "chapter": "X",
    "text": "184. Whoever, fraudulently or with intent to cause loss to the Government, uses for any purpose a stamp issued by Government for the purpose of revenue, which he knows to have been before used, shall be punished with imprisonment of either description for a term which may extend to two years, or with fine, or with both.",
-   "old": [
-    {
-     "ipc": "262"
-    }
-   ],
+   "old": [],
    "schedule": [
     {
      "section": "184",
@@ -3866,11 +3625,7 @@
    "heading": "Erasure of mark denoting that stamp has been used",
    "chapter": "X",
    "text": "185. Whoever, fraudulently or with intent to cause loss to Government, erases or removes from a stamp issued by Government for the purpose of revenue, any mark, put or impressed upon such stamp for the purpose of denoting that the same has been used, or knowingly has in his possession or sells or disposes of any such stamp from which such mark has been erased or removed, or sells or disposes of any such stamp which he knows to have been used, shall be punished with imprisonment of either description for a term which may extend to three years, or with fine, or with both.",
-   "old": [
-    {
-     "ipc": "263"
-    }
-   ],
+   "old": [],
    "schedule": [
     {
      "section": "185",
@@ -3887,11 +3642,7 @@
    "heading": "Prohibition of fictitious stamps",
    "chapter": "X",
    "text": "186. (1) Whoever—\n(a) makes, knowingly utters, deals in or sells any fictitious stamp, or knowingly uses for any postal purpose any fictitious stamp; or\n(b) has in his possession, without lawful excuse, any fictitious stamp; or\n(c) makes or, without lawful excuse, has in his possession any die, plate, instrument or materials for making any fictitious stamp, shall be punished with fine which may extend to two hundred rupees.\n(2) Any such stamp, die, plate, instrument or materials in the possession of any person for making any fictitious stamp may be seized and, if seized shall be forfeited.\n(3) In this section “fictitious stamp” means any stamp falsely purporting to be issued by Government for the purpose of denoting a rate of postage, or any facsimile or imitation or representation, whether on paper or otherwise, of any stamp issued by Government for that purpose.\n(4) In this section and also in sections 178 to 181 (both inclusive), and sections 183 to 185 (both inclusive) the word “Government”, when used in connection with, or in reference to any stamp issued for the purpose of denoting a rate of postage, shall, notwithstanding anything in clause (12) of section 2, be deemed to include the person or persons authorised by law to administer executive Government in any part of India or in any foreign country.",
-   "old": [
-    {
-     "ipc": "263A"
-    }
-   ],
+   "old": [],
    "schedule": [
     {
      "section": "186",
@@ -3908,11 +3659,7 @@
    "heading": "Person employed in mint causing coin to be of different weight or composition from that fixed by law",
    "chapter": "X",
    "text": "187. Whoever, being employed in any mint lawfully established in India, does any act, or omits what he is legally bound to do, with the intention of causing any coin issued from that mint to be of a different weight or composition from the weight or composition fixed by law, shall be punished with imprisonment of either description for a term which may extend to seven years, and shall also be liable to fine.",
-   "old": [
-    {
-     "ipc": "244"
-    }
-   ],
+   "old": [],
    "schedule": [
     {
      "section": "187",
@@ -3929,11 +3676,7 @@
    "heading": "Unlawfully taking coining instrument from mint",
    "chapter": "X",
    "text": "188. Whoever, without lawful authority, takes out of any mint, lawfully established in India, any coining tool or instrument, shall be punished with imprisonment of either description for a term which may extend to seven years, and shall also be liable to fine.",
-   "old": [
-    {
-     "ipc": "245"
-    }
-   ],
+   "old": [],
    "schedule": [
     {
      "section": "188",
@@ -3958,6 +3701,9 @@
     {
      "ipc": "143",
      "bns": "189(2)"
+    },
+    {
+     "ipc": "158"
     }
    ],
    "schedule": [
@@ -4042,7 +3788,7 @@
      "section": "190",
      "offence": "Every member of unlawful assembly guilty of offence committed in prosecution of common object.",
      "punishment": "The same as for the offence.",
-     "cognizable": "According as offence is cognizable or noncognizable.",
+     "cognizable": "According as offence is cognizable or non-cognizable.",
      "bailable": "According as offence is bailable or non-bailable.",
      "triable": "The Court by which the offence is triable."
     }
@@ -4091,7 +3837,11 @@
    "heading": "Wantonly giving provocation with intent to cause riot-if rioting be committed; if not committed",
    "chapter": "XI",
    "text": "192.Whoever malignantly, or wantonly by doing anything which is illegal, gives provocation to any person intending or knowing it to be likely that such provocation will cause the offence of rioting to be committed, shall, if the offence of rioting be committed in consequence of such provocation, be punished with imprisonment of either description for a term which may extend to one year, or with fine, or with both; and if the offence of rioting be not committed, with imprisonment of either description for a term which may extend to six months, or with fine, or with both.",
-   "old": [],
+   "old": [
+    {
+     "ipc": "153"
+    }
+   ],
    "schedule": [
     {
      "section": "192",
@@ -4116,7 +3866,11 @@
    "heading": "Liability of owner, occupier, etc., of land on which an unlawful assembly or riot takes place",
    "chapter": "XI",
    "text": "193. (1) Whenever any unlawful assembly or riot takes place, the owner or occupier of the land upon which such unlawful assembly is held, or such riot is committed, and any person having or claiming an interest in such land, shall be punishable with fine not exceeding one thousand rupees, if he or his agent or manager, knowing that such offence is being or has been committed, or having reason to believe it is likely to be committed, do not give the earliest notice thereof in his or their power to the officer in charge at the nearest police station, and do not, in the case of his or their having reason to believe that it was about to be committed, use all lawful means in his or their power to prevent it and, in the event of its taking place, do not use all lawful means in his or their power to disperse or suppress the riot or unlawful assembly.\n(2) Whenever a riot is committed for the benefit or on behalf of any person who is the owner or occupier of any land respecting which such riot takes place or who claims any interest in such land, or in the subject of any dispute which gave rise to the riot, or who has accepted or derived any benefit therefrom, such person shall be punishable with fine, if he or his agent or manager, having reason to believe that such riot was likely to be committed or that the unlawful assembly by which such riot was committed was likely to be held, shall not respectively use all lawful means in his or their power to prevent such assembly or riot from taking place, and for suppressing and dispersing the same.\n(3) Whenever a riot is committed for the benefit or on behalf of any person who is the owner or occupier of any land respecting which such riot takes place, or who claims any interest in such land, or in the subject of any dispute which gave rise to the riot, or who has accepted or derived any benefit therefrom, the agent or manager of such person shall be punishable with fine, if such agent or manager, having reason to believe that such riot was likely to be committed, or that the unlawful assembly by which such riot was committed was likely to be held, shall not use all lawful means in his power to prevent such riot or assembly from taking place and for suppressing and dispersing the same.",
-   "old": [],
+   "old": [
+    {
+     "ipc": "154"
+    }
+   ],
    "schedule": [
     {
      "section": "193(1)",
@@ -4166,7 +3920,11 @@
    "heading": "Assaulting or obstructing public servant when suppressing riot, etc",
    "chapter": "XI",
    "text": "195. (1) Whoever assaults or obstructs any public servant or uses criminal force on any public servant in the discharge of his duty as such public servant in endeavouring to disperse an unlawful assembly, or to suppress a riot or affray, shall be punished with imprisonment of either description for a term which may extend to three years, or with fine which shall not be less than twenty-five thousand rupees, or with both.\n(2) Whoever threatens to assault or attempts to obstruct any public servant or threatens or attempts to use criminal force to any public servant in the discharge of his duty as such public servant in endeavouring to disperse an unlawful assembly, or to suppress a riot or affray, shall be punished with imprisonment of either description for a term which may extend to one year, or with fine, or with both.",
-   "old": [],
+   "old": [
+    {
+     "ipc": "152"
+    }
+   ],
    "schedule": [
     {
      "section": "195(1)",
@@ -4220,11 +3978,7 @@
    "heading": "Imputations, assertions prejudicial to national integration",
    "chapter": "XI",
    "text": "197. (1) Whoever, by words either spoken or written or by signs or by visible representations or through electronic communication or otherwise,—\n(a) makes or publishes any imputation that any class of persons cannot, by reason of their being members of any religious, racial, language or regional group or caste or community, bear true faith and allegiance to the Constitution of India as by law established or uphold the sovereignty and integrity of India; or\n(b) asserts, counsels, advises, propagates or publishes that any class of persons shall, by reason of their being members of any religious, racial, language or regional group or caste or community, be denied, or deprived of their rights as citizens of India; or\n(c) makes or publishes any assertion, counsel, plea or appeal concerning the obligation of any class of persons, by reason of their being members of any religious, racial, language or regional group or caste or community, and such assertion, counsel, plea or appeal causes or is likely to cause disharmony or feelings of enmity or hatred or ill-will between such members and other persons; or\n(d) makes or publishes false or misleading information, jeopardising the sovereignty, unity and integrity or security of India, shall be punished with imprisonment which may extend to three years, or with fine, or with both.\n(2) Whoever commits an offence specified in sub-section (1) in any place of worship or in any assembly engaged in the performance of religious worship or religious ceremonies, shall be punished with imprisonment which may extend to five years and shall also be liable to fine.",
-   "old": [
-    {
-     "ipc": "153B"
-    }
-   ],
+   "old": [],
    "schedule": [
     {
      "section": "197(1)",
@@ -4270,11 +4024,7 @@
    "heading": "Public servant disobeying direction under law",
    "chapter": "XII",
    "text": "199. Whoever, being a public servant,—\n(a) knowingly disobeys any direction of the law which prohibits him from requiring the attendance at any place of any person for the purpose of investigation into an offence or any other matter; or\n(b) knowingly disobeys, to the prejudice of any person, any other direction of the law regulating the manner in which he shall conduct such investigation; or\n(c) fails to record any information given to him under sub-section (1) of section 173 of the Bharatiya Nagarik Suraksha Sanhita, 2023 in relation to cognizable offence punishable under section 64, section 65, section 66, section 67, section 68, section 70, section 71, section 74, section 76, section 77, section 79, section 124, section 143 or section 144, shall be punished with rigorous imprisonment for a term which shall not be less than six months but which may extend to two years, and shall also be liable to fine.",
-   "old": [
-    {
-     "ipc": "166A"
-    }
-   ],
+   "old": [],
    "schedule": [
     {
      "section": "199",
@@ -4288,14 +4038,10 @@
   },
   {
    "n": 200,
-   "heading": "Punishment for nontreatment of victim",
+   "heading": "Punishment for non-treatment of victim",
    "chapter": "XII",
    "text": "200. Whoever, being in charge of a hospital, public or private, whether run by the Central Government, the State Government, local bodies or any other person, contravenes the provisions of section 397 of the Bharatiya Nagarik Suraksha Sanhita, 2023, shall be punished with imprisonment for a term which may extend to one year, or with fine, or with both.",
-   "old": [
-    {
-     "ipc": "166B"
-    }
-   ],
+   "old": [],
    "schedule": [
     {
      "section": "200",
@@ -4312,11 +4058,7 @@
    "heading": "Public servant framing an incorrect document with intent to cause injury",
    "chapter": "XII",
    "text": "201. Whoever, being a public servant, and being, as such public servant, charged with the preparation or translation of any document or electronic record, frames, prepares or translates that document or electronic record in a manner which he knows or believes to be incorrect, intending thereby to cause or knowing it to be likely that he may thereby cause injury to any person, shall be punished with imprisonment of either description for a term which may extend to three years, or with fine, or with both.",
-   "old": [
-    {
-     "ipc": "167"
-    }
-   ],
+   "old": [],
    "schedule": [
     {
      "section": "201",
@@ -4472,7 +4214,7 @@
   },
   {
    "n": 208,
-   "heading": "Nonattendance in obedience to an order from public servant",
+   "heading": "Non-attendance in obedience to an order from public servant",
    "chapter": "XIII",
    "text": "208. Whoever, being legally bound to attend in person or by an agent at a certain place and time in obedience to a summons, notice, order, or proclamation proceeding from any public servant legally competent, as such public servant, to issue the same, intentionally omits to attend at that place or time or departs from the place where he is bound to attend before the time at which it is lawful for him to depart,––\n(a) shall be punished with simple imprisonment for a term which may extend to one month, or with fine which may extend to five thousand rupees, or with both;\n(b) where the summons, notice, order or proclamation is to attend in person or by agent in a Court with simple imprisonment for a term which may extend to six months, or with fine which may extend to ten thousand rupees, or with both. Illustrations.\n(a) A, being legally bound to appear before a High Court, in obedience to a subpoena issuing from that Court, intentionally omits to appear. A has committed the offence defined in this section.\n(b) A, being legally bound to appear before a District Judge, as a witness, in obedience to a summons issued by that District Judge intentionally omits to appear. A has committed the offence defined in this section.",
    "old": [
@@ -4501,7 +4243,7 @@
   },
   {
    "n": 209,
-   "heading": "Nonappearance in response to a proclamation under section 84 of Bharatiya Nagarik Suraksha Sanhita, 2023",
+   "heading": "Non-appearance in response to a proclamation under section 84 of Bharatiya Nagarik Suraksha Sanhita, 2023",
    "chapter": "XIII",
    "text": "209. Whoever fails to appear at the specified place and the specified time as required by a proclamation published under sub-section (1) of section 84 of the Bharatiya Nagarik Suraksha Sanhita, 2023, shall be punished with imprisonment for a term which may extend to three years, or with fine, or with both, or with community service, and where a declaration has been made under sub-section (4) of that section pronouncing him as a proclaimed offender, he shall be punished with imprisonment for a term which may extend to seven years and shall also be liable to fine.",
    "old": [],
@@ -4532,9 +4274,6 @@
    "old": [
     {
      "ipc": "175"
-    },
-    {
-     "ipc": "210"
     }
    ],
    "schedule": [
@@ -5036,11 +4775,7 @@
    "heading": "Threatening any person to give false evidence",
    "chapter": "XIV",
    "text": "232. (1) Whoever threatens another with any injury to his person, reputation or property or to the person or reputation of any one in whom that person is interested, with intent to cause that person to give false evidence shall be punished with imprisonment of either description for a term which may extend to seven years, or with fine, or with both.\n(2) If innocent person is convicted and sentenced in consequence of false evidence referred to in sub-section (1), with death or imprisonment for more than seven years, the person who threatens shall be punished with the same punishment and sentence in the same manner and to the same extent such innocent person is punished and sentenced.",
-   "old": [
-    {
-     "ipc": "195A"
-    }
-   ],
+   "old": [],
    "schedule": [
     {
      "section": "232(1)",
@@ -5180,7 +4915,7 @@
      "section": "238(a)",
      "offence": "Causing disappearance of evidence of an offence committed, or giving false information touching it to screen the offender, if a capital offence.",
      "punishment": "Imprisonment for 7 years and fine.",
-     "cognizable": "According as the offence in relation to which disappearance of evidence is caused is cognizable or noncognizable.",
+     "cognizable": "According as the offence in relation to which disappearance of evidence is caused is cognizable or non-cognizable.",
      "bailable": "Bailable.",
      "triable": "Court of Session."
     },
@@ -5195,7 +4930,7 @@
     {
      "section": "238(c)",
      "offence": "If punishable with less than 10 years' imprisonment.",
-     "punishment": "Imprisonment for onefourth of the longest term provided for the offence, or fine, or both.",
+     "punishment": "Imprisonment for one-fourth of the longest term provided for the offence, or fine, or both.",
      "cognizable": "Non-cognizable.",
      "bailable": "Bailable.",
      "triable": "Court by which the offence is triable."
@@ -5450,7 +5185,7 @@
     {
      "section": "249(c)",
      "offence": "If punishable with imprisonment for 1 year and not for 10 years.",
-     "punishment": "Imprisonment for onefourth of the longest term, and of the descriptions, provided for the offence, or fine, or both.",
+     "punishment": "Imprisonment for one-fourth of the longest term, and of the descriptions, provided for the offence, or fine, or both.",
      "cognizable": "Cognizable.",
      "bailable": "Bailable.",
      "triable": "Magistrate of the first class."
@@ -5487,7 +5222,7 @@
     {
      "section": "250(c)",
      "offence": "If punishable with imprisonment for less than 10 years.",
-     "punishment": "Imprisonment for onefourth of the longest term provided for the offence, or fine, or both.",
+     "punishment": "Imprisonment for one-fourth of the longest term provided for the offence, or fine, or both.",
      "cognizable": "Cognizable.",
      "bailable": "Bailable.",
      "triable": "Magistrate of the first class."
@@ -5524,7 +5259,7 @@
     {
      "section": "251(c)",
      "offence": "If punishable with imprisonment for less than 10 years.",
-     "punishment": "Imprisonment for onefourth of the longest term, provided for the offence, or fine, or both.",
+     "punishment": "Imprisonment for one-fourth of the longest term, provided for the offence, or fine, or both.",
      "cognizable": "Non-cognizable.",
      "bailable": "Bailable.",
      "triable": "Magistrate of the first class."
@@ -5582,7 +5317,7 @@
     {
      "section": "253(c)",
      "offence": "If punishable with imprisonment for 1 year and not for 10 years.",
-     "punishment": "Imprisonment for onefourth of the longest term provided for the offence, or fine, or both.",
+     "punishment": "Imprisonment for one-fourth of the longest term provided for the offence, or fine, or both.",
      "cognizable": "Cognizable.",
      "bailable": "Bailable.",
      "triable": "Magistrate of the first class."
@@ -5594,11 +5329,7 @@
    "heading": "Penalty for harbouring robbers or dacoits",
    "chapter": "XIV",
    "text": "254. Whoever, knowing or having reason to believe that any persons are about to commit or have recently committed robbery or dacoity, harbours them or any of them, with the intention of facilitating the commission of such robbery or dacoity, or of screening them or any of them from punishment, shall be punished with rigorous imprisonment for a term which may extend to seven years, and shall also be liable to fine.\nExplanation.—For the purposes of this section it is immaterial whether the robbery or dacoity is intended to be committed, or has been committed, within or without India.\nException.—The provisions of this section do not extend to the case in which the harbour is by the spouse of the offender.",
-   "old": [
-    {
-     "ipc": "216A"
-    }
-   ],
+   "old": [],
    "schedule": [
     {
      "section": "254",
@@ -5868,11 +5599,7 @@
    "heading": "Omission to apprehend, or sufferance of escape, on part of public servant, in cases not otherwise provided for",
    "chapter": "XIV",
    "text": "264. Whoever, being a public servant legally bound as such public servant to apprehend, or to keep in confinement, any person in any case not provided for in section 259, section 260 or section 261, or in any other law for the time being in force, omits to apprehend that person or suffers him to escape from confinement, shall be punished—\n(a) if he does so intentionally, with imprisonment of either description for a term which may extend to three years, or with fine, or with both; and\n(b) if he does so negligently, with simple imprisonment for a term which may extend to two years, or with fine, or with both.",
-   "old": [
-    {
-     "ipc": "225A"
-    }
-   ],
+   "old": [],
    "schedule": [
     {
      "section": "264(a)",
@@ -5897,11 +5624,7 @@
    "heading": "Resistance or obstruction to lawful apprehension or escape or rescue in cases not otherwise provided for",
    "chapter": "XIV",
    "text": "265. Whoever, in any case not provided for in section 262 or section 263 or in any other law for the time being in force, intentionally offers any resistance or illegal obstruction to the lawful apprehension of himself or of any other person, or escapes or attempts to escape from any custody in which he is lawfully detained, or rescues or attempts to rescue any other person from any custody in which that person is lawfully detained, shall be punished with imprisonment of either description for a term which may extend to six months, or with fine, or with both.",
-   "old": [
-    {
-     "ipc": "225B"
-    }
-   ],
+   "old": [],
    "schedule": [
     {
      "section": "265",
@@ -5941,7 +5664,7 @@
    "text": "267. Whoever, intentionally offers any insult, or causes any interruption to any public servant, while such public servant is sitting in any stage of a judicial proceeding, shall be punished with simple imprisonment for a term which may extend to six months, or with fine which may extend to five thousand rupees, or with both.",
    "old": [
     {
-     "ipc": "227"
+     "ipc": "228"
     }
    ],
    "schedule": [
@@ -5981,11 +5704,7 @@
    "heading": "Failure by person released on bail bond or bond to appear in Court",
    "chapter": "XIV",
    "text": "269. Whoever, having been charged with an offence and released on bail bond or on bond, fails without sufficient cause (the burden of proving which shall lie upon him), to appear in Court in accordance with the terms of the bail or bond, shall be punished with imprisonment of either description for a term which may extend to one year, or with fine, or with both.\nExplanation.—The punishment under this section is—\n(a) in addition to the punishment to which the offender would be liable on a conviction for the offence with which he has been charged; and\n(b) without prejudice to the power of the Court to order forfeiture of the bond.",
-   "old": [
-    {
-     "ipc": "229A"
-    }
-   ],
+   "old": [],
    "schedule": [
     {
      "section": "269",
@@ -6497,7 +6216,11 @@
    "heading": "Sale, etc., of obscene books, etc",
    "chapter": "XV",
    "text": "294. (1) For the purposes of sub-section (2), a book, pamphlet, paper, writing, drawing, painting, representation, figure or any other object, including display of any content in electronic form shall be deemed to be obscene if it is lascivious or appeals to the prurient interest or if its effect, or (where it comprises two or more distinct items) the effect of any one of its items, is, if taken as a whole, such as to tend to deprave and corrupt persons who are likely, having regard to all relevant circumstances, to read, see or hear the matter contained or embodied in it.\n(2) Whoever—\n(a) sells, lets to hire, distributes, publicly exhibits or in any manner puts into circulation, or for purposes of sale, hire, distribution, public exhibition or circulation, makes, produces or has in his possession any obscene book, pamphlet, paper, drawing, painting, representation or figure or any other obscene object whatsoever in whatever manner; or\n(b) imports, exports or conveys any obscene object for any of the purposes aforesaid, or knowing or having reason to believe that such object will be sold, let to hire, distributed or publicly exhibited or in any manner put into circulation; or\n(c) takes part in or receives profits from any business in the course of which he knows or has reason to believe that any such obscene objects are, for any of the purposes aforesaid, made produced, purchased, kept, imported, exported, conveyed, publicly exhibited or in any manner put into circulation; or\n(d) advertises or makes known by any means whatsoever that any person is engaged or is ready to engage in any act which is an offence under this section, or that any such obscene object can be procured from or through any person; or\n(e) offers or attempts to do any act which is an offence under this section, shall be punished on first conviction with imprisonment of either description for a term which may extend to two years, and with fine which may extend to five thousand rupees, and, in the event of a second or subsequent conviction, with imprisonment of either description for a term which may extend to five years, and also with fine which may extend to ten thousand rupees.\nException.—This section does not extend to—\n(a) any book, pamphlet, paper, writing, drawing, painting, representation or figure—\n(i) the publication of which is proved to be justified as being for the public good on the ground that such book, pamphlet, paper, writing, drawing, painting, representation or figure is in the interest of science, literature, art or learning or other objects of general concern; or\n(ii) which is kept or used bona fide for religious purposes;\n(b) any representation sculptured, engraved, painted or otherwise represented on or in—\n(i) any ancient monument within the meaning of the Ancient Monuments and Archaeological Sites and Remains Act, 1958; or\n(ii) any temple, or on any car used for the conveyance of idols, or kept or used for any religious purpose.",
-   "old": [],
+   "old": [
+    {
+     "ipc": "292"
+    }
+   ],
    "schedule": [
     {
      "section": "294(2)",
@@ -6556,11 +6279,7 @@
    "heading": "Keeping lottery office",
    "chapter": "XV",
    "text": "297. (1) Whoever keeps any office or place for the purpose of drawing any lottery not being a State lottery or a lottery authorised by the State Government, shall be punished with imprisonment of either description for a term which may extend to six months, or with fine, or with both.\n(2) Whoever publishes any proposal to pay any sum, or to deliver any goods, or to do or forbear from doing anything for the benefit of any person, on any event or contingency relative or applicable to the drawing of any ticket, lot, number or figure in any such lottery, shall be punished with fine which may extend to five thousand rupees.",
-   "old": [
-    {
-     "ipc": "294A"
-    }
-   ],
+   "old": [],
    "schedule": [
     {
      "section": "297(1)",
@@ -6991,11 +6710,7 @@
    "heading": "Attempt to commit robbery or dacoity when armed with deadly weapon",
    "chapter": "XVII",
    "text": "312. If, at the time of attempting to commit robbery or dacoity, the offender is armed with any deadly weapon, the imprisonment with which such offender shall be punished shall not be less than seven years.",
-   "old": [
-    {
-     "ipc": "398"
-    }
-   ],
+   "old": [],
    "schedule": [
     {
      "section": "312",
@@ -7012,11 +6727,7 @@
    "heading": "Punishment for belonging to gang of robbers, etc",
    "chapter": "XVII",
    "text": "313. Whoever belongs to any gang of persons associated in habitually committing theft or robbery, and not being a gang of dacoits, shall be punished with rigorous imprisonment for a term which may extend to seven years, and shall also be liable to fine. Of criminal misappropriation of property",
-   "old": [
-    {
-     "ipc": "401"
-    }
-   ],
+   "old": [],
    "schedule": [
     {
      "section": "313",
@@ -7080,7 +6791,7 @@
   },
   {
    "n": 316,
-   "heading": "Criminal breach of trust. 19 of 1952. 34 of 1948",
+   "heading": "Criminal breach of trust",
    "chapter": "XVII",
    "text": "316. (1) Whoever, being in any manner entrusted with property, or with any dominion over property, dishonestly misappropriates or converts to his own use that property, or dishonestly uses or disposes of that property in violation of any direction of law prescribing the mode in which such trust is to be discharged, or of any legal contract, express or implied, which he has made touching the discharge of such trust, or wilfully suffers any other person so to do, commits criminal breach of trust.\nExplanation 1.—A person, being an employer of an establishment whether exempted under section 17 of the Employees’ Provident Funds and Miscellaneous Provisions Act, 1952 or not who deducts the employee’s contribution from the wages payable to the employee for credit to a Provident Fund or Family Pension Fund established by any law for the time being in force, shall be deemed to have been entrusted with the amount of the contribution so deducted by him and if he makes default in the payment of such contribution to the said Fund in violation of the said law, shall be deemed to have dishonestly used the amount of the said contribution in violation of a direction of law as aforesaid.\nExplanation 2.—A person, being an employer, who deducts the employees’ contribution from the wages payable to the employee for credit to the Employees’ State Insurance Fund held and administered by the Employees’ State Insurance Corporation established under the Employees’ State Insurance Act, 1948 shall be deemed to have been entrusted with the amount of the contribution so deducted by him and if he makes default in the payment of such contribution to the said Fund in violation of the said Act, shall be deemed to have dishonestly used the amount of the said contribution in violation of a direction of law as aforesaid. Illustrations.\n(a) A, being executor to the will of a deceased person, dishonestly disobeys the law which directs him to divide the effects according to the will, and appropriates them to his own use. A has committed criminal breach of trust.\n(b) A is a warehouse-keeper Z going on a journey, entrusts his furniture to A, under a contract that it shall be returned on payment of a stipulated sum for warehouse room. A dishonestly sells the goods. A has committed criminal breach of trust.\n(c) A, residing in Kolkata, is agent for Z, residing at Delhi. There is an express or implied contract between A and Z, that all sums remitted by Z to A shall be invested by A, according to Z’s direction. Z remits one lakh of rupees to A, with directions to A to invest the same in Company’s paper. A dishonestly disobeys the directions and employs the money in his own business. A has committed criminal breach of trust.\n(d) But if A, in illustration (c), not dishonestly but in good faith, believing that it will be more for Z’s advantage to hold shares in the Bank of Bengal, disobeys Z’s directions, and buys shares in the Bank of Bengal, for Z, instead of buying Company’s paper, here, though Z should suffer loss, and should be entitled to bring a civil action against A, on account of that loss, yet A, not having acted dishonestly, has not committed criminal breach of trust.\n(e) A, a revenue-officer, is entrusted with public money and is either directed by law, or bound by a contract, express or implied, with the Government, to pay into a certain treasury all the public money which he holds. A dishonestly appropriates the money. A has committed criminal breach of trust.\n(f) A, a carrier, is entrusted by Z with property to be carried by land or by water. A dishonestly misappropriates the property. A has committed criminal breach of trust.\n(2) Whoever commits criminal breach of trust shall be punished with imprisonment of either description for a term which may extend to five years, or with fine, or with both.\n(3) Whoever, being entrusted with property as a carrier, wharfinger or warehouse-keeper, commits criminal breach of trust in respect of such property, shall be punished with imprisonment of either description for a term which may extend to seven years, and shall also be liable to fine.\n(4) Whoever, being a clerk or servant or employed as a clerk or servant, and being in any manner entrusted in such capacity with property, or with any dominion over property, commits criminal breach of trust in respect of that property, shall be punished with imprisonment of either description for a term which may extend to seven years, and shall also be liable to fine.\n(5) Whoever, being in any manner entrusted with property, or with any dominion over property in his capacity of a public servant or in the way of his business as a banker, merchant, factor, broker, attorney or agent commits criminal breach of trust in respect of that property, shall be punished with imprisonment for life, or with imprisonment of either description for a term which may extend to ten years, and shall also be liable to fine. Of receiving stolen property",
    "old": [
@@ -7091,6 +6802,9 @@
     {
      "ipc": "406",
      "bns": "316(2)"
+    },
+    {
+     "ipc": "407"
     },
     {
      "ipc": "408",
@@ -7142,6 +6856,9 @@
    "chapter": "XVII",
    "text": "317. (1) Property, the possession whereof has been transferred by theft or extortion or robbery or cheating, and property which has been criminally misappropriated or in respect of which criminal breach of trust has been committed, is designated as stolen property, whether the transfer has been made, or the misappropriation or breach of trust has been committed, within or without India, but, if such property subsequently comes into the possession of a person legally entitled to the possession thereof, it then ceases to be stolen property.\n(2) Whoever dishonestly receives or retains any stolen property, knowing or having reason to believe the same to be stolen property, shall be punished with imprisonment of either description for a term which may extend to three years, or with fine, or with both.\n(3) Whoever dishonestly receives or retains any stolen property, the possession whereof he knows or has reason to believe to have been transferred by the commission of dacoity, or dishonestly receives from a person, whom he knows or has reason to believe to belong or to have belonged to a gang of dacoits, property which he knows or has reason to believe to have been stolen, shall be punished with imprisonment for life, or with rigorous imprisonment for a term which may extend to ten years, and shall also be liable to fine.\n(4) Whoever habitually receives or deals in property which he knows or has reason to believe to be stolen property, shall be punished with imprisonment for life, or with imprisonment of either description for a term which may extend to ten years, and shall also be liable to fine.\n(5) Whoever voluntarily assists in concealing or disposing of or making away with property which he knows or has reason to believe to be stolen property, shall be punished with imprisonment of either description for a term which may extend to three years, or with fine, or with both. Of cheating",
    "old": [
+    {
+     "ipc": "410"
+    },
     {
      "ipc": "411",
      "bns": "317(2)"
@@ -7235,6 +6952,9 @@
    "text": "319. (1) A person is said to cheat by personation if he cheats by pretending to be some other person, or by knowingly substituting one person for or another, or representing that he or any other person is a person other than he or such other person really is.\nExplanation.—The offence is committed whether the individual personated is a real or imaginary person. Illustrations.\n(a) A cheats by pretending to be a certain rich banker of the same name. A cheats by personation.\n(b) A cheats by pretending to be B, a person who is deceased. A cheats by personation.\n(2) Whoever cheats by personation shall be punished with imprisonment of either description for a term which may extend to five years, or with fine, or with both. Of fraudulent deeds and dispositions of property",
    "old": [
     {
+     "ipc": "416"
+    },
+    {
      "ipc": "419",
      "bns": "319(2)"
     }
@@ -7276,11 +6996,7 @@
    "heading": "Dishonestly or fraudulently preventing debt being available for creditors",
    "chapter": "XVII",
    "text": "321. Whoever dishonestly or fraudulently prevents any debt or demand due to himself or to any other person from being made available according to law for payment of his debts or the debts of such other person, shall be punished with imprisonment of either description for a term which may extend to two years, or with fine, or with both.",
-   "old": [
-    {
-     "ipc": "422"
-    }
-   ],
+   "old": [],
    "schedule": [
     {
      "section": "321",
@@ -7297,11 +7013,7 @@
    "heading": "Dishonest or fraudulent execution of deed of transfer containing false statement of consideration",
    "chapter": "XVII",
    "text": "322. Whoever dishonestly or fraudulently signs, executes or becomes a party to any deed or instrument which purports to transfer or subject to any charge any property, or any interest therein, and which contains any false statement relating to the consideration for such transfer or charge, or relating to the person or persons for whose use or benefit it is really intended to operate, shall be punished with imprisonment of either description for a term which may extend to three years, or with fine, or with both.",
-   "old": [
-    {
-     "ipc": "423"
-    }
-   ],
+   "old": [],
    "schedule": [
     {
      "section": "322",
@@ -7320,7 +7032,7 @@
    "text": "323. Whoever dishonestly or fraudulently conceals or removes any property of himself or any other person, or dishonestly or fraudulently assists in the concealment or removal thereof, or dishonestly releases any demand or claim to which he is entitled, shall be punished with imprisonment of either description for a term which may extend to three years, or with fine, or with both. Of mischief",
    "old": [
     {
-     "ipc": "424"
+     "ipc": "422"
     }
    ],
    "schedule": [
@@ -7504,7 +7216,11 @@
    "heading": "Punishment for intentionally running vessel aground or ashore with intent to commit theft, etc",
    "chapter": "XVII",
    "text": "328. Whoever intentionally runs any vessel aground or ashore, intending to commit theft of any property contained therein or to dishonestly misappropriate any such property, or with intent that such theft or misappropriation of property may be committed, shall be punished with imprisonment of either description for a term which may extend to ten years, and shall also be liable to fine. Of criminal trespass",
-   "old": [],
+   "old": [
+    {
+     "ipc": "439"
+    }
+   ],
    "schedule": [
     {
      "section": "328",
@@ -7559,7 +7275,11 @@
    "heading": "House-trespass and housebreaking",
    "chapter": "XVII",
    "text": "330. (1) Whoever commits house-trespass having taken precautions to conceal such house-trespass from some person who has a right to exclude or eject the trespasser from the building, tent or vessel which is the subject of the trespass, is said to commit lurking house-trespass.\n(2) A person is said to commit house-breaking who commits house-trespass if he effects his entrance into the house or any part of it in any of the six ways hereinafter described; or if, being in the house or any part of it for the purpose of committing an offence, or having committed an offence therein, he quits the house or any part of it in any of the following ways, namely:––\n(a) if he enters or quits through a passage made by himself, or by any abettor of the house-trespass, in order to the committing of the house-trespass;\n(b) if he enters or quits through any passage not intended by any person, other than himself or an abettor of the offence, for human entrance; or through any passage to which he has obtained access by scaling or climbing over any wall or building;\n(c) if he enters or quits through any passage which he or any abettor of the house-trespass has opened, in order to the committing of the house-trespass by any means by which that passage was not intended by the occupier of the house to be opened;\n(d) if he enters or quits by opening any lock in order to the committing of the house-trespass, or in order to the quitting of the house after a house-trespass;\n(e) if he effects his entrance or departure by using criminal force or committing an assault, or by threatening any person with assault;\n(f) if he enters or quits by any passage which he knows to have been fastened against such entrance or departure, and to have been unfastened by himself or by an abettor of the house-trespass.\nExplanation.—Any out-house or building occupied with a house, and between which and such house there is an immediate internal communication, is part of the house within the meaning of this section. Illustrations.\n(a) A commits house-trespass by making a hole through the wall of Z’s house, and putting his hand through the aperture. This is house-breaking.\n(b) A commits house-trespass by creeping into a ship at a port-hole between decks. This is house-breaking.\n(c) A commits house-trespass by entering Z’s house through a window. This is house-breaking.\n(d) A commits house-trespass by entering Z’s house through the door, having opened a door which was fastened. This is house-breaking.\n(e) A commits house-trespass by entering Z’s house through the door, having lifted a latch by putting a wire through a hole in the door. This is house-breaking.\n(f) A finds the key of Z’s house door, which Z had lost, and commits house-trespass by entering Z’s house, having opened the door with that key. This is house-breaking.\n(g) Z is standing in his doorway. A forces a passage by knocking Z down, and commits house-trespass by entering the house. This is house-breaking.\n(h) Z, the door-keeper of Y, is standing in Y’s doorway. A commits house-trespass by entering the house, having deterred Z from opposing him by threatening to beat him. This is house-breaking.",
-   "old": [],
+   "old": [
+    {
+     "ipc": "445"
+    }
+   ],
    "schedule": []
   },
   {
@@ -7567,7 +7287,17 @@
    "heading": "Punishment for house-trespass or housebreaking",
    "chapter": "XVII",
    "text": "331. (1) Whoever commits lurking house-trespass or house-breaking, shall be punished with imprisonment of either description for a term which may extend to two years, and shall also be liable to fine.\n(2) Whoever commits lurking house-trespass or house-breaking after sunset and before sunrise, shall be punished with imprisonment of either description for a term which may extend to three years, and shall also be liable to fine.\n(3) Whoever commits lurking house-trespass or house-breaking, in order to the committing of any offence punishable with imprisonment, shall be punished with imprisonment of either description for a term which may extend to three years, and shall also be liable to fine; and if the offence intended to be committed is theft, the term of the imprisonment may be extended to ten years.\n(4) Whoever commits lurking house-trespass or house-breaking after sunset and before sunrise, in order to the committing of any offence punishable with imprisonment, shall be punished with imprisonment of either description for a term which may extend to five years, and shall also be liable to fine; and, if the offence intended to be committed is theft, the term of the imprisonment may be extended to fourteen years.\n(5) Whoever commits lurking house-trespass, or house-breaking, having made preparation for causing hurt to any person, or for assaulting any person, or for wrongfully restraining any person, or for putting any person in fear of hurt or of assault or of wrongful restraint, shall be punished with imprisonment of either description or a term which may extend to ten years, and shall also be liable to fine.\n(6) Whoever commits lurking house-trespass or house-breaking after sunset and before sunrise, having made preparation for causing hurt to any person or for assaulting any person, or for wrongfully restraining any person, or for putting any person in fear of hurt, or of assault, or of wrongful restraint, shall be punished with imprisonment of either description for a term which may extend to fourteen years, and shall also be liable to fine.\n(7) Whoever, whilst committing lurking house-trespass or house-breaking, causes grievous hurt to any person or attempts to cause death or grievous hurt to any person, shall be punished with imprisonment for life, or imprisonment of either description for a term which may extend to ten years, and shall also be liable to fine.\n(8) If, at the time of the committing of lurking house-trespass or house-breaking after sunset and before sunrise, any person guilty of such offence shall voluntarily cause or attempt to cause death or grievous hurt to any person, every person jointly concerned in committing such lurking house-trespass or house-breaking after sunset and before sunrise, shall be punished with imprisonment for life, or with imprisonment of either description for a term which may extend to ten years, and shall also be liable to fine.",
-   "old": [],
+   "old": [
+    {
+     "ipc": "453"
+    },
+    {
+     "ipc": "454"
+    },
+    {
+     "ipc": "456"
+    }
+   ],
    "schedule": [
     {
      "section": "331(1)",
@@ -7767,9 +7497,6 @@
     {
      "ipc": "468",
      "bns": "336(3)"
-    },
-    {
-     "ipc": "469"
     }
    ],
    "schedule": [
@@ -7801,7 +7528,7 @@
   },
   {
    "n": 337,
-   "heading": "Forgery of record of Court or of public register, etc. 21 of 2000",
+   "heading": "Forgery of record of Court or of public register, etc",
    "chapter": "XVIII",
    "text": "337. Whoever forges a document or an electronic record, purporting to be a record or proceeding of or in a Court or an identity document issued by Government including voter identity card or Aadhaar Card, or a register of birth, marriage or burial, or a register kept by a public servant as such, or a certificate or document purporting to be made by a public servant in his official capacity, or an authority to institute or defend a suit, or to take any proceedings therein, or to confess judgment, or a power of attorney, shall be punished with imprisonment of either description for a term which may extend to seven years, and shall also be liable to fine.\nExplanation.—For the purposes of this section, “register” includes any list, data or record of any entries maintained in the electronic form as defined in clause (r) of sub-section (1) of section 2 of the Information Technology Act, 2000.",
    "old": [],
@@ -7850,11 +7577,7 @@
    "heading": "Having possession of document described in section 337 or section 338, knowing it to be forged and intending to use it as genuine",
    "chapter": "XVIII",
    "text": "339. Whoever has in his possession any document or electronic record, knowing the same to be forged and intending that the same shall fraudulently or dishonestly be used as genuine, shall, if the document or electronic record is one of the description mentioned in section 337 of this Sanhita, be punished with imprisonment of either description for a term which may extend to seven years, and shall also be liable to fine; and if the document is one of the description mentioned in section 338, shall be punished with imprisonment for life, or with imprisonment of either description, for a term which may extend to seven years, and shall also be liable to fine.",
-   "old": [
-    {
-     "ipc": "474"
-    }
-   ],
+   "old": [],
    "schedule": [
     {
      "section": "339",
@@ -7901,7 +7624,11 @@
    "heading": "Making or possessing counterfeit seal, etc., with intent to commit forgery punishable under section 338",
    "chapter": "XVIII",
    "text": "341. (1) Whoever makes or counterfeits any seal, plate or other instrument for making an impression, intending that the same shall be used for the purpose of committing any forgery which would be punishable under section 338 of this Sanhita, or, with such intent, has in his possession any such seal, plate or other instrument, knowing the same to be counterfeit, shall be punished with imprisonment for life, or with imprisonment of either description for a term which may extend to seven years, and shall also be liable to fine.\n(2) Whoever makes or counterfeits any seal, plate or other instrument for making an impression, intending that the same shall be used for the purpose of committing any forgery which would be punishable under any section of this Chapter other than section 338, or, with such intent, has in his possession any such seal, plate or other instrument, knowing the same to be counterfeit, shall be punished with imprisonment of either description for a term which may extend to seven years, and shall also be liable to fine.\n(3) Whoever possesses any seal, plate or other instrument knowing the same to be counterfeit, shall be punished with imprisonment of either description for a term which may extend to three years, and shall also be liable to fine.\n(4) Whoever fraudulently or dishonestly uses as genuine any seal, plate or other instrument knowing or having reason to believe the same to be counterfeit, shall be punished in the same manner as if he had made or counterfeited such seal, plate or other instrument.",
-   "old": [],
+   "old": [
+    {
+     "ipc": "472"
+    }
+   ],
    "schedule": [
     {
      "section": "341(1)",
@@ -7967,11 +7694,7 @@
    "heading": "Fraudulent cancellation, destruction, etc., of will, authority to adopt, or valuable security",
    "chapter": "XVIII",
    "text": "343. Whoever fraudulently or dishonestly, or with intent to cause damage or injury to the public or to any person, cancels, destroys or defaces, or attempts to cancel, destroy or deface, or secretes or attempts to secrete any document which is or purports to be a will, or an authority to adopt a son, or any valuable security, or commits mischief in respect of such document, shall be punished with imprisonment for life, or with imprisonment of either description for a term which may extend to seven years, and shall also be liable to fine.",
-   "old": [
-    {
-     "ipc": "477"
-    }
-   ],
+   "old": [],
    "schedule": [
     {
      "section": "343",
@@ -7988,11 +7711,7 @@
    "heading": "Falsification of accounts",
    "chapter": "XVIII",
    "text": "344. Whoever, being a clerk, officer or servant, or employed or acting in the capacity of a clerk, officer or servant, wilfully, and with intent to defraud, destroys, alters, mutilates or falsifies any book, electronic record, paper, writing, valuable security or account which belongs to or is in the possession of his employer, or has been received by him for or on behalf of his employer, or wilfully, and with intent to defraud, makes or abets the making of any false entry in, or omits or alters or abets the omission or alteration of any material particular from or in, any such book, electronic record, paper, writing, valuable security or account, shall be punished with imprisonment of either description for a term which may extend to seven years, or with fine, or with both.\nExplanation.—It shall be sufficient in any charge under this section to allege a general intent to defraud without naming any particular person intended to be defrauded or specifying any particular sum of money intended to be the subject of the fraud, or any particular day on which the offence was committed. Of property marks",
-   "old": [
-    {
-     "ipc": "477A"
-    }
-   ],
+   "old": [],
    "schedule": [
     {
      "section": "344",
@@ -8026,11 +7745,7 @@
    "heading": "Tampering with property mark with intent to cause injury",
    "chapter": "XVIII",
    "text": "346. Whoever removes, destroys, defaces or adds to any property mark, intending or knowing it to be likely that he may thereby cause injury to any person, shall be punished with imprisonment of either description for a term which may extend to one year, or with fine, or with both.",
-   "old": [
-    {
-     "ipc": "489"
-    }
-   ],
+   "old": [],
    "schedule": [
     {
      "section": "346",
@@ -8047,7 +7762,11 @@
    "heading": "Counterfeiting a property mark",
    "chapter": "XVIII",
    "text": "347. (1) Whoever counterfeits any property mark used by any other person shall be punished with imprisonment of either description for a term which may extend to two years, or with fine, or with both.\n(2) Whoever counterfeits any property mark used by a public servant, or any mark used by a public servant to denote that any property has been manufactured by a particular person or at a particular time or place, or that the property is of a particular quality or has passed through a particular office, or that it is entitled to any exemption, or uses as genuine any such mark knowing the same to be counterfeit, shall be punished with imprisonment of either description for a term which may extend to three years, and shall also be liable to fine.",
-   "old": [],
+   "old": [
+    {
+     "ipc": "475"
+    }
+   ],
    "schedule": [
     {
      "section": "347(1)",
@@ -8231,11 +7950,7 @@
    "heading": "Act caused by inducing person to believe that he will be rendered an object of Divine displeasure",
    "chapter": "XIX",
    "text": "354. Whoever voluntarily causes or attempts to cause any person to do anything which that person is not legally bound to do, or to omit to do anything which he is legally entitled to do, by inducing or attempting to induce that person to believe that he or any person in whom he is interested will become or will be rendered by some act of the offender an object of Divine displeasure if he does not do the thing which it is the object of the offender to cause him to do, or if he does the thing which it is the object of the offender to cause him to omit, shall be punished with imprisonment of either description for a term which may extend to one year, or with fine, or with both. Illustrations.\n(a) A sits dharna at Z’s door with the intention of causing it to be believed that, by so sitting, he renders Z an object of Divine displeasure. A has committed the offence defined in this section.\n(b) A threatens Z that, unless Z performs a certain act, A will kill one of A’s own children, under such circumstances that the killing would be believed to render Z an object of Divine displeasure. A has committed the offence defined in this section.",
-   "old": [
-    {
-     "ipc": "508"
-    }
-   ],
+   "old": [],
    "schedule": [
     {
      "section": "354",
@@ -8252,11 +7967,7 @@
    "heading": "Misconduct in public by a drunken person",
    "chapter": "XIX",
    "text": "355. Whoever, in a state of intoxication, appears in any public place, or in any place which it is a trespass in him to enter, and there conducts himself in such a manner as to cause annoyance to any person, shall be punished with simple imprisonment for a term which may extend to twenty-four hours, or with fine which may extend to one thousand rupees, or with both or with community service. Of defamation",
-   "old": [
-    {
-     "ipc": "510"
-    }
-   ],
+   "old": [],
    "schedule": [
     {
      "section": "355",
@@ -8339,11 +8050,7 @@
    "heading": "Breach of contract to attend on and supply wants of helpless person",
    "chapter": "XIX",
    "text": "357. Whoever, being bound by a lawful contract to attend on or to supply the wants of any person who, by reason of youth, or of unsoundness of mind, or of a disease or bodily weakness, is helpless or incapable of providing for his own safety or of supplying his own wants, voluntarily omits so to do, shall be punished with imprisonment of either description for a term which may extend to three months, or with fine which may extend to five thousand rupees, or with both.",
-   "old": [
-    {
-     "ipc": "491"
-    }
-   ],
+   "old": [],
    "schedule": [
     {
      "section": "357",
@@ -8357,9 +8064,9 @@
   },
   {
    "n": 358,
-   "heading": "Repeal and 45 of 1860. savings. 10 of 1897. Kshitiz Digitally signed by Kshitiz Mohan DN: c=IN, st=Delhi, 2.5.4.20=e8b886a9336825f4d863142c634f2f25e2e76d2f0b5f069af1775fa98f7ccda b, postalCode=110002, street=Minto Road New Delhi, Mohan pseudonym=5c90ab0ba7a48905de2428b65504151c, serialNumber=0a5dc5b84f902a7bf2d6ed41c0c26429a0d4d5848dd23eb18886aba eea31b247, ou=Deputy Manager, o=Government of India Press, cn=Kshitiz Mohan Date: 2023.12.25 21:11:37 +05'30'",
+   "heading": "Repeal and savings",
    "chapter": "XX",
-   "text": "358. (1) The Indian Penal Code is hereby repealed.\n(2) Notwithstanding the repeal of the Code referred to in sub-section (1), it shall not affect,—\n(a) the previous operation of the Code so repealed or anything duly done or suffered thereunder; or\n(b) any right, privilege, obligation or liability acquired, accrued or incurred under the Code so repealed; or\n(c) any penalty, or punishment incurred in respect of any offences committed against the Code so repealed; or\n(d) any investigation or remedy in respect of any such penalty, or punishment; or\n(e) any proceeding, investigation or remedy in respect of any such penalty or punishment as aforesaid, and any such proceeding or remedy may be instituted, continued or enforced, and any such penalty may be imposed as if that Code had not been repealed.\n(3) Notwithstanding such repeal, anything done or any action taken under the said Code shall be deemed to have been done or taken under the corresponding provisions of this Sanhita.\n(4) The mention of particular matters in sub-section (2) shall not be held to prejudice or affect the general application of section 6 of the General Clauses Act,1897 with regard to the effect of the repeal. ————— Joint Secretary & Legislative Counsel to the Govt. of India.",
+   "text": "358. (1) The Indian Penal Code is hereby repealed.\n(2) Notwithstanding the repeal of the Code referred to in sub-section (1), it shall not affect,—\n(a) the previous operation of the Code so repealed or anything duly done or suffered thereunder; or\n(b) any right, privilege, obligation or liability acquired, accrued or incurred under the Code so repealed; or\n(c) any penalty, or punishment incurred in respect of any offences committed against the Code so repealed; or\n(d) any investigation or remedy in respect of any such penalty, or punishment; or\n(e) any proceeding, investigation or remedy in respect of any such penalty or punishment as aforesaid, and any such proceeding or remedy may be instituted, continued or enforced, and any such penalty may be imposed as if that Code had not been repealed.\n(3) Notwithstanding such repeal, anything done or any action taken under the said Code shall be deemed to have been done or taken under the corresponding provisions of this Sanhita.\n(4) The mention of particular matters in sub-section (2) shall not be held to prejudice or affect the general application of section 6 of the General Clauses Act,1897 with regard to the effect of the repeal.",
    "old": [],
    "schedule": []
   }
