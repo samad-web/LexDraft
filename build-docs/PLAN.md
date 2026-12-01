@@ -291,3 +291,29 @@ F2 → F1 → F4 rules → F3 (feature pages first, guides after your review) �
 - Approve this plan.
 - Feature 1: you store the key backup (password manager); I won't print it in chat.
 - Feature 3: approve migration 0111 on prod when we get there.
+
+# PLAN — Statute section pages at scale (PROPOSED 2026-12-01, awaiting owner approval)
+
+## Goal and scope
+- Owner asked for 6,000 blogs (2026-12-01). Pushed back: hand-written guides at that scale = Google "scaled content abuse" risk (site-wide demotion, YMYL legal), and there aren't 6,000 distinct questions. Agreed route: data-driven pages built from official text, verified by machine, released in stages.
+- Target ~1,200 pages: BNS sections (~358), BNSS sections (~531), BSA sections (~170), Limitation Act articles (~137). District-court pages (~3,000) only later, if section pages index well.
+- Out of scope: rewritten/spun guides, any page without official-text backing, case-law summaries, State-specific variants.
+
+## Project memory that applies
+- SEO plan rules (approved 2026-11-13): own wording, title ≤ 60 + DifAi, description 120-155, India Code sources, "Last checked", no business profiles.
+- Accuracy rule: every legal fact checked against the Act; unsettled points hedged, no case names.
+- Owner skims before publish ("publish all"); web deploy needs an explicit owner command.
+
+## Features (detail: `features/statute-section-pages.md`)
+1. **S1 BNS section pages** (~358): section text, old IPC section, and for offences the First Schedule columns (punishment, cognizable, bailable, triable by), links to bail/compounding guides.
+2. **S2 BNSS section pages** (~531): text + old CrPC section.
+3. **S3 BSA section pages** (~170): text + old Evidence Act section.
+4. **S4 Limitation Act article pages** (~137): description, period, time from.
+5. **S5 District-court case-status pages**: only if S1-S4 index well; separate approval.
+
+## Build order
+S1 (pilot) → watch Search Console 2-3 weeks → S2 → S3 → S4 → decide S5. Release in batches of ~50/week, IndexNow each time.
+
+## Needs from you
+- Approve this plan (or change scope/pace).
+- Skim the first 20 BNS pages before the first batch goes live.
