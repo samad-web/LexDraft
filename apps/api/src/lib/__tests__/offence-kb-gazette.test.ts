@@ -3,12 +3,13 @@
 // Gazette (apps/web/seo/statutes/bns.json). Found 2026-12-01: 75(2), 117(2), 137(2), 340(2),
 // 351(2) and 336 disagreed with the Gazette; this test keeps them from drifting again.
 import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import kb from '../../data/offence-kb.json';
 
 type Row = { section: string; cognizable: string; bailable: string };
 const gazette = JSON.parse(
-  readFileSync(new URL('../../../../web/seo/statutes/bns.json', import.meta.url), 'utf8'),
+  readFileSync(resolve(__dirname, '../../../../web/seo/statutes/bns.json'), 'utf8'),
 ) as { sections: Array<{ n: number; schedule: Row[] }> };
 
 // "Cognizable if information is given by ..." (s.85) / "(only on the complaint of the
@@ -42,7 +43,8 @@ describe('offence-kb matches the Gazette First Schedule', () => {
         } else {
           // The first row is the main offence; later rows are variants (a second conviction,
           // value under Rs 5,000, ...). The KB describes the main offence.
-          expect(same(want, norm(cands[0][field])), `Schedule ${cands[0].section}: ${cands[0][field]}`).toBe(true);
+          const main = cands[0]!;
+          expect(same(want, norm(main[field])), `Schedule ${main.section}: ${main[field]}`).toBe(true);
         }
       });
     }
