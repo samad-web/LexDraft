@@ -1,4 +1,5 @@
 # Changelog
+- fix(seo-aeo): related list shows a statute index only on its own Act's pages (BNSS index made the list 11 > 10). dd22ac1 had been deployed with this test failing: my deploy chain filtered test output instead of checking the exit code — now gated on the exit code.
 - feat(seo-aeo): all 531 BNSS section pages + /bnss-sections published (owner "publish all" 2026-12-01).
 - feat(seo-aeo): BNSS section pages (531) built from the Gazette as drafts; sections.mjs handles any Act; library pages per Act.
 - feat(seo-aeo): all 358 BNS section pages published (owner "publish all" 2026-12-01). DEPLOYED (web only) 5fe3b0e: sitemap 514, sign-in 400; IndexNow 200. Rollback lexdraft-web:prev-20261201-091123.

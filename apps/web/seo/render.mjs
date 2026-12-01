@@ -232,7 +232,10 @@ function relatedHtml(page, others) {
   const same = others.filter((p) => p.kind === page.kind);
   const at = same.findIndex((p) => p.slug > page.slug);
   const next = [...same.slice(Math.max(at, 0)), ...same.slice(0, Math.max(at, 0))].slice(0, 5); // 5 + 3 libraries + 2 hubs = 10
-  const hubs = others.filter((p) => p.kind === 'library' || p.slug === 'why-difai' || p.slug === 'pricing');
+  // Libraries: formats and guides everywhere; a statute index (BNS, BNSS ...) only on its own Act's pages.
+  const hubs = others.filter(
+    (p) => (p.kind === 'library' && (!p.listAct || p.listAct === page.act)) || p.slug === 'why-difai' || p.slug === 'pricing',
+  );
   const links = [...next, ...hubs.filter((h) => !next.includes(h))];
   return `<section class="related"><h2>More from ${BRAND}</h2><ul>${links
     .map((p) => `<li><a href="/${p.slug}">${esc(p.h1)}</a></li>`)
