@@ -11,6 +11,8 @@ import { ORIGIN, WHY, render404, renderLlms, renderPage, renderSitemap, schemaFo
 const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 const published = PAGES.filter((p) => !p.draft);
 const drafts = PAGES.filter((p) => p.draft);
+// the index (library) page that lists an Act's section pages
+const actIndex = (act) => PAGES.find((p) => p.kind === 'library' && p.listAct === act).slug;
 const words = (s) => s.trim().split(/\s+/).length;
 const cells = (tr) => [...tr.matchAll(/<t[dh]>([\s\S]*?)<\/t[dh]>/g)].map((m) => m[1]);
 /** A page with other products' table cells and "When to choose <them>" lists removed. */
@@ -160,7 +162,7 @@ describe('sitemap, llms.txt, 404', () => {
   // (statute-section-pages plan, approved 2026-12-01); every other page is listed itself.
   it('llms.txt links every published page (statute sections via their index)', () => {
     for (const p of published) {
-      if (p.kind === 'section') expect(llms).toContain(`${ORIGIN}/${p.act.toLowerCase()}-sections`);
+      if (p.kind === 'section') expect(llms).toContain(`${ORIGIN}/${actIndex(p.act)}`);
       else expect(llms).toContain(`${ORIGIN}/${p.slug}`);
     }
   });
@@ -200,7 +202,7 @@ describe('internal links and crawl rules', () => {
   it('landing (static and React) links every published page (statute sections via their index)', () => {
     for (const p of published) {
       if (p.kind === 'section') {
-        expect(index).toContain(`href="/${p.act.toLowerCase()}-sections"`);
+        expect(index).toContain(`href="/${actIndex(p.act)}"`);
         continue;
       }
       expect(index).toContain(`href="/${p.slug}"`);

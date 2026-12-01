@@ -1075,7 +1075,8 @@
   ]
  },
  "mediation-act": {
-  "preview": [
+  "preview": [],
+  "published": [
    1,
    2,
    3,
@@ -1133,7 +1134,6 @@
    55,
    56,
    57
-  ],
-  "published": []
+  ]
  }
 }
