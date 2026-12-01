@@ -1,5 +1,5 @@
 # Changelog
-- feat(seo-aeo): all 170 BSA section pages + /bsa-sections published (owner "publish all" 2026-12-01).
+- feat(seo-aeo): all 170 BSA section pages + /bsa-sections published (owner "publish all" 2026-12-01). DEPLOYED (web only) 948daff: sitemap 1217, sign-in 400; IndexNow 200. Rollback lexdraft-web:prev-20261201-093547.
 - feat(seo-aeo): BSA section pages (170) built from the Gazette as drafts; BNSS gains 3 confirmed CrPC numbers.
 - fix(seo-aeo): related list shows a statute index only on its own Act's pages (BNSS index made the list 11 > 10). dd22ac1 had been deployed with this test failing: my deploy chain filtered test output instead of checking the exit code — now gated on the exit code.
 - feat(seo-aeo): all 531 BNSS section pages + /bnss-sections published (owner "publish all" 2026-12-01). DEPLOYED (web only) dd22ac1 + fix a967684: 531 pages 200, sitemap 1046, sign-in 400; IndexNow 200 (1046 URLs). Rollback lexdraft-web:prev-20261201-092318.
