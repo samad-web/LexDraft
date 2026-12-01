@@ -196,15 +196,17 @@ def build_second_motion(
     if second_motion_date is None:
         second_motion_date = date.today()
 
-    six_months = first_motion_order_date + relativedelta(months=6)
-    # s.13B(2) runs from the presentation of the first motion; the order date stands in until known.
-    eighteen_months = (first_motion_presented_date or first_motion_order_date) + relativedelta(months=18)
+    # s.13B(2): both the 6- and 18-month limits run from the presentation of the
+    # first-motion petition; the order date stands in (later, so safer) until known.
+    presented = first_motion_presented_date or first_motion_order_date
+    six_months = presented + relativedelta(months=6)
+    eighteen_months = presented + relativedelta(months=18)
 
     # After 18 months -> refuse outright.
     if second_motion_date > eighteen_months:
         return _refuse(
             "the second motion must be moved within eighteen months of the "
-            "first-motion order; the window has closed",
+            "presentation of the first-motion petition; the window has closed",
             code="divorce_mutual_second_after_eighteen_months",
             fields=("first_motion_order_date", "second_motion_date"),
         )

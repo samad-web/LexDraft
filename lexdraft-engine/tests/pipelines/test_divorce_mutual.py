@@ -171,6 +171,24 @@ class TestSecondMotionWindow:
         assert result.refused is False
 
 
+    def test_six_months_run_from_presentation_not_order(self):
+        # s.13B(2): presented 1 Jan, first-motion order 15 Feb; a second motion on
+        # 2 Jul is past six months from presentation, so no waiver is needed.
+        result = dm.build_second_motion(**_second(
+            first_motion_presented_date=date(2024, 1, 1),
+            first_motion_order_date=date(2024, 2, 15),
+            second_motion_date=date(2024, 7, 2), waiver_sought=False))
+        assert result.refused is False
+        assert result.context["waiver_attached"] is False
+
+    def test_six_months_from_presentation_still_enforced(self):
+        result = dm.build_second_motion(**_second(
+            first_motion_presented_date=date(2024, 1, 1),
+            first_motion_order_date=date(2024, 2, 15),
+            second_motion_date=date(2024, 6, 20), waiver_sought=False))
+        assert result.refused is True
+
+
 class TestWaiver:
     def test_waiver_with_settlement_implemented_builds(self):
         result = dm.build_second_motion(**_second(
