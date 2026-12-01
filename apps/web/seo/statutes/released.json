@@ -1,7 +1,8 @@
 {
  "_note": "Which sections become pages. preview = draft (owner skims, then 'publish all' moves them to published). Release ~50 a week (PLAN.md, statute section pages).",
  "bns": {
-  "preview": [
+  "preview": [],
+  "published": [
    3,
    4,
    61,
@@ -52,7 +53,6 @@
    336,
    340,
    351
-  ],
-  "published": []
+  ]
  }
 }

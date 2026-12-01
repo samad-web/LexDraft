@@ -155,8 +155,11 @@ describe('sitemap, llms.txt, 404', () => {
     expect(locs).toEqual([`${ORIGIN}/`, ...published.map((p) => `${ORIGIN}/${p.slug}`)]);
     for (const d of drafts) expect(sitemap).not.toContain(d.slug);
   });
-  it('llms.txt links every published page', () => {
-    for (const p of published) expect(llms).toContain(`${ORIGIN}/${p.slug}`);
+  // Statute sections (hundreds) are reached through their Act index page, which is listed
+  // (statute-section-pages plan, approved 2026-12-01); every other page is listed itself.
+  it('llms.txt links every published page (statute sections via their index)', () => {
+    for (const p of published) if (p.kind !== 'section') expect(llms).toContain(`${ORIGIN}/${p.slug}`);
+    if (published.some((p) => p.kind === 'section')) expect(llms).toContain(`${ORIGIN}/bns-sections`);
   });
   it('404 page is noindex with no canonical', () => {
     const html = render404(published);
@@ -191,8 +194,12 @@ describe('routing: real 404s without breaking the app', () => {
 describe('internal links and crawl rules', () => {
   const index = read('index.html');
   const landing = read('src/views/LandingView.tsx');
-  it('landing (static and React) links every published page', () => {
+  it('landing (static and React) links every published page (statute sections via their index)', () => {
     for (const p of published) {
+      if (p.kind === 'section') {
+        expect(index).toContain('href="/bns-sections"');
+        continue;
+      }
       expect(index).toContain(`href="/${p.slug}"`);
       if (p.kind === 'feature') expect(landing).toContain(`'/${p.slug}'`);
     }

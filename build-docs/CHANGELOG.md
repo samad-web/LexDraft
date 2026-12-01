@@ -1,4 +1,5 @@
 # Changelog
+- feat(seo-aeo): S1 pilot published (owner "publish all" 2026-12-01): 50 BNS section pages + /bns-sections index, linked from index.html. llms/landing tests: sections reached via their index; related list 5 same-kind + 5 hubs.
 - fix(drafting-quality): offence table (offence-kb.json) bail/cognizable values corrected to the Gazette for BNS 75, 117(2), 137, 308, 336, 340(2), 351(2); regression test against bns.json. API NOT deployed yet.
 - feat(seo-aeo): S1 statute section pages: Gazette extractor + bns.json (358 sections) + generator; pilot of 50 BNS section pages and /bns-sections index as drafts (not published).
 - feat(seo-aeo): guides batch 6 (10) published (owner "publish all" 2026-12-01).: DEPLOYED 080d948, 10 pages 200, sitemap 155, sign-in 400; IndexNow 200. Rollback lexdraft-web:prev-20261201-065518.
