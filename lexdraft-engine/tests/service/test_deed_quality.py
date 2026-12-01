@@ -109,6 +109,31 @@ def test_lease_deed_rent_day_term_and_registration():
     assert "include its successors-in-interest" in t and "s.107" in t and "s.17(1)(d)" in t
 
 
+
+LEASE = {
+    "lessor_name": "Mr. G. Sundaram", "lessor_description": "aged 70 years",
+    "lessee_name": "Mr. A. Rafiq", "lessee_description": "aged 40 years",
+    "term_months": 11, "commencement_date": "2026-12-01", "monthly_rent": 18000,
+    "escalation_note": "", "security_deposit": 0, "notice_months": 1,
+    "execution_date": "2026-11-30", "witnesses": W}
+TN_CLAUSE = "Tamil Nadu Regulation of Rights and Responsibilities of Landlords and Tenants Act, 2017"
+NEUTRAL_CLAUSE = "TENANCY LAW: The rights and obligations of the parties shall be subject to the law regulating tenancies in force in the State in which the Demised Premises are situated"
+
+
+def test_lease_clause_12_tn_act_only_for_tamil_nadu_premises():
+    t = draft("lease_deed", {**LEASE, "property_desc": "Flat 3, Anna Nagar, Chennai", "place": "Chennai"})
+    assert TN_CLAUSE in t and NEUTRAL_CLAUSE not in t
+
+
+def test_lease_clause_12_is_state_neutral_outside_tamil_nadu():
+    t = draft("lease_deed", {**LEASE, "property_desc": "Flat 3, Indiranagar, Bengaluru", "place": "Bengaluru"})
+    assert NEUTRAL_CLAUSE in t and "Tamil Nadu" not in t
+
+
+def test_lease_clause_12_is_state_neutral_when_place_is_unknown():
+    t = draft("lease_deed", {**LEASE, "property_desc": "Flat 3, Main Road", "place": "Ward 5"})
+    assert NEUTRAL_CLAUSE in t and "Tamil Nadu" not in t
+
 def test_partnership_deed_capital_remuneration_banking():
     p = lambda n, d, g: {"name": n, "description": d, "share_pct": 50, "capital": 500000,
                          "remuneration": 25000, "gender": g}

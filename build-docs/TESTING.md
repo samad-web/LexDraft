@@ -1,4 +1,9 @@
 # Testing
+## drafting-quality: lease clause 12 TN-only — 2026-12-01
+- tests/service/test_deed_quality.py: Chennai lease keeps TN Act clause; Bengaluru and no-State place get the neutral clause.
+- Two test mistakes fixed (not the feature): clause numbers are renumbered at render, and `place` is required (blank = 422).
+- Full engine suite: 2213 passed.
+
 ## SEO/AEO guides batch 3 (10) published — 2026-11-30 (owner: "publish all", no pre-skim)
 - 10 guides: ex parte decree (O.IX R.13), adverse possession, s.17 Registration Act, caveat s.148A, succession vs legal heir cert., bailable vs non-bailable, s.528 BNSS, maintenance s.144 BNSS, 13B divorce, consumer pecuniary limits.
 - Every section/Article checked against the statute text; unverifiable points removed (s.145(1) "father or mother" venue, s.145(2) 3-month set-aside). BNSS 144(1)(b) confirmed "child" (no "minor"); live maintenance-petition-format row + FAQ corrected.

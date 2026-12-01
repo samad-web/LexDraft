@@ -618,6 +618,25 @@ def _mid(description: str) -> str:
     return d[:1].lower() + d[1:] if re.match(r"(Aged|Represented|Residing|Having)\b", d) else d
 
 
+# Tamil Nadu: the State name or any of its 38 districts (with common spellings).
+_TN_PLACE = re.compile(
+    r"\b(tamil\s*nadu|chennai|madras|ariyalur|chengalpattu|chengalpet|coimbatore|cuddalore|"
+    r"dharmapuri|dindigul|erode|kallakurichi|kanchipuram|kancheepuram|kanniyakumari|"
+    r"kanyakumari|nagercoil|karur|krishnagiri|hosur|madurai|mayiladuthurai|nagapattinam|"
+    r"namakkal|nilgiris|ooty|udhagamandalam|perambalur|pudukkottai|pudukottai|"
+    r"ramanathapuram|ranipet|salem|sivaganga|sivagangai|tenkasi|thanjavur|tanjore|theni|"
+    r"thoothukudi|tuticorin|tiruchirappalli|tiruchirapalli|trichy|tirunelveli|"
+    r"tirupathur|tirupattur|tiruppur|tirupur|tiruvallur|thiruvallur|tiruvannamalai|"
+    r"thiruvannamalai|tiruvarur|thiruvarur|vellore|viluppuram|villupuram|virudhunagar)\b",
+    re.I)
+
+
+def in_tamil_nadu(*texts: str) -> bool:
+    """True when the place or property description names Tamil Nadu or one of its
+    districts. Used only to choose a State-specific clause; unknown stays neutral."""
+    return any(_TN_PLACE.search(t or "") for t in texts)
+
+
 def build_lease_deed(
     *,
     lessor_name: str,
@@ -695,6 +714,8 @@ def build_lease_deed(
                     notice=(f"{notice_months} months'" if notice_months > 0
                             else "[period of notice to be provided]"),
                     registration_note=registration_note,
+                    # TN Act 2017 clause only for TN premises; else a State-neutral clause
+                    tn_tenancy=in_tamil_nadu(property_desc, place),
                     monthly_rent=monthly_rent, escalation_note=escalation_note,
                     security_deposit=security_deposit, notice_months=notice_months,
                     witnesses=attesting(witnesses))
