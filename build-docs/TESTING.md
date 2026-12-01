@@ -1,4 +1,9 @@
 # Testing
+## SEO/AEO guides batch 4 (10) as drafts — 2026-12-01
+- 10 guides (O.VII R.11, res judicata, O.VI R.17, O.XXXIX R.1-2, s.12A CCA, s.35 BNSS, s.187 BNSS, s.143A NI Act, discharge vs acquittal, DV Act reliefs); every section checked against the Act.
+- Free-trial guard caught "14-day rule in Rule 18" in a description: reworded the page (guard kept). Then description 161 chars: shortened.
+- vitest seo: 1810 passed. Preview + POINTS-TO-CHECK in LEXDRAFT/sales/guides4-preview.
+
 ## drafting-quality: MACT s.150 / s.166(3) stay + court-affidavit jurat — 2026-12-01
 - test_b_v2_checklists: item13 now expects "147 and 150" (old assertion pinned pre-2022 law; law changed, not the feature); new tests for a 2021 accident (old s.149) and for the s.166(3) stay note.
 - test_drafting_quality_forms: court affidavit carries the jurat with the attestor after BEFORE ME.

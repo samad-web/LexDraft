@@ -10148,6 +10148,720 @@ ADVOCATE / NOTARY PUBLIC</pre>
     cta: 'Draft your next matter in DifAi',
   },
   {
+    slug: 'order-7-rule-11-rejection-of-plaint',
+    kind: 'guide',
+    nav: null,
+    crumb: 'Rejection of plaint',
+    updated: '2026-12-01',
+    published: '2026-12-01',
+    draft: true,
+    title: 'Order VII Rule 11 CPC: Rejection of Plaint | DifAi',
+    description:
+      'Rejection of plaint under Order VII Rule 11 CPC: the six grounds, only the plaint is read, a fresh plaint is not barred, and an appeal as a deemed decree.',
+    h1: 'Rejection of plaint under Order VII Rule 11 CPC',
+    answer:
+      'Under Order VII Rule 11 of the Code of Civil Procedure, 1908, the court must reject a plaint that discloses no cause of action, is undervalued or insufficiently stamped and not corrected in time, appears barred by law from its own statements, is not filed in duplicate, or fails Rule 9. Rejection is a deemed decree under Section 2(2), so an appeal lies, and Rule 13 allows a fresh plaint.',
+    body: `
+<h2>The grounds in Order VII Rule 11 (CPC, 1908)</h2>
+<table>
+<tr><th>Clause</th><th>The plaint is rejected where</th></tr>
+<tr><td>11(a)</td><td>It does not disclose a cause of action.</td></tr>
+<tr><td>11(b)</td><td>The relief claimed is undervalued, and the plaintiff, required by the court to correct the valuation within a time fixed by the court, fails to do so.</td></tr>
+<tr><td>11(c)</td><td>The relief is properly valued but the plaint is written on paper insufficiently stamped, and the plaintiff, required by the court to supply the stamp-paper within a time fixed by the court, fails to do so.</td></tr>
+<tr><td>11(d)</td><td>The suit appears from the statement in the plaint to be barred by any law.</td></tr>
+<tr><td>11(e)</td><td>It is not filed in duplicate.</td></tr>
+<tr><td>11(f)</td><td>The plaintiff fails to comply with Rule 9 (copies of the plaint and the fee for service of summons on the defendants).</td></tr>
+</table>
+<p><strong>Proviso:</strong> the time fixed for correcting the valuation or supplying stamp-paper is not extended unless the court, for reasons recorded, is satisfied that a cause of an exceptional nature prevented the plaintiff and that refusing more time would cause grave injustice.</p>
+<h2>How the court decides</h2>
+<ul>
+<li><strong>Only the plaint and its documents.</strong> The court reads the averments in the plaint and the documents filed with it, taken as true. The written statement and the defendant's version are not looked at.</li>
+<li><strong>At any stage.</strong> The court may reject the plaint on its own or on the defendant's application, at any stage of the suit. The defendant need not file a written statement first.</li>
+<li><strong>Clever drafting does not save it.</strong> Where an illusory cause of action is created by drafting, the court looks at the substance of the plaint read as a whole.</li>
+<li><strong>Rule 12:</strong> where a plaint is rejected, the court records an order to that effect with its reasons.</li>
+<li><strong>Rule 13:</strong> rejection on any of these grounds does not, of its own force, bar the plaintiff from presenting a fresh plaint on the same cause of action.</li>
+</ul>
+<h2>Rejection and return of plaint</h2>
+<table>
+<tr><th>Point</th><th>Rejection (Order VII Rule 11)</th><th>Return (Order VII Rule 10)</th></tr>
+<tr><td>Why</td><td>One of the grounds in clauses (a) to (f)</td><td>The suit should have been instituted in another court, for want of jurisdiction</td></tr>
+<tr><td>Result</td><td>The suit ends in that court. A fresh plaint may be filed (Rule 13).</td><td>The plaint is endorsed and handed back to be presented in the proper court.</td></tr>
+<tr><td>Nature of the order</td><td>A deemed decree under Section 2(2)</td><td>An order</td></tr>
+<tr><td>Remedy</td><td>First appeal under Section 96</td><td>Appeal under Order XLIII Rule 1(a)</td></tr>
+</table>
+<h2>How it works in practice</h2>
+<ol>
+<li><strong>For the defendant:</strong> file an application under Order VII Rule 11 naming the clause relied on, and point only to the plaint and its documents. Do not argue your own defence.</li>
+<li><strong>For clause (d):</strong> show the bar, such as limitation or a statutory bar, from the plaint itself, including the dates the plaintiff has pleaded.</li>
+<li><strong>For clauses (b) and (c):</strong> the court must first give the plaintiff time to correct the valuation or supply the stamp. Rejection follows only on failure.</li>
+<li><strong>For the plaintiff:</strong> answer from the plaint. If the defect is curable, consider seeking leave to amend before the application is heard.</li>
+<li><strong>After rejection:</strong> appeal under Section 96, or file a fresh plaint that cures the defect if the cause of action and limitation allow.</li>
+</ol>
+<h2>Limitation and time limits</h2>
+<ul>
+<li><strong>The application:</strong> no fixed period. It may be filed at any stage of the suit.</li>
+<li><strong>Appeal against rejection:</strong> Article 116, Limitation Act, 1963: 90 days to a High Court, 30 days to any other court, from the date of the decree.</li>
+<li><strong>Fresh plaint:</strong> the new suit must itself be within limitation. Time spent on the rejected plaint is not excluded automatically.</li>
+<li><strong>Returned plaint:</strong> Section 14 of the Limitation Act excludes time spent prosecuting a proceeding in good faith in a court that could not entertain it for defect of jurisdiction or other cause of a like nature.</li>
+</ul>
+<h2>Rules to remember</h2>
+<ul>
+<li><strong>Read the plaint, not the defence.</strong></li>
+<li><strong>Clause (d) needs the bar on the face of the plaint.</strong> A bar that depends on disputed facts is tried as an issue.</li>
+<li><strong>Rejection is appealable as a decree</strong> (Sections 2(2) and 96); an order refusing to reject is not a decree.</li>
+<li><strong>Wrong court means return, not rejection</strong> (Rule 10).</li>
+<li><strong>Whether a plaint can be rejected only in part:</strong> check the latest Supreme Court position.</li>
+</ul>
+<p>See the <a href="/plaint-format">plaint format</a> and the <a href="/civil-appeal-format">civil appeal format</a>.</p>`,
+    faq: [
+      { q: 'What are the grounds for rejection of plaint under Order VII Rule 11?', a: 'No cause of action; undervaluation not corrected in the time fixed; insufficient stamp not supplied in the time fixed; a suit that appears barred by law from the plaint itself; a plaint not filed in duplicate; and failure to comply with Order VII Rule 9.' },
+      { q: 'Can the court look at the written statement on an Order VII Rule 11 application?', a: 'No. The court reads only the averments in the plaint and the documents filed with it, taken as true. The defendant\'s pleas in the written statement are not considered at this stage.' },
+      { q: 'Is an order rejecting a plaint appealable?', a: 'Yes. Under Section 2(2) CPC, rejection of a plaint is a deemed decree, so a first appeal lies under Section 96. Under Order VII Rule 13, the plaintiff may also present a fresh plaint on the same cause of action.' },
+    ],
+    sources: [
+      { label: 'Code of Civil Procedure, 1908: Sections 2(2) and 96, Order VII Rules 9 to 13, Order XLIII Rule 1 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/2191' },
+      { label: 'Limitation Act, 1963: Section 14 and Article 116 of the Schedule (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/1565' },
+    ],
+    checkedAgainst: 'the Code of Civil Procedure, 1908 (Sections 2(2), 96, Order VII Rules 9, 10, 11, 12, 13 and Order XLIII Rule 1) and the Limitation Act, 1963 (Section 14, Article 116)',
+    cta: 'Draft your next matter in DifAi',
+  },
+  {
+    slug: 'res-judicata-section-11-cpc',
+    kind: 'guide',
+    nav: null,
+    crumb: 'Res judicata (Section 11)',
+    updated: '2026-12-01',
+    published: '2026-12-01',
+    draft: true,
+    title: 'Res Judicata: Section 11 CPC Explained | DifAi',
+    description:
+      'Res judicata under Section 11 CPC: the conditions, Explanations I to VIII, constructive res judicata, how it differs from Section 10, and how to plead it.',
+    h1: 'Res judicata under Section 11 of the CPC',
+    answer:
+      'Under Section 11 of the Code of Civil Procedure, 1908, no court shall try a suit or issue that was directly and substantially in issue in a former suit between the same parties, or those claiming under them, litigating under the same title, in a court competent to try the later suit, and heard and finally decided. Explanation IV adds matters that might and ought to have been raised.',
+    body: `
+<h2>The conditions in Section 11 (CPC, 1908)</h2>
+<table>
+<tr><th>Condition</th><th>What it means</th></tr>
+<tr><td>Same matter in issue</td><td>The matter directly and substantially in issue in the later suit was directly and substantially in issue in the former suit.</td></tr>
+<tr><td>Same parties</td><td>The former suit was between the same parties, or between parties under whom they or any of them claim.</td></tr>
+<tr><td>Same title</td><td>The parties litigated under the same title, that is, in the same capacity.</td></tr>
+<tr><td>Competent court</td><td>The former court was competent to try the later suit, or the suit in which the issue is now raised.</td></tr>
+<tr><td>Heard and finally decided</td><td>The matter was heard and finally decided by that court.</td></tr>
+</table>
+<h2>The Explanations in plain terms</h2>
+<ul>
+<li><strong>Explanation I:</strong> a "former suit" is one decided before the suit in question, whether or not it was instituted before it.</li>
+<li><strong>Explanation II:</strong> competence of the court is judged without regard to any right of appeal from its decision.</li>
+<li><strong>Explanation III:</strong> the matter must have been alleged by one party and denied or admitted, expressly or impliedly, by the other.</li>
+<li><strong>Explanation IV (constructive res judicata):</strong> any matter which might and ought to have been made a ground of defence or attack in the former suit is deemed to have been directly and substantially in issue in it.</li>
+<li><strong>Explanation V:</strong> any relief claimed in the plaint and not expressly granted by the decree is deemed to have been refused.</li>
+<li><strong>Explanation VI:</strong> where persons litigate in good faith about a public right, or a private right claimed in common for themselves and others, all persons interested in that right are deemed to claim under those who litigated.</li>
+<li><strong>Explanation VII:</strong> the section applies to proceedings for execution of a decree, with "suit", "issue" and "former suit" read as the execution proceeding, the question in it and a former execution proceeding of that decree.</li>
+<li><strong>Explanation VIII:</strong> an issue heard and finally decided by a court of limited jurisdiction competent to decide that issue operates as res judicata in a later suit, even though that court could not have tried the later suit.</li>
+</ul>
+<h2>Res judicata and res sub judice</h2>
+<table>
+<tr><th>Point</th><th>Section 11 (res judicata)</th><th>Section 10 (res sub judice)</th></tr>
+<tr><td>Earlier case</td><td>Already heard and finally decided</td><td>Previously instituted and still pending</td></tr>
+<tr><td>Effect</td><td>The court shall not try the later suit or issue</td><td>The court shall not proceed with the trial of the later suit; it is stayed, not dismissed</td></tr>
+<tr><td>Forum of earlier case</td><td>A court competent to try the later suit (subject to Explanations II and VIII)</td><td>The same or any other court in India with jurisdiction to grant the relief claimed, or a court outside India established or continued by the Central Government, or the Supreme Court</td></tr>
+<tr><td>Foreign court</td><td>Not covered by Section 11; see Section 13 on foreign judgments</td><td>A suit pending in a foreign court does not stop Indian courts from trying a suit on the same cause of action (Explanation)</td></tr>
+</table>
+<h2>How to plead and raise it</h2>
+<ol>
+<li><strong>Plead it in the written statement</strong> with the particulars of the former suit: court, case number, parties, the issue, and the result. Order VIII Rule 2 requires a defendant to raise any ground that shows the suit is not maintainable.</li>
+<li><strong>Produce the earlier record.</strong> File certified copies of the earlier plaint, written statement, issues, judgment and decree. The plea is proved from that record.</li>
+<li><strong>Ask for a preliminary issue</strong> under Order XIV Rule 2(2) if the plea can be decided as a bar to the suit on the record alone. If it turns on disputed facts, it is tried with the other issues.</li>
+<li><strong>For the plaintiff:</strong> show which condition fails, such as a different matter in issue, a different capacity, a court not competent, or no final decision on the merits.</li>
+<li><strong>In execution:</strong> raise it against a point already decided in an earlier execution proceeding of the same decree (Explanation VII).</li>
+</ol>
+<h2>Time limits</h2>
+<ul>
+<li><strong>Section 11 fixes no period.</strong> The plea goes in the written statement, which is due within 30 days of service of summons, extendable to 90 days for recorded reasons (Order VIII Rule 1); 120 days in a commercial suit.</li>
+<li><strong>Section 10 stay:</strong> no fixed period, but apply before the trial of the later suit proceeds.</li>
+</ul>
+<h2>Rules to remember</h2>
+<ul>
+<li><strong>All five conditions must be met.</strong> Missing one, Section 11 does not apply.</li>
+<li><strong>"Might and ought"</strong> is the test for constructive res judicata (Explanation IV).</li>
+<li><strong>Relief claimed but not granted is refused</strong> (Explanation V).</li>
+<li><strong>Section 10 stays trial; it does not bar filing.</strong></li>
+<li><strong>Other bars are separate:</strong> an omitted claim or relief is barred by Order II Rule 2, and a suit dismissed for the plaintiff's default under Order IX Rule 8 is barred by Order IX Rule 9.</li>
+</ul>
+<p>See the <a href="/written-statement-format">written statement format</a> and the <a href="/time-limit-for-written-statement">time limit for a written statement</a>.</p>`,
+    faq: [
+      { q: 'What are the essential conditions of res judicata under Section 11 CPC?', a: 'The same matter was directly and substantially in issue in a former suit, between the same parties or those claiming under them, litigating under the same title, before a court competent to try the later suit, and it was heard and finally decided.' },
+      { q: 'What is constructive res judicata?', a: 'Under Explanation IV to Section 11 CPC, any matter which might and ought to have been made a ground of defence or attack in the former suit is deemed to have been directly and substantially in issue in it, so it cannot be raised later.' },
+      { q: 'What is the difference between Section 10 and Section 11 CPC?', a: 'Section 10 applies while the earlier suit is pending: the court stays the trial of the later suit. Section 11 applies after the earlier matter is finally decided: the court shall not try the same matter again.' },
+    ],
+    sources: [
+      { label: 'Code of Civil Procedure, 1908: Sections 10, 11 and 13, Order II Rule 2, Order VIII Rules 1 and 2, Order IX Rules 8 and 9, Order XIV Rule 2 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/2191' },
+    ],
+    checkedAgainst: 'the Code of Civil Procedure, 1908 (Sections 10, 11 with Explanations I to VIII, 13, Order II Rule 2, Order VIII Rules 1 and 2, Order IX Rules 8 and 9, Order XIV Rule 2)',
+    cta: 'Draft your next matter in DifAi',
+  },
+  {
+    slug: 'amendment-of-pleadings-order-6-rule-17',
+    kind: 'guide',
+    nav: null,
+    crumb: 'Amendment of pleadings',
+    updated: '2026-12-01',
+    published: '2026-12-01',
+    draft: true,
+    title: 'Amendment of Pleadings: Order VI Rule 17 CPC | DifAi',
+    description:
+      'Amendment of pleadings under Order VI Rule 17 CPC: the real-questions test, due diligence after trial begins, and 14 days to amend (Rule 18).',
+    h1: 'Amendment of pleadings under Order VI Rule 17 CPC',
+    answer:
+      'Under Order VI Rule 17 of the Code of Civil Procedure, 1908, the court may at any stage allow a party to amend pleadings on just terms, and shall allow amendments needed to decide the real questions in controversy. After trial has commenced, it is allowed only if, despite due diligence, the party could not have raised it earlier. Amend within the time fixed, or 14 days (Rule 18).',
+    body: `
+<h2>The provisions (CPC, 1908)</h2>
+<table>
+<tr><th>Provision</th><th>What it says</th></tr>
+<tr><td>Order VI Rule 17</td><td>The court may at any stage of the proceedings allow either party to alter or amend its pleadings in such manner and on such terms as may be just. All amendments necessary for determining the real questions in controversy between the parties shall be made.</td></tr>
+<tr><td>Proviso to Rule 17</td><td>No application for amendment is allowed after the trial has commenced, unless the court concludes that, in spite of due diligence, the party could not have raised the matter before the trial commenced.</td></tr>
+<tr><td>Order VI Rule 18</td><td>A party who gets leave to amend but does not amend within the time limited by the order, or within 14 days of the order if no time is fixed, is not permitted to amend later unless the court extends the time.</td></tr>
+</table>
+<h2>How courts apply the Rule</h2>
+<ul>
+<li><strong>Real questions in controversy.</strong> An amendment needed to decide the real dispute and avoid more litigation is ordinarily allowed.</li>
+<li><strong>Prejudice and costs.</strong> It is refused where it causes the other side injustice that costs cannot make good. Where costs can, the court may allow it on terms.</li>
+<li><strong>Good faith.</strong> A mala fide amendment, or one meant only to delay, is refused.</li>
+<li><strong>Nature of the suit.</strong> An amendment that changes the suit into a wholly different one, or brings in a new cause of action, is viewed strictly.</li>
+<li><strong>Accrued rights.</strong> Where the new claim would be barred by limitation on the date of the application, the court weighs that against the amendment.</li>
+<li><strong>Admissions.</strong> A party is generally not allowed to withdraw a clear admission by amendment where that would prejudice the other side.</li>
+<li><strong>Merits are not tried.</strong> At this stage the court does not decide whether the amended case is true.</li>
+</ul>
+<h2>How it works in practice</h2>
+<ol>
+<li><strong>Move early.</strong> Before trial commences, only the general test applies. After it, you must also show due diligence.</li>
+<li><strong>Set out the exact amendment.</strong> Quote the paragraphs to be added, altered or deleted, with paragraph numbers, or annex the proposed amended pleading.</li>
+<li><strong>Explain why it is needed</strong> and why it was not raised earlier. If trial has commenced, give facts showing the matter could not have been raised before despite due diligence.</li>
+<li><strong>Deal with valuation and court fee</strong> if the amendment adds or changes a relief.</li>
+<li><strong>File the amended pleading in time</strong> once leave is granted (Rule 18). The other side is usually allowed to file an additional or amended written statement in reply.</li>
+<li><strong>Commercial suits:</strong> amendments must be verified by a statement of truth unless the court orders otherwise (Order VI Rule 15A, as applied by the Commercial Courts Act, 2015).</li>
+</ol>
+<h2>Limitation and time limits</h2>
+<ul>
+<li><strong>The application:</strong> no fixed period; "at any stage", subject to the proviso after trial commences.</li>
+<li><strong>Carrying out the amendment:</strong> within the time in the order, or 14 days from the order if none is fixed (Order VI Rule 18).</li>
+<li><strong>Adding a party is different:</strong> it is done under Order I Rule 10, and under Section 21 of the Limitation Act, 1963 the suit is deemed instituted against a newly added defendant when that defendant is made a party, unless the court directs an earlier date for a good-faith mistake.</li>
+</ul>
+<h2>Rules to remember</h2>
+<ul>
+<li><strong>Before trial: liberal. After trial commences: due diligence.</strong></li>
+<li><strong>The test is the real questions in controversy,</strong> not whether the new case will succeed.</li>
+<li><strong>Rule 18 is strict:</strong> 14 days if the order fixes no time.</li>
+<li><strong>When trial "commences" for the proviso:</strong> check the latest Supreme Court position.</li>
+<li><strong>Challenging the order:</strong> an order on amendment is not listed in Order XLIII Rule 1; it is usually challenged in revision under Section 115 (subject to State amendments) or under Article 227 of the Constitution.</li>
+</ul>
+<p>See the <a href="/amendment-petition-format">amendment petition format</a> and the <a href="/written-statement-format">written statement format</a>.</p>`,
+    faq: [
+      { q: 'Can pleadings be amended after the trial has commenced?', a: 'Only if the court concludes that, in spite of due diligence, the party could not have raised the matter before the trial commenced. This is the proviso to Order VI Rule 17 CPC.' },
+      { q: 'What is the test for allowing amendment of pleadings?', a: 'Whether the amendment is necessary for determining the real questions in controversy between the parties. Courts also consider prejudice to the other side that costs cannot cure, good faith, and whether the new claim is barred by limitation.' },
+      { q: 'What is the time limit to carry out an amendment after it is allowed?', a: 'The time fixed in the order, or 14 days from the order if no time is fixed. After that the party cannot amend unless the court extends the time (Order VI Rule 18 CPC).' },
+    ],
+    sources: [
+      { label: 'Code of Civil Procedure, 1908: Section 115, Order I Rule 10, Order VI Rules 15A, 17 and 18, Order XLIII Rule 1 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/2191' },
+      { label: 'Limitation Act, 1963: Section 21 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/1565' },
+      { label: 'Constitution of India: Article 227 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/15240' },
+      { label: 'Commercial Courts Act, 2015: Section 16 and the Schedule (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/2156' },
+    ],
+    checkedAgainst: 'the Code of Civil Procedure, 1908 (Section 115, Order I Rule 10, Order VI Rules 15A, 17, 18 and Order XLIII Rule 1), the Limitation Act, 1963 (Section 21), the Constitution (Article 227) and the Commercial Courts Act, 2015 (Section 16)',
+    cta: 'Draft your next matter in DifAi',
+  },
+  {
+    slug: 'temporary-injunction-order-39-rules-1-2',
+    kind: 'guide',
+    nav: null,
+    crumb: 'Temporary injunction',
+    updated: '2026-12-01',
+    published: '2026-12-01',
+    draft: true,
+    title: 'Temporary Injunction: Order XXXIX Rules 1 and 2 | DifAi',
+    description:
+      'Temporary injunction under Order XXXIX Rules 1 and 2 CPC: the three tests, ex parte orders under Rule 3, the 30-day rule, disobedience and appeal.',
+    h1: 'Temporary injunction under Order XXXIX Rules 1 and 2 CPC',
+    answer:
+      'Under Order XXXIX Rules 1 and 2 of the Code of Civil Procedure, 1908, the court may grant a temporary injunction where disputed property is in danger of waste or alienation, the defendant threatens dispossession or injury, or to restrain a breach of contract or other injury. The applicant must show a prima facie case, balance of convenience and irreparable injury. An appeal lies under Order XLIII Rule 1(r).',
+    body: `
+<h2>The provisions (CPC, 1908)</h2>
+<table>
+<tr><th>Provision</th><th>What it covers</th></tr>
+<tr><td>Order XXXIX Rule 1</td><td>Where it is proved by affidavit or otherwise that (a) property in dispute is in danger of being wasted, damaged or alienated by a party, or wrongfully sold in execution of a decree; (b) the defendant threatens or intends to remove or dispose of property to defraud creditors; or (c) the defendant threatens to dispossess the plaintiff or otherwise cause injury to the plaintiff in relation to property in dispute. The court may restrain the act until disposal of the suit or further orders.</td></tr>
+<tr><td>Order XXXIX Rule 2</td><td>In a suit to restrain a breach of contract or other injury of any kind, whether or not compensation is claimed, the plaintiff may apply at any time after the suit begins, before or after judgment, for a temporary injunction against the breach or injury, or a like one arising from the same contract or relating to the same property or right. The court may impose terms on duration, keeping an account, giving security or otherwise.</td></tr>
+<tr><td>Rule 2A</td><td>Disobedience of an injunction or order under Rule 1 or 2, or breach of its terms: the court may attach the property of the person guilty and order detention in the civil prison for up to three months. An attachment lasts at most one year; if the breach continues, the property may be sold and compensation paid to the injured party.</td></tr>
+<tr><td>Rule 3</td><td>Notice to the opposite party before granting an injunction, except where the object would be defeated by delay.</td></tr>
+<tr><td>Rule 3A</td><td>Where an injunction is granted without notice, the court shall try to finally dispose of the application within 30 days of the grant, and record reasons if it cannot.</td></tr>
+<tr><td>Rule 4</td><td>An injunction may be discharged, varied or set aside on the application of a party dissatisfied with it.</td></tr>
+<tr><td>Order XLIII Rule 1(r)</td><td>An appeal lies from an order under Rule 1, 2, 2A, 4 or 10 of Order XXXIX.</td></tr>
+</table>
+<h2>The three tests</h2>
+<ul>
+<li><strong>Prima facie case.</strong> A serious question to be tried, with a fair chance of success. It is not proof of the case.</li>
+<li><strong>Balance of convenience.</strong> Greater harm would be caused to the applicant by refusing the injunction than to the other side by granting it.</li>
+<li><strong>Irreparable injury.</strong> Harm that cannot be adequately made good by damages if the injunction is refused.</li>
+<li><strong>Conduct counts.</strong> The relief is discretionary. Delay, suppression of material facts or unclean hands can defeat it even where the three tests are met.</li>
+<li><strong>Mandatory interim orders</strong> that compel an act are granted only in clear cases, on a stronger showing than for a prohibitory order.</li>
+</ul>
+<h2>Ex parte injunction: Rule 3</h2>
+<ul>
+<li><strong>Reasons on record.</strong> To grant an injunction without notice, the court must record why the object would be defeated by delay.</li>
+<li><strong>Serve at once.</strong> Immediately after the order, the applicant must deliver to the opposite party, or send by registered post, a copy of the application with the supporting affidavit, the plaint and the documents relied on.</li>
+<li><strong>Affidavit of service.</strong> On the day the injunction is granted or the next day, the applicant must file an affidavit stating that the copies were delivered or sent.</li>
+<li><strong>30 days.</strong> The court then aims to decide the application finally within 30 days of the grant (Rule 3A).</li>
+</ul>
+<h2>How it works in practice</h2>
+<ol>
+<li><strong>File the suit and the application together.</strong> Name the Rule relied on, and support it with an affidavit and the key documents.</li>
+<li><strong>Plead each test with facts:</strong> title or right, the threat and its date, why damages will not do, and why the balance favours you.</li>
+<li><strong>If you seek an ex parte order,</strong> state the urgency plainly, then comply with Rule 3 the same day and file the affidavit of service in time.</li>
+<li><strong>For the opposite party:</strong> file a counter and, if an ex parte order was obtained on a false or misleading statement, apply under Rule 4 to vacate it.</li>
+<li><strong>If the order is disobeyed,</strong> apply under Rule 2A in the court that granted it.</li>
+</ol>
+<h2>Time limits</h2>
+<ul>
+<li><strong>Affidavit of service (Rule 3):</strong> on the day of the ex parte order or the next day.</li>
+<li><strong>Disposal after an ex parte order (Rule 3A):</strong> 30 days from the grant.</li>
+<li><strong>Appeal under Order XLIII Rule 1(r):</strong> Article 116, Limitation Act, 1963: 90 days to a High Court, 30 days to any other court, from the date of the order.</li>
+<li><strong>Rule 2A:</strong> detention up to three months; attachment up to one year.</li>
+</ul>
+<h2>Rules to remember</h2>
+<ul>
+<li><strong>All three tests,</strong> plus clean conduct.</li>
+<li><strong>Rule 3 copies and affidavit are the applicant's duty</strong>, not the court's.</li>
+<li><strong>Temporary injunctions are governed by the CPC</strong> (Section 37(1), Specific Relief Act, 1963); see also Section 94(c) CPC.</li>
+<li><strong>Breach is dealt with under Rule 2A,</strong> by the court that granted the order or the court to which the suit is transferred.</li>
+<li><strong>Section 95 CPC</strong> allows compensation where an injunction was obtained on insufficient grounds.</li>
+</ul>
+<p>See the <a href="/temporary-injunction-application-format">temporary injunction application format</a> and the <a href="/caveat-under-section-148a-cpc">caveat under Section 148A</a>, which the other side may use to get notice first.</p>`,
+    faq: [
+      { q: 'What are the three tests for a temporary injunction?', a: 'A prima facie case, the balance of convenience in the applicant\'s favour, and irreparable injury that damages cannot make good. The relief is discretionary, so delay or suppression of facts can defeat it.' },
+      { q: 'What must the applicant do after getting an ex parte injunction?', a: 'Under the proviso to Order XXXIX Rule 3 CPC, deliver or send by registered post to the opposite party copies of the application, the affidavit, the plaint and the documents relied on, and file an affidavit of compliance on the day of the order or the next day.' },
+      { q: 'Is an order granting or refusing a temporary injunction appealable?', a: 'Yes. Order XLIII Rule 1(r) CPC allows an appeal from an order under Order XXXIX Rules 1, 2, 2A, 4 or 10. The period is 90 days to a High Court and 30 days to any other court (Article 116, Limitation Act).' },
+    ],
+    sources: [
+      { label: 'Code of Civil Procedure, 1908: Sections 94 and 95, Order XXXIX Rules 1, 2, 2A, 3, 3A and 4, Order XLIII Rule 1(r) (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/2191' },
+      { label: 'Specific Relief Act, 1963: Section 37 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/1583' },
+      { label: 'Limitation Act, 1963: Article 116 of the Schedule (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/1565' },
+    ],
+    checkedAgainst: 'the Code of Civil Procedure, 1908 (Sections 94, 95, Order XXXIX Rules 1, 2, 2A, 3, 3A, 4 and Order XLIII Rule 1(r)), the Specific Relief Act, 1963 (Section 37) and the Limitation Act, 1963 (Article 116)',
+    cta: 'Draft your next matter in DifAi',
+  },
+  {
+    slug: 'pre-institution-mediation-section-12a',
+    kind: 'guide',
+    nav: null,
+    crumb: 'Pre-institution mediation',
+    updated: '2026-12-01',
+    published: '2026-12-01',
+    draft: true,
+    title: 'Pre-Institution Mediation: Section 12A CCA | DifAi',
+    description:
+      'Section 12A, Commercial Courts Act: mandatory pre-institution mediation unless urgent interim relief is sought, 3 + 2 months, and limitation excluded.',
+    h1: 'Pre-institution mediation under Section 12A of the Commercial Courts Act',
+    answer:
+      'Under Section 12A of the Commercial Courts Act, 2015, a commercial suit that does not contemplate urgent interim relief cannot be instituted until the plaintiff exhausts pre-institution mediation under the 2018 Rules. The mediation must finish within three months, extendable by two months with the parties\' consent. The time spent in it is not counted for limitation (second proviso to Section 12A(3)).',
+    body: `
+<h2>Section 12A at a glance (Commercial Courts Act, 2015)</h2>
+<table>
+<tr><th>Sub-section</th><th>What it says</th></tr>
+<tr><td>12A(1)</td><td>A suit which does not contemplate any urgent interim relief under the Act shall not be instituted unless the plaintiff exhausts pre-institution mediation in the manner and procedure prescribed by rules made by the Central Government.</td></tr>
+<tr><td>12A(2)</td><td>The Central Government may, by notification, authorise the Authorities constituted under the Legal Services Authorities Act, 1987 for pre-institution mediation.</td></tr>
+<tr><td>12A(3)</td><td>The authorised Authority shall complete the mediation within three months from the plaintiff's application. First proviso: the period may be extended by a further two months with the consent of the parties. Second proviso: the period during which the parties remained occupied with the mediation is not computed for limitation under the Limitation Act, 1963.</td></tr>
+<tr><td>12A(4)</td><td>A settlement is reduced to writing and signed by the parties and the mediator.</td></tr>
+<tr><td>12A(5)</td><td>The settlement has the same status and effect as an arbitral award on agreed terms under Section 30(4) of the Arbitration and Conciliation Act, 1996.</td></tr>
+</table>
+<h2>When it applies</h2>
+<ul>
+<li><strong>Commercial suits.</strong> It applies to a suit on a commercial dispute of the specified value, which is at least Rs. 3,00,000 (Section 2(1)(i)), filed before a Commercial Court or Commercial Division.</li>
+<li><strong>Mandatory.</strong> Section 12A(1) says the suit "shall not be instituted" until mediation is exhausted.</li>
+<li><strong>Exception: urgent interim relief.</strong> A suit that contemplates urgent interim relief may be filed without it. Plead the urgency with facts and move the interim application with the suit; a bare prayer for interim relief may not be enough.</li>
+<li><strong>Suits without it.</strong> On what happens to a suit filed without pre-institution mediation, and from which date, check the latest Supreme Court position.</li>
+</ul>
+<h2>How it works in practice</h2>
+<ol>
+<li><strong>Apply to the Legal Services Authority authorised under Section 12A(2),</strong> usually the District Legal Services Authority, in the form and with the fee set by the Commercial Courts (Pre-Institution Mediation and Settlement) Rules, 2018.</li>
+<li><strong>Notice to the other side.</strong> The Authority issues notice to the opposite party to appear and take part.</li>
+<li><strong>If the other side does not take part,</strong> the Authority records that the mediation could not proceed and issues a report to that effect.</li>
+<li><strong>Mediation sessions</strong> are held before a mediator within the three-month window (plus two months by consent).</li>
+<li><strong>Outcome:</strong> a signed settlement (Section 12A(4) and (5)), or a failure report. File that report with the plaint.</li>
+</ol>
+<h2>Limitation and time limits</h2>
+<ul>
+<li><strong>Mediation period:</strong> three months from the application, extendable by two months with the parties' consent (Section 12A(3) and its first proviso).</li>
+<li><strong>Limitation:</strong> the time the parties remained occupied with the mediation is excluded when computing limitation for the suit (second proviso to Section 12A(3)).</li>
+<li><strong>The suit itself</strong> remains governed by the Limitation Act, 1963 article that applies to it, such as Article 113 or a specific article for the claim.</li>
+</ul>
+<h2>Rules to remember</h2>
+<ul>
+<li><strong>No urgent interim relief, no suit without mediation</strong> (Section 12A(1)).</li>
+<li><strong>Three months plus two by consent.</strong></li>
+<li><strong>Keep the dates:</strong> the application date and the report date fix the period to exclude.</li>
+<li><strong>A settlement is enforceable</strong> like an arbitral award on agreed terms (Section 12A(5)).</li>
+<li><strong>The Mediation Act, 2023</strong> also deals with pre-litigation mediation; check which of its provisions are in force and how they affect Section 12A.</li>
+</ul>
+<p>See the <a href="/plaint-format">plaint format</a> and the <a href="/limitation-period-money-recovery-suit">limitation period for a money recovery suit</a>.</p>`,
+    faq: [
+      { q: 'Is pre-institution mediation under Section 12A mandatory?', a: 'Yes. Under Section 12A(1) of the Commercial Courts Act, 2015, a commercial suit that does not contemplate urgent interim relief shall not be instituted until the plaintiff exhausts pre-institution mediation. On the fate of suits filed without it, check the latest Supreme Court position.' },
+      { q: 'How long does pre-institution mediation take?', a: 'The Authority must complete it within three months from the plaintiff\'s application. The period can be extended by a further two months with the consent of the parties (Section 12A(3) and its first proviso).' },
+      { q: 'Is the mediation period excluded from limitation?', a: 'Yes. Under the second proviso to Section 12A(3), the period during which the parties remained occupied with pre-institution mediation is not computed for limitation under the Limitation Act, 1963.' },
+    ],
+    sources: [
+      { label: 'Commercial Courts Act, 2015: Sections 2(1)(i) and 12A, and the Commercial Courts (Pre-Institution Mediation and Settlement) Rules, 2018 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/2156' },
+      { label: 'Limitation Act, 1963: Article 113 of the Schedule (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/1565' },
+    ],
+    checkedAgainst: 'the Commercial Courts Act, 2015 (Sections 2(1)(i) and 12A) with the Commercial Courts (Pre-Institution Mediation and Settlement) Rules, 2018, and the Limitation Act, 1963 (Article 113)',
+    cta: 'Draft your next matter in DifAi',
+  },
+  {
+    slug: 'notice-of-appearance-section-35-bnss',
+    kind: 'guide',
+    nav: null,
+    crumb: 'Notice under 35(3) BNSS',
+    updated: '2026-12-01',
+    published: '2026-12-01',
+    draft: true,
+    title: 'Notice of Appearance: Section 35 BNSS (Old 41A) | DifAi',
+    description:
+      'Section 35(3) BNSS (old 41A CrPC): where arrest is not required, police must issue a notice to appear. If you comply, no arrest without recorded reasons.',
+    h1: 'Notice of appearance under Section 35(3) BNSS',
+    answer:
+      'Under Section 35(3) of the BNSS (old Section 41A CrPC), where arrest is not required under Section 35(1), the police officer shall issue a notice directing the person to appear before him or at a specified place. The person must comply. While he complies, he shall not be arrested unless the officer records reasons. If he fails to comply or will not identify himself, he may be arrested.',
+    body: `
+<h2>Section 35(3) to (7) BNSS at a glance</h2>
+<table>
+<tr><th>Sub-section</th><th>What it says</th><th>Old CrPC</th></tr>
+<tr><td>35(3)</td><td>In all cases where arrest is not required under Section 35(1), the police officer shall issue a notice directing the person against whom a reasonable complaint has been made, credible information has been received, or a reasonable suspicion exists that he has committed a cognizable offence, to appear before him or at such other place as the notice specifies.</td><td>41A(1)</td></tr>
+<tr><td>35(4)</td><td>Once the notice is issued, it is the duty of that person to comply with its terms.</td><td>41A(2)</td></tr>
+<tr><td>35(5)</td><td>Where the person complies and continues to comply, he shall not be arrested for the offence named in the notice unless, for reasons to be recorded, the police officer is of the opinion that he ought to be arrested.</td><td>41A(3)</td></tr>
+<tr><td>35(6)</td><td>If the person at any time fails to comply, or is unwilling to identify himself, the officer may arrest him for the offence named in the notice, subject to any orders a competent court has passed in this behalf.</td><td>41A(4)</td></tr>
+<tr><td>35(7)</td><td>No arrest without the prior permission of an officer not below the rank of Deputy Superintendent of Police, where the offence is punishable with less than three years and the person is infirm or above sixty years of age.</td><td>No equivalent (new)</td></tr>
+</table>
+<h2>When the notice applies</h2>
+<ul>
+<li><strong>A cognizable offence, but no need to arrest.</strong> The notice is the route whenever arrest is not required under Section 35(1).</li>
+<li><strong>Offences punishable with up to seven years.</strong> Under Section 35(1)(b), the officer may arrest without warrant only if he has reason to believe the person committed the offence and is satisfied that arrest is necessary for a listed purpose: to prevent a further offence, for proper investigation, to stop evidence being tampered with, to stop threats or inducements to witnesses, or to secure attendance in court. He must record his reasons in writing for arresting, and also for not arresting.</li>
+<li><strong>Non-cognizable offences.</strong> No arrest without a warrant or an order of a Magistrate, subject to Section 39 (Section 35(2)).</li>
+</ul>
+<h2>Acting on a notice in practice</h2>
+<ol>
+<li><strong>Read the notice closely:</strong> the crime or FIR number, the offence, and the date, time and place to appear. Keep a copy and note when it was served.</li>
+<li><strong>Appear on the date fixed.</strong> If the client truly cannot attend, write to the officer before the date with reasons and a proposed date, and keep proof of sending.</li>
+<li><strong>Carry proof of identity.</strong> Unwillingness to identify oneself is itself a ground for arrest under Section 35(6).</li>
+<li><strong>Keep complying.</strong> The protection in Section 35(5) lasts only while the person "complies and continues to comply", so attend each later date the officer fixes.</li>
+<li><strong>If arrest is still feared,</strong> apply for anticipatory bail under Section 482 BNSS (old 438 CrPC). If the case itself is an abuse of process, consider a petition under Section 528 BNSS (old 482 CrPC).</li>
+<li><strong>If the person is arrested despite complying,</strong> raise it at the first production before the Magistrate and ask whether reasons were recorded under Section 35(5), or whether DSP permission was taken under Section 35(7).</li>
+</ol>
+<h2>Time limits</h2>
+<ul>
+<li><strong>The notice:</strong> Section 35 sets no fixed period for issuing or answering it. The person must appear on the date and at the place stated in the notice.</li>
+<li><strong>Service and mode:</strong> check the latest Supreme Court directions on when the notice should issue after the case is registered and how it may be served.</li>
+<li><strong>Anticipatory bail:</strong> no limitation period. Apply as soon as arrest is reasonably feared.</li>
+<li><strong>Old cases:</strong> for an FIR registered before 1 July 2024, check whether the CrPC still governs under the saving clause in Section 531 BNSS.</li>
+</ul>
+<h2>Rules to remember</h2>
+<ul>
+<li><strong>Compliance is a shield, not immunity.</strong> The officer can still arrest, but only after recording reasons.</li>
+<li><strong>Court orders come first.</strong> Arrest for non-compliance under Section 35(6) is subject to any order of a competent court, such as anticipatory bail or a no-coercive-steps order.</li>
+<li><strong>Section 35(7) protects older and infirm persons.</strong> For an offence punishable with less than three years, ask for the DSP\'s written permission.</li>
+<li><strong>This is a police notice, not a court summons.</strong> Ignoring it can lead to arrest under Section 35(6).</li>
+<li><strong>Cite both numbers:</strong> "Section 35(3) BNSS (old Section 41A CrPC)". Section 41 BNSS deals with a different subject.</li>
+</ul>
+<p>If arrest is feared, draft from the <a href="/anticipatory-bail-format">anticipatory bail format</a>; to check whether the offence is cognizable, see <a href="/cognizable-vs-non-cognizable-offence">cognizable vs non-cognizable offence</a>.</p>`,
+    faq: [
+      { q: 'What is Section 41A CrPC in BNSS?', a: 'Section 35(3) to (6) of the BNSS. The police must issue a notice to appear where arrest is not required under Section 35(1). A person who complies cannot be arrested for that offence unless the officer records reasons.' },
+      { q: 'What happens if a person does not comply with a Section 35(3) notice?', a: 'Under Section 35(6) BNSS, the police officer may arrest him for the offence named in the notice, subject to any orders a competent court has passed. The same applies if he is unwilling to identify himself.' },
+      { q: 'Can a senior citizen be arrested for a minor offence under BNSS?', a: 'Under Section 35(7) BNSS, no arrest can be made without the prior permission of an officer not below the rank of DSP, where the offence is punishable with less than three years and the person is infirm or above sixty.' },
+    ],
+    sources: [
+      { label: 'Bharatiya Nagarik Suraksha Sanhita, 2023: Sections 35, 39, 482, 528 and 531 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/20099' },
+    ],
+    checkedAgainst: 'the Bharatiya Nagarik Suraksha Sanhita, 2023 (Section 35) and the Code of Criminal Procedure, 1973 (Sections 41 and 41A)',
+    cta: 'Draft your next matter in DifAi',
+  },
+  {
+    slug: 'default-bail-section-187-bnss',
+    kind: 'guide',
+    nav: null,
+    crumb: 'Default bail (187(3) BNSS)',
+    updated: '2026-12-01',
+    published: '2026-12-01',
+    draft: true,
+    title: 'Default Bail under Section 187(3) BNSS (Old 167(2)) | DifAi',
+    description:
+      'Default bail under Section 187(3) BNSS: release if no charge sheet within 90 days (death, life, 10 years or more) or 60 days (others), on furnishing bail.',
+    h1: 'Default bail under Section 187(3) BNSS',
+    answer:
+      'Under Section 187(3) of the BNSS (old Section 167(2) CrPC), a Magistrate cannot authorise detention during investigation beyond 90 days for an offence punishable with death, life imprisonment or imprisonment of ten years or more, or 60 days for any other offence. When that period ends without a charge sheet, the accused shall be released on bail if he is prepared to and does furnish bail.',
+    body: `
+<h2>Section 187 BNSS at a glance</h2>
+<table>
+<tr><th>Point</th><th>Section 187 BNSS</th><th>Old CrPC</th></tr>
+<tr><td>Remand of up to 15 days</td><td>The Magistrate may authorise detention "for a term not exceeding fifteen days in the whole, or in parts, at any time during the initial forty days or sixty days out of detention period of sixty days or ninety days", as the case may be (Section 187(2))</td><td>167(2): up to fifteen days in the whole</td></tr>
+<tr><td>Longer limit: 90 days</td><td>Where the investigation relates to an offence punishable with death, imprisonment for life or imprisonment for a term of ten years or more (Section 187(3)(i))</td><td>167(2)(a)(i): "not less than ten years"</td></tr>
+<tr><td>Shorter limit: 60 days</td><td>Where the investigation relates to any other offence (Section 187(3)(ii))</td><td>167(2)(a)(ii)</td></tr>
+<tr><td>On expiry of the period</td><td>The accused "shall be released on bail if he is prepared to and does furnish bail"</td><td>Same words</td></tr>
+<tr><td>Nature of the release</td><td>Treated as release on bail under the bail chapter of the Sanhita, for the purposes of that chapter</td><td>Same</td></tr>
+</table>
+<h2>How the days are counted</h2>
+<ul>
+<li><strong>What the section counts:</strong> the total period of detention the Magistrate authorises during investigation. It is not a period for the police to finish investigating; it is a cap on custody.</li>
+<li><strong>The category:</strong> fixed by the punishment for the offence under investigation. Check every section in the FIR, because one offence in the 90-day class moves the whole case into it. Whether an offence whose maximum is exactly ten years falls in the 90-day class turns on the words "ten years or more"; check the latest Supreme Court position.</li>
+<li><strong>The first day:</strong> Section 187 does not say in so many words whether the day of the first remand order counts. Check the latest Supreme Court position before fixing the last day.</li>
+<li><strong>Police custody in parts:</strong> Section 187(2) allows the fifteen days to be taken in parts within the first forty days (60-day cases) or sixty days (90-day cases). How courts apply this window is still being worked out; check the latest Supreme Court position.</li>
+<li><strong>Special Acts:</strong> some special statutes allow longer periods for investigation or extensions on a report of the Public Prosecutor. Check the special Act before counting.</li>
+</ul>
+<h2>Claiming default bail in practice</h2>
+<ol>
+<li><strong>Note the date of the first remand</strong> and the sections, and work out the last day of the 60-day or 90-day period.</li>
+<li><strong>Check the court record</strong> on the day after the period ends to confirm no charge sheet (police report under Section 193 BNSS, old 173 CrPC) has been filed.</li>
+<li><strong>File the application at once,</strong> in writing, stating the date of first remand, the days completed, that no charge sheet has been filed, and that the accused is prepared to furnish bail.</li>
+<li><strong>Have sureties ready</strong> so that bail can be furnished the same day. The right is to release on bail, so custody continues until bail is actually furnished.</li>
+<li><strong>Ask for the order that day.</strong> The Magistrate fixes the bail amount and any conditions.</li>
+</ol>
+<h2>When the right is lost</h2>
+<ul>
+<li><strong>Charge sheet filed first:</strong> if the charge sheet is filed before the accused applies and offers to furnish bail, the right to default bail is lost. He must then seek regular bail on the merits under Section 480 or 483 BNSS.</li>
+<li><strong>Application filed first:</strong> once the accused has applied and is ready to furnish bail, a charge sheet filed later should not defeat the claim. Check the latest Supreme Court position on what counts as availing the right, and on charge sheets filed while investigation is still incomplete.</li>
+</ul>
+<h2>Time limits</h2>
+<ul>
+<li><strong>90 days</strong> for offences punishable with death, life imprisonment or ten years or more; <strong>60 days</strong> for all others (Section 187(3)).</li>
+<li><strong>No limitation period</strong> for the application, but it must be made after the period ends and before the charge sheet is filed.</li>
+</ul>
+<h2>Rules to remember</h2>
+<ul>
+<li><strong>It is a statutory right.</strong> "Shall be released" leaves no room to refuse on the gravity of the offence once the conditions are met.</li>
+<li><strong>Apply on the first possible day.</strong> Every day of delay gives the police time to file the charge sheet.</li>
+<li><strong>Offer bail clearly.</strong> The words "prepared to and does furnish bail" are a condition, not a formality.</li>
+<li><strong>For a case begun before 1 July 2024,</strong> check whether Section 167 CrPC still governs under the saving clause in Section 531 BNSS.</li>
+<li><strong>Cite both numbers:</strong> "Section 187(3) BNSS (old Section 167(2) CrPC)".</li>
+</ul>
+<p>Draft the application from the <a href="/default-bail-application-format">default bail application format</a>; for other bail routes, see <a href="/bail-vs-anticipatory-bail">bail vs anticipatory bail</a>.</p>`,
+    faq: [
+      { q: 'What is the period for default bail under BNSS?', a: 'Under Section 187(3) BNSS, 90 days where the investigation relates to an offence punishable with death, life imprisonment or ten years or more, and 60 days for any other offence. On expiry without a charge sheet, the accused is released if he furnishes bail.' },
+      { q: 'Can default bail be claimed after the charge sheet is filed?', a: 'No. If the charge sheet is filed before the accused applies and offers to furnish bail, the right is lost and he must seek regular bail on the merits. Check the latest Supreme Court position on applications pending when the charge sheet is filed.' },
+      { q: 'What is Section 167(2) CrPC in BNSS?', a: 'Section 187(3) of the BNSS. It keeps the 90-day and 60-day limits on detention during investigation and the right to bail on their expiry. Section 187(2) now allows the first fifteen days of custody to be taken in parts within the first 40 or 60 days.' },
+    ],
+    sources: [
+      { label: 'Bharatiya Nagarik Suraksha Sanhita, 2023: Sections 187, 193, 480, 483 and 531 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/20099' },
+    ],
+    checkedAgainst: 'the Bharatiya Nagarik Suraksha Sanhita, 2023 (Section 187) and the Code of Criminal Procedure, 1973 (Section 167)',
+    cta: 'Draft your next matter in DifAi',
+  },
+  {
+    slug: 'interim-compensation-section-143a-ni-act',
+    kind: 'guide',
+    nav: null,
+    crumb: 'Interim compensation (143A)',
+    updated: '2026-12-01',
+    published: '2026-12-01',
+    draft: true,
+    title: 'Interim Compensation, Section 143A NI Act | DifAi',
+    description:
+      'Section 143A NI Act: in a cheque bounce case the court may order up to 20% of the cheque amount as interim compensation, payable within 60 days.',
+    h1: 'Interim compensation under Section 143A of the NI Act',
+    answer:
+      'Under Section 143A of the Negotiable Instruments Act, 1881, the court trying a Section 138 cheque bounce case may order the drawer to pay interim compensation of up to 20% of the cheque amount: in a summary trial or summons case once he pleads not guilty, and in any other case on framing of charge. It is payable within 60 days, extendable by 30, and refundable with interest on acquittal.',
+    body: `
+<h2>Section 143A at a glance</h2>
+<table>
+<tr><th>Sub-section</th><th>What it says</th></tr>
+<tr><td>143A(1)</td><td>Despite anything in the Code of Criminal Procedure, the court trying an offence under Section 138 may order the drawer of the cheque to pay interim compensation to the complainant: (a) in a summary trial or a summons case, where he pleads not guilty to the accusation in the complaint; and (b) in any other case, on framing of charge.</td></tr>
+<tr><td>143A(2)</td><td>Not more than twenty per cent of the amount of the cheque.</td></tr>
+<tr><td>143A(3)</td><td>Payable within sixty days from the date of the order, or within a further period of not more than thirty days that the court allows on sufficient cause shown by the drawer.</td></tr>
+<tr><td>143A(4)</td><td>If the drawer is acquitted, the court shall direct the complainant to repay it with interest at the bank rate published by the Reserve Bank of India at the beginning of the relevant financial year, within sixty days, extendable by up to thirty days on sufficient cause shown by the complainant.</td></tr>
+<tr><td>143A(5)</td><td>Recoverable as if it were a fine under Section 421 CrPC (now Section 461 BNSS).</td></tr>
+<tr><td>143A(6)</td><td>Any fine under Section 138, or compensation under Section 357 CrPC (now Section 395 BNSS), is reduced by the interim compensation paid or recovered.</td></tr>
+</table>
+<h2>Related: deposit in appeal under Section 148</h2>
+<ul>
+<li><strong>Who:</strong> the drawer appealing against a conviction under Section 138.</li>
+<li><strong>How much:</strong> the appellate court may order a deposit of at least twenty per cent of the fine or compensation awarded by the trial court. This is in addition to any interim compensation already paid under Section 143A.</li>
+<li><strong>When:</strong> within sixty days of the order, or a further period of not more than thirty days on sufficient cause shown by the appellant.</li>
+<li><strong>Release and refund:</strong> the appellate court may release the deposit to the complainant while the appeal is pending. If the appellant is acquitted, the complainant must repay it with interest at the RBI bank rate.</li>
+</ul>
+<h2>How it works in practice</h2>
+<ol>
+<li><strong>Wait for the right stage.</strong> Section 138 cases are usually tried summarily under Section 143, so the stage is the accused\'s plea of not guilty. In any other case, it is the framing of charge.</li>
+<li><strong>File an application under Section 143A</strong> stating the cheque amount, the dishonour, the notice and the plea date, and the amount sought (not more than 20% of the cheque amount).</li>
+<li><strong>Answer the drawer\'s objections.</strong> The section says "may", so the court decides whether to order it and how much. Check the latest Supreme Court position on the factors the court weighs.</li>
+<li><strong>Follow up on payment.</strong> If the drawer does not pay within the time allowed, apply for recovery as a fine.</li>
+<li><strong>At the end of the case,</strong> the amount paid is adjusted against the fine or compensation on conviction, and refunded with interest on acquittal.</li>
+</ol>
+<h2>Time limits</h2>
+<ul>
+<li><strong>Payment of interim compensation:</strong> 60 days from the order, plus up to 30 days more on sufficient cause (Section 143A(3)).</li>
+<li><strong>Refund on acquittal:</strong> 60 days from the order, plus up to 30 days more (Section 143A(4)).</li>
+<li><strong>Deposit in appeal:</strong> 60 days from the order, plus up to 30 days more (Section 148(2)).</li>
+<li><strong>Appeal against conviction:</strong> 30 days to the Sessions Court and 60 days to the High Court, from the date of the sentence (Article 115(b) of the Limitation Act, 1963).</li>
+<li><strong>The complaint itself:</strong> within one month of the cause of action (Section 142(1)(b)).</li>
+</ul>
+<h2>Rules to remember</h2>
+<ul>
+<li><strong>It is not automatic.</strong> The court "may" order it, and the order should give reasons.</li>
+<li><strong>The cap is 20% of the cheque amount,</strong> not of the total debt or the amount claimed.</li>
+<li><strong>Not before the plea or charge.</strong> An application made earlier is premature.</li>
+<li><strong>The section names the drawer of the cheque.</strong> Check the latest Supreme Court position before seeking it from a director or partner sued only under Section 141.</li>
+<li><strong>Keep proof of every payment.</strong> It reduces any later fine or compensation under Section 143A(6), and the Section 148 deposit comes on top of it.</li>
+</ul>
+<p>Draft the case from the <a href="/cheque-bounce-complaint-format">cheque bounce complaint format</a>, and check your filing date with the <a href="/limitation-period-cheque-bounce-complaint">limitation period for a cheque bounce complaint</a>.</p>`,
+    faq: [
+      { q: 'How much interim compensation can be ordered under Section 143A?', a: 'Not more than twenty per cent of the amount of the cheque, under Section 143A(2) of the Negotiable Instruments Act, 1881. The court decides the actual amount.' },
+      { q: 'When can interim compensation be ordered in a cheque bounce case?', a: 'In a summary trial or summons case, after the accused pleads not guilty; in any other case, on framing of charge (Section 143A(1)). It is payable within 60 days, extendable by up to 30 days.' },
+      { q: 'What happens to interim compensation if the accused is acquitted?', a: 'The court directs the complainant to repay it with interest at the RBI bank rate, within 60 days of the order, extendable by up to 30 days on sufficient cause (Section 143A(4)).' },
+    ],
+    sources: [
+      { label: 'Negotiable Instruments Act, 1881: Sections 138, 141, 142, 143, 143A and 148 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/2189' },
+      { label: 'Bharatiya Nagarik Suraksha Sanhita, 2023: Sections 395 and 461 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/20099' },
+      { label: 'Limitation Act, 1963: Schedule, Article 115 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/1565' },
+    ],
+    checkedAgainst: 'the Negotiable Instruments Act, 1881 (Sections 143A and 148), the Bharatiya Nagarik Suraksha Sanhita, 2023 and the Limitation Act, 1963',
+    cta: 'Draft your next matter in DifAi',
+  },
+  {
+    slug: 'discharge-vs-acquittal',
+    kind: 'guide',
+    nav: null,
+    crumb: 'Discharge vs acquittal',
+    updated: '2026-12-01',
+    published: '2026-12-01',
+    draft: true,
+    title: 'Discharge vs Acquittal under BNSS: The Difference | DifAi',
+    description:
+      'Discharge ends a case before charge (Sections 250, 262 BNSS); acquittal comes after trial (Sections 258, 271, 278). Effect, appeal and revision routes.',
+    h1: 'Discharge and acquittal: the difference',
+    answer:
+      'A discharge ends a criminal case before a charge is framed, because the court finds no sufficient ground to proceed (Section 250 BNSS, old 227 CrPC, in sessions cases) or the charge groundless (Section 262, old 239, in warrant cases on a police report). An acquittal is a finding of not guilty after trial. A discharge is not an acquittal, so the bar on a second trial does not apply.',
+    body: `
+<h2>The difference at a glance (BNSS, 2023)</h2>
+<table>
+<tr><th>Point</th><th>Discharge</th><th>Acquittal</th></tr>
+<tr><td>Stage</td><td>Before a charge is framed, on the record and the documents</td><td>After trial, on the evidence</td></tr>
+<tr><td>Sessions case</td><td>Section 250 (old 227): the Judge considers there is not sufficient ground for proceeding against the accused</td><td>Section 255 (old 232): no evidence after the prosecution evidence; Section 258 (old 235): judgment of acquittal</td></tr>
+<tr><td>Warrant case on a police report</td><td>Section 262 (old 239): the Magistrate considers the charge groundless</td><td>Section 271 (old 248): the accused is found not guilty after charge</td></tr>
+<tr><td>Warrant case on a complaint</td><td>Section 268 (old 245): no case made out after the evidence under Section 267, or the charge groundless at any earlier stage</td><td>Section 271 (old 248)</td></tr>
+<tr><td>Summons case</td><td>No charge is framed. In a case not begun on a complaint, a release under Section 281 (old 258) before the main witnesses are examined has the effect of a discharge</td><td>Section 278 (old 255); also Sections 279 and 280 (old 256 and 257), on the complainant\'s absence or withdrawal</td></tr>
+<tr><td>Time to apply</td><td>60 days from commitment under Section 232 (Section 250(1)); 60 days from supply of copies under Section 230 (Section 262(1))</td><td>Not applicable</td></tr>
+<tr><td>Second trial</td><td>Not barred. A discharge is not an acquittal (Explanation to Section 337, old 300)</td><td>Barred for the same offence, and on the same facts for any other offence for which a different charge could have been made (Section 337(1)), subject to the section\'s exceptions</td></tr>
+<tr><td>Challenge</td><td>Revision under Sections 438 and 442 (old 397 and 401)</td><td>Appeal under Section 419 (old 378), or a victim\'s appeal under the proviso to Section 413 (old 372)</td></tr>
+</table>
+<h2>Seeking a discharge in practice</h2>
+<ol>
+<li><strong>Mark the 60-day window.</strong> In a sessions case it runs from the date of commitment; in a warrant case on a police report, from the date copies were supplied to the accused.</li>
+<li><strong>Work from the prosecution\'s own record.</strong> The Judge considers the record and documents and hears both sides (Section 250(2)); the Magistrate considers the police report and the documents sent with it under Section 193 (Section 262(2)).</li>
+<li><strong>Show why no charge can be framed:</strong> the ingredients of the offence are missing, or the material, taken at face value, does not point to the accused.</li>
+<li><strong>Ask for a reasoned order.</strong> Both sections require the court to record its reasons for discharging.</li>
+<li><strong>If discharge is refused,</strong> a charge is framed and the trial proceeds. In a sessions case, argue again at the close of the prosecution evidence for an acquittal under Section 255.</li>
+</ol>
+<h2>Challenging the order</h2>
+<ul>
+<li><strong>Against a discharge:</strong> the State or the complainant may file a revision to the Sessions Court or the High Court. A discharge ends the case, so it is not an interlocutory order.</li>
+<li><strong>Against an acquittal by the State:</strong> an appeal under Section 419. An appeal to the High Court needs its leave (Section 419(3)).</li>
+<li><strong>Against an acquittal by a complainant:</strong> in a case begun on a complaint, special leave from the High Court first (Section 419(4)).</li>
+<li><strong>By a victim:</strong> an appeal against an acquittal under the proviso to Section 413, to the court that ordinarily hears appeals from that court\'s convictions.</li>
+<li><strong>Revision cannot convert an acquittal into a conviction</strong> (Section 442(3), old 401(3)).</li>
+</ul>
+<h2>Time limits</h2>
+<ul>
+<li><strong>Discharge application:</strong> 60 days (Sections 250(1) and 262(1)). Check how your High Court treats an application filed after the window.</li>
+<li><strong>Revision against a discharge:</strong> 90 days from the order (Article 131 of the Limitation Act, 1963).</li>
+<li><strong>State appeal against an acquittal:</strong> 90 days from the order (Article 114(a)).</li>
+<li><strong>Complainant\'s appeal:</strong> apply for special leave within six months if a public servant, and sixty days in any other case (Section 419(5)); then appeal within 30 days of the grant (Article 114(b)).</li>
+<li><strong>Victim\'s appeal:</strong> no article of its own in the Schedule. Check the latest Supreme Court position.</li>
+</ul>
+<h2>Rules to remember</h2>
+<ul>
+<li><strong>Discharge is not acquittal.</strong> The bar on a second trial in Section 337 does not protect a discharged accused.</li>
+<li><strong>The 60-day window is new in the BNSS.</strong> The CrPC set no period for seeking discharge.</li>
+<li><strong>Use the right section for the right case:</strong> 250 for sessions, 262 for warrant cases on a police report, 268 for warrant cases on a complaint.</li>
+<li><strong>An acquittal ends the case on the merits.</strong> It can be undone only in appeal, not by a fresh prosecution for the same offence.</li>
+<li><strong>Cite both numbers,</strong> for example "Section 262 BNSS (old Section 239 CrPC)".</li>
+</ul>
+<p>To challenge a discharge, draft from the <a href="/revision-petition-format">revision petition format</a>; for appeal periods, see the <a href="/limitation-period-criminal-appeal">limitation period for a criminal appeal</a>.</p>`,
+    faq: [
+      { q: 'What is the difference between discharge and acquittal?', a: 'A discharge comes before a charge is framed, when the court finds no sufficient ground to proceed or the charge groundless. An acquittal is a finding of not guilty after trial. Only an acquittal bars a second trial for the same offence (Section 337 BNSS).' },
+      { q: 'What is the time limit to file a discharge application under BNSS?', a: 'Sixty days from the date of commitment in a sessions case (Section 250(1) BNSS), and sixty days from the supply of copies of documents in a warrant case on a police report (Section 262(1) BNSS).' },
+      { q: 'Can an order of discharge be challenged?', a: 'Yes, by revision to the Sessions Court or the High Court under Sections 438 and 442 BNSS (old 397 and 401 CrPC), within 90 days under Article 131 of the Limitation Act, 1963.' },
+    ],
+    sources: [
+      { label: 'Bharatiya Nagarik Suraksha Sanhita, 2023: Sections 193, 230, 232, 250, 255, 258, 262, 267, 268, 271, 278 to 281, 337, 413, 419, 438 and 442 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/20099' },
+      { label: 'Limitation Act, 1963: Schedule, Articles 114 and 131 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/1565' },
+    ],
+    checkedAgainst: 'the Bharatiya Nagarik Suraksha Sanhita, 2023, the Code of Criminal Procedure, 1973 and the Limitation Act, 1963',
+    cta: 'Draft your next matter in DifAi',
+  },
+  {
+    slug: 'domestic-violence-act-reliefs',
+    kind: 'guide',
+    nav: null,
+    crumb: 'DV Act reliefs',
+    updated: '2026-12-01',
+    published: '2026-12-01',
+    draft: true,
+    title: 'Domestic Violence Act Reliefs: Sections 18 to 23 | DifAi',
+    description:
+      'DV Act reliefs: protection (s.18), residence (s.19), monetary relief (s.20), custody (s.21), compensation (s.22), interim and ex parte orders (s.23).',
+    h1: 'Reliefs under the Domestic Violence Act, 2005',
+    answer:
+      'Under the Protection of Women from Domestic Violence Act, 2005, an aggrieved woman, a Protection Officer or anyone on her behalf can apply to the Magistrate under Section 12 for protection (Section 18), residence (Section 19), monetary relief (Section 20), custody (Section 21) and compensation (Section 22) orders. Section 23 allows interim and ex parte orders. The Magistrate should try to decide within 60 days of the first hearing.',
+    body: `
+<h2>The reliefs at a glance</h2>
+<table>
+<tr><th>Section</th><th>Relief</th><th>What the Magistrate can order</th></tr>
+<tr><td>18</td><td>Protection order</td><td>On being prima facie satisfied that domestic violence has taken place or is likely to, prohibit the respondent from committing or aiding any act of domestic violence; entering her place of work, school or other place she frequents; communicating with her in any form; alienating assets or operating bank lockers or accounts, including her stridhan, without the Magistrate\'s leave; and causing violence to her dependants, relatives or helpers.</td></tr>
+<tr><td>19</td><td>Residence order</td><td>Restrain the respondent from dispossessing her from the shared household, whether or not he has a legal or equitable interest in it; direct him to remove himself; restrain him or his relatives from entering her portion; restrain sale or encumbrance; or direct him to secure alternate accommodation of the same level or pay its rent. The Magistrate may also direct return of her stridhan or other property.</td></tr>
+<tr><td>20</td><td>Monetary relief</td><td>Expenses and losses caused by the violence to her and any child: loss of earnings, medical expenses, loss from destruction, damage or removal of property, and maintenance for her and her children, including in addition to maintenance under Section 125 CrPC (now Section 144 BNSS). It must be adequate, fair, reasonable and consistent with her standard of living; it may be lump sum or monthly.</td></tr>
+<tr><td>21</td><td>Custody order</td><td>Temporary custody of any child to her, at any stage of the hearing, with arrangements for the respondent to visit. Visits may be refused if they would harm the child.</td></tr>
+<tr><td>22</td><td>Compensation order</td><td>Compensation and damages for injuries, including mental torture and emotional distress, caused by the acts of domestic violence. This is in addition to the other reliefs.</td></tr>
+<tr><td>23</td><td>Interim and ex parte orders</td><td>Any interim order the Magistrate thinks just and proper. If the application prima facie discloses that the respondent is committing or has committed domestic violence, or is likely to, an ex parte order under Sections 18 to 22 on her affidavit.</td></tr>
+</table>
+<h2>The Protection Officer and the DIR</h2>
+<ul>
+<li><strong>Protection Officer:</strong> appointed by the State Government under Section 8, and as far as possible a woman. Under Section 9, the officer assists the Magistrate and helps the aggrieved woman get legal aid, medical help and shelter.</li>
+<li><strong>Domestic incident report (DIR):</strong> the report the Protection Officer makes to the Magistrate on receiving a complaint of domestic violence (Section 2(e) and Section 9). It is made in Form I of the Protection of Women from Domestic Violence Rules, 2006.</li>
+<li><strong>The Magistrate must consider any DIR</strong> received from the Protection Officer or a service provider before passing an order (proviso to Section 12(1)).</li>
+</ul>
+<h2>How the application works in practice</h2>
+<ol>
+<li><strong>Choose the court (Section 27):</strong> a Judicial Magistrate of the first class or Metropolitan Magistrate where she lives, even temporarily, or works; where the respondent lives or works; or where the cause of action arose.</li>
+<li><strong>File the application under Section 12</strong> in Form II of the 2006 Rules, or close to it, with the domestic relationship, the shared household, the incidents with dates and the reliefs sought.</li>
+<li><strong>Ask for interim or ex parte relief</strong> under Section 23 with a supporting affidavit, in Form III of the Rules for an ex parte order.</li>
+<li><strong>First hearing:</strong> the Magistrate fixes it, ordinarily within three days of receiving the application (Section 12(4)). The notice goes to the respondent through the Protection Officer (Section 13).</li>
+<li><strong>Disclose other cases.</strong> If she has obtained relief in any other proceeding, such as maintenance, she must tell the Magistrate (Section 26(3)).</li>
+<li><strong>Enforce the order.</strong> Breach of a protection order or interim protection order is an offence under Section 31, punishable with up to one year, a fine of up to twenty thousand rupees, or both.</li>
+</ol>
+<h2>Time limits</h2>
+<ul>
+<li><strong>First hearing:</strong> ordinarily within three days of the court receiving the application (Section 12(4)).</li>
+<li><strong>Disposal:</strong> the Magistrate shall endeavour to dispose of the application within sixty days of the first hearing (Section 12(5)).</li>
+<li><strong>Appeal:</strong> to the Court of Session within thirty days from the date the order is served on the aggrieved person or the respondent, whichever is later (Section 29).</li>
+<li><strong>Filing:</strong> the Act sets no period for a Section 12 application. Explain any delay in the facts.</li>
+</ul>
+<h2>Rules to remember</h2>
+<ul>
+<li><strong>Ask for every relief needed in one application.</strong> Section 12 allows "one or more reliefs".</li>
+<li><strong>No removal order against a woman.</strong> A direction to remove oneself from the shared household cannot be passed against a woman (proviso to Section 19(1)).</li>
+<li><strong>Monetary relief can sit with Section 144 BNSS maintenance,</strong> but disclose the other order so the amounts can be set off sensibly.</li>
+<li><strong>The same reliefs can be sought in a civil, family or criminal court</strong> in a pending case between the parties (Section 26).</li>
+<li><strong>Orders can be changed.</strong> On a change in circumstances, the Magistrate may alter, modify or revoke an order (Section 25(2)).</li>
+</ul>
+<p>Draft the application from the <a href="/domestic-violence-complaint-format">domestic violence complaint format</a>; for maintenance under the criminal code, see the <a href="/maintenance-petition-format">maintenance petition format</a>.</p>`,
+    faq: [
+      { q: 'What reliefs can be claimed under the Domestic Violence Act?', a: 'A protection order (Section 18), residence order (Section 19), monetary relief including maintenance (Section 20), temporary custody of children (Section 21) and compensation (Section 22), with interim and ex parte orders under Section 23.' },
+      { q: 'Within how many days should a DV case be decided?', a: 'Under Section 12(5) of the Protection of Women from Domestic Violence Act, 2005, the Magistrate shall endeavour to dispose of the application within sixty days of its first hearing. The first hearing is ordinarily within three days of filing.' },
+      { q: 'What is the limitation for appeal against a DV Act order?', a: 'Thirty days under Section 29, from the date the Magistrate\'s order is served on the aggrieved person or the respondent, whichever is later. The appeal lies to the Court of Session.' },
+    ],
+    sources: [
+      { label: 'Protection of Women from Domestic Violence Act, 2005: Sections 2, 8, 9, 12, 13, 18 to 23, 25 to 27, 29 and 31 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/2021' },
+      { label: 'Bharatiya Nagarik Suraksha Sanhita, 2023: Section 144 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/20099' },
+    ],
+    checkedAgainst: 'the Protection of Women from Domestic Violence Act, 2005 and the Protection of Women from Domestic Violence Rules, 2006',
+    cta: 'Draft your next matter in DifAi',
+  },
+  {
     slug: 'pricing',
     kind: 'hub',
     draft: !v4,
