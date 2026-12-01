@@ -1229,7 +1229,11 @@
    "heading": "Power to impound document, etc., produced",
    "chapter": "VII",
    "text": "109. Any Court may, if it thinks fit, impound any document or thing produced before it under this Sanhita.",
-   "old": [],
+   "old": [
+    {
+     "ipc": "104"
+    }
+   ],
    "schedule": []
   },
   {
@@ -1913,7 +1917,11 @@
    "heading": "Arrest to prevent commission of cognizable offences",
    "chapter": "XII",
    "text": "170. (1) A police officer knowing of a design to commit any cognizable offence may arrest, without orders from a Magistrate and without a warrant, the person so designing, if it appears to such officer that the commission of the offence cannot be otherwise prevented.\n(2) No person arrested under sub-section (1) shall be detained in custody for a period exceeding twenty-four hours from the time of his arrest unless his further detention is required or authorised under any other provisions of this Sanhita or of any other law for the time being in force.",
-   "old": [],
+   "old": [
+    {
+     "ipc": "151"
+    }
+   ],
    "schedule": []
   },
   {
@@ -3269,7 +3277,11 @@
    "heading": "Report of mutually satisfactory disposition to be submitted before Court",
    "chapter": "XXIII",
    "text": "292. Where in a meeting under section 291, a satisfactory disposition of the case has been worked out, the Court shall prepare a report of such disposition which shall be signed by the presiding officer of the Court and all other persons who participated in the meeting and if no such disposition has been worked out, the Court shall record such observation and proceed further in accordance with the provisions of this Sanhita from the stage the application under sub-section (1) of section 290 has been filed in such case.",
-   "old": [],
+   "old": [
+    {
+     "ipc": "265D"
+    }
+   ],
    "schedule": []
   },
   {

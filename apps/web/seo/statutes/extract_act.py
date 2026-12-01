@@ -25,9 +25,19 @@ OLDFULL = re.compile(r"(?<![\d(])\d{1,3}[A-Z]{0,2}(?:\(\d+\))?")  # "156(3)": ke
 key = lambda s: (int(re.match(r"\d+", s).group()), s)
 
 
-def cmp_rows(path):
-    """BPR&D correspondence table text: (new section, subject, old numbers). The old-law
-    column follows 2+ spaces, or 1 space when the summary starts right after it."""
+def cmp_rows(path, layout="subject-old"):
+    """BPR&D correspondence table text: (new section, subject, old numbers). Layout
+    "subject-old" (BNSS: new, subject, old) or "old-subject" (BSA: new, old, subject)."""
+    if layout == "old-subject":
+        row2 = re.compile(r"^(\d{1,3})(?:\s*\([\w ]+\))*\s+"
+                          # subject after 2+ spaces, or after 1 when it starts with a capital
+                          r"(\d{1,3}[A-Z]{0,2}(?:\s*(?:,|and|to|-)\s*\d{1,3}[A-Z]{0,2})*)(?:\s{2,}|\s(?=[A-Z\"]))(\S.*?)(?:\s{2,}|$)")
+        out = []
+        for line in open(path, encoding="cp1252", errors="replace"):
+            m = row2.match(line.replace("", "").strip())
+            if m:
+                out.append((int(m.group(1)), m.group(3).strip().rstrip(".").lower(), set(OLD.findall(m.group(2)))))
+        return out
     row = re.compile(r"^(\d{1,3})(?:\s*\([\w ]+\))*\s+(\S.*?)\s+"
                      r"((?:\d{1,3}[A-Z]{0,2}(?:\s*\(\d+\))?(?:\s*,\s*|\s+and\s+|\s*-\s*)?)+)"
                      r"(?:\s{2,}|\s+(?=[A-Z\"“])|$)")
@@ -39,7 +49,7 @@ def cmp_rows(path):
     return out
 
 
-def old_map(heads, table=None, sanhita=None, cmp=None, old="CrPC", new="BNSS"):
+def old_map(heads, table=None, sanhita=None, cmp=None, old="CrPC", new="BNSS", layout="subject-old"):
     out = {}
 
     def add(base, num, sub=""):
@@ -67,9 +77,12 @@ def old_map(heads, table=None, sanhita=None, cmp=None, old="CrPC", new="BNSS"):
             if to and frm:
                 for o in frm:
                     add(int(re.match(r"\d+", to[0]).group()), o, to[0] if len(to) == 1 else "")
-    for n, subj, olds in cmp_rows(cmp) if cmp else []:
+    for n, subj, olds in cmp_rows(cmp, layout) if cmp else []:
         h = heads.get(n, "").lower()
-        if h and difflib.SequenceMatcher(None, subj[:40], h[:40]).ratio() > 0.6:
+        # subject wrapped onto other lines (BSA "commencement."): most of its words in the heading
+        sw = [w for w in re.findall(r"[a-z]{4,}", subj)]
+        overlap = sw and sum(w in h for w in sw) / len(sw) >= 0.6
+        if h and (difflib.SequenceMatcher(None, subj[:40], h[:40]).ratio() > 0.6 or overlap):
             for o in olds:
                 add(n, o)
     for m in out.values():
@@ -87,6 +100,7 @@ def main():
     ap.add_argument("--table")
     ap.add_argument("--sanhita")
     ap.add_argument("--cmp")
+    ap.add_argument("--cmp-layout", default="subject-old")
     a = ap.parse_args()
     secs = act_sections(a.act, a.last)
     errs = []
@@ -98,7 +112,7 @@ def main():
         if len(s["text"]) < 20:
             errs.append(f"s.{s['n']}: text too short")
     heads = {s["n"]: s["heading"] for s in secs}
-    olds = old_map(heads, a.table, a.sanhita, a.cmp, a.old, a.short)
+    olds = old_map(heads, a.table, a.sanhita, a.cmp, a.old, a.short, a.cmp_layout)
     for s in secs:
         s["old"] = olds.get(s["n"], [])
         s["schedule"] = []

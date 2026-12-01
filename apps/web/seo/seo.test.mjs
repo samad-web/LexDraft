@@ -482,3 +482,25 @@ describe('BNSS data from the Gazette', () => {
     expect(bnss.sections[172].old).toEqual([{ ipc: '154' }]);
   });
 });
+
+describe('BSA data from the Gazette', () => {
+  const bsa = JSON.parse(readFileSync(new URL('./statutes/bsa.json', import.meta.url), 'utf8'));
+  const old = (n) => bsa.sections[n - 1].old.map((o) => o.ipc);
+  it('has all 170 sections in order, each with a heading and text', () => {
+    expect(bsa.sections.map((s) => s.n)).toEqual(Array.from({ length: 170 }, (_, i) => i + 1));
+    for (const s of bsa.sections) expect(s.heading && s.text.length > 20, `s.${s.n}`).toBeTruthy();
+  });
+  it('s.170 stops where THE SCHEDULE (certificate form) begins', () => {
+    expect(bsa.sections[169].text).not.toMatch(/DD\/MM\/YYYY|Place: _/);
+  });
+  it('known Evidence Act mappings: 63=65B, 104=101, 116=112, 138=133, 48=53A', () => {
+    expect(old(63)).toEqual(['65B']);
+    expect(old(104)).toEqual(['101']);
+    expect(old(116)).toEqual(['112']);
+    expect(old(138)).toEqual(['133']);
+    expect(old(48)).toEqual(['53A']);
+  });
+  it('hyphenated words split over a line keep their hyphen (Cross-examination)', () => {
+    expect(bsa.sections[143].heading).toMatch(/^Cross-examination/);
+  });
+});

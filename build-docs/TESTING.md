@@ -1,4 +1,9 @@
 # Testing
+## SEO/AEO S3 BSA section pages (170 drafts) — 2026-12-01
+- Gazette 2023/250882. 170/170 sections, 0 invalid; 149 with a confirmed old Evidence Act number. BPR&D BSA table has columns new|old|subject (added --cmp-layout old-subject); subject accepted on similarity >0.6 OR >=60% of its words in the heading (wrapped subjects). Random sample of 30 mappings eye-checked: all correct.
+- Fixed: s.170 ran into THE SCHEDULE (stop now also matches a single "THE SCHEDULE"); "Cross-/examination" lost its hyphen (cross, counter added). Rebuild changed 3 BNSS sections (new confirmed CrPC numbers 109=104, 170=151, 292=265D — correct); BNS unchanged.
+- vitest seo: 15336 passed (exit 0).
+
 ## SEO/AEO S2 BNSS section pages (531 drafts) — 2026-12-01
 - extract_act.py (no Schedule) reuses the BNS Gazette reader. Source: egazette 2023/250884 (byte-identical to the BNSS PDF used for the Schedule). 531/531 sections, 0 invalid; 422 with a confirmed old CrPC number (crpc table, sanhita-map, BPR&D rows whose subject matches the heading).
 - Fixed: s.531 ran into the Schedules (reader now stops at "THE FIRST SCHEDULE"); old sections split over several new sub-sections got the last label ("154 -> 173(4)"), now no label; old sub-sections kept ("156(3)") and collapsed when the whole section is known.

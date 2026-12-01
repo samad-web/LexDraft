@@ -31,7 +31,7 @@ def clean(s):
     s = s.replace("�", "—")
     # A hyphen at a line break joins the word ("imprison-/ment"), except after a prefix
     # that is really hyphenated ("one-/fourth", "non-/bailable", "self-/defence").
-    s = re.sub(r"\b(one|two|three|four|half|non|self|ill|well|so)-\n(?=[a-z])", r"\1-", s, flags=re.I)
+    s = re.sub(r"\b(one|two|three|four|half|non|self|ill|well|so|cross|counter)-\n(?=[a-z])", r"\1-", s, flags=re.I)
     s = re.sub(r"-\n(?=[a-z])", "", s)
     s = re.sub(r"\s*\n\s*", " ", s)
     return re.sub(r"\s{2,}", " ", s).strip()
@@ -64,7 +64,7 @@ def act_sections(path, last):
     for pno, y0, x0, text in body:
         t = clean(text)
         # the Act ends where its Schedules begin (BNSS: classification table, forms)
-        if secs and re.match(r"^(EXPLANATORY NOTES:\s*)?THE (FIRST|SECOND) SCHEDULE\b", t):
+        if secs and re.match(r"^(EXPLANATORY NOTES:\s*)?THE (FIRST |SECOND )?SCHEDULE\b", t):
             break
         m = re.match(r"^CHAPTER\s+([IVXL]+)\b", t)
         if m:

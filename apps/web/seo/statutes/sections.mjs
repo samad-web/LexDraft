@@ -35,6 +35,19 @@ const ACTS = [
         'The Bharatiya Nagarik Suraksha Sanhita, 2023 (BNSS) replaced the Code of Criminal Procedure, 1973 from 1 July 2024. It has 531 sections in 39 chapters. Each page below gives a section’s full text from the Gazette, the CrPC section it replaces where that is confirmed, and links to the sections before and after it.',
     },
   },
+  {
+    key: 'bsa', file: './bsa.json', short: 'BSA', name: 'Bharatiya Sakshya Adhiniyam, 2023', actNo: 'Act 47 of 2023',
+    old: 'Evidence Act', oldName: 'Indian Evidence Act, 1872', chapters: 12,
+    table: { slug: 'evidence-act-to-bsa-section-table', label: 'Evidence Act to BSA section table' },
+    cta: 'Draft your next matter in DifAi',
+    index: {
+      title: 'BSA Sections List with Old Evidence Act Numbers | DifAi',
+      description:
+        'Every Bharatiya Sakshya Adhiniyam, 2023 section with its full text from the Gazette and the old Evidence Act section it replaces, in section order.',
+      answer:
+        'The Bharatiya Sakshya Adhiniyam, 2023 (BSA) replaced the Indian Evidence Act, 1872 from 1 July 2024. It has 170 sections in 12 chapters. Each page below gives a section’s full text from the Gazette, the Evidence Act section it replaces where that is confirmed, and links to the sections before and after it.',
+    },
+  },
 ];
 
 const UPDATED = '2026-12-01';
