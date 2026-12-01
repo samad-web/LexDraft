@@ -1,4 +1,10 @@
 # Testing
+## drafting-quality: MACT s.150 / s.166(3) stay + court-affidavit jurat — 2026-12-01
+- test_b_v2_checklists: item13 now expects "147 and 150" (old assertion pinned pre-2022 law; law changed, not the feature); new tests for a 2021 accident (old s.149) and for the s.166(3) stay note.
+- test_drafting_quality_forms: court affidavit carries the jurat with the attestor after BEFORE ME.
+- Goldens regenerated: mact_claim_death (3 intended lines), affidavit (one blank line).
+- Full engine suite: 2216 passed. vitest seo: 1710 passed.
+
 ## drafting-quality: lease clause 12 TN-only — 2026-12-01
 - tests/service/test_deed_quality.py: Chennai lease keeps TN Act clause; Bengaluru and no-State place get the neutral clause.
 - Two test mistakes fixed (not the feature): clause numbers are renumbered at render, and `place` is required (blank = 422).

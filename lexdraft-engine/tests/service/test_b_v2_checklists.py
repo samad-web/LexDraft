@@ -167,8 +167,22 @@ def test_mact_claim_item2():
 
 def test_mact_claim_item13():
     text = _text("mact_claim", MACT, allow_placeholders=True)
-    assert "liable to indemnify the 2nd respondent" in text and "Sections 147 and 149 of the Motor Vehicles Act, 1988" in text
-    assert text.split("PRAYER", 1)[1].count("Sections 147 and 149") == 1
+    # Chapter XI renumbered w.e.f. 1 April 2022: duty to satisfy awards is s.150 (was s.149)
+    assert "liable to indemnify the 2nd respondent" in text and "Sections 147 and 150 of the Motor Vehicles Act, 1988" in text
+    assert text.split("PRAYER", 1)[1].count("Sections 147 and 150") == 1
+    assert "147 and 149" not in text
+
+
+def test_mact_claim_pre_april_2022_accident_cites_old_section_149():
+    text = _text("mact_claim", {**MACT, "accident_date": "2021-06-10"}, allow_placeholders=True)
+    assert "Sections 147 and 149 (as they stood before 1 April 2022)" in text and "147 and 150" not in text
+
+
+def test_mact_claim_limitation_flags_supreme_court_stay_of_s166_3():
+    late = _text("mact_claim", {**MACT, "accident_date": "2024-01-10", "filing_date": "2025-01-10"}, allow_placeholders=True)
+    assert "filed more than six months thereafter" in late
+    assert "Supreme Court stayed its operation by an interim order in November 2025" in late
+    assert "must examine the bar" not in late
 
 
 def test_general_notice_item9():

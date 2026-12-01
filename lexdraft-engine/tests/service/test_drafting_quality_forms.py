@@ -64,6 +64,17 @@ def test_affidavit_court_name_already_saying_court_is_not_doubled():
     assert "pleased to allow the application" in text
 
 
+def test_court_affidavit_carries_the_jurat_before_the_attestor():
+    # Owner OK 2026-12-01: an affidavit filed in court is affirmed before an authorised
+    # person too, so the "Solemnly affirmed ... BEFORE ME" jurat is not limited to bare affidavits.
+    text = _text("affidavit", {**_TAHSILDAR, "court_name": "District Munsif Court, Erode",
+                               "role": "plaintiff", "prayer": "allow the application"})
+    assert "IN THE DISTRICT MUNSIF COURT, ERODE" in text
+    assert "Solemnly affirmed at" in text and "name in my presence." in text
+    assert text.index("BEFORE ME") > text.index("Solemnly affirmed at")
+    assert _TAHSILDAR["attestor"] in text.split("BEFORE ME", 1)[1]
+
+
 # --- caveat u/s 148-A CPC ------------------------------------------------------------
 
 _CAVEAT = {

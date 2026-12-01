@@ -5782,7 +5782,7 @@ ADVOCATE / NOTARY PUBLIC</pre>
     slug: 'mact-claim-petition-format',
     kind: 'format',
     crumb: 'MACT claim petition format',
-    updated: '2026-11-30',
+    updated: '2026-12-01',
     published: '2026-11-30',
     title: 'MACT Claim Petition Format: Section 166 MV Act | DifAi',
     description: `MACT claim petition format under Section 166 MV Act for death and injury cases, with the documents to file. ${FREE}`,
@@ -5898,7 +5898,7 @@ ADVOCATE / NOTARY PUBLIC</pre>
 <li><strong>Who can claim.</strong> Under Section 166(1): the injured person, the owner of damaged property, all or any of the legal representatives of a person killed, or an agent authorised by them.</li>
 <li><strong>Which Tribunal.</strong> Under Section 166(2), at the claimant's option: the Tribunal for the area where the accident occurred, or where the claimant resides or carries on business, or where the respondent resides.</li>
 <li><strong>Police accident report.</strong> The Act also lets the Tribunal treat the accident report forwarded by the police as a claim application. Check whether one has already been registered before filing.</li>
-<li><strong>Time limits.</strong> The position on the time for filing a claim has been contested. Check the current position on time limits before filing, and state the facts on timing in the petition.</li>
+<li><strong>Time limits.</strong> Section 166(3), inserted in 2019, requires the claim within six months of the accident. In November 2025 the Supreme Court stayed its operation by an interim order while a challenge to it is pending, and directed that no claim be dismissed as time-barred. Check the current position before filing, and state the accident date and filing date in the petition.</li>
 </ul>
 <h2>Documents to file with the claim petition</h2>
 <ul>

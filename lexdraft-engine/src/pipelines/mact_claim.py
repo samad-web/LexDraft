@@ -261,10 +261,16 @@ def build(
         "petition_year": filing_date.year if filing_date else None,
         "petition_date": filing_date.isoformat() if filing_date else None,
         "accident_date": accident_date,
-        # s.166(3) MV Act (inserted by the MV (Amendment) Act, 2019): the claim
-        # within six months of the accident. None = filing date unknown.
+        # s.166(3) MV Act (inserted by the MV (Amendment) Act, 2019): six months
+        # from the accident; its operation stayed by the Supreme Court (interim
+        # order, Nov 2025), so the draft flags it, never treats it as a bar.
+        # None = filing date unknown.
         "within_six_months": (None if filing_date is None
                               else filing_date <= accident_date + relativedelta(months=6)),
+        # Chapter XI substituted w.e.f. 1 April 2022: the insurer's duty to satisfy
+        # awards moved from s.149 to s.150 (s.149 is now settlement by insurer).
+        "insurer_sections": ("147 and 150" if accident_date >= date(2022, 4, 1)
+                             else "147 and 149 (as they stood before 1 April 2022)"),
         "fir_ref": fir_ref,
         "vehicle": {"number": vehicle_number, "owner": owner, "driver": driver,
                     "insurer": insurer, "policy_no": policy_no},
