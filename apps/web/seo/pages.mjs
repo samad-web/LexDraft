@@ -10154,7 +10154,6 @@ ADVOCATE / NOTARY PUBLIC</pre>
     crumb: 'Rejection of plaint',
     updated: '2026-12-01',
     published: '2026-12-01',
-    draft: true,
     title: 'Order VII Rule 11 CPC: Rejection of Plaint | DifAi',
     description:
       'Rejection of plaint under Order VII Rule 11 CPC: the six grounds, only the plaint is read, a fresh plaint is not barred, and an appeal as a deemed decree.',
@@ -10232,7 +10231,6 @@ ADVOCATE / NOTARY PUBLIC</pre>
     crumb: 'Res judicata (Section 11)',
     updated: '2026-12-01',
     published: '2026-12-01',
-    draft: true,
     title: 'Res Judicata: Section 11 CPC Explained | DifAi',
     description:
       'Res judicata under Section 11 CPC: the conditions, Explanations I to VIII, constructive res judicata, how it differs from Section 10, and how to plead it.',
@@ -10308,7 +10306,6 @@ ADVOCATE / NOTARY PUBLIC</pre>
     crumb: 'Amendment of pleadings',
     updated: '2026-12-01',
     published: '2026-12-01',
-    draft: true,
     title: 'Amendment of Pleadings: Order VI Rule 17 CPC | DifAi',
     description:
       'Amendment of pleadings under Order VI Rule 17 CPC: the real-questions test, due diligence after trial begins, and 14 days to amend (Rule 18).',
@@ -10378,7 +10375,6 @@ ADVOCATE / NOTARY PUBLIC</pre>
     crumb: 'Temporary injunction',
     updated: '2026-12-01',
     published: '2026-12-01',
-    draft: true,
     title: 'Temporary Injunction: Order XXXIX Rules 1 and 2 | DifAi',
     description:
       'Temporary injunction under Order XXXIX Rules 1 and 2 CPC: the three tests, ex parte orders under Rule 3, the 30-day rule, disobedience and appeal.',
@@ -10456,7 +10452,6 @@ ADVOCATE / NOTARY PUBLIC</pre>
     crumb: 'Pre-institution mediation',
     updated: '2026-12-01',
     published: '2026-12-01',
-    draft: true,
     title: 'Pre-Institution Mediation: Section 12A CCA | DifAi',
     description:
       'Section 12A, Commercial Courts Act: mandatory pre-institution mediation unless urgent interim relief is sought, 3 + 2 months, and limitation excluded.',
@@ -10522,7 +10517,6 @@ ADVOCATE / NOTARY PUBLIC</pre>
     crumb: 'Notice under 35(3) BNSS',
     updated: '2026-12-01',
     published: '2026-12-01',
-    draft: true,
     title: 'Notice of Appearance: Section 35 BNSS (Old 41A) | DifAi',
     description:
       'Section 35(3) BNSS (old 41A CrPC): where arrest is not required, police must issue a notice to appear. If you comply, no arrest without recorded reasons.',
@@ -10588,7 +10582,6 @@ ADVOCATE / NOTARY PUBLIC</pre>
     crumb: 'Default bail (187(3) BNSS)',
     updated: '2026-12-01',
     published: '2026-12-01',
-    draft: true,
     title: 'Default Bail under Section 187(3) BNSS (Old 167(2)) | DifAi',
     description:
       'Default bail under Section 187(3) BNSS: release if no charge sheet within 90 days (death, life, 10 years or more) or 60 days (others), on furnishing bail.',
@@ -10658,7 +10651,6 @@ ADVOCATE / NOTARY PUBLIC</pre>
     crumb: 'Interim compensation (143A)',
     updated: '2026-12-01',
     published: '2026-12-01',
-    draft: true,
     title: 'Interim Compensation, Section 143A NI Act | DifAi',
     description:
       'Section 143A NI Act: in a cheque bounce case the court may order up to 20% of the cheque amount as interim compensation, payable within 60 days.',
@@ -10728,7 +10720,6 @@ ADVOCATE / NOTARY PUBLIC</pre>
     crumb: 'Discharge vs acquittal',
     updated: '2026-12-01',
     published: '2026-12-01',
-    draft: true,
     title: 'Discharge vs Acquittal under BNSS: The Difference | DifAi',
     description:
       'Discharge ends a case before charge (Sections 250, 262 BNSS); acquittal comes after trial (Sections 258, 271, 278). Effect, appeal and revision routes.',
@@ -10800,7 +10791,6 @@ ADVOCATE / NOTARY PUBLIC</pre>
     crumb: 'DV Act reliefs',
     updated: '2026-12-01',
     published: '2026-12-01',
-    draft: true,
     title: 'Domestic Violence Act Reliefs: Sections 18 to 23 | DifAi',
     description:
       'DV Act reliefs: protection (s.18), residence (s.19), monetary relief (s.20), custody (s.21), compensation (s.22), interim and ex parte orders (s.23).',
