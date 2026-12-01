@@ -1,4 +1,4 @@
-# Statute section pages (S1-S5) — PROPOSED 2026-12-01
+# Statute section pages (S1-S5) — APPROVED 2026-12-01; S1 pilot (50 BNS sections) built as drafts
 
 ## Purpose
 Answer the high-volume "section N BNS / BNSS / BSA" and "article N limitation act" searches with accurate, structured pages, at a scale Google accepts because every page carries distinct official data, not rewritten prose.
@@ -23,3 +23,11 @@ Answer the high-volume "section N BNS / BNSS / BSA" and "article N limitation ac
 - 100% of published records pass validators; a random 5% sample (and every First Schedule row on the pilot) hand-checked against the Gazette PDF and logged in TESTING.md.
 - Every page: title ≤ 60 with DifAi, description 120-155, answer 40-70 words, India Code source, unique title/description across the site.
 - Build + tests pass; page count and sitemap match the released set; Search Console shows indexing before the next Act is started.
+
+## Build notes (S1, 2026-12-01)
+- Sources: BNS Gazette PDF (egazette 2023/250883, sha256 in bns.json), BNSS Gazette First Schedule Part I. The official BNS-IPC correspondence table uses the BILL's numbering (s.63 = abetment there, rape in the Act) — not used.
+- `statutes/extract_bns.py` (PyMuPDF): Act text line by line (sections can start mid-block), headings from margin notes; Schedule by word x-position against fixed column edges, sub-rows by paragraph gap (>11pt) and page-top rows that repeat cognizable+bailable. Tried PDF lines and gap-split segments: both merge cells.
+- Validators: contiguous 1..358, heading present, allowed cognizable/bailable values, no repeated value, no number missing in punishment ("for years"). Act errors fail the build; a bad Schedule row holds back only its section.
+- `schedule_overrides.json`: ss.85, 259, 264, 356, 357 typed from the Gazette page images.
+- IPC map = union of handbook map + our published IPC-to-BNS table + apps/api sanhita-map.json, with the BNS sub-section where only part matches (e.g. 420 → 318(4)). 310/358 sections have one.
+- Release control: `statutes/released.json` (preview = draft, published = live). 404 page and footer skip section pages.

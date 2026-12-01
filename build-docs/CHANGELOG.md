@@ -1,4 +1,5 @@
 # Changelog
+- feat(seo-aeo): S1 statute section pages: Gazette extractor + bns.json (358 sections) + generator; pilot of 50 BNS section pages and /bns-sections index as drafts (not published).
 - feat(seo-aeo): guides batch 6 (10) published (owner "publish all" 2026-12-01).: DEPLOYED 080d948, 10 pages 200, sitemap 155, sign-in 400; IndexNow 200. Rollback lexdraft-web:prev-20261201-065518.
 - feat(seo-aeo): guides batch 5 (10) published (owner "publish all" 2026-12-01).: DEPLOYED 3e20d2e, 10 pages 200, sitemap 145, sign-in 400; IndexNow 200. Rollback lexdraft-web:prev-20261201-063800.
 - fix(drafting-quality): 13B second motion: six-month cooling period counted from presentation of the first-motion petition (s.13B(2)), not the order date. DEPLOYED 2026-12-01 06:17 UTC with 1ed6327 (ENGINE + WEB, owner "publish all and deploy the engine"): healthz ok, fix verified in container. Rollback lexdraft-engine:prev-20261201-061720.

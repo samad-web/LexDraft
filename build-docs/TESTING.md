@@ -1,4 +1,11 @@
 # Testing
+## SEO/AEO S1 BNS section pages pilot (50 drafts) — 2026-12-01
+- Extractor validators: 358/358 sections, 465 Schedule rows, 0 held after overrides, 0 fatal.
+- Hand check: all 121 First Schedule rows on the 50 pilot pages compared with Gazette page images (pages 159-189) — all match.
+- Cross-check vs apps/api offence-kb.json: 29 agree; disagreements resolved by the Gazette in the extraction's favour. FOUND: offence-kb has wrong classifications — 75(2) sexual harassment is NON-bailable (kb: bailable), 117(2) grievous hurt is BAILABLE (kb: non-bailable), 137(2) kidnapping is BAILABLE (kb: non-bailable). Reported to owner; kb not changed in this commit.
+- Bugs caught by validators/visual check and fixed: lost row 49 (top cut-off), merged sub-rows (gap threshold 14→11pt), page-top sub-rows glued to previous row, digits deleted by the column-number filter ("Imprisonment for years"), header "[Part II—" in text.
+- vitest seo: 2778 passed. Desktop/phone screenshots: no page overflow.
+
 ## SEO/AEO guides batch 6 (10) as drafts — 2026-12-01
 - civil: revision vs appeal, O.XXXVII, O.XLVII, transfer (s.24 CPC; BNSS 446/447/448 = old 406/407/408, writer corrected my brief from Gazette text), O.VIII set-off/counter-claim; s.106 TPA, cancellation of bail, s.63 BSA, examination of witnesses (BSA 140-168), writs (Art. 226).
 - vitest seo: 2320 passed. Preview + POINTS-TO-CHECK in LEXDRAFT/sales/guides6-preview.

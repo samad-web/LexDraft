@@ -8,6 +8,8 @@
 // Paid pricing switch (pricing v4, now v5: build-docs/features/pricing-v5.md).
 // True since paid plans went live: it swaps the offer line on every page and
 // publishes /pricing. seo.test.mjs checks both settings.
+import { sectionPages } from './statutes/sections.mjs';
+
 export const PRICING_LIVE = true;
 
 // Pricing v5. Mirrors apps/api/src/lib/plans.ts (seo.test.mjs keeps them in
@@ -13710,6 +13712,8 @@ ${plans.map((p) => `<tr><td><strong>${p.name}</strong><br />${p.seats === 1 ? '1
     ],
     cta: 'Choose your plan',
   },
+  // Statute section pages, generated from the Gazette (statutes/sections.mjs).
+  ...sectionPages(),
 ];
 }
 

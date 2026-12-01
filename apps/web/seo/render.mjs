@@ -27,7 +27,7 @@ const esc = (s) =>
   String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
 /** Legal-content pages (guides and formats): Article schema, sources, "Last checked" note. */
-const isArticle = (page) => page.kind === 'guide' || page.kind === 'format';
+const isArticle = (page) => page.kind === 'guide' || page.kind === 'format' || page.kind === 'section';
 
 export const urlOf = (page) => `${ORIGIN}/${page.slug}`;
 
@@ -183,7 +183,7 @@ function navHtml(pages) {
 // Product pages and the libraries; each format and guide is reached through its library.
 function footerHtml(pages) {
   const links = pages
-    .filter((p) => p.kind !== 'format' && p.kind !== 'guide')
+    .filter((p) => p.kind !== 'format' && p.kind !== 'guide' && p.kind !== 'section')
     .map((p) => `<li><a href="/${p.slug}">${esc(p.crumb)}</a></li>`)
     .join('');
   return `<ul><li><a href="/">${BRAND} home</a></li>${links}<li><a href="/terms">Terms</a></li><li><a href="/privacy">Privacy</a></li></ul>
@@ -217,7 +217,10 @@ function withIds(html) {
 
 /** Library page: a card for every published page of the listed kind. */
 function libraryHtml(page, published) {
-  const items = published.filter((p) => p.kind === page.lists).sort((a, b) => a.h1.localeCompare(b.h1));
+  // statute sections in section order; everything else A-Z
+  const items = published
+    .filter((p) => p.kind === page.lists)
+    .sort((a, b) => (a.order ?? 0) - (b.order ?? 0) || a.h1.localeCompare(b.h1));
   const first = (s) => s.split(/(?<=\.)\s/)[0];
   return `<h2>All ${esc(page.listTitle)}</h2><div class="cards">${items
     .map((p) => `<a class="card" href="/${p.slug}"><span class="card-h">${esc(p.h1)}</span><span class="card-p">${esc(first(p.answer))}</span></a>`)
@@ -294,7 +297,10 @@ export function render404(published) {
   };
   const body = `<h1>Page not found</h1>
 <p>The link may be old or mistyped. Try one of these:</p>
-<ul><li><a href="/">${BRAND} home</a></li>${published.map((p) => `<li><a href="/${p.slug}">${esc(p.h1)}</a></li>`).join('')}</ul>`;
+<ul><li><a href="/">${BRAND} home</a></li>${published
+    .filter((p) => p.kind !== 'section') // hundreds of statute sections are reached via their Act index
+    .map((p) => `<li><a href="/${p.slug}">${esc(p.h1)}</a></li>`)
+    .join('')}</ul>`;
   return layout({ page, body, robots: 'noindex', nav: navHtml(published) });
 }
 

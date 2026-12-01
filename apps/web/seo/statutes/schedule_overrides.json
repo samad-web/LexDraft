@@ -1,0 +1,26 @@
+{
+ "_note": "BNSS 2023 First Schedule Part I rows the extractor could not read cleanly. Hand-entered from the Gazette PDF (pages 162, 178, 179, 188, 189) on 2026-12-01; re-check against the page image before editing.",
+ "85": [
+  {"section": "85", "offence": "Punishment for subjecting a married woman to cruelty.", "punishment": "Imprisonment for 3 years and fine.", "cognizable": "Cognizable if information relating to the commission of the offence is given to an officer in charge of a police station by the person aggrieved by the offence or by any person related to her by blood, marriage or adoption or if there is no such relative, by any public servant belonging to such class or category as may be notified by the State Government in this behalf.", "bailable": "Non-bailable.", "triable": "Magistrate of the first class."}
+ ],
+ "259": [
+  {"section": "259(a)", "offence": "Intentional omission to apprehend on the part of a public servant bound by law to apprehend an offender, if the offence is punishable with death.", "punishment": "Imprisonment for 7 years, with or without fine.", "cognizable": "According as the offence in relation to which such omission has been made is cognizable or non-cognizable.", "bailable": "Bailable.", "triable": "Magistrate of the first class."},
+  {"section": "259(b)", "offence": "If punishable with imprisonment for life or imprisonment for 10 years.", "punishment": "Imprisonment for 3 years, with or without fine.", "cognizable": "Cognizable.", "bailable": "Bailable.", "triable": "Magistrate of the first class."},
+  {"section": "259(c)", "offence": "If punishable with imprisonment for less than 10 years.", "punishment": "Imprisonment for 2 years, with or without fine.", "cognizable": "Cognizable.", "bailable": "Bailable.", "triable": "Magistrate of the first class."}
+ ],
+ "264": [
+  {"section": "264(a)", "offence": "Omission to apprehend, or sufferance of escape on part of public servant, in cases not otherwise provided for: in case of intentional omission or sufferance.", "punishment": "Imprisonment for 3 years, or fine, or both.", "cognizable": "Non-cognizable.", "bailable": "Bailable.", "triable": "Magistrate of the first class."},
+  {"section": "264(b)", "offence": "Omission to apprehend, or sufferance of escape on part of public servant, in cases not otherwise provided for: in case of negligent omission or sufferance.", "punishment": "Simple imprisonment for 2 years, or fine, or both.", "cognizable": "Non-cognizable.", "bailable": "Bailable.", "triable": "Any Magistrate."}
+ ],
+ "356": [
+  {"section": "356(2)", "offence": "Defamation against the President or the Vice-President or the Governor of a State or Administrator of a Union territory or a Minister in respect of his conduct in the discharge of his public functions when instituted upon a complaint made by the Public Prosecutor.", "punishment": "Simple imprisonment for 2 years, or fine or both, or community service.", "cognizable": "Non-cognizable.", "bailable": "Bailable.", "triable": "Court of Session."},
+  {"section": "356(2)", "offence": "Defamation in any other case.", "punishment": "Simple imprisonment for 2 years, or fine or both, or community service.", "cognizable": "Non-cognizable.", "bailable": "Bailable.", "triable": "Magistrate of the first class."},
+  {"section": "356(3)", "offence": "Printing or engraving matter knowing it to be defamatory against the President or the Vice-President or the Governor of a State or Administrator of a Union territory or a Minister in respect of his conduct in the discharge of his public functions when instituted upon a complaint made by the Public Prosecutor.", "punishment": "Simple imprisonment for 2 years, or fine, or both.", "cognizable": "Non-cognizable.", "bailable": "Bailable.", "triable": "Court of Session."},
+  {"section": "356(3)", "offence": "Printing or engraving matter knowing it to be defamatory, in any other case.", "punishment": "Simple imprisonment for 2 years, or fine, or both.", "cognizable": "Non-cognizable.", "bailable": "Bailable.", "triable": "Magistrate of the first class."},
+  {"section": "356(4)", "offence": "Sale of printed or engraved substance containing defamatory matter, knowing it to contain such matter against the President or the Vice-President or the Governor of a State or Administrator of a Union territory or a Minister in respect of his conduct in the discharge of his public functions when instituted upon a complaint made by the Public Prosecutor.", "punishment": "Simple imprisonment for 2 years, or fine, or both.", "cognizable": "Non-cognizable.", "bailable": "Bailable.", "triable": "Court of Session."},
+  {"section": "356(4)", "offence": "Sale of printed or engraved substance containing defamatory matter, knowing it to contain such matter in any other case.", "punishment": "Simple imprisonment for 2 years, or fine, or both.", "cognizable": "Non-cognizable.", "bailable": "Bailable.", "triable": "Magistrate of the first class."}
+ ],
+ "357": [
+  {"section": "357", "offence": "Being bound to attend on or supply the wants of a person who is helpless from youth, unsoundness of mind or disease, and voluntarily omitting to do so.", "punishment": "Imprisonment for 3 months, or fine of 5,000 rupees, or both.", "cognizable": "Non-cognizable.", "bailable": "Bailable.", "triable": "Any Magistrate."}
+ ]
+}
