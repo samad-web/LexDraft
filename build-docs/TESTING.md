@@ -1,4 +1,8 @@
 # Testing
+## SEO/AEO guides batch 6 (10) as drafts — 2026-12-01
+- civil: revision vs appeal, O.XXXVII, O.XLVII, transfer (s.24 CPC; BNSS 446/447/448 = old 406/407/408, writer corrected my brief from Gazette text), O.VIII set-off/counter-claim; s.106 TPA, cancellation of bail, s.63 BSA, examination of witnesses (BSA 140-168), writs (Art. 226).
+- vitest seo: 2320 passed. Preview + POINTS-TO-CHECK in LEXDRAFT/sales/guides6-preview.
+
 ## SEO/AEO guides batch 5 (10) as drafts — 2026-12-01
 - civil: stages of a suit, O.IX R.9, O.XXII, O.XXI execution, vakalatnama; criminal: s.223, s.359, custody, plea bargaining, s.193 BNSS. BNSS numbers checked against Gazette text; writer corrected my brief on s.293 (half / one-fourth of minimum).
 - vitest seo: 2170 passed. Preview + POINTS-TO-CHECK in LEXDRAFT/sales/guides5-preview.

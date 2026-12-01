@@ -12924,6 +12924,765 @@ Enrolment No.: [Enrolment number]</pre>
     cta: 'Draft your next matter in DifAi',
   },
   {
+    slug: 'revision-vs-appeal',
+    kind: 'guide',
+    nav: null,
+    crumb: 'Revision vs appeal',
+    updated: '2026-12-01',
+    published: '2026-12-01',
+    draft: true,
+    title: 'Revision vs Appeal: Civil and Criminal | DifAi',
+    description:
+      'Appeal or revision? An appeal is a statutory right on facts and law (s.96 CPC, s.415 BNSS); revision is a limited check (s.115 CPC, s.438 BNSS).',
+    h1: 'Revision vs appeal in civil and criminal cases',
+    answer:
+      'An appeal is a right given by statute: a first appeal under Section 96 CPC, or an appeal from conviction under Section 415 BNSS (Section 374 CrPC), reopens facts and law. A revision is a supervisory power, not a right. Under Section 115 CPC it lies only where no appeal lies, on errors of jurisdiction or material irregularity. Revision is due within 90 days (Article 131, Limitation Act, 1963).',
+    body: `
+<h2>Appeal and revision compared</h2>
+<table>
+<tr><th>Point</th><th>Appeal</th><th>Revision</th></tr>
+<tr><td>Nature</td><td>A right, but only where a statute gives one. No criminal appeal lies except as the Sanhita or another law provides (Section 413 BNSS).</td><td>A supervisory power the superior court may use at its discretion. In a criminal revision no party has a right to be heard, though the court may hear any party (Section 444 BNSS).</td></tr>
+<tr><td>Scope</td><td>A first appeal reopens facts and law. A civil second appeal is limited to a substantial question of law (Section 100 CPC).</td><td>Civil: jurisdiction exercised without authority, failure to exercise jurisdiction, or acting illegally or with material irregularity (Section 115 CPC). Criminal: the correctness, legality or propriety of a finding, sentence or order, and the regularity of the proceedings (Section 438 BNSS).</td></tr>
+<tr><td>When it lies</td><td>Against the decrees, sentences and orders a statute makes appealable</td><td>Civil: only where no appeal lies (Section 115(2) CPC). Criminal: not against an interlocutory order (Section 438(2) BNSS).</td></tr>
+<tr><td>Limitation</td><td>Civil: 90 days to a High Court, 30 days to any other court (Article 116). Criminal: 60 days to a High Court, 30 days to any other court (Article 115).</td><td>90 days from the decree, order or sentence (Article 131)</td></tr>
+</table>
+<h2>Civil routes (CPC, 1908)</h2>
+<table>
+<tr><th>Route</th><th>Provision</th><th>What it lies against</th></tr>
+<tr><td>First appeal</td><td>Section 96, Order XLI</td><td>Every decree passed by a court in its original jurisdiction, including an ex parte decree. No appeal lies from a decree passed with the consent of parties (Section 96(3)). In a suit of the kind triable by a Court of Small Causes, where the subject-matter does not exceed Rs. 10,000, an appeal lies only on a question of law (Section 96(4)).</td></tr>
+<tr><td>Second appeal</td><td>Section 100, Order XLII</td><td>A decree passed in appeal by a court subordinate to the High Court, only if the High Court is satisfied that the case involves a substantial question of law. The memorandum must state that question precisely, and the High Court formulates it. No second appeal lies where the original suit is for recovery of money not exceeding Rs. 25,000 (Section 102).</td></tr>
+<tr><td>Appeal from orders</td><td>Section 104, Order XLIII Rule 1</td><td>Only the orders listed there, and no others unless a law expressly provides. No appeal lies from an order passed in such an appeal (Section 104(2)).</td></tr>
+<tr><td>Revision</td><td>Section 115</td><td>A case decided by a court subordinate to the High Court in which no appeal lies to the High Court or to any subordinate court.</td></tr>
+</table>
+<h2>The limits on a civil revision (Section 115 CPC)</h2>
+<ul>
+<li><strong>Three grounds only.</strong> The subordinate court exercised a jurisdiction not vested in it by law, failed to exercise a jurisdiction so vested, or acted in the exercise of its jurisdiction illegally or with material irregularity.</li>
+<li><strong>The proviso.</strong> An order made, or an order deciding an issue, in the course of a suit or proceeding can be varied or reversed only if, had it been made in the applicant's favour, it would have finally disposed of the suit or proceeding.</li>
+<li><strong>The bar.</strong> The High Court shall not vary or reverse a decree or order against which an appeal lies, either to the High Court or to a subordinate court (Section 115(2)).</li>
+<li><strong>No automatic stay.</strong> A revision does not stay the suit or proceeding unless the High Court stays it (Section 115(3)).</li>
+<li><strong>Local amendments.</strong> Some States have amended Section 115, so check the amendment in force in your State.</li>
+</ul>
+<h2>Criminal routes (BNSS, 2023)</h2>
+<table>
+<tr><th>Route</th><th>Provision</th><th>The rule</th></tr>
+<tr><td>Appeal from conviction</td><td>Section 415 (Section 374 CrPC)</td><td>From a High Court trial in its extraordinary original criminal jurisdiction, to the Supreme Court. From a trial by a Sessions Judge or Additional Sessions Judge, or any trial where a sentence of more than seven years is passed, to the High Court. From a Magistrate of the first or second class, to the Court of Session.</td></tr>
+<tr><td>No appeal</td><td>Sections 416 and 417</td><td>Where the accused pleaded guilty and was convicted on that plea (except, in a Court of Session or Magistrate's court, as to the extent or legality of the sentence), and in the petty cases listed in Section 417.</td></tr>
+<tr><td>Appeal against acquittal</td><td>Section 419 (Section 378 CrPC)</td><td>By the State, and by a complainant with special leave of the High Court.</td></tr>
+<tr><td>Revision</td><td>Section 438 (Section 397 CrPC)</td><td>The High Court or a Sessions Judge may call for the record of any inferior criminal court within its local jurisdiction. Not against an interlocutory order (Section 438(2)). If a person has applied to either the High Court or the Sessions Judge, no further application by that person is entertained by the other (Section 438(3)).</td></tr>
+<tr><td>Finality at the Sessions Court</td><td>Section 440(3)</td><td>Where a person applies to the Sessions Judge, that decision is final for that person, and no further revision at that person's instance is entertained by the High Court or any other court.</td></tr>
+<tr><td>High Court's revision powers</td><td>Section 442 (Section 401 CrPC)</td><td>The High Court may use the powers of an appellate court, but cannot convert an acquittal into a conviction (Section 442(3)). Where an appeal lies and none is brought, no revision is entertained at the instance of the party who could have appealed (Section 442(4)). A revision filed in the mistaken belief that no appeal lay may be treated as an appeal (Section 442(5)).</td></tr>
+</table>
+<h2>How to choose in practice</h2>
+<ol>
+<li><strong>Check whether an appeal lies.</strong> Look for an express provision: Section 96, 100 or 104 with Order XLIII in civil cases, or Sections 415 to 419 BNSS in criminal cases.</li>
+<li><strong>If an appeal lies, file the appeal.</strong> A civil revision is barred (Section 115(2) CPC), and in criminal cases the party who could have appealed cannot revise instead (Section 442(4) BNSS).</li>
+<li><strong>If no appeal lies,</strong> test the order against the revision grounds. For a civil interlocutory order, ask whether a ruling in your favour would have ended the suit. For a criminal order, ask whether it is interlocutory.</li>
+<li><strong>A non-appealable civil order</strong> that affects the decision can still be raised as a ground in the appeal against the decree (Section 105 CPC).</li>
+<li><strong>Pick one criminal revisional forum.</strong> Going to the Sessions Judge closes the High Court revision for the same person (Sections 438(3) and 440(3) BNSS).</li>
+<li><strong>Ask for interim relief</strong> if needed. A civil revision does not stay the suit by itself, and a criminal revisional court may suspend the sentence or order while it examines the record (Section 438(1) BNSS).</li>
+</ol>
+<h2>Limitation</h2>
+<ul>
+<li><strong>Article 116, Limitation Act, 1963:</strong> an appeal under the CPC, 90 days to a High Court and 30 days to any other court, from the date of the decree or order. This covers first appeals, second appeals and appeals from orders.</li>
+<li><strong>Article 115:</strong> a criminal appeal from a conviction, 60 days to a High Court and 30 days to any other court, from the date of the sentence or order; 30 days from a sentence of death.</li>
+<li><strong>Article 131:</strong> a civil or criminal revision, 90 days from the decree, order or sentence sought to be revised.</li>
+<li><strong>Exclusions and delay:</strong> the day of the order and the time taken to get a copy are left out (Section 12), and delay can be condoned on sufficient cause (Section 5).</li>
+</ul>
+<h2>Rules to remember</h2>
+<ul>
+<li><strong>Appeal first.</strong> Where an appeal lies, revision is not the remedy.</li>
+<li><strong>A second appeal needs a substantial question of law,</strong> stated in the memorandum.</li>
+<li><strong>No criminal revision against an interlocutory order.</strong> Whether an order is interlocutory turns on its effect; check the latest Supreme Court position.</li>
+<li><strong>No second criminal revision</strong> by the same person after one revisional forum has decided it.</li>
+<li><strong>Appeals and revisions have different clocks:</strong> 30 to 90 days for appeals, 90 days for revisions.</li>
+</ul>
+<p>Work out the dates with the guides on the <a href="/limitation-period-for-appeal">limitation period for an appeal</a> and the <a href="/limitation-period-revision-petition">limitation period for a revision petition</a>.</p>`,
+    faq: [
+      { q: 'What is the difference between revision and appeal?', a: 'An appeal is a statutory right that usually reopens facts and law. A revision is a supervisory power of a superior court, limited to jurisdiction and irregularity in civil cases (Section 115 CPC), and to correctness, legality or propriety in criminal cases (Section 438 BNSS).' },
+      { q: 'Can I file a civil revision when an appeal lies?', a: 'No. Under Section 115(2) CPC the High Court shall not vary or reverse a decree or order against which an appeal lies, either to the High Court or to a subordinate court.' },
+      { q: 'Can a criminal revision be filed against an interlocutory order?', a: 'No. Section 438(2) BNSS (Section 397(2) CrPC) bars revision of an interlocutory order passed in any appeal, inquiry, trial or other proceeding.' },
+    ],
+    sources: [
+      { label: 'Code of Civil Procedure, 1908: Sections 96, 100, 102, 104, 105 and 115, Orders XLI, XLII and XLIII (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/2191' },
+      { label: 'Bharatiya Nagarik Suraksha Sanhita, 2023: Sections 413 to 417, 419, 438, 440, 442 and 444 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/20099' },
+      { label: 'Limitation Act, 1963: Sections 5, 12 and Articles 115, 116 and 131 of the Schedule (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/1565' },
+    ],
+    checkedAgainst: 'the Code of Civil Procedure, 1908 (Sections 96, 100, 102, 104, 105, 115), the Bharatiya Nagarik Suraksha Sanhita, 2023 (Sections 413 to 417, 419, 438, 440, 442, 444) and the Limitation Act, 1963 (Sections 5, 12, Articles 115, 116, 131)',
+    cta: 'Draft your next matter in DifAi',
+  },
+  {
+    slug: 'summary-suit-procedure-order-37',
+    kind: 'guide',
+    nav: null,
+    crumb: 'Summary suit procedure',
+    updated: '2026-12-01',
+    published: '2026-12-01',
+    draft: true,
+    title: 'Summary Suit Procedure: Order XXXVII CPC | DifAi',
+    description:
+      'Summary suit under Order XXXVII CPC: which suits qualify, appearance in 10 days, the summons for judgment, leave to defend in 10 days, and Rule 4.',
+    h1: 'Summary suit procedure under Order XXXVII CPC',
+    answer:
+      'Under Order XXXVII of the Code of Civil Procedure, 1908, a suit on a bill of exchange, hundi or promissory note, or for a debt or liquidated demand on a written contract, enactment or guarantee, may be filed as a summary suit. The defendant must appear within 10 days of service, then seek leave to defend within 10 days of the summons for judgment, or the plaintiff gets judgment.',
+    body: `
+<h2>The stages of a summary suit (Order XXXVII, CPC, 1908)</h2>
+<table>
+<tr><th>Stage</th><th>Provision</th><th>The rule</th></tr>
+<tr><td>Courts</td><td>Rule 1(1)</td><td>High Courts, City Civil Courts, Courts of Small Causes and other courts. For the other courts, the High Court may by notification restrict or vary the categories of suits the Order covers.</td></tr>
+<tr><td>Suits that qualify</td><td>Rule 1(2)</td><td>(a) Suits on bills of exchange, hundis and promissory notes. (b) Suits where the plaintiff seeks only to recover a debt or liquidated demand in money payable by the defendant, with or without interest, arising on a written contract, on an enactment where the sum is a fixed sum or in the nature of a debt other than a penalty, or on a guarantee where the claim against the principal is for a debt or liquidated demand only. (c) Suits by an assignee of a receivable to recover it.</td></tr>
+<tr><td>The plaint</td><td>Rule 2(1)</td><td>It must say specifically that the suit is filed under this Order, state that no relief outside this rule is claimed, and carry below the suit number the words "(Under Order XXXVII of the Code of Civil Procedure, 1908)".</td></tr>
+<tr><td>Special summons</td><td>Rule 2(2), Form No. 4</td><td>The summons is in Form No. 4 in Appendix B, or another prescribed form, and is served with a copy of the plaint and its annexures (Rule 3(1)).</td></tr>
+<tr><td>Appearance</td><td>Rule 3(1)</td><td>The defendant may enter appearance within 10 days of service, in person or by pleader, and file an address for service. Notice of appearance is given to the plaintiff (Rule 3(3)).</td></tr>
+<tr><td>No appearance</td><td>Rule 2(3)</td><td>The allegations in the plaint are deemed admitted, and the plaintiff gets a decree for up to the sum in the summons, with interest at the specified rate, if any, and costs. The decree may be executed at once.</td></tr>
+<tr><td>Summons for judgment</td><td>Rule 3(4), Form No. 4A</td><td>After appearance, the plaintiff serves a summons for judgment, returnable not less than 10 days from service, with an affidavit verifying the cause of action and the amount, and stating the plaintiff's belief that there is no defence.</td></tr>
+<tr><td>Leave to defend</td><td>Rule 3(5)</td><td>Within 10 days from service of the summons for judgment, the defendant applies for leave to defend, by affidavit or otherwise, disclosing facts that entitle the defendant to defend.</td></tr>
+<tr><td>Judgment</td><td>Rule 3(6)</td><td>If no leave is sought, or leave is refused, the plaintiff is entitled to judgment at once. If leave is granted on a condition such as security, and the condition is not met in time, the plaintiff is entitled to judgment at once.</td></tr>
+<tr><td>Setting aside the decree</td><td>Rule 4</td><td>After decree, the court may, under special circumstances, set aside the decree, stay or set aside execution if needed, and give the defendant leave to appear and defend, on terms.</td></tr>
+</table>
+<h2>When leave to defend is granted or refused (Rule 3(5))</h2>
+<ul>
+<li><strong>Unconditional or on terms.</strong> Leave may be granted unconditionally or on terms the court finds just.</li>
+<li><strong>Refusal.</strong> Leave shall not be refused unless the court is satisfied that the facts disclosed do not indicate a substantial defence, or that the intended defence is frivolous or vexatious.</li>
+<li><strong>Admitted amount.</strong> Where the defendant admits part of the claim, leave is not granted unless the admitted amount is deposited in court.</li>
+<li><strong>Delay.</strong> The court may excuse delay in entering appearance or applying for leave to defend, for sufficient cause (Rule 3(7)).</li>
+</ul>
+<h2>How it works in practice</h2>
+<ol>
+<li><strong>Check that the claim fits Rule 1(2).</strong> A claim for unliquidated damages, or one mixed with other reliefs, does not.</li>
+<li><strong>Draft the plaint</strong> with the Rule 2(1) averments and inscription, and file the instrument or contract.</li>
+<li><strong>Defendant: enter appearance within 10 days</strong> of service of the Form No. 4 summons, and file an address for service.</li>
+<li><strong>Plaintiff: serve the summons for judgment</strong> in Form No. 4A with the supporting affidavit.</li>
+<li><strong>Defendant: apply for leave to defend within 10 days</strong> of that service. Set out the defence with facts and documents; a bare denial rarely shows a substantial defence.</li>
+<li><strong>Comply with conditions.</strong> If leave is conditional, deposit or give security within the time fixed, or judgment follows.</li>
+<li><strong>After a decree,</strong> the defendant may apply under Rule 4, showing special circumstances, with a defence on the merits.</li>
+</ol>
+<h2>Limitation and time limits</h2>
+<ul>
+<li><strong>The suit itself:</strong> the summary procedure does not change the limitation period for the claim. It is the same as for an ordinary money suit under the matching article of the Schedule to the Limitation Act, 1963.</li>
+<li><strong>Appearance:</strong> 10 days from service of the summons (Rule 3(1)).</li>
+<li><strong>Leave to defend:</strong> 10 days from service of the summons for judgment (Rule 3(5)). Delay may be excused for sufficient cause (Rule 3(7)).</li>
+<li><strong>Rule 4 application:</strong> no article of the Schedule names it. Apply without delay, and check the latest Supreme Court position on which article governs.</li>
+</ul>
+<h2>Rules to remember</h2>
+<ul>
+<li><strong>Two separate 10 days:</strong> one to appear, one to seek leave after the summons for judgment.</li>
+<li><strong>No appearance means a decree</strong> on the plaint, executable at once (Rule 2(3)).</li>
+<li><strong>Deposit any admitted amount</strong> before leave can be granted.</li>
+<li><strong>Once leave is granted,</strong> the suit proceeds like an ordinary suit, under the general procedure (Rule 7).</li>
+</ul>
+<p>Use the <a href="/summary-suit-format">summary suit format</a>, and check the <a href="/limitation-period-money-recovery-suit">limitation period for a money recovery suit</a>.</p>`,
+    faq: [
+      { q: 'What is the time limit to appear in a summary suit?', a: 'Ten days from service of the summons, under Order XXXVII Rule 3(1) CPC. If the defendant does not appear, the plaint allegations are deemed admitted and the plaintiff gets a decree under Rule 2(3).' },
+      { q: 'When must leave to defend be sought in a summary suit?', a: 'Within 10 days from service of the summons for judgment, under Order XXXVII Rule 3(5) CPC. The court may excuse delay for sufficient cause under Rule 3(7).' },
+      { q: 'Can a summary suit decree be set aside?', a: 'Yes. Under Order XXXVII Rule 4 CPC the court may, under special circumstances, set aside the decree, stay or set aside execution, and give the defendant leave to appear and defend, on terms.' },
+    ],
+    sources: [
+      { label: 'Code of Civil Procedure, 1908: Order XXXVII Rules 1 to 4 and 7, Appendix B Forms 4 and 4A (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/2191' },
+      { label: 'Limitation Act, 1963: Schedule (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/1565' },
+    ],
+    checkedAgainst: 'the Code of Civil Procedure, 1908 (Order XXXVII Rules 1 to 4 and 7, Appendix B Forms 4 and 4A) and the Limitation Act, 1963',
+    cta: 'Draft your next matter in DifAi',
+  },
+  {
+    slug: 'review-petition-order-47',
+    kind: 'guide',
+    nav: null,
+    crumb: 'Review petition',
+    updated: '2026-12-01',
+    published: '2026-12-01',
+    draft: true,
+    title: 'Review Petition: Order XLVII CPC and s.114 | DifAi',
+    description:
+      'Review under Section 114 and Order XLVII CPC: new evidence, an error apparent on the record or other sufficient reason, before the same judge in 30 days.',
+    h1: 'Review petition under Section 114 and Order XLVII CPC',
+    answer:
+      'Under Section 114 and Order XLVII Rule 1 of the Code of Civil Procedure, 1908, a party may ask the court that passed a decree or order to review it, on discovery of new evidence despite due diligence, an error apparent on the face of the record, or any other sufficient reason. The same judge hears it if available (Rule 5). File within 30 days (Article 124, Limitation Act, 1963).',
+    body: `
+<h2>Review at a glance (CPC, 1908)</h2>
+<table>
+<tr><th>Point</th><th>Provision</th><th>The rule</th></tr>
+<tr><td>Who may apply</td><td>Section 114, Order XLVII Rule 1(1)</td><td>A person aggrieved by a decree or order from which an appeal is allowed but none has been preferred, by a decree or order from which no appeal is allowed, or by a decision on a reference from a Court of Small Causes.</td></tr>
+<tr><td>Grounds</td><td>Order XLVII Rule 1(1)</td><td>Discovery of new and important matter or evidence which, after the exercise of due diligence, was not within the applicant's knowledge or could not be produced when the decree or order was made; some mistake or error apparent on the face of the record; or any other sufficient reason.</td></tr>
+<tr><td>Not a ground</td><td>Explanation to Rule 1</td><td>That a superior court has later reversed or modified, in another case, the decision on a question of law on which the judgment rests.</td></tr>
+<tr><td>Pending appeal by another party</td><td>Rule 1(2)</td><td>A party who is not appealing may still seek review, unless the ground of the appeal is common to both, or, being a respondent, that party can present the case to the appellate court.</td></tr>
+<tr><td>Hearing</td><td>Rule 4</td><td>If there is no sufficient ground, the court rejects the application. It cannot be granted without notice to the opposite party, and a ground of new evidence needs strict proof.</td></tr>
+<tr><td>Which judge</td><td>Rule 5</td><td>The judge who passed the decree or order hears the review, if still attached to the court and not kept away for six months after the application.</td></tr>
+<tr><td>Rejection</td><td>Rule 7(1)</td><td>An order rejecting the application is not appealable. An order granting it may be objected to at once by appeal, or in the appeal from the final decree or order.</td></tr>
+<tr><td>No second review</td><td>Rule 9</td><td>No application to review an order made on a review application, or a decree or order passed on review, is entertained.</td></tr>
+</table>
+<h2>Review and appeal compared</h2>
+<table>
+<tr><th>Point</th><th>Review</th><th>Appeal</th></tr>
+<tr><td>Forum</td><td>The same court, usually the same judge</td><td>A higher court</td></tr>
+<tr><td>Scope</td><td>Narrow: new evidence, an error apparent on the record, or sufficient reason. Not a rehearing on merits.</td><td>A first appeal reopens facts and law</td></tr>
+<tr><td>If an appeal is filed</td><td>Review lies only where no appeal has been preferred by the applicant</td><td>Proceeds on its own</td></tr>
+<tr><td>Limitation</td><td>30 days (Article 124)</td><td>90 days to a High Court, 30 days to any other court (Article 116)</td></tr>
+<tr><td>Further challenge</td><td>Rejection is not appealable (Rule 7); no review of a review (Rule 9)</td><td>Second appeal or further remedies as the law allows</td></tr>
+</table>
+<h2>How it works in practice</h2>
+<ol>
+<li><strong>Decide between review and appeal early.</strong> If you have already preferred an appeal, Rule 1(1)(a) does not let you seek review of the same decree or order.</li>
+<li><strong>Name the ground precisely.</strong> An error must be apparent on the face of the record, not one that needs a long argument to find. New evidence needs proof that it could not be found or produced earlier with due diligence.</li>
+<li><strong>Follow the appeal form.</strong> The rules on the form of appeals apply to review applications, so file a memorandum stating the grounds (Rule 3).</li>
+<li><strong>File before the same court,</strong> to be heard by the judge who decided the matter where Rule 5 applies.</li>
+<li><strong>Serve the other side.</strong> The court cannot grant review without notice to the opposite party (Rule 4(2)).</li>
+<li><strong>If granted,</strong> the court rehears the matter or makes such order as it thinks fit (Rule 8).</li>
+</ol>
+<h2>Limitation</h2>
+<ul>
+<li><strong>Article 124, Limitation Act, 1963:</strong> 30 days from the date of the decree or order, for a review of judgment by a court other than the Supreme Court.</li>
+<li><strong>Exclusions:</strong> the day of the decree or order and the time taken to get a copy are left out (Section 12).</li>
+<li><strong>Delay:</strong> Section 5 applies, so the court may admit a late review application on sufficient cause.</li>
+<li><strong>Dismissal for default:</strong> a review dismissed for default may be restored within 30 days (Article 122).</li>
+</ul>
+<h2>Rules to remember</h2>
+<ul>
+<li><strong>Review is not an appeal in disguise.</strong> Rearguing the merits is not a ground.</li>
+<li><strong>A later change in the law</strong> by a superior court in another case is not a ground (Explanation to Rule 1).</li>
+<li><strong>Rejection ends it</strong> at that level: no appeal (Rule 7) and no second review (Rule 9).</li>
+<li><strong>Criminal courts do not review judgments.</strong> Once a criminal court signs its judgment or final order, it can correct only a clerical or arithmetical error (Section 403 BNSS, Section 362 CrPC).</li>
+<li><strong>Scope of "any other sufficient reason":</strong> it is read narrowly. Check the latest Supreme Court position.</li>
+</ul>
+<p>If the review fails and an appeal still lies, see the <a href="/limitation-period-for-appeal">limitation period for an appeal</a>; if you are late, see <a href="/condonation-of-delay-section-5-limitation-act">condonation of delay under Section 5</a>.</p>`,
+    faq: [
+      { q: 'What is the limitation period for a review petition in a civil court?', a: 'Thirty days from the date of the decree or order, under Article 124 of the Limitation Act, 1963. Delay can be condoned under Section 5 on sufficient cause.' },
+      { q: 'Is an order rejecting a review petition appealable?', a: 'No. Under Order XLVII Rule 7(1) CPC an order rejecting a review application is not appealable. An order granting review may be challenged by appeal.' },
+      { q: 'Can I file a review of an order passed on review?', a: 'No. Order XLVII Rule 9 CPC bars an application to review an order made on a review application, or a decree or order passed on review.' },
+    ],
+    sources: [
+      { label: 'Code of Civil Procedure, 1908: Section 114 and Order XLVII Rules 1, 3 to 5 and 7 to 9 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/2191' },
+      { label: 'Limitation Act, 1963: Sections 5, 12 and Articles 116, 122 and 124 of the Schedule (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/1565' },
+      { label: 'Bharatiya Nagarik Suraksha Sanhita, 2023: Section 403 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/20099' },
+    ],
+    checkedAgainst: 'the Code of Civil Procedure, 1908 (Section 114, Order XLVII), the Limitation Act, 1963 (Sections 5, 12, Articles 116, 122, 124) and the Bharatiya Nagarik Suraksha Sanhita, 2023 (Section 403)',
+    cta: 'Draft your next matter in DifAi',
+  },
+  {
+    slug: 'transfer-of-case-section-24-cpc',
+    kind: 'guide',
+    nav: null,
+    crumb: 'Transfer of case',
+    updated: '2026-12-01',
+    published: '2026-12-01',
+    draft: true,
+    title: 'Transfer of Case: Section 24 CPC and BNSS | DifAi',
+    description:
+      'Transfer of a case: civil under Sections 24 and 25 CPC, criminal under Sections 446 to 448 BNSS. Which court transfers, the grounds and the notice.',
+    h1: 'Transfer of a case under Section 24 CPC and the BNSS',
+    answer:
+      'Under Section 24 of the Code of Civil Procedure, 1908, the High Court or District Court may, on a party\'s application after notice, or on its own motion, transfer or withdraw any suit, appeal or proceeding at any stage. The Supreme Court transfers civil cases between States (Section 25). Criminal cases are transferred under Sections 446 to 448 BNSS (Sections 406 to 408 CrPC).',
+    body: `
+<h2>Who can transfer, and under what</h2>
+<table>
+<tr><th>Court</th><th>Provision</th><th>The power</th></tr>
+<tr><td>High Court or District Court (civil)</td><td>Section 24 CPC</td><td>On a party's application, after notice to the parties and hearing those who wish to be heard, or of its own motion without notice, at any stage: transfer a suit, appeal or proceeding pending before it to a competent subordinate court, or withdraw one from a subordinate court and try it, transfer it to another competent subordinate court, or send it back.</td></tr>
+<tr><td>Supreme Court (civil)</td><td>Section 25 CPC</td><td>On a party's application, after notice, if expedient for the ends of justice: transfer a suit, appeal or proceeding from a High Court or civil court in one State to one in another State. The application is by motion supported by an affidavit.</td></tr>
+<tr><td>Supreme Court (criminal)</td><td>Section 446 BNSS (Section 406 CrPC)</td><td>If expedient for the ends of justice, transfer a case or appeal from one High Court to another, or from a criminal court under one High Court to a court of equal or superior jurisdiction under another. Only on the application of the Attorney-General of India or a party interested.</td></tr>
+<tr><td>High Court (criminal)</td><td>Section 447 BNSS (Section 407 CrPC)</td><td>Where a fair and impartial inquiry or trial cannot be had in a subordinate court, a question of law of unusual difficulty is likely to arise, or a transfer is required by the Sanhita, will serve the general convenience of the parties or witnesses, or is expedient for the ends of justice.</td></tr>
+<tr><td>Sessions Judge (criminal)</td><td>Section 448 BNSS (Section 408 CrPC)</td><td>If expedient for the ends of justice, transfer a case from one criminal court to another within the sessions division.</td></tr>
+</table>
+<h2>Grounds courts look at</h2>
+<ul>
+<li><strong>A fair trial.</strong> A reasonable apprehension, based on facts, that a fair and impartial hearing cannot be had. A bare allegation against the judge is not enough.</li>
+<li><strong>Convenience.</strong> Where the parties and witnesses live, the distance and cost of travel, and the balance of convenience between the parties. In matrimonial cases courts often weigh the convenience of the wife.</li>
+<li><strong>Related cases.</strong> Connected suits or cases on the same facts pending in different courts, where a joint trial avoids conflicting decisions.</li>
+<li><strong>Jurisdiction.</strong> A civil suit may be transferred even from a court which has no jurisdiction to try it (Section 24(5) CPC).</li>
+</ul>
+<h2>Notice and procedure</h2>
+<ul>
+<li><strong>Civil:</strong> an order on a party's application is made only after notice to the parties (Sections 24(1) and 25(1) CPC). The receiving court may retry the case or proceed from where it was transferred, subject to the order (Section 24(2)).</li>
+<li><strong>Criminal, High Court:</strong> the application is by motion with an affidavit, except by the Advocate-General. An accused applicant must give the Public Prosecutor written notice with the grounds, and no order on merits is made until at least 24 hours after that notice (Section 447(3) and (5) BNSS).</li>
+<li><strong>Same sessions division:</strong> no application lies to the High Court to transfer a case within one sessions division unless the Sessions Judge has first refused it (proviso to Section 447(2) BNSS).</li>
+<li><strong>Stay:</strong> the High Court may stay the proceedings below while a criminal transfer application is pending, without affecting the power of remand (Section 447(6) BNSS).</li>
+<li><strong>Costs:</strong> a frivolous or vexatious application may be dismissed with compensation to the opposing party (Section 25(4) CPC, Sections 446(3) and 447(7) BNSS).</li>
+</ul>
+<h2>How it works in practice</h2>
+<ol>
+<li><strong>Pick the right forum.</strong> Within a district, the District Court; across districts in one State, the High Court; across States, the Supreme Court. In criminal cases within one sessions division, go to the Sessions Judge first.</li>
+<li><strong>Plead facts, not feelings.</strong> Give dates, distances, the stage of the case, and the specific events behind any apprehension, on affidavit.</li>
+<li><strong>Serve notice</strong> on the other side, and on the Public Prosecutor in a criminal case.</li>
+<li><strong>Ask for interim stay</strong> of the proceedings below if the next hearing is near.</li>
+<li><strong>Inform the trial court</strong> once the transfer order is made, and appear before the receiving court.</li>
+</ol>
+<h2>Time limits</h2>
+<ul>
+<li><strong>No article of the Schedule to the Limitation Act, 1963</strong> fixes a period for a transfer application. Section 24 allows transfer at any stage.</li>
+<li><strong>Apply as soon as the ground arises.</strong> Under Section 22 CPC, where a suit could be filed in more than one court, a defendant seeking transfer must apply at the earliest opportunity, and in all cases where issues are settled, at or before settlement.</li>
+<li><strong>Criminal notice:</strong> at least 24 hours between notice to the Public Prosecutor and the hearing on merits (Section 447(5) BNSS).</li>
+</ul>
+<h2>Rules to remember</h2>
+<ul>
+<li><strong>Section 24 is for courts within the same State;</strong> across States, use Section 25 CPC or Section 446 BNSS.</li>
+<li><strong>The court may act on its own motion</strong> under Section 24, without notice.</li>
+<li><strong>Exhaust the Sessions Judge first</strong> for a criminal transfer within one sessions division.</li>
+<li><strong>Transfer is discretionary.</strong> Each case turns on its facts; check the latest Supreme Court position on the grounds in matrimonial transfers.</li>
+</ul>
+<p>Use the <a href="/transfer-petition-format">transfer petition format</a>, supported by an <a href="/affidavit-format">affidavit</a>.</p>`,
+    faq: [
+      { q: 'Which court can transfer a civil case under Section 24 CPC?', a: 'The High Court or the District Court. Either may act on a party\'s application after notice to the parties, or of its own motion, at any stage, and transfer or withdraw a suit, appeal or proceeding pending in a subordinate court.' },
+      { q: 'How is a case transferred from one State to another?', a: 'A civil case goes to the Supreme Court under Section 25 CPC. A criminal case goes to the Supreme Court under Section 446 BNSS (Section 406 CrPC). Both need an application and a showing that the transfer is expedient for the ends of justice.' },
+      { q: 'Is there a time limit for a transfer petition?', a: 'No article of the Limitation Act, 1963 fixes one, and Section 24 CPC allows transfer at any stage. Apply as soon as the ground arises, since delay can weigh against the application.' },
+    ],
+    sources: [
+      { label: 'Code of Civil Procedure, 1908: Sections 22, 24 and 25 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/2191' },
+      { label: 'Bharatiya Nagarik Suraksha Sanhita, 2023: Sections 446, 447 and 448 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/20099' },
+      { label: 'Limitation Act, 1963: Schedule (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/1565' },
+    ],
+    checkedAgainst: 'the Code of Civil Procedure, 1908 (Sections 22, 24, 25), the Bharatiya Nagarik Suraksha Sanhita, 2023 (Sections 446, 447, 448) and the Limitation Act, 1963',
+    cta: 'Draft your next matter in DifAi',
+  },
+  {
+    slug: 'set-off-and-counter-claim-order-8',
+    kind: 'guide',
+    nav: null,
+    crumb: 'Set-off and counter-claim',
+    updated: '2026-12-01',
+    published: '2026-12-01',
+    draft: true,
+    title: 'Set-off and Counter-claim: Order VIII CPC | DifAi',
+    description:
+      'Set-off under Order VIII Rule 6 and counter-claim under Rule 6A CPC: what each needs, the reply, treating a counter-claim as a plaint, and limitation.',
+    h1: 'Set-off and counter-claim under Order VIII CPC',
+    answer:
+      'Under Order VIII Rule 6 of the Code of Civil Procedure, 1908, a defendant in a money suit may set off an ascertained sum legally recoverable from the plaintiff, within the court\'s pecuniary limits. Under Rule 6A, a defendant may raise a counter-claim on any cause of action accruing before the defence is delivered or the time for it expires. A counter-claim is treated as a plaint (Rule 6A(4)).',
+    body: `
+<h2>Set-off and counter-claim compared (Order VIII, CPC, 1908)</h2>
+<table>
+<tr><th>Point</th><th>Set-off (Rule 6)</th><th>Counter-claim (Rule 6A)</th></tr>
+<tr><td>Kind of suit</td><td>Only a suit for the recovery of money</td><td>Any suit</td></tr>
+<tr><td>What can be claimed</td><td>An ascertained sum of money legally recoverable by the defendant from the plaintiff</td><td>Any right or claim against the plaintiff, whether for damages or not</td></tr>
+<tr><td>Same character</td><td>Both parties must fill the same character as in the plaintiff's suit</td><td>No such condition</td></tr>
+<tr><td>Cause of action</td><td>A debt already legally recoverable</td><td>Accruing before or after the suit is filed, but before the defendant delivers the defence or the time for it expires</td></tr>
+<tr><td>Pecuniary limit</td><td>Must not exceed the pecuniary limits of the court's jurisdiction</td><td>Must not exceed the pecuniary limits of the court's jurisdiction (proviso to Rule 6A(1))</td></tr>
+<tr><td>When pleaded</td><td>In a written statement at the first hearing, and later only with the court's permission</td><td>In the written statement, stated specifically as a counter-claim (Rule 6B)</td></tr>
+<tr><td>Effect</td><td>Same effect as a plaint in a cross-suit, so one judgment covers both (Rule 6(2))</td><td>Same effect as a cross-suit (Rule 6A(2)), and treated as a plaint (Rule 6A(4))</td></tr>
+<tr><td>Reply</td><td>The rules on written statements apply to the answer (Rule 6(3))</td><td>The plaintiff may file a written statement within the time the court fixes (Rule 6A(3))</td></tr>
+</table>
+<h2>Counter-claim: the supporting rules</h2>
+<ul>
+<li><strong>Treated as a plaint (Rule 6A(4)).</strong> The rules on plaints govern it, so it needs the particulars of a plaint, a valuation and a prayer.</li>
+<li><strong>Exclusion (Rule 6C).</strong> The plaintiff may, before issues are settled on the counter-claim, ask the court to exclude it and leave it to a separate suit.</li>
+<li><strong>Survives the suit (Rule 6D).</strong> If the plaintiff's suit is stayed, discontinued or dismissed, the counter-claim may still proceed.</li>
+<li><strong>Default in reply (Rule 6E).</strong> If the plaintiff does not reply, the court may pronounce judgment against the plaintiff on the counter-claim or make such order as it thinks fit.</li>
+<li><strong>Balance (Rule 6F).</strong> Where a set-off or counter-claim is established and a balance is due to either party, the court may give judgment for that balance.</li>
+<li><strong>Reply rules (Rule 6G).</strong> The rules on written statements apply to the written statement in answer to a counter-claim.</li>
+</ul>
+<h2>How it works in practice</h2>
+<ol>
+<li><strong>Decide which you need.</strong> A fixed, recoverable debt in a money suit suits a set-off. Anything else, such as damages or a claim to property, needs a counter-claim.</li>
+<li><strong>Plead it in the written statement</strong> under a separate heading, and say expressly that it is a set-off or a counter-claim.</li>
+<li><strong>For a counter-claim,</strong> set out the cause of action, jurisdiction, valuation and prayer as in a plaint, with a verification.</li>
+<li><strong>Pay court fee.</strong> A counter-claim is valued and stamped like a plaint under the court-fee law of your State. Check the State Act for whether fee is also payable on a set-off.</li>
+<li><strong>Plaintiff: file the reply</strong> to the counter-claim within the time the court fixes, or risk judgment under Rule 6E.</li>
+</ol>
+<h2>Limitation</h2>
+<ul>
+<li><strong>Section 3(2)(b), Limitation Act, 1963:</strong> a set-off or counter-claim is treated as a separate suit. A set-off is deemed instituted on the same date as the suit in which it is pleaded. A counter-claim is deemed instituted on the date it is made in court.</li>
+<li><strong>So check the period</strong> for the defendant's own claim under the matching article of the Schedule, counted to that deemed date.</li>
+<li><strong>Written statement time:</strong> the counter-claim goes in with the written statement, which is due within 30 days of service of summons, extendable for reasons up to 90 days (Order VIII Rule 1).</li>
+</ul>
+<h2>Rules to remember</h2>
+<ul>
+<li><strong>Set-off is for money suits and ascertained sums only.</strong> An uncertain or disputed amount needs a counter-claim.</li>
+<li><strong>Both must stay within the court's pecuniary limits.</strong></li>
+<li><strong>A counter-claim is against the plaintiff</strong> under Rule 6A.</li>
+<li><strong>Cross-claims from the same transaction</strong> that are not an ascertained sum may be raised as an equitable set-off outside Rule 6. Check the latest Supreme Court position.</li>
+<li><strong>A counter-claim filed after the written statement</strong> is not settled law. Check the latest Supreme Court position.</li>
+</ul>
+<p>Use the <a href="/written-statement-format">written statement format</a>, and check the <a href="/time-limit-for-written-statement">time limit for a written statement</a>.</p>`,
+    faq: [
+      { q: 'What is the difference between set-off and counter-claim?', a: 'A set-off under Order VIII Rule 6 CPC is limited to an ascertained sum legally recoverable from the plaintiff in a money suit. A counter-claim under Rule 6A may be any claim against the plaintiff, and is treated as a plaint.' },
+      { q: 'Does the plaintiff have to reply to a counter-claim?', a: 'The plaintiff may file a written statement in answer within the time the court fixes (Order VIII Rule 6A(3) CPC). If the plaintiff does not, the court may pronounce judgment on the counter-claim under Rule 6E.' },
+      { q: 'How is limitation counted for a counter-claim?', a: 'Under Section 3(2)(b) of the Limitation Act, 1963, a counter-claim is treated as a separate suit instituted on the date it is made in court. A set-off is deemed instituted on the date of the suit.' },
+    ],
+    sources: [
+      { label: 'Code of Civil Procedure, 1908: Order VIII Rules 1, 6 and 6A to 6G (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/2191' },
+      { label: 'Limitation Act, 1963: Section 3(2)(b) (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/1565' },
+    ],
+    checkedAgainst: 'the Code of Civil Procedure, 1908 (Order VIII Rules 1, 6, 6A to 6G) and the Limitation Act, 1963 (Section 3(2)(b))',
+    cta: 'Draft your next matter in DifAi',
+  },
+  {
+    slug: 'section-106-tpa-notice-to-quit',
+    kind: 'guide',
+    nav: null,
+    crumb: 'Notice to quit (106 TPA)',
+    updated: '2026-12-01',
+    published: '2026-12-01',
+    draft: true,
+    title: 'Section 106 TPA Notice to Quit: Periods and Rules | DifAi',
+    description:
+      'Section 106 TPA notice to quit: 15 days for a monthly lease, six months for an agricultural or manufacturing lease, counted from receipt.',
+    h1: 'Notice to quit under Section 106 of the Transfer of Property Act',
+    answer:
+      'Under Section 106 of the Transfer of Property Act, 1882, a lease for agricultural or manufacturing purposes is deemed a lease from year to year, ended by six months\' notice. Any other lease is month to month, ended by fifteen days\' notice. A contract, local law or usage can say otherwise. The period runs from receipt, and the notice must be written, signed and posted or delivered.',
+    body: `
+<h2>Section 106 at a glance</h2>
+<table>
+<tr><th>Sub-section</th><th>What it says</th><th>Before the 2002 amendment</th></tr>
+<tr><td>106(1)</td><td>In the absence of a contract or local law or usage to the contrary, a lease of immovable property for agricultural or manufacturing purposes is deemed a lease from year to year, terminable by the lessor or the lessee by six months' notice. A lease for any other purpose is deemed a lease from month to month, terminable by either side by fifteen days' notice.</td><td>Same periods, but the notice had to expire with the end of a year, or of a month, of the tenancy.</td></tr>
+<tr><td>106(2)</td><td>Notwithstanding anything in any other law, the period runs from the date of receipt of the notice.</td><td>No provision</td></tr>
+<tr><td>106(3)</td><td>A notice is not invalid merely because the period stated in it falls short of the period in sub-section (1), where the suit or proceeding is filed after that period has expired.</td><td>No provision</td></tr>
+<tr><td>106(4)</td><td>The notice must be in writing and signed by or on behalf of the person giving it. It must be sent by post to the party to be bound, or tendered or delivered personally to that party or to one of his family or servants at his residence. If tender or delivery is not practicable, it may be affixed to a conspicuous part of the property.</td><td>The same requirements were in the body of the section.</td></tr>
+</table>
+<h2>When Section 106 does not decide the period</h2>
+<ul>
+<li><strong>A contract to the contrary:</strong> a lease deed with its own notice clause governs. A lease for a fixed term ends when the term expires (Section 111(a)), without a notice to quit.</li>
+<li><strong>Local law:</strong> where a State rent control Act covers the building, it overrides Section 106. The landlord can evict only on the grounds, and before the forum, that the Act provides.</li>
+<li><strong>Usage:</strong> a proved local usage on notice periods also displaces the default.</li>
+</ul>
+<h2>Serving a notice to quit in practice</h2>
+<ol>
+<li><strong>Read the lease and the State rent law first.</strong> Decide whether the default period applies at all.</li>
+<li><strong>Fix the purpose of the lease.</strong> Agricultural or manufacturing means six months; residential, commercial and every other purpose means fifteen days.</li>
+<li><strong>Draft the notice.</strong> Name the parties, describe the premises and the rent, state that the tenancy is terminated, and demand vacant possession by a date at least the full period after expected receipt.</li>
+<li><strong>Sign it,</strong> or have the advocate sign on the landlord's behalf.</li>
+<li><strong>Serve it</strong> by registered post with acknowledgement due, or by hand against acknowledgement. If neither is practicable, affix it to a conspicuous part of the property. Keep every postal receipt and acknowledgement.</li>
+<li><strong>Do not accept rent</strong> for any period after the notice expires. That can waive the notice (Section 113).</li>
+<li><strong>File the suit for possession</strong> only after the period has run from receipt.</li>
+</ol>
+<h2>Time limits</h2>
+<ul>
+<li><strong>Fifteen days or six months</strong> from the date of receipt (Section 106(1) and (2)). Exclude the day of receipt (Section 9, General Clauses Act, 1897).</li>
+<li><strong>Service by post</strong> is presumed effected when the letter would be delivered in the ordinary course of post, if it was properly addressed, prepaid and sent by registered post, unless the contrary is proved (Section 27, General Clauses Act, 1897).</li>
+<li><strong>Suit for possession:</strong> twelve years from when the tenancy is determined (Article 67, Limitation Act, 1963).</li>
+<li><strong>Mesne profits:</strong> three years from when the profits are received (Article 51, Limitation Act, 1963).</li>
+</ul>
+<h2>Rules to remember</h2>
+<ul>
+<li><strong>Receipt, not dispatch,</strong> starts the period.</li>
+<li><strong>A short notice is saved</strong> only if the suit is filed after the full statutory period from receipt (Section 106(3)).</li>
+<li><strong>Rent control law comes first</strong> for buildings it covers. Whether a Section 106 notice is also needed under your State's Act: check that Act and the latest Supreme Court position.</li>
+<li><strong>Holding over:</strong> if the lessee stays on after the lease ends and the lessor accepts rent or otherwise assents, the lease is renewed from year to year or month to month under Section 106 (Section 116).</li>
+<li><strong>Cite the section in full,</strong> for example "Section 106 of the Transfer of Property Act, 1882".</li>
+</ul>
+<p>To draft the notice, use the <a href="/eviction-notice-format">eviction notice format</a>; for a fresh tenancy, start from the <a href="/lease-deed-format">lease deed format</a>.</p>`,
+    faq: [
+      { q: 'What is the notice period under Section 106 TPA?', a: 'Fifteen days for a lease from month to month, and six months for a lease from year to year for agricultural or manufacturing purposes, unless a contract, local law or usage says otherwise. The period runs from the date the notice is received (Section 106(2)).' },
+      { q: 'Is a notice to quit invalid if it gives less than fifteen days?', a: 'Not merely for that reason. Under Section 106(3), a notice with a shorter period is not invalid if the suit or proceeding is filed after the statutory period has expired.' },
+      { q: 'Does Section 106 apply to a tenant protected by rent control law?', a: 'Section 106 gives way to local law. Where a State rent control Act covers the building, the landlord can evict only on the grounds and before the forum that Act provides. Check your State\'s Act and the latest Supreme Court position on whether a Section 106 notice is also needed.' },
+    ],
+    sources: [
+      { label: 'Transfer of Property Act, 1882: Sections 106, 111, 113 and 116 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/12924' },
+      { label: 'Limitation Act, 1963: Schedule, Articles 51 and 67 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/1565' },
+      { label: 'General Clauses Act, 1897: Sections 9 and 27 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/2328' },
+    ],
+    checkedAgainst: 'the Transfer of Property Act, 1882 (Sections 106, 111, 113 and 116, Section 106 as amended in 2002), the Limitation Act, 1963 (Articles 51 and 67) and the General Clauses Act, 1897 (Sections 9 and 27)',
+    cta: 'Draft your next matter in DifAi',
+  },
+  {
+    slug: 'cancellation-of-bail-bnss',
+    kind: 'guide',
+    nav: null,
+    crumb: 'Cancellation of bail (BNSS)',
+    updated: '2026-12-01',
+    published: '2026-12-01',
+    draft: true,
+    title: 'Cancellation of Bail under Section 483(3) BNSS | DifAi',
+    description:
+      'Cancellation of bail under Sections 480(5) and 483(3) BNSS: grounds such as misuse of liberty and witness tampering, who may apply, and the forum.',
+    h1: 'Cancellation of bail under the BNSS',
+    answer:
+      'Under Section 483(3) of the BNSS (old Section 439(2) CrPC), a High Court or Court of Session may direct that any person released on bail under Chapter XXXV be arrested and committed to custody. Under Section 480(5) (old Section 437(5)), a court that granted bail under Section 480(1) or (2) may do the same. Usual grounds are misuse of liberty, witness tampering and breach of conditions.',
+    body: `
+<h2>The cancellation powers at a glance</h2>
+<table>
+<tr><th>Provision</th><th>Which court</th><th>What it allows</th><th>Old CrPC</th></tr>
+<tr><td>480(5)</td><td>The court that released the person on bail under Section 480(1) or (2)</td><td>If it considers it necessary, direct that the person be arrested and commit him to custody.</td><td>437(5)</td></tr>
+<tr><td>483(3)</td><td>High Court or Court of Session</td><td>Direct that any person released on bail under Chapter XXXV be arrested and committed to custody. This covers bail granted by a Magistrate, by the court itself, and release under an anticipatory bail direction under Section 482.</td><td>439(2)</td></tr>
+<tr><td>483(1)(b)</td><td>High Court or Court of Session</td><td>Set aside or modify a condition imposed by a Magistrate when granting bail. A lesser step than cancellation.</td><td>439(1)(b)</td></tr>
+<tr><td>478(2)</td><td>The court in a bailable offence</td><td>Refuse bail on a later occasion in the same case where the person failed to keep the conditions of the bond as to time and place of attendance.</td><td>436(2)</td></tr>
+<tr><td>492</td><td>The police officer or court before whom the bond was executed</td><td>Where a bond is forfeited for breach of a condition, the bonds of the person and his sureties stand cancelled, and he cannot again be released only on his own bond without sufficient cause for the failure.</td><td>446A</td></tr>
+</table>
+<h2>Grounds courts consider</h2>
+<ul>
+<li><strong>Misuse of liberty:</strong> conduct after release that shows the accused cannot be trusted with bail.</li>
+<li><strong>Tampering with evidence,</strong> or threatening, inducing or influencing witnesses.</li>
+<li><strong>Breach of bail conditions,</strong> including the conditions Section 480(3) makes compulsory for offences punishable with seven years or more: attending as the bond requires, not committing a similar offence, and not dissuading witnesses or tampering with evidence.</li>
+<li><strong>A later offence</strong> committed while on bail.</li>
+<li><strong>Absconding</strong> or repeatedly failing to appear.</li>
+<li><strong>Suppression or misrepresentation</strong> of material facts when bail was obtained.</li>
+</ul>
+<h2>Cancellation or a challenge to the grant?</h2>
+<table>
+<tr><th>Point</th><th>Cancellation</th><th>Challenge to the order granting bail</th></tr>
+<tr><td>Basis</td><td>What the accused did after release: supervening circumstances</td><td>The order itself was wrong: it ignored relevant material or the gravity of the offence, or relied on irrelevant considerations</td></tr>
+<tr><td>Forum</td><td>The court that granted bail (Section 480(5)), or the High Court or Court of Session (Section 483(3))</td><td>A superior court</td></tr>
+<tr><td>Appeal</td><td>Not an appeal</td><td>The BNSS gives no appeal against a grant of bail (Section 413). Some special Acts do, for example Section 14A(2) of the Scheduled Castes and the Scheduled Tribes (Prevention of Atrocities) Act, 1989</td></tr>
+</table>
+<h2>Who may apply</h2>
+<ul>
+<li><strong>The State,</strong> through the Public Prosecutor.</li>
+<li><strong>The complainant or informant.</strong></li>
+<li><strong>The victim,</strong> which includes the victim's guardian or legal heir (Section 2(1)(y)).</li>
+<li><strong>The court on its own,</strong> since both sections let the court act when it considers it necessary. For an application by anyone else, check the latest Supreme Court position.</li>
+</ul>
+<h2>Seeking cancellation in practice</h2>
+<ol>
+<li><strong>Choose the forum:</strong> the court that granted bail, or the Court of Session or High Court under Section 483(3).</li>
+<li><strong>Plead specific facts with dates</strong> that arose after release, and attach proof: a new FIR, a witness's complaint, the order sheet showing absence.</li>
+<li><strong>Tie the conduct to this case,</strong> for example a threat to a witness named in the charge sheet.</li>
+<li><strong>Ask for notice to the accused.</strong> Courts usually hear the accused before cancelling bail.</li>
+<li><strong>Pray in the alternative</strong> for stricter conditions under Section 480(3) or 483(1).</li>
+<li><strong>For the accused,</strong> answer each allegation on affidavit, with the attendance record and proof of compliance with each condition.</li>
+</ol>
+<h2>Time limits</h2>
+<ul>
+<li><strong>No period is fixed</strong> by the BNSS for an application to cancel bail. Move promptly: delay weakens the claim that liberty is being misused.</li>
+<li><strong>Special Acts:</strong> an appeal under Section 14A of the Scheduled Castes and the Scheduled Tribes (Prevention of Atrocities) Act, 1989 lies within ninety days of the order (Section 14A(3)).</li>
+</ul>
+<h2>Rules to remember</h2>
+<ul>
+<li><strong>Cancellation is not a rehearing</strong> of the bail application. Show new circumstances, or a grant that was flawed.</li>
+<li><strong>Section 480(5) reaches only bail the court itself granted</strong> under Section 480(1) or (2). A Magistrate cannot cancel bail granted by a Court of Session or High Court.</li>
+<li><strong>After cancellation,</strong> the accused is arrested and committed to custody, and a fresh bail application needs changed circumstances.</li>
+<li><strong>Cite both numbers,</strong> for example "Section 483(3) BNSS (old Section 439(2) CrPC)".</li>
+</ul>
+<p>For the two kinds of bail that can be cancelled, see <a href="/bail-vs-anticipatory-bail">bail vs anticipatory bail</a>; to apply afresh after a cancellation, draft from the <a href="/bail-application-format">bail application format</a>.</p>`,
+    faq: [
+      { q: 'Who can apply for cancellation of bail?', a: 'The State through the Public Prosecutor, the complainant or informant, and the victim, including the victim\'s guardian or legal heir. The court may also act on its own under Section 480(5) or 483(3) BNSS.' },
+      { q: 'What is the difference between cancellation of bail and an appeal against bail?', a: 'Cancellation rests on what the accused did after release, such as tampering with witnesses or breaking conditions. A challenge to the grant says the order itself was wrong. The BNSS gives no appeal against a grant of bail, though some special Acts do.' },
+      { q: 'Can bail in a bailable offence be cancelled?', a: 'Section 478(2) BNSS lets the court refuse bail on a later occasion if the accused broke the bond conditions on attendance. Section 483(3) lets the High Court or Court of Session order the arrest of any person released on bail under the bail chapter.' },
+    ],
+    sources: [
+      { label: 'Bharatiya Nagarik Suraksha Sanhita, 2023: Sections 2(1)(y), 413, 478, 480, 482, 483 and 492 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/20099' },
+    ],
+    checkedAgainst: 'the Bharatiya Nagarik Suraksha Sanhita, 2023 (Sections 2(1)(y), 413, 478, 480, 482, 483 and 492) and the Code of Criminal Procedure, 1973 (Sections 436, 437, 439 and 446A)',
+    cta: 'Draft your next matter in DifAi',
+  },
+  {
+    slug: 'electronic-evidence-section-63-bsa',
+    kind: 'guide',
+    nav: null,
+    crumb: 'Electronic evidence (63 BSA)',
+    updated: '2026-12-01',
+    published: '2026-12-01',
+    draft: true,
+    title: 'Electronic Evidence under Section 63 BSA (Old 65B) | DifAi',
+    description:
+      'Section 63 BSA (old 65B): when a computer output is admissible, the four conditions, and the Schedule certificate signed by the party and an expert.',
+    h1: 'Electronic evidence and the Section 63 BSA certificate',
+    answer:
+      'Under Section 63 of the Bharatiya Sakshya Adhiniyam, 2023 (old Section 65B), a computer output of an electronic record is deemed a document, admissible without the original, if the four conditions in Section 63(2) are met. A certificate in the form in the Schedule must be submitted with the record each time it is offered for admission, with Part A for the party and Part B for an expert.',
+    body: `
+<h2>Section 63 BSA at a glance</h2>
+<table>
+<tr><th>Sub-section</th><th>What it says</th><th>Old Evidence Act</th></tr>
+<tr><td>63(1)</td><td>Information in an electronic record that is printed on paper, or stored, recorded or copied in optical or magnetic media or semiconductor memory, produced by a computer or any communication device, or otherwise stored, recorded or copied in electronic form (the "computer output"), is deemed to be a document. If the conditions are met, it is admissible without further proof or production of the original.</td><td>65B(1); semiconductor memory and communication devices are new</td></tr>
+<tr><td>63(2)</td><td>The conditions: (a) the output was produced while the computer or device was regularly used to create, store or process information for an activity regularly carried on by the person in lawful control of it; (b) information of that kind was regularly fed into it in the ordinary course of that activity; (c) throughout the material part of the period it was operating properly, or any fault did not affect the record or its accuracy; (d) the information reproduces or is derived from information fed in the ordinary course.</td><td>65B(2)</td></tr>
+<tr><td>63(3)</td><td>Computers or devices used for the activity, whether standalone, on a computer system or network, on a computer resource, or through an intermediary, are treated as a single computer or device.</td><td>65B(3), with new clauses (a) to (e)</td></tr>
+<tr><td>63(4)</td><td>A certificate must be submitted along with the electronic record at each instance it is submitted for admission. It identifies the record and how it was produced, gives particulars of the device, and deals with the conditions in Section 63(2). It is signed by the person in charge of the computer or device or the management of the activities, and an expert, to the best of their knowledge and belief, in the certificate specified in the Schedule.</td><td>65B(4): no prescribed form, no expert, and no "each instance" wording</td></tr>
+<tr><td>63(5)</td><td>Information supplied, and output produced, through any appropriate equipment, with or without human intervention, counts.</td><td>65B(5)</td></tr>
+</table>
+<h2>What counts as an electronic record</h2>
+<ul>
+<li><strong>A document</strong> includes electronic and digital records (Section 2(1)(d)). Illustration (vi) lists emails, server logs, documents on computers, laptops or smartphones, messages, websites, locational evidence and voice mail messages stored on digital devices.</li>
+<li><strong>Documentary evidence</strong> includes electronic or digital records produced for inspection, and oral evidence includes statements given electronically (Section 2(1)(e)).</li>
+<li><strong>"Electronic record"</strong> takes its meaning from the Information Technology Act, 2000 (Section 2(2)).</li>
+<li><strong>Primary evidence:</strong> Explanations 4 to 7 to Section 57 treat as primary evidence each file where a record is stored in multiple files, a record produced from proper custody unless disputed, each stored copy of a video recording, and each automated storage in a computer resource.</li>
+<li><strong>No exclusion for being electronic:</strong> an electronic or digital record is not inadmissible only because it is electronic, and has the same legal effect as other documents, subject to Section 63 (Section 61). Its contents may be proved under Section 63 (Section 62).</li>
+</ul>
+<h2>The certificate in the Schedule</h2>
+<table>
+<tr><th>Part</th><th>Filled by</th><th>What it states</th></tr>
+<tr><td>Part A</td><td>The party</td><td>The device or source (computer or storage media, DVR, mobile, flash drive, CD/DVD, server, cloud or other), make and model, colour, serial number and IMEI, UIN, UID, MAC or cloud ID; that the device was under lawful control and working properly and information was regularly fed in; whether it was owned, maintained, managed or operated by the signatory; and the hash value with the algorithm used (SHA1, SHA256, MD5 or another acceptable standard), with the hash report enclosed.</td></tr>
+<tr><td>Part B</td><td>The expert</td><td>The device or source and its particulars, and the hash value with the algorithm, with the hash report enclosed. Signed with the expert's name and designation.</td></tr>
+</table>
+<h2>When the certificate is needed</h2>
+<ul>
+<li><strong>Always file it</strong> when you produce a printout, screenshot, CD, DVD, pen drive or other copy of an electronic record. That is a computer output under Section 63(1).</li>
+<li><strong>Under the old Act,</strong> the certificate was held to be a condition for admitting a copy, but not needed where the original device itself was produced and proved by its owner. How that fits with the wider Explanations to Section 57, whether both Part A and Part B are needed in every case, and whether a late certificate can be allowed: check the latest Supreme Court position.</li>
+<li><strong>Proceedings pending</strong> on the date the BSA came into force continue under the Indian Evidence Act, 1872 (Section 170(2)), so Section 65B governs them.</li>
+</ul>
+<h2>Proving electronic evidence in practice</h2>
+<ol>
+<li><strong>Identify the source:</strong> the device, account or server, who controls it, and whether you will produce the original or a copy.</li>
+<li><strong>Take the hash value</strong> when the copy is made, and keep the hash report. Record each transfer of the device or copy.</li>
+<li><strong>Prepare Part A</strong> signed by the person in charge of the device or the activity, and <strong>Part B</strong> signed by an expert.</li>
+<li><strong>File the certificate with the record</strong> every time it is tendered for admission.</li>
+<li><strong>If a third party holds the record,</strong> such as a service provider or bank, ask the court to summon the document or device (Section 94 BNSS in a criminal case; Order XVI CPC in a civil suit).</li>
+<li><strong>When opposing,</strong> compare hash values, check the device particulars, and object at the time of marking if the certificate is missing or defective.</li>
+</ol>
+<h2>Time limits</h2>
+<ul>
+<li><strong>No separate period</strong> is set for the certificate. It goes with the record each time it is submitted for admission (Section 63(4)).</li>
+<li><strong>Civil suits:</strong> documents relied on are filed with the plaint (Order VII Rule 14 CPC) or the written statement (Order VIII Rule 1A CPC), and originals are produced at or before the settlement of issues (Order XIII Rule 1 CPC).</li>
+<li><strong>Criminal cases:</strong> the police report states the sequence of custody of any electronic device (Section 193(3)(i)(i) BNSS), and copies go to the accused within fourteen days of production or appearance (Section 230 BNSS).</li>
+</ul>
+<h2>Rules to remember</h2>
+<ul>
+<li><strong>An electronic record is a document,</strong> but a copy is admitted through Section 63, not through the general rules on secondary evidence.</li>
+<li><strong>The certificate may speak to the best of the signatory's knowledge and belief</strong> (Section 63(4)).</li>
+<li><strong>Expert opinion:</strong> the opinion of an Examiner of Electronic Evidence under Section 79A of the Information Technology Act, 2000 is a relevant fact (Section 39(2), old 45A).</li>
+<li><strong>Presumptions</strong> apply to electronic agreements (Section 85), secure electronic records (Section 86) and electronic records five years old (Section 93).</li>
+<li><strong>Cite both numbers,</strong> for example "Section 63 BSA (old Section 65B of the Evidence Act)".</li>
+</ul>
+<p>For other renumbered provisions, see the <a href="/evidence-act-to-bsa-section-table">Evidence Act to BSA section table</a>; for when documents are filed in a suit, see <a href="/stages-of-a-civil-suit">stages of a civil suit</a>.</p>`,
+    faq: [
+      { q: 'Is the Section 63 BSA certificate mandatory?', a: 'File it whenever you produce a printout, screenshot or other copy of an electronic record. Section 63(4) requires it with the record each time it is submitted for admission. Where the original device itself is produced, check the latest Supreme Court position.' },
+      { q: 'Who signs the certificate under Section 63 BSA?', a: 'Section 63(4) requires signature by the person in charge of the computer or device, or of the relevant activities, and an expert. The Schedule has Part A for the party and Part B for the expert, each giving device particulars and the hash value.' },
+      { q: 'Are WhatsApp chats admissible as evidence?', a: 'Messages stored on digital devices are documents under Section 2(1)(d) BSA. A printout or screenshot is a computer output and needs the Section 63 certificate. Who sent the messages must still be proved separately.' },
+    ],
+    sources: [
+      { label: 'Bharatiya Sakshya Adhiniyam, 2023: Sections 2, 39, 57, 61, 62, 63, 85, 86, 93 and 170, and the Schedule (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/20063' },
+      { label: 'Bharatiya Nagarik Suraksha Sanhita, 2023: Sections 94, 193 and 230 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/20099' },
+      { label: 'Code of Civil Procedure, 1908: Order VII Rule 14, Order VIII Rule 1A, Order XIII Rule 1 and Order XVI (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/2191' },
+    ],
+    checkedAgainst: 'the Bharatiya Sakshya Adhiniyam, 2023 (Sections 2(1)(d), 2(1)(e), 2(2), 57, 61 to 63 and the Schedule) and the Indian Evidence Act, 1872 (Sections 65A and 65B)',
+    cta: 'Draft your next matter in DifAi',
+  },
+  {
+    slug: 'examination-of-witnesses-bsa',
+    kind: 'guide',
+    nav: null,
+    crumb: 'Examination of witnesses (BSA)',
+    updated: '2026-12-01',
+    published: '2026-12-01',
+    draft: true,
+    title: 'Examination of Witnesses under BSA: Sections 142-168 | DifAi',
+    description:
+      'Examination of witnesses under the BSA: chief, cross and re-examination, leading questions, hostile witnesses, refreshing memory and the judge\'s questions.',
+    h1: 'Examination of witnesses under the Bharatiya Sakshya Adhiniyam',
+    answer:
+      'Under Section 143 of the Bharatiya Sakshya Adhiniyam, 2023 (old Section 138 of the Evidence Act), a witness is first examined-in-chief by the party calling him, then cross-examined if the adverse party wishes, then re-examined if the calling party wishes. Chief and cross must relate to relevant facts, but cross need not be confined to the chief. Re-examination explains matters raised in cross. Leading questions are governed by Section 146.',
+    body: `
+<h2>The three examinations at a glance</h2>
+<table>
+<tr><th>Stage</th><th>Who examines</th><th>Scope</th><th>Leading questions</th><th>BSA (old Evidence Act)</th></tr>
+<tr><td>Examination-in-chief</td><td>The party who calls the witness</td><td>Relevant facts</td><td>Not if the adverse party objects, except with the court's permission. Allowed on introductory or undisputed matters, or matters already sufficiently proved.</td><td>142(1), 143(1) and (2), 146(2) and (3) (137, 138, 142)</td></tr>
+<tr><td>Cross-examination</td><td>The adverse party, if it wishes</td><td>Relevant facts, but not confined to what the witness said in chief</td><td>May be asked</td><td>142(2), 143(1) and (2), 146(4) (137, 138, 143)</td></tr>
+<tr><td>Re-examination</td><td>The party who called the witness, if it wishes</td><td>Explaining matters raised in cross. New matter needs the court's permission, and the adverse party may then cross-examine on it.</td><td>Same as in chief</td><td>142(3), 143(3), 146(2) and (3) (137, 138, 142)</td></tr>
+</table>
+<p>A leading question is one that suggests the answer the person asking it wishes or expects to receive (Section 146(1), old 141).</p>
+<h2>Other rules in Chapter X</h2>
+<table>
+<tr><th>BSA section</th><th>Rule</th><th>Old Evidence Act</th></tr>
+<tr><td>140</td><td>The order in which witnesses are produced follows the civil and criminal procedure law and practice, or else the court's discretion.</td><td>135</td></tr>
+<tr><td>144 and 145</td><td>A person summoned only to produce a document is not a witness and cannot be cross-examined unless called as one. Witnesses to character may be cross-examined and re-examined.</td><td>139 and 140</td></tr>
+<tr><td>148</td><td>A witness may be cross-examined on a previous statement in writing without being shown it, but to contradict him by it, his attention must first be drawn to the parts used.</td><td>145</td></tr>
+<tr><td>149</td><td>In cross, a witness may be asked questions to test his veracity, to discover who he is and his position in life, or to shake his credit by injuring his character. In prosecutions under Sections 64 to 71 of the BNS, where consent is in issue, no evidence or question on the victim's general immoral character or previous sexual experience is allowed to prove consent.</td><td>146</td></tr>
+<tr><td>151 to 153</td><td>The court decides whether a witness must answer a question going only to credit. Such a question needs reasonable grounds, and the court may report an advocate who asks one without them.</td><td>148 to 150</td></tr>
+<tr><td>154 and 155</td><td>The court may forbid indecent or scandalous questions, and shall forbid questions meant to insult or annoy.</td><td>151 and 152</td></tr>
+<tr><td>156</td><td>Answers to questions going only to credit cannot be contradicted by other evidence, except a denied previous conviction or a denial of facts that impeach impartiality.</td><td>153</td></tr>
+<tr><td>157</td><td>The court may permit a party to put to its own witness any question that the adverse party could put in cross. The party may still rely on any part of that witness's evidence.</td><td>154</td></tr>
+<tr><td>158</td><td>Credit may be impeached by the adverse party, or with the court's consent by the calling party: by evidence that the witness is unworthy of credit, that he was bribed, or by former inconsistent statements.</td><td>155</td></tr>
+<tr><td>162 to 164</td><td>A witness may refresh memory from a writing made by himself at the time or soon after, or made by another and read by him then, knowing it to be correct. A copy may be used with the court's permission if non-production of the original is explained, and an expert may refer to professional treatises. The adverse party may see the writing and cross-examine on it.</td><td>159 to 161</td></tr>
+<tr><td>168</td><td>The judge may ask any question, in any form, at any time, of any witness or party, and order production of any document or thing. No objection lies, and no cross-examination on the answer without leave.</td><td>165</td></tr>
+</table>
+<h2>Examining witnesses in practice</h2>
+<ol>
+<li><strong>Civil suits:</strong> the examination-in-chief is on affidavit, with copies to the other side. Cross-examination and re-examination are taken by the court or a commissioner (Order XVIII Rule 4 CPC). The party with the right to begin leads evidence first (Order XVIII Rule 2), and a party who wishes to testify appears before his other witnesses unless the court permits otherwise (Order XVIII Rule 3A).</li>
+<li><strong>Criminal trials:</strong> evidence is taken in the presence of the accused, or of his advocate where attendance is dispensed with, including through audio-video electronic means (Section 308 BNSS, old 273 CrPC).</li>
+<li><strong>In chief,</strong> keep to open questions on disputed facts, and use leading questions only for introductory or undisputed matters.</li>
+<li><strong>In cross,</strong> put your case to the witness, and confront him with any earlier written statement under Section 148 before you prove it.</li>
+<li><strong>If your own witness turns,</strong> ask the court's permission under Section 157 to cross-examine him, and rely on the parts of his evidence that help you.</li>
+<li><strong>In re-examination,</strong> deal only with matters raised in cross, or ask leave to introduce new matter.</li>
+<li><strong>To recall a witness,</strong> apply under Order XVIII Rule 17 CPC in a civil suit or Section 348 BNSS (old 311 CrPC) in a criminal case.</li>
+</ol>
+<h2>Time limits</h2>
+<ul>
+<li><strong>Adjournments in civil suits:</strong> not more than three to a party during the hearing (proviso to Order XVII Rule 1 CPC).</li>
+<li><strong>Criminal trials:</strong> continue from day to day until all witnesses in attendance are examined, unless the court records reasons. Witnesses in attendance are not sent back unexamined except for special reasons recorded in writing (Section 346 BNSS).</li>
+<li><strong>Trials of offences under Sections 64 to 71 of the BNS</strong> (except Section 69): to be completed within two months of the charge sheet (proviso to Section 346(1) BNSS).</li>
+</ul>
+<h2>Rules to remember</h2>
+<ul>
+<li><strong>Cross is not limited to the chief,</strong> but it must still relate to relevant facts (Section 143(2)).</li>
+<li><strong>Leading questions in chief are allowed unless objected to,</strong> and even then with the court's permission (Section 146(2)). Object at the time.</li>
+<li><strong>A hostile witness's evidence is not wiped out.</strong> Either party may rely on the parts that are reliable (Section 157(2)).</li>
+<li><strong>The judge's power is wide but bounded:</strong> the judgment must rest on relevant facts duly proved, and privileged matters stay protected (provisos to Section 168).</li>
+<li><strong>Cite both numbers,</strong> for example "Section 157 BSA (old Section 154 of the Evidence Act)".</li>
+</ul>
+<p>To see where evidence fits in a suit, read <a href="/stages-of-a-civil-suit">stages of a civil suit</a>; for other new section numbers, see the <a href="/evidence-act-to-bsa-section-table">Evidence Act to BSA section table</a>.</p>`,
+    faq: [
+      { q: 'Can leading questions be asked in examination-in-chief?', a: 'Only if the adverse party does not object, or with the court\'s permission. The court shall permit them on introductory or undisputed matters, or matters already sufficiently proved (Section 146(2) and (3) BSA, old Section 142 of the Evidence Act).' },
+      { q: 'Which BSA section deals with a hostile witness?', a: 'Section 157 BSA (old Section 154 of the Evidence Act). The court may permit the party calling a witness to put questions that could be put in cross-examination, and that party may still rely on any part of the witness\'s evidence.' },
+      { q: 'Can a witness refresh his memory while giving evidence?', a: 'Yes. Under Section 162 BSA (old Section 159), a witness may refer to a writing he made at the time of the transaction or soon after, or one made by another that he read then and knew to be correct. The adverse party may see it and cross-examine on it (Section 164).' },
+    ],
+    sources: [
+      { label: 'Bharatiya Sakshya Adhiniyam, 2023: Sections 140 to 168 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/20063' },
+      { label: 'Code of Civil Procedure, 1908: Order XVII Rule 1 and Order XVIII Rules 2, 3A, 4 and 17 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/2191' },
+      { label: 'Bharatiya Nagarik Suraksha Sanhita, 2023: Sections 308, 346 and 348 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/20099' },
+    ],
+    checkedAgainst: 'the Bharatiya Sakshya Adhiniyam, 2023 (Chapter X, Sections 140 to 168), the Indian Evidence Act, 1872 (Sections 135 to 165) and the Bharatiya Nagarik Suraksha Sanhita, 2023 (Sections 308, 346 and 348)',
+    cta: 'Draft your next matter in DifAi',
+  },
+  {
+    slug: 'types-of-writs-article-226',
+    kind: 'guide',
+    nav: null,
+    crumb: 'Types of writs (Article 226)',
+    updated: '2026-12-01',
+    published: '2026-12-01',
+    draft: true,
+    title: 'Types of Writs under Article 226: The Five Writs | DifAi',
+    description:
+      'The five writs under Article 226: habeas corpus, mandamus, certiorari, prohibition and quo warranto, what each does, against whom, and Article 32 compared.',
+    h1: 'Types of writs under Article 226 of the Constitution',
+    answer:
+      'Article 226 of the Constitution lets every High Court issue directions, orders or writs, including the five named writs: habeas corpus to test a detention, mandamus to compel a public duty, certiorari to quash a decision, prohibition to stop proceedings beyond jurisdiction, and quo warranto to challenge the holder of a public office. They lie for Part III rights and for any other purpose.',
+    body: `
+<h2>The five writs at a glance</h2>
+<table>
+<tr><th>Writ</th><th>What it does</th><th>Against whom</th><th>Who usually applies</th></tr>
+<tr><td>Habeas corpus</td><td>Directs the person holding someone in custody to produce him before the court, so the court can test the detention and release him if it is unlawful.</td><td>The State, the police or any authority, and also a private person holding someone in illegal custody</td><td>The detained person, or a relative or friend on his behalf</td></tr>
+<tr><td>Mandamus</td><td>Commands the performance of a public duty that the law imposes and that has not been performed.</td><td>Governments, public authorities, statutory bodies and bodies performing public functions; not generally a private person for a private duty</td><td>A person with a legal right to the performance of the duty</td></tr>
+<tr><td>Certiorari</td><td>Quashes a decision already made, for want or excess of jurisdiction, breach of natural justice, or an error of law apparent on the face of the record.</td><td>Subordinate courts, tribunals and authorities that decide rights</td><td>A person aggrieved by the decision</td></tr>
+<tr><td>Prohibition</td><td>Stops a lower court or tribunal from continuing proceedings that are without or in excess of its jurisdiction. It issues while the proceedings are pending.</td><td>Subordinate courts, tribunals and quasi-judicial authorities</td><td>A party to the pending proceedings</td></tr>
+<tr><td>Quo warranto</td><td>Asks the holder of a public office by what authority he holds it, and can remove him if he holds it unlawfully.</td><td>A person holding a substantive public office created by the Constitution or a statute</td><td>Generally any person, even one not personally affected</td></tr>
+</table>
+<p>Article 226(1) is not limited to these five. A High Court may issue any direction, order or writ "for the enforcement of any of the rights conferred by Part III and for any other purpose", to any person or authority, including in appropriate cases any Government, within its territories.</p>
+<h2>Article 226 and Article 32 compared</h2>
+<table>
+<tr><th>Point</th><th>Article 32</th><th>Article 226</th></tr>
+<tr><td>Court</td><td>The Supreme Court</td><td>Every High Court</td></tr>
+<tr><td>Nature</td><td>The right to move the Supreme Court is itself guaranteed (Article 32(1))</td><td>A constitutional power, exercised with discretion</td></tr>
+<tr><td>Purpose</td><td>Enforcement of the rights in Part III</td><td>Part III rights and "any other purpose", so legal rights too</td></tr>
+<tr><td>Reach</td><td>The whole of India</td><td>The High Court's territories, and also where the cause of action arises wholly or in part (Article 226(2))</td></tr>
+<tr><td>Relation</td><td>The right shall not be suspended except as the Constitution provides (Article 32(4))</td><td>The power is not in derogation of the Supreme Court's power under Article 32(2) (Article 226(4))</td></tr>
+</table>
+<h2>Discretionary grounds for refusing a writ</h2>
+<ul>
+<li><strong>Alternative remedy:</strong> where an effective remedy such as a statutory appeal exists, the High Court usually asks the petitioner to use it. This is a rule of discretion, not a bar to jurisdiction. Courts generally entertain the petition anyway where a fundamental right is in issue, natural justice was breached, the order is wholly without jurisdiction, or the validity of a law is challenged.</li>
+<li><strong>Delay and laches:</strong> unexplained delay can defeat a writ, especially where third-party rights have arisen in the meantime. Delay is seldom held against a person in illegal detention.</li>
+<li><strong>Disputed facts:</strong> questions of fact that need full evidence are generally left to a suit.</li>
+<li><strong>Conduct:</strong> suppression of material facts can cost the petitioner relief.</li>
+</ul>
+<h2>Choosing and filing a writ in practice</h2>
+<ol>
+<li><strong>Start from the relief:</strong> release (habeas corpus), action (mandamus), quashing a decision (certiorari), stopping proceedings (prohibition) or ousting an office-holder (quo warranto). Pray also for "any other appropriate writ, order or direction".</li>
+<li><strong>Pick the High Court:</strong> where the authority sits, or where any part of the cause of action arose (Article 226(2)).</li>
+<li><strong>Plead alternative remedy and delay</strong> in the petition itself, with reasons.</li>
+<li><strong>Annex the impugned order</strong>, or in habeas corpus the detention order and grounds served.</li>
+<li><strong>For the respondent,</strong> if an interim order was passed without copies of the petition and a hearing, apply to vacate it and give a copy of the application to the petitioner or his counsel (Article 226(3)).</li>
+</ol>
+<h2>Time limits</h2>
+<ul>
+<li><strong>No period</strong> under the Limitation Act, 1963 applies to a writ petition. Courts judge delay case by case, so explain every gap.</li>
+<li><strong>Two weeks (Article 226(3)):</strong> an application to vacate an interim order passed without copies and a hearing must be disposed of within two weeks from the date it is received or the date the copy is furnished to the other side, whichever is later. If the High Court is closed on the last day, it must be disposed of before the end of the next day the court is open. If it is not disposed of, the interim order stands vacated.</li>
+<li><strong>Writ appeals:</strong> the period for an intra-court appeal from a single judge depends on the High Court's own rules and Letters Patent; check them.</li>
+</ul>
+<h2>Rules to remember</h2>
+<ul>
+<li><strong>Article 226 is wider than Article 32</strong> in purpose, but narrower in territory.</li>
+<li><strong>Certiorari is after a decision; prohibition is before.</strong></li>
+<li><strong>Mandamus needs a public duty</strong> and a legal right to its performance.</li>
+<li><strong>Alternative remedy and delay are matters of discretion,</strong> not jurisdiction.</li>
+<li><strong>Article 227</strong> separately gives every High Court superintendence over all courts and tribunals in its territories.</li>
+</ul>
+<p>To draft the petition, use the <a href="/writ-petition-format">writ petition format</a>; for illegal detention, use the <a href="/habeas-corpus-petition-format">habeas corpus petition format</a>.</p>`,
+    faq: [
+      { q: 'What are the five types of writs under Article 226?', a: 'Habeas corpus, mandamus, certiorari, prohibition and quo warranto. Article 226(1) also lets a High Court issue any other direction, order or writ for Part III rights and for any other purpose.' },
+      { q: 'What is the difference between Article 32 and Article 226?', a: 'Article 32 is a guaranteed right to move the Supreme Court, only to enforce Part III rights. Article 226 is a discretionary power of every High Court, for Part III rights and any other purpose, within its territories or where the cause of action arises.' },
+      { q: 'Is there a time limit to file a writ petition?', a: 'No period under the Limitation Act, 1963 applies. The High Court may still refuse relief for unexplained delay and laches, so file promptly and explain any delay in the petition.' },
+    ],
+    sources: [
+      { label: 'Constitution of India: Articles 32, 226 and 227 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/15240' },
+    ],
+    checkedAgainst: 'the Constitution of India (Articles 32, 226 and 227)',
+    cta: 'Draft your next matter in DifAi',
+  },
+  {
     slug: 'pricing',
     kind: 'hub',
     draft: !v4,
