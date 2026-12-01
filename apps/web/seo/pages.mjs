@@ -10858,7 +10858,6 @@ ADVOCATE / NOTARY PUBLIC</pre>
     crumb: 'Madras High Court status',
     updated: '2026-12-01',
     published: '2026-12-01',
-    draft: true,
     title: 'Madras High Court Case Status by CNR | DifAi',
     description:
       'Check Madras High Court case status by CNR on eCourts for the Principal Bench at Chennai or the Madurai Bench, and track hearing dates in DifAi.',
@@ -10918,7 +10917,6 @@ ADVOCATE / NOTARY PUBLIC</pre>
     crumb: 'Karnataka High Court status',
     updated: '2026-12-01',
     published: '2026-12-01',
-    draft: true,
     title: 'Karnataka High Court Case Status by CNR | DifAi',
     description:
       'Check Karnataka High Court case status by CNR on eCourts for the Bengaluru, Dharwad or Kalaburagi bench, and track hearing dates in DifAi.',
@@ -10978,7 +10976,6 @@ ADVOCATE / NOTARY PUBLIC</pre>
     crumb: 'Kerala High Court status',
     updated: '2026-12-01',
     published: '2026-12-01',
-    draft: true,
     title: 'Kerala High Court Case Status by CNR | DifAi',
     description:
       'Check Kerala High Court case status by CNR on eCourts: the 16-character CNR, case number or party search, and tracking hearing dates in DifAi.',
@@ -11038,7 +11035,6 @@ ADVOCATE / NOTARY PUBLIC</pre>
     crumb: 'AP High Court status',
     updated: '2026-12-01',
     published: '2026-12-01',
-    draft: true,
     title: 'Andhra Pradesh High Court Case Status by CNR | DifAi',
     description:
       'Check Andhra Pradesh High Court case status by CNR on eCourts: the CNR, case number or party search, and tracking hearing dates in DifAi.',
