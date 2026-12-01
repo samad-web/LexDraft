@@ -12930,7 +12930,6 @@ Enrolment No.: [Enrolment number]</pre>
     crumb: 'Revision vs appeal',
     updated: '2026-12-01',
     published: '2026-12-01',
-    draft: true,
     title: 'Revision vs Appeal: Civil and Criminal | DifAi',
     description:
       'Appeal or revision? An appeal is a statutory right on facts and law (s.96 CPC, s.415 BNSS); revision is a limited check (s.115 CPC, s.438 BNSS).',
@@ -13017,7 +13016,6 @@ Enrolment No.: [Enrolment number]</pre>
     crumb: 'Summary suit procedure',
     updated: '2026-12-01',
     published: '2026-12-01',
-    draft: true,
     title: 'Summary Suit Procedure: Order XXXVII CPC | DifAi',
     description:
       'Summary suit under Order XXXVII CPC: which suits qualify, appearance in 10 days, the summons for judgment, leave to defend in 10 days, and Rule 4.',
@@ -13090,7 +13088,6 @@ Enrolment No.: [Enrolment number]</pre>
     crumb: 'Review petition',
     updated: '2026-12-01',
     published: '2026-12-01',
-    draft: true,
     title: 'Review Petition: Order XLVII CPC and s.114 | DifAi',
     description:
       'Review under Section 114 and Order XLVII CPC: new evidence, an error apparent on the record or other sufficient reason, before the same judge in 30 days.',
@@ -13164,7 +13161,6 @@ Enrolment No.: [Enrolment number]</pre>
     crumb: 'Transfer of case',
     updated: '2026-12-01',
     published: '2026-12-01',
-    draft: true,
     title: 'Transfer of Case: Section 24 CPC and BNSS | DifAi',
     description:
       'Transfer of a case: civil under Sections 24 and 25 CPC, criminal under Sections 446 to 448 BNSS. Which court transfers, the grounds and the notice.',
@@ -13238,7 +13234,6 @@ Enrolment No.: [Enrolment number]</pre>
     crumb: 'Set-off and counter-claim',
     updated: '2026-12-01',
     published: '2026-12-01',
-    draft: true,
     title: 'Set-off and Counter-claim: Order VIII CPC | DifAi',
     description:
       'Set-off under Order VIII Rule 6 and counter-claim under Rule 6A CPC: what each needs, the reply, treating a counter-claim as a plaint, and limitation.',
@@ -13309,7 +13304,6 @@ Enrolment No.: [Enrolment number]</pre>
     crumb: 'Notice to quit (106 TPA)',
     updated: '2026-12-01',
     published: '2026-12-01',
-    draft: true,
     title: 'Section 106 TPA Notice to Quit: Periods and Rules | DifAi',
     description:
       'Section 106 TPA notice to quit: 15 days for a monthly lease, six months for an agricultural or manufacturing lease, counted from receipt.',
@@ -13377,7 +13371,6 @@ Enrolment No.: [Enrolment number]</pre>
     crumb: 'Cancellation of bail (BNSS)',
     updated: '2026-12-01',
     published: '2026-12-01',
-    draft: true,
     title: 'Cancellation of Bail under Section 483(3) BNSS | DifAi',
     description:
       'Cancellation of bail under Sections 480(5) and 483(3) BNSS: grounds such as misuse of liberty and witness tampering, who may apply, and the forum.',
@@ -13457,7 +13450,6 @@ Enrolment No.: [Enrolment number]</pre>
     crumb: 'Electronic evidence (63 BSA)',
     updated: '2026-12-01',
     published: '2026-12-01',
-    draft: true,
     title: 'Electronic Evidence under Section 63 BSA (Old 65B) | DifAi',
     description:
       'Section 63 BSA (old 65B): when a computer output is admissible, the four conditions, and the Schedule certificate signed by the party and an expert.',
@@ -13538,7 +13530,6 @@ Enrolment No.: [Enrolment number]</pre>
     crumb: 'Examination of witnesses (BSA)',
     updated: '2026-12-01',
     published: '2026-12-01',
-    draft: true,
     title: 'Examination of Witnesses under BSA: Sections 142-168 | DifAi',
     description:
       'Examination of witnesses under the BSA: chief, cross and re-examination, leading questions, hostile witnesses, refreshing memory and the judge\'s questions.',
@@ -13614,7 +13605,6 @@ Enrolment No.: [Enrolment number]</pre>
     crumb: 'Types of writs (Article 226)',
     updated: '2026-12-01',
     published: '2026-12-01',
-    draft: true,
     title: 'Types of Writs under Article 226: The Five Writs | DifAi',
     description:
       'The five writs under Article 226: habeas corpus, mandamus, certiorari, prohibition and quo warranto, what each does, against whom, and Article 32 compared.',
