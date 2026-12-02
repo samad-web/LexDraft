@@ -1,6 +1,6 @@
 # court-mode-reference
 
-**Status:** BUILT 2026-12-02 on feat/court-mode (not deployed). Built differently: Act files ship as hashed Vite assets (so a text fix reaches phones) rather than copied to dist/statutes; old → new uses every section's own `old` table (all 1,059 sections), with sanhita-map.json adding notes. **Open:** formats library offline is not built — formats come one Word file at a time from the drafting engine (/drafting/engine/library + blank form per format); needs an owner decision (save only formats marked "Keep offline"?).
+**Status:** BUILT 2026-12-02 on feat/court-mode (not deployed). Built differently: Act files ship as hashed Vite assets (so a text fix reaches phones) rather than copied to dist/statutes; old → new uses every section's own `old` table (all 1,059 sections), with sanhita-map.json adding notes. Formats (owner 2026-12-02: open online and offline): the phone keeps every library format (Word + PDF) automatically after each saving run; the server builds + converts each form once and shares it for 24 h (format-files.service.ts), so phones never repeat LibreOffice work. Formats are files of no case, so the nightly case cleanup leaves them; sign-out removes them.
 
 ## Purpose
 Quote a section, check old→new numbering or read a format at the bench without signal.

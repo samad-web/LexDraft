@@ -44,7 +44,8 @@ export async function cleanup(store: CourtStore, today = localDay()): Promise<st
     const all = await store.list();
     await store.remove(all.filter((r) => r.caseId && drop.has(r.caseId) && r.kind !== 'outbox').map((r) => r.key));
     const blobs = await store.listBlobs();
-    await store.removeBlobs(blobs.filter((b) => b.caseIds.every((c) => drop.has(c))).map((b) => b.id));
+    // Files of no case (saved formats) are not case data: never removed here.
+    await store.removeBlobs(blobs.filter((b) => b.caseIds.length > 0 && b.caseIds.every((c) => drop.has(c))).map((b) => b.id));
   }
   await store.put({ key: CLEANUP_KEY, kind: 'setting', caseId: null, value: today });
   return [...drop];

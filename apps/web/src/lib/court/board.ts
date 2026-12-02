@@ -47,5 +47,5 @@ export function readyLine(count: number, at: string | null, running: boolean): s
 }
 
 /** Pages that work with no signal; everything else shows "Needs internet". */
-export const OFFLINE_PATHS = [/^\/app\/court(\/|$)/, /^\/app\/calculators(\/|$)/, /^\/app\/limitation(\/|$)/];
+export const OFFLINE_PATHS = [/^\/app\/court(\/|$)/, /^\/app\/calculators(\/|$)/, /^\/app\/limitation(\/|$)/, /^\/app\/formats(\/|$)/];
 export const worksOffline = (path: string) => OFFLINE_PATHS.some((r) => r.test(path));

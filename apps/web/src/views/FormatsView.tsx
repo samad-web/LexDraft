@@ -5,6 +5,8 @@ import { Modal } from '@/components/Modal';
 import { api } from '@/lib/api';
 import { saveDocx, useFormatLibrary, type BlankForm, type LaweForm } from '@/hooks/useFormatLibrary';
 import { useUIStore } from '@/store/ui';
+import { formatFiles } from '@/lib/court/formats';
+import { isOffline } from '@/lib/connectivity';
 
 // Formats (owner, 2026-11-18): the LAWE forms library as its own page. Every
 // form can be viewed inside DifAi and downloaded blank as PDF or Word. The
@@ -14,15 +16,6 @@ type As = 'view' | 'pdf' | 'word';
 
 const fileBase = (title: string) => `${title} (blank)`;
 
-async function blankFor(f: LaweForm): Promise<BlankForm> {
-  return api.post<BlankForm>('/drafting/engine/blank', {
-    docLabel: f.docLabel,
-    ...(Object.keys(f.preset ?? {}).length ? { preset: f.preset } : {}),
-  });
-}
-
-const pdfOf = (form: BlankForm, title: string) =>
-  api.postBlob('/drafting/engine/docx-to-pdf', { docxBase64: form.docxBase64, fileName: fileBase(title) });
 
 function download(blob: Blob, name: string) {
   const url = URL.createObjectURL(blob);
@@ -62,21 +55,23 @@ export function FormatsView() {
   async function act(f: LaweForm, as: As) {
     setBusy(`${f.id}:${as}`);
     try {
-      const blank = await blankFor(f);
+      // court-mode-reference: from the phone when saved (works offline), else the
+      // server's shared copy (built once for everyone).
+      const { docxBase64, pdf } = await formatFiles(f, api);
+      const blank = { docxBase64 } as BlankForm;
       if (as === 'word') {
         saveDocx(blank.docxBase64, fileBase(f.title));
         showToast({ type: 'sage', text: `${f.title}: Word downloaded` });
         return;
       }
-      const pdf = await pdfOf(blank, f.title);
       if (as === 'pdf') {
         download(pdf, fileBase(f.title));
         showToast({ type: 'sage', text: `${f.title}: PDF downloaded` });
       } else {
         setViewing({ form: f, blank, pdf, url: URL.createObjectURL(pdf) });
       }
-    } catch {
-      showToast({ type: 'amber', text: `Could not prepare ${f.title}. Try again in a moment.` });
+    } catch (err) {
+      showToast({ type: 'amber', text: isOffline() ? (err as Error).message : `Could not prepare ${f.title}. Try again in a moment.` });
     } finally {
       setBusy(null);
     }

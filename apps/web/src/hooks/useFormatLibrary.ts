@@ -1,5 +1,7 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { api } from '@/lib/api';
+import { isOffline } from '@/lib/connectivity';
+import { savedFormatsList } from '@/lib/court/formats';
 
 /** One LAWE form in the library, mapped to the Draft-page format that drafts it. */
 export interface LaweForm {
@@ -20,7 +22,12 @@ export interface LaweForm {
 export function useFormatLibrary() {
   return useQuery({
     queryKey: ['format-library'],
-    queryFn: () => api.get<{ lawe: LaweForm[]; laweSource: string | null }>('/drafting/engine/library'),
+    // court-mode-reference: with no signal, the list saved on the phone.
+    queryFn: async () => {
+      if (isOffline()) return { lawe: (await savedFormatsList()) ?? [], laweSource: null };
+      return api.get<{ lawe: LaweForm[]; laweSource: string | null }>('/drafting/engine/library');
+    },
+    networkMode: 'always',
     staleTime: 10 * 60_000,
   });
 }

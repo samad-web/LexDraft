@@ -1,4 +1,8 @@
 # Testing
+## court-mode-reference (formats) + app-install (resume) — 2026-12-02
+- API format-files.test.ts (5): Word+PDF for a form; many phones at once = one engine build + one conversion; rebuilt after 24 h; unknown → 404, needs facts → 409 without conversion; failed conversion not cached. Pass.
+- Web court-formats.test.ts (4): all formats kept, second run fetches none, removed forms dropped; offline open (Word + PDF + list) from the phone, unsaved one says so; online unsaved → shared copy, kept; nightly case cleanup never removes formats (fixed cleanup: files of no case were removable). app-update.test.ts +1: apply on return after 30 min, not under 30, not with typed text. All pass.
+- Regression: web suite all pass except pre-existing password-rule. share-link.test failed only while a copied local apps/web/.env (VITE_API_URL=localhost) was present; removed → passes (env-dependent test, not a code regression).
 ## Court Mode — Android device test (Samsung SM-E075F, Android 17) — 2026-12-02
 - Setup: debug APK on the phone; local test API on this computer WITHOUT background jobs (WhatsApp → console, AI/payment keys blank), local DB only, made-up firm "Court Mode Test Chambers" + 2 made-up cases (TEST-1, TEST-2), linked over USB (adb reverse). Test-only mixed-content/cleartext settings used for the build, NOT committed. No real account or client data used.
 - PASS: fresh install + airplane mode → app opens from its own files; "You're offline" popup; Open settings → phone Connections settings (2nd tap; 1st landed during the popup's open animation).

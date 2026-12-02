@@ -52,6 +52,7 @@ import { mapFormToEngine, isRoutable, LABEL_TO_ENGINE_DOC, LEGACY_FORM_BLOCKED }
 import { llmGenerationLimiter, perUserWriteLimit } from '../middleware/rateLimit';
 import { env } from '../env';
 import { logger } from '../logger';
+import { createFormFiles, type LibraryForm } from '../services/format-files.service';
 
 const ExtractFields = z.object({
   docType: z.string().min(1),
@@ -868,22 +869,51 @@ draftingRouter.get('/engine/status', requireFeature('drafting.ai'), async (req, 
 // original on lawe.co.in. DifAi never re-hosts LAWE's own files. Cached
 // briefly — it only changes on an engine deploy.
 let laweCache: { at: number; value: unknown[] } | null = null;
+async function laweForms(): Promise<LibraryForm[]> {
+  if (!laweCache || Date.now() - laweCache.at > 10 * 60_000) {
+    const forms = engineClient.enabled ? await engineClient.laweCatalog() : [];
+    const labelFor = new Map(Object.entries(LABEL_TO_ENGINE_DOC).map(([label, dt]) => [dt, label]));
+    const value = forms
+      .map((f) => ({
+        id: f.id, title: f.title, group: f.group, url: f.url,
+        docLabel: labelFor.get(f.doc_type) ?? null, preset: f.preset ?? {},
+      }))
+      .filter((f) => f.docLabel !== null);
+    laweCache = { at: Date.now(), value };
+  }
+  return laweCache.value as LibraryForm[];
+}
+
 draftingRouter.get('/engine/library', requireFeature('drafting.ai'), async (_req, res, next) => {
   try {
-    if (!laweCache || Date.now() - laweCache.at > 10 * 60_000) {
-      const forms = engineClient.enabled ? await engineClient.laweCatalog() : [];
-      const labelFor = new Map(Object.entries(LABEL_TO_ENGINE_DOC).map(([label, dt]) => [dt, label]));
-      const value = forms
-        .map((f) => ({
-          id: f.id, title: f.title, group: f.group, url: f.url,
-          docLabel: labelFor.get(f.doc_type) ?? null, preset: f.preset ?? {},
-        }))
-        .filter((f) => f.docLabel !== null);
-      laweCache = { at: Date.now(), value };
-    }
-    res.json({ lawe: laweCache.value, laweSource: 'https://www.lawe.co.in/lawe-downloads.html' });
+    res.json({ lawe: await laweForms(), laweSource: 'https://www.lawe.co.in/lawe-downloads.html' });
   } catch (err) {
     if (err instanceof EngineDisabledError) { res.json({ lawe: [], laweSource: null }); return; }
+    next(err);
+  }
+});
+
+// court-mode-reference: a library form as ready Word + PDF files, built and
+// converted once and shared by every user, so phones keep every format offline.
+const formFiles = createFormFiles({
+  forms: laweForms,
+  blank: async (f) => {
+    const docType = f.docLabel ? LABEL_TO_ENGINE_DOC[f.docLabel] : undefined;
+    if (!docType) return null;
+    const out = await engineClient.blank({ docType, ...(f.preset ? { preset: f.preset } : {}) });
+    return 'needsFacts' in out ? null : out.docxBase64;
+  },
+  toPdf: async (docx) => (await import('../services/document-render.service')).documentRenderService.convertBase64ToPdf(docx),
+});
+draftingRouter.get('/engine/library/:id/files', requireFeature('drafting.ai'), async (req, res, next) => {
+  try {
+    const files = await formFiles(String(req.params['id'] ?? ''));
+    if (files === undefined) { res.status(404).json({ error: 'form_not_found' }); return; }
+    if (files === null) { res.status(409).json({ error: 'needs_facts' }); return; }
+    res.setHeader('Cache-Control', 'private, max-age=86400');
+    res.json(files);
+  } catch (err) {
+    if (err instanceof EngineDisabledError) { res.status(503).json({ error: 'engine_unavailable' }); return; }
     next(err);
   }
 });

@@ -7,6 +7,7 @@ import { useAuthStore } from '@/store/auth';
 import { isOffline, useNet } from '@/lib/connectivity';
 import { getStore, localDay } from './store';
 import { prepare, STATUS_KEY, type PrepStatus, type PrepareApi } from './prepare';
+import { saveAllFormats } from './formats';
 
 export const AUTO_EVERY_MS = 2 * 60 * 60_000;
 
@@ -49,6 +50,8 @@ export async function runPrepare(force = false): Promise<PrepStatus | null> {
     try {
       const status = await prepare({ store, api: prepApi, userId: user.id, onWifi: onWifi(), stillOnline: () => !isOffline() });
       usePrep.setState({ last: status });
+      // Formats open offline too: keep every one (only missing ones are fetched).
+      await saveAllFormats(store, prepApi, () => !isOffline()).catch(() => undefined); // 403 for roles without drafting
       return status;
     } catch {
       return null; // signal dropped mid-way or the server is down: next trigger resumes
