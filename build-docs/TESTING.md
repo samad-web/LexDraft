@@ -1,4 +1,11 @@
 # Testing
+## Land saved copies (features/land-saved-copies.md) — 2026-12-02
+- `services/__tests__/land-saved-copies.integration.test.ts` 6/6 on local PG16 (AC1 keep/find/replace, AC2 list + label search + PDF, AC3 other firm blocked, AC4 delete removes row + stored PDF, AC5 normalisation, AC6 applications / "no records" not kept).
+- Test fixed (not the code): AC5 first expected the land key to differ by service; the key leaves service out on purpose (service is its own column in the unique index). Moved to a real `find()` for another service → null.
+- Web `land-saved-copies.test.tsx` 4/4 (list with date + Open, empty state, saved view stamped and never "fetched live", live result unchanged).
+- Regression: land gate integration 5/5, land-worker + land-access 21/21, TN fixture flow e2e 14 passed / 1 skipped (+ check that the session returns the land fields as sent), land-access-gate web 4/4; api + web tsc clean; eslint clean on changed web files.
+- Not run: live fetch through the app (eservices.tn.gov.in unreachable from this PC all day).
+
 ## Land worker (features/land-worker.md) — 2026-12-02
 - `services/__tests__/land-worker.test.ts` 16/16: AC4 secret (none/wrong → 401, short secret refused, only the 11 listed calls, /health), AC5 values + error status/code through the worker (404 expired, OTP_REJECTED, internal text hidden, PDF byte-for-byte), AC1 dead worker / hung worker / missing secret → 503 LAND_WORKER_UNAVAILABLE, AC6 logs carry fn/ms/outcome and no mobile number or OTP, search cap.
 - Regression: land-access 5/5; TN fixture flow e2e 14 passed / 1 skipped (skip is in the file); api tsc clean; full api vitest 1306 passed — 1 file (share-links) needs a local DB .env, fails the same without this change.

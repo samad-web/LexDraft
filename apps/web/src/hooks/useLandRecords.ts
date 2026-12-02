@@ -48,10 +48,24 @@ export interface LandResult {
   sections: Array<{ heading: string | null; headers: string[]; rows: string[][] }>;
   text: string;
   hasPdf: boolean;
+  /** 'document': the PDF is the site's own document (sketch, framed copy). */
+  source?: 'page' | 'document';
 }
 
+/** The firm's latest copy of a land record (kept on every fetch). */
+export interface LandSavedCopy {
+  id: string;
+  service: LandService;
+  label: string;
+  summary: Record<string, string>;
+  fetchedAt: string;
+}
+
+/** Services whose records are kept as saved copies (land, not applications). */
+export const SAVED_SERVICES: ReadonlySet<LandService> = new Set(['patta', 'a-register', 'fmb', 'poramboke', 'tslr-extract', 'tslr-sketch']);
+
 export type LandSubmit =
-  | { status: 'ok'; result: LandResult; recorded?: boolean }
+  | { status: 'ok'; result: LandResult; recorded?: boolean; saved?: LandSavedCopy | null }
   | { status: 'retry'; reason: string; captchaImage: string };
 
 export interface LandApplication {
@@ -105,13 +119,17 @@ export function useSendLandOtp() {
 /** OTP confirmed: the record - or, for Order Copy / Verify Patta, the
  *  captcha the site asks for next (finish with useSubmitLandCaptcha). */
 export type LandOtpVerify =
-  | { status: 'ok'; result: LandResult }
+  | { status: 'ok'; result: LandResult; saved?: LandSavedCopy | null }
   | { status: 'captcha'; captchaImage: string };
 
 export function useVerifyLandOtp() {
+  const qc = useQueryClient();
   return useMutation({
     mutationFn: ({ sessionId, otp }: { sessionId: string; otp: string }) =>
       api.post<LandOtpVerify>(`${BASE}/sessions/${sessionId}/otp/verify`, { otp }),
+    onSuccess: (r) => {
+      if (r.status === 'ok' && r.saved) void qc.invalidateQueries({ queryKey: ['land-records', 'saved'] });
+    },
   });
 }
 
@@ -122,6 +140,7 @@ export function useSubmitLandCaptcha() {
       api.post<LandSubmit>(`${BASE}/sessions/${sessionId}/captcha`, { captcha, fields }),
     onSuccess: (r) => {
       if (r.status === 'ok' && r.recorded) void qc.invalidateQueries({ queryKey: ['land-records', 'applications'] });
+      if (r.status === 'ok' && r.saved) void qc.invalidateQueries({ queryKey: ['land-records', 'saved'] });
     },
   });
 }
@@ -195,5 +214,56 @@ export function useRemoveLandApplication() {
   return useMutation({
     mutationFn: (id: string) => api.delete<void>(`${BASE}/applications/${id}`),
     onSuccess: () => void qc.invalidateQueries({ queryKey: ['land-records', 'applications'] }),
+  });
+}
+
+// ---- Saved copies -------------------------------------------------------------
+
+export function useLandSavedCopies(q: string) {
+  return useQuery({
+    queryKey: ['land-records', 'saved', q],
+    queryFn: () => api.get<{ items: LandSavedCopy[] }>(`${BASE}/saved`, q ? { q } : undefined),
+    select: (d) => d.items,
+  });
+}
+
+/** The firm's saved copy of the land the form describes (only once it is complete). */
+export function useLandSavedMatch(service: LandService, picks: Partial<Record<LandListField, string>>, fields: LandFormFields, enabled: boolean) {
+  return useQuery({
+    queryKey: ['land-records', 'saved', 'match', service, picks, fields],
+    queryFn: () => api.post<{ copy: LandSavedCopy | null }>(`${BASE}/saved/match`, { service, picks, fields }),
+    select: (d) => d.copy,
+    enabled: enabled && SAVED_SERVICES.has(service),
+    staleTime: 60_000,
+  });
+}
+
+export async function fetchSavedLandPdf(id: string): Promise<{ blob: Blob; filename: string }> {
+  const r = await apiClient.get(`/api${BASE}/saved/${id}/pdf`, { responseType: 'blob' });
+  const cd = String(r.headers['content-disposition'] ?? '');
+  const filename = /filename="([^"]+)"/.exec(cd)?.[1] ?? 'land-record.pdf';
+  return { blob: r.data as Blob, filename };
+}
+
+export function useFileSavedLandCopy() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, caseId, titleReportId }: { id: string; caseId?: string; titleReportId?: string }) =>
+      api.post<{ documentId: string | null; titleReportSearchId: string | null; name: string }>(
+        `${BASE}/saved/${id}/file`,
+        { ...(caseId ? { caseId } : {}), ...(titleReportId ? { titleReportId } : {}) },
+      ),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['documents'] });
+      void qc.invalidateQueries({ queryKey: ['title-reports'] });
+    },
+  });
+}
+
+export function useRemoveSavedLandCopy() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => api.delete<void>(`${BASE}/saved/${id}`),
+    onSuccess: () => void qc.invalidateQueries({ queryKey: ['land-records', 'saved'] }),
   });
 }

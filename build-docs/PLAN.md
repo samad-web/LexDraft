@@ -25,7 +25,7 @@
 ### TN-1 Reliability — "server down" fix (≈2 weeks)
 1. `features/land-worker.md` — ✅ built b1fdc11; deploy needs LAND_WORKER_SECRET on the server.
 2. Server reachability check of eservices / tnreginet (one curl from the VPS) → if our server is blocked, ask TN NIC to allow its address.
-3. `features/land-saved-copies.md` — saved copy per firm, shown when a site is down.
+3. `features/land-saved-copies.md` — ✅ built 2026-12-02 (not deployed; needs 0126 on prod).
 4. `features/land-portal-status.md` — status banner, "notify me when back", portal-change alert.
 5. `features/land-upload.md` — upload a Patta/FMB/EC got elsewhere (client, e-Sevai, taluk office) → filed + read like a fetched one.
 
