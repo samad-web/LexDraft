@@ -299,7 +299,9 @@ export function DraftingView() {
   const navigate = useNavigate();
   const navState = location.state as
     | { caseContext?: CaseContext; researchCitation?: ResearchCitation; draftId?: string; openDocumentId?: string;
-        redraftNote?: { text: string; excerpt: string } }
+        redraftNote?: { text: string; excerpt: string };
+        /** court-mode-ai-queue: a drafting request written in court. */
+        brief?: string }
     | null;
 
   // DraftBot-style one-shot modal: content in → document out, no fact sheet.
@@ -1697,6 +1699,7 @@ export function DraftingView() {
               activeLabel={activeEngineLabel}
               onDrafted={acceptEngineDraft}
               restoreFrom={engineSession}
+              initialPrompt={navState?.brief}
               caseContext={draftCase}
               caseNotes={[
                 // Typed / dictated notes on the matter.

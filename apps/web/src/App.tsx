@@ -18,6 +18,7 @@ import { SectionTabs } from '@/components/shell/SectionTabs';
 import { KeyboardShortcuts } from '@/components/KeyboardShortcuts';
 import { OfflineBanner } from '@/components/OfflineBanner';
 import { OfflineGate } from '@/components/OfflineGate';
+import { AiRequestsBar } from '@/components/court/AiRequests';
 import { SuperadminBanner } from '@/components/shell/SuperadminBanner';
 import { CapExceededModal } from '@/components/CapExceededModal';
 import { useAuthStore } from '@/store/auth';
@@ -323,6 +324,7 @@ export function App() {
         <div className="main">
           {/* Banners sit over the content column, so the sidebar runs full height. */}
           <OfflineBanner />
+          <AiRequestsBar />
           <ImpersonationBanner />
           {user.isSuperadmin && !actAs && <SuperadminBanner />}
           <DeletionScheduledBanner />

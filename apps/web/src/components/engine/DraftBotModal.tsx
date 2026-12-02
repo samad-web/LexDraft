@@ -105,6 +105,8 @@ interface Props {
    *  Its transcript carries the advocate's opening brief, which is put back in
    *  the prompt box so "Back to brief" shows what was typed, not an empty box. */
   restoreFrom?: IntakeState | null;
+  /** court-mode-ai-queue: a request written in court, ready to send (one tap). */
+  initialPrompt?: string;
 }
 
 const BNS_NOTE = ' Draft using the BNS / BNSS (2023) provisions where applicable.';
@@ -209,7 +211,7 @@ function fileToAttachment(file: File): Promise<IntakeAttachmentFile> {
   });
 }
 
-export function DraftBotModal({ open, onClose, inline, docLabel, preset, selectedTitle, onChangeFormat, onClearFormat, onDrafted, onActiveLabel, activeLabel, caseContext, caseNotes, unreadableDocs, restoreFrom }: Props) {
+export function DraftBotModal({ open, onClose, inline, docLabel, preset, selectedTitle, onChangeFormat, onClearFormat, onDrafted, onActiveLabel, activeLabel, caseContext, caseNotes, unreadableDocs, restoreFrom, initialPrompt }: Props) {
   const start = useIntakeStart();
   const startAuto = useIntakeStartAuto();
   const checkBrief = useCheckBrief();
@@ -220,7 +222,7 @@ export function DraftBotModal({ open, onClose, inline, docLabel, preset, selecte
   const draftNow = useIntakeDraftNow();
   const createDocument = useCreateDocument();
 
-  const [prompt, setPrompt] = useState('');
+  const [prompt, setPrompt] = useState(initialPrompt ?? '');
   const [files, setFiles] = useState<File[]>([]);
   // The attached file to draft IN (its layout + wording), or null: every file is
   // then read for facts only. Guessed from the brief until the advocate toggles it.

@@ -1,4 +1,7 @@
 # Testing
+## court-mode-ai-queue — 2026-12-02
+- court-ai-requests.test.ts (5): request kept/counted/removed; never deleted by the nightly cleanup (cleanup fixed to keep ai-request records); Draft page state = case context + request; suggested paper from hearing purpose; filled-in request text. Pass.
+- Regression: web suite all pass except pre-existing password-rule. vite build OK.
 ## court-mode-draft-edit — 2026-12-02
 - Web (court-outbox.test.ts +3): edit sent with its starting version, saved draft then carries the server's new version; 2nd offline edit of the same draft replaces the waiting one (no false clash); changed meanwhile → "clash" with their version kept, Keep mine re-sends without the base, Keep theirs drops mine and shows theirs. API drafts-clash.test.ts (1). Pass.
 - End-to-end on the local test API (made-up account): edit from current version 200; offline edit from the old version 409 draft_changed with their version returned; draft on the server unchanged.

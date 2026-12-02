@@ -5,12 +5,13 @@ import { useNet } from '@/lib/connectivity';
 import { getStore, localDay } from '@/lib/court/store';
 import { sendWaiting } from '@/lib/court/auto-prepare';
 import { discard, enqueue, listOutbox, resolveClash, retry, type OutboxItem, type OutboxOp } from '@/lib/court/outbox';
+import { addAiRequest } from '@/lib/court/ai-requests';
 
 // court-mode-outbox: write in court with no signal. Everything is kept on the
 // phone and sent by itself when the signal is back.
 
 const MAX_FILE_BYTES = 20 * 1024 * 1024;
-type Form = 'next-date' | 'note' | 'reminder' | null;
+type Form = 'next-date' | 'note' | 'reminder' | 'ai' | null;
 
 const describe = (op: OutboxOp): string => {
   switch (op.kind) {
@@ -74,6 +75,16 @@ export function CourtWrite({ caseId, caseTitle, court }: { caseId: string; caseT
     } else if (form === 'note') {
       if (!f.text.trim()) { setError('Write the note first.'); return; }
       void save({ kind: 'note', caseId, body: f.text.trim() });
+    } else if (form === 'ai') {
+      if (!f.text.trim()) { setError('Write what you want drafted.'); return; }
+      void (async () => {
+        try {
+          await addAiRequest(await storeOrThrow(), caseId, f.text);
+          setForm(null);
+          setF({ date: '', time: '10:30', purpose: 'Hearing', text: '', title: '', at: '' });
+          await refresh();
+        } catch (err) { setError((err as Error).message); }
+      })();
     } else if (form === 'reminder') {
       if (!f.title.trim() || !f.at) { setError('Add what to remind and when.'); return; }
       void save({ kind: 'reminder', caseId, title: f.title.trim().slice(0, 160), remindAt: new Date(f.at).toISOString(), ...(f.text.trim() ? { note: f.text.trim().slice(0, 500) } : {}) });
@@ -111,6 +122,7 @@ export function CourtWrite({ caseId, caseTitle, court }: { caseId: string; caseT
         <button type="button" className="btn btn-sm" onClick={() => { setError(null); setForm('next-date'); }}>Next date</button>
         <button type="button" className="btn btn-sm" onClick={() => { setError(null); setForm('note'); }}>Note</button>
         <button type="button" className="btn btn-sm" onClick={() => { setError(null); setForm('reminder'); }}>Reminder</button>
+        <button type="button" className="btn btn-sm" onClick={() => { setError(null); setForm('ai'); }}>Ask AI later</button>
         <label className="btn btn-sm" style={{ cursor: 'pointer' }}>
           Photo or voice note
           <input type="file" accept="image/*,audio/*" className="sr-only" onChange={(e) => { void addFile(e.target.files?.[0]); e.target.value = ''; }} />
@@ -161,7 +173,7 @@ export function CourtWrite({ caseId, caseTitle, court }: { caseId: string; caseT
       <Modal
         open={form !== null}
         onClose={() => setForm(null)}
-        title={form === 'next-date' ? 'Next date' : form === 'note' ? 'Note' : 'Reminder'}
+        title={form === 'next-date' ? 'Next date' : form === 'note' ? 'Note' : form === 'ai' ? 'Ask AI later' : 'Reminder'}
         width={480}
         onSubmit={submit}
         footer={<><button type="button" className="btn" onClick={() => setForm(null)}>Cancel</button><button type="submit" className="btn btn-primary">Save</button></>}
@@ -181,9 +193,10 @@ export function CourtWrite({ caseId, caseTitle, court }: { caseId: string; caseT
             </>
           )}
           <label className="col" style={{ gap: 4 }}>
-            <span className="body-sm">{form === 'note' ? 'Note' : 'What happened (optional)'}</span>
+            <span className="body-sm">{form === 'note' ? 'Note' : form === 'ai' ? 'What should DifAi draft?' : 'What happened (optional)'}</span>
             <textarea className="input" rows={4} value={f.text} onChange={set('text')} placeholder={form === 'next-date' ? 'Adjourned at the request of the respondent…' : ''} />
           </label>
+          {form === 'ai' && <p className="body-sm muted" style={{ margin: 0 }}>Kept on the phone. With signal, one tap opens the Draft page with this filled in; nothing is drafted and no credits are used until you tap.</p>}
           {error && <p className="body-sm" role="alert">{error}</p>}
         </div>
       </Modal>

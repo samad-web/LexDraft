@@ -42,7 +42,8 @@ export async function cleanup(store: CourtStore, today = localDay()): Promise<st
   const drop = new Set(metas.filter((m) => m.caseId && !shouldKeepCase(m.value, today)).map((m) => m.caseId!));
   if (drop.size) {
     const all = await store.list();
-    await store.remove(all.filter((r) => r.caseId && drop.has(r.caseId) && r.kind !== 'outbox').map((r) => r.key));
+    // The advocate's own unsent work (writes, AI requests) is never removed here.
+    await store.remove(all.filter((r) => r.caseId && drop.has(r.caseId) && r.kind !== 'outbox' && r.kind !== 'ai-request').map((r) => r.key));
     const blobs = await store.listBlobs();
     // Files of no case (saved formats) are not case data: never removed here.
     await store.removeBlobs(blobs.filter((b) => b.caseIds.length > 0 && b.caseIds.every((c) => drop.has(c))).map((b) => b.id));

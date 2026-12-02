@@ -1,5 +1,7 @@
 # court-mode-ai-queue
 
+**Status:** BUILT 2026-12-02 on feat/court-mode (not deployed). Changed with the owner before building (2026-12-02): requests are never sent to the AI by themselves and pre-drafting is a one-tap suggestion — drafting asks questions and shows a credit estimate, so unattended runs would spend credits and leave blanks.
+
 ## Purpose
 AI needs internet. In court the advocate can still type the request; it is sent when the signal returns. Morning pre-drafting prepares likely papers before court.
 

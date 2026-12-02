@@ -7,6 +7,7 @@ import { Modal } from '@/components/Modal';
 import { FileView } from '@/components/FileView';
 import { CourtWrite, write } from '@/components/court/CourtWrite';
 import { DraftModal } from '@/components/court/DraftModal';
+import { CaseAiRequests, SuggestedPaper } from '@/components/court/AiRequests';
 import { useNet } from '@/lib/connectivity';
 import { getStore, localDay, type CaseMeta } from '@/lib/court/store';
 import { usePrep, runPrepare, prepApi } from '@/lib/court/auto-prepare';
@@ -58,12 +59,19 @@ function CaseCard({ c, day }: { c: BoardCase; day?: string }) {
   );
 }
 
-function Group({ title, cases, day }: { title: string; cases: BoardCase[]; day?: string }) {
+function Group({ title, cases, day, suggest }: { title: string; cases: BoardCase[]; day?: string; suggest?: boolean }) {
   if (!cases.length) return null;
   return (
     <section style={{ marginTop: 20 }}>
       <h2 className="eyebrow" style={{ marginBottom: 8 }}>{title} · {cases.length}</h2>
-      <div className="col" style={{ gap: 8 }}>{cases.map((c) => <CaseCard key={c.id} c={c} day={day} />)}</div>
+      <div className="col" style={{ gap: 8 }}>
+        {cases.map((c) => (
+          <div key={c.id}>
+            <CaseCard c={c} day={day} />
+            {suggest && <SuggestedPaper c={c.saved.case} hearing={c.saved.hearings.find((h) => h.date === day)} />}
+          </div>
+        ))}
+      </div>
     </section>
   );
 }
@@ -110,7 +118,7 @@ export function CourtBoardView() {
         </div>
       )}
       {cases.length > 0 && shown.length === 0 && <p className="body-md muted" style={{ marginTop: 20 }}>No saved case matches “{q}”.</p>}
-      <Group title="Today" cases={groups.today} day={today} />
+      <Group title="Today" cases={groups.today} day={today} suggest />
       <Group title="Tomorrow" cases={groups.tomorrow} day={(() => { const d = new Date(); d.setDate(d.getDate() + 1); return localDay(d); })()} />
       <Group title="Limitation this week" cases={groups.limitation} />
       <Group title="Kept for court" cases={groups.kept} />
@@ -184,6 +192,7 @@ export function CourtCaseView() {
       {s.state === 'partial' && <p className="body-sm muted">Partly saved: some items below couldn’t be saved.</p>}
 
       <CourtWrite caseId={id} caseTitle={s.case.title} court={s.case.court} />
+      <CaseAiRequests caseId={id} savedCase={s.case} />
 
       <section className="card" style={{ padding: 16, marginTop: 12 }}>
         <h2 className="eyebrow">Case</h2>
