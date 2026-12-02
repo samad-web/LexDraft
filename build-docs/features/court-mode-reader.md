@@ -1,5 +1,7 @@
 # court-mode-reader
 
+**Status:** BUILT 2026-12-02 on feat/court-mode (not deployed; visual check owed). Built differently: the PDF/image display was pulled out of DocumentViewerModal into FileView and shared (online viewer unchanged); the offline popup keeps "Continue offline" (stay on the page) as the main button and adds "Open Court Mode", so typed text is never lost by a tap.
+
 ## Purpose
 At the bench, reach any saved case and document in seconds, with the same viewer used online.
 

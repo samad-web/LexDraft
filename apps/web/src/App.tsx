@@ -17,6 +17,7 @@ import { CmdK } from '@/components/shell/CmdK';
 import { SectionTabs } from '@/components/shell/SectionTabs';
 import { KeyboardShortcuts } from '@/components/KeyboardShortcuts';
 import { OfflineBanner } from '@/components/OfflineBanner';
+import { OfflineGate } from '@/components/OfflineGate';
 import { SuperadminBanner } from '@/components/shell/SuperadminBanner';
 import { CapExceededModal } from '@/components/CapExceededModal';
 import { useAuthStore } from '@/store/auth';
@@ -84,6 +85,8 @@ const SignView = lazy(() => import('@/views/SignView').then((m) => ({ default: m
 const ManageView = lazy(() => import('@/views/manage/ManageView').then((m) => ({ default: m.ManageView })));
 const SanhitaView = lazy(() => import('@/views/SanhitaView').then((m) => ({ default: m.SanhitaView })));
 const CalculatorsView = lazy(() => import('@/views/CalculatorsView').then((m) => ({ default: m.CalculatorsView })));
+const CourtBoardView = lazy(() => import('@/views/CourtModeView').then((m) => ({ default: m.CourtBoardView })));
+const CourtCaseView = lazy(() => import('@/views/CourtModeView').then((m) => ({ default: m.CourtCaseView })));
 const CoverageView = lazy(() => import('@/views/CoverageView').then((m) => ({ default: m.CoverageView })));
 const GuestCasesListView = lazy(() => import('@/views/GuestCasesListView').then((m) => ({ default: m.GuestCasesListView })));
 const GuestCaseDetailView = lazy(() => import('@/views/GuestCaseDetailView').then((m) => ({ default: m.GuestCaseDetailView })));
@@ -329,6 +332,7 @@ export function App() {
           <Topbar />
           <main className="content" id="main-content" tabIndex={-1} key={location.pathname}>
             <SectionTabs />
+            <OfflineGate>
             <Suspense fallback={contentFallback}>
             <Routes>
               <Route path="/app" element={<Navigate to="/app/dashboard" replace />} />
@@ -360,6 +364,8 @@ export function App() {
               <Route path="/app/limitation" element={<Gate feature="limitation.use" fallback={<FreePlanLocked feature="The limitation tracker" />}><LimitationView /></Gate>} />
               <Route path="/app/diary"      element={<DiaryView />} />
               <Route path="/app/causelist"  element={<CauseListView />} />
+              <Route path="/app/court" element={<CourtBoardView />} />
+              <Route path="/app/court/:id" element={<CourtCaseView />} />
               <Route path="/app/ecourts"    element={<EcourtsView />} />
               <Route path="/app/efiling"    element={<ComingSoon feature="eFiling"><EfilingView /></ComingSoon>} />
               <Route path="/app/land-records" element={<LandRecordsView />} />
@@ -384,6 +390,7 @@ export function App() {
               <Route path="*" element={<NotFoundView />} />
             </Routes>
             </Suspense>
+            </OfflineGate>
           </main>
         </div>
         <MobileNav />

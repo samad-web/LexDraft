@@ -3,22 +3,20 @@ import { api } from '@/lib/api';
 import { useNavigate } from 'react-router-dom';
 import { Gate } from './Gate';
 import { canReview, reviewErrorText, reviewFromDocument } from '@/lib/review-copy';
-import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type { DocumentRecord } from '@lexdraft/types';
 import { Icon } from '@lexdraft/ui';
 import { Modal } from './Modal';
 import { useDraft } from '@/hooks/useDrafts';
 import { useDocument, useDocumentDownloadUrl } from '@/hooks/useDocuments';
-import { canEmbedPdf } from '@/lib/pdf-embed';
-import { ZoomPane } from './ZoomPane';
 import { useAuthStore } from '@/store/auth';
 import { useUIStore } from '@/store/ui';
 import { documentNote, openWhatsAppText, shareFileOnWhatsApp } from '@/lib/whatsapp-share';
 import { confidentialMark, lockPdf, lockedNote, validPdfPassword } from '@/lib/pdf-lock';
 import { PDF_LOCK_OFF, PdfLockOption, type PdfLock } from './PdfLockOption';
 import { SecureLinkShare } from './SecureLinkShare';
+import { FileView } from './FileView';
 
-const PdfPages = lazy(() => import('./PdfPages').then((m) => ({ default: m.PdfPages })));
 
 interface DocumentViewerModalProps {
   doc: DocumentRecord | null;
@@ -290,53 +288,9 @@ ${text}`);
           </p>
         )}
 
-        {/* Uploaded PDF - inline iframe preview */}
-        {/* No built-in PDF viewer (Android app / mobile browsers): draw the pages. */}
-        {!isLoading && !isError && hasFile && showAsPdf && previewUrl && !canEmbedPdf() && (
-          <Suspense fallback={<p className="body-md muted" style={{ textAlign: 'center', padding: 32 }}>Loading document…</p>}>
-            <ZoomPane label={doc?.name ?? 'Document'} className="zoom-pane--modal">
-              <PdfPages
-                url={previewUrl}
-                aria-label={doc?.name ?? 'Document'}
-                fallback={<p className="body-md muted" style={{ textAlign: 'center', padding: 32 }}>Preview unavailable. Use Download.</p>}
-              />
-            </ZoomPane>
-          </Suspense>
-        )}
-        {!isLoading && !isError && hasFile && showAsPdf && previewUrl && canEmbedPdf() && (
-          <iframe
-            src={previewUrl}
-            title={doc?.name ?? 'Document'}
-            style={{
-              width: '100%',
-              // Fixed viewport-relative height instead of vh + minHeight: the
-              // old combo (70vh + minHeight: 480) could exceed the parent at
-              // small viewports and force a second scrollbar.
-              height: '70vh',
-              border: 0,
-              background: '#fff',
-              display: 'block',
-            }}
-          />
-        )}
-
-        {/* Uploaded image - inline preview */}
-        {!isLoading && !isError && hasFile && isImage && previewUrl && (
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              padding: 16,
-              background: 'var(--bg-base)',
-            }}
-          >
-            <img
-              src={previewUrl}
-              alt={doc?.name ?? 'Document'}
-              style={{ maxWidth: '100%', maxHeight: '65vh', borderRadius: 'var(--radius-sm)' }}
-            />
-          </div>
+        {/* Uploaded PDF / image (shared with Court Mode's saved files). */}
+        {!isLoading && !isError && hasFile && (showAsPdf || isImage) && previewUrl && (
+          <FileView url={previewUrl} kind={showAsPdf ? 'pdf' : 'image'} name={doc?.name ?? 'Document'} />
         )}
 
         {/* Uploaded but unsupported preview type - offer download */}

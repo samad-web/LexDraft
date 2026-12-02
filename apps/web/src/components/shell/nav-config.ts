@@ -96,6 +96,8 @@ export const NAV_GROUPS: NavGroup[] = [
           { label: 'Court Diary', to: '/app/diary',     requiresFeature: 'matter.view' },
         ],
       },
+      // Court Mode: cases saved on the phone for court (works with no signal).
+      { id: 'court-mode', label: 'Court Mode', icon: 'gavel', to: '/app/court', requiresFeature: 'matter.view' },
       { id: 'ecourts', label: 'eCourts', icon: 'ecourts', to: '/app/ecourts', requiresFeature: 'matter.view' },
       { id: 'efiling', label: 'eFiling', icon: 'efiling', to: '/app/efiling', requiresFeature: 'matter.view', comingSoon: true },
       { id: 'land-records', label: 'Land Records', icon: 'map', to: '/app/land-records', requiresFeature: 'matter.view' },

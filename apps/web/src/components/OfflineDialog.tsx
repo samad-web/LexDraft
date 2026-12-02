@@ -1,4 +1,6 @@
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useNet } from '@/lib/connectivity';
+import { worksOffline } from '@/lib/court/board';
 import { canOpenNetworkSettings, openNetworkSettings } from '@/lib/network-settings';
 import { Modal } from './Modal';
 
@@ -8,6 +10,11 @@ export function OfflineDialog() {
   const open = useNet((s) => s.dialogOpen);
   const close = useNet((s) => s.closeDialog);
   const settings = canOpenNetworkSettings();
+  const navigate = useNavigate();
+  const { pathname } = useLocation();
+  // Inside the app on a page that needs the server: go where saved cases are.
+  const toCourt = pathname.startsWith('/app') && !worksOffline(pathname);
+  const openCourt = () => { close(); navigate('/app/court'); };
 
   return (
     <Modal
@@ -23,6 +30,12 @@ export function OfflineDialog() {
               Open settings
             </button>
           )}
+          {toCourt && (
+            <button type="button" className="btn" onClick={openCourt}>
+              Open Court Mode
+            </button>
+          )}
+          {/* Stays on this page, so nothing typed here is lost. */}
           <button type="button" className="btn btn-primary" onClick={close}>
             Continue offline
           </button>

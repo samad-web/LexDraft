@@ -1,4 +1,8 @@
 # Testing
+## court-mode-reader — 2026-12-02
+- New: court-reader.test.ts (7): board groups (today by time, tomorrow, limitation week, kept; each case once); search by party, CNR, note, document name; status line; offline gate (Court Mode pages open, others "needs internet", app home → Court Mode, online unchanged); shared FileView (iframe where the browser has a PDF viewer, drawn pages on Android, img for photos); "Save this too" for a skipped document and an older order; "Keep for court" on/off updates case-meta. All pass.
+- Regression: web suite 17,328 pass; 1 pre-existing fail (password-rule). tsc clean. vite build OK (CourtModeView chunk).
+- NOT yet run: visual check of the screens in a browser and on the phone (needs a signed-in local run) — owed before launch.
 ## court-mode-prepare — 2026-12-02
 - New: court-prepare.test.ts (9): case selection = mine+unassigned today/tomorrow + limitation 0–7 days + kept (exactly 5 of 9); file priority (always-keep, pleadings, others, review copies; drafts/file-less skipped); limits (50 MB case, too-big, Wi-Fi-only > 10 MB, saved skipped); full run against the real browser store (latest order PDF only, Word saved as preview PDF, other case's files untouched, drafts/notes/tasks saved, case-meta written); second run fetches no file; eCourts down → partial; signal drop → stops; case 404 → removed; auto-run timing (new day / 2 h). API daily-brief.test.ts: nudge only on hearing days (+1), 3 expectations updated for the new sentence (intended text change). All pass.
 - Fixed in test (test was wrong): a file waiting for Wi-Fi uses none of the case limit, so the next 40 MB file still fits; "too big" case now uses 60 MB.

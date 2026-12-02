@@ -15,7 +15,7 @@ export interface SavedCase {
   limitations: Limitation[];
   hearings: DashboardToday['hearingsToday'];
   drafts: Array<Pick<SavedDraft, 'id' | 'title' | 'docType' | 'editedHtml' | 'bodyText' | 'updatedAt'>>;
-  orders: Array<Pick<EcourtsOrder, 'order_id' | 'order_details' | 'filename'> & { date: string; blobId: string | null }>;
+  orders: Array<Pick<EcourtsOrder, 'order_id' | 'order_details' | 'filename' | 'state_cd' | 'dist_cd' | 'court_code' | 'caseno' | 'cCode' | 'bilingual_flag'> & { date: string; blobId: string | null }>;
   files: Array<{ id: string; name: string; mime: string; size: number | null; state: FileState; blobId: string }>;
   savedAt: string;
   state: 'saved' | 'partial';
@@ -37,7 +37,12 @@ export const STATUS_KEY = 'prep:status';
 
 const bytesOf = async (b: Blob) => new Uint8Array(await b.arrayBuffer());
 const orderDate = (o: EcourtsOrder) => String((o as Record<string, unknown>).order_date1f || (o as Record<string, unknown>).order_date1 || (o as Record<string, unknown>).order_date || '');
-const orderBlobId = (cnr: string, o: EcourtsOrder) => `order:${cnr}:${o.order_id || o.filename}`;
+export const orderBlobId = (cnr: string, o: Pick<EcourtsOrder, 'order_id' | 'filename'>) => `order:${cnr}:${o.order_id || o.filename}`;
+type OrderFields = Pick<EcourtsOrder, 'filename' | 'state_cd' | 'dist_cd' | 'court_code' | 'caseno' | 'cCode' | 'bilingual_flag'>;
+const orderRequest = (cnr: string, o: OrderFields, court: 'DC' | 'HC') => ({
+  cino: cnr, filename: o.filename, stateCd: o.state_cd, distCd: o.dist_cd, courtCode: o.court_code,
+  caseNo: o.caseno, cCode: o.cCode, bilingualFlag: o.bilingual_flag, court,
+});
 
 async function setting<T>(store: CourtStore, key: string, fallback: T): Promise<T> {
   return (await store.get<T>(key))?.value ?? fallback;
@@ -133,10 +138,7 @@ async function saveCase(a: SaveCaseArgs): Promise<number> {
       if (latest && a.online()) {
         const id = orderBlobId(cnr, latest);
         if (!a.savedBlobs.has(id)) {
-          const pdf = await api.postBlob('/ecourts/orders/pdf', {
-            cino: cnr, filename: latest.filename, stateCd: latest.state_cd, distCd: latest.dist_cd, courtCode: latest.court_code,
-            caseNo: latest.caseno, cCode: latest.cCode, bilingualFlag: latest.bilingual_flag, court: c.ecourtsCourtTier ?? 'DC',
-          });
+          const pdf = await api.postBlob('/ecourts/orders/pdf', orderRequest(cnr, latest, c.ecourtsCourtTier ?? 'DC'));
           const bytes = await bytesOf(pdf);
           await store.putBlob({ id, caseIds: [caseId], mime: 'application/pdf' }, bytes);
           a.savedBlobs.add(id);
@@ -145,7 +147,8 @@ async function saveCase(a: SaveCaseArgs): Promise<number> {
       }
       for (const ord of list) {
         const id = orderBlobId(cnr, ord);
-        orders.push({ order_id: ord.order_id, order_details: ord.order_details, filename: ord.filename, date: orderDate(ord), blobId: a.savedBlobs.has(id) ? id : null });
+        const { order_id, order_details, filename, state_cd, dist_cd, court_code, caseno, cCode, bilingual_flag } = ord;
+        orders.push({ order_id, order_details, filename, state_cd, dist_cd, court_code, caseno, cCode, bilingual_flag, date: orderDate(ord), blobId: a.savedBlobs.has(id) ? id : null });
       }
     } catch {
       partial = true; // eCourts down or blocked: the case is still saved, without orders
@@ -199,3 +202,57 @@ async function saveCase(a: SaveCaseArgs): Promise<number> {
   a.status.cases[caseId] = value.state;
   return added;
 }
+
+// ---- "Save this too", "Keep for court", "Always keep" (Court Mode screens) ----
+
+async function updateCase(store: CourtStore, caseId: string, change: (c: SavedCase) => SavedCase): Promise<SavedCase | null> {
+  const rec = await store.get<SavedCase>(`case:${caseId}`);
+  if (!rec) return null;
+  const value = change(rec.value);
+  await store.put({ key: rec.key, kind: 'case', caseId, value });
+  return value;
+}
+
+/** Save one more document of a saved case now (needs internet). */
+export async function saveFileNow(store: CourtStore, api: PrepareApi, caseId: string, fileId: string): Promise<SavedCase | null> {
+  const rec = await store.get<SavedCase>(`case:${caseId}`);
+  const file = rec?.value.files.find((f) => f.id === fileId);
+  if (!rec || !file) return null;
+  const word = isWord({ fileMime: file.mime, name: file.name });
+  const blob = word
+    ? await api.getBlob(`/documents/${fileId}/preview`)
+    : await api.get<{ downloadUrl: string }>(`/documents/${fileId}/download-url`).then((r) => api.fetchBytes(r.downloadUrl));
+  await store.putBlob({ id: file.blobId, caseIds: [caseId], mime: word ? 'application/pdf' : (file.mime || blob.type) }, await bytesOf(blob));
+  return updateCase(store, caseId, (c) => ({ ...c, files: c.files.map((f) => (f.id === fileId ? { ...f, state: 'saved' } : f)) }));
+}
+
+/** Save an older eCourts order of a saved case now (needs internet). */
+export async function saveOrderNow(store: CourtStore, api: PrepareApi, caseId: string, orderId: string): Promise<SavedCase | null> {
+  const rec = await store.get<SavedCase>(`case:${caseId}`);
+  const c = rec?.value.case;
+  const ord = rec?.value.orders.find((o) => o.order_id === orderId);
+  const cnr = (c?.cnr ?? '').trim().toUpperCase();
+  if (!rec || !ord || !cnr) return null;
+  const id = orderBlobId(cnr, ord);
+  const pdf = await api.postBlob('/ecourts/orders/pdf', orderRequest(cnr, ord, c?.ecourtsCourtTier ?? 'DC'));
+  await store.putBlob({ id, caseIds: [caseId], mime: 'application/pdf' }, await bytesOf(pdf));
+  return updateCase(store, caseId, (v) => ({ ...v, orders: v.orders.map((o) => (o.order_id === orderId ? { ...o, blobId: id } : o)) }));
+}
+
+async function toggleInList(store: CourtStore, key: string, id: string): Promise<boolean> {
+  const list = await setting<string[]>(store, key, []);
+  const on = !list.includes(id);
+  await store.put({ key, kind: 'setting', caseId: null, value: on ? [...list, id] : list.filter((x) => x !== id) });
+  return on;
+}
+
+/** "Keep for court": this case stays on the phone until turned off. */
+export async function toggleKeepCase(store: CourtStore, caseId: string): Promise<boolean> {
+  const on = await toggleInList(store, KEPT_CASES_KEY, caseId);
+  const meta = await store.get<CaseMeta>(`case-meta:${caseId}`);
+  if (meta) await store.put({ key: meta.key, kind: 'case-meta', caseId, value: { ...meta.value, kept: on } });
+  return on;
+}
+
+/** "Always keep for court": this document is saved first whenever its case is. */
+export const toggleAlwaysKeepDoc = (store: CourtStore, docId: string) => toggleInList(store, ALWAYS_KEEP_DOCS_KEY, docId);

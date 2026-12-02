@@ -20,7 +20,7 @@ export function isDue(last: PrepStatus | null, now: number, today: string): bool
   return now - Date.parse(last.at) >= AUTO_EVERY_MS;
 }
 
-const prepApi: PrepareApi = {
+export const prepApi: PrepareApi = {
   get: (p, params) => api.get(p, params as never),
   getBlob: (p) => api.getBlob(p),
   postBlob: (p, b) => api.postBlob(p, b),
