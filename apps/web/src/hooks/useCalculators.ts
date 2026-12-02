@@ -1,5 +1,6 @@
 import { keepPreviousData, useMutation, useQuery } from '@tanstack/react-query';
 import { api } from '@/lib/api';
+import { localCalc } from '@/lib/court/calculators';
 
 /**
  * TanStack Query wrappers for the /api/calculators endpoints.
@@ -74,7 +75,9 @@ export const calculatorKeys = {
 export function useCalculatorStates() {
   return useQuery({
     queryKey: calculatorKeys.states(),
-    queryFn: () => api.get<{ items: CalculatorStateRef[] }>('/calculators/states'),
+    // court-mode-calculators: computed on the device, so it works offline.
+    queryFn: async () => localCalc.states() as { items: CalculatorStateRef[] },
+    networkMode: 'always',
     select: (r) => r.items,
     // The catalogue is static-shaped and changes at deploy time; cache it
     // for the session so flipping between tabs doesn't refetch.
@@ -91,11 +94,8 @@ export function useCourtFee(params: { state?: string; value?: number }) {
   const enabled = Boolean(params.state) && Number.isFinite(params.value) && (params.value ?? -1) >= 0;
   return useQuery({
     queryKey: calculatorKeys.courtFee(params.state, params.value),
-    queryFn: () =>
-      api.get<CourtFeeResult>('/calculators/court-fee', {
-        state: params.state,
-        value: params.value,
-      }),
+    queryFn: async () => localCalc.courtFee(params.state!, params.value!) as unknown as CourtFeeResult,
+    networkMode: 'always',
     enabled,
     placeholderData: keepPreviousData,
   });
@@ -109,12 +109,8 @@ export function useStampDuty(params: { state?: string; instrument?: string; valu
     (params.value ?? -1) >= 0;
   return useQuery({
     queryKey: calculatorKeys.stampDuty(params.state, params.instrument, params.value),
-    queryFn: () =>
-      api.get<StampDutyResult>('/calculators/stamp-duty', {
-        state: params.state,
-        instrument: params.instrument,
-        value: params.value,
-      }),
+    queryFn: async () => localCalc.stampDuty(params.state!, params.instrument!, params.value!) as unknown as StampDutyResult,
+    networkMode: 'always',
     enabled,
     placeholderData: keepPreviousData,
   });
@@ -125,7 +121,7 @@ export function useStampDuty(params: { state?: string; instrument?: string; valu
  *  generation is bespoke. */
 export function useGenerateVakalatnama() {
   return useMutation({
-    mutationFn: (input: VakalatnamaInput) =>
-      api.post<VakalatnamaResult>('/calculators/vakalatnama', input),
+    mutationFn: async (input: VakalatnamaInput) => localCalc.vakalatnama(input as never) as unknown as VakalatnamaResult,
+    meta: { offline: true },
   });
 }

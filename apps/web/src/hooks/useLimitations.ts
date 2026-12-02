@@ -6,6 +6,7 @@ import type {
   LimitationFilingType,
 } from '@lexdraft/types';
 import { api } from '@/lib/api';
+import { localCalc } from '@/lib/court/calculators';
 
 /**
  * Public shape of a saved limitation row. Mirrors @lexdraft/types' Limitation
@@ -67,7 +68,9 @@ export function useCreateLimitation() {
 export function useLimitationFilingTypes() {
   return useQuery({
     queryKey: ['limitations', 'calculator', 'types'],
-    queryFn: () => api.get<{ items: LimitationFilingType[] }>('/limitations/calculator/types'),
+    // court-mode-calculators: computed on the device, so it works offline.
+    queryFn: async () => localCalc.filingTypes() as unknown as { items: LimitationFilingType[] },
+    networkMode: 'always',
     select: (r) => r.items,
     // Catalog is static - refresh once per session, not on focus.
     staleTime: 60 * 60 * 1000,
@@ -76,8 +79,8 @@ export function useLimitationFilingTypes() {
 
 export function useCalculateLimitation() {
   return useMutation({
-    mutationFn: (input: LimitationCalculateRequest) =>
-      api.post<LimitationCalculation>('/limitations/calculator/calculate', input),
+    mutationFn: async (input: LimitationCalculateRequest) => localCalc.calculate(input as never) as unknown as LimitationCalculation,
+    meta: { offline: true },
   });
 }
 
@@ -86,7 +89,8 @@ export function useCalculateLimitation() {
 export function useLimitationRules() {
   return useQuery({
     queryKey: ['limitations', 'rules'],
-    queryFn: () => api.get<{ items: LimitationRule[] }>('/limitations/rules'),
+    queryFn: async () => localCalc.rules() as unknown as { items: LimitationRule[] },
+    networkMode: 'always',
     select: (r) => r.items,
     // Rules are curated static data - cache aggressively.
     staleTime: 60 * 60 * 1000,
@@ -95,7 +99,7 @@ export function useLimitationRules() {
 
 export function useComputeFromRule() {
   return useMutation({
-    mutationFn: (input: { matterType: string; computedFrom: string }) =>
-      api.post<ComputeDeadlineResult>('/limitations/rules/compute', input),
+    mutationFn: async (input: { matterType: string; computedFrom: string }) => localCalc.computeDeadline(input) as unknown as ComputeDeadlineResult,
+    meta: { offline: true },
   });
 }

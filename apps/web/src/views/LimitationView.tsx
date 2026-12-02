@@ -9,6 +9,7 @@ import { PageHeader } from '@/components/PageHeader';
 import { downloadCsv } from '@/lib/export-doc';
 import { Pagination } from '@/components/Pagination';
 import { usePagination } from '@/hooks/usePagination';
+import { useNet } from '@/lib/connectivity';
 
 type LimitationRow = LimitationRowType;
 
@@ -41,7 +42,10 @@ export function LimitationView() {
   const [filter, setFilter] = useState<UrgencyId | 'all'>('all');
   const [modalOpen, setModalOpen] = useState(false);
   const showToast = useUIStore((s) => s.showToast);
-  const { data: rows = [], isLoading, isError } = useLimitations();
+  const { data: rows = [], isLoading: loading, isError } = useLimitations();
+  // court-mode-calculators: offline, the calculator below works; the saved list needs internet.
+  const offline = useNet((st) => st.status === 'offline');
+  const isLoading = loading && !offline;
 
   const sorted = useMemo<LimitationRow[]>(() => {
     return [...rows].sort((a, b) => a.daysRemaining - b.daysRemaining);
@@ -164,6 +168,9 @@ export function LimitationView() {
           <span>Deadline</span>
           <span>Owner</span>
         </div>
+        {loading && offline && (
+          <p className="body-sm muted" style={{ padding: 16 }}>Saved deadlines need internet. The calculator below works offline.</p>
+        )}
         {isLoading && (
           <div className="ct-loading-row" aria-busy="true" aria-label="Loading limitations">
             {Array.from({ length: 5 }, (_, i) => (

@@ -92,6 +92,8 @@ export function CourtBoardView() {
       />
       <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
         <Link to="/app/court/acts" className="btn btn-sm"><Icon name="gavel" size={14} /> Bare acts</Link>
+        <Link to="/app/limitation" className="btn btn-sm"><Icon name="limitation" size={14} /> Limitation & s.138</Link>
+        <Link to="/app/calculators" className="btn btn-sm"><Icon name="calculator" size={14} /> Court fee & stamp duty</Link>
       </div>
       <label className="col" style={{ gap: 6, maxWidth: 480 }}>
         <span className="sr-only">Search saved cases</span>

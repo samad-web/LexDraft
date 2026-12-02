@@ -8,12 +8,31 @@ import type {
   Role,
 } from '@lexdraft/types';
 import { api } from '@/lib/api';
+import { useAuthStore } from '@/store/auth';
 
 /** Resolved feature set for the current session (spec §9, §5). */
+// Court Mode: the last feature list is remembered on the device (per user), so
+// opening the app with no signal shows the same menu and pages as online
+// instead of "locked". It is a list of feature names, not client data.
+const FEATURES_KEY = 'difai-me-features';
+export function rememberedFeatures(userId: string | undefined): MeFeaturesResponse | undefined {
+  try {
+    const saved = JSON.parse(localStorage.getItem(FEATURES_KEY) ?? 'null') as { userId: string; data: MeFeaturesResponse } | null;
+    return saved && userId && saved.userId === userId ? saved.data : undefined;
+  } catch { return undefined; }
+}
+
 export function useMeFeatures() {
+  const userId = useAuthStore((s) => s.user?.id);
   return useQuery({
     queryKey: ['me', 'features'],
-    queryFn: () => api.get<MeFeaturesResponse>('/me/features'),
+    queryFn: async () => {
+      const data = await api.get<MeFeaturesResponse>('/me/features');
+      try { if (userId) localStorage.setItem(FEATURES_KEY, JSON.stringify({ userId, data })); } catch { /* storage full */ }
+      return data;
+    },
+    initialData: () => rememberedFeatures(userId),
+    initialDataUpdatedAt: 0, // still refreshed from the server whenever online
     staleTime: 5 * 60_000,
   });
 }

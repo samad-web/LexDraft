@@ -1,5 +1,7 @@
 # court-mode-calculators
 
+**Status:** BUILT 2026-12-02 on feat/court-mode (not deployed). Built differently: no new packages/legal-calc — the web app imports the API's pure calculator files directly (apps/api/src/services/limitations.calculator.ts, calculators.service.ts). Reason: the API compiles with tsc and never loads workspace packages at runtime, so a runtime package would mean Dockerfile changes; importing keeps one copy of the rules with zero API risk. Also: /me/features remembered per user in localStorage so offline starts don't hide menu items or show "locked".
+
 ## Purpose
 Limitation, s.138, court fee and stamp duty work offline (owner: everything except AI).
 

@@ -1,4 +1,8 @@
 # Testing
+## court-mode-calculators — 2026-12-02
+- New: court-calculators.test.ts (7): s.138 ladder and a Limitation Act article identical to the API calculator; court fee identical to the API service; bad input → the API's wording; /app/calculators and /app/limitation open offline; remembered plan features are per user; a calculator run offline opens no popup while a real save does. All pass. API limitations.calculator.test.ts 22/22 (unchanged).
+- Build: rules + state tables in one lazy chunk (82.6 kB, 15.8 kB gzip).
+- Regression: web suite all pass except the pre-existing password-rule failure.
 ## court-mode-reference — 2026-12-02
 - New: court-acts.test.ts (7) on the real Act JSON: BNS 103 by number; "cheating" → 318, heading matches first; empty/nonsense search; IPC 420 → BNS 318(4); CrPC 438 → BNSS 482; curated map note merged without duplicate (IPC 76 → BNS 14); unknown number → none. All pass.
 - Build: bns/bnss/bsa/mediation/sanhita-map ship as hashed assets listed in app-version.json (inside the APK; saved by the website service worker).

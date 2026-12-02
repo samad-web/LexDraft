@@ -102,7 +102,10 @@ export function initConnectivity(): void {
   started = true;
   onlineManager.setEventListener((setOnline) => useNet.subscribe((s) => setOnline(s.status === 'online')));
   // Anything that writes or asks the AI needs the internet: say so when tried offline.
-  queryClient.getMutationCache().subscribe((e) => { if (e.type === 'added') useNet.getState().askForInternet(); });
+  // Calculators run on the device (meta.offline): no popup for those.
+  queryClient.getMutationCache().subscribe((e) => {
+    if (e.type === 'added' && !e.mutation.options.meta?.offline) useNet.getState().askForInternet();
+  });
   window.addEventListener('offline', () => useNet.getState().report({ type: 'browser-offline' }));
   window.addEventListener('online', () => { void probe(); });
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && isOffline()) void probe(); });
