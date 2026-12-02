@@ -3,6 +3,7 @@
 // the "Get ready for court" button. The advocate never has to remember.
 import { create } from 'zustand';
 import { api, apiClient } from '@/lib/api';
+import { queryClient } from '@/lib/queryClient';
 import { useAuthStore } from '@/store/auth';
 import { isOffline, useNet } from '@/lib/connectivity';
 import { getStore, localDay } from './store';
@@ -82,6 +83,10 @@ export function initAutoPrepare(): void {
   useNet.subscribe((s, prev) => {
     if (prev.status === 'online' && s.status === 'offline') useOutbox.setState({ lastSent: 0 });
     if (prev.status === 'offline' && s.status === 'online') void sendWaiting().then(() => runPrepare());
+  });
+  // Court Mode screens show the outbox: refresh them whenever it changes (device test 2026-12-02).
+  useOutbox.subscribe((s, p) => {
+    if (s.pending !== p.pending || s.failed !== p.failed || s.lastSent !== p.lastSent) void queryClient.invalidateQueries({ queryKey: ['court'] });
   });
   // Writes made offline go out as soon as there is signal, also between saving runs.
   setInterval(() => { void sendWaiting(); }, 30_000);

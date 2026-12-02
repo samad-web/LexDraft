@@ -5,7 +5,7 @@ import { EmptyState, Icon } from '@lexdraft/ui';
 import { PageHeader } from '@/components/PageHeader';
 import { Modal } from '@/components/Modal';
 import { FileView } from '@/components/FileView';
-import { CourtWrite, write } from '@/components/court/CourtWrite';
+import { CourtWrite, useCaseOutbox, write } from '@/components/court/CourtWrite';
 import { DraftModal } from '@/components/court/DraftModal';
 import { CaseAiRequests, SuggestedPaper } from '@/components/court/AiRequests';
 import { useNet } from '@/lib/connectivity';
@@ -153,6 +153,8 @@ export function CourtCaseView() {
   const [busy, setBusy] = useState<string | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const c = cases?.find((x) => x.id === id);
+  const outbox = useCaseOutbox(id);
+  const doneWaiting = new Set((outbox.data ?? []).flatMap((i) => (i.op.kind === 'task-done' ? [i.op.taskId] : [])));
 
   const refresh = () => qc.invalidateQueries({ queryKey: ['court'] });
   const act = async (key: string, fn: () => Promise<unknown>) => {
@@ -275,7 +277,9 @@ export function CourtCaseView() {
           {s.tasks.map((t) => (
             <div key={t.id} className="row" style={{ justifyContent: 'space-between', gap: 8 }}>
               <p className="body-sm" style={{ margin: 0 }}>Task: {t.title}{t.due ? ` · due ${t.due}` : ''}</p>
-              <button type="button" className="btn btn-sm" onClick={() => void write({ kind: 'task-done', caseId: id, taskId: t.id, title: t.title }).then(refresh)}>Done</button>
+              {doneWaiting.has(t.id)
+                ? <span className="body-sm muted">Done · waiting to send</span>
+                : <button type="button" className="btn btn-sm" onClick={() => void write({ kind: 'task-done', caseId: id, taskId: t.id, title: t.title }).then(refresh)}>Done</button>}
             </div>
           ))}
           {s.notes.map((n) => <p key={n.id} className="body-sm" style={{ whiteSpace: 'pre-wrap' }}>{n.title ? `${n.title}: ` : ''}{n.body}</p>)}

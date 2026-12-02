@@ -1,4 +1,11 @@
 # Testing
+## Court Mode — final Android device pass (Samsung SM-E075F) — 2026-12-02
+- Same safe setup as the first pass (local test API without jobs, made-up firm/cases, adb reverse, test-only settings not committed). Added a made-up task + draft.
+- PASS: sign-in → saved 2 cases; suggested paper on today's hearing ("Written submissions · Draft now", greyed offline).
+- PASS offline: note, task Done, draft edit (Edit → type → Save edit), Ask AI later — bar "3 changes waiting to send"; AI request "Draft it when you have signal", Draft now disabled.
+- PASS reconnect: server shows the offline note exactly once, task moved to done, draft text "… Edited offline in court."; AI request "Ready to draft" → Draft now opened the Draft page with the request filled in and the case attached; nothing ran, no credit used.
+- FOUND + FIXED (5c… this commit): (1) "Waiting to send" list didn't refresh after sending → Court Mode queries refresh on any outbox change; (2) task kept its Done button after an offline Done → shows "Done · waiting to send"; (3) draft edit area had no visible frame. Re-checked on the phone: list clears by itself after reconnect, sent notes appear, frame visible.
+- NOT device-tested: formats offline (the drafting engine isn't running locally; covered by unit tests, to check on live), photo/voice upload (needs a camera pick on the phone), self-update (needs the live deploy).
 ## court-mode-ai-queue — 2026-12-02
 - court-ai-requests.test.ts (5): request kept/counted/removed; never deleted by the nightly cleanup (cleanup fixed to keep ai-request records); Draft page state = case context + request; suggested paper from hearing purpose; filled-in request text. Pass.
 - Regression: web suite all pass except pre-existing password-rule. vite build OK.

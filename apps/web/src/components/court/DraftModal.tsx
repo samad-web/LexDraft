@@ -65,7 +65,7 @@ export function DraftModal({ draft, caseId, onClose, onSaved }: { draft: Draft |
           aria-label={editing ? 'Edit the draft' : undefined}
           role={editing ? 'textbox' : undefined}
           aria-multiline={editing || undefined}
-          style={editing ? { outline: '1px solid var(--ink-line, #ccc)', padding: 12, borderRadius: 6, minHeight: 200 } : undefined}
+          style={editing ? { border: '1.5px solid var(--text-primary, #111)', padding: 12, borderRadius: 8, minHeight: 200 } : undefined}
           dangerouslySetInnerHTML={{ __html: draft.editedHtml?.trim() ? draft.editedHtml : `<p>${(draft.bodyText ?? '').replace(/[&<>]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[ch]!).replace(/\n/g, '</p><p>')}</p>` }}
         />
       )}
