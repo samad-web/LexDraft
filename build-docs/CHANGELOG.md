@@ -1,4 +1,5 @@
 # Changelog
+- feat(land-worker): Land Records browser moves to its own container (land-worker) so a hung Chromium can't take the API down and API deploys don't end searches; search cap 4; logs per call with outcome (portal_down / portal_rejected / worker_error). Not deployed — needs LAND_WORKER_SECRET on the server.
 - feat(seo-aeo): 57 Mediation Act, 2023 section pages + /mediation-act-sections published (owner "publish all" 2026-12-01). DEPLOYED (web only) 045e8f9: sitemap 1275, sign-in 400; IndexNow 200. Rollback lexdraft-web:prev-20261201-100747. (Test gate stopped the first attempt: test built index slugs from the short name.)
 - feat(seo-aeo): Mediation Act, 2023 section pages (57) from the Gazette as drafts; generator handles Acts without a predecessor.
 - feat(seo-aeo): all 170 BSA section pages + /bsa-sections published (owner "publish all" 2026-12-01). DEPLOYED (web only) 948daff: sitemap 1217, sign-in 400; IndexNow 200. Rollback lexdraft-web:prev-20261201-093547.

@@ -1,4 +1,9 @@
 # Testing
+## Land worker (features/land-worker.md) — 2026-12-02
+- `services/__tests__/land-worker.test.ts` 16/16: AC4 secret (none/wrong → 401, short secret refused, only the 11 listed calls, /health), AC5 values + error status/code through the worker (404 expired, OTP_REJECTED, internal text hidden, PDF byte-for-byte), AC1 dead worker / hung worker / missing secret → 503 LAND_WORKER_UNAVAILABLE, AC6 logs carry fn/ms/outcome and no mobile number or OTP, search cap.
+- Regression: land-access 5/5; TN fixture flow e2e 14 passed / 1 skipped (skip is in the file); api tsc clean; full api vitest 1306 passed — 1 file (share-links) needs a local DB .env, fails the same without this change.
+- Real worker process: refuses to start without the secret (exit 1). Live read-only probe through it: eservices.tn.gov.in did not answer (curl to it timed out while tn.gov.in answered) → worker returned 502 and logged `outcome: portal_down`, no personal data in the log.
+
 ## SEO/AEO Mediation Act, 2023 section pages (57 drafts) — 2026-12-01
 - Gazette 2023/248775 (reachable; India Code and legislative.gov.in block automated fetches — owner asked to download Limitation Act, CPC, Constitution, and current RERA/IBC/CPA copies). 57/57 sections, 0 invalid.
 - Fixed: last section's heading absorbed the Schedule's margin notes (headings now keep their first sentence; no BNS/BNSS/BSA heading affected). Generator supports Acts with no predecessor (old: null), drops "(Mediation Act)" echo, adds a staged-commencement note.

@@ -1,4 +1,4 @@
-# PLAN — Land Records for every state in India (DRAFT 2026-12-02, awaiting owner approval)
+# PLAN — Land Records for every state in India (APPROVED 2026-12-02: Tamil Nadu first, other states only after TN is done)
 
 ## Goal and scope
 - Advocates fetch the official land record for land in **any state/UT**: Record of Rights (Patta, 7/12, RTC, Pahani, Khatauni, Jamabandi, Khatian…), the map (FMB / village map / sketch) where the state publishes one, later Encumbrance Certificates.
@@ -31,6 +31,7 @@
 8. `features/land-official-access.md` — non-code: API Setu / DigiLocker / LGD access applications by Sirah Digital.
 
 ## Build order
+- **Owner 2026-12-02: Tamil Nadu first.** Phase TN = land-worker → saved copies → portal status + queue → TN onto the adapter contract → English summary, all for TN only. LGD import, the access-rule change and states waves start only after Phase TN is live and stable.
 1. land-worker (TN on it) → 2. saved copies → 3. portal status + queue → 4. LGD + adapter contract, TN ported, access rule → 5. English summary → 6. State waves 1–4 (one commit + deploy per state) → 7. EC.
 - 8 runs in parallel from day 1 (owner/company paperwork).
 - Each feature: tests mapped to its acceptance criteria, regression of TN flow tests + land-access tests, own commit, deploy only on command.

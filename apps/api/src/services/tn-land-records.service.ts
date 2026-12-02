@@ -1,6 +1,7 @@
 import { PDFDocument } from 'pdf-lib';
 import { chromium, type Browser, type BrowserContext, type Frame, type Page, type Route } from 'playwright';
 import { randomUUID } from 'node:crypto';
+import { env } from '../env';
 import { logger } from '../logger';
 import { HttpError } from '../lib/errors';
 
@@ -479,6 +480,9 @@ export async function startLandSession(userId: string, service: LandService): Pr
   startGen.set(userId, gen);
   const superseded = () => startGen.get(userId) !== gen;
   for (const s of [...sessions.values()]) if (s.userId === userId) await closeSession(s.id);
+  // Each search is a browser context; cap them so one busy hour can't eat the
+  // worker's memory (land-worker.md).
+  if (atCapacity(sessions.size)) throw new LandRecordsError(429, 'Land Records is busy right now - try again in a minute.', 'LAND_BUSY');
 
   let home: HomePage;
   try {
@@ -534,6 +538,8 @@ export async function startLandSession(userId: string, service: LandService): Pr
     throw new LandRecordsError(502, 'Could not reach Land Records (eservices.tn.gov.in) right now. Try again in a few minutes.');
   }
 }
+
+const atCapacity = (open: number): boolean => open >= env.LAND_MAX_SESSIONS;
 
 const OPEN_ATTEMPTS = 3;
 /** A healthy service page is ready in 1-2 s; a broken one never gets there. */
@@ -1334,6 +1340,7 @@ process.on('beforeExit', () => {
 /** Visible for tests. */
 export const __testing = {
   nextList,
+  atCapacity,
   /** Read a result page that is already open in `page` (fixture tests). */
   readResultFromPage: (page: Page, service: LandService = 'patta') => readResultPage({
     id: 'fixture', userId: 'fixture', service, page, dialogs: [], summary: {}, picks: {}, busy: false, otpVerified: false, formFields: null, result: null, pdf: null, mobile: null,

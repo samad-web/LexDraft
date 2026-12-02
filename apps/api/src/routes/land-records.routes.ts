@@ -1,7 +1,7 @@
 import { Router, type Request } from 'express';
 import { z } from 'zod';
 import { validate } from '../middleware/validate';
-import * as land from '../services/tn-land-records.service';
+import { land } from '../services/land-worker-client';
 import * as tracker from '../services/tn-land-tracker.service';
 import { caseBelongsToFirm, firmIdForUser } from '../services/tenant';
 import { documentsService } from '../services/documents.service';
@@ -84,7 +84,7 @@ const sessionId = (req: Request): string => (req.params as unknown as { id: stri
 landRecordsRouter.post('/prepare', (req, res, next) => {
   try {
     userId(req);
-    land.prepareLandRecords();
+    void land.prepareLandRecords();
     res.status(202).json({ ok: true });
   } catch (err) {
     next(err);
@@ -168,7 +168,7 @@ landRecordsRouter.post(
       // Application Status: remember what the advocate saw on a followed application.
       let recorded = false;
       if (out.status === 'ok' && req.body.fields.applicationId) {
-        if (land.landSessionService(sessionId(req), uid) === 'app-status') recorded = await tracker.recordStatus(await firmId(req), req.body.fields.applicationId, out.result);
+        if ((await land.landSessionService(sessionId(req), uid)) === 'app-status') recorded = await tracker.recordStatus(await firmId(req), req.body.fields.applicationId, out.result);
       }
       res.json({ ...out, ...(recorded ? { recorded } : {}) });
     } catch (err) {
@@ -187,7 +187,7 @@ landRecordsRouter.post('/sessions/:id/captcha/refresh', validate({ params: Sessi
 
 landRecordsRouter.get('/sessions/:id/pdf', validate({ params: SessionParam }), async (req, res, next) => {
   try {
-    const { pdf, filename } = land.landSessionPdf(sessionId(req), userId(req));
+    const { pdf, filename } = await land.landSessionPdf(sessionId(req), userId(req));
     res.setHeader('Content-Type', 'application/pdf');
     res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
     res.send(pdf);
@@ -211,7 +211,7 @@ landRecordsRouter.post(
     try {
       const uid = userId(req);
       const fid = await firmId(req);
-      const { pdf, filename, label, summary, result } = land.landSessionPdf(sessionId(req), uid);
+      const { pdf, filename, label, summary, result } = await land.landSessionPdf(sessionId(req), uid);
       const sql = db();
       let caseLabel = '';
       if (req.body.caseId) {
