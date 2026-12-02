@@ -1,3 +1,58 @@
+# PLAN — Tamil Nadu Land Records, complete (DRAFT 2026-12-02, awaiting owner approval)
+
+## Goal and scope
+- Everything an advocate needs on TN land, in one place, like Landeed's TN range but filed into the case / title report: Patta/Chitta, A-Register, FMB, TSLR, Poramboke, EC, guideline value, SRO jurisdiction, Patta transfer history, application status.
+- Works when a government site is down (saved copies, status, notify, upload).
+- Out of scope: automating the OTP (company phones), bulk copying / name search, field services (physical survey, offline Patta applications, old survey records from taluk archives), paying for certified copies on the advocate's behalf, commercial data providers (owner).
+
+## Sources (all official TN government sites)
+| Source | Gives | Gate |
+|---|---|---|
+| eservices.tn.gov.in | Patta/Chitta, A-Register, FMB, TSLR, Poramboke, application status, Verify Patta | OTP to advocate's mobile / captcha — **live in DifAi** |
+| tnreginet.gov.in | EC, guideline value, SRO jurisdiction | to confirm in one read-only probe (login? captcha?) |
+| tamilnilam.tn.gov.in | Patta transfer history (2016+) | to confirm in probe |
+| lgdirectory.gov.in | district / taluk / village codes (no records) | manual download by owner |
+
+## Project memory that applies
+- All-India plan above stays; TN goes first (owner 2026-12-02). Advocate types every OTP/captcha. Government's own document is the result. Monochrome UI. Claude only. Additive migrations, owner approves live ones.
+- 2026-12-02: eservices.tn.gov.in not answering from this PC (21 s timeouts) while tnreginet/LGD answer; server check pending.
+
+## Where this plan pushes back
+- Landeed's "all data" = state websites + years of stored copies + staff. We match the first two; staff services stay out.
+- Shared saved copies across firms (Landeed-style "instant") need a lawyer's written opinion first (owner names = personal data; DPDP s.3(c)(ii) may exclude records the law requires to be public — arguable).
+
+## Phases and features (one doc each)
+### TN-1 Reliability — "server down" fix (≈2 weeks)
+1. `features/land-worker.md` — ✅ built b1fdc11; deploy needs LAND_WORKER_SECRET on the server.
+2. Server reachability check of eservices / tnreginet (one curl from the VPS) → if our server is blocked, ask TN NIC to allow its address.
+3. `features/land-saved-copies.md` — saved copy per firm, shown when a site is down.
+4. `features/land-portal-status.md` — status banner, "notify me when back", portal-change alert.
+5. `features/land-upload.md` — upload a Patta/FMB/EC got elsewhere (client, e-Sevai, taluk office) → filed + read like a fetched one.
+
+### TN-2 Coverage (≈2–3 weeks)
+6. `features/tn-reginet.md` — EC, guideline value, SRO jurisdiction from tnreginet (one adapter).
+7. `features/tn-tamilnilam.md` — Patta transfer history.
+8. `features/lgd-locations.md` (TN only) — LGD TN villages + mapping to eservices/tnreginet codes; picker works when sites are down.
+
+### TN-3 Value (≈2 weeks)
+9. `features/land-english-summary.md` — English reading of Tamil Patta / EC.
+10. `features/land-title-pack.md` — one request: Patta + FMB + EC + guideline value → indexed bundle in the title report.
+11. `features/land-shared-copies.md` — DifAi-wide store of fetched government documents; **only after the legal opinion**.
+
+### Parallel (owner / company)
+- `features/land-official-access.md` — TNeGA letter (official access), API Setu registration.
+- Lawyer's opinion on shared copies (item 11).
+
+## Build order
+1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 → 9 → 10 → 11. Each: tests mapped to its acceptance criteria, TN flow regression, own commit + push, deploy only on command. Other states start after TN-3.
+
+## Needs from you
+1. Approve this plan.
+2. "deploy" for item 1 (I add the secret on the server) and allow the read-only server check (item 2).
+3. LGD Tamil Nadu files (district, sub-district, village) from lgdirectory.gov.in.
+4. English summary price (suggest ½ credit). Title pack price (suggest sum of parts).
+5. Lawyer for the shared-copies opinion; company documents for TNeGA / API Setu.
+
 # PLAN — Land Records for every state in India (APPROVED 2026-12-02: Tamil Nadu first, other states only after TN is done)
 
 ## Goal and scope
