@@ -1,5 +1,7 @@
 # court-mode-draft-edit
 
+**Status:** BUILT 2026-12-02 on feat/court-mode (not deployed). Built differently: edits happen in the Court Mode draft window (simple in-place editing of the saved draft), not the full Draft editor, which needs the server for its AI and preview; the version check is server-side (optional baseUpdatedAt on PUT /drafts/:id → 409 draft_changed + their version), so a race can't overwrite.
+
 ## Purpose
 Make small edits to a saved draft in court and send them later.
 

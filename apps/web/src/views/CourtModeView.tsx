@@ -6,6 +6,7 @@ import { PageHeader } from '@/components/PageHeader';
 import { Modal } from '@/components/Modal';
 import { FileView } from '@/components/FileView';
 import { CourtWrite, write } from '@/components/court/CourtWrite';
+import { DraftModal } from '@/components/court/DraftModal';
 import { useNet } from '@/lib/connectivity';
 import { getStore, localDay, type CaseMeta } from '@/lib/court/store';
 import { usePrep, runPrepare, prepApi } from '@/lib/court/auto-prepare';
@@ -276,11 +277,7 @@ export function CourtCaseView() {
         {viewer.error && <p className="body-md">{viewer.error}</p>}
         {viewer.viewing && <FileView url={viewer.viewing.url} kind={viewer.viewing.kind} name={viewer.viewing.name} />}
       </Modal>
-      <Modal open={!!draft} onClose={() => setDraft(null)} title={draft?.title ?? 'Draft'} width={860}>
-        {draft && (draft.editedHtml?.trim()
-          ? <div className="draft-preview" dangerouslySetInnerHTML={{ __html: draft.editedHtml }} />
-          : <pre className="body-md" style={{ whiteSpace: 'pre-wrap', fontFamily: 'inherit' }}>{draft.bodyText}</pre>)}
-      </Modal>
+      <DraftModal draft={draft} onClose={() => setDraft(null)} caseId={id} onSaved={refresh} />
     </div>
   );
 }

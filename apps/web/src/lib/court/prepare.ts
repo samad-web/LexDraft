@@ -14,7 +14,8 @@ export interface SavedCase {
   tasks: TaskBoard[keyof TaskBoard];
   limitations: Limitation[];
   hearings: DashboardToday['hearingsToday'];
-  drafts: Array<Pick<SavedDraft, 'id' | 'title' | 'docType' | 'editedHtml' | 'bodyText' | 'updatedAt'>>;
+  /** Full drafts (court-mode-draft-edit: an offline edit is saved with every field). */
+  drafts: Array<Pick<SavedDraft, 'id' | 'title' | 'docType' | 'language' | 'tone' | 'fields' | 'draftDate' | 'matter' | 'editedHtml' | 'bodyText' | 'updatedAt'>>;
   orders: Array<Pick<EcourtsOrder, 'order_id' | 'order_details' | 'filename' | 'state_cd' | 'dist_cd' | 'court_code' | 'caseno' | 'cCode' | 'bilingual_flag'> & { date: string; blobId: string | null }>;
   files: Array<{ id: string; name: string; mime: string; size: number | null; state: FileState; blobId: string }>;
   savedAt: string;
@@ -191,7 +192,7 @@ async function saveCase(a: SaveCaseArgs): Promise<number> {
     tasks: a.allTasks.filter((t) => t.caseId === caseId || (!t.caseId && sameCase(t.case, c.title))),
     limitations: a.lim.filter((l) => l.caseId === caseId),
     hearings: [...a.dash.hearingsToday, ...a.dash.hearingsWeek].filter((h) => h.caseId === caseId),
-    drafts: a.drafts.filter((d) => sameCase(d.matter, c.title)).map(({ id, title, docType, editedHtml, bodyText, updatedAt }) => ({ id, title, docType, editedHtml, bodyText, updatedAt })),
+    drafts: a.drafts.filter((d) => sameCase(d.matter, c.title)).map(({ id, title, docType, language, tone, fields, draftDate, matter, editedHtml, bodyText, updatedAt }) => ({ id, title, docType, language, tone, fields, draftDate, matter, editedHtml, bodyText, updatedAt })),
     orders,
     files,
     savedAt: new Date().toISOString(),

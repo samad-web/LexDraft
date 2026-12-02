@@ -4,7 +4,7 @@ import { Modal } from '@/components/Modal';
 import { useNet } from '@/lib/connectivity';
 import { getStore, localDay } from '@/lib/court/store';
 import { sendWaiting } from '@/lib/court/auto-prepare';
-import { discard, enqueue, listOutbox, retry, type OutboxItem, type OutboxOp } from '@/lib/court/outbox';
+import { discard, enqueue, listOutbox, resolveClash, retry, type OutboxItem, type OutboxOp } from '@/lib/court/outbox';
 
 // court-mode-outbox: write in court with no signal. Everything is kept on the
 // phone and sent by itself when the signal is back.
@@ -19,6 +19,7 @@ const describe = (op: OutboxOp): string => {
     case 'reminder': return `Reminder: ${op.title} (${op.remindAt.slice(0, 16).replace('T', ' ')})`;
     case 'task-done': return `Task done: ${op.title}`;
     case 'file': return `${op.mime.startsWith('audio/') ? 'Voice note' : 'Photo'}: ${op.name}`;
+    case 'draft-edit': return `Draft edit: ${op.title}`;
   }
 };
 
@@ -47,6 +48,7 @@ export function CourtWrite({ caseId, caseTitle, court }: { caseId: string; caseT
   const offline = useNet((s) => s.status === 'offline');
   const items = useCaseOutbox(caseId);
   const [form, setForm] = useState<Form>(null);
+  const [compare, setCompare] = useState<OutboxItem | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [f, setF] = useState({ date: '', time: '10:30', purpose: 'Hearing', text: '', title: '', at: '' });
   const set = (k: keyof typeof f) => (e: { target: { value: string } }) => setF({ ...f, [k]: e.target.value });
@@ -121,8 +123,15 @@ export function CourtWrite({ caseId, caseTitle, court }: { caseId: string; caseT
           {items.data!.map((it: OutboxItem) => (
             <li key={it.id} className="row" style={{ justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
               <span className="body-sm" style={{ minWidth: 0, overflowWrap: 'anywhere' }}>
-                {describe(it.op)} · <strong>{it.state === 'failed' ? `Not sent: ${it.error}` : 'Waiting to send'}</strong>
+                {describe(it.op)} · <strong>{it.state === 'failed' ? `Not sent: ${it.error}` : it.state === 'clash' ? 'Changed by someone else meanwhile' : 'Waiting to send'}</strong>
               </span>
+              {it.state === 'clash' && (
+                <span className="row" style={{ gap: 6, flexWrap: 'wrap' }}>
+                  <button type="button" className="btn btn-sm" onClick={() => setCompare(it)}>Compare</button>
+                  <button type="button" className="btn btn-sm" onClick={() => void act((st) => resolveClash(st, it, 'mine'))}>Keep mine</button>
+                  <button type="button" className="btn btn-sm" onClick={() => void act((st) => resolveClash(st, it, 'theirs'))}>Keep theirs</button>
+                </span>
+              )}
               {it.state === 'failed' && (
                 <span className="row" style={{ gap: 6 }}>
                   <button type="button" className="btn btn-sm" onClick={() => void act((st) => retry(st, it))}>Try again</button>
@@ -133,6 +142,21 @@ export function CourtWrite({ caseId, caseTitle, court }: { caseId: string; caseT
           ))}
         </ul>
       )}
+
+      <Modal open={!!compare} onClose={() => setCompare(null)} title="Your edit and the newer version" width={960}>
+        {compare?.op.kind === 'draft-edit' && (
+          <div className="col" style={{ gap: 16 }}>
+            <section>
+              <h3 className="eyebrow">Yours (written offline)</h3>
+              <div className="draft-preview card" style={{ padding: 12 }} dangerouslySetInnerHTML={{ __html: compare.op.editedHtml }} />
+            </section>
+            <section>
+              <h3 className="eyebrow">Newer version on DifAi{compare.theirs ? ` (${new Date(compare.theirs.updatedAt).toLocaleString('en-IN')})` : ''}</h3>
+              <div className="draft-preview card" style={{ padding: 12 }} dangerouslySetInnerHTML={{ __html: compare.theirs?.editedHtml ?? '' }} />
+            </section>
+          </div>
+        )}
+      </Modal>
 
       <Modal
         open={form !== null}

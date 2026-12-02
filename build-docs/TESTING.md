@@ -1,4 +1,8 @@
 # Testing
+## court-mode-draft-edit — 2026-12-02
+- Web (court-outbox.test.ts +3): edit sent with its starting version, saved draft then carries the server's new version; 2nd offline edit of the same draft replaces the waiting one (no false clash); changed meanwhile → "clash" with their version kept, Keep mine re-sends without the base, Keep theirs drops mine and shows theirs. API drafts-clash.test.ts (1). Pass.
+- End-to-end on the local test API (made-up account): edit from current version 200; offline edit from the old version 409 draft_changed with their version returned; draft on the server unchanged.
+- Regression: web suite all pass except pre-existing password-rule. API tsc clean.
 ## court-mode-outbox — 2026-12-02
 - API idempotency.test.ts (5): first runs, retry with same key replays (no second create); other user's same key is separate; retry while running → 409; failed request frees the key; no key/GET/bad key. Pass.
 - Real Postgres (local DB, migration 0126 applied LOCALLY only): same note POSTed twice with one key → 2nd answer `Idempotent-Replay: true`, exactly 1 note.

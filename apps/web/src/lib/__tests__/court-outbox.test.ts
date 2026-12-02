@@ -134,3 +134,66 @@ describe('court-mode-outbox: sign-out with unsent work', () => {
     expect(unsentWarning(3)!.message).toContain('3 changes written offline have not reached DifAi');
   });
 });
+
+describe('court-mode-draft-edit: small draft edits offline', () => {
+  const draft = { docType: 'Legal Notice', language: 'EN' as const, tone: 'Professional', fields: {}, draftDate: null, matter: 'Case A' };
+  const base = '2026-12-02T03:00:00.000Z';
+  const op = (html: string) => ({ kind: 'draft-edit' as const, caseId: 'A', draftId: 'd1', title: 'Notice', base, draft, editedHtml: html, bodyText: html });
+  function putClient(handler: (path: string, body: Record<string, unknown>) => unknown) {
+    const puts: Array<{ path: string; body: Record<string, unknown> }> = [];
+    return {
+      puts,
+      c: { put: vi.fn(async (path: string, body: Record<string, unknown>) => {
+        puts.push({ path, body });
+        const out = handler(path, body);
+        if (out instanceof Error) throw out;
+        return { data: out };
+      }), post: vi.fn() } as unknown as import('axios').AxiosInstance,
+    };
+  }
+  const saveCase = (drafts: unknown[]) => store.put({ key: 'case:A', kind: 'case', caseId: 'A', value: { case: { title: 'Case A' }, notes: [], tasks: [], drafts } as never });
+
+  it('sends the edit with the version it started from; the saved draft then carries the new version', async () => {
+    const { enqueueDraftEdit } = await import('../court/outbox');
+    await saveCase([{ id: 'd1', title: 'Notice', editedHtml: '<p>old</p>', bodyText: 'old', updatedAt: base, ...draft }]);
+    await enqueueDraftEdit(store, op('<p>new</p>'));
+    const { puts, c } = putClient(() => ({ id: 'd1', updatedAt: '2026-12-02T06:00:00.000Z' }));
+    await flush(store, c);
+    expect(puts[0]).toMatchObject({ path: '/api/drafts/d1', body: { editedHtml: '<p>new</p>', baseUpdatedAt: base, docType: 'Legal Notice', matter: 'Case A' } });
+    const saved = (await store.get<{ drafts: Array<{ updatedAt: string; editedHtml: string }> }>('case:A'))!.value.drafts[0]!;
+    expect(saved).toMatchObject({ editedHtml: '<p>new</p>', updatedAt: '2026-12-02T06:00:00.000Z' });
+  });
+
+  it('a second offline edit of the same draft replaces the waiting one (no false clash)', async () => {
+    const { enqueueDraftEdit } = await import('../court/outbox');
+    await enqueueDraftEdit(store, op('<p>first</p>'));
+    await enqueueDraftEdit(store, op('<p>second</p>'));
+    const items = await listOutbox(store);
+    expect(items).toHaveLength(1);
+    expect(items[0]!.op).toMatchObject({ editedHtml: '<p>second</p>', base });
+  });
+
+  it('changed by someone else meanwhile: nothing overwritten, both kept; Keep mine sends over, Keep theirs drops mine', async () => {
+    const { enqueueDraftEdit, resolveClash } = await import('../court/outbox');
+    await saveCase([{ id: 'd1', title: 'Notice', editedHtml: '<p>old</p>', bodyText: 'old', updatedAt: base, ...draft }]);
+    await enqueueDraftEdit(store, op('<p>mine</p>'));
+    const theirs = { editedHtml: '<p>theirs</p>', bodyText: 'theirs', updatedAt: '2026-12-02T05:00:00.000Z' };
+    const changed = Object.assign(new Error('draft_changed'), { response: { status: 409, data: { error: 'draft_changed', current: theirs } } });
+    await flush(store, putClient(() => changed).c);
+    const [clash] = await listOutbox(store);
+    expect(clash).toMatchObject({ state: 'clash', theirs });
+
+    await resolveClash(store, clash!, 'mine');
+    const { puts, c } = putClient(() => ({ id: 'd1', updatedAt: '2026-12-02T07:00:00.000Z' }));
+    await flush(store, c);
+    expect(puts[0]!.body.baseUpdatedAt).toBeUndefined(); // sent over theirs, on purpose
+    expect(await listOutbox(store)).toEqual([]);
+
+    await enqueueDraftEdit(store, op('<p>mine again</p>'));
+    await flush(store, putClient(() => changed).c);
+    await resolveClash(store, (await listOutbox(store))[0]!, 'theirs');
+    expect(await listOutbox(store)).toEqual([]);
+    const saved = (await store.get<{ drafts: Array<{ editedHtml: string }> }>('case:A'))!.value.drafts[0]!;
+    expect(saved.editedHtml).toBe('<p>theirs</p>');
+  });
+});

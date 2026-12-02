@@ -26,6 +26,11 @@ const SaveInput = z.object({
 const EditedFileInput = z.object({ paragraphs: z.array(z.string().max(20_000)).min(1).max(5_000) });
 const MatterInput = z.object({ matter: z.string().max(300) });
 
+/** Same moment written two ways (ISO strings from different clients) still matches. */
+export function draftChanged(currentUpdatedAt: string, baseUpdatedAt: string): boolean {
+  return Date.parse(currentUpdatedAt) !== Date.parse(baseUpdatedAt);
+}
+
 async function ctxOf(req: { user?: { id: string } }) {
   const userId = req.user!.id;
   return { userId, firmId: await firmIdForUser(userId) };
@@ -80,9 +85,19 @@ draftsRouter.put('/:id', requireFeature('drafting.basic'), async (req, res, next
   try {
     const userId = req.user?.id;
     if (!userId) return res.status(401).json({ error: 'Authentication required' });
-    const input = SaveInput.parse(req.body);
+    const { baseUpdatedAt, ...input } = SaveInput.extend({ baseUpdatedAt: z.string().max(40).optional() }).parse(req.body);
     assertNotLocked(input.bodyText, input.editedHtml);
-    const updated = await draftsService.update(String(req.params.id ?? ''), input, { userId });
+    const id = String(req.params.id ?? '');
+    // court-mode-draft-edit: an edit made offline says which version it started
+    // from; if the draft changed since, never overwrite — the phone shows both.
+    if (baseUpdatedAt) {
+      const current = await draftsService.get(id, { userId });
+      if (!current) return res.status(404).json({ error: 'Draft not found' });
+      if (draftChanged(current.updatedAt, baseUpdatedAt)) {
+        return res.status(409).json({ error: 'draft_changed', current: { editedHtml: current.editedHtml, bodyText: current.bodyText, updatedAt: current.updatedAt } });
+      }
+    }
+    const updated = await draftsService.update(id, input, { userId });
     if (!updated) return res.status(404).json({ error: 'Draft not found' });
     res.json(updated);
   } catch (err) {

@@ -8,20 +8,28 @@ import type { AxiosInstance } from 'axios';
 import { isOffline } from '@/lib/connectivity';
 import { localDay, type CourtStore, type StoredRecord } from './store';
 import type { SavedCase } from './prepare';
+import type { SavedDraft } from '@lexdraft/types';
 
 export type OutboxOp =
   | { kind: 'note'; caseId: string; body: string }
   | { kind: 'next-date'; caseId: string; caseTitle: string; date: string; time: string; court: string; purpose: string; note?: string }
   | { kind: 'reminder'; caseId: string; title: string; remindAt: string; note?: string }
   | { kind: 'task-done'; caseId: string; taskId: string; title: string }
-  | { kind: 'file'; caseId: string; caseTitle: string; name: string; mime: string; size: number; blobId: string };
+  | { kind: 'file'; caseId: string; caseTitle: string; name: string; mime: string; size: number; blobId: string }
+  /** court-mode-draft-edit: `base` = the version the edit started from; null = keep mine over theirs. */
+  | { kind: 'draft-edit'; caseId: string; draftId: string; title: string; base: string | null; draft: DraftFields; editedHtml: string; bodyText: string };
+
+export type DraftFields = Pick<SavedDraft, 'docType' | 'language' | 'tone' | 'fields'> & { draftDate?: string | null; matter?: string };
+export interface TheirVersion { editedHtml: string; bodyText: string; updatedAt: string }
 
 export interface OutboxItem {
   id: string;
   op: OutboxOp;
   createdAt: number;
-  state: 'waiting' | 'failed';
+  state: 'waiting' | 'failed' | 'clash';
   error?: string;
+  /** Someone else's newer version of the same draft (state 'clash'). */
+  theirs?: TheirVersion;
 }
 
 interface OutboxState { pending: number; failed: number; lastSent: number }
@@ -39,7 +47,7 @@ export async function listOutbox(store: CourtStore, caseId?: string): Promise<Ou
 
 async function refreshCounts(store: CourtStore): Promise<void> {
   const items = await listOutbox(store);
-  useOutbox.setState({ pending: items.filter((i) => i.state === 'waiting').length, failed: items.filter((i) => i.state === 'failed').length });
+  useOutbox.setState({ pending: items.filter((i) => i.state === 'waiting').length, failed: items.filter((i) => i.state !== 'waiting').length });
 }
 
 /** Keep a write on the phone; it is sent now if there is signal, else later. */
@@ -68,7 +76,7 @@ function reason(err: unknown): string {
 }
 
 /** Send one item. Several requests of one item each get their own key. */
-async function send(item: OutboxItem, client: AxiosInstance, store: CourtStore): Promise<void> {
+async function send(item: OutboxItem, client: AxiosInstance, store: CourtStore): Promise<unknown> {
   const post = <T>(suffix: string, path: string, body: unknown) =>
     client.post<T>(`/api${path}`, body, { headers: { 'Idempotency-Key': `${item.id}-${suffix}` } }).then((r) => r.data);
   const op = item.op;
@@ -88,6 +96,15 @@ async function send(item: OutboxItem, client: AxiosInstance, store: CourtStore):
     case 'task-done':
       await post('t', `/tasks/${op.taskId}/move`, { to: 'done' });
       return;
+    case 'draft-edit': {
+      const { draftDate, matter, ...rest } = op.draft;
+      const body = {
+        ...rest, title: op.title, editedHtml: op.editedHtml, bodyText: op.bodyText,
+        ...(draftDate ? { draftDate } : {}), ...(matter ? { matter } : {}),
+        ...(op.base ? { baseUpdatedAt: op.base } : {}),
+      };
+      return (await client.put<SavedDraft>(`/api/drafts/${op.draftId}`, body)).data;
+    }
     case 'file': {
       const blob = await store.getBlob(op.blobId);
       if (!blob) throw Object.assign(new Error('The photo is no longer on the phone'), { response: { status: 410 } });
@@ -105,10 +122,15 @@ async function send(item: OutboxItem, client: AxiosInstance, store: CourtStore):
 }
 
 /** Show a sent item on the saved case at once (the next saving run refreshes it). */
-async function reflect(store: CourtStore, op: OutboxOp): Promise<void> {
+async function reflect(store: CourtStore, op: OutboxOp, result?: unknown): Promise<void> {
   const rec = await store.get<SavedCase>(`case:${op.caseId}`);
   if (!rec) return;
   const v = rec.value;
+  if (op.kind === 'draft-edit') {
+    const saved = result as SavedDraft | undefined;
+    // The new version becomes the base for the next offline edit (no false clash).
+    v.drafts = v.drafts.map((d) => (d.id === op.draftId ? { ...d, editedHtml: op.editedHtml, bodyText: op.bodyText, updatedAt: saved?.updatedAt ?? d.updatedAt } : d));
+  }
   if (op.kind === 'task-done') v.tasks = v.tasks.filter((t) => t.id !== op.taskId);
   if (op.kind === 'note' || (op.kind === 'next-date' && op.note)) {
     const body = op.kind === 'note' ? op.body : op.note!;
@@ -131,11 +153,17 @@ export function flush(store: CourtStore, client: AxiosInstance, online: () => bo
         if (item.state !== 'waiting') continue;
         if (!online()) break;
         try {
-          await send(item, client, store);
-          await reflect(store, item.op).catch(() => undefined);
+          const result = await send(item, client, store);
+          await reflect(store, item.op, result).catch(() => undefined);
           await store.remove([keyOf(item.id)]);
           sent += 1;
         } catch (err) {
+          const res = (err as { response?: { status?: number; data?: { error?: string; current?: TheirVersion } } }).response;
+          if (res?.status === 409 && res.data?.error === 'draft_changed' && res.data.current) {
+            // Changed by someone else since this edit began: keep both, the advocate picks.
+            await store.put({ key: keyOf(item.id), kind: 'outbox', caseId: item.op.caseId, value: { ...item, state: 'clash', theirs: res.data.current } });
+            continue;
+          }
           if (retryable(err)) break;
           await store.put({ key: keyOf(item.id), kind: 'outbox', caseId: item.op.caseId, value: { ...item, state: 'failed', error: reason(err) } });
         }
@@ -154,4 +182,33 @@ export function flush(store: CourtStore, client: AxiosInstance, online: () => bo
 export async function retry(store: CourtStore, item: OutboxItem): Promise<void> {
   await store.put({ key: keyOf(item.id), kind: 'outbox', caseId: item.op.caseId, value: { ...item, state: 'waiting', error: undefined } });
   await refreshCounts(store);
+}
+
+/** A draft changed by someone else: keep mine (send over theirs) or keep theirs
+ *  (drop my edit and show their version on the phone). */
+export async function resolveClash(store: CourtStore, item: OutboxItem, keep: 'mine' | 'theirs'): Promise<void> {
+  if (item.op.kind !== 'draft-edit') return;
+  if (keep === 'mine') {
+    await store.put({ key: keyOf(item.id), kind: 'outbox', caseId: item.op.caseId, value: { ...item, state: 'waiting', theirs: undefined, op: { ...item.op, base: null } } });
+  } else {
+    const op = item.op;
+    const theirs = item.theirs;
+    const rec = await store.get<SavedCase>(`case:${op.caseId}`);
+    if (rec && theirs) {
+      rec.value.drafts = rec.value.drafts.map((d) => (d.id === op.draftId ? { ...d, ...theirs } : d));
+      await store.put({ key: rec.key, kind: 'case', caseId: op.caseId, value: rec.value });
+    }
+    await store.remove([keyOf(item.id)]);
+  }
+  await refreshCounts(store);
+}
+
+/** A second offline edit of the same draft replaces the waiting one (same
+ *  starting version), so it never looks like someone else's change. */
+export async function enqueueDraftEdit(store: CourtStore, op: Extract<OutboxOp, { kind: 'draft-edit' }>): Promise<OutboxItem> {
+  const waiting = (await listOutbox(store, op.caseId)).find((i) => i.state === 'waiting' && i.op.kind === 'draft-edit' && i.op.draftId === op.draftId);
+  if (!waiting || waiting.op.kind !== 'draft-edit') return enqueue(store, op);
+  const merged: OutboxItem = { ...waiting, op: { ...op, base: waiting.op.base } };
+  await store.put({ key: keyOf(waiting.id), kind: 'outbox', caseId: op.caseId, value: merged });
+  return merged;
 }
