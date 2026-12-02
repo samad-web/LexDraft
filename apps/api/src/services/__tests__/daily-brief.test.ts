@@ -8,11 +8,11 @@ const brief = (p: Partial<UserBrief> = {}): UserBrief => ({ today: [], tomorrow:
 describe('AC1 morning brief lists today', () => {
   it('names hearings today with times and counts tomorrow and work', () => {
     expect(composeMorning(brief({ today: [h('Ravi v. State', '10:30'), h('Kumar v. Union')], tomorrow: [h('A v. B')], tasksDue: 2, tasksOverdue: 1, remindersToday: 1 })))
-      .toEqual({ title: 'Today: 2 hearings', body: 'Ravi v. State (10:30) · Kumar v. Union. Tomorrow: 1 hearing. 2 tasks due today, 1 overdue, 1 reminder today.' });
+      .toEqual({ title: 'Today: 2 hearings', body: 'Ravi v. State (10:30) · Kumar v. Union. Tomorrow: 1 hearing. 2 tasks due today, 1 overdue, 1 reminder today. Open DifAi to save them for court.' });
   });
   it('caps the list at three names', () => {
     const t = composeMorning(brief({ today: ['A', 'B', 'C', 'D', 'E'].map((x) => h(x)) }));
-    expect(t?.body).toBe('A · B · C · +2 more.');
+    expect(t?.body).toBe('A · B · C · +2 more. Open DifAi to save them for court.');
   });
 });
 
@@ -35,8 +35,16 @@ describe('AC2 quiet day', () => {
 describe('AC3 evening brief', () => {
   it('lists tomorrow with time and court; none when tomorrow is empty', () => {
     expect(composeEvening(brief({ tomorrow: [h('Ravi v. State', '10:30', 'Madras HC'), h('Meena v. Rajesh')] })))
-      .toEqual({ title: 'Tomorrow: 2 hearings', body: 'Ravi v. State (10:30, Madras HC) · Meena v. Rajesh.' });
+      .toEqual({ title: 'Tomorrow: 2 hearings', body: 'Ravi v. State (10:30, Madras HC) · Meena v. Rajesh. Open DifAi to save them for court.' });
     expect(composeEvening(brief({ today: [h('X')] }))).toBeNull();
+  });
+});
+
+describe('court-mode-prepare: brief nudge', () => {
+  it('asks to open DifAi only on days with hearings (opening saves the cases for court)', () => {
+    expect(composeMorning(brief({ today: [h('A v. B')] }))?.body).toMatch(/Open DifAi to save them for court\.$/);
+    expect(composeMorning(brief({ tasksOverdue: 3 }))?.body).not.toMatch(/Open DifAi/);
+    expect(composeEvening(brief({ tomorrow: [h('A v. B')] }))?.body).toMatch(/Open DifAi to save them for court\.$/);
   });
 });
 

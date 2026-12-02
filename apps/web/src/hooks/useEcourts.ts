@@ -1101,3 +1101,22 @@ export function useSubmitCnrCaptcha() {
       api.post<EcourtsCnrCaptchaResult>(`/ecourts/live/session/${sessionId}/cnr/captcha`, { captchaCode, cino }),
   });
 }
+
+// ---- Latest order (case Overview snapshot + Court Mode saving) --------------
+
+/** eCourts dates come as yyyy-mm-dd or dd-mm-yyyy; sortable yyyymmdd. */
+function orderSortKey(d: string): string {
+  const s = String(d ?? '').trim();
+  if (!s || s.startsWith('0000')) return '';
+  const iso = /^(\d{4})-(\d{2})-(\d{2})/.exec(s);
+  if (iso) return `${iso[1]}${iso[2]}${iso[3]}`;
+  const m = /^(\d{2})-(\d{2})-(\d{4})$/.exec(s);
+  return m ? `${m[3]}${m[2]}${m[1]}` : '';
+}
+
+/** The most recent dated order among final, interim and last orders. */
+export function latestOrder(orders: Array<EcourtsOrder | null | undefined>): EcourtsOrder | null {
+  return orders
+    .filter((o): o is EcourtsOrder => Boolean(orderDateOf(o)))
+    .sort((a, b) => orderSortKey(orderDateOf(b)).localeCompare(orderSortKey(orderDateOf(a))))[0] ?? null;
+}

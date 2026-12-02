@@ -1,4 +1,4 @@
-import { orderDateOf, useEcourtsCnr, type Court, type EcourtsOrder } from '@/hooks/useEcourts';
+import { latestOrder, orderDateOf, useEcourtsCnr, type Court } from '@/hooks/useEcourts';
 
 // =============================================================================
 // The eCourts essentials of a linked matter, at the top of its Overview: what
@@ -13,17 +13,6 @@ function dmy(v: string | null | undefined): string {
   if (!s || s.startsWith('0000')) return '';
   const iso = /^(\d{4})-(\d{2})-(\d{2})/.exec(s);
   return iso ? `${iso[3]}-${iso[2]}-${iso[1]}` : s;
-}
-
-function sortKey(d: string): string {
-  const m = /^(\d{2})-(\d{2})-(\d{4})$/.exec(dmy(d));
-  return m ? `${m[3]}${m[2]}${m[1]}` : '';
-}
-
-function latestOrder(orders: Array<EcourtsOrder | null | undefined>): EcourtsOrder | null {
-  return orders
-    .filter((o): o is EcourtsOrder => Boolean(orderDateOf(o)))
-    .sort((a, b) => sortKey(orderDateOf(b)).localeCompare(sortKey(orderDateOf(a))))[0] ?? null;
 }
 
 function ago(iso: string): string {

@@ -53,6 +53,9 @@ function workLine(b: UserBrief): string[] {
 }
 
 /** 07:00 brief, or null when there is nothing useful to say. */
+/** court-mode-prepare: the app saves cases for court whenever it is opened with signal. */
+export const COURT_NUDGE = 'Open DifAi to save them for court';
+
 export function composeMorning(b: UserBrief): BriefText | null {
   const work = workLine(b);
   if (b.today.length === 0 && b.tomorrow.length === 0 && !b.next && work.length === 0) return null;
@@ -68,13 +71,15 @@ export function composeMorning(b: UserBrief): BriefText | null {
     else if (b.next) parts.push(`Next: ${b.next.label} on ${fmtDay(b.next.day)}`);
   }
   if (work.length > 0) parts.push(work.join(', '));
+  // Court Mode: opening the app with signal saves today's cases for court.
+  if (b.today.length > 0) parts.push(COURT_NUDGE);
   return { title, body: parts.join('. ') + '.' };
 }
 
 /** Evening brief: tomorrow's hearings, or null when there are none. */
 export function composeEvening(b: UserBrief): BriefText | null {
   if (b.tomorrow.length === 0) return null;
-  return { title: `Tomorrow: ${plural(b.tomorrow.length, 'hearing')}`, body: `${names(b.tomorrow, true)}.` };
+  return { title: `Tomorrow: ${plural(b.tomorrow.length, 'hearing')}`, body: `${names(b.tomorrow, true)}. ${COURT_NUDGE}.` };
 }
 
 interface HearingRow { firm_id: string; case_id: string | null; label: string; day: string; time: string | null; court: string | null; owner: string | null }

@@ -1,5 +1,7 @@
 # court-mode-prepare
 
+**Status:** BUILT 2026-12-02 on feat/court-mode (not deployed). Built differently: a file that waits for Wi-Fi uses none of the case limit; a document shared by two cases is stored once under the first case (cleanup may drop it, the next run fetches it again); the "Keep for court" / "Always keep" lists are phone settings (screens come with court-mode-reader).
+
 ## Purpose
 Keep the cases the advocate will need in court on the phone, saved automatically while there is still internet.
 

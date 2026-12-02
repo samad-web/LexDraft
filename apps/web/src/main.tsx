@@ -27,6 +27,7 @@ import { registerPushWorker } from './hooks/usePush';
 import { initAppUpdate } from './lib/app-update';
 import { initConnectivity } from './lib/connectivity';
 import { initCourtStore } from './lib/court/store';
+import { initAutoPrepare } from './lib/court/auto-prepare';
 import { OfflineDialog } from './components/OfflineDialog';
 
 hydrateUIAttributes();
@@ -43,6 +44,7 @@ initAppUpdate();
 // Court Mode: decide by itself when the signal is gone or lagging.
 initConnectivity();
 initCourtStore();
+initAutoPrepare();
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
