@@ -1,4 +1,10 @@
 # Testing
+## court-mode-outbox — 2026-12-02
+- API idempotency.test.ts (5): first runs, retry with same key replays (no second create); other user's same key is separate; retry while running → 409; failed request frees the key; no key/GET/bad key. Pass.
+- Real Postgres (local DB, migration 0126 applied LOCALLY only): same note POSTed twice with one key → 2nd answer `Idempotent-Replay: true`, exactly 1 note.
+- Web court-outbox.test.ts (9): note + reminder sent oldest first with keys; signal drops mid-way → rest kept, retry reuses keys; refused → "failed" with reason, Try again / Delete; next date = hearing (+ note), status from date at send; task done = move to Done; photo = document + fresh upload link + PUT + finalize, then removed from the phone; nightly cleanup keeps unsent writes and waiting photos; bar shows waiting/sent counts; sign-out warning wording. Pass.
+- Fixed during regression: sign-out now asked useConfirm → crashed outside ConfirmProvider (play-sign-in-only.test). Added useConfirmOrNative (falls back to the browser confirm). Web suite: all pass except pre-existing password-rule.
+- NOT yet: device run of the outbox (write offline on the phone → reconnect → sent) — with the final device pass before launch.
 ## court-mode-reference (formats) + app-install (resume) — 2026-12-02
 - API format-files.test.ts (5): Word+PDF for a form; many phones at once = one engine build + one conversion; rebuilt after 24 h; unknown → 404, needs facts → 409 without conversion; failed conversion not cached. Pass.
 - Web court-formats.test.ts (4): all formats kept, second run fetches none, removed forms dropped; offline open (Word + PDF + list) from the phone, unsaved one says so; online unsaved → shared copy, kept; nightly case cleanup never removes formats (fixed cleanup: files of no case were removable). app-update.test.ts +1: apply on return after 30 min, not under 30, not with typed text. All pass.

@@ -4,6 +4,8 @@ import { api } from '@/lib/api';
 import { useAuthStore } from '@/store/auth';
 import { useUIStore } from '@/store/ui';
 import { isMfaChallenge, type SignInResult } from '@/lib/auth-types';
+import { useOutbox } from '@/lib/court/outbox';
+import { useConfirmOrNative } from '@/components/ConfirmDialog';
 
 /**
  * Auth mutations always wipe the React Query cache before swapping the session.
@@ -221,11 +223,30 @@ export function useDemoRequest() {
   });
 }
 
+/** court-mode-outbox: the warning before sign-out deletes unsent offline work. */
+export function unsentWarning(n: number) {
+  if (n <= 0) return null;
+  const one = n === 1;
+  return {
+    title: 'Changes not sent yet',
+    message: `${n} change${one ? '' : 's'} written offline ${one ? 'has' : 'have'} not reached DifAi yet. Signing out deletes ${one ? 'it' : 'them'} from this phone. Connect to the internet first to send ${one ? 'it' : 'them'}.`,
+    confirmLabel: 'Sign out anyway',
+    cancelLabel: 'Stay signed in',
+    danger: true,
+  };
+}
+
 export function useSignOut() {
   const clear = useAuthStore((s) => s.clear);
   const setForceMfaEnrollment = useUIStore((s) => s.setForceMfaEnrollment);
   const qc = useQueryClient();
-  return () => {
+  const confirm = useConfirmOrNative();
+  return async () => {
+    // court-mode-outbox: sign-out deletes everything saved on the phone, unsent
+    // notes and photos included, so say so first.
+    const { pending, failed } = useOutbox.getState();
+    const warning = unsentWarning(pending + failed);
+    if (warning && !(await confirm(warning))) return;
     void api.post('/auth/sign-out').catch(() => undefined);
     qc.clear();
     clear();

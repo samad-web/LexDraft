@@ -5,6 +5,7 @@ import { EmptyState, Icon } from '@lexdraft/ui';
 import { PageHeader } from '@/components/PageHeader';
 import { Modal } from '@/components/Modal';
 import { FileView } from '@/components/FileView';
+import { CourtWrite, write } from '@/components/court/CourtWrite';
 import { useNet } from '@/lib/connectivity';
 import { getStore, localDay, type CaseMeta } from '@/lib/court/store';
 import { usePrep, runPrepare, prepApi } from '@/lib/court/auto-prepare';
@@ -181,6 +182,8 @@ export function CourtCaseView() {
       {problem && <p className="body-sm" role="alert">{problem}</p>}
       {s.state === 'partial' && <p className="body-sm muted">Partly saved: some items below couldn’t be saved.</p>}
 
+      <CourtWrite caseId={id} caseTitle={s.case.title} court={s.case.court} />
+
       <section className="card" style={{ padding: 16, marginTop: 12 }}>
         <h2 className="eyebrow">Case</h2>
         <dl className="col" style={{ gap: 4, margin: '8px 0 0' }}>
@@ -259,7 +262,12 @@ export function CourtCaseView() {
         <section className="card" style={{ padding: 16, marginTop: 12 }}>
           <h2 className="eyebrow">Notes, tasks and limitation</h2>
           {s.limitations.map((l) => <p key={l.id} className="body-sm">Limitation: {l.filingType} by {l.deadline} ({l.forum})</p>)}
-          {s.tasks.map((t) => <p key={t.id} className="body-sm">Task: {t.title}{t.due ? ` · due ${t.due}` : ''}</p>)}
+          {s.tasks.map((t) => (
+            <div key={t.id} className="row" style={{ justifyContent: 'space-between', gap: 8 }}>
+              <p className="body-sm" style={{ margin: 0 }}>Task: {t.title}{t.due ? ` · due ${t.due}` : ''}</p>
+              <button type="button" className="btn btn-sm" onClick={() => void write({ kind: 'task-done', caseId: id, taskId: t.id, title: t.title }).then(refresh)}>Done</button>
+            </div>
+          ))}
           {s.notes.map((n) => <p key={n.id} className="body-sm" style={{ whiteSpace: 'pre-wrap' }}>{n.title ? `${n.title}: ` : ''}{n.body}</p>)}
         </section>
       )}

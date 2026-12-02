@@ -2,14 +2,22 @@
 // (they open the app), the signal coming back when today isn't saved yet, and
 // the "Get ready for court" button. The advocate never has to remember.
 import { create } from 'zustand';
-import { api } from '@/lib/api';
+import { api, apiClient } from '@/lib/api';
 import { useAuthStore } from '@/store/auth';
 import { isOffline, useNet } from '@/lib/connectivity';
 import { getStore, localDay } from './store';
 import { prepare, STATUS_KEY, type PrepStatus, type PrepareApi } from './prepare';
 import { saveAllFormats } from './formats';
+import { flush, listOutbox, useOutbox } from './outbox';
 
 export const AUTO_EVERY_MS = 2 * 60 * 60_000;
+
+/** Send what's waiting in the outbox (signed in, online). */
+export async function sendWaiting(): Promise<number> {
+  if (!useAuthStore.getState().token || isOffline()) return 0;
+  const store = await getStore();
+  return store ? flush(store, apiClient).catch(() => 0) : 0;
+}
 
 interface PrepStore { running: boolean; last: PrepStatus | null }
 export const usePrep = create<PrepStore>(() => ({ running: false, last: null }));
@@ -48,6 +56,7 @@ export async function runPrepare(force = false): Promise<PrepStatus | null> {
   const run = async () => {
     usePrep.setState({ running: true });
     try {
+      await flush(store, apiClient).catch(() => undefined); // send what was written offline first
       const status = await prepare({ store, api: prepApi, userId: user.id, onWifi: onWifi(), stillOnline: () => !isOffline() });
       usePrep.setState({ last: status });
       // Formats open offline too: keep every one (only missing ones are fetched).
@@ -70,6 +79,14 @@ export function initAutoPrepare(): void {
   started = true;
   setTimeout(() => { void runPrepare(); }, 3_000); // after the first screen has its data
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') void runPrepare(); });
-  useNet.subscribe((s, prev) => { if (prev.status === 'offline' && s.status === 'online') void runPrepare(); });
+  useNet.subscribe((s, prev) => {
+    if (prev.status === 'online' && s.status === 'offline') useOutbox.setState({ lastSent: 0 });
+    if (prev.status === 'offline' && s.status === 'online') void sendWaiting().then(() => runPrepare());
+  });
+  // Writes made offline go out as soon as there is signal, also between saving runs.
+  setInterval(() => { void sendWaiting(); }, 30_000);
+  void getStore().then((st) => st && listOutbox(st).then((items) => useOutbox.setState({
+    pending: items.filter((i) => i.state === 'waiting').length, failed: items.filter((i) => i.state === 'failed').length,
+  })));
   useAuthStore.subscribe((s, prev) => { if (s.token && !prev.token) void runPrepare(); });
 }

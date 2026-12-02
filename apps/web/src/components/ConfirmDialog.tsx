@@ -203,6 +203,13 @@ export function useConfirm(): ConfirmFn {
   return ctx;
 }
 
+/** Like `useConfirm`, but safe anywhere: outside ConfirmProvider it falls back to
+ *  the browser's own confirm box (used by sign-out, which many screens call). */
+export function useConfirmOrNative(): ConfirmFn {
+  const ctx = useContext(ConfirmCtx);
+  return ctx ?? (async (o) => window.confirm([o.title, o.message].filter(Boolean).join('\n\n')));
+}
+
 /** Returns `(options) => Promise<void>` — resolves when the user dismisses the
  *  alert. Throws if used outside ConfirmProvider. */
 export function useAlert(): AlertFn {

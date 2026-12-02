@@ -1,0 +1,157 @@
+// court-mode-outbox: what the advocate writes in court is kept on the phone and
+// sent once the signal is back — each item exactly once (Idempotency-Key, server
+// migration 0126), oldest first. All items are additions (a note, a hearing for
+// the next date, a reminder, a photo, a task moved to Done), so nothing anyone
+// else wrote is ever overwritten.
+import { create } from 'zustand';
+import type { AxiosInstance } from 'axios';
+import { isOffline } from '@/lib/connectivity';
+import { localDay, type CourtStore, type StoredRecord } from './store';
+import type { SavedCase } from './prepare';
+
+export type OutboxOp =
+  | { kind: 'note'; caseId: string; body: string }
+  | { kind: 'next-date'; caseId: string; caseTitle: string; date: string; time: string; court: string; purpose: string; note?: string }
+  | { kind: 'reminder'; caseId: string; title: string; remindAt: string; note?: string }
+  | { kind: 'task-done'; caseId: string; taskId: string; title: string }
+  | { kind: 'file'; caseId: string; caseTitle: string; name: string; mime: string; size: number; blobId: string };
+
+export interface OutboxItem {
+  id: string;
+  op: OutboxOp;
+  createdAt: number;
+  state: 'waiting' | 'failed';
+  error?: string;
+}
+
+interface OutboxState { pending: number; failed: number; lastSent: number }
+export const useOutbox = create<OutboxState>(() => ({ pending: 0, failed: 0, lastSent: 0 }));
+
+const keyOf = (id: string) => `outbox:${id}`;
+export const hearingStatus = (date: string, today: string): 'today' | 'upcoming' | 'past' =>
+  date === today ? 'today' : date > today ? 'upcoming' : 'past';
+const newId = () => (crypto.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(16).slice(2)}`).replace(/[^A-Za-z0-9_-]/g, '');
+
+export async function listOutbox(store: CourtStore, caseId?: string): Promise<OutboxItem[]> {
+  const rows = await store.list<OutboxItem>('outbox', caseId);
+  return rows.map((r) => r.value).sort((a, b) => a.createdAt - b.createdAt);
+}
+
+async function refreshCounts(store: CourtStore): Promise<void> {
+  const items = await listOutbox(store);
+  useOutbox.setState({ pending: items.filter((i) => i.state === 'waiting').length, failed: items.filter((i) => i.state === 'failed').length });
+}
+
+/** Keep a write on the phone; it is sent now if there is signal, else later. */
+export async function enqueue(store: CourtStore, op: OutboxOp): Promise<OutboxItem> {
+  const item: OutboxItem = { id: newId(), op, createdAt: Date.now(), state: 'waiting' };
+  await store.put({ key: keyOf(item.id), kind: 'outbox', caseId: op.caseId, value: item });
+  await refreshCounts(store);
+  return item;
+}
+
+/** Remove a failed item the advocate decided not to send. Its photo goes too. */
+export async function discard(store: CourtStore, item: OutboxItem): Promise<void> {
+  if (item.op.kind === 'file') await store.removeBlobs([item.op.blobId]);
+  await store.remove([keyOf(item.id)]);
+  await refreshCounts(store);
+}
+
+/** Retryable = keep it waiting (no signal, server busy, still running). */
+function retryable(err: unknown): boolean {
+  const status = (err as { response?: { status?: number } })?.response?.status;
+  return !status || status >= 500 || status === 408 || status === 409 || status === 429;
+}
+function reason(err: unknown): string {
+  const e = err as { response?: { data?: { error?: string } }; message?: string };
+  return e.response?.data?.error || e.message || 'Could not be sent';
+}
+
+/** Send one item. Several requests of one item each get their own key. */
+async function send(item: OutboxItem, client: AxiosInstance, store: CourtStore): Promise<void> {
+  const post = <T>(suffix: string, path: string, body: unknown) =>
+    client.post<T>(`/api${path}`, body, { headers: { 'Idempotency-Key': `${item.id}-${suffix}` } }).then((r) => r.data);
+  const op = item.op;
+  switch (op.kind) {
+    case 'note':
+      await post('n', '/case-notes', { caseId: op.caseId, body: op.body });
+      return;
+    case 'next-date':
+      // Status follows the date as of sending (the server checks they agree), so a
+      // next date written in court and sent days later is still accepted.
+      await post('h', '/hearings', { case: op.caseTitle, caseId: op.caseId, date: op.date, time: op.time, court: op.court, purpose: op.purpose, status: hearingStatus(op.date, localDay()) });
+      if (op.note) await post('n', '/case-notes', { caseId: op.caseId, body: op.note });
+      return;
+    case 'reminder':
+      await post('r', '/reminders', { caseId: op.caseId, title: op.title, remindAt: op.remindAt, ...(op.note ? { note: op.note } : {}) });
+      return;
+    case 'task-done':
+      await post('t', `/tasks/${op.taskId}/move`, { to: 'done' });
+      return;
+    case 'file': {
+      const blob = await store.getBlob(op.blobId);
+      if (!blob) throw Object.assign(new Error('The photo is no longer on the phone'), { response: { status: 410 } });
+      const doc = await post<{ id: string }>('d', '/documents', { name: op.name, type: op.mime.startsWith('audio/') ? 'Voice note' : 'Photo', updated: '', case: op.caseTitle });
+      // No key here: upload links expire in 15 min, so a retry needs a fresh one
+      // (asking for a link creates nothing on the server).
+      const up = (await client.post<{ uploadUrl: string; storageKey: string; requiredContentType?: string }>('/api/documents/upload-url', { fileName: op.name, fileMime: op.mime, fileSize: op.size })).data;
+      const put = await fetch(up.uploadUrl, { method: 'PUT', headers: { 'Content-Type': up.requiredContentType || op.mime }, body: new Blob([blob.bytes as BlobPart], { type: op.mime }) });
+      if (!put.ok) throw Object.assign(new Error(`upload ${put.status}`), { response: { status: put.status } });
+      await post('f', `/documents/${doc.id}/finalize`, { storageKey: up.storageKey, fileName: op.name, fileMime: op.mime, fileSize: op.size });
+      await store.removeBlobs([op.blobId]);
+      return;
+    }
+  }
+}
+
+/** Show a sent item on the saved case at once (the next saving run refreshes it). */
+async function reflect(store: CourtStore, op: OutboxOp): Promise<void> {
+  const rec = await store.get<SavedCase>(`case:${op.caseId}`);
+  if (!rec) return;
+  const v = rec.value;
+  if (op.kind === 'task-done') v.tasks = v.tasks.filter((t) => t.id !== op.taskId);
+  if (op.kind === 'note' || (op.kind === 'next-date' && op.note)) {
+    const body = op.kind === 'note' ? op.body : op.note!;
+    v.notes = [{ id: `sent-${Date.now()}`, caseId: op.caseId, authorId: '', authorName: 'You', visibility: 'shared', source: 'typed', body, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() } as SavedCase['notes'][number], ...v.notes];
+  }
+  await store.put({ key: rec.key, kind: 'case', caseId: op.caseId, value: v } as StoredRecord<SavedCase>);
+}
+
+let flushing: Promise<number> | null = null;
+
+/** Send everything waiting, oldest first. Stops at the first item that can't go
+ *  yet (no signal); an item the server refuses is kept as "failed" with the
+ *  reason, never silently dropped. Returns how many were sent. */
+export function flush(store: CourtStore, client: AxiosInstance, online: () => boolean = () => !isOffline()): Promise<number> {
+  if (flushing) return flushing;
+  flushing = (async () => {
+    let sent = 0;
+    try {
+      for (const item of await listOutbox(store)) {
+        if (item.state !== 'waiting') continue;
+        if (!online()) break;
+        try {
+          await send(item, client, store);
+          await reflect(store, item.op).catch(() => undefined);
+          await store.remove([keyOf(item.id)]);
+          sent += 1;
+        } catch (err) {
+          if (retryable(err)) break;
+          await store.put({ key: keyOf(item.id), kind: 'outbox', caseId: item.op.caseId, value: { ...item, state: 'failed', error: reason(err) } });
+        }
+      }
+    } finally {
+      await refreshCounts(store);
+      if (sent) useOutbox.setState({ lastSent: sent });
+      flushing = null;
+    }
+    return sent;
+  })();
+  return flushing;
+}
+
+/** Try a failed item again (e.g. after fixing nothing: the server may have recovered). */
+export async function retry(store: CourtStore, item: OutboxItem): Promise<void> {
+  await store.put({ key: keyOf(item.id), kind: 'outbox', caseId: item.op.caseId, value: { ...item, state: 'waiting', error: undefined } });
+  await refreshCounts(store);
+}
