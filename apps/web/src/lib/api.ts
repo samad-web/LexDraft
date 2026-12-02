@@ -4,6 +4,7 @@ import { useAuthStore } from '@/store/auth';
 import { useUIStore } from '@/store/ui';
 import { nativeErrorCopy } from './play-policy';
 import { apiBase } from './origin';
+import { noteNetworkTrouble, SLOW_REQUEST_MS } from './connectivity';
 
 interface CapErrorPayload {
   error?: string;
@@ -25,26 +26,41 @@ export const apiClient = axios.create({
   withCredentials: false,
 });
 
+// AI calls change the credit balance: refresh the meter after each one.
+const AI_PATHS = /\/(drafting|research|matter-chat|matter-intel|mock-arguments|reviews?|diary-assistant|title-reports|firm-formats|credits)\b/;
+
+// court-mode-connectivity: a read still waiting after 5 s means the signal is
+// lagging, so check the connection (AI calls are slow by nature: never counted).
+type TimedConfig = { slowTimer?: ReturnType<typeof setTimeout> };
+const stopTimer = (config: unknown) => {
+  const c = config as TimedConfig | undefined;
+  if (c?.slowTimer) clearTimeout(c.slowTimer);
+};
+
 apiClient.interceptors.request.use((config) => {
   const token = useAuthStore.getState().token;
   if (token) {
     config.headers = config.headers ?? {};
     (config.headers as Record<string, string>).Authorization = `Bearer ${token}`;
   }
+  if ((config.method ?? 'get') === 'get' && !AI_PATHS.test(config.url ?? '')) {
+    (config as TimedConfig).slowTimer = setTimeout(noteNetworkTrouble, SLOW_REQUEST_MS);
+  }
   return config;
 });
 
-// AI calls change the credit balance: refresh the meter after each one.
-const AI_PATHS = /\/(drafting|research|matter-chat|matter-intel|mock-arguments|reviews?|diary-assistant|title-reports|firm-formats|credits)\b/;
-
 apiClient.interceptors.response.use(
   (r) => {
+    stopTimer(r.config);
     if (r.config.method === 'post' && AI_PATHS.test(r.config.url ?? '')) {
       void queryClient.invalidateQueries({ queryKey: ['credits'] });
     }
     return r;
   },
   (err: AxiosError<CapErrorPayload>) => {
+    stopTimer(err.config);
+    // No answer at all (no signal, DNS, refused): check the connection.
+    if (!err.response && !axios.isCancel(err)) noteNetworkTrouble();
     const status = err.response?.status;
     const code = err.response?.data?.code ?? '';
     const payload = err.response?.data;

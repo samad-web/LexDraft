@@ -1,5 +1,7 @@
 # court-mode-connectivity
 
+**Status:** BUILT 2026-12-02 on feat/court-mode (not deployed). Built differently: writes (mutations) use networkMode "always" so they fail at once offline and the popup explains, instead of silently running later (the outbox feature handles offline writes on purpose). Bar is ink (black & white rule), replacing the amber one.
+
 ## Purpose
 Court halls show one bar and nothing loads. DifAi must decide by itself that it is offline, switch to Court Mode, and switch back only when the signal is steady.
 

@@ -10,6 +10,9 @@ export const queryClient = new QueryClient({
     },
     mutations: {
       retry: 0,
+      // court-mode-connectivity: a write tried offline fails at once and the
+      // offline popup explains, instead of silently waiting and running later.
+      networkMode: 'always',
     },
   },
 });

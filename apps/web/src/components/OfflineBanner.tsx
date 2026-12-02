@@ -1,30 +1,33 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Icon } from '@lexdraft/ui';
+import { useNet } from '@/lib/connectivity';
 
-/**
- * Sticky banner that surfaces when the browser reports an offline state.
- * Uses the `online`/`offline` window events. Note that `navigator.onLine`
- * is a soft signal — it can be true while the API is unreachable, and
- * false in some VPN edge cases. Treat the banner as a hint, not a
- * guarantee. Real failures still bubble through API error states.
- */
+export const BACK_ONLINE_MS = 4_000;
+
+/** Text for the thin bar at the top (court-mode-connectivity). */
+export function bannerText(status: 'online' | 'offline', justBack: boolean): string | null {
+  if (status === 'offline') return 'Offline. Saved cases still open. Turn on mobile data to use everything.';
+  return justBack ? 'Back online' : null;
+}
+
+/** Thin bar while DifAi is offline (no signal or lagging); "Back online" for
+ *  a few seconds when the connection is steady again. */
 export function OfflineBanner() {
-  const [online, setOnline] = useState<boolean>(() =>
-    typeof navigator === 'undefined' ? true : navigator.onLine,
-  );
+  const status = useNet((s) => s.status);
+  const [justBack, setJustBack] = useState(false);
+  const was = useRef(status);
 
   useEffect(() => {
-    const onUp = () => setOnline(true);
-    const onDown = () => setOnline(false);
-    window.addEventListener('online', onUp);
-    window.addEventListener('offline', onDown);
-    return () => {
-      window.removeEventListener('online', onUp);
-      window.removeEventListener('offline', onDown);
-    };
-  }, []);
+    const cameBack = was.current === 'offline' && status === 'online';
+    was.current = status;
+    if (!cameBack) return undefined;
+    setJustBack(true);
+    const t = setTimeout(() => setJustBack(false), BACK_ONLINE_MS);
+    return () => clearTimeout(t);
+  }, [status]);
 
-  if (online) return null;
+  const text = bannerText(status, justBack);
+  if (!text) return null;
 
   return (
     <div
@@ -34,20 +37,19 @@ export function OfflineBanner() {
         position: 'sticky',
         top: 0,
         zIndex: 60,
-        background: 'var(--warning)',
-        color: '#0A0A0A',
-        padding: '8px 16px',
+        background: 'var(--bg-inverse)',
+        color: 'var(--bg-base)',
+        padding: '6px 16px',
         fontSize: 13,
         fontWeight: 500,
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        gap: 10,
-        boxShadow: '0 2px 8px rgba(0, 0, 0, 0.12)',
+        gap: 8,
       }}
     >
-      <Icon name="globe" size={14} />
-      <span>You&rsquo;re offline, so some actions may not save until your connection returns.</span>
+      <Icon name={status === 'offline' ? 'globe' : 'check'} size={14} />
+      <span>{text}</span>
     </div>
   );
 }

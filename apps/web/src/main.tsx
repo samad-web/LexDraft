@@ -25,6 +25,8 @@ import './styles/chambers/ai.css';
 import './styles/chambers/firm.css';
 import { registerPushWorker } from './hooks/usePush';
 import { initAppUpdate } from './lib/app-update';
+import { initConnectivity } from './lib/connectivity';
+import { OfflineDialog } from './components/OfflineDialog';
 
 hydrateUIAttributes();
 document.documentElement.dataset.ui = uiFor(window.location.pathname);
@@ -37,6 +39,8 @@ initLock();
 // Android app: carries its own files and updates itself (court-mode-app-install).
 if (!(window as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor?.isNativePlatform?.()) registerPushWorker();
 initAppUpdate();
+// Court Mode: decide by itself when the signal is gone or lagging.
+initConnectivity();
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
@@ -55,6 +59,7 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
               <App />
             </AppLock>
             <Splash />
+            <OfflineDialog />
           </ConfirmProvider>
         </ErrorBoundary>
       </BrowserRouter>
