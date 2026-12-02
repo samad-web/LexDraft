@@ -1,19 +1,15 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 
-// Android shell that loads the live website, so every web deploy reaches the
-// app on its next open without a Play release (user's choice, 2026-11-04).
-// Only native changes (plugins, permissions, icon) need a new APK/AAB. The
-// bundled dist/ (built with --mode mobile) now only supplies offline.html.
+// The Android app carries its own copy of DifAi (dist/, built with --mode
+// mobile) so it opens with no signal in court, and updates itself from the
+// live site when online (lib/app-update.ts; owner 2026-12-02, replacing the
+// 2026-11-04 live-site shell). It runs at https://localhost: prod CORS allows
+// it, and API calls go to the live site (lib/origin.ts).
 const config: CapacitorConfig = {
   appId: 'in.sirahdigital.difai',
   appName: 'DifAi',
   webDir: 'dist',
   backgroundColor: '#ffffff',
-  server: {
-    url: 'https://difai.sirahdigital.in',
-    // Served from the APK when the site can't be reached (offline, 5xx).
-    errorPath: 'offline.html',
-  },
   plugins: {
     SystemBars: {
       // The app is locked to a light theme: dark status-bar icons, and the

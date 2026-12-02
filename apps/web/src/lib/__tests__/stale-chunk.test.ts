@@ -32,6 +32,12 @@ describe('stale code files after a deploy', () => {
     expect(reload).toHaveBeenCalledTimes(1);
   });
 
+  it('court-mode-app-install: never reloads while offline (it would land on the browser offline page)', () => {
+    vi.stubGlobal('navigator', { onLine: false });
+    expect(reloadForStaleChunk(new TypeError('Failed to fetch dynamically imported module'), 1_000_000)).toBe(false);
+    expect(reload).not.toHaveBeenCalled();
+  });
+
   it('does not loop: a second failure within 30 s shows the error instead', () => {
     reloadForStaleChunk(new TypeError('Failed to fetch dynamically imported module'), 1_000_000);
     expect(reloadForStaleChunk(new TypeError('Failed to fetch dynamically imported module'), 1_010_000)).toBe(false);

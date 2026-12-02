@@ -24,6 +24,7 @@ import './styles/chambers/clients.css';
 import './styles/chambers/ai.css';
 import './styles/chambers/firm.css';
 import { registerPushWorker } from './hooks/usePush';
+import { initAppUpdate } from './lib/app-update';
 
 hydrateUIAttributes();
 document.documentElement.dataset.ui = uiFor(window.location.pathname);
@@ -32,8 +33,10 @@ initStaleChunkReload();
 watchThemeColor();
 initNative();
 initLock();
-// web-push: keep the notification worker registered (push only, no caching).
+// Website: the service worker (push + the offline copy of the app).
+// Android app: carries its own files and updates itself (court-mode-app-install).
 if (!(window as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor?.isNativePlatform?.()) registerPushWorker();
+initAppUpdate();
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>

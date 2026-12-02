@@ -17,6 +17,8 @@ export function isStaleChunkError(err: unknown): boolean {
 /** Reload once for a stale-file error. Returns true when a reload was started. */
 export function reloadForStaleChunk(err: unknown, now = Date.now()): boolean {
   if (!isStaleChunkError(err)) return false;
+  // Offline (court): a reload would land on the browser's offline page. Keep the app.
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) return false;
   try {
     const last = Number(sessionStorage.getItem(KEY) ?? 0);
     if (now - last < WINDOW_MS) return false; // already tried: show the error instead of looping

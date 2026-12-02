@@ -1,4 +1,9 @@
 # Testing
+## court-mode-app-install — 2026-12-02
+- New: court-mode-sw.test.ts (10: install precache, offline → saved app, 5 s lag → saved app, 5xx → saved app, online = live, version swap keeps previous one round, failed download retries, assets saved-first, /api + landing + SEO + POST untouched, push still shows), app-update.test.ts (10: path-traversal guard, forward-only, full download index.html last, interrupted download cleaned, offline quiet, apply once, no downgrade after Play install, keep only after clean boot, crashed version not kept, website no-op), origin.test.ts (2), app-version.test.mjs (2), stale-chunk offline case (1). All pass.
+- Real build: `vite build --mode mobile` → app-version.json lists 176 files incl. index.html, 0 missing, dist 6.8 MB. Fixed during build check: index.html was missing (Vite adds it after generateBundle) → manifest now written in writeBundle.
+- Regression: web suite 17,277 pass; 1 fail = password-rule "same rule text as the API", fails on untouched origin/main too (pre-existing, not this change).
+- NOT yet run: Android device test (no phone/emulator on 2026-12-02) — fresh install + airplane mode, self-update + rollback. Owed before the Play release.
 ## SEO/AEO Mediation Act, 2023 section pages (57 drafts) — 2026-12-01
 - Gazette 2023/248775 (reachable; India Code and legislative.gov.in block automated fetches — owner asked to download Limitation Act, CPC, Constitution, and current RERA/IBC/CPA copies). 57/57 sections, 0 invalid.
 - Fixed: last section's heading absorbed the Schedule's margin notes (headings now keep their first sentence; no BNS/BNSS/BSA heading affected). Generator supports Acts with no predecessor (old: null), drops "(Mediation Act)" echo, adds a staged-commencement note.

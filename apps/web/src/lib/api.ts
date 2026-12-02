@@ -3,6 +3,7 @@ import { queryClient } from './queryClient';
 import { useAuthStore } from '@/store/auth';
 import { useUIStore } from '@/store/ui';
 import { nativeErrorCopy } from './play-policy';
+import { apiBase } from './origin';
 
 interface CapErrorPayload {
   error?: string;
@@ -20,7 +21,7 @@ interface CapErrorPayload {
 // current origin and the proxy handles the hop. In prod, set VITE_API_URL to
 // your API host (e.g. https://api.lexdraft.io) at build time.
 export const apiClient = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || '',
+  baseURL: apiBase(),
   withCredentials: false,
 });
 

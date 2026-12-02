@@ -10,6 +10,7 @@ import { InviteMemberModal } from '@/components/InviteMemberModal';
 import { useUIStore } from '@/store/ui';
 import { Pagination } from '@/components/Pagination';
 import { usePagination } from '@/hooks/usePagination';
+import { publicOrigin } from '@/lib/origin';
 
 export function ManageInvitationsPanel() {
   const invitations = useInvitations();
@@ -68,7 +69,7 @@ export function ManageInvitationsPanel() {
                       type="button"
                       className="btn btn-sm"
                       onClick={() => {
-                        const url = `${window.location.origin}/invite/${i.token}`;
+                        const url = `${publicOrigin()}/invite/${i.token}`;
                         void navigator.clipboard?.writeText(url);
                         showToast({ type: 'sage', text: 'Invite link copied' });
                       }}
@@ -80,7 +81,7 @@ export function ManageInvitationsPanel() {
                       className="btn btn-sm"
                       onClick={() => resend.mutate(i.id, {
                         onSuccess: (r) => {
-                          void navigator.clipboard?.writeText(`${window.location.origin}/invite/${r.token}`).catch(() => undefined);
+                          void navigator.clipboard?.writeText(`${publicOrigin()}/invite/${r.token}`).catch(() => undefined);
                           showToast({
                             type: 'sage',
                             text: r.emailSent

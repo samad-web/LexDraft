@@ -18,6 +18,7 @@ import { useTeammates } from '@/hooks/useAssignments';
 import { useRequestHandover, type HandoverRequest } from '@/hooks/useCoCounsel';
 import { useUIStore } from '@/store/ui';
 import { Modal, Field } from './Modal';
+import { publicOrigin } from '@/lib/origin';
 
 type Mode = 'teammate' | 'external';
 
@@ -38,7 +39,7 @@ export function waLink(phone: string | null | undefined, caseTitle: string | und
 }
 
 function acceptUrl(token: string): string {
-  return `${window.location.origin}/co-counsel/accept/${token}`;
+  return `${publicOrigin()}/co-counsel/accept/${token}`;
 }
 
 export function HandOffCaseModal({ open, onClose, caseId, caseTitle }: Props) {

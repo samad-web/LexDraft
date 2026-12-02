@@ -5,6 +5,7 @@
  * password, and counts views. The file itself never sits in the WhatsApp chat.
  */
 import { api, apiClient } from './api';
+import { apiBase, publicOrigin } from './origin';
 
 export const SHARE_DAYS = [1, 7, 30] as const;
 export type ShareDays = (typeof SHARE_DAYS)[number];
@@ -21,7 +22,7 @@ export interface SharedLink {
   createdAt: string;
 }
 
-export const shareUrl = (token: string, origin = window.location.origin) => `${origin}/s#${token}`;
+export const shareUrl = (token: string, origin = publicOrigin()) => `${origin}/s#${token}`;
 
 export async function createShareLink(file: Blob, fileName: string, days: ShareDays, password?: string) {
   try {
@@ -61,7 +62,7 @@ export function linkNote(note: string, url: string, expiresAt: string, hasPasswo
 
 // ---- public page (no sign-in): plain fetch, so a 401 never triggers the app's sign-out ----
 
-const API = import.meta.env.VITE_API_URL || '';
+const API = apiBase();
 
 async function errorText(res: Response): Promise<string> {
   const j = (await res.json().catch(() => null)) as { error?: string } | null;

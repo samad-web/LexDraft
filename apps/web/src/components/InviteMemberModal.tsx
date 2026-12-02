@@ -4,6 +4,7 @@ import type { CustomRoleAccess, Invitation, InviteRole } from '@lexdraft/types';
 import { useCreateInvitation } from '@/hooks/useInvitations';
 import { useUIStore } from '@/store/ui';
 import { useAuthStore } from '@/store/auth';
+import { publicOrigin } from '@/lib/origin';
 
 const ROLES: InviteRole[] = [
   'Managing Partner',
@@ -77,7 +78,7 @@ export function InviteMemberModal({ open, onClose, munshiOnly = false }: Props) 
 
   const customOk = role !== 'Other' || customRole.trim().length >= 2;
   const isValid = /\S+@\S+\.\S+/.test(email) && customOk;
-  const link = created ? `${window.location.origin}/invite/${created.token}` : '';
+  const link = created ? `${publicOrigin()}/invite/${created.token}` : '';
 
   // "Send from my email": the invite is composed in the inviter's own mail
   // app, so it goes out from their sign-in address (and sits in their Sent
@@ -124,7 +125,7 @@ export function InviteMemberModal({ open, onClose, munshiOnly = false }: Props) 
       {
         onSuccess: (inv) => {
           setCreated(inv);
-          const url = `${window.location.origin}/invite/${inv.token}`;
+          const url = `${publicOrigin()}/invite/${inv.token}`;
           void navigator.clipboard?.writeText(url).then(() => setCopied(true)).catch(() => undefined);
         },
         onError: (err) => {

@@ -1,4 +1,5 @@
 # Changelog
+- feat(court-mode-app-install): Android app carries its own files (no live-site shell) + self-updates from app-version.json with boot-OK rollback; website service worker keeps an offline copy (/app pages network-first 5 s, assets saved-first); links/API from the app use the live origin. Not deployed (launch with all Court Mode features).
 - feat(seo-aeo): 57 Mediation Act, 2023 section pages + /mediation-act-sections published (owner "publish all" 2026-12-01). DEPLOYED (web only) 045e8f9: sitemap 1275, sign-in 400; IndexNow 200. Rollback lexdraft-web:prev-20261201-100747. (Test gate stopped the first attempt: test built index slugs from the short name.)
 - feat(seo-aeo): Mediation Act, 2023 section pages (57) from the Gazette as drafts; generator handles Acts without a predecessor.
 - feat(seo-aeo): all 170 BSA section pages + /bsa-sections published (owner "publish all" 2026-12-01). DEPLOYED (web only) 948daff: sitemap 1217, sign-in 400; IndexNow 200. Rollback lexdraft-web:prev-20261201-093547.

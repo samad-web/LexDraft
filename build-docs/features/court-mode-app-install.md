@@ -1,5 +1,7 @@
 # court-mode-app-install
 
+**Status:** BUILT 2026-12-02 on feat/court-mode (not deployed; device test owed). Built differently: app-version.json carries `builtAt` so the app only moves forward; the previous version's files stay cached one more update; Filesystem.downloadFile is deprecated in Capacitor 8 (moved to @capacitor/file-transfer) but still works and needs no CORS — switch when upgrading.
+
 ## Purpose
 In court there is no signal or it lags. The DifAi app must open with zero network, so its files must already be on the phone from the moment it is installed (owner 2026-12-02).
 

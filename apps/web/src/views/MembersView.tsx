@@ -20,6 +20,7 @@ import { useTeamWorkload } from '@/hooks/useTeamWork';
 import { useIsHead } from '@/hooks/useAssignments';
 import { NewTaskModal } from '@/components/NewTaskModal';
 import { AssignCaseModal } from '@/components/AssignCaseModal';
+import { publicOrigin } from '@/lib/origin';
 
 type Status = 'active' | 'on-leave';
 
@@ -182,14 +183,14 @@ function PendingInvitations() {
               key={inv.id}
               invitation={inv}
               onCopyLink={() => {
-                const url = `${window.location.origin}/invite/${inv.token}`;
+                const url = `${publicOrigin()}/invite/${inv.token}`;
                 void navigator.clipboard?.writeText(url).catch(() => undefined);
                 showToast({ type: 'sage', text: 'Acceptance link copied to clipboard' });
               }}
               onResend={() =>
                 resend.mutate(inv.id, {
                   onSuccess: (r) => {
-                    void navigator.clipboard?.writeText(`${window.location.origin}/invite/${r.token}`).catch(() => undefined);
+                    void navigator.clipboard?.writeText(`${publicOrigin()}/invite/${r.token}`).catch(() => undefined);
                     showToast({
                       type: 'sage',
                       text: r.emailSent

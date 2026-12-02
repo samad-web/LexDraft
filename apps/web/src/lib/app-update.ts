@@ -1,0 +1,149 @@
+// court-mode-app-install: the Android app carries its own copy of DifAi (so it
+// opens with no signal) and updates itself from the live site when online.
+//
+// 1. checkForUpdate(): newer /app-version.json on the site → download every file
+//    into Data/web/<version>/ → remember it as "ready".
+// 2. applyReadyUpdate() on the next start: switch the WebView to that folder
+//    (once; a version that never reports OK is not tried again).
+// 3. markBootOk() after the new version has run cleanly: keep it for later
+//    starts and delete older folders. If it never gets there, the next start
+//    is back on the previous version. A new Play install starts from its own files.
+import { Capacitor, WebView } from '@capacitor/core';
+import { Directory, Encoding, Filesystem } from '@capacitor/filesystem';
+import { LIVE_ORIGIN } from './origin';
+
+export interface AppManifest { version: string; builtAt: string; files: string[] }
+interface UpdateState { ready?: string; readyBuiltAt?: string; tried?: string[] }
+
+const KEY = 'difai-app-update';
+const ROOT = 'web';
+const PARALLEL = 4;
+export const BOOT_OK_AFTER_MS = 10_000;
+
+export function isManifest(m: unknown): m is AppManifest {
+  const x = m as AppManifest | null;
+  return !!x && typeof x.version === 'string' && /^[a-f0-9]{6,64}$/.test(x.version)
+    && typeof x.builtAt === 'string' && !Number.isNaN(Date.parse(x.builtAt))
+    && Array.isArray(x.files) && x.files.length > 0
+    && x.files.every((f) => typeof f === 'string' && !f.includes('..') && !f.startsWith('/'));
+}
+
+/** Only ever move forward in time, and never retry a version that failed to boot. */
+export function shouldDownload(running: AppManifest, remote: AppManifest, state: UpdateState): boolean {
+  if (remote.version === running.version) return false;
+  if (Date.parse(remote.builtAt) <= Date.parse(running.builtAt)) return false;
+  if (state.tried?.includes(remote.version)) return false;
+  return state.ready !== remote.version;
+}
+
+export function shouldApply(running: AppManifest, state: UpdateState): boolean {
+  if (!state.ready || state.ready === running.version || !state.readyBuiltAt) return false;
+  if (state.tried?.includes(state.ready)) return false;
+  return Date.parse(state.readyBuiltAt) > Date.parse(running.builtAt);
+}
+
+function readState(): UpdateState {
+  try { return JSON.parse(localStorage.getItem(KEY) ?? '{}') as UpdateState; } catch { return {}; }
+}
+function writeState(s: UpdateState): void {
+  try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { /* storage full: update waits */ }
+}
+
+/** The version this WebView is running (its own app-version.json). */
+async function runningManifest(): Promise<AppManifest | null> {
+  try {
+    const res = await fetch('/app-version.json', { cache: 'no-store' });
+    const m: unknown = await res.json();
+    return isManifest(m) ? m : null;
+  } catch { return null; }
+}
+
+/** Native download: no CORS needed for the live site's static files. */
+async function download(url: string, path: string, directory: Directory): Promise<void> {
+  await Filesystem.downloadFile({ url, path, directory, recursive: true });
+}
+
+async function remoteManifest(): Promise<AppManifest | null> {
+  const path = 'app-version-remote.json';
+  await download(`${LIVE_ORIGIN}/app-version.json?t=${Date.now()}`, path, Directory.Cache);
+  const { data } = await Filesystem.readFile({ path, directory: Directory.Cache, encoding: Encoding.UTF8 });
+  const m: unknown = JSON.parse(String(data));
+  return isManifest(m) ? m : null;
+}
+
+async function removeDir(path: string): Promise<void> {
+  await Filesystem.rmdir({ path, directory: Directory.Data, recursive: true }).catch(() => undefined);
+}
+
+async function fetchVersion(m: AppManifest): Promise<void> {
+  const dir = `${ROOT}/${m.version}`;
+  await removeDir(dir); // a half-finished earlier attempt
+  const queue = [...m.files.filter((f) => f !== 'index.html'), 'app-version.json', 'index.html'];
+  try {
+    // index.html and app-version.json come last, so a folder without them is never used.
+    const head = queue.slice(0, -2);
+    for (let i = 0; i < head.length; i += PARALLEL) {
+      await Promise.all(head.slice(i, i + PARALLEL).map((f) => download(`${LIVE_ORIGIN}/${f}`, `${dir}/${f}`, Directory.Data)));
+    }
+    await download(`${LIVE_ORIGIN}/app-version.json?t=${Date.now()}`, `${dir}/app-version.json`, Directory.Data);
+    await download(`${LIVE_ORIGIN}/index.html`, `${dir}/index.html`, Directory.Data);
+  } catch (err) {
+    await removeDir(dir);
+    throw err;
+  }
+}
+
+let checking = false;
+
+/** Look for a newer version and download it (native app, online). Never throws. */
+export async function checkForUpdate(): Promise<void> {
+  if (!Capacitor.isNativePlatform() || checking) return;
+  checking = true;
+  try {
+    const running = await runningManifest();
+    const remote = await remoteManifest();
+    if (!running || !remote || !shouldDownload(running, remote, readState())) return;
+    await fetchVersion(remote);
+    writeState({ ...readState(), ready: remote.version, readyBuiltAt: remote.builtAt });
+  } catch {
+    // Offline, lagging or the site is down: the next start or reconnect tries again.
+  } finally {
+    checking = false;
+  }
+}
+
+/** On start: switch to a downloaded version once (the WebView reloads into it). */
+export async function applyReadyUpdate(): Promise<void> {
+  if (!Capacitor.isNativePlatform()) return;
+  const state = readState();
+  const running = await runningManifest();
+  if (!running || !shouldApply(running, state)) return;
+  writeState({ ...state, tried: [...(state.tried ?? []), state.ready!].slice(-10) });
+  const { uri } = await Filesystem.getUri({ path: `${ROOT}/${state.ready}`, directory: Directory.Data });
+  await WebView.setServerBasePath({ path: uri.replace(/^file:\/\//, '') });
+}
+
+let bootFailed = false;
+/** ErrorBoundary reports a crash so a broken version is never kept. */
+export function reportBootError(): void { bootFailed = true; }
+
+/** The running version has worked for a while: keep it and delete older folders. */
+export async function markBootOk(): Promise<void> {
+  if (!Capacitor.isNativePlatform() || bootFailed) return;
+  const running = await runningManifest();
+  const state = readState();
+  if (!running || state.ready !== running.version) return;
+  await WebView.persistServerBasePath();
+  writeState({ tried: state.tried });
+  const { files } = await Filesystem.readdir({ path: ROOT, directory: Directory.Data }).catch(() => ({ files: [] }));
+  for (const f of files) if (f.name !== running.version) await removeDir(`${ROOT}/${f.name}`);
+}
+
+/** Wire-up for main.tsx (native only). */
+export function initAppUpdate(): void {
+  if (!Capacitor.isNativePlatform()) return;
+  void applyReadyUpdate().catch(() => undefined);
+  setTimeout(() => { void markBootOk().catch(() => undefined); }, BOOT_OK_AFTER_MS);
+  void checkForUpdate();
+  window.addEventListener('online', () => { void checkForUpdate(); });
+}
