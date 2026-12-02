@@ -68,7 +68,8 @@ describe('land saved copies', () => {
 
   it('AC4 deleting a saved copy removes the row and the stored PDF', async () => {
     const saved = await landSavedCopies.save(firmId, userId, input());
-    const [{ storage_key: key }] = await getIntegrationSql()`select storage_key from land_records_saved where id = ${saved!.id}::uuid` as unknown as Array<{ storage_key: string }>;
+    const rows = await getIntegrationSql()<Array<{ storage_key: string }>>`select storage_key from land_records_saved where id = ${saved!.id}::uuid`;
+    const key = rows[0]!.storage_key;
     expect(await storage().getObject(key)).not.toBeNull();
     expect(await landSavedCopies.remove(firmId, saved!.id)).toBe(true);
     expect(await landSavedCopies.pdf(firmId, saved!.id)).toBeNull();
