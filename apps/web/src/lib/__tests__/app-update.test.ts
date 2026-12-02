@@ -20,6 +20,7 @@ vi.mock('@capacitor/core', () => ({
     persistServerBasePath: vi.fn(async () => { h.persisted = true; }),
   },
 }));
+vi.mock('@capacitor/app', () => ({ App: { addListener: vi.fn(async () => ({ remove: () => undefined })) } }));
 vi.mock('@capacitor/filesystem', () => ({
   Directory: { Data: 'DATA', Cache: 'CACHE' },
   Encoding: { UTF8: 'utf8' },
@@ -173,5 +174,16 @@ describe('court-mode-app-install: Android self-update', () => {
     await checkForUpdate();
     await applyReadyUpdate();
     expect(h.downloads).toEqual([]);
+  });
+
+  it('coming back after 30+ minutes applies a ready update, unless something typed is on screen', async () => {
+    const { shouldApplyOnResume, hasTypedText, RESUME_APPLY_AFTER_MS } = await load();
+    expect(shouldApplyOnResume(RESUME_APPLY_AFTER_MS, false)).toBe(true);
+    expect(shouldApplyOnResume(RESUME_APPLY_AFTER_MS - 1, false)).toBe(false);
+    expect(shouldApplyOnResume(RESUME_APPLY_AFTER_MS * 2, true)).toBe(false);
+    const doc = (fields: Array<{ value?: string; textContent?: string }>) => ({ querySelectorAll: () => fields }) as unknown as Document;
+    expect(hasTypedText(doc([{ value: '' }, { value: '  ' }]))).toBe(false);
+    expect(hasTypedText(doc([{ value: 'Adjourned to 15 Jan' }]))).toBe(true);
+    expect(hasTypedText(doc([{ textContent: 'draft paragraph' }]))).toBe(true);
   });
 });

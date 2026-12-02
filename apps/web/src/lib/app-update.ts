@@ -9,6 +9,7 @@
 //    starts and delete older folders. If it never gets there, the next start
 //    is back on the previous version. A new Play install starts from its own files.
 import { Capacitor, WebView } from '@capacitor/core';
+import { App } from '@capacitor/app';
 import { Directory, Encoding, Filesystem } from '@capacitor/filesystem';
 import { LIVE_ORIGIN } from './origin';
 
@@ -145,6 +146,22 @@ export async function markBootOk(): Promise<void> {
   for (const f of files) if (f.name !== running.version) await removeDir(`${ROOT}/${f.name}`);
 }
 
+export const RESUME_APPLY_AFTER_MS = 30 * 60_000;
+
+/** Something typed but not sent yet on screen (a note, a draft, a form)? */
+export function hasTypedText(doc: Pick<Document, 'querySelectorAll'>): boolean {
+  const fields = doc.querySelectorAll<HTMLInputElement | HTMLTextAreaElement | HTMLElement>(
+    'textarea, input:not([type]), input[type="text"], input[type="email"], input[type="tel"], input[type="number"], [contenteditable="true"]',
+  );
+  return Array.from(fields).some((el) => ('value' in el ? String(el.value).trim() : (el.textContent ?? '').trim()) !== '');
+}
+
+/** Coming back after 30+ minutes away with an update ready: use it now, unless
+ *  something typed is on screen (then it waits for the next open). */
+export function shouldApplyOnResume(awayMs: number, typed: boolean): boolean {
+  return awayMs >= RESUME_APPLY_AFTER_MS && !typed;
+}
+
 /** Wire-up for main.tsx (native only). */
 export function initAppUpdate(): void {
   if (!ownsItsFiles()) return;
@@ -152,4 +169,14 @@ export function initAppUpdate(): void {
   setTimeout(() => { void markBootOk().catch(() => undefined); }, BOOT_OK_AFTER_MS);
   void checkForUpdate();
   window.addEventListener('online', () => { void checkForUpdate(); });
+  // Android keeps apps running in the background: an advocate who never closes
+  // DifAi still gets updates when coming back after a long break.
+  let awaySince = 0;
+  void App.addListener('appStateChange', ({ isActive }) => {
+    if (!isActive) { awaySince = Date.now(); return; }
+    if (awaySince && shouldApplyOnResume(Date.now() - awaySince, hasTypedText(document))) {
+      void applyReadyUpdate().catch(() => undefined);
+    }
+    void checkForUpdate();
+  });
 }
