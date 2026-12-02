@@ -23,6 +23,13 @@ const config: CapacitorConfig = {
       providers: { google: true, facebook: false, apple: false, twitter: false },
       logLevel: 1,
     },
+    // Court Mode saved cases (court-mode-store): SQLite encrypted with
+    // SQLCipher; the passphrase is kept by the plugin (Keystore-backed). No
+    // fingerprint prompt from the plugin: the app lock already covers that.
+    CapacitorSQLite: {
+      androidIsEncryption: true,
+      androidBiometric: { biometricAuth: false },
+    },
   },
 };
 

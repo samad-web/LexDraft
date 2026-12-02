@@ -1,5 +1,7 @@
 # court-mode-store
 
+**Status:** BUILT 2026-12-02 on feat/court-mode (not deployed; SQLCipher device check owed). Built differently: in the app, document bytes are encrypted files in app-private storage indexed in SQLite (PDFs through the bridge as SQLite BLOBs would be huge and slow); persistent-storage request moved to the first save (Firefox prompts); store starts only for signed-in users.
+
 ## Purpose
 Hold the saved cases, documents and offline writes on the phone, unreadable to anyone copying the storage, with no PIN for the advocate (owner 2026-12-02), and clean up what is no longer needed.
 
