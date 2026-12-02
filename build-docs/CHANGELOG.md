@@ -1,4 +1,5 @@
 # Changelog
+- DEPLOYED Court Mode 2026-12-02 12:39 UTC (bb570ed; api + web + land-worker). Migration 0127_idempotency_keys applied on prod with owner OK. Backup pre-0127-20261202-123255.dump; rollback prev-20261202-123255. sw.js briefly 403 (deploy umask) → fixed, web rebuilt. Checks: health 200, sign-in 400, sw.js 200 with offline copy, all 189 app-version files 200, 0 API errors. IndexNow 1275 → 200. Android 2.5 Play release still pending (owner OK).
 <<<<<<< HEAD
 - fix(court-mode-outbox): from the final device pass — "Waiting to send" list refreshes after sending; a task marked Done offline shows "Done · waiting to send"; the draft edit area has a visible frame.
 - feat(court-mode-ai-queue): "Ask AI later" in Court Mode keeps a drafting request on the phone; with signal a bar says "N drafting requests from court" and "Draft now" opens the Draft page with the case and request filled in (DraftBotModal initialPrompt). Today's hearings show a suggested paper (adjournment memo / written submissions / list of witnesses / bail application / counter affidavit) with "Draft now". No AI runs and no credits are used without a tap. Not deployed.
