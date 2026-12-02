@@ -34,6 +34,10 @@ RUN --mount=type=cache,id=pnpm-store,target=/root/.local/share/pnpm/store \
 COPY turbo.json ./
 COPY packages packages
 COPY apps/web apps/web
+# Court Mode: the web app runs the API's pure calculator files and ships its
+# public IPC→BNS map (court-mode-calculators / -reference). Build stage only;
+# the final image holds just the built site.
+COPY apps/api/src apps/api/src
 
 # `VITE_API_URL` is baked into the bundle at build time. Empty default
 # means the SPA calls /api on its own origin - the right answer when a
