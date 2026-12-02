@@ -1,4 +1,13 @@
 # Testing
+## Court Mode — Android device test (Samsung SM-E075F, Android 17) — 2026-12-02
+- Setup: debug APK on the phone; local test API on this computer WITHOUT background jobs (WhatsApp → console, AI/payment keys blank), local DB only, made-up firm "Court Mode Test Chambers" + 2 made-up cases (TEST-1, TEST-2), linked over USB (adb reverse). Test-only mixed-content/cleartext settings used for the build, NOT committed. No real account or client data used.
+- PASS: fresh install + airplane mode → app opens from its own files; "You're offline" popup; Open settings → phone Connections settings (2nd tap; 1st landed during the popup's open animation).
+- PASS: sign-in → cases saved by themselves on reconnect ("Ready for court · 2 cases"); case with fake CNR "Partly saved" (eCourts lookup fails — expected).
+- PASS: full restart with no connection at all → Court Mode lists saved cases; case page opens; saved PDF opens in the shared viewer with zoom; IPC 420 → BNS 318(4) offline.
+- PASS: encryption — SQLite file header is scrambled (SQLCipher on, not "SQLite format 3"); case name/notes/document text found 0 times in the database or saved document files.
+- BUG FOUND + FIXED: offline the board said "Nothing saved yet" (runPrepare returned before reading the last save time). Fix: read the status first, then stop if offline. Regression test added (court-prepare 10/10); re-checked on the phone: "Ready for court · 2 cases · saved 12:36 pm".
+- Noted, not a Court Mode bug: a case with both a next-hearing date and a hearing row shows two lines for the same day (server materialises cases.next_hearing as a hearing).
+- NOT tested yet: self-update from the server (needs the new web version deployed — test on this phone before the Play release); SQLCipher key survival across app update.
 ## court-mode-calculators — 2026-12-02
 - New: court-calculators.test.ts (7): s.138 ladder and a Limitation Act article identical to the API calculator; court fee identical to the API service; bad input → the API's wording; /app/calculators and /app/limitation open offline; remembered plan features are per user; a calculator run offline opens no popup while a real save does. All pass. API limitations.calculator.test.ts 22/22 (unchanged).
 - Build: rules + state tables in one lazy chunk (82.6 kB, 15.8 kB gzip).

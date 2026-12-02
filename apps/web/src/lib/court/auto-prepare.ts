@@ -35,11 +35,13 @@ const onWifi = () => (navigator as Navigator & { connection?: { type?: string } 
 
 export async function runPrepare(force = false): Promise<PrepStatus | null> {
   const { token, user } = useAuthStore.getState();
-  if (!token || !user?.id || isOffline() || usePrep.getState().running) return null;
+  if (!token || !user?.id) return null;
   const store = await getStore();
   if (!store) return null;
+  // Always read when cases were last saved, offline too ("Ready for court · 8:40 AM").
   const last = (await store.get<PrepStatus>(STATUS_KEY))?.value ?? null;
   usePrep.setState({ last });
+  if (isOffline() || usePrep.getState().running) return last;
   if (!force && !isDue(last, Date.now(), localDay())) return last;
 
   const run = async () => {

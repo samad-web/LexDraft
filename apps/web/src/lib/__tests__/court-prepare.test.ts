@@ -165,3 +165,19 @@ describe('court-mode-prepare: when it runs by itself', () => {
     expect(isDue({ at: new Date(now - AUTO_EVERY_MS).toISOString(), day: TODAY, cases: {} }, now, TODAY)).toBe(true);
   });
 });
+
+describe('court-mode-prepare: status line offline (device test 2026-12-02)', () => {
+  it('offline, the last saved time is still read, so the board says "Ready for court", not "Nothing saved yet"', async () => {
+    const { useAuthStore } = await import('@/store/auth');
+    const { useNet } = await import('../connectivity');
+    const { getStore } = await import('../court/store');
+    const { runPrepare, usePrep } = await import('../court/auto-prepare');
+    useAuthStore.setState({ token: 't', user: { id: 'u1' } as never });
+    const store = (await getStore())!;
+    const saved = { at: '2026-12-02T03:10:00Z', day: TODAY, cases: { A: 'saved' as const } };
+    await store.put({ key: 'prep:status', kind: 'setting', caseId: null, value: saved });
+    useNet.setState({ status: 'offline' });
+    expect(await runPrepare()).toEqual(saved);
+    expect(usePrep.getState().last).toEqual(saved);
+  });
+});
