@@ -287,6 +287,10 @@ describe('OTP services follow the site', () => {
     await sendLandOtp(id, USER, '9876543210', { viewBy: 'sur', landType: 'N', surveyNo: '685', subdivNo: '10' });
     const out = await verifyLandOtp(id, USER, '213924');
     expect(out.status).toBe('ok');
+    // land-saved-copies: the session hands back the land searched, as the screen sent it.
+    const kept = landSessionPdf(id, USER);
+    expect(kept.fields).toEqual({ viewBy: 'sur', landType: 'N', surveyNo: '685', subdivNo: '10' });
+    expect(kept.result.source).toBe('page');
     await ctx.close();
   });
 

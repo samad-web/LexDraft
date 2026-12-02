@@ -43,7 +43,7 @@ export function createIdempotency(store: IdempotencyStore | null) {
   };
 }
 
-/** Postgres-backed store (table from migration 0126). */
+/** Postgres-backed store (table from migration 0127). */
 export const pgIdempotencyStore: IdempotencyStore = {
   async claim(userId, key) {
     const sql = db();

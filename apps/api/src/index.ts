@@ -35,9 +35,12 @@ void import('./services/document-render.service')
 
 // Same for Land Records (eservices.tn.gov.in): start its browser and pay the
 // slow first-tab start-up now, so the first service an advocate opens is quick.
-void import('./services/tn-land-records.service')
-  .then((m) => m.warmLandBrowser())
-  .catch((err) => logger.warn({ err }, 'land-records warm-up failed'));
+// With LAND_WORKER_URL set the browser lives in the land worker instead.
+if (!env.LAND_WORKER_URL) {
+  void import('./services/tn-land-records.service')
+    .then((m) => m.warmLandBrowser())
+    .catch((err) => logger.warn({ err }, 'land-records warm-up failed'));
+}
 
 // Same for eFiling (filing.ecourts.gov.in): a ready browser, so an advocate's
 // portal login opens quickly. Each advocate still gets a private context.

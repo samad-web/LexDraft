@@ -1,6 +1,6 @@
 // court-mode-outbox: what the advocate writes in court is kept on the phone and
 // sent once the signal is back — each item exactly once (Idempotency-Key, server
-// migration 0126), oldest first. All items are additions (a note, a hearing for
+// migration 0127), oldest first. All items are additions (a note, a hearing for
 // the next date, a reminder, a photo, a task moved to Done), so nothing anyone
 // else wrote is ever overwritten.
 import { create } from 'zustand';

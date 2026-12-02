@@ -94,6 +94,15 @@ const Schema = z.object({
   /** Shared service-to-service token; must match the engine's
    *  LEXDRAFT_SERVICE_TOKEN. Sent as `Authorization: Bearer <token>`. */
   ENGINE_SERVICE_TOKEN: z.string().optional().default(''),
+  /** Land Records worker (build-docs/features/land-worker.md). Empty = the
+   *  browser runs inside the API (local dev). Prod: http://land-worker:4100. */
+  LAND_WORKER_URL: z.string().optional().default(''),
+  /** Shared secret API <-> land worker (min 32 chars). The worker refuses to
+   *  start without it; the API answers 503 for Land Records without it. */
+  LAND_WORKER_SECRET: z.string().optional().default(''),
+  LAND_WORKER_PORT: z.coerce.number().int().positive().default(4100),
+  /** Most Land Records searches open at once (each is a browser context). */
+  LAND_MAX_SESSIONS: z.coerce.number().int().positive().default(4),
 
   /** Comma-separated advocate emails allowed onto the engine-routed Draft path
    *  (Phase 2 flag). Empty = nobody (the flag is off for everyone). This is how

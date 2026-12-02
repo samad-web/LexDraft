@@ -1,6 +1,7 @@
 import { PDFDocument } from 'pdf-lib';
 import { chromium, type Browser, type BrowserContext, type Frame, type Page, type Route } from 'playwright';
 import { randomUUID } from 'node:crypto';
+import { env } from '../env';
 import { logger } from '../logger';
 import { HttpError } from '../lib/errors';
 
@@ -137,6 +138,9 @@ export interface LandResult {
   text: string;
   /** A PDF of the result (page print, or the sketch the site opened). */
   hasPdf: boolean;
+  /** 'document': the PDF is the site's own document (sketch, framed copy),
+   *  not a print of its page - always a real record. */
+  source?: 'page' | 'document';
 }
 
 interface Session {
@@ -479,6 +483,9 @@ export async function startLandSession(userId: string, service: LandService): Pr
   startGen.set(userId, gen);
   const superseded = () => startGen.get(userId) !== gen;
   for (const s of [...sessions.values()]) if (s.userId === userId) await closeSession(s.id);
+  // Each search is a browser context; cap them so one busy hour can't eat the
+  // worker's memory (land-worker.md).
+  if (atCapacity(sessions.size)) throw new LandRecordsError(429, 'Land Records is busy right now - try again in a minute.', 'LAND_BUSY');
 
   let home: HomePage;
   try {
@@ -534,6 +541,8 @@ export async function startLandSession(userId: string, service: LandService): Pr
     throw new LandRecordsError(502, 'Could not reach Land Records (eservices.tn.gov.in) right now. Try again in a few minutes.');
   }
 }
+
+const atCapacity = (open: number): boolean => open >= env.LAND_MAX_SESSIONS;
 
 const OPEN_ATTEMPTS = 3;
 /** A healthy service page is ready in 1-2 s; a broken one never gets there. */
@@ -1046,7 +1055,7 @@ async function submitAndRead(s: Session): Promise<LandResult> {
       const bytes = path ? await readFile(path) : null;
       if (!bytes || bytes.indexOf('%PDF-') < 0) throw new LandRecordsError(502, 'Land Records returned an unexpected file.');
       s.pdf = bytes.subarray(bytes.indexOf('%PDF-'));
-      s.result = { title: cfg.title, fields: [], sections: [], text: 'The document was downloaded from Land Records.', hasPdf: true };
+      s.result = { title: cfg.title, fields: [], sections: [], text: 'The document was downloaded from Land Records.', hasPdf: true, source: 'document' };
       return s.result;
     }
     if (!navigated) {
@@ -1242,6 +1251,7 @@ async function readResultPage(s: Session, kept: { pdf: Buffer | null }): Promise
     sections: read.sections,
     text: documentOnly ? 'The document from Land Records is ready - download it or file it below.' : read.text,
     hasPdf: Boolean(s.pdf),
+    source: documentOnly ? 'document' : 'page',
   };
   return s.result;
 }
@@ -1298,7 +1308,7 @@ async function readPopup(s: Session, popup: Page, sketch: { pdf: Buffer | null }
   await popup.close().catch(() => {});
   if (!bytes || bytes.indexOf('%PDF-') < 0) throw new LandRecordsError(502, 'The sketch did not open from Land Records - try again.');
   s.pdf = bytes.subarray(bytes.indexOf('%PDF-'));
-  s.result = { title: cfg.title, fields: [], sections: [], text: 'Sketch received from Land Records (Collabland).', hasPdf: true };
+  s.result = { title: cfg.title, fields: [], sections: [], text: 'Sketch received from Land Records (Collabland).', hasPdf: true, source: 'document' };
   return s.result;
 }
 
@@ -1306,7 +1316,11 @@ async function readPopup(s: Session, popup: Page, sketch: { pdf: Buffer | null }
 // The result's PDF, for download / filing
 // ---------------------------------------------------------------------------
 
-export function landSessionPdf(sessionId: string, userId: string): { pdf: Buffer; filename: string; label: string; summary: Record<string, string>; service: LandService; result: LandResult } {
+export function landSessionPdf(sessionId: string, userId: string): {
+  pdf: Buffer; filename: string; label: string; summary: Record<string, string>; service: LandService; result: LandResult;
+  /** The land searched (for saved copies). */
+  picks: Partial<Record<LandListField, string>>; fields: LandFormFields;
+} {
   const s = getSession(sessionId, userId);
   if (!s.pdf || !s.result) throw new LandRecordsError(404, 'There is no Land Records result to save yet.');
   const cfg = LAND_SERVICES[s.service];
@@ -1316,7 +1330,7 @@ export function landSessionPdf(sessionId: string, userId: string): { pdf: Buffer
     : s.summary['Application Id'] ?? s.summary['Reference Number'] ?? '';
   const label = [cfg.title.replace(/\s*-\s*\(.*\)$/, ''), key, where].filter(Boolean).join(' - ');
   const filename = `${label.replace(/[^\w.-]+/g, '_').slice(0, 120) || 'land-record'}.pdf`;
-  return { pdf: s.pdf, filename, label, summary: { ...s.summary }, service: s.service, result: s.result };
+  return { pdf: s.pdf, filename, label, summary: { ...s.summary }, service: s.service, result: s.result, picks: { ...s.picks }, fields: { ...(s.formFields ?? {}) } };
 }
 
 /** The service a live session is running (null once it has expired). */
@@ -1334,6 +1348,7 @@ process.on('beforeExit', () => {
 /** Visible for tests. */
 export const __testing = {
   nextList,
+  atCapacity,
   /** Read a result page that is already open in `page` (fixture tests). */
   readResultFromPage: (page: Page, service: LandService = 'patta') => readResultPage({
     id: 'fixture', userId: 'fixture', service, page, dialogs: [], summary: {}, picks: {}, busy: false, otpVerified: false, formFields: null, result: null, pdf: null, mobile: null,

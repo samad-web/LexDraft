@@ -15,7 +15,7 @@
 - Regression: web suite all pass except pre-existing password-rule. API tsc clean.
 ## court-mode-outbox — 2026-12-02
 - API idempotency.test.ts (5): first runs, retry with same key replays (no second create); other user's same key is separate; retry while running → 409; failed request frees the key; no key/GET/bad key. Pass.
-- Real Postgres (local DB, migration 0126 applied LOCALLY only): same note POSTed twice with one key → 2nd answer `Idempotent-Replay: true`, exactly 1 note.
+- Real Postgres (local DB, migration 0127 applied LOCALLY only): same note POSTed twice with one key → 2nd answer `Idempotent-Replay: true`, exactly 1 note.
 - Web court-outbox.test.ts (9): note + reminder sent oldest first with keys; signal drops mid-way → rest kept, retry reuses keys; refused → "failed" with reason, Try again / Delete; next date = hearing (+ note), status from date at send; task done = move to Done; photo = document + fresh upload link + PUT + finalize, then removed from the phone; nightly cleanup keeps unsent writes and waiting photos; bar shows waiting/sent counts; sign-out warning wording. Pass.
 - Fixed during regression: sign-out now asked useConfirm → crashed outside ConfirmProvider (play-sign-in-only.test). Added useConfirmOrNative (falls back to the browser confirm). Web suite: all pass except pre-existing password-rule.
 - NOT yet: device run of the outbox (write offline on the phone → reconnect → sent) — with the final device pass before launch.
@@ -59,6 +59,18 @@
 - Real build: `vite build --mode mobile` → app-version.json lists 176 files incl. index.html, 0 missing, dist 6.8 MB. Fixed during build check: index.html was missing (Vite adds it after generateBundle) → manifest now written in writeBundle.
 - Regression: web suite 17,277 pass; 1 fail = password-rule "same rule text as the API", fails on untouched origin/main too (pre-existing, not this change).
 - NOT yet run: Android device test (no phone/emulator on 2026-12-02) — fresh install + airplane mode, self-update + rollback. Owed before the Play release.
+## Land saved copies (features/land-saved-copies.md) — 2026-12-02
+- `services/__tests__/land-saved-copies.integration.test.ts` 6/6 on local PG16 (AC1 keep/find/replace, AC2 list + label search + PDF, AC3 other firm blocked, AC4 delete removes row + stored PDF, AC5 normalisation, AC6 applications / "no records" not kept).
+- Test fixed (not the code): AC5 first expected the land key to differ by service; the key leaves service out on purpose (service is its own column in the unique index). Moved to a real `find()` for another service → null.
+- Web `land-saved-copies.test.tsx` 4/4 (list with date + Open, empty state, saved view stamped and never "fetched live", live result unchanged).
+- Regression: land gate integration 5/5, land-worker + land-access 21/21, TN fixture flow e2e 14 passed / 1 skipped (+ check that the session returns the land fields as sent), land-access-gate web 4/4; api + web tsc clean; eslint clean on changed web files.
+- Not run: live fetch through the app (eservices.tn.gov.in unreachable from this PC all day).
+
+## Land worker (features/land-worker.md) — 2026-12-02
+- `services/__tests__/land-worker.test.ts` 16/16: AC4 secret (none/wrong → 401, short secret refused, only the 11 listed calls, /health), AC5 values + error status/code through the worker (404 expired, OTP_REJECTED, internal text hidden, PDF byte-for-byte), AC1 dead worker / hung worker / missing secret → 503 LAND_WORKER_UNAVAILABLE, AC6 logs carry fn/ms/outcome and no mobile number or OTP, search cap.
+- Regression: land-access 5/5; TN fixture flow e2e 14 passed / 1 skipped (skip is in the file); api tsc clean; full api vitest 1306 passed — 1 file (share-links) needs a local DB .env, fails the same without this change.
+- Real worker process: refuses to start without the secret (exit 1). Live read-only probe through it: eservices.tn.gov.in did not answer (curl to it timed out while tn.gov.in answered) → worker returned 502 and logged `outcome: portal_down`, no personal data in the log.
+
 ## SEO/AEO Mediation Act, 2023 section pages (57 drafts) — 2026-12-01
 - Gazette 2023/248775 (reachable; India Code and legislative.gov.in block automated fetches — owner asked to download Limitation Act, CPC, Constitution, and current RERA/IBC/CPA copies). 57/57 sections, 0 invalid.
 - Fixed: last section's heading absorbed the Schedule's margin notes (headings now keep their first sentence; no BNS/BNSS/BSA heading affected). Generator supports Acts with no predecessor (old: null), drops "(Mediation Act)" echo, adds a staged-commencement note.

@@ -6,6 +6,7 @@ import { LandAccessGate } from '@/components/land-records/LandAccessGate';
 import { PillNav } from '@/components/PillNav';
 import { LandServiceScreen } from '@/components/land-records/LandServiceScreen';
 import { LandApplicationsPanel } from '@/components/land-records/LandApplicationsPanel';
+import { LandSavedPanel } from '@/components/land-records/LandSavedPanel';
 import { LAND_MENU, LandTitleBar } from '@/components/land-records/LandUi';
 import { prepareLandRecords, useAddLandApplication, type LandService } from '@/hooks/useLandRecords';
 
@@ -16,8 +17,9 @@ import { prepareLandRecords, useAddLandApplication, type LandService } from '@/h
 // components/land-records). "My Applications" follows patta transfer /
 // F-Line applications (status checked on demand, one captcha).
 //
-// URL: ?service=<id> opens a service; ?tab=applications; ?app=<id> prefills
-// Application Status (from "Check status").
+// URL: ?service=<id> opens a service; ?tab=applications | saved; ?app=<id>
+// prefills Application Status (from "Check status"). "Saved copies" lists the
+// firm's kept records, which open when the site is down.
 // =============================================================================
 
 const SERVICE_IDS = new Set<string>(LAND_MENU.map((m) => m.id));
@@ -53,7 +55,8 @@ function LandRecordsScreen() {
   const [params, setParams] = useSearchParams();
   const raw = params.get('service');
   const service = raw && SERVICE_IDS.has(raw) ? (raw as LandService) : null;
-  const tab = params.get('tab') === 'applications' ? 'applications' : 'services';
+  const tabParam = params.get('tab');
+  const tab = tabParam === 'applications' || tabParam === 'saved' ? tabParam : 'services';
   const prefillApp = params.get('app') ?? undefined;
   const follow = useAddLandApplication();
   // Have the site's home page ready before a service is picked (opens faster).
@@ -65,6 +68,7 @@ function LandRecordsScreen() {
   // URL, so Services and the back button return to where the advocate was.
   const openApplications = (): void =>
     go({ tab: 'applications', ...(service ? { service } : {}), ...(prefillApp ? { app: prefillApp } : {}) });
+  const openSaved = (): void => go({ tab: 'saved' });
   const backToServices = (): void =>
     go({ ...(service ? { service } : {}), ...(prefillApp ? { app: prefillApp } : {}) });
 
@@ -81,9 +85,10 @@ function LandRecordsScreen() {
           items={[
             { id: 'services', label: 'Services' },
             { id: 'applications', label: 'My applications' },
+            { id: 'saved', label: 'Saved copies' },
           ]}
           value={tab}
-          onChange={(t) => (t === 'applications' ? openApplications() : backToServices())}
+          onChange={(t) => (t === 'applications' ? openApplications() : t === 'saved' ? openSaved() : backToServices())}
           ariaLabel="Land Records menu"
         />
       </div>
@@ -97,12 +102,18 @@ function LandRecordsScreen() {
           />
           <LandApplicationsPanel onCheck={(a) => go({ service: 'app-status', app: a.applicationId })} />
         </>
+      ) : tab === 'saved' ? (
+        <>
+          <LandTitleBar title="Saved copies" backLabel="All services" onHome={home} />
+          <LandSavedPanel onSearchLive={(c) => go({ service: c.service })} />
+        </>
       ) : service ? (
         <LandServiceScreen
           key={`${service}:${prefillApp ?? ''}`}
           service={service}
           onHome={home}
           initialApplicationId={prefillApp}
+          onSavedCopies={openSaved}
           onFollow={(applicationId) => follow.mutate(
             { applicationId, kind: service === 'fline' ? 'fline' : 'patta_transfer' },
             { onSuccess: () => go({ tab: 'applications' }) },

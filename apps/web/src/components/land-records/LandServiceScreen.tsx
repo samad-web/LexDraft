@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import {
   useEndLandSession,
+  useLandSavedMatch,
   useLandSubdivisions,
   useRefreshLandCaptcha,
   useSelectLandField,
@@ -13,11 +14,12 @@ import {
   type LandListField,
   type LandOption,
   type LandResult,
+  type LandSavedCopy,
   type LandService,
   type LandSessionStart,
 } from '@/hooks/useLandRecords';
 import { LField, LRow, LandFetching, LandOpening, LandTitleBar, Loadable, Spinner, SurveyHints, errorText, landMeta } from './LandUi';
-import { LandResultPanel } from './LandResultPanel';
+import { LandResultPanel, fetchedOn } from './LandResultPanel';
 
 // One Land Records service, laid out like its page on eservices.tn.gov.in.
 // Every dropdown is the site's own list, loaded live in this session; the
@@ -48,9 +50,11 @@ const RURAL_ORDER: LandListField[] = ['district', 'taluk', 'village'];
 // advocate's number to the next. Clear what earlier versions saved.
 try { localStorage.removeItem(MOBILE_KEY); } catch { /* private mode */ }
 
-export function LandServiceScreen({ service, onHome, initialApplicationId, onFollow }: {
+export function LandServiceScreen({ service, onHome, initialApplicationId, onFollow, onSavedCopies }: {
   service: LandService;
   onHome: () => void;
+  /** Open the firm's saved copies (offered when the site can't be reached). */
+  onSavedCopies?: () => void;
   /** Prefill (e.g. "Check status" from a followed application). */
   initialApplicationId?: string;
   /** Application Status / F-Line: follow the searched Application Id. */
@@ -85,6 +89,8 @@ export function LandServiceScreen({ service, onHome, initialApplicationId, onFol
   const [message, setMessage] = useState<string | null>(null);
   const [expired, setExpired] = useState(false);
   const [result, setResult] = useState<LandResult | null>(null);
+  /** The firm's saved copy of this land, opened instead of a live fetch. */
+  const [savedOpen, setSavedOpen] = useState<LandSavedCopy | null>(null);
   const sessionRef = useRef<string | null>(null);
   const loadedSurvey = useRef<string | null>(null);
   const captchaInput = useRef<HTMLInputElement | null>(null);
@@ -283,6 +289,8 @@ export function LandServiceScreen({ service, onHome, initialApplicationId, onFol
     }
   })();
   const ready = Boolean(session) && locationReady && fieldsReady;
+  // Already fetched by the firm? Offer the saved copy before spending an OTP.
+  const savedMatch = useLandSavedMatch(service, picks, fields(), ready && !result);
 
   const onGetOtp = (): void => {
     if (!session || !ready || !/^[6-9]\d{9}$/.test(mobile)) return;
@@ -387,12 +395,27 @@ export function LandServiceScreen({ service, onHome, initialApplicationId, onFol
     );
   };
 
+  if (savedOpen) {
+    return (
+      <div className="col" style={{ gap: 14 }}>
+        <LandTitleBar title={meta.screenTitle} onHome={onHome} />
+        <LandResultPanel
+          source={{ savedId: savedOpen.id, fetchedAt: savedOpen.fetchedAt }}
+          service={service}
+          result={{ title: savedOpen.label, fields: [], sections: [], text: '', hasPdf: true, source: 'document' }}
+          onSearchAgain={() => setSavedOpen(null)}
+          searchAgainLabel="Back to the live search"
+        />
+      </div>
+    );
+  }
+
   if (result && session) {
     return (
       <div className="col" style={{ gap: 14 }}>
         <LandTitleBar title={meta.screenTitle} onHome={onHome} />
         <LandResultPanel
-          sessionId={session.sessionId}
+          source={{ sessionId: session.sessionId }}
           service={service}
           result={result}
           applicationId={form === 'appid' ? applicationId.trim().toUpperCase() : undefined}
@@ -526,6 +549,14 @@ export function LandServiceScreen({ service, onHome, initialApplicationId, onFol
           </LRow>
         ) : null}
 
+        {savedMatch.data ? (
+          <p className="ct-notice" role="status" style={{ margin: 0 }}>
+            Your firm has a saved copy of this record, fetched {fetchedOn(savedMatch.data.fetchedAt)}.{' '}
+            <button type="button" className="btn btn-sm" onClick={() => setSavedOpen(savedMatch.data ?? null)}>Open saved copy</button>
+            {' '}<span className="muted">Or continue below for the latest.</span>
+          </p>
+        ) : null}
+
         {gate === 'otp' ? (
           <div className="lr-step">
             <span className="lr-step-label"><i>{otpSent ? 2 : 1}</i>{otpSent ? 'Enter the OTP' : 'Verify with OTP'}</span>
@@ -612,7 +643,12 @@ export function LandServiceScreen({ service, onHome, initialApplicationId, onFol
 
         {message ? <p className="ct-notice is-danger" role="alert" style={{ margin: 0 }}>{message}</p> : null}
         {expired || (start.isError && !session) ? (
-          <div><button type="button" className="btn btn-sm" onClick={open}>Start again</button></div>
+          <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
+            <button type="button" className="btn btn-sm" onClick={open}>Start again</button>
+            {start.isError && !session && onSavedCopies ? (
+              <button type="button" className="btn btn-sm" onClick={onSavedCopies}>Open saved copies</button>
+            ) : null}
+          </div>
         ) : null}
       </div>
       )}

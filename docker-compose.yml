@@ -50,9 +50,14 @@ services:
     build:
       context: .
       dockerfile: apps/api/Dockerfile
+    # Named so land-worker runs the same build (no second image build).
+    image: lexdraft-api:latest
     restart: unless-stopped
     env_file:
       - apps/api/.env.docker
+    environment:
+      # Land Records runs in the land-worker container (features/land-worker.md).
+      LAND_WORKER_URL: http://land-worker:4100
     # apps/api/.env.docker points DATABASE_URL at the `postgres` hostname,
     # which docker-compose resolves via the internal lexdraft-net network.
     depends_on:
@@ -70,6 +75,32 @@ services:
       timeout: 5s
       retries: 3
       start_period: 20s
+    networks:
+      - lexdraft-net
+
+  # Land Records browser (eservices.tn.gov.in), apart from the API so a hung
+  # Chromium can't take the API down. Internal only: no host port. Needs
+  # LAND_WORKER_SECRET (32+ chars) in apps/api/.env.docker - refuses to start
+  # without it. Build: `docker compose build api` (same image).
+  land-worker:
+    image: lexdraft-api:latest
+    pull_policy: never
+    command: ["node", "dist/land-worker.js"]
+    restart: unless-stopped
+    env_file:
+      - apps/api/.env.docker
+    environment:
+      LAND_WORKER_URL: ""
+    healthcheck:
+      test: ["CMD-SHELL", "wget --spider -q http://localhost:4100/health || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    deploy:
+      resources:
+        limits:
+          memory: 1536m
     networks:
       - lexdraft-net
 

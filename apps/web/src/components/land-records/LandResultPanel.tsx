@@ -2,7 +2,7 @@ import { Suspense, lazy, useEffect, useState } from 'react';
 import { KvTable } from '@/components/ecourts/app/AppUi';
 import { useCases } from '@/hooks/useCases';
 import { useTitleReports } from '@/hooks/useTitleReports';
-import { fetchLandPdf, useSaveLandResult, type LandResult, type LandService } from '@/hooks/useLandRecords';
+import { fetchLandPdf, fetchSavedLandPdf, useFileSavedLandCopy, useSaveLandResult, type LandResult, type LandService } from '@/hooks/useLandRecords';
 import { triggerBlobDownload } from '@/lib/blob-download';
 import { ZoomPane } from '@/components/ZoomPane';
 import { Spinner, errorText } from './LandUi';
@@ -14,18 +14,32 @@ const PdfPages = lazy(() => import('@/components/PdfPages').then((m) => ({ defau
 // exactly like the original. The parsed text is only a fallback.
 // Filing puts the PDF in the matter's documents and/or a title report's
 // search trail (revenue search, with the document attached).
+// The same panel opens a saved copy (from the firm's saved land records),
+// stamped with the date it was fetched.
 
-export function LandResultPanel({ sessionId, service, result, applicationId, onFollow, onSearchAgain }: {
-  sessionId: string;
+/** Where the PDF comes from: this live search, or a saved copy. */
+export type LandResultSource = { sessionId: string } | { savedId: string; fetchedAt: string };
+
+export const fetchedOn = (iso: string): string =>
+  new Date(iso).toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+
+export function LandResultPanel({ source, service, result, applicationId, onFollow, onSearchAgain, searchAgainLabel = 'New search' }: {
+  source: LandResultSource;
   service: LandService;
   result: LandResult;
   applicationId?: string;
   onFollow?: (applicationId: string) => void;
   onSearchAgain: () => void;
+  searchAgainLabel?: string;
 }) {
   const cases = useCases();
   const reports = useTitleReports({ pageSize: 100 });
-  const save = useSaveLandResult();
+  const saveLive = useSaveLandResult();
+  const saveCopy = useFileSavedLandCopy();
+  const save = 'savedId' in source ? saveCopy : saveLive;
+  const sourceKey = 'savedId' in source ? `saved:${source.savedId}` : `live:${source.sessionId}`;
+  const loadPdf = (): Promise<{ blob: Blob; filename: string }> =>
+    'savedId' in source ? fetchSavedLandPdf(source.savedId) : fetchLandPdf(source.sessionId);
   const [caseId, setCaseId] = useState('');
   const [reportId, setReportId] = useState('');
   const [note, setNote] = useState<string | null>(null);
@@ -39,7 +53,7 @@ export function LandResultPanel({ sessionId, service, result, applicationId, onF
     let cancelled = false;
     setDoc(null);
     setDocFailed(false);
-    fetchLandPdf(sessionId).then(
+    loadPdf().then(
       ({ blob, filename }) => {
         if (cancelled) return;
         url = URL.createObjectURL(blob);
@@ -51,12 +65,13 @@ export function LandResultPanel({ sessionId, service, result, applicationId, onF
       cancelled = true;
       if (url) URL.revokeObjectURL(url);
     };
-  }, [sessionId, result]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- sourceKey identifies the source
+  }, [sourceKey, result]);
 
   const download = async (): Promise<void> => {
     setDownloading(true);
     try {
-      const { blob, filename } = doc ?? await fetchLandPdf(sessionId);
+      const { blob, filename } = doc ?? await loadPdf();
       triggerBlobDownload(blob, filename);
     } catch (err) {
       setNote(errorText(err, 'The PDF is no longer available - search again.'));
@@ -68,13 +83,13 @@ export function LandResultPanel({ sessionId, service, result, applicationId, onF
   const file = (): void => {
     if (!caseId && !reportId) return;
     setNote(null);
-    save.mutate(
-      { sessionId, caseId: caseId || undefined, titleReportId: reportId || undefined },
-      {
-        onSuccess: (r) => setNote(`Filed "${r.name}"${caseId ? ' in the matter\'s documents' : ''}${reportId ? `${caseId ? ' and' : ''} in the title report's searches` : ''}.`),
-        onError: (err) => setNote(errorText(err, 'Could not file the record.')),
-      },
-    );
+    const target = { caseId: caseId || undefined, titleReportId: reportId || undefined };
+    const done = {
+      onSuccess: (r: { name: string }) => setNote(`Filed "${r.name}"${caseId ? ' in the matter\'s documents' : ''}${reportId ? `${caseId ? ' and' : ''} in the title report's searches` : ''}.`),
+      onError: (err: unknown) => setNote(errorText(err, 'Could not file the record.')),
+    };
+    if ('savedId' in source) saveCopy.mutate({ id: source.savedId, ...target }, done);
+    else saveLive.mutate({ sessionId: source.sessionId, ...target }, done);
   };
 
   const empty = result.fields.length === 0 && result.sections.length === 0;
@@ -106,7 +121,11 @@ export function LandResultPanel({ sessionId, service, result, applicationId, onF
   return (
     <div className="col" style={{ gap: 14 }}>
       <div className="card col lr-card" style={{ gap: 16, padding: 18 }}>
-        <span className="ct-eyebrow" style={{ textAlign: 'center' }}>Land Records · fetched live</span>
+        {'savedId' in source ? (
+          <p className="ct-notice" role="note" style={{ margin: 0, textAlign: 'center' }}>
+            <b>Saved copy · fetched {fetchedOn(source.fetchedAt)}.</b> The record may have changed since - search again for the latest.
+          </p>
+        ) : <span className="ct-eyebrow" style={{ textAlign: 'center' }}>Land Records · fetched live</span>}
         <h2 className="lr-result-title">{result.title}</h2>
         {result.hasPdf ? (
           <div className="row" style={{ justifyContent: 'center' }}>
@@ -136,7 +155,7 @@ export function LandResultPanel({ sessionId, service, result, applicationId, onF
           {applicationId && onFollow && (service === 'app-status' || service === 'fline' || service === 'order-copy') ? (
             <button type="button" className="btn" onClick={() => onFollow(applicationId)}>Follow this application</button>
           ) : null}
-          <button type="button" className="btn btn-ghost" onClick={onSearchAgain}>New search</button>
+          <button type="button" className="btn btn-ghost" onClick={onSearchAgain}>{searchAgainLabel}</button>
         </div>
 
         {result.hasPdf ? (
