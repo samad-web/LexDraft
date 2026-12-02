@@ -11,6 +11,7 @@ const h = vi.hoisted(() => ({
   basePath: '' as string,
   persisted: false,
   running: '' as string,
+  dirs: new Set<string>(),
 }));
 
 vi.mock('@capacitor/core', () => ({
@@ -25,8 +26,12 @@ vi.mock('@capacitor/filesystem', () => ({
   Directory: { Data: 'DATA', Cache: 'CACHE' },
   Encoding: { UTF8: 'utf8' },
   Filesystem: {
+    mkdir: vi.fn(async ({ path, directory }: { path: string; directory: string }) => { h.dirs.add(`${directory}:${path}`); }),
     downloadFile: vi.fn(async ({ url, path, directory }: { url: string; path: string; directory: string }) => {
       const u = new URL(url);
+      // Like the phone (found on a device): no folder, no download.
+      const parent = path.split('/').slice(0, -1).join('/');
+      if (directory === 'DATA' && parent && !h.dirs.has(`${directory}:${parent}`)) throw new Error(`open failed: ENOENT ${path}`);
       if (h.failOn && u.pathname.endsWith(h.failOn)) throw new Error('network');
       const body = h.remote.get(u.pathname);
       if (body === undefined) throw new Error('404');
@@ -66,7 +71,7 @@ async function load() {
 }
 
 beforeEach(() => {
-  h.native = true; h.store.clear(); h.files.clear(); h.remote.clear(); h.downloads = []; h.failOn = ''; h.basePath = ''; h.persisted = false;
+  h.native = true; h.dirs.clear(); h.store.clear(); h.files.clear(); h.remote.clear(); h.downloads = []; h.failOn = ''; h.basePath = ''; h.persisted = false;
   h.running = JSON.stringify(running);
 });
 
@@ -185,5 +190,10 @@ describe('court-mode-app-install: Android self-update', () => {
     expect(hasTypedText(doc([{ value: '' }, { value: '  ' }]))).toBe(false);
     expect(hasTypedText(doc([{ value: 'Adjourned to 15 Jan' }]))).toBe(true);
     expect(hasTypedText(doc([{ textContent: 'draft paragraph' }]))).toBe(true);
+  });
+
+  it('folders are made parents first before downloading (the phone does not create them)', async () => {
+    const { foldersFor } = await load();
+    expect(foldersFor('web/v1', ['index.html', 'assets/a.js', 'brand/x/y.png'])).toEqual(['web/v1', 'web/v1/assets', 'web/v1/brand', 'web/v1/brand/x']);
   });
 });

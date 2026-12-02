@@ -76,11 +76,26 @@ async function removeDir(path: string): Promise<void> {
   await Filesystem.rmdir({ path, directory: Directory.Data, recursive: true }).catch(() => undefined);
 }
 
+/** Every folder the files go into, parents first (web/<v>, web/<v>/assets, …). */
+export function foldersFor(dir: string, files: string[]): string[] {
+  const out = new Set<string>([dir]);
+  for (const f of files) {
+    const parts = f.split('/').slice(0, -1);
+    for (let i = 1; i <= parts.length; i++) out.add(`${dir}/${parts.slice(0, i).join('/')}`);
+  }
+  return [...out].sort((a, b) => a.split('/').length - b.split('/').length);
+}
+
 async function fetchVersion(m: AppManifest): Promise<void> {
   const dir = `${ROOT}/${m.version}`;
   await removeDir(dir); // a half-finished earlier attempt
   const queue = [...m.files.filter((f) => f !== 'index.html'), 'app-version.json', 'index.html'];
   try {
+    // The phone's downloader does not create folders (found on a device,
+    // 2026-12-02): make web/<version>/, assets/, brand/ … first.
+    for (const d of foldersFor(dir, queue)) {
+      await Filesystem.mkdir({ path: d, directory: Directory.Data, recursive: true }).catch(() => undefined); // already there
+    }
     // index.html and app-version.json come last, so a folder without them is never used.
     const head = queue.slice(0, -2);
     for (let i = 0; i < head.length; i += PARALLEL) {
