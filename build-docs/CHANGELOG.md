@@ -1,4 +1,5 @@
 # Changelog
+- release(android): DifAi 2.5 (versionCode 16) — Court Mode app (bundled files + self-update, SQLite, Open settings). Signed AAB uploaded via play-publish.mjs; internal + PRODUCTION full rollout 2026-12-02 (owner: "directly push it to the production"); in Google review. App users sign in once after updating. Next upload versionCode >= 17.
 - fix(court-mode-app-install): the app makes update folders before downloading (the phone downloader does not create them; found in the live self-update test — every update would have failed). Test downloader now behaves like the phone.
 - DEPLOYED Court Mode 2026-12-02 12:39 UTC (bb570ed; api + web + land-worker). Migration 0127_idempotency_keys applied on prod with owner OK. Backup pre-0127-20261202-123255.dump; rollback prev-20261202-123255. sw.js briefly 403 (deploy umask) → fixed, web rebuilt. Checks: health 200, sign-in 400, sw.js 200 with offline copy, all 189 app-version files 200, 0 API errors. IndexNow 1275 → 200. Android 2.5 Play release still pending (owner OK).
 <<<<<<< HEAD
