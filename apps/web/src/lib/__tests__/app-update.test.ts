@@ -52,6 +52,7 @@ vi.stubGlobal('localStorage', {
 });
 vi.stubGlobal('fetch', vi.fn(async () => new Response(h.running)));
 vi.stubGlobal('window', { addEventListener: () => undefined });
+vi.stubGlobal('location', { hostname: 'localhost' });
 
 const m = (version: string, builtAt: string, files = ['index.html', 'assets/a.js', 'favicon.svg']) => ({ version, builtAt, files });
 const running = m('aaaaaa', '2026-12-01T00:00:00Z');
@@ -154,6 +155,15 @@ describe('court-mode-app-install: Android self-update', () => {
     reportBootError();
     await markBootOk();
     expect(h.persisted).toBe(false);
+  });
+
+  it('an older Play version that loads the live site never downloads a copy', async () => {
+    vi.stubGlobal('location', { hostname: 'difai.sirahdigital.in' });
+    serve(newer);
+    const { checkForUpdate } = await load();
+    await checkForUpdate();
+    expect(h.downloads).toEqual([]);
+    vi.stubGlobal('location', { hostname: 'localhost' });
   });
 
   it('does nothing on the website', async () => {

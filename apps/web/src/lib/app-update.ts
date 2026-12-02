@@ -93,11 +93,17 @@ async function fetchVersion(m: AppManifest): Promise<void> {
   }
 }
 
+/** Only the new app runs from its own files (https://localhost). Older Play
+ *  versions (2.2–2.4) load the live site: they must never download a copy. */
+function ownsItsFiles(): boolean {
+  return Capacitor.isNativePlatform() && typeof location !== 'undefined' && location.hostname === 'localhost';
+}
+
 let checking = false;
 
 /** Look for a newer version and download it (native app, online). Never throws. */
 export async function checkForUpdate(): Promise<void> {
-  if (!Capacitor.isNativePlatform() || checking) return;
+  if (!ownsItsFiles() || checking) return;
   checking = true;
   try {
     const running = await runningManifest();
@@ -114,7 +120,7 @@ export async function checkForUpdate(): Promise<void> {
 
 /** On start: switch to a downloaded version once (the WebView reloads into it). */
 export async function applyReadyUpdate(): Promise<void> {
-  if (!Capacitor.isNativePlatform()) return;
+  if (!ownsItsFiles()) return;
   const state = readState();
   const running = await runningManifest();
   if (!running || !shouldApply(running, state)) return;
@@ -129,7 +135,7 @@ export function reportBootError(): void { bootFailed = true; }
 
 /** The running version has worked for a while: keep it and delete older folders. */
 export async function markBootOk(): Promise<void> {
-  if (!Capacitor.isNativePlatform() || bootFailed) return;
+  if (!ownsItsFiles() || bootFailed) return;
   const running = await runningManifest();
   const state = readState();
   if (!running || state.ready !== running.version) return;
@@ -141,7 +147,7 @@ export async function markBootOk(): Promise<void> {
 
 /** Wire-up for main.tsx (native only). */
 export function initAppUpdate(): void {
-  if (!Capacitor.isNativePlatform()) return;
+  if (!ownsItsFiles()) return;
   void applyReadyUpdate().catch(() => undefined);
   setTimeout(() => { void markBootOk().catch(() => undefined); }, BOOT_OK_AFTER_MS);
   void checkForUpdate();
