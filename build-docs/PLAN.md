@@ -1,3 +1,50 @@
+# PLAN — Court Mode: DifAi works offline in court (APPROVED 2026-12-02) → features/court-mode-*.md
+
+## Goal and scope
+- Advocates normally have internet; inside court the signal is gone or lags. The app must then switch by itself to what is saved on the phone, and send what they write once the signal returns. Everything except AI works offline.
+- Approval report (owner-facing): https://claude.ai/artifact/TkaNitzw4TmiZ3ySeFAHK7. Final plan approved in chat 2026-12-02 ("yes proceed").
+- Owner: launch ALL features together (one web deploy + one Play release at the end); per-feature commits as usual.
+- Out of scope: AI offline (Claude-only rule), judgment search, live eCourts, eFiling, Land Records, payments, sign-in, sharing.
+
+## Project memory that applies
+- Documents are encrypted at rest on the server → copies on the phone are encrypted too, automatically (no PIN, owner).
+- Reverses 2026-11-04 "Android app loads the live site": the APK carries its files + self-updates (owner 2026-12-02).
+- Reverses 2026-11-16 "Android parked" for this release; Play production needs the owner's OK.
+- No live DB change without approval → outbox idempotency migration asked before it runs.
+- Black & white UI; red only for a mandatory issue.
+
+## Facts from the code that shape the design
+- Auth = JWT (7 d) in localStorage `lexdraft-auth`; 401/402 clear the store outside useSignOut → wipe hooks the auth store, not the sign-out hook.
+- No per-case ACL: everything is firm-scoped; `mine` exists only on `/dashboard/today` (today..+7).
+- Orders are not stored in DifAi: list from the eCourts snapshot, PDFs via one-shot `POST /ecourts/orders/pdf`.
+- Documents link to cases by title text (CaseDocumentsPanel), drafts by `matter` title.
+- Signed download URLs expire in 15 min → store bytes, never URLs.
+- Calculators are server-side pure functions (limitation 10 KB rules, fees 78 KB tables).
+- Bare-act text already in repo JSON (apps/web/seo/statutes, ~1.4 MB).
+
+## Features (build order) — one doc each
+1. court-mode-app-install — APK carries the app + self-update; service worker for website/iPhone.
+2. court-mode-connectivity — automatic switch (no answer / lag 5 s = offline), steady-signal hysteresis, offline popup + bar.
+3. court-mode-store — SQLite (Android app, SQLCipher, auto key) / IndexedDB (web, auto key); nightly cleanup; sign-out wipe.
+4. court-mode-prepare — what is saved and when, priorities and limits.
+5. court-mode-reader — Court Mode screens + the shared viewer reading saved bytes.
+6. court-mode-reference — bare acts, old→new map, formats offline.
+7. court-mode-calculators — all four calculators in the browser (shared package).
+8. court-mode-outbox — offline writes, sync, idempotency, clash handling.
+9. court-mode-draft-edit — small draft edits offline.
+10. court-mode-ai-queue — AI requests sent later; opt-in morning pre-drafting.
+- Order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 → 9 → 10.
+
+## Decisions (owner, 2026-12-02)
+- No PIN; automatic encryption. SQLite in the Android app; browser database on web/iPhone.
+- APK carries the app files (works offline from install) + self-updates from the server; offline popup with "Open settings".
+- Orders: latest order PDF auto-saved; full order list always; older orders on "Save this too".
+- Whose hearings: mine + unassigned. Limitation deadlines within 7 days auto-saved. Pre-drafting yes (opt-in, credits shown). All plans. Privacy line approved.
+- Nightly cleanup of cases no longer needed (not a full wipe, which would delete tomorrow's evening-saved cases); everything deleted on sign-out.
+- 8 AM reminder replaced by a line in the 7 AM brief (server can't know what each phone holds).
+
+---
+
 # PLAN — SEO/AEO Phase 2: get named for "all-in-one" queries (APPROVED 2026-11-30) → features/seo-aeo.md#phase-2
 
 # PLAN — Open and edit your own document (APPROVED 2026-11-23; LIVE e22a280)

@@ -1,3 +1,5 @@
+> SUPERSEDED 2026-12-02 by court-mode-* (never built).
+
 # mobile-offline-cache
 
 ## Purpose
