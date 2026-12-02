@@ -90,6 +90,9 @@ export function CourtBoardView() {
           </button>
         }
       />
+      <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
+        <Link to="/app/court/acts" className="btn btn-sm"><Icon name="gavel" size={14} /> Bare acts</Link>
+      </div>
       <label className="col" style={{ gap: 6, maxWidth: 480 }}>
         <span className="sr-only">Search saved cases</span>
         <input className="input" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search party, case number, note or document" />

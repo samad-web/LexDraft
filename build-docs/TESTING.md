@@ -1,4 +1,8 @@
 # Testing
+## court-mode-reference — 2026-12-02
+- New: court-acts.test.ts (7) on the real Act JSON: BNS 103 by number; "cheating" → 318, heading matches first; empty/nonsense search; IPC 420 → BNS 318(4); CrPC 438 → BNSS 482; curated map note merged without duplicate (IPC 76 → BNS 14); unknown number → none. All pass.
+- Build: bns/bnss/bsa/mediation/sanhita-map ship as hashed assets listed in app-version.json (inside the APK; saved by the website service worker).
+- Regression: web suite 17,335 pass; 1 pre-existing fail (password-rule).
 ## court-mode-reader — 2026-12-02
 - New: court-reader.test.ts (7): board groups (today by time, tomorrow, limitation week, kept; each case once); search by party, CNR, note, document name; status line; offline gate (Court Mode pages open, others "needs internet", app home → Court Mode, online unchanged); shared FileView (iframe where the browser has a PDF viewer, drawn pages on Android, img for photos); "Save this too" for a skipped document and an older order; "Keep for court" on/off updates case-meta. All pass.
 - Regression: web suite 17,328 pass; 1 pre-existing fail (password-rule). tsc clean. vite build OK (CourtModeView chunk).

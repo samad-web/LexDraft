@@ -87,6 +87,7 @@ const SanhitaView = lazy(() => import('@/views/SanhitaView').then((m) => ({ defa
 const CalculatorsView = lazy(() => import('@/views/CalculatorsView').then((m) => ({ default: m.CalculatorsView })));
 const CourtBoardView = lazy(() => import('@/views/CourtModeView').then((m) => ({ default: m.CourtBoardView })));
 const CourtCaseView = lazy(() => import('@/views/CourtModeView').then((m) => ({ default: m.CourtCaseView })));
+const BareActsView = lazy(() => import('@/views/BareActsView').then((m) => ({ default: m.BareActsView })));
 const CoverageView = lazy(() => import('@/views/CoverageView').then((m) => ({ default: m.CoverageView })));
 const GuestCasesListView = lazy(() => import('@/views/GuestCasesListView').then((m) => ({ default: m.GuestCasesListView })));
 const GuestCaseDetailView = lazy(() => import('@/views/GuestCaseDetailView').then((m) => ({ default: m.GuestCaseDetailView })));
@@ -365,6 +366,7 @@ export function App() {
               <Route path="/app/diary"      element={<DiaryView />} />
               <Route path="/app/causelist"  element={<CauseListView />} />
               <Route path="/app/court" element={<CourtBoardView />} />
+              <Route path="/app/court/acts" element={<BareActsView />} />
               <Route path="/app/court/:id" element={<CourtCaseView />} />
               <Route path="/app/ecourts"    element={<EcourtsView />} />
               <Route path="/app/efiling"    element={<ComingSoon feature="eFiling"><EfilingView /></ComingSoon>} />
