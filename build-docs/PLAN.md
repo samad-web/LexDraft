@@ -1,3 +1,47 @@
+# PLAN — Land Records for every state in India (DRAFT 2026-12-02, awaiting owner approval)
+
+## Goal and scope
+- Advocates fetch the official land record for land in **any state/UT**: Record of Rights (Patta, 7/12, RTC, Pahani, Khatauni, Jamabandi, Khatian…), the map (FMB / village map / sketch) where the state publishes one, later Encumbrance Certificates.
+- The state of the **land** decides the website, not the advocate's own state (a Chennai advocate may need Karnataka land).
+- Fixes the original complaint first: TN Land Records "keeps going down".
+- Out of scope: name search across a state (needs bulk copying of records); automatic captcha solving; IP rotation or token replay; commercial data aggregators (owner, 2026-11-30); native in-app browser (Android parked).
+
+## Project memory that applies
+- Owner: no aggregators; LGD codes as the location base; all states (2026-11-29 → 12-02).
+- TN today: server-side Playwright, advocate types OTP/captcha (tn-land-records memory). Its lessons (one-time `rno` tokens, throttling on quick repeats, searches lost on deploy) shape the design.
+- `features/land-records-tn-gate.md` (LIVE 7c889c2): platform switch + firm override stay; the "TN advocates only" rule is replaced.
+- Government's own document is the result; parsed tables are only a fallback (310462c). Monochrome UI. Claude only (claude-sonnet-5-5). Additive migrations only, owner approves live ones.
+
+## Where this plan pushes back
+- "All states" ≠ one release. ~32 states/UTs publish records online, each a separate website that changes on its own. Plan covers all of them, built in waves of ~1 state/week after the base. Realistic: base ≈ 3 weeks, all states ≈ 8–9 months at one state a week (faster if two run in parallel).
+- Without aggregators, a state shows "coming soon" until its connection is built.
+- Gemini's in-app WebView + autofill cannot work on the web (browsers block reading/filling another site). Web = our server worker; WebView only if the Android app returns.
+- 4 states have no online RoR per DoLR (Arunachal, Meghalaya, Mizoram, Nagaland) — the screen says so and explains the offline route.
+- API Setu/DigiLocker: apply, but DigiLocker returns the owner's own documents with the owner's consent; it can't serve third-party title searches. Bonus route, not the base.
+- Upkeep is the real cost: a daily gentle check per state warns us when a portal changes.
+
+## Features (prioritised; one doc each)
+1. `features/land-worker.md` — browser work moves out of the API into its own container; searches survive API deploys. **Fixes "server down".**
+2. `features/land-saved-copies.md` — every fetched record saved on the case with its date; shown when a portal is down.
+3. `features/land-portal-status.md` — per-state up/slow/down check, banner, queue + notify for non-OTP services.
+4. `features/lgd-locations.md` — LGD state→district→sub-district→village table + per-state portal code mapping.
+5. `features/land-state-adapters.md` — one contract for every state; forms from settings; TN ported first; access by state of the land; state waves.
+6. `features/land-english-summary.md` — on request, Claude reads the regional-language record → English summary card; original untouched.
+7. `features/land-ec.md` — Encumbrance Certificates (registration portals), after RoR waves 1–2.
+8. `features/land-official-access.md` — non-code: API Setu / DigiLocker / LGD access applications by Sirah Digital.
+
+## Build order
+1. land-worker (TN on it) → 2. saved copies → 3. portal status + queue → 4. LGD + adapter contract, TN ported, access rule → 5. English summary → 6. State waves 1–4 (one commit + deploy per state) → 7. EC.
+- 8 runs in parallel from day 1 (owner/company paperwork).
+- Each feature: tests mapped to its acceptance criteria, regression of TN flow tests + land-access tests, own commit, deploy only on command.
+
+## Needs from you
+1. Approve this plan (or change wave order).
+2. VPS memory for the worker: run `free -h` on the server and paste it (worker ≈ 1–1.5 GB).
+3. LGD files: download the all-India village/sub-district files from lgdirectory.gov.in (site asks a captcha; we don't script it) — or wait for item 8.
+4. English summary price in credits (suggest ½ credit, like regional translation).
+5. Go for the new migrations on prod when each feature is ready.
+
 # PLAN — SEO/AEO Phase 2: get named for "all-in-one" queries (APPROVED 2026-11-30) → features/seo-aeo.md#phase-2
 
 # PLAN — Open and edit your own document (APPROVED 2026-11-23; LIVE e22a280)
