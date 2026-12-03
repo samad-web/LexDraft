@@ -160,6 +160,10 @@ const Schema = z.object({
   SMTP_PASSWORD: z.string().optional().default(''),
   SMTP_SECURE: z.enum(['true', 'false']).default('false'),
   EMAIL_FROM: z.string().optional().default(''),
+  /** Which kinds of email may really be sent (comma list). Everything else
+   *  stays log-only even with SMTP set, so dormant reminder / notification
+   *  emails don't start by surprise (owner: no email reminders). */
+  EMAIL_PURPOSES: z.string().optional().default('password_reset'),
 
   /** S3 / R2 credentials. Only consulted when STORAGE_DRIVER is 's3' or 'r2'. */
   STORAGE_S3_BUCKET: z.string().optional().default(''),
@@ -430,6 +434,7 @@ export const env = {
   lawsDatabaseSsl: parsed.data.LAWS_DATABASE_SSL === 'true',
   hasSmtp: parsed.data.SMTP_HOST.length > 0,
   smtpSecure: parsed.data.SMTP_SECURE === 'true',
+  emailPurposes: new Set(parsed.data.EMAIL_PURPOSES.split(',').map((s) => s.trim()).filter(Boolean)),
   hasRedis: parsed.data.REDIS_URL.length > 0,
   /** Engine client is enabled only when its URL is configured. */
   hasEngineService: parsed.data.ENGINE_SERVICE_URL.length > 0,

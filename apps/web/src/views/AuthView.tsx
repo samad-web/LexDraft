@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent } from 'react';
 import { TermsAgree } from '@/components/TermsConsent';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { Icon, FieldError, validators } from '@lexdraft/ui';
 import {
   isGoogleSignupRequired,
@@ -90,6 +90,8 @@ export function AuthView() {
   const signIn = useSignIn();
   const signUp = useGoogleSignUp();
   const [searchParams, setSearchParams] = useSearchParams();
+  // The emailed reset link: /auth/reset?token=… (forgot-password-email.md).
+  const resetToken = useLocation().pathname.replace(/\/$/, '') === '/auth/reset' ? searchParams.get('token') : null;
   // Android app: sign-in only, no sign-up, prices or payment (Play payments
   // policy, features/play-sign-in-only.md).
   const native = isNativeApp();
@@ -164,7 +166,7 @@ export function AuthView() {
   // Email + password sign-in; Google is offered underneath.
   const [signinEmail, setSigninEmail] = useState('');
   const [signinPassword, setSigninPassword] = useState('');
-  const [forgot, setForgot] = useState(false);
+  const [forgot, setForgot] = useState(!!resetToken);
   const [showPassword, setShowPassword] = useState(false);
   // Password chosen while setting up a new account (step 3).
   const [newPassword, setNewPassword] = useState('');
@@ -424,7 +426,11 @@ export function AuthView() {
         {tab === 'signin' && !mfaChallenge && forgot && (
           <ForgotPassword
             email={signinEmail}
-            onBack={(e) => { setForgot(false); if (e) setSigninEmail(e); setSigninPassword(''); signIn.reset(); }}
+            token={resetToken}
+            onBack={(e) => {
+              setForgot(false); if (e) setSigninEmail(e); setSigninPassword(''); signIn.reset();
+              if (resetToken) navigate('/auth', { replace: true });
+            }}
           />
         )}
         {tab === 'signin' && !mfaChallenge && !forgot && (

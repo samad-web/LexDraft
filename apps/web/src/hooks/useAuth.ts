@@ -144,18 +144,17 @@ export function useVerifySignupOtp() {
   });
 }
 
-// ---- Forgot password: code on the account's WhatsApp ------------------------
+// ---- Forgot password: one-time link to the account's email ------------------
 
 export function useForgotPassword() {
   return useMutation({
-    mutationFn: (body: { email: string }) =>
-      api.post<{ challengeId: string; resendAfterSeconds: number }>('/auth/password/forgot', body),
+    mutationFn: (body: { email: string }) => api.post<{ ok: true }>('/auth/password/forgot', body),
   });
 }
 
 export function useResetPassword() {
   return useMutation({
-    mutationFn: (body: { challengeId: string; code: string; password: string }) =>
+    mutationFn: (body: { token: string; password: string }) =>
       api.post<{ ok: true }>('/auth/password/reset', body),
   });
 }

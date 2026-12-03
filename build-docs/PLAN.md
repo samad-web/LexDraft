@@ -1,4 +1,12 @@
-<<<<<<< HEAD
+# PLAN — Onboard a client from /admin: paid or free custom plan, any size (AWAITING APPROVAL 2026-12-03) → features/admin-onboard-client.md
+
+- Goal: we create the login, plan, seats and starting AI credits; the client signs in with every service, and recharges credits themselves (Brief Packs) when they run out.
+- Out of scope: Razorpay for these clients, console-created team members, email delivery.
+- Build order: server wizard + migration → custom plan card Paid/Free → first sign-in welcome → no payment prompts → ending-soon list → one deploy.
+
+- Forgot password by email link (Gmail SMTP, no WhatsApp code): BUILT 2026-12-03, not deployed → features/forgot-password-email.md
+---
+
 # PLAN — Court Mode: DifAi works offline in court (APPROVED 2026-12-02) → features/court-mode-*.md
 
 ## Goal and scope
@@ -45,7 +53,6 @@
 - 8 AM reminder replaced by a line in the 7 AM brief (server can't know what each phone holds).
 
 ---
-=======
 # PLAN — Tamil Nadu Land Records, complete (DRAFT 2026-12-02, awaiting owner approval)
 
 ## Goal and scope
@@ -145,7 +152,6 @@
 3. LGD files: download the all-India village/sub-district files from lgdirectory.gov.in (site asks a captcha; we don't script it) — or wait for item 8.
 4. English summary price in credits (suggest ½ credit, like regional translation).
 5. Go for the new migrations on prod when each feature is ready.
->>>>>>> origin/main
 
 # PLAN — SEO/AEO Phase 2: get named for "all-in-one" queries (APPROVED 2026-11-30) → features/seo-aeo.md#phase-2
 

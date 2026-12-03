@@ -1,4 +1,10 @@
 # Testing
+## forgot-password-email — 2026-12-03
+- password-reset.integration.test.ts (8, real Postgres): AC1 one email to the account (no WhatsApp needed), only the sha256 stored, 30-min life; AC1 link → new password, old fails; AC2 unknown / superadmin / suspended → same reply, nothing sent; AC3 used, expired, superseded, tampered, made-up and cut-off links refused, password unchanged; suspended-after-send refused; 3 links/hour per account; weak password refused and link still usable; old WhatsApp body refused. Pass.
+- email-purposes.test.ts (3): AC4 only EMAIL_PURPOSES are sent with SMTP set (dormant reminder / invite emails stay log-only); a reset email that is only logged never logs its link. Pass.
+- web forgot-password-email.test.tsx (2): email step says "link", no WhatsApp / 6-digit code; link page has labelled new-password field + Save password (AC5). Pass.
+- FOUND + FIXED: a cut-off link answered "Validation failed" (zod regex) → schema takes any string ≤200 and the service answers "expired or already used". Test fix (test wrong): per-IP limiter (10/h, unchanged) tripped across the file → mocked in that file only; React writes autoComplete in camelCase → case-insensitive match.
+- Regression: api unit 1336 pass; integration signup-flow, auth, team-join, co-counsel, solo-munshi, seat-enforcement + reset = 56 pass; web suite all pass except pre-existing password-rule (fails on main since 2f38829) and share-link (passes without the local apps/web/.env). api + web tsc clean.
 ## Court Mode — final Android device pass (Samsung SM-E075F) — 2026-12-02
 - Same safe setup as the first pass (local test API without jobs, made-up firm/cases, adb reverse, test-only settings not committed). Added a made-up task + draft.
 - PASS: sign-in → saved 2 cases; suggested paper on today's hearing ("Written submissions · Draft now", greyed offline).

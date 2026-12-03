@@ -13,6 +13,40 @@ import { verifyGoogleIdToken, type GoogleIdentity } from '../lib/google-id-token
 import { normalizePhone, phoneOtpService } from './phone-otp.service';
 import { billingService } from './billing.service';
 import { TERMS_CONSENT_TYPE, TERMS_VERSION } from '../lib/legal';
+import { emailService } from './email.service';
+
+// ---- forgot password by email link (forgot-password-email.md) --------------
+const RESET_LINK_MINUTES = 30;
+const RESET_LINKS_PER_HOUR = 3;
+const sha256 = (s: string) => crypto.createHash('sha256').update(s).digest('hex');
+const escHtml = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+
+/** The reset email: plain text + a black-and-white button. */
+export function resetEmail(name: string, link: string): { subject: string; body: string; html: string } {
+  const first = name.trim().split(/\s+/)[0] || 'there';
+  const body = [
+    `Hello ${first},`,
+    '',
+    'We received a request to reset the password for your DifAi account.',
+    '',
+    `Reset your password: ${link}`,
+    '',
+    `This link works once and expires in ${RESET_LINK_MINUTES} minutes.`,
+    "If you didn't ask for this, ignore this email. Your password stays the same.",
+    '',
+    'DifAi · Sirah Digital',
+  ].join('\n');
+  const html = `<div style="font-family:system-ui,-apple-system,Segoe UI,sans-serif;font-size:15px;line-height:1.6;color:#111;max-width:480px">
+<p style="font-size:20px;font-weight:700;margin:0 0 16px">DifAi</p>
+<p>Hello ${escHtml(first)},</p>
+<p>We received a request to reset the password for your DifAi account.</p>
+<p style="margin:24px 0"><a href="${escHtml(link)}" style="background:#111;color:#fff;text-decoration:none;padding:12px 24px;border-radius:999px;display:inline-block;font-weight:600">Reset password</a></p>
+<p style="color:#555;font-size:13px">This link works once and expires in ${RESET_LINK_MINUTES} minutes. If you didn't ask for this, ignore this email. Your password stays the same.</p>
+<p style="color:#555;font-size:13px">If the button doesn't work, open this link:<br><span style="word-break:break-all">${escHtml(link)}</span></p>
+<p style="color:#888;font-size:12px;margin-top:24px">DifAi · Sirah Digital</p>
+</div>`;
+  return { subject: 'Reset your DifAi password', body, html };
+}
 
 /**
  * Transitional response returned by signIn when the user is MFA-enrolled
@@ -811,32 +845,51 @@ export const authService = {
     return { signupToken: issueSignupToken({ google: claims.google, phone }), phone };
   },
 
-  /** Forgot password (forgot-password-whatsapp.md): a code goes to the
-   *  account's verified WhatsApp number. The reply is the same whether or not
-   *  the email has such an account, so it can't be used to find accounts.
-   *  Superadmins and suspended users are never sent a code. */
+  /** Forgot password (forgot-password-email.md): a one-time link (30 min) goes
+   *  to the account's email. The reply is the same whether or not the email
+   *  has an account, so it can't be used to find accounts. Superadmins and
+   *  suspended users are never sent a link; at most 3 links an hour each. */
   async startPasswordReset(input: { email: string; ip: string | null }) {
     const sql = db();
     if (!sql) throw new Error('DATABASE_URL not configured');
-    const [u] = await sql<{ id: string; phone: string }[]>`
-      select id, phone from users
-      where lower(email) = ${input.email.trim().toLowerCase()}
-        and phone is not null and phone_verified_at is not null
-        and not is_superadmin and status = 'active'
+    const [u] = await sql<{ id: string; name: string; email: string; recent: number }[]>`
+      select u.id, u.name, u.email,
+             (select count(*)::int from password_reset_tokens t
+               where t.user_id = u.id and t.created_at > now() - interval '1 hour') as recent
+      from users u
+      where lower(u.email) = ${input.email.trim().toLowerCase()} and not u.is_superadmin and u.status = 'active'
       limit 1
     `;
-    if (!u) return { challengeId: crypto.randomUUID(), resendAfterSeconds: 30 };
-    const { challengeId, resendAfterSeconds } = await phoneOtpService.start({ phone: u.phone, userId: u.id, ip: input.ip });
-    return { challengeId, resendAfterSeconds };
+    if (!u || u.recent >= RESET_LINKS_PER_HOUR) return { ok: true as const };
+    const token = crypto.randomBytes(32).toString('base64url');
+    await sql`update password_reset_tokens set used_at = now() where user_id = ${u.id}::uuid and used_at is null`;
+    await sql`
+      insert into password_reset_tokens (user_id, token_hash, expires_at, ip_address)
+      values (${u.id}::uuid, ${sha256(token)}, ${new Date(Date.now() + RESET_LINK_MINUTES * 60_000)}, ${input.ip})
+    `;
+    await emailService.send({ to: u.email, purpose: 'password_reset', ...resetEmail(u.name, `${env.webPublicBaseUrl.replace(/\/$/, '')}/auth/reset?token=${token}`) });
+    return { ok: true as const };
   },
 
-  /** Right code -> new password for the account the code was sent for. */
-  async completePasswordReset(input: { challengeId: string; code: string; password: string }) {
+  /** A valid, unused, unexpired link -> new password, once. Every other
+   *  open link for the account dies with it. */
+  async completePasswordReset(input: { token: string; password: string }) {
     const sql = db();
     if (!sql) throw new Error('DATABASE_URL not configured');
-    const userId = await phoneOtpService.verifyReset({ challengeId: input.challengeId, code: input.code });
     const hash = await bcrypt.hash(input.password, 10);
-    await sql`update users set password_hash = ${hash} where id = ${userId}::uuid`;
+    const changed = await sql.begin(async (tx) => {
+      const [t] = await tx<{ user_id: string }[]>`
+        update password_reset_tokens set used_at = now()
+        where token_hash = ${sha256(input.token)} and used_at is null and expires_at > now()
+        returning user_id`;
+      if (!t) return false;
+      const [u] = await tx`
+        update users set password_hash = ${hash}
+        where id = ${t.user_id}::uuid and status = 'active' and not is_superadmin returning id`;
+      await tx`update password_reset_tokens set used_at = now() where user_id = ${t.user_id}::uuid and used_at is null`;
+      return !!u;
+    });
+    if (!changed) throw new BadRequestError('This link has expired or was already used. Send a new one.', { code: 'reset_link_invalid' });
     return { ok: true as const };
   },
 

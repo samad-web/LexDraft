@@ -64,8 +64,9 @@ async function consume(challengeId: string, code: string, owns: (c: Challenge) =
 }
 
 export const phoneOtpService = {
-  /** googleSub = sign-up code; userId = password-reset code for that account. */
-  async start(input: { phone: string; ip: string | null } & ({ googleSub: string; userId?: never } | { userId: string; googleSub?: never })): Promise<{
+  /** Sign-up code bound to googleSub. (Password reset moved to an email link,
+   *  forgot-password-email.md; old 'password_reset' rows are kept, unused.) */
+  async start(input: { phone: string; ip: string | null; googleSub: string }): Promise<{
     challengeId: string;
     expiresAt: string;
     resendAfterSeconds: number;
@@ -91,9 +92,8 @@ export const phoneOtpService = {
     // caller's hourly budget on a code that never arrived.
     await whatsappService.sendOtp(input.phone, code);
     const [row] = await sql<{ id: string }[]>`
-      insert into phone_otp_challenges (phone, purpose, google_sub, user_id, code_hash, expires_at, ip_address)
-      values (${input.phone}, ${input.userId ? 'password_reset' : 'signup'}, ${input.googleSub ?? null},
-              ${input.userId ?? null}, ${hashOtp(code)}, ${expiresAt}, ${input.ip})
+      insert into phone_otp_challenges (phone, purpose, google_sub, code_hash, expires_at, ip_address)
+      values (${input.phone}, 'signup', ${input.googleSub}, ${hashOtp(code)}, ${expiresAt}, ${input.ip})
       returning id
     `;
     return { challengeId: row!.id, expiresAt: expiresAt.toISOString(), resendAfterSeconds: RESEND_AFTER_SECONDS };
@@ -103,11 +103,5 @@ export const phoneOtpService = {
   async verify(input: { challengeId: string; code: string; googleSub: string }): Promise<string> {
     const c = await consume(input.challengeId, input.code, (c) => c.purpose === 'signup' && c.google_sub === input.googleSub);
     return c.phone;
-  },
-
-  /** Password reset: returns the account the code was sent for, or throws. */
-  async verifyReset(input: { challengeId: string; code: string }): Promise<string> {
-    const c = await consume(input.challengeId, input.code, (c) => c.purpose === 'password_reset' && !!c.user_id);
-    return c.user_id!;
   },
 };

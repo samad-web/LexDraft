@@ -1,18 +1,22 @@
 /**
- * Forgot password via WhatsApp code (build-docs/features/forgot-password-whatsapp.md),
- * real Postgres + real HTTP routes. WhatsApp sending is stubbed.
+ * Forgot password by email link (build-docs/features/forgot-password-email.md),
+ * real Postgres + real HTTP routes. Email sending is stubbed and captured.
  */
 import { vi } from 'vitest';
 
-const otp = vi.hoisted(() => ({ sent: [] as Array<{ phone: string; code: string }> }));
-vi.mock('../../services/whatsapp.service', () => ({
-  whatsappService: {
-    sendOtp: async (phone: string, code: string) => { otp.sent.push({ phone, code }); },
-    sendTemplate: async () => undefined,
-  },
+const mail = vi.hoisted(() => ({ sent: [] as Array<{ to: string; purpose?: string; subject: string; body: string; html?: string }> }));
+vi.mock('../../services/email.service', () => ({
+  emailService: { send: async (m: (typeof mail.sent)[number]) => { mail.sent.push(m); return true; } },
 }));
 vi.mock('../../lib/email-check', async (orig) => ({ ...(await orig<object>()), assertDeliverableEmail: async () => undefined }));
+// The per-IP limiters (10 sends / hour, unchanged) would trip across this file's
+// many requests from one IP; the per-ACCOUNT limit is what these tests check.
+vi.mock('../../middleware/rateLimit', async (orig) => {
+  const pass = (_req: unknown, _res: unknown, next: () => void) => next();
+  return { ...(await orig<object>()), otpSendLimiter: pass, signInLimiter: pass };
+});
 
+import crypto from 'node:crypto';
 import express from 'express';
 import type { Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
@@ -35,7 +39,7 @@ beforeAll(async () => {
   base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
 });
 afterAll(() => new Promise<void>((r) => server.close(() => r())));
-beforeEach(() => { otp.sent.length = 0; });
+beforeEach(() => { mail.sent.length = 0; });
 
 const post = async (path: string, body: unknown) => {
   const r = await fetch(`${base}/auth${path}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
@@ -43,81 +47,105 @@ const post = async (path: string, body: unknown) => {
 };
 
 let n = 0;
-/** An account with a verified WhatsApp number (each gets its own number). */
-async function account(over: { superadmin?: boolean; phone?: boolean; status?: string } = {}) {
+/** A password account with no WhatsApp number (like a console-made client). */
+async function account(over: { superadmin?: boolean; status?: string } = {}) {
   n += 1;
   const email = `reset-${Date.now()}-${n}@integration.test`;
-  const phone = `+9198765${String(10000 + n).slice(-5)}`;
   const auth = await authService.signUp({ email, password: 'Old-pass-123', name: 'Asha Rao', role: 'solo' });
-  await sql()`update users set phone = ${over.phone === false ? null : phone},
-    phone_verified_at = ${over.phone === false ? null : new Date()},
-    is_superadmin = ${!!over.superadmin}, status = ${over.status ?? 'active'}
-    where id = ${auth.user.id}::uuid`;
-  return { id: auth.user.id, email, phone };
+  await sql()`update users set phone = null, phone_verified_at = null,
+    is_superadmin = ${!!over.superadmin}, status = ${over.status ?? 'active'} where id = ${auth.user.id}::uuid`;
+  return { id: auth.user.id, email };
 }
 const hashOf = async (id: string) => (await sql()<{ password_hash: string }[]>`select password_hash from users where id = ${id}::uuid`)[0]!.password_hash;
+/** The token inside the emailed link. */
+const tokenOf = (i = 0) => /\/auth\/reset\?token=([A-Za-z0-9_-]{43})/.exec(mail.sent[i]!.body)![1]!;
 
-describe('forgot password via WhatsApp', () => {
-  it('AC1: known email with a verified phone gets a code on that phone, bound to the account', async () => {
+describe('forgot password by email link', () => {
+  it('AC1: known email (no WhatsApp needed) gets one reset email to that address; only the hash is stored', async () => {
     const a = await account();
     const r = await post('/password/forgot', { email: a.email.toUpperCase() });
-    expect(r.status).toBe(200);
-    expect(Object.keys(r.body).sort()).toEqual(['challengeId', 'resendAfterSeconds']);
-    expect(otp.sent).toEqual([{ phone: a.phone, code: expect.stringMatching(/^\d{6}$/) }]);
-    const [c] = await sql()<{ purpose: string; user_id: string }[]>`select purpose, user_id from phone_otp_challenges where id = ${r.body.challengeId as string}::uuid`;
-    expect(c).toEqual({ purpose: 'password_reset', user_id: a.id });
+    expect(r).toEqual({ status: 200, body: { ok: true } });
+    expect(mail.sent).toHaveLength(1);
+    expect(mail.sent[0]).toMatchObject({ to: a.email, purpose: 'password_reset', subject: 'Reset your DifAi password' });
+    expect(mail.sent[0]!.html).toContain('/auth/reset?token=');
+    const token = tokenOf();
+    const [row] = await sql()<{ token_hash: string; ttl_min: number }[]>`
+      select token_hash, extract(epoch from (expires_at - created_at)) / 60 as ttl_min from password_reset_tokens where user_id = ${a.id}::uuid`;
+    expect(row!.token_hash).toBe(crypto.createHash('sha256').update(token).digest('hex'));
+    expect(row!.token_hash).not.toContain(token);
+    expect(Math.round(Number(row!.ttl_min))).toBe(30);
   });
 
-  it('AC2: unknown email, no phone, superadmin, suspended -> same reply shape, nothing sent', async () => {
-    const noPhone = await account({ phone: false });
-    const admin = await account({ superadmin: true });
-    const suspended = await account({ status: 'suspended' });
-    for (const email of ['nobody@integration.test', noPhone.email, admin.email, suspended.email]) {
-      const r = await post('/password/forgot', { email });
-      expect(r.status, email).toBe(200);
-      expect(Object.keys(r.body).sort(), email).toEqual(['challengeId', 'resendAfterSeconds']);
-    }
-    expect(otp.sent).toEqual([]);
-  });
-
-  it('AC3: right code + strong password changes the password; old fails, new signs in', async () => {
+  it('AC1: link + strong password changes the password; old fails, new signs in', async () => {
     const a = await account();
-    const { body } = await post('/password/forgot', { email: a.email });
-    const r = await post('/password/reset', { challengeId: body.challengeId, code: otp.sent[0]!.code, password: 'New-pass-456!' });
+    await post('/password/forgot', { email: a.email });
+    const r = await post('/password/reset', { token: tokenOf(), password: 'New-pass-456!' });
     expect(r).toEqual({ status: 200, body: { ok: true } });
     expect((await post('/sign-in', { email: a.email, password: 'Old-pass-123' })).status).toBe(401);
     expect((await post('/sign-in', { email: a.email, password: 'New-pass-456!' })).status).toBe(200);
   });
 
-  it('AC4: wrong, reused, made-up, or sign-up codes are refused and the password stays', async () => {
-    const a = await account();
-    const before = await hashOf(a.id);
-    const { body } = await post('/password/forgot', { email: a.email });
-    const code = otp.sent[0]!.code;
-    const wrong = code === '000000' ? '111111' : '000000';
-    const bad = await post('/password/reset', { challengeId: body.challengeId, code: wrong, password: 'New-pass-456!' });
-    expect(bad.status).toBe(401);
-    expect(String(bad.body.message ?? bad.body.error)).toMatch(/attempts? left/);
-    // made-up challenge id (what an unknown email gets back)
-    const fake = await post('/password/forgot', { email: 'nobody2@integration.test' });
-    expect((await post('/password/reset', { challengeId: fake.body.challengeId, code, password: 'New-pass-456!' })).status).toBe(401);
-    // a sign-up code can't reset a password
-    const [signup] = await sql()<{ id: string }[]>`
-      insert into phone_otp_challenges (phone, purpose, google_sub, code_hash, expires_at)
-      values (${a.phone}, 'signup', 'g-sub', 'x', now() + interval '10 minutes') returning id`;
-    expect((await post('/password/reset', { challengeId: signup!.id, code, password: 'New-pass-456!' })).status).toBe(401);
-    expect(await hashOf(a.id)).toBe(before);
-    // right code works once, then never again
-    expect((await post('/password/reset', { challengeId: body.challengeId, code, password: 'New-pass-456!' })).status).toBe(200);
-    expect((await post('/password/reset', { challengeId: body.challengeId, code, password: 'Other-pass-789!' })).status).toBe(401);
+  it('AC2: unknown email, superadmin, suspended -> same reply, nothing sent', async () => {
+    const admin = await account({ superadmin: true });
+    const suspended = await account({ status: 'suspended' });
+    for (const email of ['nobody@integration.test', admin.email, suspended.email]) {
+      expect(await post('/password/forgot', { email }), email).toEqual({ status: 200, body: { ok: true } });
+    }
+    expect(mail.sent).toEqual([]);
   });
 
-  it('AC5: weak password is refused and the password stays', async () => {
+  it('AC3: used, expired, superseded, tampered or made-up links are refused; the password stays', async () => {
     const a = await account();
     const before = await hashOf(a.id);
-    const { body } = await post('/password/forgot', { email: a.email });
-    const r = await post('/password/reset', { challengeId: body.challengeId, code: otp.sent[0]!.code, password: 'weakpass' });
-    expect(r.status).toBe(400);
+    const refused = async (token: string) => {
+      const r = await post('/password/reset', { token, password: 'New-pass-456!' });
+      expect(r.status, token).toBe(400);
+      expect(String(r.body.message ?? r.body.error)).toMatch(/expired|not valid/i);
+    };
+    // made-up and malformed
+    await refused(crypto.randomBytes(32).toString('base64url'));
+    await refused('short');
+    // superseded by a newer link
+    await post('/password/forgot', { email: a.email });
+    await post('/password/forgot', { email: a.email });
+    await refused(tokenOf(0));
+    // expired
+    await sql()`update password_reset_tokens set expires_at = now() - interval '1 minute' where user_id = ${a.id}::uuid and used_at is null`;
+    await refused(tokenOf(1));
     expect(await hashOf(a.id)).toBe(before);
+    // a fresh link works once, then never again
+    await post('/password/forgot', { email: a.email });
+    const t = tokenOf(2);
+    expect((await post('/password/reset', { token: t, password: 'New-pass-456!' })).status).toBe(200);
+    await refused(t);
+  });
+
+  it('AC3: a link for an account suspended after it was sent does not reset the password', async () => {
+    const a = await account();
+    const before = await hashOf(a.id);
+    await post('/password/forgot', { email: a.email });
+    await sql()`update users set status = 'suspended' where id = ${a.id}::uuid`;
+    expect((await post('/password/reset', { token: tokenOf(), password: 'New-pass-456!' })).status).toBe(400);
+    expect(await hashOf(a.id)).toBe(before);
+  });
+
+  it('edge: at most 3 links an hour per account (4th request sends nothing, same reply)', async () => {
+    const a = await account();
+    for (let i = 0; i < 4; i++) expect((await post('/password/forgot', { email: a.email })).status).toBe(200);
+    expect(mail.sent).toHaveLength(3);
+  });
+
+  it('AC5-server: weak password is refused and the link stays usable', async () => {
+    const a = await account();
+    const before = await hashOf(a.id);
+    await post('/password/forgot', { email: a.email });
+    expect((await post('/password/reset', { token: tokenOf(), password: 'weakpass' })).status).toBe(400);
+    expect(await hashOf(a.id)).toBe(before);
+    expect((await post('/password/reset', { token: tokenOf(), password: 'New-pass-456!' })).status).toBe(200);
+  });
+
+  it('old WhatsApp-code body is refused (no code path left)', async () => {
+    const r = await post('/password/reset', { challengeId: crypto.randomUUID(), code: '123456', password: 'New-pass-456!' });
+    expect(r.status).toBe(400);
   });
 });

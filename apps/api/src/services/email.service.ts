@@ -32,6 +32,10 @@ export interface EmailMessage {
   /** Reply-To header. Useful for notifications that should route replies
    *  back to a human (e.g. "advocate@firm.com"). */
   replyTo?: string;
+  /** Kind of email; sent only when listed in EMAIL_PURPOSES (else log-only).
+   *  Callers without one are 'general'. 'password_reset' bodies carry a
+   *  secret link and are never logged. */
+  purpose?: string;
 }
 
 let transporter: Transporter | null = null;
@@ -85,14 +89,15 @@ export const emailService = {
    *  message; `false` when the transport is missing or rejected the send.
    *  Never throws. */
   async send(msg: EmailMessage): Promise<boolean> {
-    const t = getTransporter();
+    const purpose = msg.purpose ?? 'general';
+    const allowed = env.emailPurposes.has(purpose);
+    const t = allowed ? getTransporter() : null;
     if (!t) {
-      // Dev / unconfigured environment: surface the message so engineers
-      // can see what would have gone out. Truncate long bodies to keep
-      // log lines readable.
+      // Dev / unconfigured / not-allowed purpose: surface the message so
+      // engineers can see what would have gone out (never a reset link).
       logger.info(
-        { to: msg.to, subject: msg.subject, bodyPreview: msg.body.slice(0, 160) },
-        'email.send (no SMTP configured — logging only)',
+        { to: msg.to, subject: msg.subject, purpose, ...(purpose === 'password_reset' ? {} : { bodyPreview: msg.body.slice(0, 160) }) },
+        allowed ? 'email.send (no SMTP configured — logging only)' : 'email.send (purpose not in EMAIL_PURPOSES — logging only)',
       );
       return false;
     }

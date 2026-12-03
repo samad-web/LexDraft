@@ -1,3 +1,5 @@
+> **SUPERSEDED 2026-12-03** by forgot-password-email.md (owner: email link only, no WhatsApp code).
+
 # Forgot password via WhatsApp code (2026-11-18, approved + built)
 
 ## Purpose

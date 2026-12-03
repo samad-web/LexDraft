@@ -246,12 +246,13 @@ authRouter.post('/google/sign-up', signUpLimiter, async (req, res, next) => {
 // Firm-tier prospects skip self-serve sign-up entirely (see AuthView). This
 // endpoint captures their contact details so a partner can reach out. Shares
 // the sign-up rate limiter so the same IP can't flood the table.
-// Forgot password: code on the account's WhatsApp, then a new password
-// (forgot-password-whatsapp.md).
+// Forgot password: a one-time link to the account's email, then a new
+// password (forgot-password-email.md).
 const PasswordForgot = z.object({ email: z.string().email('Enter a valid email').max(254) }).strict();
 const PasswordReset = z.object({
-  challengeId: z.string().uuid(),
-  code: z.string().regex(/^\d{6}$/, 'Enter the 6-digit code'),
+  // Any string up to 200: a cut-off or edited link gets the service's clear
+  // "expired or already used" answer instead of a bare "Validation failed".
+  token: z.string().min(1).max(200),
   password: strongPassword,
 }).strict();
 
