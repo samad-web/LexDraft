@@ -260,6 +260,9 @@ export interface User {
    *  funnel — UI badges the session and surfaces "Convert to a real
    *  account" CTAs. */
   isDemo?: boolean;
+  /** eFiling, Clause Bank, Matter Intelligence, Title Reports and Mock
+   *  Arguments show "Coming soon" for this account (server COMING_SOON_EMAILS). */
+  comingSoon?: boolean;
   /** Self-serve account that has not finished /onboarding yet (plan +
    *  practice details). Absent once done. */
   needsOnboarding?: boolean;

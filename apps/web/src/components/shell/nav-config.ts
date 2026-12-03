@@ -230,7 +230,9 @@ export function orgSectionTitle(plan?: UserPlan | null): string {
 
 /** `hasTeam`: a Solo account has someone to message only with a Munshi seat;
  *  without one Team Chat is hidden (owner, 2026-11-18). Ignored on other plans. */
-export function visibleNavGroups(granted: readonly string[], plan?: UserPlan | null, opts: { hasTeam?: boolean } = {}): NavGroup[] {
+/** `comingSoon`: this account still sees the parked features as SOON
+ *  (server flag, owner 2026-12-03: everyone else gets them). */
+export function visibleNavGroups(granted: readonly string[], plan?: UserPlan | null, opts: { hasTeam?: boolean; comingSoon?: boolean } = {}): NavGroup[] {
   const can = (f?: FeatureKey) => !f || granted.includes(f);
   const named = (t: NavTab): NavTab => (t.to === '/app/analytics' ? { ...t, label: analyticsLabel(plan) } : t);
   const noTeam = plan === 'Solo' && !opts.hasTeam;
@@ -240,7 +242,7 @@ export function visibleNavGroups(granted: readonly string[], plan?: UserPlan | n
     items: g.items.flatMap((item): NavItem[] => {
       if (!can(item.requiresFeature)) return [];
       if (noTeam && item.id === 'team-chat') return [];
-      if (item.comingSoon) return [{ ...item, badge: 'SOON' }];
+      if (item.comingSoon && opts.comingSoon) return [{ ...item, badge: 'SOON' }];
       if (!item.tabs) return [item];
       const tabs = item.tabs.filter((t) => can(t.requiresFeature)).map(named);
       const first = tabs[0];

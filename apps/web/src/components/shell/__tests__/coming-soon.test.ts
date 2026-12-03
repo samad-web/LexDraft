@@ -1,18 +1,26 @@
-/** coming-soon (owner 2026-11-18): eFiling, Clause Bank, Matter Intelligence,
- *  Title Reports and Mock Arguments show a SOON badge. */
+/** coming-soon: eFiling, Clause Bank, Matter Intelligence, Title Reports and
+ *  Mock Arguments. Owner 2026-12-03: open for everyone; only accounts the
+ *  server marks `comingSoon` (Ananth's firm) still see SOON. */
 import { describe, expect, it } from 'vitest';
 import { visibleNavGroups } from '../nav-config';
 import { waLink } from '../../HandOffCaseModal';
 
 const ALL = ['matter.view', 'drafting.clauses', 'matter.intelligence', 'title_report.use', 'mock_arguments.use', 'drafting.ai'];
-const badge = (id: string) => visibleNavGroups(ALL, 'Firm').flatMap((g) => g.items).find((i) => i.id === id)?.badge;
+const FIVE = ['efiling', 'clauses', 'matter-intel', 'title-reports', 'mock-arguments'];
+const badge = (id: string, comingSoon?: boolean) =>
+  visibleNavGroups(ALL, 'Firm', { comingSoon }).flatMap((g) => g.items).find((i) => i.id === id)?.badge;
 
 describe('Coming soon in the sidebar', () => {
-  it('AC1: the five items carry SOON (replacing AI)', () => {
-    for (const id of ['efiling', 'clauses', 'matter-intel', 'title-reports', 'mock-arguments']) expect(badge(id)).toBe('SOON');
+  it('2026-12-03: every account sees the five items without SOON (AI items keep AI)', () => {
+    for (const id of FIVE) expect(badge(id), id).not.toBe('SOON');
+    for (const id of ['matter-intel', 'title-reports', 'mock-arguments']) expect(badge(id), id).toBe('AI');
   });
-  it('AC1: live features keep their badge', () => {
+  it('2026-12-03: an account marked comingSoon (Ananth) still sees SOON on all five', () => {
+    for (const id of FIVE) expect(badge(id, true), id).toBe('SOON');
+  });
+  it('live features keep their badge either way', () => {
     expect(badge('draft')).toBe('AI');
+    expect(badge('draft', true)).toBe('AI');
     expect(badge('formats')).toBeUndefined();
   });
 });

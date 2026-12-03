@@ -160,6 +160,11 @@ const Schema = z.object({
   SMTP_PASSWORD: z.string().optional().default(''),
   SMTP_SECURE: z.enum(['true', 'false']).default('false'),
   EMAIL_FROM: z.string().optional().default(''),
+  /** Firms that still see eFiling, Clause Bank, Matter Intelligence, Title
+   *  Reports and Mock Arguments as "Coming soon": any firm with a user whose
+   *  email is listed (owner 2026-12-03: open for everyone except Ananth). */
+  COMING_SOON_EMAILS: z.string().optional().default('')
+    .refine((v) => v.split(',').map((s) => s.trim()).filter(Boolean).every((e) => /^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]+$/i.test(e)), 'COMING_SOON_EMAILS: comma list of emails'),
 
   /** S3 / R2 credentials. Only consulted when STORAGE_DRIVER is 's3' or 'r2'. */
   STORAGE_S3_BUCKET: z.string().optional().default(''),
@@ -430,6 +435,7 @@ export const env = {
   lawsDatabaseSsl: parsed.data.LAWS_DATABASE_SSL === 'true',
   hasSmtp: parsed.data.SMTP_HOST.length > 0,
   smtpSecure: parsed.data.SMTP_SECURE === 'true',
+  comingSoonEmails: parsed.data.COMING_SOON_EMAILS.split(',').map((s) => s.trim().toLowerCase()).filter(Boolean),
   hasRedis: parsed.data.REDIS_URL.length > 0,
   /** Engine client is enabled only when its URL is configured. */
   hasEngineService: parsed.data.ENGINE_SERVICE_URL.length > 0,

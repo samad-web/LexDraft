@@ -25,8 +25,8 @@ export function Sidebar() {
   const billing = useBilling();
   const hasTeam = (billing.data?.current?.munshiSeats ?? 0) > 0;
   const navGroups = useMemo(
-    () => visibleNavGroups(meFeatures.data?.features ?? [], user?.plan, { hasTeam }),
-    [meFeatures.data, user?.plan, hasTeam],
+    () => visibleNavGroups(meFeatures.data?.features ?? [], user?.plan, { hasTeam, comingSoon: user?.comingSoon }),
+    [meFeatures.data, user?.plan, hasTeam, user?.comingSoon],
   );
   const sidebarOpen = useUIStore((s) => s.sidebarOpen);
   const toggleSidebar = useUIStore((s) => s.toggleSidebar);

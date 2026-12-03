@@ -197,3 +197,4 @@
 - 2026-12-01 — API tests must pass `tsc -p tsconfig.json --noEmit` in apps/api before pushing: tsc compiles __tests__ into the Docker build (CommonJS: no import.meta; strict null checks). `docker compose build -q` hides a failed build, so check its exit status.
 - 2026-12-01 — Owner: target is 6,000 pages, do NOT pause for Search Console data ("you are been waited here"). Risk (scaled-content demotion) was explained; owner decided. Keep every page Gazette/official-text backed and every classification row hand-checked; extend the plan Act by Act (CPC Orders/Rules, Constitution, other central Acts, district courts) toward 6,000.
 - 2026-12-01 — Deploy gate: run `npx vitest run seo` and check its EXIT CODE before commit/deploy; piping through grep hid 4 failures once (dd22ac1).
+- 2026-12-03 — Owner: no more "Coming soon" — the five parked features open for everyone except Ananth's accounts (COMING_SOON_EMAILS=ananth@sirahdigital.in on prod; firm-wide).

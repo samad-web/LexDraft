@@ -1,4 +1,8 @@
 # Testing
+## coming-soon-open — 2026-12-03
+- coming-soon-flag.integration (real PG): listed owner + teammate in the same firm marked, other firm not. Pass.
+- web coming-soon.test (nav: no SOON by default, SOON when marked, AI badges kept) + coming-soon-page.test (real page vs parked page). Pass.
+- Regression: api unit 1333 pass; auth + signup-flow integration pass; web all pass except pre-existing password-rule and env-only share-link. tsc clean.
 ## Court Mode — final Android device pass (Samsung SM-E075F) — 2026-12-02
 - Same safe setup as the first pass (local test API without jobs, made-up firm/cases, adb reverse, test-only settings not committed). Added a made-up task + draft.
 - PASS: sign-in → saved 2 cases; suggested paper on today's hearing ("Written submissions · Draft now", greyed offline).
