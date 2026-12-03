@@ -115,7 +115,7 @@ const CATALOG: KpiDef[] = [
   },
   {
     id: 'objections', name: 'Objections to cure', why: 'eFiling defects the registry raised - mandatory.',
-    available: () => false, // eFiling is "Coming soon" (owner, 2026-11-18)
+    available: () => !useAuthStore.getState().user?.comingSoon, // eFiling parked only for COMING_SOON accounts (owner 2026-12-03)
     build: ({ group }) => {
       const g = group('objections');
       const n = g?.count ?? 0;

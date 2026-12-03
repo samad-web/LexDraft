@@ -196,3 +196,4 @@
 - 2026-12-01 — Deploy gate: run `npx vitest run seo` and check its EXIT CODE before commit/deploy; piping through grep hid 4 failures once (dd22ac1).
 - 2026-12-03 — Owner: custom plans (paid or free, any size) are set up from /admin; the plan is managed by DifAi, but clients recharge AI credits themselves with Brief Packs once our credits run out (features/admin-onboard-client.md).
 - 2026-12-03 — Owner: forgot password = one-time email link (30 min), NO WhatsApp code (reverses 2026-11-18 forgot-password-whatsapp); sender = a Gmail/Google account over SMTP. Only purpose 'password_reset' emails send (EMAIL_PURPOSES) so dormant reminder/notification emails stay off (features/forgot-password-email.md).
+- 2026-12-03 — Owner: no more "Coming soon" — the five parked features open for everyone except Ananth's accounts (COMING_SOON_EMAILS=ananth@sirahdigital.in on prod; firm-wide).

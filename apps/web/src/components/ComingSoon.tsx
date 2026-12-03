@@ -1,14 +1,17 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { EmptyState } from '@lexdraft/ui';
+import { useAuthStore } from '@/store/auth';
 import { PageHeader } from './PageHeader';
 
 /**
- * A feature marked "Coming soon" by the owner (2026-11-18). The page it wraps
- * stays in the code; remove the wrapper in App.tsx (and `comingSoon` in
- * nav-config) to switch it back on.
+ * A feature parked as "Coming soon" (owner 2026-11-18). Since 2026-12-03 it is
+ * open for every account except those the server marks `comingSoon`
+ * (COMING_SOON_EMAILS: Ananth's firm); they still see this page.
  */
-export function ComingSoon({ feature }: { feature: string; children?: ReactNode }) {
+export function ComingSoon({ feature, children }: { feature: string; children?: ReactNode }) {
+  const parked = useAuthStore((s) => !!s.user?.comingSoon);
+  if (!parked) return <>{children}</>;
   return (
     <div className="col" style={{ gap: 16 }}>
       <PageHeader title={feature} description="Coming soon to DifAi." />

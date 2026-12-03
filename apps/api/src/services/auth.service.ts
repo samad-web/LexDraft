@@ -104,6 +104,7 @@ interface UserRow {
   firm_id: string | null;
   firm_name: string | null;
   plan_tier: string | null;
+  coming_soon: boolean | null;
   enrolment: string | null;
   primary_court: string | null;
   practice_areas: string | null;
@@ -299,16 +300,23 @@ function rowToPublic(row: UserRow): User {
     ? (row.trial_ends_at instanceof Date ? row.trial_ends_at.toISOString() : row.trial_ends_at)
     : null;
   user.isDemo = !!row.is_demo;
+  if (row.coming_soon) user.comingSoon = true;
   if (row.onboarded_at === null) user.needsOnboarding = true;
   if (row.terms_granted !== true) user.needsTermsAcceptance = true;
   return user;
 }
+
+// Emails are checked by the env schema (no quotes), so they are safe to inline.
+const COMING_SOON_SQL = env.comingSoonEmails.length
+  ? `exists (select 1 from users o where o.firm_id = u.firm_id and lower(o.email) in (${env.comingSoonEmails.map((e) => `'${e}'`).join(', ')}))`
+  : 'false';
 
 const USER_SELECT_WITH_FIRM = `
   select u.id, u.name, u.email, u.role, u.is_superadmin, u.password_hash, u.google_sub, u.firm_id,
          u.enrolment, u.primary_court, u.practice_areas, u.default_language_code, u.onboarded_at,
          f.name as firm_name, f.plan_tier,
          f.plan_status, f.trial_ends_at, f.is_demo,
+         ${COMING_SOON_SQL} as coming_soon,
          (select c.granted from consent_log c
            where c.user_id = u.id and c.consent_type = '${TERMS_CONSENT_TYPE}'
              and c.consent_version = '${TERMS_VERSION}'
