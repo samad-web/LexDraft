@@ -21,6 +21,15 @@ export function AdminSidebar() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [location.pathname]);
 
+  // Keep the current page's item in view when the menu is taller than the screen
+  // (same as the app sidebar; the grouped admin menu overflows a 728 px window).
+  useEffect(() => {
+    const t = window.setTimeout(() => {
+      navRef.current?.querySelector<HTMLElement>('.nav-item.active')?.scrollIntoView({ block: 'nearest' });
+    }, 50);
+    return () => window.clearTimeout(t);
+  }, [location.pathname]);
+
   return (
     <>
       {sidebarOpen && (

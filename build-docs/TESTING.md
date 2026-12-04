@@ -3,14 +3,14 @@
 - api superadmin-team.integration (real PG, 12): requireSuperadmin lets an active superadmin through; revoke bites at once on the same token; a change made elsewhere bites after the 60 s cache; suspended → 403; DB error → 503 (never the claim); list = active superadmins; new login made in the granter's firm, audited with the user id, password not in the audit; weak password 422, taken login id 409; promote existing account / unknown email 404; self-revoke 400; last superadmin 400; non-superadmin 404; Users page edit/suspend/delete use the same guards. Pass.
 - web team-view.test (list, You tag, MFA Off bold, Remove disabled for self and for the last admin, no colour tokens) + nav.test (Team has a route). Pass.
 - Regression: api unit 113 files pass; integration signup-flow, team-join, password-reset, solo-munshi, custom-plan, firm360, audit-append-only pass. api + web tsc clean.
-- NOT done: signing in at /admin on local and clicking through (no local superadmin account; owner rule on test accounts).
+- Screenshot check (owner OK 2026-12-04, temporary LOCAL superadmin in its own firm, deleted after): Team, Add dialog (weak-password message), Error log, phone menu at 1536×728 and 375×812, light + dark. Black and white throughout; error log 5xx rows bold + ink edge. FOUND + FIXED: on a 728 px window the active menu item (Team) sat below the fold → admin sidebar scrolls the active item into view (as the app sidebar does). Console: only pre-existing items (403 from app-side prefetch for the planless temp firm; duplicate-key warning in BusinessOverview).
 ## admin-v3 A1 shell — 2026-12-04
 - api audit-redact.test (passwords/OTP/PAN/tokens redacted at any depth; look-alike keys and counts kept). Pass.
 - api admin-uuid-params.test (11 admin routes with a non-uuid id → 400 "Invalid id"; free-plan :key untouched). Pass.
 - api audit-append-only.integration (real PG, 0130): UPDATE, TRUNCATE, DELETE of a live or no-deadline row refused; DPDP purge deletes expired rows only; write() stores redacted payloads. Pass.
 - web admin nav.test (4 groups, every item has a <Route>, unique ids, Group · Page labels). Pass.
 - Regression: integration ai-spend-guard, custom-plan, dpdp, firm360, land-records-gate, per-user-usage pass; migrations: apply pass, idempotency fails at 0042_case_kind (pre-existing, same on main); 0130 re-runs cleanly. api + web tsc clean.
-- NOT done: screenshot check of /admin at 360–1920 (needs a superadmin sign-in on local; no test account created per owner rule).
+- Screenshot check: done with B1 (see above).
 ## coming-soon-open — 2026-12-03
 - coming-soon-flag.integration (real PG): listed owner + teammate in the same firm marked, other firm not. Pass.
 - web coming-soon.test (nav: no SOON by default, SOON when marked, AI badges kept) + coming-soon-page.test (real page vs parked page). Pass.
