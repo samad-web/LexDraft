@@ -1,4 +1,72 @@
-<<<<<<< HEAD
+# PLAN — Admin v3: superadmin console rebuilt from the owner's build spec (DRAFT 2026-12-04, awaiting owner approval) → features/admin-v3-*.md
+
+## Goal and scope
+- Owner (2026-12-04): rebuild /admin following the owner's file `NUSI Super Admin - build spec.md` (surveyed from Sirah's NUSI product), **in DifAi's colours**.
+- For: DifAi's own team (superadmins) running sales, onboarding, billing, comms and operations from one console.
+- In: every spec screen that maps to DifAi (table below), the spec's Part 6 fixes, and gaps found in DifAi's own code during the survey.
+- Out: NUSI-only items (nutrition data, meal slots, trials, setup fees, practice WhatsApp numbers via Evolution, demo-account switch, webinars), Razorpay refunds from the console (D7), public demo booking with slots/Meet (D5, later), firm data deletion job (retention is read-only first).
+
+## Spec → DifAi map
+| Spec screen | DifAi today | This plan |
+|---|---|---|
+| Shell, nav, AdminHeader, audit | 9-item flat menu, PageHeader, audit_log (not append-only) | A1 shell: 6 groups, Chambers colours, append-only audit, admin alerts |
+| Sirah team | none (SQL only) | B1 team + **fix: /admin trusts the JWT claim; revoke doesn't bite until token expiry** |
+| Platform config, Privacy policy | platform_settings, FreePlanView, TERMS_VERSION in code | B2 config (code catalogue, switches) + read-only policy/acceptance view |
+| Practice onboarding | none (wizard planned: admin-onboard-client.md) | C1 setup link → same create path as the wizard |
+| Workspaces, detail, Users | FirmsView, FirmDetailView + Firm 360, UsersView | C2 filters, CSV, health, plan stage from access rules, internal flag, counts-only privacy |
+| Subscriptions, Billing, Reminders | BillingView, plan_renewal_reminders job | C3 subscriptions, ending-soon, reminder board with manual send |
+| Leads, Call script | demo_requests + firm_enquiries + survey_responses with **no admin screen** | D1 sales board + call script |
+| Webinar leads | — | skipped (D6) |
+| Announcements | — | E1 with edit, server-side dismissals, optional push |
+| Content calendar, Video scripts | files in sales/ and films/ | E2 optional (D6) |
+| Platform health, Integrations | `/health` only, Error log | F1 real checks: engine, land-worker, eCourts sync, payments, Wasi, jobs |
+| Compliance, Retention | DPDP self-serve deletion + purge job, no console | F2 queue, hold, export; retention read-only |
+| Verifications | Bar Council auto-check, ID document route | F3 manual review queue |
+| Overview, AI usage | AdminDashboardView, BusinessOverview, funnel, AI usage + spend guard | G1 rebuilt overview, AI spikes/by feature |
+
+## DifAi colours (owner: "follow the colour of DifAi")
+- Strictly black and white (Chambers, tokens.css): ink sidebar, white cards on the grey canvas, Source Serif titles, Inter text, light + dark.
+- Spec's teal/amber/rose/sky/violet → neutral outline pills with words; "warning" = bold text; charts in ink/grey.
+- **Red only as a button that names a mandatory issue** ("Approve 3 clients", "2 erasure requests overdue", "eCourts sync failed").
+
+## Project memory that applies
+- Paid-only sign-up, no trials (2026-11-16) → spec trial flows become plan-renewal flows; approval picks a plan.
+- Custom plans paid/free, any size (2026-12-03, admin-onboard-client.md awaiting approval) → C1 reuses its create transaction; approve both together.
+- No client data in admin views/checks; advocate–client confidentiality → counts only, never client/matter names (D2).
+- Prod has no SMTP → no email anywhere here; bell + web push for us, wa.me / Wasi for clients.
+- Claude only; Wasi templates for automated WhatsApp; wa.me for hand-sent messages.
+- Admin login (username + password) stays; don't change its password.
+- Live DB: additive migrations only, owner approves each before prod; numbers at build time (0128 password reset, 0129 onboard client).
+- Build in a worktree from origin/main, never the OneDrive folder.
+
+## Features (build order; one doc each)
+1. **A1** admin-v3-shell.md — menu groups, colours, shared states, append-only audit, admin alerts.
+2. **B1** admin-v3-team.md — superadmin DB re-check (security), Team page.
+3. **B2** admin-v3-config-policies.md — config + policies (read-only legal).
+4. **C0** admin-onboard-client.md (existing plan) — wizard + create transaction.
+5. **C1** admin-v3-onboarding-link.md — self-fill setup link.
+6. **C2** admin-v3-firms-users.md — directory, detail, users, internal flag.
+7. **C3** admin-v3-subscriptions-reminders.md — subscriptions, billing filters, reminder board, one MRR.
+8. **D1** admin-v3-sales-leads.md — sales board + call script.
+9. **E1** admin-v3-announcements.md.
+10. **F1** admin-v3-health-integrations.md.
+11. **F2** admin-v3-compliance-retention.md.
+12. **F3** admin-v3-verifications.md.
+13. **G1** admin-v3-overview.md — last; aggregates everything.
+14. **E2** admin-v3-marketing.md — only if D6 says yes.
+- Per feature: migration (local DB) → API + tests → page → screenshot check 360–1920 light/dark → regression of its impact map → commit → push. Prod migration only with owner OK; deploy on owner's "deploy".
+
+## Decisions needed from the owner (recommendation first)
+- **D1** Setup link and the console wizard share one create path; approval picks Paid custom / Free custom / Self-serve. Approve admin-onboard-client.md with this plan. *Recommended.*
+- **D2** Admin screens show counts only, never a firm's client names, matters or documents (the spec lists each practice's clients). *Recommended.*
+- **D3** Legal text stays in code; Policies page is read-only (version + who agreed). Not browser-editable policy text. *Recommended.*
+- **D4** Lead stage messages open our WhatsApp (wa.me) instead of Wasi templates (each template needs Meta approval). *Recommended.*
+- **D5** Public demo booking with slots + OTP + Meet: later, not in this plan. *Recommended.*
+- **D6** Skip webinar leads; content calendar/video scripts only if you want them (they already live in files). *Recommended: skip both.*
+- **D7** No refunds from the console; use the Razorpay dashboard. *Recommended.*
+- **D8** Add an "Internal" flag for our own/demo firms, excluded from revenue, renewals and retention. *Recommended.*
+- **D9** Retention months for lapsed firms' data (list only, nothing deleted): 6 like the spec? *Your call.*
+
 # PLAN — Court Mode: DifAi works offline in court (APPROVED 2026-12-02) → features/court-mode-*.md
 
 ## Goal and scope
@@ -45,7 +113,6 @@
 - 8 AM reminder replaced by a line in the 7 AM brief (server can't know what each phone holds).
 
 ---
-=======
 # PLAN — Tamil Nadu Land Records, complete (DRAFT 2026-12-02, awaiting owner approval)
 
 ## Goal and scope
@@ -145,7 +212,6 @@
 3. LGD files: download the all-India village/sub-district files from lgdirectory.gov.in (site asks a captcha; we don't script it) — or wait for item 8.
 4. English summary price in credits (suggest ½ credit, like regional translation).
 5. Go for the new migrations on prod when each feature is ready.
->>>>>>> origin/main
 
 # PLAN — SEO/AEO Phase 2: get named for "all-in-one" queries (APPROVED 2026-11-30) → features/seo-aeo.md#phase-2
 
