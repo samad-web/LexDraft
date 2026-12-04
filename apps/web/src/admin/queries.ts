@@ -26,7 +26,28 @@ export const adminKeys = {
   templates: (scope?: TemplateScope, firmId?: string) => ['admin', 'templates', scope, firmId] as const,
   freePlanSwitches: ['admin', 'free-plan-switches'] as const,
   billing: ['admin', 'billing'] as const,
+  team: ['admin', 'team'] as const,
 };
+
+// ---- team (admin-v3-team.md) ------------------------------------------------
+
+export const useTeam = () => useQuery({ queryKey: adminKeys.team, queryFn: adminApi.listTeam });
+
+export function useGrantSuperadmin() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: adminApi.grantSuperadmin,
+    onSuccess: () => { qc.invalidateQueries({ queryKey: adminKeys.team }); qc.invalidateQueries({ queryKey: ['admin', 'users'] }); },
+  });
+}
+
+export function useRevokeSuperadmin() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: adminApi.revokeSuperadmin,
+    onSuccess: () => { qc.invalidateQueries({ queryKey: adminKeys.team }); qc.invalidateQueries({ queryKey: ['admin', 'users'] }); },
+  });
+}
 
 // ---- queries ---------------------------------------------------------------
 

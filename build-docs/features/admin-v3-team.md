@@ -1,6 +1,6 @@
 # Feature: Admin v3 — Team (who can open /admin) (B1)
 
-Status: **PLAN — awaiting owner approval (2026-12-04).** Spec §2.3 "Sirah team", mapped to DifAi.
+Status: **BUILT 2026-12-04 (branch feat/admin-v3), not deployed.** No migration. Built as planned; one addition: the existing Users page superadmin switch, suspend and delete now use the same self / last-superadmin guards (they had none). Spec §2.3 "Sirah team", mapped to DifAi.
 
 ## Purpose
 - Add and remove DifAi superadmins from the console instead of by SQL.

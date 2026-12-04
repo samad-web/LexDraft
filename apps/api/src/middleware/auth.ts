@@ -2,6 +2,7 @@ import type { NextFunction, Request, Response } from 'express';
 import { authService } from '../services/auth.service';
 import { isUuid } from '../services/tenant';
 import { env } from '../env';
+import { superadminService } from '../services/superadmin.service';
 
 export interface ActAs {
   adminId: string;
@@ -88,8 +89,11 @@ export function optionalAuth(req: Request, _res: Response, next: NextFunction): 
 
 /** Gate for /api/admin/* routes. Must run AFTER requireAuth.
  *  An impersonation session (actAs claim present) is explicitly NOT allowed
- *  to hit admin routes - admins must end their impersonation first. */
-export function requireSuperadmin(req: Request, res: Response, next: NextFunction): void {
+ *  to hit admin routes - admins must end their impersonation first.
+ *  The token's isSuperadmin claim is not enough: it survives a revoke until
+ *  the token expires, so the database is re-checked (cached 60 s; admin-v3-team.md).
+ *  If the database can't answer, the answer is 503, never the claim. */
+export async function requireSuperadmin(req: Request, res: Response, next: NextFunction): Promise<void> {
   if (!req.user) {
     res.status(401).json({ error: 'Authentication required' });
     return;
@@ -101,6 +105,19 @@ export function requireSuperadmin(req: Request, res: Response, next: NextFunctio
   if (!req.user.isSuperadmin) {
     res.status(403).json({ error: 'Superadmin access required' });
     return;
+  }
+  if (env.hasDatabase) {
+    let ok: boolean;
+    try {
+      ok = await superadminService.isActiveSuperadmin(req.user.id);
+    } catch {
+      res.status(503).json({ error: 'Could not confirm admin access. Try again in a moment.' });
+      return;
+    }
+    if (!ok) {
+      res.status(403).json({ error: 'Superadmin access required' });
+      return;
+    }
   }
   next();
 }

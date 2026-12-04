@@ -1137,6 +1137,17 @@ export interface FirmDetail extends FirmSummary {
   members: AdminUserSummary[];
 }
 
+/** A DifAi superadmin, as listed on /admin/team (admin-v3-team.md). */
+export interface AdminTeamMember {
+  id: ID;
+  name: string;
+  /** Login id: an email or a username such as the original console login. */
+  email: string;
+  createdAt: string;
+  lastSeenAt: string | null;
+  mfaEnrolled: boolean;
+}
+
 export interface AdminUserSummary {
   id: ID;
   name: string;
@@ -1401,6 +1412,8 @@ export type AuditAction =
   | 'user.password_reset'
   | 'user.impersonate.start'
   | 'user.impersonate.end'
+  | 'superadmin.grant'
+  | 'superadmin.revoke'
   | 'template.create'
   | 'template.update'
   | 'template.delete'

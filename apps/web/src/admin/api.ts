@@ -12,6 +12,7 @@ import type {
   AdminUpdatePlanRequest,
   AdminUpdateTemplateRequest,
   AdminUpdateUserRequest,
+  AdminTeamMember,
   AdminUserSummary,
   AuditLogEntry,
   AuditLogQuery,
@@ -71,6 +72,12 @@ export const adminApi = {
   updateUser: (id: string, patch: AdminUpdateUserRequest) => api.patch<AdminUserSummary>(`/admin/users/${id}`, patch),
   deleteUser: (id: string) => api.delete<void>(`/admin/users/${id}`),
   resetUserPassword: (id: string) => api.post<{ tempPassword: string }>(`/admin/users/${id}/reset-password`),
+
+  // ---- team: who can open /admin (admin-v3-team.md) ----------------------
+  listTeam: () => api.get<{ items: AdminTeamMember[] }>('/admin/team').then((r) => r.items),
+  grantSuperadmin: (input: { existingEmail: string } | { name: string; loginId: string; password: string }) =>
+    api.post<AdminTeamMember>('/admin/team', input),
+  revokeSuperadmin: (id: string) => api.post<void>(`/admin/team/${id}/revoke`),
 
   // ---- impersonation ---------------------------------------------------
   impersonate: (userId: string) => api.post<ImpersonationGrant>(`/admin/impersonate/${userId}`),

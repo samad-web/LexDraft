@@ -30,6 +30,7 @@ import { PAID_NOW, planName } from './firm360.service';
 import { invalidatePermissionsCache } from './permissions.service';
 import { invalidatePlanStatusCache } from './plan-status.service';
 import { invalidateTenantCache } from './tenant';
+import { assertSuperadminRemovable, dropSuperadminCache } from './superadmin.service';
 import { loadFreePlanSwitches } from './permissions.service';
 import { storageUsageService } from './storage-usage.service';
 import { FREE_PLAN_SWITCHES, FREE_STORAGE_LIMIT_BYTES, type FreePlanSwitch } from '../lib/free-plan';
@@ -673,6 +674,9 @@ export const adminService = {
       if (becomingNonAdmin || becomingInactive || movingFirms) {
         await assertNotLastFirmAdmin({ userId: id }, tx);
       }
+      if (patch.isSuperadmin === false || becomingInactive) {
+        await assertSuperadminRemovable(tx, id, actor.id);
+      }
       await tx`
         update users set
           role          = coalesce(${patch.role ?? null}, role),
@@ -691,6 +695,7 @@ export const adminService = {
     });
     invalidatePermissionsCache(id);
     invalidateTenantCache(id);
+    dropSuperadminCache(id);
     await auditService.write({
       actorUserId: actor.id, actorEmail: actor.email,
       action: patch.status === 'suspended' ? 'user.suspend'
@@ -722,10 +727,12 @@ export const adminService = {
     if (!sql) throw new Error('Database not configured');
     await sql.begin(async (tx) => {
       await assertNotLastFirmAdmin({ userId: id }, tx);
+      await assertSuperadminRemovable(tx, id, actor.id);
       await tx`delete from users where id = ${id}::uuid`;
     });
     invalidatePermissionsCache(id);
     invalidateTenantCache(id);
+    dropSuperadminCache(id);
     await auditService.write({
       actorUserId: actor.id, actorEmail: actor.email,
       action: 'user.delete', targetType: 'user', targetId: id, payload: null,

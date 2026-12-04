@@ -111,6 +111,7 @@ const TemplatesView = lazy(() => import('@/admin/views/TemplatesView').then((m) 
 const FreePlanView = lazy(() => import('@/admin/views/FreePlanView').then((m) => ({ default: m.FreePlanView })));
 const AdminBillingView = lazy(() => import('@/admin/views/BillingView').then((m) => ({ default: m.BillingView })));
 const ErrorLogView = lazy(() => import('@/admin/views/ErrorLogView').then((m) => ({ default: m.ErrorLogView })));
+const TeamView = lazy(() => import('@/admin/views/TeamView').then((m) => ({ default: m.TeamView })));
 import { ImpersonationBanner } from '@/admin/ImpersonationBanner';
 import { ProductTour } from '@/components/tour/ProductTour';
 import { ComingSoon } from '@/components/ComingSoon';
@@ -305,6 +306,7 @@ export function App() {
               <Route path="audit" element={<AuditLogView />} />
               <Route path="templates" element={<TemplatesView />} />
               <Route path="errors" element={<ErrorLogView />} />
+              <Route path="team" element={<TeamView />} />
             </Route>
             <Route path="*" element={<Navigate to="/admin" replace />} />
           </Routes>

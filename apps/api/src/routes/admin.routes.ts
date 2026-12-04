@@ -9,6 +9,7 @@ import { Router } from 'express';
 import { z } from 'zod';
 import { strongPassword } from '../lib/password';
 import { rejectNonUuidParams } from '../middleware/validate';
+import { superadminService } from '../services/superadmin.service';
 import { adminService } from '../services/admin.service';
 import { billingService } from '../services/billing.service';
 import { subscriptionInvoiceService } from '../services/subscription-invoice.service';
@@ -460,6 +461,34 @@ adminRouter.delete('/users/:id', async (req, res, next) => {
 adminRouter.post('/users/:id/reset-password', async (req, res, next) => {
   try {
     res.json(await adminService.resetUserPassword(req.params.id!, actor(req)));
+  } catch (err) { next(err); }
+});
+
+// ---- team: who can open /admin (admin-v3-team.md) ---------------------------
+
+const GrantSuperadmin = z.union([
+  z.object({ existingEmail: z.string().trim().min(3).max(200) }).strict(),
+  z.object({
+    name: z.string().trim().min(2).max(120),
+    loginId: z.string().trim().min(3).max(200),
+    password: z.string().min(8).max(128),
+  }).strict(),
+]);
+
+adminRouter.get('/team', async (_req, res, next) => {
+  try { res.json({ items: await superadminService.list() }); } catch (err) { next(err); }
+});
+
+adminRouter.post('/team', async (req, res, next) => {
+  try {
+    res.status(201).json(await superadminService.grant(GrantSuperadmin.parse(req.body), actor(req)));
+  } catch (err) { next(err); }
+});
+
+adminRouter.post('/team/:id/revoke', async (req, res, next) => {
+  try {
+    await superadminService.revoke(req.params.id!, actor(req));
+    res.status(204).end();
   } catch (err) { next(err); }
 });
 

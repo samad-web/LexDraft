@@ -1,4 +1,9 @@
 # Testing
+## admin-v3 B1 team — 2026-12-04
+- api superadmin-team.integration (real PG, 12): requireSuperadmin lets an active superadmin through; revoke bites at once on the same token; a change made elsewhere bites after the 60 s cache; suspended → 403; DB error → 503 (never the claim); list = active superadmins; new login made in the granter's firm, audited with the user id, password not in the audit; weak password 422, taken login id 409; promote existing account / unknown email 404; self-revoke 400; last superadmin 400; non-superadmin 404; Users page edit/suspend/delete use the same guards. Pass.
+- web team-view.test (list, You tag, MFA Off bold, Remove disabled for self and for the last admin, no colour tokens) + nav.test (Team has a route). Pass.
+- Regression: api unit 113 files pass; integration signup-flow, team-join, password-reset, solo-munshi, custom-plan, firm360, audit-append-only pass. api + web tsc clean.
+- NOT done: signing in at /admin on local and clicking through (no local superadmin account; owner rule on test accounts).
 ## admin-v3 A1 shell — 2026-12-04
 - api audit-redact.test (passwords/OTP/PAN/tokens redacted at any depth; look-alike keys and counts kept). Pass.
 - api admin-uuid-params.test (11 admin routes with a non-uuid id → 400 "Invalid id"; free-plan :key untouched). Pass.
