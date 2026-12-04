@@ -1,4 +1,4 @@
-# PLAN — Admin v3: superadmin console rebuilt from the owner's build spec (DRAFT 2026-12-04, awaiting owner approval) → features/admin-v3-*.md
+# PLAN — Admin v3: superadmin console rebuilt from the owner's build spec (APPROVED 2026-12-04: owner "yes proceed" = all recommendations, D9 = retention period set by the owner in Platform config, months + days) → features/admin-v3-*.md
 
 ## Goal and scope
 - Owner (2026-12-04): rebuild /admin following the owner's file `NUSI Super Admin - build spec.md` (surveyed from Sirah's NUSI product), **in DifAi's colours**.
@@ -65,7 +65,7 @@
 - **D6** Skip webinar leads; content calendar/video scripts only if you want them (they already live in files). *Recommended: skip both.*
 - **D7** No refunds from the console; use the Razorpay dashboard. *Recommended.*
 - **D8** Add an "Internal" flag for our own/demo firms, excluded from revenue, renewals and retention. *Recommended.*
-- **D9** Retention months for lapsed firms' data (list only, nothing deleted): 6 like the spec? *Your call.*
+- **D9** DECIDED 2026-12-04: the owner sets the retention period (months + days) in Platform config; no fixed default in code beyond a first value of 6 months.
 
 # PLAN — Court Mode: DifAi works offline in court (APPROVED 2026-12-02) → features/court-mode-*.md
 

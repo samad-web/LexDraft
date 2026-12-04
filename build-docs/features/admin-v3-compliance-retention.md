@@ -15,7 +15,8 @@ Status: **PLAN — awaiting owner approval (2026-12-04).** Spec "Compliance" + "
 - State moves are guarded on the server (no reopening a purged request).
 
 ### `/admin/retention` (read-only first)
-- Firms whose plan ended and was not renewed: firm, owner, ended on, data due date (ended + retention months, D9), counts (matters, documents, members).
+- Firms whose plan ended and was not renewed: firm, owner, ended on, data due date (ended + retention period), counts (matters, documents, members).
+- Retention period (D9, owner 2026-12-04): **months + days set by the owner** in Platform config (`platform_settings` key `retention_period` = `{months, days}`; first value 6 months 0 days). The page reads it on every load and states it in the subtitle.
 - Tiles: Lapsed firms · Due in 30 days · Past due.
 - No automatic firm deletion in this plan. If wanted later: dry run → backup → audited job (spec's own warning).
 

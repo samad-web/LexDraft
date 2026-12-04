@@ -10,6 +10,7 @@ Status: **PLAN — awaiting owner approval (2026-12-04).** Spec §2.1 Platform c
 ### `/admin/config`
 - **Plans (read-only, "changing a price is a deploy"):** from the pricing v4 catalogue in code: plan, ₹/month and /year ex-GST, seats, AI credits, features. Brief Packs (₹179/389/799/1,899 + GST).
 - **Switches (editable, audited `config.update`):** existing `platform_settings` keys (AI spend guard lives on AI usage — link there), Land Records TN switch (existing), free-plan switches (existing FreePlanView folded in here).
+- **Retention period (D9, owner 2026-12-04):** months (0–120) + days (0–365), not both 0; key `retention_period` in `platform_settings`, audited; shows "a plan that lapsed today falls due on <date>". Used by Retention (F2).
 - **Coming soon list:** read-only display of who is excluded (today `COMING_SOON_EMAILS` env on prod). Not moved to the DB in this plan.
 - No "trial length": DifAi is paid-only since 2026-11-16.
 
