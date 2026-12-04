@@ -2,21 +2,7 @@ import { Outlet, useLocation } from 'react-router-dom';
 import { Icon } from '@lexdraft/ui';
 import { AdminSidebar } from './AdminSidebar';
 import { useUIStore } from '@/store/ui';
-
-const ROUTE_LABEL: Record<string, string> = {
-  '/admin':          'Overview',
-  '/admin/firms':    'Firms',
-  '/admin/users':    'Users',
-  '/admin/templates': 'Templates',
-  '/admin/audit':    'Audit log',
-  '/admin/errors':   'Error log',
-};
-
-function labelFor(pathname: string): string {
-  if (ROUTE_LABEL[pathname]) return ROUTE_LABEL[pathname];
-  if (pathname.startsWith('/admin/firms/')) return 'Firm detail';
-  return 'Platform admin';
-}
+import { adminLabelFor } from './nav';
 
 export function AdminShell() {
   const location = useLocation();
@@ -36,7 +22,7 @@ export function AdminShell() {
             <Icon name="menu" size={18} />
           </button>
           <div>
-            <div className="eyebrow">Platform admin · {labelFor(location.pathname)}</div>
+            <div className="eyebrow">{adminLabelFor(location.pathname)}</div>
             <div className="mono" style={{ fontSize: 11, color: 'var(--text-tertiary)', marginTop: 4 }}>
               {location.pathname}
             </div>

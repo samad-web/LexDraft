@@ -1,30 +1,11 @@
 import { useEffect, useRef } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import { Icon } from '@lexdraft/ui';
-import type { IconName } from '@lexdraft/ui';
 import { useAuthStore } from '@/store/auth';
 import { useUIStore } from '@/store/ui';
 import { useNavHighlighter } from '@/hooks/useNavHighlighter';
 import { LogoMark, Wordmark } from '@/components/brand/Logo';
-
-interface AdminNavItem {
-  id: string;
-  label: string;
-  icon: IconName;
-  to: string;
-}
-
-const ADMIN_NAV: AdminNavItem[] = [
-  { id: 'overview',  label: 'Overview',     icon: 'dashboard', to: '/admin' },
-  { id: 'firms',     label: 'Firms',        icon: 'cases',     to: '/admin/firms' },
-  { id: 'users',     label: 'Users',        icon: 'clients',   to: '/admin/users' },
-  { id: 'billing',   label: 'Billing',      icon: 'invoices',  to: '/admin/billing' },
-  { id: 'free-plan', label: 'Free launch',  icon: 'settings',  to: '/admin/free-plan' },
-  { id: 'ai-usage',  label: 'AI usage',     icon: 'analytics', to: '/admin/ai-usage' },
-  { id: 'templates', label: 'Templates',    icon: 'documents', to: '/admin/templates' },
-  { id: 'audit',     label: 'Audit log',    icon: 'archive',   to: '/admin/audit' },
-  { id: 'errors',    label: 'Error log',    icon: 'flag',      to: '/admin/errors' },
-];
+import { ADMIN_NAV_GROUPS } from './nav';
 
 export function AdminSidebar() {
   const user = useAuthStore((s) => s.user);
@@ -97,20 +78,22 @@ export function AdminSidebar() {
             opacity: hl.visible ? 1 : 0,
           }}
         />
-        <div className="nav-section">
-          <div className="nav-group-title">Platform</div>
-          {ADMIN_NAV.map((item) => (
-            <NavLink
-              key={item.id}
-              to={item.to}
-              end={item.to === '/admin'}
-              className={({ isActive }) => `nav-item${isActive ? ' active' : ''}`}
-            >
-              <Icon name={item.icon} className="nav-icon" />
-              <span className="nav-label" style={{ flex: 1 }}>{item.label}</span>
-            </NavLink>
-          ))}
-        </div>
+        {ADMIN_NAV_GROUPS.map((group) => (
+          <div key={group.title} className="nav-section">
+            <div className="nav-group-title">{group.title}</div>
+            {group.items.map((item) => (
+              <NavLink
+                key={item.id}
+                to={item.to}
+                end={item.to === '/admin'}
+                className={({ isActive }) => `nav-item${isActive ? ' active' : ''}`}
+              >
+                <Icon name={item.icon} className="nav-icon" />
+                <span className="nav-label" style={{ flex: 1 }}>{item.label}</span>
+              </NavLink>
+            ))}
+          </div>
+        ))}
 
         <div className="nav-section">
           <div className="nav-group-title">Switch context</div>

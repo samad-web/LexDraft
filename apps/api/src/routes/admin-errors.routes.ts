@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import { errorLogService } from '../services/error-log.service';
+import { rejectNonUuidParams } from '../middleware/validate';
 
 /**
  * SuperAdmin-only routes for the internal error tracker. Mount in
@@ -12,6 +13,7 @@ import { errorLogService } from '../services/error-log.service';
  * all optional query params.
  */
 export const adminErrorsRouter: Router = Router();
+rejectNonUuidParams(adminErrorsRouter, 'id');
 
 const ListQuery = z.object({
   since:  z.string().datetime().optional(),

@@ -226,9 +226,9 @@ export function ErrorLogView() {
       )}
 
       {/* Inline styles - kept here to avoid a new CSS file. The tone
-          classes use existing semantic tokens from tokens.css. */}
+          classes stay black and white (admin-v3-shell.md): bold + ink edge, no red tint. */}
       <style>{`
-        .errlog-row-danger  { background: var(--danger-bg); }
+        .errlog-row-danger  { font-weight: 600; box-shadow: inset 3px 0 0 var(--text-primary); }
         .errlog-row-warning { background: var(--warning-bg); }
         .errlog-row { cursor: pointer; }
         .errlog-row:hover { background: var(--bg-surface-2); }
@@ -463,7 +463,7 @@ function StatCard({
       className="card"
       style={{
         padding: 'var(--space-4)',
-        background: tone === 'danger' ? 'var(--danger-bg)' : undefined,
+        border: tone === 'danger' ? '2px solid var(--text-primary)' : undefined,
       }}
     >
       <div className="eyebrow" style={{ fontSize: 11 }}>{label}</div>

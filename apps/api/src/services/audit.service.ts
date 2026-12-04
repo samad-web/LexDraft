@@ -25,6 +25,31 @@ interface AuditRow {
  * needing a separate retention-policy table.
  */
 
+// Keys whose values must never reach the audit log (admin-v3-shell.md): the
+// default withAudit payload copies the whole request and response body, which
+// for some routes holds a temporary password or an OTP.
+// Matched on whole words of the key (camelCase / snake_case split), so
+// `tempPassword`, `otp_code`, `accessToken` match but `tokens` or `footprint` don't.
+const SECRET_WORDS = new Set(['password', 'passcode', 'pwd', 'otp', 'token', 'secret', 'pan', 'aadhaar', 'aadhar', 'cvv']);
+const SECRET_JOINED = /password|apikey|accountnumber/;
+
+function isSecretKey(key: string): boolean {
+  const words = key.replace(/([a-z0-9])([A-Z])/g, '$1 $2').toLowerCase().split(/[\s_-]+/);
+  return words.some((w) => SECRET_WORDS.has(w)) || SECRET_JOINED.test(words.join(''));
+}
+
+/** Deep copy of `value` with the string value of every secret-looking key replaced. */
+export function redactSecrets(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(redactSecrets);
+  if (value && typeof value === 'object' && !(value instanceof Date)) {
+    return Object.fromEntries(
+      Object.entries(value as Record<string, unknown>).map(([k, v]) =>
+        [k, typeof v === 'string' && v !== '' && isSecretKey(k) ? '[redacted]' : redactSecrets(v)]),
+    );
+  }
+  return value;
+}
+
 function parsePayload(raw: AuditRow['payload']): Record<string, unknown> | null {
   if (raw == null) return null;
   if (typeof raw === 'string') {
@@ -63,6 +88,7 @@ interface WriteInput {
 
 export const auditService = {
   async write(input: WriteInput): Promise<void> {
+    input = { ...input, payload: redactSecrets(input.payload) };
     const sql = db();
     if (sql) {
       const payloadJson = input.payload == null ? null : JSON.stringify(input.payload);

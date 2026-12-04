@@ -8,6 +8,7 @@ import { aiSpendService } from '../services/ai-spend.service';
 import { Router } from 'express';
 import { z } from 'zod';
 import { strongPassword } from '../lib/password';
+import { rejectNonUuidParams } from '../middleware/validate';
 import { adminService } from '../services/admin.service';
 import { billingService } from '../services/billing.service';
 import { subscriptionInvoiceService } from '../services/subscription-invoice.service';
@@ -23,6 +24,7 @@ import { creditService } from '../services/credit.service';
 import { analyticsRefreshService } from '../services/analytics-refresh.service';
 
 export const adminRouter: Router = Router();
+rejectNonUuidParams(adminRouter, 'id', 'userId');
 
 // ---- helpers ---------------------------------------------------------------
 

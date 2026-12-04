@@ -1,4 +1,11 @@
 # Testing
+## admin-v3 A1 shell — 2026-12-04
+- api audit-redact.test (passwords/OTP/PAN/tokens redacted at any depth; look-alike keys and counts kept). Pass.
+- api admin-uuid-params.test (11 admin routes with a non-uuid id → 400 "Invalid id"; free-plan :key untouched). Pass.
+- api audit-append-only.integration (real PG, 0130): UPDATE, TRUNCATE, DELETE of a live or no-deadline row refused; DPDP purge deletes expired rows only; write() stores redacted payloads. Pass.
+- web admin nav.test (4 groups, every item has a <Route>, unique ids, Group · Page labels). Pass.
+- Regression: integration ai-spend-guard, custom-plan, dpdp, firm360, land-records-gate, per-user-usage pass; migrations: apply pass, idempotency fails at 0042_case_kind (pre-existing, same on main); 0130 re-runs cleanly. api + web tsc clean.
+- NOT done: screenshot check of /admin at 360–1920 (needs a superadmin sign-in on local; no test account created per owner rule).
 ## coming-soon-open — 2026-12-03
 - coming-soon-flag.integration (real PG): listed owner + teammate in the same firm marked, other firm not. Pass.
 - web coming-soon.test (nav: no SOON by default, SOON when marked, AI badges kept) + coming-soon-page.test (real page vs parked page). Pass.

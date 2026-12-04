@@ -1,6 +1,6 @@
 # Feature: Admin v3 — shell, colours, audit hardening (A1)
 
-Status: **PLAN — awaiting owner approval (2026-12-04).** Part of the Admin v3 plan (PLAN.md top section). Source: owner's `NUSI Super Admin - build spec.md` Part 1, mapped to DifAi.
+Status: **BUILT 2026-12-04 (branch feat/admin-v3), not deployed.** Built scope vs plan: menu groups hold only screens that exist (each later feature adds its item to `admin/nav.ts`); the shared AdminState/stat-dialog pieces and the superadmin alerts are built with the first feature that needs them (B1 / C1), not ahead of use; the red-button class is already shared in globals.css (no move needed); the phone drawer already existed. Also added: `redactSecrets` in audit.service.write. The default `withAudit` payload copies whole request/response bodies; current admin routes already pass explicit payloads without passwords (firm.create logs only passwordSource, password_reset logs null), so this guards future routes. Part of the Admin v3 plan (PLAN.md top section). Source: owner's `NUSI Super Admin - build spec.md` Part 1, mapped to DifAi.
 
 ## Purpose
 - Give every new admin screen one frame: grouped menu, page header, loading/error/empty states, mobile drawer.

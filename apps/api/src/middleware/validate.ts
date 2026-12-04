@@ -1,4 +1,4 @@
-import type { NextFunction, Request, RequestHandler, Response } from 'express';
+import type { NextFunction, Request, RequestHandler, Response, Router } from 'express';
 import { z, type ZodTypeAny } from 'zod';
 
 export interface ValidateSchemas {
@@ -35,3 +35,14 @@ export function validate(schemas: ValidateSchemas): RequestHandler {
 
 export const idParam = z.object({ id: z.string().min(1) });
 export const uuidParam = z.object({ id: z.string().uuid() });
+
+/** Every route on `router` with one of these path params answers 400 for a
+ *  non-uuid value instead of reaching a `::uuid` cast and failing with a 500. */
+export function rejectNonUuidParams(router: Router, ...names: string[]): void {
+  for (const name of names) {
+    router.param(name, (_req, res, next, value: string) => {
+      if (uuidParam.shape.id.safeParse(value).success) next();
+      else res.status(400).json({ error: `Invalid ${name}` });
+    });
+  }
+}

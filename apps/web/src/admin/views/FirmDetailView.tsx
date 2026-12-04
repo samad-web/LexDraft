@@ -334,8 +334,8 @@ function DangerCard({ firmId, firmName, status: _status, onDeleted }: { firmId: 
   const showToast = useUIStore((s) => s.showToast);
   const [confirmText, setConfirmText] = useState('');
   return (
-    <section className="card" style={{ padding: 24, borderColor: 'var(--danger)' }}>
-      <h2 className="heading-lg" style={{ color: 'var(--danger)', marginBottom: 8 }}>Danger zone</h2>
+    <section className="card" style={{ padding: 24 }}>
+      <h2 className="heading-lg" style={{ marginBottom: 8 }}>Danger zone</h2>
       <p className="muted" style={{ fontSize: 13, marginBottom: 12 }}>
         Deleting cascades to all cases, members, and templates owned by this firm. Type <code>{firmName}</code> to enable — this confirms you're looking at the intended firm, not just a habitual keyword.
       </p>
@@ -344,7 +344,6 @@ function DangerCard({ firmId, firmName, status: _status, onDeleted }: { firmId: 
         <button
           type="button"
           className="btn"
-          style={{ borderColor: 'var(--danger)', color: 'var(--danger)' }}
           disabled={confirmText !== firmName || del.isPending}
           onClick={() => del.mutate(firmId, {
             onSuccess: () => onDeleted(),

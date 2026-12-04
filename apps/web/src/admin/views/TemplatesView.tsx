@@ -110,7 +110,6 @@ export function TemplatesView() {
                       <button
                         type="button"
                         className="btn btn-sm"
-                        style={{ borderColor: 'var(--danger)', color: 'var(--danger)' }}
                         onClick={() => { void requestDelete(t); }}
                       >
                         Delete
