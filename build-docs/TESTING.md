@@ -1,4 +1,7 @@
 # Testing
+## SEO/AEO comparison pages taken down — 2026-12-07
+- 4 compare pages set to draft; landing links removed. seo suite 16,930 pass, exit 0 (P2-C rules still run on the drafts). Built sitemap 1,271 URLs with 0 compare URLs; llms.txt has no Comparisons section; index.html has 0 links to them.
+
 ## contract-review empty answer + typed party — 2026-12-07
 - api review-empty-answer-party.test (25): empty then good -> completed (2 calls); empty twice -> plain message, no JSON/LLM words; refusal not retried; max_tokens / garbled messages; PERSPECTIVE accepts presets, Disclosing Party, Sri Ram & Co. (Lessor), Franchisee/Owner, Tamil name; rejects short, >60, newline, JSON, <script>, leading '-'; trims; prompt reviews for the typed party. Fail found: Tamil name rejected (vowel signs are \p{M}) -> rule fixed in API + web. Pass.
 - web contract-review-party.test (10) pass. Regression: review-provider, reviews.service, review-pages (21) + api src/lib (346) pass; api + web tsc clean.
