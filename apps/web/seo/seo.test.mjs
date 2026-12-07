@@ -336,9 +336,7 @@ describe('P2-B buyer pages (searches advocates type)', () => {
 });
 
 describe('P2-C comparison pages (fair, sourced, dated)', () => {
-  const SLUGS = ['compare', 'difai-vs-lawgger', 'difai-vs-provakil', 'chatgpt-for-legal-drafting',
-    // Phase 3 (P3-9, P3-10)
-    'difai-vs-vakeelpro', 'difai-vs-ecourtsindia', 'ai-tools-for-advocates-india'];
+  const SLUGS = ['compare', 'difai-vs-lawgger', 'difai-vs-provakil', 'chatgpt-for-legal-drafting'];
   // Checked on drafts too: owner reviews before publish, rules hold either way.
   for (const slug of SLUGS) {
     const p = PAGES.find((x) => x.slug === slug);

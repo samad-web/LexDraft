@@ -12,8 +12,6 @@
 - Web-search proxy (US index): DifAi named in 0/8 queries; site: 0 pages; brand query not found. Not representative of Google (see logs).
 - nginx logs 23 Nov-7 Dec (aggregate only): Googlebot 2,673 req/1,189 paths; bingbot 71/25; OAI-SearchBot 688/607; GPTBot 1,363/1,328; ChatGPT-User 44/13; PerplexityBot 71/32; ClaudeBot 7/7; Claude-User 21/11; meta-externalagent 3,131/1,308. Referrals: google.com 355 (1 → 194/day peak 4 Dec → 13 on 7 Dec), chatgpt.com 2, gemini 1. Top Google landings: amendment-petition-format 13, transfer-petition-format 10, petition-to-recall-warrant-format 8.
 - P3-0 schema test: `seo.test.mjs` "P3-0 brand schema" (DifAi stays the Organization + title; parentOrganization = Sirah Digital @id/url): pass. Full seo suite 16,950 pass, exit 0.
-- P3-9/P3-10 drafts (ai-tools-for-advocates-india, difai-vs-vakeelpro, difai-vs-ecourtsindia) added to the P2-C compare rules (sourced, dated, fair section, no disparagement, DifAi claims guard) + CTR rules: seo suite 16,989 pass, exit 0. First run failed on 3 descriptions over 155 chars; shortened.
-- Full web suite after P3-0: 7 files failed in this worktree — 6 from a stale node_modules (fake-indexeddb missing; fixed by pnpm install) and password-rule.test.ts comparing CRLF text (fixed in d7bfbe6). Re-run: 78/78 files, 17,389 tests, exit 0.
 - AI-engine prompts (ChatGPT/Perplexity/Gemini/AI Mode): week 0 not yet run (owner, kit in LEXDRAFT/sales/aeo-phase3/aeo-prompts.md).
 
 ## admin-v3 B1 team — 2026-12-04

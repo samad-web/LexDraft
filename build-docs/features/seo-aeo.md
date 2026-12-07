@@ -188,8 +188,8 @@ Build order inside P2-H: top 15 format pages → limitation guides → case-stat
 | P3-6 | Me drafts, owner sends | DifAi pitch to list/news sites (iPleaders/LawSikho, Bar & Bench, LiveLaw, Legally India): facts + demo access | Sent; replies tracked |
 | P3-7 | Me drafts, owner approves | DifAi launch press note; Sirah Digital only in the "About the company" boilerplate (verifiable claims only) | Approved text in sales/ |
 | P3-8 | After D1: owner creates, I write | DifAi LinkedIn Showcase Page + YouTube channel: profile text, launch + luxe film descriptions linking difai.sirahdigital.in. After D6: short product-card text for sirahdigital.in/products/difai | Profiles live; `sameAs` deployed |
-| P3-9 | Me, owner skims (BUILT as draft 2026-12-07; preview LEXDRAFT/sales/aeo-phase3/compare-preview) | `/ai-tools-for-advocates-india`: balanced guide to tool types + named tools incl. DifAi (P2-C rules) | Published, tests pass |
-| P3-10 | Me, owner skims (BUILT as drafts 2026-12-07: /difai-vs-vakeelpro, /difai-vs-ecourtsindia. Lawttorney.ai + NYAI held: their own sites state too little, prices conflict/unreadable; they appear only in the P3-9 guide. DraftBotPro excluded per D5) | Comparison pages vs VakeelPro, eCourtsIndia | Published, tests pass |
+| P3-9 | — | DROPPED by owner 2026-12-07 (comparison content is not the AEO ask; not fair for this) | — |
+| P3-10 | — | DROPPED by owner 2026-12-07 (same reason) | — |
 | P3-11 | After D2 | Reviewer byline + bio + `reviewedBy` (Person) only on pages that advocate reviewed | Published, tests pass |
 | P3-12 | After D3 | Practitioner notes on top 50 BNS/BNSS sections by demand; no new Acts until indexing improves | Published, tests pass |
 
