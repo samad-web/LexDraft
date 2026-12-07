@@ -3,7 +3,7 @@ import react from '@vitejs/plugin-react';
 import path from 'node:path';
 import { appVersion } from './app-version.mjs';
 
-export default defineConfig(({ mode }) => ({
+export default defineConfig(() => ({
   plugins: [react(), appVersion()],
   resolve: {
     alias: {
@@ -20,8 +20,9 @@ export default defineConfig(({ mode }) => ({
     },
   },
   build: {
-    // The Android build ships dist/ inside the APK; maps would just add weight.
-    sourcemap: mode !== 'mobile',
+    // No source maps in any build: on the web they published the full
+    // front-end source (/assets/*.js.map); in the APK they only add weight.
+    sourcemap: false,
     target: 'es2022',
   },
 }));
