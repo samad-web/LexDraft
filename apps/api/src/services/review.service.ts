@@ -230,6 +230,15 @@ function resolveProvider(override: ProviderOverride): ResolvedProvider {
 
 interface LlmResult extends NormalizedUsage {
   text: string;
+  stopReason?: string;
+}
+
+/** What the advocate sees when the model's answer can't be used. */
+export function reviewFailureMessage(r: Pick<LlmResult, 'text' | 'stopReason'>): string {
+  if (r.stopReason === 'refusal') return 'The AI declined to review this document. Check that the file is the contract itself, then start a new review.';
+  if (r.stopReason === 'max_tokens') return 'The review ran longer than one answer allows. Please start a new review; if it happens again, review a shorter part of the contract.';
+  if (!r.text.trim()) return 'The AI sent back an empty answer. Please start a new review in a minute.';
+  return 'The AI\'s answer could not be read. Please start a new review.';
 }
 
 async function callClaude(prompt: BuiltPrompt): Promise<LlmResult> {
@@ -238,7 +247,8 @@ async function callClaude(prompt: BuiltPrompt): Promise<LlmResult> {
   // NormalizedUsage the billing code reads. It throws HttpRetryError on API
   // errors so this withRetry() still triggers on 429/5xx.
   return withRetry(
-    () => claudeComplete({ system: prompt.system, user: prompt.user, maxTokens: 4096 }),
+    // 8192: 12 findings quoting clauses verbatim can pass 4096 and cut the JSON.
+    () => claudeComplete({ system: prompt.system, user: prompt.user, maxTokens: 8192 }),
     {
       onRetry: (err, attempt, waitMs) =>
         logger.warn({ err, attempt, waitMs }, 'review Claude call retry'),
@@ -559,20 +569,30 @@ export const reviewService = {
         parsed = demoOutput(input.perspective);
       } else {
         const prompt = buildPrompt(input.perspective, input.sourceText);
-        const result = provider === 'xai' ? await callGrok(prompt) : await callClaude(prompt);
-        const raw = result.text;
-        aiUsageService.recordAsync({
-          firmId: input.firmId, userId: input.createdBy, feature: 'review',
-          provider: provider === 'xai' ? env.openaiCompat.vendor : provider,
-          model: provider === 'anthropic' ? env.ANTHROPIC_MODEL : env.XAI_MODEL,
-          tokensIn: result.tokensIn, tokensOut: result.tokensOut,
-          cacheReadTokens: result.cacheRead, cacheWriteTokens: result.cacheWrite,
-        });
+        const ask = async (): Promise<LlmResult> => {
+          const r = provider === 'xai' ? await callGrok(prompt) : await callClaude(prompt);
+          aiUsageService.recordAsync({
+            firmId: input.firmId, userId: input.createdBy, feature: 'review',
+            provider: provider === 'xai' ? env.openaiCompat.vendor : provider,
+            model: provider === 'anthropic' ? env.ANTHROPIC_MODEL : env.XAI_MODEL,
+            tokensIn: r.tokensIn, tokensOut: r.tokensOut,
+            cacheReadTokens: r.cacheRead, cacheWriteTokens: r.cacheWrite,
+          });
+          return r;
+        };
+        let result = await ask();
+        // An empty answer (seen live 2026-12-07 right after a connection
+        // error) is transient: ask once more. A refusal won't change.
+        if (!result.text.trim() && result.stopReason !== 'refusal') {
+          logger.warn({ provider, stopReason: result.stopReason, tokensOut: result.tokensOut }, 'review LLM empty answer, retrying once');
+          result = await ask();
+        }
         try {
-          parsed = parseLlmJson(raw);
+          parsed = parseLlmJson(result.text);
         } catch (err) {
-          logger.warn({ err, provider, head: raw.slice(0, 200) }, 'review LLM JSON parse failed');
-          throw err;
+          // Lengths only: the answer quotes the client's contract.
+          logger.warn({ err, provider, stopReason: result.stopReason, tokensOut: result.tokensOut, chars: result.text.length }, 'review LLM JSON parse failed');
+          throw new Error(reviewFailureMessage(result));
         }
       }
       return await this._finalize(id, input.firmId, parsed, provider);

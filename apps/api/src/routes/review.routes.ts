@@ -34,9 +34,11 @@ import { UnauthorizedError, UnprocessableEntityError } from '../lib/errors';
 import { extractText } from '../lib/text-extraction';
 import { db } from '../db/client';
 
-const PERSPECTIVE = z.enum([
-  'Client', 'Vendor', 'Employer', 'Employee', 'Landlord', 'Tenant', 'Company',
-]);
+// A preset side (Client, Vendor, …) or the party as the contract names it
+// ("Disclosing Party", "Licensee"). It goes into the model's instructions, so
+// only a short name: letters, numbers, spaces and . , & ' ( ) / -
+export const PERSPECTIVE = z.string().trim().min(2, 'Type the party you represent').max(60, 'Keep the party name under 60 characters')
+  .regex(/^[\p{L}\p{N}][\p{L}\p{M}\p{N} .,&'()/-]*$/u, 'Use letters, numbers and basic punctuation only');
 
 const Create = z.object({
   perspective: PERSPECTIVE,

@@ -7,14 +7,10 @@ import { api } from '@/lib/api';
  * into `@lexdraft/types` once the feature graduates from preview.
  */
 
-export type ReviewPerspective =
-  | 'Client'
-  | 'Vendor'
-  | 'Employer'
-  | 'Employee'
-  | 'Landlord'
-  | 'Tenant'
-  | 'Company';
+/** One of the preset sides (Client, Vendor, Employer, Employee, Landlord,
+ *  Tenant, Company) or the party as the contract names it, typed by the
+ *  advocate (e.g. "Disclosing Party", "Licensee"). */
+export type ReviewPerspective = string;
 
 export type ReviewSeverity =
   | 'Critical'

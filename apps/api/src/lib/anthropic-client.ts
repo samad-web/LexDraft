@@ -121,6 +121,8 @@ export interface ClaudeResult extends NormalizedUsage {
   text: string;
   /** Set when the answer came from the failover provider, e.g. "xai:grok-4". */
   servedBy?: string;
+  /** Claude's stop_reason ("end_turn", "max_tokens", "refusal", …) when known. */
+  stopReason?: string;
 }
 
 export interface ClaudeOptions {
@@ -170,7 +172,7 @@ export async function claudeComplete(opts: ClaudeOptions): Promise<ClaudeResult>
     .filter((c): c is Anthropic.TextBlock => c.type === 'text')
     .map((c) => c.text)
     .join('');
-  return { text, ...usageFrom(msg.usage) };
+  return { text, ...usageFrom(msg.usage), ...(msg.stop_reason ? { stopReason: String(msg.stop_reason) } : {}) };
 }
 
 /**

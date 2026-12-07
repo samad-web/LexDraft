@@ -33,6 +33,15 @@ type ResultTab =
   | 'negotiable'
   | 'standard';
 
+/** A typed party name: same rule as the API (it goes into the model's instructions). */
+const PARTY_RE = /^[\p{L}\p{N}][\p{L}\p{M}\p{N} .,&'()/-]*$/u;
+export function partyNameError(name: string): string | null {
+  const t = name.trim();
+  if (t.length < 2) return 'Type the party you represent.';
+  if (t.length > 60) return 'Keep the party name under 60 characters.';
+  return PARTY_RE.test(t) ? null : 'Use letters, numbers and basic punctuation only.';
+}
+
 const PERSPECTIVES: ReadonlyArray<ReviewPerspective> = [
   'Client',
   'Vendor',
@@ -122,6 +131,9 @@ function decisionMeta(d: ReviewDecision | null): { token: StatusToken; label: st
 export function ContractReviewView() {
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [perspective, setPerspective] = useState<ReviewPerspective | null>(null);
+  // The party as the contract names it, when none of the presets fits.
+  const [customParty, setCustomParty] = useState('');
+  const partyError = customParty.trim() ? partyNameError(customParty) : null;
   const [resultTab, setResultTab] = useState<ResultTab>('critical');
   const [redlineMode, setRedlineMode] = useState(false);
   const [fileName, setFileName] = useState<string | null>(null);
@@ -258,6 +270,7 @@ export function ContractReviewView() {
   const reset = () => {
     setStep(1);
     setPerspective(null);
+    setCustomParty('');
     setFileName(null);
     setSourceText('');
     setActiveReviewId(null);
@@ -383,7 +396,7 @@ export function ContractReviewView() {
                   type="button"
                   className={`ai-choice${activeOpt ? ' is-active' : ''}`}
                   aria-pressed={activeOpt}
-                  onClick={() => setPerspective(p)}
+                  onClick={() => { setPerspective(p); setCustomParty(''); }}
                 >
                   <span className="ai-choice-kicker">Represent</span>
                   <span className="ai-choice-title">{p}</span>
@@ -391,7 +404,24 @@ export function ContractReviewView() {
               );
             })}
           </div>
-          {perspective && (
+          <label className="ai-field">
+            <span className="field-label">Or type the party as the contract names it</span>
+            <input
+              className="input"
+              type="text"
+              maxLength={60}
+              placeholder="e.g. Disclosing Party, Licensee, Franchisee"
+              value={customParty}
+              aria-invalid={partyError ? true : undefined}
+              aria-describedby={partyError ? 'review-party-error' : undefined}
+              onChange={(e) => {
+                setCustomParty(e.target.value);
+                setPerspective(e.target.value.trim() || null);
+              }}
+            />
+            {partyError && <span id="review-party-error" className="ai-field-error" role="alert">{partyError}</span>}
+          </label>
+          {perspective && !partyError && (
             <div className="ai-review-go">
               <button
                 className="btn btn-primary btn-lg"
