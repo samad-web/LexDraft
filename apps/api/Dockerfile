@@ -14,7 +14,10 @@
 # ─── Stage 1: deps ────────────────────────────────────────────────────
 # Resolve the full workspace using the frozen lockfile. Cached aggressively
 # because the lockfile changes far less often than source.
-FROM node:22-alpine AS deps
+# Alpine pinned to 3.24: the floating node:22-alpine moved to 3.25 (2026-12-07), where
+# the pinned libreoffice=25.8.7.3-r0 below no longer exists and the build fails.
+# Move both pins together.
+FROM node:22-alpine3.24 AS deps
 WORKDIR /workspace
 
 # apps/api's postinstall runs `playwright install --with-deps chromium`, which
@@ -42,7 +45,7 @@ RUN --mount=type=cache,id=pnpm-store,target=/root/.local/share/pnpm/store \
 
 # ─── Stage 2: build ───────────────────────────────────────────────────
 # Compile the API. Brings devDependencies along so `tsc` resolves.
-FROM node:22-alpine AS build
+FROM node:22-alpine3.24 AS build
 WORKDIR /workspace
 # `pnpm deploy` below re-runs install scripts - same Alpine skip as deps.
 ENV PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1
@@ -69,7 +72,7 @@ RUN pnpm --filter @lexdraft/api deploy --prod /deploy
 # Slim production image. No pnpm, no TypeScript, no source - just the
 # compiled bundle, prod node_modules, migrations, and tini for PID-1
 # signal handling.
-FROM node:22-alpine AS runner
+FROM node:22-alpine3.24 AS runner
 WORKDIR /app
 
 # tini handles SIGTERM/SIGINT cleanly so the express shutdown hooks in
