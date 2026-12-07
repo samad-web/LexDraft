@@ -3975,6 +3975,204 @@ BEFORE ME
     cta: 'Draft your next matter in DifAi',
   },
   {
+    slug: 'difai-vs-vakeelpro',
+    kind: 'compare',
+    draft: true,
+    crumb: 'DifAi vs VakeelPro',
+    updated: '2026-12-07',
+    title: 'VakeelPro Alternative: DifAi vs VakeelPro Compared',
+    description: `DifAi and VakeelPro side by side: drafting, eCourts import, research, billing and price, from each site. ${FREE}`,
+    h1: 'DifAi vs VakeelPro: how the two compare',
+    answer: `DifAi and VakeelPro are both software for Indian advocates. DifAi centres on drafting in 84 Indian court formats, with eCourts tracking for District Courts and High Courts, from ${inr(V5.advocate.monthly)} + GST a month. VakeelPro is practice management with a free plan, yearly plans, eCourts import from the Supreme Court down, and judgment research on credits.`,
+    body: `
+<h2>Side by side</h2>
+<table>
+<tr><th>What you need</th><th>DifAi</th><th>VakeelPro</th></tr>
+<tr><td>Drafting</td><td>AI drafts in 84 built-in Indian court formats, plus any other document on request. Facts you did not give stay as marked blanks.</td><td>AI-assisted drafting from a library of 50+ Indian formats, with a draft, review, approve and finalise workflow</td></tr>
+<tr><td>File formats</td><td>Word and PDF download</td><td>Not stated on its site</td></tr>
+<tr><td>Indian languages</td><td>District-court drafts translated into 11 Indian languages; High Court documents stay in English</td><td>Voice dictation in 12+ Indian languages; drafting languages not stated</td></tr>
+<tr><td>Case tracking</td><td>District Court and High Court cases from eCourts by CNR, synced twice a day</td><td>Imports cases from eCourts by Bar Code, CNR or case number, covering the Supreme Court, all 25 High Courts and District Courts</td></tr>
+<tr><td>Hearing alerts</td><td>Reminders on your phone and a 7 AM brief of the day's hearings</td><td>Hearing reminders by phone and email, and daily cause-list alerts</td></tr>
+<tr><td>Judgment research</td><td>Not offered</td><td>AI research on Supreme Court and High Court judgments, paid with credits</td></tr>
+<tr><td>Client billing</td><td>Invoices with GST</td><td>GST invoices with CGST, SGST and IGST worked out, and payment tracking</td></tr>
+<tr><td>Team</td><td>${plans[1].name} plan ${plans[1].seats} seats, ${plans[2].name} plan ${plans[2].seats} seats; Munshi seat for clerks ${inr(V5.munshi.monthly)} + GST a month</td><td>Role-based permissions and shared calendars; paid solo plans allow up to 5 users</td></tr>
+<tr><td>Data</td><td>Documents encrypted; data stored in India</td><td>Encrypted at rest and in transit; its privacy policy says data may be processed in India or other countries</td></tr>
+<tr><td>Price</td><td>${inr(V5.advocate.monthly)} + GST a month or ${inr(V5.advocate.yearly)} + GST a year (${V5.advocate.name})</td><td>Premium ₹2,000 a year, Ultra Premium ₹10,000 a year, both plus GST; a free plan for 1 user</td></tr>
+<tr><td>Before you pay</td><td>Paid plans; no trial</td><td>30-day free trial of paid plans, no card</td></tr>
+</table>
+<h2>When to choose VakeelPro</h2>
+<ul>
+<li>You want to start on a free plan, or pay a low yearly price.</li>
+<li>You need Supreme Court cases imported from eCourts as well.</li>
+<li>You want judgment research in the same app.</li>
+<li>You want a review and approval step for drafts inside a team.</li>
+</ul>
+<h2>When to choose DifAi</h2>
+<ul>
+<li>Drafting is the main job: notices, plaints, bail and writ petitions in Indian court format from a plain description.</li>
+<li>You want missing facts left as marked blanks rather than filled in.</li>
+<li>You want district-court drafts translated into Tamil, Hindi, Telugu, Kannada and 7 more languages.</li>
+<li>You want your data stored in India and clerks on low-cost Munshi seats.</li>
+</ul>
+<p>More on DifAi: <a href="/legal-drafting-software-india">legal drafting software</a> and <a href="/case-management-software-for-advocates">case management for advocates</a>.</p>`,
+    faq: [
+      { q: 'Is VakeelPro cheaper than DifAi?', a: `Yes for most solo advocates. VakeelPro has a free plan and a Premium plan at ₹2,000 + GST a year (checked 7 December 2026). DifAi's ${V5.advocate.name} plan is ${inr(V5.advocate.yearly)} + GST a year.` },
+      { q: 'Does DifAi import Supreme Court cases like VakeelPro?', a: 'No. DifAi tracks District Court and High Court cases from eCourts; you can add Supreme Court hearing dates to the diary yourself.' },
+      { q: 'Which one is better for drafting?', a: 'DifAi is built around drafting: 84 Indian court formats plus any document on request, with missing facts left as marked blanks. VakeelPro lists 50+ formats with AI help and an approval workflow.' },
+    ],
+    sources: [
+      { label: 'VakeelPro features (vakeelpro.com/features)', url: 'https://www.vakeelpro.com/features' },
+      { label: 'VakeelPro pricing (vakeelpro.com/pricing)', url: 'https://www.vakeelpro.com/pricing' },
+      { label: 'VakeelPro privacy policy', url: 'https://www.vakeelpro.com/privacy-policy' },
+      { label: 'VakeelPro about', url: 'https://www.vakeelpro.com/about' },
+      { label: 'DifAi plans and pricing', url: 'https://difai.sirahdigital.in/pricing' },
+    ],
+    cta: 'Draft your next matter in DifAi',
+  },
+  {
+    slug: 'difai-vs-ecourtsindia',
+    kind: 'compare',
+    draft: true,
+    crumb: 'DifAi vs eCourtsIndia',
+    updated: '2026-12-07',
+    title: 'eCourtsIndia Alternative: DifAi vs eCourtsIndia',
+    description: `DifAi and the private eCourtsIndia platform compared: drafting, courts covered, alerts and price. ${FREE}`,
+    h1: 'DifAi vs eCourtsIndia: how the two compare',
+    answer: `DifAi and eCourtsIndia both help Indian advocates follow cases. eCourtsIndia is a private court-records platform covering the Supreme Court, High Courts, District Courts and many tribunals, with an AI Clerk and pay-as-you-go credits. DifAi centres on drafting in 84 Indian court formats with District Court and High Court tracking, from ${inr(V5.advocate.monthly)} + GST a month.`,
+    body: `
+<p>eCourtsIndia (ecourtsindia.com) is a private company's platform, not the government eCourts Services app.</p>
+<h2>Side by side</h2>
+<table>
+<tr><th>What you need</th><th>DifAi</th><th>eCourtsIndia</th></tr>
+<tr><td>Drafting</td><td>AI drafts in 84 built-in Indian court formats, plus any other document on request. Facts you did not give stay as marked blanks.</td><td>AI Clerk drafts from a case's record after asking for facts and format; you can upload your own sample; it leaves blanks rather than inventing facts</td></tr>
+<tr><td>File formats</td><td>Word and PDF download</td><td>Word download of drafts; CSV for tables</td></tr>
+<tr><td>Indian languages</td><td>District-court drafts translated into 11 Indian languages; High Court documents stay in English</td><td>Not stated on its site</td></tr>
+<tr><td>Case tracking</td><td>District Court and High Court cases from eCourts by CNR, synced twice a day</td><td>Supreme Court, all 25 High Courts, District and Taluka Courts, NCLT, NCLAT, ITAT, CESTAT, NGT, AFT, SEBI SAT and Consumer Forums; ₹5 per case per 30 days</td></tr>
+<tr><td>Hearing alerts</td><td>Reminders on your phone and a 7 AM brief of the day's hearings</td><td>WhatsApp and email alerts, ₹0.50 per channel per alert</td></tr>
+<tr><td>Court records</td><td>Not offered</td><td>Search across 35.2 crore+ case records (its home page)</td></tr>
+<tr><td>Client billing</td><td>Invoices with GST</td><td>Not stated on its site</td></tr>
+<tr><td>Team</td><td>${plans[1].name} plan ${plans[1].seats} seats, ${plans[2].name} plan ${plans[2].seats} seats; Munshi seat for clerks ${inr(V5.munshi.monthly)} + GST a month</td><td>One account can be shared across a team</td></tr>
+<tr><td>Data</td><td>Documents encrypted; data stored in India</td><td>Encryption and role-based access; some service providers may be outside India</td></tr>
+<tr><td>Price</td><td>${inr(V5.advocate.monthly)} + GST a month or ${inr(V5.advocate.yearly)} + GST a year (${V5.advocate.name})</td><td>Credits: ₹250 + GST a month for 250 credits, or ₹10,000 + GST a year for 20,000 credits; free search tier</td></tr>
+<tr><td>Platforms</td><td>Web (also on iPhone and iPad browsers) and Android</td><td>Web, Android, iOS and a Chrome extension</td></tr>
+</table>
+<h2>When to choose eCourtsIndia</h2>
+<ul>
+<li>You appear before tribunals such as NCLT, ITAT or consumer forums, or in the Supreme Court.</li>
+<li>You want WhatsApp hearing alerts.</li>
+<li>You search court records and orders often.</li>
+<li>You prefer paying per case and per alert instead of a fixed plan.</li>
+</ul>
+<h2>When to choose DifAi</h2>
+<ul>
+<li>Drafting is the main job: notices, plaints, bail and writ petitions in Indian court format from a plain description, with 84 built-in formats.</li>
+<li>You want district-court drafts translated into Tamil, Hindi, Telugu, Kannada and 7 more languages.</li>
+<li>You want GST invoices, limitation alerts and a hearing diary in the same app at a fixed monthly price.</li>
+<li>You want your data stored in India and clerks on low-cost Munshi seats.</li>
+</ul>
+<p>More on DifAi: <a href="/ecourts-case-status">eCourts case status by CNR</a> and <a href="/legal-drafting-software-india">legal drafting software</a>.</p>`,
+    faq: [
+      { q: 'Is eCourtsIndia the government eCourts app?', a: 'No. Its own site says it is a private legal-technology platform, not a government website. The government app is eCourts Services.' },
+      { q: 'Which courts does DifAi track?', a: 'District Courts and High Courts on eCourts, by CNR number, synced twice a day. eCourtsIndia lists the Supreme Court and many tribunals as well (checked 7 December 2026).' },
+      { q: 'Can both draft documents?', a: 'Yes. eCourtsIndia\'s AI Clerk drafts from a case record in your format. DifAi drafts in 84 built-in Indian court formats plus any document on request. Both leave missing facts blank.' },
+    ],
+    sources: [
+      { label: 'eCourtsIndia home page (courts, records)', url: 'https://www.ecourtsindia.com' },
+      { label: 'eCourtsIndia pricing', url: 'https://www.ecourtsindia.com/pricing' },
+      { label: 'eCourtsIndia guide for advocates (drafting, downloads)', url: 'https://blogs.ecourtsindia.com/2026/12/02/ecourtsindia-for-advocates-daily-practice/' },
+      { label: 'eCourtsIndia privacy policy', url: 'https://www.ecourtsindia.com/privacy' },
+      { label: 'DifAi plans and pricing', url: 'https://difai.sirahdigital.in/pricing' },
+    ],
+    cta: 'Draft your next matter in DifAi',
+  },
+  {
+    slug: 'ai-tools-for-advocates-india',
+    kind: 'compare',
+    draft: true,
+    crumb: 'AI tools for advocates',
+    updated: '2026-12-07',
+    title: 'AI Tools for Advocates in India (2026) | DifAi',
+    description: `AI tools Indian advocates use in 2026, by job: research, drafting, case tracking, with prices and sources. ${FREE}`,
+    h1: 'AI tools for advocates in India: what each one is for',
+    answer: `Indian advocates use AI tools for four jobs: legal research (SCC Online, Manupatra, LexisNexis, Lawttorney.ai, NYAI), large-firm work (Harvey, Lucio), drafting and case tracking for chambers (DifAi, Lawgger, VakeelPro, eCourtsIndia) and general writing (ChatGPT, Claude, Gemini). Pick by the job you do most, check every citation, and ask where your client data is stored.`,
+    body: `
+<h2>Research platforms with AI</h2>
+<table>
+<tr><th>Tool</th><th>What it does</th><th>Price on its site</th></tr>
+<tr><td>SCC Online AI Pro</td><td>Answers questions typed in plain language with citations from SCC Online's database; announced and demonstrated in 2026</td><td>Not stated on its site</td></tr>
+<tr><td>Manupatra AI</td><td>Research answers with linked authorities; assistants that summarise, draft, compare and translate</td><td>AI add-on ₹15,000 a year with 12,000 credits, sold with a Manupatra subscription, plus GST</td></tr>
+<tr><td>LexisNexis Protégé (India)</td><td>Guided legal tasks on LexisNexis India content and your own files, including contract analysis and litigation drafting support</td><td>Not stated on its site</td></tr>
+<tr><td>Lawttorney.ai</td><td>AI legal assistant for Indian law that answers and drafts from a prompt; its home page says 10,000,000+ cases indexed; web, Android and iOS</td><td>See its site</td></tr>
+<tr><td>NYAI</td><td>Research across Acts, Rules and judgments with linked sources, and drafting in its own editor or inside Microsoft Word</td><td>Pay as you go, per its site</td></tr>
+</table>
+<h2>Platforms for large firms</h2>
+<table>
+<tr><th>Tool</th><th>What it does</th><th>Price on its site</th></tr>
+<tr><td>Harvey</td><td>AI agents, document vaults and research workspaces for legal teams; can search SCC Online's Indian content</td><td>On request</td></tr>
+<tr><td>Lucio</td><td>Research, document review, drafting and translation with citations; connects to Word and Outlook</td><td>See its site (its pages differ)</td></tr>
+</table>
+<h2>Drafting and case tracking for advocates and chambers</h2>
+<table>
+<tr><th>Tool</th><th>What it does</th><th>Price on its site</th></tr>
+<tr><td>DifAi</td><td>AI drafting in 84 Indian court formats plus any document on request, with missing facts left as marked blanks; District Court and High Court tracking from eCourts by CNR; limitation alerts and GST invoices</td><td>${inr(V5.advocate.monthly)} + GST a month</td></tr>
+<tr><td>Lawgger</td><td>Judgment research, cause lists, CNR tracking, drafting from 3,500+ formats, deadlines and billing</td><td>₹1,999 a month or ₹19,999 a year; 14-day trial</td></tr>
+<tr><td>VakeelPro</td><td>Practice management with eCourts import from the Supreme Court down, AI-assisted drafting from 50+ formats, GST invoices</td><td>Free plan; Premium ₹2,000 + GST a year</td></tr>
+<tr><td>eCourtsIndia</td><td>Private court-records platform covering courts and tribunals, with an AI Clerk that drafts from case records</td><td>Credits from ₹250 + GST a month; free search tier</td></tr>
+<tr><td>Provakil</td><td>Tracks hearings and orders across 19,000+ forums, daily cause lists on WhatsApp and email, timesheets and invoices</td><td>On request</td></tr>
+</table>
+<h2>General AI assistants</h2>
+<table>
+<tr><th>Tool</th><th>What it does</th><th>Price on its site</th></tr>
+<tr><td>ChatGPT (business plans)</td><td>General assistant for drafting and analysis; OpenAI says business data is not used for training by default</td><td>See its site</td></tr>
+<tr><td>Claude (Team)</td><td>General assistant for drafting and analysis; Anthropic says commercial data is not used for training by default</td><td>US$25 a seat a month (US$20 billed yearly), tax extra</td></tr>
+<tr><td>Gemini (Google Workspace)</td><td>Gemini chat and Gemini inside Gmail and Docs</td><td>Workspace from ₹270 a user a month, tax extra</td></tr>
+</table>
+<p>General assistants do not know Indian court formats by default, so check format, facts and citations yourself.</p>
+<h2>When to use which</h2>
+<ul>
+<li><strong>Research platforms</strong> when your work turns on finding and citing judgments.</li>
+<li><strong>Large-firm platforms</strong> for big document reviews and teams with procurement and security reviews.</li>
+<li><strong>Drafting and case-tracking tools</strong> when most of your day is notices, pleadings and hearing dates.</li>
+<li><strong>General assistants</strong> for rough first drafts and summaries you will check line by line.</li>
+</ul>
+<h2>How to choose</h2>
+<ol>
+<li>Indian court formats: does it produce the cause title, verification and annexure index your court expects?</li>
+<li>Citations: does every answer link to the judgment or section, so you can check it?</li>
+<li>eCourts: does it link to your CNR numbers and hearing dates?</li>
+<li>Client data: is it used for training, where is it stored, and is it encrypted?</li>
+<li>Real cost: price per seat with GST, and whether AI is an add-on with credit limits.</li>
+<li>Languages and courts: regional languages for district courts, and the courts and tribunals you appear in.</li>
+</ol>
+<p>Detailed comparisons: <a href="/difai-vs-lawgger">DifAi vs Lawgger</a>, <a href="/difai-vs-provakil">DifAi vs Provakil</a>, <a href="/chatgpt-for-legal-drafting">ChatGPT for legal drafting</a>.</p>`,
+    faq: [
+      { q: 'Which AI tool is best for Indian advocates?', a: 'It depends on the job. For judgment research, a research platform such as SCC Online or Manupatra. For drafting in Indian court formats and tracking District Court and High Court cases, a tool such as DifAi. Check every citation whichever you use.' },
+      { q: 'Is it safe to put client documents into ChatGPT?', a: 'OpenAI says business-plan data is not used for training by default. Its page does not say where data is stored. Read the data terms of any tool before uploading client files.' },
+      { q: 'Does DifAi do judgment research?', a: 'No. DifAi drafts and tracks cases; it does not offer judgment research today.' },
+    ],
+    sources: [
+      { label: 'SCC Online AI Pro announcement', url: 'https://www.scconline.com/blog/post/2026/01/26/scc-online-ai-pro-republic-day-announcement/' },
+      { label: 'Manupatra AI', url: 'https://manupatra.ai' },
+      { label: 'Manupatra subscription plans', url: 'https://www.manupatrafast.in/Asps/SubscriptionPlans.aspx' },
+      { label: 'LexisNexis Protégé launch in India', url: 'https://www.lexisnexis.com/blogs/in-legal/b/press-room/posts/lexisnexis-launches-protege-with-skills-in-india' },
+      { label: 'Lawttorney.ai', url: 'https://lawttorney.ai' },
+      { label: 'NYAI SOLO (research, pricing model)', url: 'https://nyai.ai/nyai-solo' },
+      { label: 'NYAI Word add-on', url: 'https://nyai.ai/word-add-on' },
+      { label: 'Harvey', url: 'https://www.harvey.ai' },
+      { label: 'Harvey and SCC Online', url: 'https://www.harvey.ai/en-US/blog/harvey-partners-with-scc-online' },
+      { label: 'Lucio', url: 'https://lucioai.com' },
+      { label: 'Lawgger pricing', url: 'https://lawgger.com/pricing/' },
+      { label: 'VakeelPro pricing', url: 'https://www.vakeelpro.com/pricing' },
+      { label: 'eCourtsIndia pricing', url: 'https://www.ecourtsindia.com/pricing' },
+      { label: 'Provakil for advocates', url: 'https://provakil.com/advocates' },
+      { label: 'OpenAI enterprise privacy', url: 'https://openai.com/enterprise-privacy/' },
+      { label: 'Claude pricing', url: 'https://claude.com/pricing' },
+      { label: 'Google Workspace pricing', url: 'https://workspace.google.com/pricing' },
+      { label: 'DifAi plans and pricing', url: 'https://difai.sirahdigital.in/pricing' },
+    ],
+    cta: 'Draft your next matter in DifAi',
+  },
+  {
     slug: 'chatgpt-for-legal-drafting',
     kind: 'compare',
     crumb: 'ChatGPT for legal drafting',
