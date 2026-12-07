@@ -3811,6 +3811,8 @@ BEFORE ME
   {
     slug: 'compare',
     kind: 'compare',
+    // Taken down by the owner 2026-12-07 (no comparison pages); kept as a draft, not built.
+    draft: true,
     crumb: 'Compare',
     updated: '2026-11-30',
     title: 'Legal Software for Advocates in India Compared | DifAi',
@@ -3862,6 +3864,8 @@ BEFORE ME
   {
     slug: 'difai-vs-lawgger',
     kind: 'compare',
+    // Taken down by the owner 2026-12-07 (no comparison pages); kept as a draft, not built.
+    draft: true,
     crumb: 'DifAi vs Lawgger',
     updated: '2026-11-30',
     title: 'Lawgger Alternative: DifAi vs Lawgger Compared',
@@ -3922,6 +3926,8 @@ BEFORE ME
   {
     slug: 'difai-vs-provakil',
     kind: 'compare',
+    // Taken down by the owner 2026-12-07 (no comparison pages); kept as a draft, not built.
+    draft: true,
     crumb: 'DifAi vs Provakil',
     updated: '2026-11-30',
     title: 'Provakil Alternative: DifAi vs Provakil Compared',
@@ -3977,6 +3983,8 @@ BEFORE ME
   {
     slug: 'chatgpt-for-legal-drafting',
     kind: 'compare',
+    // Taken down by the owner 2026-12-07 (no comparison pages); kept as a draft, not built.
+    draft: true,
     crumb: 'ChatGPT for legal drafting',
     updated: '2026-11-30',
     title: 'ChatGPT for Legal Drafting in India vs DifAi',
