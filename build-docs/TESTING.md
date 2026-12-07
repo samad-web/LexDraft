@@ -1,4 +1,8 @@
 # Testing
+## Comparison take-down deploy — 2026-12-07
+- Deploy branch f258324: web suite 79/79 files, 17,377 tests, exit 0. Image check before going live: Google ID in 1 bundle, 4 pages absent, sitemap 1,271, 0 unreadable files. Live check: see CHANGELOG.
+- Found (pre-existing, not changed): web build serves source maps with full source (vite.config sourcemap: mode !== "mobile"; /assets/*.js.map 200, sourcesContent present). Hardening pending owner OK.
+
 ## SEO/AEO comparison pages taken down — 2026-12-07
 - 4 compare pages set to draft; landing links removed. seo suite 16,930 pass, exit 0 (P2-C rules still run on the drafts). Built sitemap 1,271 URLs with 0 compare URLs; llms.txt has no Comparisons section; index.html has 0 links to them.
 
