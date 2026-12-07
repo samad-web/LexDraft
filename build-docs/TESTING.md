@@ -1,4 +1,8 @@
 # Testing
+## contract-review empty answer + typed party — 2026-12-07
+- api review-empty-answer-party.test (25): empty then good -> completed (2 calls); empty twice -> plain message, no JSON/LLM words; refusal not retried; max_tokens / garbled messages; PERSPECTIVE accepts presets, Disclosing Party, Sri Ram & Co. (Lessor), Franchisee/Owner, Tamil name; rejects short, >60, newline, JSON, <script>, leading '-'; trims; prompt reviews for the typed party. Fail found: Tamil name rejected (vowel signs are \p{M}) -> rule fixed in API + web. Pass.
+- web contract-review-party.test (10) pass. Regression: review-provider, reviews.service, review-pages (21) + api src/lib (346) pass; api + web tsc clean.
+
 ## ecourts-sync last-listed fix — 2026-12-07
 - api case-sync-listing.test (14): listingDate next/last-listed/history fallback, 0000-00-00, disposed; patch sets today from last-listed, keeps advocate date when eCourts has none or only a past date, 0000 never reaches the column, disposed clears; hearing rows: today row beside last hearing, no duplicate day, future = upcoming, disposed adds none. Pass.
 - Regression: ecourts-sync-runs (5) + ecourts-link.service (12) pass; api + web tsc clean. No web tests cover the eCourts screens / new-case modal (type-checked only).
