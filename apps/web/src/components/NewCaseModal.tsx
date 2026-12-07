@@ -168,9 +168,12 @@ export function NewCaseModal({ open, onClose, defaultType, prefill }: NewCaseMod
     if (derivedTitle) setTitle((cur) => cur.trim() ? cur : derivedTitle);
     if (h.court_name) setCourt((cur) => cur.trim() ? cur : h.court_name.trim());
     if (pet) setClient((cur) => cur.trim() ? cur : pet);
-    const nd = (h.date_next_list || '').trim();
+    // No next date (eCourts shows "Last listed on" instead, e.g. on the
+    // hearing day): a last-listed date of today or later is the next hearing.
     // eCourts dates are dd-mm-yyyy; convert to yyyy-mm-dd for the date field.
-    const iso = toIsoDate(nd);
+    const next = toIsoDate(h.date_next_list || '');
+    const last = toIsoDate(h.date_last_list || '');
+    const iso = next && !next.startsWith('0000') ? next : last >= todayPlus(0) ? last : '';
     if (iso) setNext((cur) => (cur === todayPlus(14) || !cur ? iso : cur));
     showToast({ type: 'sage', text: 'Case details fetched from eCourts' });
     // eslint-disable-next-line react-hooks/exhaustive-deps

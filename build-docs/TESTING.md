@@ -1,4 +1,17 @@
 # Testing
+## ecourts-sync last-listed fix — 2026-12-07
+- api case-sync-listing.test (14): listingDate next/last-listed/history fallback, 0000-00-00, disposed; patch sets today from last-listed, keeps advocate date when eCourts has none or only a past date, 0000 never reaches the column, disposed clears; hearing rows: today row beside last hearing, no duplicate day, future = upcoming, disposed adds none. Pass.
+- Regression: ecourts-sync-runs (5) + ecourts-link.service (12) pass; api + web tsc clean. No web tests cover the eCourts screens / new-case modal (type-checked only).
+
+## SEO/AEO Phase 3 baseline (week 0) — 2026-12-07
+- Site audit: 1,275/1,275 sitemap URLs OK (25-URL sample 200); Googlebot/bingbot/GPTBot/PerplexityBot/ClaudeBot get 200; canonical, robots index, JSON-LD on every page checked; old domain 301; IndexNow key 200.
+- Web-search proxy (US index): DifAi named in 0/8 queries; site: 0 pages; brand query not found. Not representative of Google (see logs).
+- nginx logs 23 Nov-7 Dec (aggregate only): Googlebot 2,673 req/1,189 paths; bingbot 71/25; OAI-SearchBot 688/607; GPTBot 1,363/1,328; ChatGPT-User 44/13; PerplexityBot 71/32; ClaudeBot 7/7; Claude-User 21/11; meta-externalagent 3,131/1,308. Referrals: google.com 355 (1 → 194/day peak 4 Dec → 13 on 7 Dec), chatgpt.com 2, gemini 1. Top Google landings: amendment-petition-format 13, transfer-petition-format 10, petition-to-recall-warrant-format 8.
+- P3-0 schema test: `seo.test.mjs` "P3-0 brand schema" (DifAi stays the Organization + title; parentOrganization = Sirah Digital @id/url): pass. Full seo suite 16,950 pass, exit 0.
+- P3-9/P3-10 drafts (ai-tools-for-advocates-india, difai-vs-vakeelpro, difai-vs-ecourtsindia) added to the P2-C compare rules (sourced, dated, fair section, no disparagement, DifAi claims guard) + CTR rules: seo suite 16,989 pass, exit 0. First run failed on 3 descriptions over 155 chars; shortened.
+- Full web suite after P3-0: 7 files failed in this worktree — 6 from a stale node_modules (fake-indexeddb missing; fixed by pnpm install) and password-rule.test.ts comparing CRLF text (fixed in d7bfbe6). Re-run: 78/78 files, 17,389 tests, exit 0.
+- AI-engine prompts (ChatGPT/Perplexity/Gemini/AI Mode): week 0 not yet run (owner, kit in LEXDRAFT/sales/aeo-phase3/aeo-prompts.md).
+
 ## admin-v3 B1 team — 2026-12-04
 - api superadmin-team.integration (real PG, 12): requireSuperadmin lets an active superadmin through; revoke bites at once on the same token; a change made elsewhere bites after the 60 s cache; suspended → 403; DB error → 503 (never the claim); list = active superadmins; new login made in the granter's firm, audited with the user id, password not in the audit; weak password 422, taken login id 409; promote existing account / unknown email 404; self-revoke 400; last superadmin 400; non-superadmin 404; Users page edit/suspend/delete use the same guards. Pass.
 - web team-view.test (list, You tag, MFA Off bold, Remove disabled for self and for the last admin, no colour tokens) + nav.test (Team has a route). Pass.

@@ -83,7 +83,10 @@ export function EcourtsCaseSnapshot({ cnr, court, onOpenRecord }: { cnr: string;
           </>
         ) : (
           <>
-            <Item label="Next hearing date" value={dmy(h.date_next_list) || 'Not given yet'} mono />
+            {/* No next date: eCourts' own app shows "Last listed on" instead. */}
+            {dmy(h.date_next_list) || !dmy(h.date_last_list)
+              ? <Item label="Next hearing date" value={dmy(h.date_next_list) || 'Not given yet'} mono />
+              : <Item label="Last listed on" value={dmy(h.date_last_list)} mono />}
             <Item label="Case stage" value={h.purpose_name ?? ''} />
           </>
         )}
