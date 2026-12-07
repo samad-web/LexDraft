@@ -1,3 +1,5 @@
+# PLAN — SEO/AEO Phase 3: get DifAi known and quoted outside our own site (APPROVED 2026-12-07: owner "ok proceed" = recommended D1/D3/D4/D5/D6; D2 waits for an advocate's name) → features/seo-aeo.md#phase-3
+
 # PLAN — Admin v3: superadmin console rebuilt from the owner's build spec (APPROVED 2026-12-04: owner "yes proceed" = all recommendations, D9 = retention period set by the owner in Platform config, months + days) → features/admin-v3-*.md
 
 ## Goal and scope

@@ -154,3 +154,67 @@ Build order inside P2-H: top 15 format pages → limitation guides → case-stat
 - Libraries: kind `library` with `lists: 'format'|'guide'`; renderer adds a card per published page. Formats/guides reach users via libraries; footer no longer lists them all.
 - Related: next 6 pages of the same kind (spreads links evenly) + libraries + /why-difai + /pricing.
 - Tests: seo.test.mjs P2-J.
+
+# Phase 3 (2026-12-07, APPROVED owner "ok proceed": D1 yes, D3 pause, D4 yes, D5 keep excluded, D6 yes; D2 waits for an advocate's name): get DifAi known and quoted outside our own site
+
+## Purpose
+- Baseline 2026-12-07. Technical audit clean: all 1,275 sitemap URLs 200 for Googlebot/bingbot/GPTBot/PerplexityBot/ClaudeBot; canonical + `index, follow` + unique title/H1 + JSON-LD on every page checked; old domain 301s; IndexNow key served.
+- Web-search proxy (US index, not Google/Bing): DifAi absent from 8/8 test queries; `site:` = 0 pages; brand query "DifAi legal drafting" = "no such product". **This proxy is not Google** — server logs (below) show Google indexing works.
+- Server logs 23 Nov–7 Dec (P3-2, counts only): Googlebot 2,673 requests / 1,189 distinct pages; Google sent 355 visitors (peak 194 on 4 Dec; top landings = format pages); OAI-SearchBot 607 pages, GPTBot 1,328, ChatGPT-User 44 live fetches (/, /pricing, buyer pages); chatgpt.com 2 + gemini 1 referrals. Weak: bingbot 25 pages, PerplexityBot 32, ClaudeBot 7. So the gaps are Bing, Perplexity, and being named for buyer questions — not Google indexing.
+- Cause: AI engines repeat names found on other sites (iPleaders/LawSikho lists, Capterra/Slashdot/SourceForge, press, reviews). DifAi has no mentions, no backlinks, new domain.
+- **Brand rule (owner, 2026-12-07): DifAi is marketed as its own product for Indian advocates.** Sirah Digital is the maker, shown only in small print ("built by Sirah Digital" line, About, schema, press boilerplate). The DifAi site already follows this.
+- Sirah Digital has sirahdigital.in (Org `@id` https://sirahdigital.in/#organization) + LinkedIn/YouTube/Instagram/Facebook; DifAi has no profiles of its own. Neither name is known to engines yet ("Sirah Digital Chennai" search also empty).
+- Gaps found: (a) DifAi's schema `parentOrganization` "Sirah Digital" has no url/@id, so engines can't confirm who makes it; (b) sirahdigital.in/products/difai is a 5,168-word page titled "AI Legal Drafting Software India | DifAi" that competes with the DifAi site for the same searches.
+- Phase 2 measurement (10 prompts at weeks 0/2/4/8) was never recorded. Phase 3 does it.
+- Goal: indexed in Google + Bing; brand query answered correctly; DifAi named in ≥ 3 of 10 buyer prompts. Not guaranteeable; measured.
+
+## Decisions needed (items marked "after Dn" wait for them)
+- **D1 DifAi's own profiles** (reverses 2026-11-14 "no profiles / no sameAs"): LinkedIn Showcase Page "DifAi" (sits under the Sirah Digital company page: separate brand, maker still visible) + YouTube channel "DifAi"; listed as `sameAs` on DifAi's schema. Recommend YES: a separate product needs its own profiles to be recognised as one.
+- **D6 sirahdigital.in/products/difai** (owner's company site): cut it to a short product card (what DifAi is, for whom, "Visit DifAi" link) so it stops competing with the DifAi site. Recommend YES.
+- **D2 Named advocate reviewer** (reverses 2026-11-13 "no named reviewer"): a real enrolled advocate who actually reviews legal pages; byline + bio. Recommend YES only if that person exists and will review; never a name alone.
+- **D3 Pause statute pages** toward 6,000 until GSC shows BNS pages indexed; then add unique notes, not more raw sections. Recommend YES: ~50% of each section page is shared template and the bare text exists on India Code, devgan.in etc.
+- **D4 Read server logs**: crawler and AI-referral counts only (no IPs, no user paths). Read-only.
+- **D5 DraftBotPro comparison page**: earlier rule excludes it until its real drafts are scored. Keep excluded (recommend) or lift.
+
+## Work items (in order)
+| # | Who | What | Done when |
+|---|---|---|---|
+| P3-0 | Me | Schema only (nothing visible changes): DifAi stays its own Organization + SoftwareApplication; `parentOrganization` gets Sirah Digital's `@id` + url; DifAi `sameAs` added after D1. Existing "built by Sirah Digital" line stays as is | seo tests pass; web deploy + IndexNow |
+| P3-1 | Owner | Bing Webmaster: submit `https://difai.sirahdigital.in/sitemap.xml`. GSC: Indexing > Pages screenshot | Bing sitemap "Success"; indexed counts in TESTING.md |
+| P3-2 | Me, after D4 | Read-only crawler + AI-referral report from nginx logs (Googlebot, bingbot, GPTBot, OAI-SearchBot, PerplexityBot, ClaudeBot; referrals from chatgpt.com, perplexity.ai, gemini, copilot) | Weekly table in TESTING.md |
+| P3-3 | Me prepares, owner runs | AEO measurement kit: 20 fixed prompts (Phase 2's 10 + "What is DifAi?", "Who makes DifAi?" + format/section), checked in ChatGPT, Perplexity, Gemini, Google AI Mode; ~20 min | Week 0/2/4/8 results in TESTING.md |
+| P3-4 | Owner signs up (copy ready) | Directory listings: Capterra India, G2, Techjockey, SaaSworthy, SourceForge, Slashdot, AlternativeTo, Product Hunt, Stanford TechIndex | Live URLs sent; I check each matches live claims |
+| P3-5 | Me writes, owner sends | Review request (WhatsApp/email) to paying advocates: honest review on Capterra/G2, no reward | ≥ 5 genuine reviews |
+| P3-6 | Me drafts, owner sends | DifAi pitch to list/news sites (iPleaders/LawSikho, Bar & Bench, LiveLaw, Legally India): facts + demo access | Sent; replies tracked |
+| P3-7 | Me drafts, owner approves | DifAi launch press note; Sirah Digital only in the "About the company" boilerplate (verifiable claims only) | Approved text in sales/ |
+| P3-8 | After D1: owner creates, I write | DifAi LinkedIn Showcase Page + YouTube channel: profile text, launch + luxe film descriptions linking difai.sirahdigital.in. After D6: short product-card text for sirahdigital.in/products/difai | Profiles live; `sameAs` deployed |
+| P3-9 | Me, owner skims | `/ai-tools-for-advocates-india`: balanced guide to tool types + named tools incl. DifAi (P2-C rules) | Published, tests pass |
+| P3-10 | Me, owner skims | Comparison pages vs Lawttorney.ai, NYAI, VakeelPro, eCourtsIndia (+ DraftBotPro per D5) | Published, tests pass |
+| P3-11 | After D2 | Reviewer byline + bio + `reviewedBy` (Person) only on pages that advocate reviewed | Published, tests pass |
+| P3-12 | After D3 | Practitioner notes on top 50 BNS/BNSS sections by demand; no new Acts until indexing improves | Published, tests pass |
+
+## Out of scope
+- Bought links, fake/incentivised reviews, paid "top 10" placements, city pages, bulk AI articles, aggregateRating without real reviews.
+- Instagram/Facebook/X for DifAi (LinkedIn + YouTube are enough to start). Google Business Profile = owner's call, not in this plan. Wikipedia/Wikidata until independent press coverage exists.
+
+## Impact map
+- `apps/web/index.html` JSON-LD (`parentOrganization` @id, `sameAs`): risk of breaking brand schema or the "DifAi" brand query → seo.test checks the graph and that the title still starts with DifAi. No visible change.
+- sirahdigital.in (separate site, owner edits): /products/difai shortened after D6; must keep its link to difai.sirahdigital.in.
+- `apps/web/seo/pages.mjs` (new pages), `render.mjs` (reviewer Person), `seo.test.mjs`, `claims.test.mjs` (competitor facts need source + checked-on date); sitemap + llms.txt regenerate automatically.
+- Log report: read-only on the server; no prod change.
+- `LEXDRAFT/sales/` (outside repo): pitch, press note, review request, profile text.
+- No API, DB or migration change. Web-only deploys + IndexNow per batch.
+
+## Edge cases
+- Listing text drifts from the site → one facts list in sales/directory-listings.md, rechecked monthly.
+- Competitor changes price/features → checked-on dates; recheck 2026-12-30 (P2-C rule).
+- Reviewer leaves → byline removed from all pages in one change.
+- Log report must aggregate only: no IPs, query strings or signed URLs.
+- A press piece or listing states something wrong → ask the site to correct it; never repeat it on our pages.
+
+## Acceptance criteria (week 0 = 2026-12-07; week 8 = 2027-02-01)
+- Bing + GSC sitemaps "Success"; ≥ 80% of non-statute pages indexed in GSC by week 4.
+- ≥ 6 directory listings live; ≥ 5 genuine reviews.
+- "What is DifAi?" and "Who makes DifAi?" answered correctly (DifAi = legal product for Indian advocates, made by Sirah Digital) by ChatGPT, Perplexity and Gemini by week 6.
+- DifAi named in ≥ 3 of 10 buyer prompts by week 8.
+- Every measurement recorded in TESTING.md at weeks 0/2/4/8.

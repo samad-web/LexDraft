@@ -1,4 +1,11 @@
 # Testing
+## SEO/AEO Phase 3 baseline (week 0) — 2026-12-07
+- Site audit: 1,275/1,275 sitemap URLs OK (25-URL sample 200); Googlebot/bingbot/GPTBot/PerplexityBot/ClaudeBot get 200; canonical, robots index, JSON-LD on every page checked; old domain 301; IndexNow key 200.
+- Web-search proxy (US index): DifAi named in 0/8 queries; site: 0 pages; brand query not found. Not representative of Google (see logs).
+- nginx logs 23 Nov-7 Dec (aggregate only): Googlebot 2,673 req/1,189 paths; bingbot 71/25; OAI-SearchBot 688/607; GPTBot 1,363/1,328; ChatGPT-User 44/13; PerplexityBot 71/32; ClaudeBot 7/7; Claude-User 21/11; meta-externalagent 3,131/1,308. Referrals: google.com 355 (1 → 194/day peak 4 Dec → 13 on 7 Dec), chatgpt.com 2, gemini 1. Top Google landings: amendment-petition-format 13, transfer-petition-format 10, petition-to-recall-warrant-format 8.
+- P3-0 schema test: `seo.test.mjs` "P3-0 brand schema" (DifAi stays the Organization + title; parentOrganization = Sirah Digital @id/url): pass. Full seo suite 16,950 pass, exit 0.
+- AI-engine prompts (ChatGPT/Perplexity/Gemini/AI Mode): week 0 not yet run (owner, kit in LEXDRAFT/sales/aeo-phase3/aeo-prompts.md).
+
 ## admin-v3 B1 team — 2026-12-04
 - api superadmin-team.integration (real PG, 12): requireSuperadmin lets an active superadmin through; revoke bites at once on the same token; a change made elsewhere bites after the 60 s cache; suspended → 403; DB error → 503 (never the claim); list = active superadmins; new login made in the granter's firm, audited with the user id, password not in the audit; weak password 422, taken login id 409; promote existing account / unknown email 404; self-revoke 400; last superadmin 400; non-superadmin 404; Users page edit/suspend/delete use the same guards. Pass.
 - web team-view.test (list, You tag, MFA Off bold, Remove disabled for self and for the last admin, no colour tokens) + nav.test (Team has a route). Pass.
