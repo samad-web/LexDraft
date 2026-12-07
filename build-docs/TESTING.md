@@ -1,4 +1,7 @@
 # Testing
+## Source maps off + P3-0 deploy — 2026-12-07
+- build-config.test.ts (no source maps in any mode): pass; local vite build emits 0 .map files; web suite 80/80 files, 17,380 tests, exit 0 (deploy branch and main). Live: 174/174 bundles .map 404, 0 sourceMappingURL. The 7 Dec "source maps" finding is closed.
+
 ## Comparison take-down deploy — 2026-12-07
 - Deploy branch f258324: web suite 79/79 files, 17,377 tests, exit 0. Image check before going live: Google ID in 1 bundle, 4 pages absent, sitemap 1,271, 0 unreadable files. Live check: see CHANGELOG.
 - Found (pre-existing, not changed): web build serves source maps with full source (vite.config sourcemap: mode !== "mobile"; /assets/*.js.map 200, sourcesContent present). Hardening pending owner OK.
