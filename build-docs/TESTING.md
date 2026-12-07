@@ -1,4 +1,8 @@
 # Testing
+## ecourts-sync last-listed fix — 2026-12-07
+- api case-sync-listing.test (14): listingDate next/last-listed/history fallback, 0000-00-00, disposed; patch sets today from last-listed, keeps advocate date when eCourts has none or only a past date, 0000 never reaches the column, disposed clears; hearing rows: today row beside last hearing, no duplicate day, future = upcoming, disposed adds none. Pass.
+- Regression: ecourts-sync-runs (5) + ecourts-link.service (12) pass; api + web tsc clean. No web tests cover the eCourts screens / new-case modal (type-checked only).
+
 ## SEO/AEO Phase 3 baseline (week 0) — 2026-12-07
 - Site audit: 1,275/1,275 sitemap URLs OK (25-URL sample 200); Googlebot/bingbot/GPTBot/PerplexityBot/ClaudeBot get 200; canonical, robots index, JSON-LD on every page checked; old domain 301; IndexNow key 200.
 - Web-search proxy (US index): DifAi named in 0/8 queries; site: 0 pages; brand query not found. Not representative of Google (see logs).

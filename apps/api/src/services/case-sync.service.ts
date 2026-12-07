@@ -557,7 +557,27 @@ interface CasePatch {
   fir_details?: string | null;
 }
 
-function buildCasePatch(
+/** Today's date in India; eCourts dates are Indian court days. */
+function istToday(): string {
+  return new Date(Date.now() + 330 * 60_000).toISOString().slice(0, 10);
+}
+
+/** The date the court has a pending case listed for (YYYY-MM-DD), or null.
+ *  date_next_list when eCourts gives it. eCourts often leaves it empty (the
+ *  official app then shows "Last listed on"), e.g. on the hearing day itself:
+ *  fall back to the newest of date_last_list and the history's next dates.
+ *  Client report 2026-12-07: a case listed today showed only its last hearing. */
+export function listingDate(h: CaseHistory): string | null {
+  if (h.disp_name) return null;
+  const next = pickDate(h.date_next_list);
+  if (next) return next;
+  const dates = [pickDate(h.date_last_list), ...(h.historyOfCaseHearing ?? []).map((r) => parseEcourtsDate(r.nextdate))]
+    .filter((d): d is string => Boolean(d))
+    .sort();
+  return dates.at(-1) ?? null;
+}
+
+export function buildCasePatch(
   pre: CaseFullRow,
   h: CaseHistory,
   side: Side | null,
@@ -573,13 +593,16 @@ function buildCasePatch(
   // cases.stage left the pipeline stepper showing a different stage.
   const status = h.disp_name ? 'Closed' : 'Active';
   if (status !== pre.status) patch.status = status as Case['status'];
-  const nextHearing = pickDate(h.date_next_list);
   // next_hearing intentionally flips to null when the case has been disposed
   // (no more hearings scheduled) — that's what the user expects to see.
+  // Otherwise it follows the court's listing when that is today or later. A
+  // missing or past listing leaves the column alone: it used to wipe the
+  // advocate's own date whenever eCourts had no date_next_list.
+  const listed = listingDate(h);
   if (h.disp_name) {
     patch.next_hearing = null;
-  } else if (nextHearing !== dateString(pre.next_hearing)) {
-    patch.next_hearing = nextHearing ?? null;
+  } else if (listed && listed >= istToday() && listed !== dateString(pre.next_hearing)) {
+    patch.next_hearing = listed;
   }
   const closed = pickDate(h.date_of_decision);
   if (closed !== dateString(pre.closed_at)) patch.closed_at = closed ?? null;
@@ -700,9 +723,9 @@ interface HearingInsertRow {
   judge: string | null;
 }
 
-function hearingRowsFromHistory(h: CaseHistory, caseId: string, caseLabel: string): HearingInsertRow[] {
+export function hearingRowsFromHistory(h: CaseHistory, caseId: string, caseLabel: string): HearingInsertRow[] {
   const rows: HearingInsertRow[] = [];
-  const todayISO = new Date().toISOString().slice(0, 10);
+  const todayISO = istToday();
 
   // Every past hearing the court reported.
   for (const hr of h.historyOfCaseHearing ?? []) {
@@ -722,16 +745,17 @@ function hearingRowsFromHistory(h: CaseHistory, caseId: string, caseLabel: strin
     });
   }
 
-  // Plus the upcoming hearing, if the case isn't disposed and we have a date.
-  const next = parseEcourtsDate(h.date_next_list);
-  if (next && !h.disp_name) {
+  // Plus the current listing (next date, or "last listed" when eCourts has no
+  // next date) unless the history already records business on that day.
+  const next = listingDate(h);
+  if (next && !rows.some((r) => r.hearing_date === next)) {
     rows.push({
       case_id: caseId,
       case_label: caseLabel,
       hearing_time: '10:30',
       court: h.court_name || '',
       purpose: h.purpose_name || 'Listed',
-      status: next === todayISO ? 'today' : 'upcoming',
+      status: next === todayISO ? 'today' : next > todayISO ? 'upcoming' : 'past',
       hearing_date: next,
       judge: h.desgname || null,
     });
@@ -855,8 +879,6 @@ function stripLeader(s: string | null | undefined): string {
 }
 
 function pickDate(v: string | undefined | null): string | null {
-  if (!v) return null;
-  if (/^\d{4}-\d{2}-\d{2}/.test(v)) return v.slice(0, 10);
   return parseEcourtsDate(v);
 }
 
@@ -867,16 +889,18 @@ function dateString(v: string | Date | null): string | null {
 }
 
 /** eCourts mixes `2023-01-09`, `09-01-2023`, and the cause-list compact
- *  `20230109` formats. Normalise to `YYYY-MM-DD`. */
+ *  `20230109` formats. Normalise to `YYYY-MM-DD`. Its "no date" filler
+ *  `0000-00-00` (and any non-calendar date) is null: written to a date
+ *  column it would fail the whole sync. */
 function parseEcourtsDate(raw: string | undefined | null): string | null {
   if (!raw) return null;
   const s = raw.trim();
-  if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s) ?? /^(\d{4})(\d{2})(\d{2})$/.exec(s);
   const dmy = /^(\d{2})-(\d{2})-(\d{4})$/.exec(s);
-  if (dmy) return `${dmy[3]}-${dmy[2]}-${dmy[1]}`;
-  const compact = /^(\d{4})(\d{2})(\d{2})$/.exec(s);
-  if (compact) return `${compact[1]}-${compact[2]}-${compact[3]}`;
-  return null;
+  const iso = m ? `${m[1]}-${m[2]}-${m[3]}` : dmy ? `${dmy[3]}-${dmy[2]}-${dmy[1]}` : null;
+  if (!iso || iso < '1900-01-01') return null;
+  const d = new Date(`${iso}T00:00:00Z`);
+  return !Number.isNaN(d.getTime()) && d.toISOString().startsWith(iso) ? iso : null;
 }
 
 function toDto(r: CaseFullRow): Case {

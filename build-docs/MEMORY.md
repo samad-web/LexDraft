@@ -134,6 +134,7 @@
 - 2026-11-20: All-HC corpus scope (metadata-all + text-on-demand vs bigger server). Trial option A/B/C for Stage 2. Ship/cut/park per LIVE-STATE.md.
 
 ## Known issues
+- Prod host nginx /api/ proxy_read_timeout is 60 s: Draft box attach / start-format on a long brief with documents take ~2-3 min, so nginx returns 504 and the advocate sees "Something went wrong on our side" while the API is still working (3 nginx 504s on 2026-12-07). Fix = raise to 300 s (Node's default request timeout); needs owner OK (live config). Longer term: make attach/format reading a background job.
 - 2026-12-02: eservices.tn.gov.in rebuilt (new home /login/CitizenServices.html, menu via api/menu/open, Patta form /login/ViewChitta.html with new field ids). Old /eservicesnew/ flow is 404 → all TN Land Records searches fail. Needs a rebuild of tn-land-records.service for the new pages (owner go). Saved copies still open.
 - 2026-11-20 — web password-rule mirror test fails on Windows checkouts (CRLF vs LF text compare); fails on origin/main too.
 - 2026-11-17 — migrations.integration idempotency test fails at 0042 (cases_kind_check added without a guard), so later migrations aren't re-run by it. share-links.test.ts needs apps/api/.env present (fails in a fresh worktree).

@@ -700,7 +700,10 @@ function CaseCard({ h, court, onAdded, onBack, embedded }: { h: EcourtsCaseHisto
           [t(L.firstHearingDate, 'First Hearing Date'), dmy(h.date_first_list)],
           disposed
             ? [t(L.decisionDate, 'Decision Date'), dmy(h.date_of_decision)]
-            : [t(L.nextHearingDate, 'Next Hearing Date'), dmy(h.date_next_list) || 'Next date is not given'],
+            : dmy(h.date_next_list) || !dmy(h.date_last_list)
+              ? [t(L.nextHearingDate, 'Next Hearing Date'), dmy(h.date_next_list) || 'Next date is not given']
+              // No next date: eCourts' own app shows "Last listed on" instead.
+              : ['Last Listed On', dmy(h.date_last_list)],
           disposed
             ? [t(L.caseStatus, 'Case Status'), 'CASE DISPOSED']
             : [t(L.caseStage, 'Case Stage'), h.purpose_name || ''],
@@ -815,7 +818,8 @@ function CaseCard({ h, court, onAdded, onBack, embedded }: { h: EcourtsCaseHisto
 
 /** dd-mm-yyyy, as every date in the eCourts app. */
 function dmy(iso: string | undefined | null): string {
-  if (!iso) return '';
+  // eCourts sends 0000-00-00 for "no date".
+  if (!iso || iso.startsWith('0000')) return '';
   const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso);
   return m ? `${m[3]}-${m[2]}-${m[1]}` : iso;
 }
