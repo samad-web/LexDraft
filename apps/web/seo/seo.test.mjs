@@ -196,6 +196,25 @@ describe('routing: real 404s without breaking the app', () => {
   });
 });
 
+describe('P3-0 brand schema: DifAi is its own product, Sirah Digital is the maker', () => {
+  const index = read('index.html');
+  const graph = JSON.parse(index.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])['@graph'];
+  const org = graph.find((n) => n['@type'] === 'Organization');
+  it('DifAi stays the named Organization and the title still leads with DifAi', () => {
+    expect(org.name).toBe('DifAi');
+    expect(org['@id']).toBe(`${ORIGIN}/#org`);
+    expect(index).toMatch(/<title>DifAi/);
+  });
+  it('parentOrganization points at Sirah Digital by @id and url (machine-readable, not visible)', () => {
+    expect(org.parentOrganization).toEqual({
+      '@type': 'Organization',
+      '@id': 'https://sirahdigital.in/#organization',
+      name: 'Sirah Digital',
+      url: 'https://sirahdigital.in/',
+    });
+  });
+});
+
 describe('internal links and crawl rules', () => {
   const index = read('index.html');
   const landing = read('src/views/LandingView.tsx');
