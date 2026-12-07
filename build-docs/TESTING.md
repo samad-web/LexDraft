@@ -1,4 +1,7 @@
 # Testing
+## P3-13 niche answer pages (drafts) — 2026-12-07
+- 6 drafts pass CTR rules (title <= 60 + DifAi, description 120-155 both pricing variants, answer 40-70 words) and claims tests: seo suite 16,978 pass, exit 0. Each feature checked present in the live branch (a737016, e22a280, 70527fb, 7448960, fb5cfbd, 194f9b4). Unverified claims removed before commit: Munshi tasks, PDF OCR.
+
 ## Source maps off + P3-0 deploy — 2026-12-07
 - build-config.test.ts (no source maps in any mode): pass; local vite build emits 0 .map files; web suite 80/80 files, 17,380 tests, exit 0 (deploy branch and main). Live: 174/174 bundles .map 404, 0 sourceMappingURL. The 7 Dec "source maps" finding is closed.
 

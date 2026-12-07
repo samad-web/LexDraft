@@ -263,6 +263,193 @@ return [
       { q: 'Can I add cases that are not on eCourts?', a: 'Yes. Add the dates by hand; they appear in the same diary with the same reminders.' },
     ],
   },
+  // Phase 3 P3-13 niche answer pages (owner "proceed", 2026-12-07): one narrow
+  // question each, where DifAi is one of the only answers. Drafts until the owner reviews.
+  {
+    slug: 'legal-drafting-in-tamil',
+    kind: 'feature',
+    draft: true,
+    nav: null,
+    crumb: 'Drafting in Tamil and Indian languages',
+    updated: '2026-12-07',
+    title: 'Legal Drafting in Tamil and 10 Indian Languages | DifAi',
+    description: `Draft notices and district-court documents in Tamil, Hindi, Telugu and 8 more Indian languages. ${FREE}`,
+    h1: 'Legal drafting in Tamil and other Indian languages',
+    answer:
+      'DifAi drafts legal notices, plaints, petitions and other district-court documents in Tamil, Hindi, Telugu, Kannada, Malayalam, Marathi, Gujarati, Bengali, Punjabi, Odia and Assamese. Every draft is finished in English first and then translated, with figures, dates and blanks checked line by line. High Court and Supreme Court documents stay in English.',
+    body: `
+<h2>How it works</h2>
+<ol>
+<li>Describe the matter in plain words, by typing or dictating, and pick the language.</li>
+<li>DifAi drafts it in Indian court format in English, so the structure and law are right first.</li>
+<li>It then translates the finished draft. Every line is checked so that amounts, dates, section numbers and marked blanks match the English.</li>
+<li>Download it as a Word file and file it.</li>
+</ol>
+<h2>Which documents</h2>
+<ul>
+<li><strong>Yes:</strong> legal notices and replies, and documents for District Courts and other subordinate courts, where the local language is used.</li>
+<li><strong>English only:</strong> High Court and Supreme Court documents, because proceedings there are in English under Article 348 of the Constitution.</li>
+</ul>
+<h2>What it costs</h2>
+<p>Translation uses half an AI credit per page, charged once per document and language. Drafting in English costs the same as always.</p>
+<p>See also <a href="/legal-notice-drafting">legal notice drafting</a> and <a href="/plaint-drafting">plaint and petition drafting</a>.</p>`,
+    faq: [
+      { q: 'Can I draft a legal notice in Tamil?', a: 'Yes. Draft the notice in DifAi, choose Tamil, and download the Tamil version as a Word file. Amounts, dates and blanks are checked against the English draft.' },
+      { q: 'Why are High Court drafts in English only?', a: 'Proceedings in the High Courts and the Supreme Court are in English under Article 348 of the Constitution, so DifAi keeps those documents in English.' },
+      { q: 'Is Urdu available?', a: 'Not yet. The 11 languages today are Hindi, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Bengali, Punjabi, Odia and Assamese.' },
+    ],
+    cta: 'Draft your next notice in your language',
+  },
+  {
+    slug: 'munshi-login-for-advocate-clerks',
+    kind: 'feature',
+    draft: true,
+    nav: null,
+    crumb: 'Clerk (Munshi) login',
+    updated: '2026-12-07',
+    title: "Clerk (Munshi) Login for Advocates' Offices | DifAi",
+    description: `Give your clerk a ${inr(V5.munshi.monthly)} Munshi seat: diary, cause list, eCourts cases and documents, without AI drafting. ${FREE}`,
+    h1: `A login for your clerk (munshi), at ${inr(V5.munshi.monthly)} a month`,
+    answer: `A Munshi seat gives your clerk their own DifAi login for ${inr(V5.munshi.monthly)} + GST a month. The clerk can follow the diary and cause list, see eCourts case dates and look after case documents, while AI drafting stays with the advocates. Every document shows who made it, so the office always knows who did what.`,
+    body: `
+<h2>What the clerk can do</h2>
+<ul>
+<li>Check the diary and the cause list for the day.</li>
+<li>See eCourts dates for every case with a CNR number.</li>
+<li>Upload, open and download case documents, including edited Word files in their own layout.</li>
+</ul>
+<h2>What stays with the advocates</h2>
+<p>AI drafting, redrafting and other AI tools are not part of a Munshi seat, so the firm's AI credits are used only by advocates.</p>
+<h2>Price</h2>
+<p>${inr(V5.munshi.monthly)} + GST a month, or ${inr(V5.munshi.yearly)} + GST a year, added to your plan. See <a href="/pricing">pricing</a>.</p>
+<p>More for offices with staff: <a href="/law-firm-software-india">software for chambers and firms</a>.</p>`,
+    faq: [
+      { q: 'Does a Munshi seat use AI credits?', a: 'No. A Munshi seat does not include AI drafting, so it never uses the firm\'s AI credits.' },
+      { q: 'How much is a Munshi seat?', a: `${inr(V5.munshi.monthly)} + GST a month, or ${inr(V5.munshi.yearly)} + GST a year.` },
+    ],
+    cta: 'Add your clerk to DifAi',
+  },
+  {
+    slug: 'legal-ai-that-does-not-invent-facts',
+    kind: 'feature',
+    draft: true,
+    nav: null,
+    crumb: 'Missing facts stay blank',
+    updated: '2026-12-07',
+    title: 'Legal AI That Leaves Missing Facts Blank | DifAi',
+    description: `DifAi asks for missing facts and leaves them as marked blanks instead of guessing names, dates or amounts. ${FREE}`,
+    h1: 'Legal drafting AI that does not make up facts',
+    answer:
+      'General AI chat tools can fill gaps with names, dates or amounts that were never given. DifAi does not. It asks for anything missing, and whatever you have not told it stays as a marked blank in the draft, such as the date of receipt or the address of the opposite party, until you fill it in.',
+    body: `
+<h2>How DifAi handles a missing fact</h2>
+<ol>
+<li>You describe the matter. DifAi asks for the facts the format needs, such as the dates, the parties' addresses or the cheque number.</li>
+<li>Anything you skip appears in the draft as a marked blank, so it cannot be mistaken for a real fact.</li>
+<li><strong>Check what's missing</strong> lists every gap before you file.</li>
+<li>You fill each blank in the editor and download the final Word file.</li>
+</ol>
+<h2>Why it matters</h2>
+<p>A wrong date or an invented amount in a notice or pleading can cost a client the case. A visible blank is safer than a guess: you see exactly what still needs the client's input.</p>
+<p>See it in a real format: <a href="/legal-notice-drafting">legal notice drafting</a>, <a href="/plaint-drafting">plaint and petition drafting</a>.</p>`,
+    faq: [
+      { q: 'Will DifAi ever fill in a fact I did not give?', a: 'No. A fact you did not give stays as a marked blank in the draft until you fill it in.' },
+      { q: 'How do I find all the blanks before filing?', a: 'Use Check what\'s missing in the Draft page. It lists every gap in the draft.' },
+    ],
+    cta: 'Draft without guesswork',
+  },
+  {
+    slug: 'daily-hearing-brief-for-advocates',
+    kind: 'feature',
+    draft: true,
+    nav: null,
+    crumb: 'Daily hearing brief',
+    updated: '2026-12-07',
+    title: "Today's Hearings at 7 AM, Every Day | DifAi",
+    description: `A 7 AM notification with today's hearings, and an evening list of tomorrow's, from eCourts and your diary. ${FREE}`,
+    h1: 'Your hearings for the day, every morning at 7 AM',
+    answer:
+      "Every morning at 7 AM, DifAi sends one notification with the day's hearings, tasks due and reminders. Each evening, after the eCourts update, it sends tomorrow's hearings. Dates come from eCourts for cases with a CNR number, from hearings you add by hand, and from the Court Diary. On a day without hearings, it tells you the next one.",
+    body: `
+<h2>What the brief contains</h2>
+<ul>
+<li><strong>Morning, 7 AM:</strong> today's hearings, tasks due or overdue, and reminders set for today.</li>
+<li><strong>Evening:</strong> tomorrow's hearings, sent after the evening eCourts update, and sent again only if the list changes.</li>
+<li><strong>Quiet days:</strong> "No hearings today", with the date of the next one.</li>
+</ul>
+<h2>Where it arrives</h2>
+<p>As a notification in the DifAi Android app, or in your browser if you allow notifications. Each person can switch the brief off in Settings.</p>
+<p>The dates come from your <a href="/advocate-diary">advocate diary</a> and <a href="/ecourts-case-status">eCourts case tracking</a>.</p>`,
+    faq: [
+      { q: 'Does the brief include cases that are not on eCourts?', a: 'Yes. Hearings you add by hand and entries in the Court Diary are included.' },
+      { q: 'Can I turn it off?', a: 'Yes. Each person can switch the daily brief off in Settings.' },
+    ],
+    cta: 'Start your day with the brief',
+  },
+  {
+    slug: 'edit-your-own-legal-document',
+    kind: 'feature',
+    draft: true,
+    nav: null,
+    crumb: 'Edit your own documents',
+    updated: '2026-12-07',
+    title: 'Open and Edit Your Own Word Legal Documents | DifAi',
+    description: `Open a Word or PDF document drafted elsewhere, edit it for a client case, and download it as Word. ${FREE}`,
+    h1: 'Open and edit your own Word documents',
+    answer:
+      'DifAi opens documents you drafted outside it. Pick a Word file (.docx or .doc) or a PDF, choose the client case, and edit it in the DifAi editor. Word files download in your own layout; a PDF comes in as text and downloads as a Word file. Opening, editing and downloading use no AI credits.',
+    body: `
+<h2>How it works</h2>
+<ol>
+<li>On the Draft page choose <strong>Open a document</strong>, or press <strong>Edit in DifAi</strong> on a Word or PDF file in a case's documents.</li>
+<li>Choose the case, or no case.</li>
+<li>Edit in the editor. Your original upload is never changed.</li>
+<li>Download the edited Word file. It is also filed in the case's documents.</li>
+</ol>
+<h2>Same document for another client</h2>
+<p><strong>Copy to another case</strong> makes a separate copy, so one client's edits never appear in another client's file.</p>
+<h2>Good to know</h2>
+<ul>
+<li>Accept tracked changes in Word before opening the file.</li>
+<li>Headers, footers and footnotes cannot be edited in DifAi.</li>
+<li>For a PDF, the text is imported and the original layout is not kept.</li>
+<li>Files up to 8 MB.</li>
+</ul>`,
+    faq: [
+      { q: 'Does editing my own document use AI credits?', a: 'No. Opening, editing, saving and downloading are free. AI tools such as Redraft or Translate use credits as usual.' },
+      { q: 'Can I open a PDF?', a: 'Yes. The text is imported and it downloads as a Word file. The PDF layout is not kept.' },
+    ],
+    cta: 'Open your own document in DifAi',
+  },
+  {
+    slug: 'mark-up-drafts-with-apple-pencil',
+    kind: 'feature',
+    draft: true,
+    nav: null,
+    crumb: 'Mark up with Apple Pencil',
+    updated: '2026-12-07',
+    title: 'Mark Up Drafts with Apple Pencil on iPad | DifAi',
+    description: `Read a draft or case file on iPad and mark it with Apple Pencil or a finger, with margin notes, on a copy. ${FREE}`,
+    h1: 'Mark up drafts and case files with Apple Pencil',
+    answer:
+      "DifAi's Review copy lets you read a draft, or a Word or PDF file in a case, page by page and mark it with Apple Pencil, a finger or a mouse, using a pen, a highlighter and margin notes. The marks go on a frozen copy, so the draft is not disturbed, and every save adds a new marked copy to the case's documents.",
+    body: `
+<h2>What you can do</h2>
+<ul>
+<li><strong>Pen and highlighter</strong> in black, blue or red ink. A resting palm never marks the page.</li>
+<li><strong>Notes:</strong> tap a line to pin a numbered note in the margin, typed or dictated.</li>
+<li><strong>Send to Redraft</strong> from a note on a draft, to rework that paragraph (uses AI credits).</li>
+<li><strong>Save a copy:</strong> a PDF with your marks drawn in and a page of numbered notes, filed in the case's documents. Earlier copies are never overwritten.</li>
+</ul>
+<h2>Which devices</h2>
+<p>iPad with Apple Pencil or a finger, any phone with a finger, and a computer with a mouse. On iPad it runs in the browser; no App Store app is needed.</p>
+<p>Edit files from elsewhere too: <a href="/edit-your-own-legal-document">open your own Word documents</a>.</p>`,
+    faq: [
+      { q: 'Do my marks change the draft?', a: 'No. You mark a frozen copy. The draft stays as it is, and each save adds a new marked copy.' },
+      { q: 'Do I need to install an app on my iPad?', a: 'No. Open DifAi in the iPad browser and add it to the Home Screen if you like.' },
+    ],
+    cta: 'Review your next draft on iPad',
+  },
   {
     slug: 'faq',
     kind: 'hub',

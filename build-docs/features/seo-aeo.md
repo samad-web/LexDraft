@@ -193,6 +193,8 @@ Build order inside P2-H: top 15 format pages → limitation guides → case-stat
 | P3-11 | After D2 | Reviewer byline + bio + `reviewedBy` (Person) only on pages that advocate reviewed | Published, tests pass |
 | P3-12 | After D3 | Practitioner notes on top 50 BNS/BNSS sections by demand; no new Acts until indexing improves | Published, tests pass |
 
+| P3-13 | Me, owner skims (owner "proceed" 2026-12-07) | Niche answer pages, one narrow question each where DifAi is one of the only answers (no competitors named): /legal-drafting-in-tamil, /munshi-login-for-advocate-clerks, /legal-ai-that-does-not-invent-facts, /daily-hearing-brief-for-advocates, /edit-your-own-legal-document, /mark-up-drafts-with-apple-pencil. Claims only from live features (checked in the live branch). Drafts first | Owner OK; published + landing links; deploy + IndexNow |
+
 ## Out of scope
 - Bought links, fake/incentivised reviews, paid "top 10" placements, city pages, bulk AI articles, aggregateRating without real reviews.
 - Instagram/Facebook/X for DifAi (LinkedIn + YouTube are enough to start). Google Business Profile = owner's call, not in this plan. Wikipedia/Wikidata until independent press coverage exists.
