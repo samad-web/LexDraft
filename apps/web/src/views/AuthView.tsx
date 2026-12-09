@@ -28,6 +28,10 @@ import { useRenewCheckout } from '@/hooks/useBilling';
 import { passwordProblem, PASSWORD_RULE } from '@/lib/password';
 import { FOREIGN_NUMBER_MESSAGE, isIndianMobile, readIndianMobile, toE164India } from '@/lib/indian-phone';
 import type { BillingCycle, PaidPlanId } from '@lexdraft/types';
+import { useNet } from '@/lib/connectivity';
+
+/** Signing in has to reach DifAi once; after that saved cases open offline. */
+export const SIGN_IN_OFFLINE_NOTE = 'You are offline. Signing in needs the internet once: turn on mobile data or Wi-Fi. After that, your saved cases open in court without signal.';
 
 // =============================================================================
 // AuthView - Sign in / Sign up + 3-step onboarding
@@ -93,6 +97,7 @@ export function AuthView() {
   // Android app: sign-in only, no sign-up, prices or payment (Play payments
   // policy, features/play-sign-in-only.md).
   const native = isNativeApp();
+  const offline = useNet((st) => st.status === 'offline');
   // Android app: a Google account with no DifAi account gets a plain notice.
   const [noGoogleAccount, setNoGoogleAccount] = useState(false);
 
@@ -534,6 +539,10 @@ export function AuthView() {
                   <Icon name={showPassword ? 'eyeOff' : 'eye'} size={16} />
                 </button>
               </label>
+              {offline && !signIn.isError && (
+                // court-mode-connectivity: signing in has to reach DifAi once; after that the app works offline.
+                <div role="status" style={noticeStyle}>{SIGN_IN_OFFLINE_NOTE}</div>
+              )}
               {signIn.isError && !renewToken && (
                 !native && (signIn.error as { response?: { data?: { code?: string } } }).response?.data?.code === 'account_not_found' ? (
                   <div role="alert" style={noticeStyle}>

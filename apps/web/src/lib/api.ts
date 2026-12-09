@@ -29,6 +29,9 @@ export const apiClient = axios.create({
 // AI calls change the credit balance: refresh the meter after each one.
 const AI_PATHS = /\/(drafting|research|matter-chat|matter-intel|mock-arguments|reviews?|diary-assistant|title-reports|firm-formats|credits)\b/;
 
+/** Shown when a request gets no answer at all (no signal). */
+export const NO_CONNECTION_MESSAGE = 'No internet connection. Turn on mobile data or Wi-Fi and try again.';
+
 // court-mode-connectivity: a read still waiting after 5 s means the signal is
 // lagging, so check the connection (AI calls are slow by nature: never counted).
 type TimedConfig = { slowTimer?: ReturnType<typeof setTimeout> };
@@ -59,8 +62,12 @@ apiClient.interceptors.response.use(
   },
   (err: AxiosError<CapErrorPayload>) => {
     stopTimer(err.config);
-    // No answer at all (no signal, DNS, refused): check the connection.
-    if (!err.response && !axios.isCancel(err)) noteNetworkTrouble();
+    // No answer at all (no signal, DNS, refused): check the connection, and say
+    // so in words instead of axios's "Network Error" (sign-in, sign-up, any form).
+    if (!err.response && !axios.isCancel(err)) {
+      noteNetworkTrouble();
+      err.message = NO_CONNECTION_MESSAGE;
+    }
     const status = err.response?.status;
     const code = err.response?.data?.code ?? '';
     const payload = err.response?.data;
