@@ -1,4 +1,79 @@
-<<<<<<< HEAD
+# PLAN — Supreme Court + High Court judgments inside DifAi (DRAFT 2026-12-04, awaiting owner approval) → features/judgments-*.md, matter-authorities.md, judgment-ai-find.md
+
+Restarts Stage 1 of the competitive plan below, which was paused on 2026-11-20 because the High Court scope and the server were not decided. This plan settles both.
+
+## Goal and scope
+- Advocates search, read and save SC + HC judgments in DifAi. They link the paragraphs they rely on to their own case, and drafts cite only judgments we actually hold. They should not need a second research tool for SC/HC case law.
+- For: every paid advocate/firm. Search and reading come with every plan. AI features use credits, and the cost shows before anything is spent.
+- Out of scope (say so in the UI, never imply full coverage): tribunals (NCLT, ITAT, consumer, DRT, CAT…), district courts, foreign courts, SCC/AIR headnotes, statute commentary.
+
+## Where the judgments come from
+| # | Source | What | Cost / licence | Role |
+|---|---|---|---|---|
+| A | AWS Open Data `indian-supreme-court-judgments` | SC 1950→, about 35k judgments, PDF + metadata (from scr.sci.gov.in) | Free, CC-BY-4.0 (show attribution) | **Primary, SC** |
+| B | AWS Open Data `indian-high-court-judgments` | 25 HCs, about 17.8M judgments/orders, about 1.25 TB PDF (from judgments.ecourts.gov.in); maintainers sync it daily | Free, CC-BY-4.0 | **Primary, all HCs** |
+| C | Official portals (SC website / Digital SCR, judgments.ecourts.gov.in) | Same judgments, at the source | Free; captcha, rate limits | Fallback only, if A/B fall more than 7 days behind (separate approval) |
+| D | Indian Kanoon API | Wider coverage (tribunals, old reporters) | Paid per call; "powered by" logo required | **Optional**, owner decision D3; not in this build |
+| ✗ | SCC Online / Manupatra | Reported citations + headnotes | Licensed, no API; headnotes are copyrighted (EBC v. D.B. Modak, 2008) | Not used |
+- Our ingest code already reads A/B (`scripts/ingest-judgments.ts`, `lib/judgment-parse.ts`, 0098/0099). Copying court judgments is allowed (Copyright Act s.52(1)(q)). AI summaries are our own and are labelled as AI.
+
+## The size problem and the answer: two tiers
+- 17.8M HC rows will not fit on the prod VPS (23 GB free, 2 CPU, 7.8 GB RAM), and the corpus must never share a DB with the live app again (Supabase throttled 2026-11-03).
+- **Tier 1, full text:** paragraphs with the court's own para numbers and full-text search. Covers SC all years plus the HCs our users practise in (Madras first, more later). Estimate: about 40–50 GB per 1M judgments including the search index. Step 1 measures the real figure on a sample.
+- **Tier 2, catalogue:** every judgment of all 25 HCs: title, parties, case no., CNR, judges, date, neutral citation, PDF link. Searchable by party, case no., judge, court, date. Estimate: about 25–35 GB.
+- **Open on demand:** opening a Tier-2 judgment fetches its PDF from the public bucket, extracts the text and shows numbered paragraphs within seconds, so it can be read and saved to a case like any Tier-1 judgment. Once opened, it stays in full text (promoted).
+- Result: every SC/HC judgment can be found and read. Full-text search covers the courts that matter most to our users and grows by owner choice (D2).
+- Semantic (meaning-based) search via embeddings: only after D1. Until then, keyword search plus filters, with AI Find (F6) to bridge the gap.
+
+## How the sync works (judgments-sync)
+- Runs on its own **corpus server** with Postgres + pgvector (D1), reached privately from the API through `CORPUS_DATABASE_URL` with a read-only role and a statement_timeout. The live app DB stays untouched.
+- **Backfill (one time, in the background, resumable):** SC full → all-HC catalogue → Madras HC full text, newest years first. Takes days to weeks; the app works throughout.
+- **Nightly 01:30 IST:** list new objects for the current year per court → upsert the catalogue → full text for Tier-1 courts (OCR for scans) → paragraphs → citation links (for F7). Idempotent on `source_key`; one transaction per judgment.
+- **Weekly:** re-scan the last 30 days for late uploads.
+- **Health:** the admin console gets a tile (last run, added, failed, source lag) on the eCourts-sync pattern. If a source adds nothing for 7 days, an alert fires and the D-C fallback question goes to the owner.
+- **Takedown:** a `withheld` flag with a reason. Withheld judgments are hidden from search and never cited, for court-ordered removals and for victims' identities (s.72 BNS).
+
+## What the advocate gets (features, prioritised)
+1. `corpus-server`: separate DB server, private link, read-only API role, backups. (infra)
+2. `judgments-sync`: sources A+B, two tiers, nightly sync, admin tile. Updates `judgments-live.md`.
+3. `judgment-research`: Research → Judgments. Filters: court, year, judge, Act/section, party, case no., CNR, citation. Results show the paragraph hit with its para no. The reader shows numbered paras, a PDF link, copy citation, and a coverage note ("Full text: SC 1950–2026, Madras HC …; others: catalogue + open on demand").
+4. `matter-authorities` (**new; this is "point it to their case"**): the "Add to case" action picks a matter, the paras relied on, and a note (e.g. "supports Ground 2"). Each matter gets an Authorities list that is shared with the team, reorderable, and shown on hearing days in the diary. Drafting uses the matter's authorities first and cites them with para numbers. Feeds `case-binder`.
+5. `verified-citations`: every judgment cited in a draft is checked against the corpus. Unverified = red mandatory issue with Replace / Remove / "I've checked it". Export warns.
+6. `judgment-ai-find` (**new**): "Find judgments for this case" builds searches from the matter's facts and issues. It returns only judgments we hold, each with a quoted para and why it is relevant; the credit cost shows first. Also "Summarise this judgment" (credits, labelled AI). Claude-only.
+7. `citator-v1`: "Cited by N" plus a "possible negative treatment — read para X" check (never stated as a ruling). Covers only our corpus, and the UI says so.
+8. `case-binder`: the matter's authorities → one indexed PDF, saved to the matter (encrypted) and shareable by secure link.
+- Later (not in this build): full text for more HCs (D2), embeddings, a WhatsApp digest of new judgments in the advocate's practice areas.
+
+## Honest limits (challenge to "no other source needed")
+- Many advocates cite SCC/AIR ("(2019) 5 SCC 123"). We do not own a reporter → case concordance. We verify by neutral citation, SCR, or case name + court + date, and we store reporter citations only when the judgment text itself mentions them. Some reporter-only citations will show as "not found — check" rather than as verified. This is the main remaining reason someone would open SCC Online.
+- Old and scanned HC judgments: OCR quality varies. Those with no readable text are catalogue-only, marked "text not available", and never cited.
+- Tribunals and district courts are not covered by A/B.
+- So we can say: "Every Supreme Court and High Court judgment, inside your case." We cannot say: "replaces SCC Online".
+
+## Project memory that applies
+- Corpus never on Supabase / the live app DB (2026-11-03). No live DB change without owner's go; migrations additive only. The new tables `matter_authorities` and `judgment_citations` and the `withheld` column need that go.
+- Claude-only AI; credits not pages (cost shown before spending); black & white UI, red only for unverified citations.
+- Reuses 0098/0099, `judgments.service.ts` (search caps + statement_timeout), `draft-guards.ts`, `compose-authorities.ts`.
+
+## Build order and gates
+| Step | Feature | Gate before next |
+|---|---|---|
+| 1 | corpus-server + size measurement on 5k-judgment sample | Owner sees measured GB per 1M judgments; server sized |
+| 2 | judgments-sync: SC full + HC catalogue, then Madras full text | SC + catalogue counts match source manifest; 0 duplicates on re-run; live app p95 unchanged during ingest |
+| 3 | judgment-research | Each filter tested; search p95 < 2 s; on-demand open < 10 s |
+| 4 | matter-authorities | Add/remove/reorder; draft cites saved paras; team sees same list |
+| 5 | verified-citations | Real/fake citation set: 0 false "verified" |
+| 6 | judgment-ai-find | Returns only held judgments; cost shown first; 20-matter review by a reviewer agent |
+| 7 | citator-v1 | 30 hand-checked SC cases; false-warning rate recorded |
+| 8 | case-binder | Index pages match; saved encrypted; secure-link share works |
+- Each feature: tests → commit → push. Deploy only on command. One web deploy at the end, or per step if the owner wants it sooner.
+
+## Decisions needed from the owner
+- **D1 Server.** (a) **Recommended:** a separate corpus server, Hostinger KVM 8 class (8 vCPU, 32 GB RAM, 400 GB NVMe): room for the all-HC catalogue, full text for about 5–6 HCs, and embeddings later. (b) The current VPS: SC + Madras full text only, no all-HC catalogue, and ingest competes with the live app. Not recommended.
+- **D2 Full-text HCs after Madras.** Which courts, in order (e.g. Karnataka, Kerala, Bombay, Delhi, AP/Telangana).
+- **D3 Indian Kanoon API fallback** for judgments outside A/B: yes (paid per call, their logo shown) / no (recommended for now).
+- **D4 Pricing.** Search and reading included in every plan (recommended); AI Find / Summarise on credits.
+
 # PLAN — Court Mode: DifAi works offline in court (APPROVED 2026-12-02) → features/court-mode-*.md
 
 ## Goal and scope
@@ -45,7 +120,6 @@
 - 8 AM reminder replaced by a line in the 7 AM brief (server can't know what each phone holds).
 
 ---
-=======
 # PLAN — Tamil Nadu Land Records, complete (DRAFT 2026-12-02, awaiting owner approval)
 
 ## Goal and scope
@@ -145,7 +219,6 @@
 3. LGD files: download the all-India village/sub-district files from lgdirectory.gov.in (site asks a captcha; we don't script it) — or wait for item 8.
 4. English summary price in credits (suggest ½ credit, like regional translation).
 5. Go for the new migrations on prod when each feature is ready.
->>>>>>> origin/main
 
 # PLAN — SEO/AEO Phase 2: get named for "all-in-one" queries (APPROVED 2026-11-30) → features/seo-aeo.md#phase-2
 
