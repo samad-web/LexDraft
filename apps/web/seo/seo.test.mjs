@@ -584,7 +584,7 @@ describe('P2-E IndexNow ping', async () => {
   });
   it('body names our host and key location and drops foreign URLs', () => {
     const b = indexNowBody([`${ORIGIN}/`, `${ORIGIN}/why-difai`, 'https://example.org/x']);
-    expect(b.host).toBe('difai.sirahdigital.in');
+    expect(b.host).toBe('difai.in');
     expect(b.keyLocation).toBe(`${ORIGIN}/${INDEXNOW_KEY}.txt`);
     expect(b.urlList).toEqual([`${ORIGIN}/`, `${ORIGIN}/why-difai`]);
   });

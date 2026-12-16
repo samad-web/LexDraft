@@ -12,4 +12,4 @@ Disallow: /co-counsel/
 Disallow: /survey
 Disallow: /onboarding
 
-Sitemap: https://difai.sirahdigital.in/sitemap.xml
+Sitemap: https://difai.in/sitemap.xml

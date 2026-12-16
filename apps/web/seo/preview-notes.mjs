@@ -28,7 +28,7 @@ for (const [slug, page] of improved) {
 <p>To publish: set reviewedBy and reviewedOn for this page in apps/web/seo/statutes/notes.mjs.</p></div>`;
   const html = renderPage({ ...page, noindex: true }, published)
     .replace('<main class="wrap">', `<main class="wrap">\n${box}`)
-    .replace(/href="\/([a-z0-9-]+)"/g, (m, s) => (improved.has(s) ? `href="${s}.html"` : `href="https://difai.sirahdigital.in/${s}"`));
+    .replace(/href="\/([a-z0-9-]+)"/g, (m, s) => (improved.has(s) ? `href="${s}.html"` : `href="https://difai.in/${s}"`));
   writeFileSync(join(out, `${slug}.html`), html);
 }
 
