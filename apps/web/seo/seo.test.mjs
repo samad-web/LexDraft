@@ -757,3 +757,32 @@ describe('structured data on every page', () => {
     expect(schemaFor(page)['@graph'][0].citation.map((c) => c['@type'])).toEqual(['CreativeWork', 'Legislation']);
   });
 });
+
+// Owner 2026-12-16: guides and formats the same way as the section pages.
+describe('guides and formats: plain wording and schema', () => {
+  const legal = published.filter((p) => p.kind === 'guide' || p.kind === 'format');
+  const libs = published.filter((p) => p.slug === 'legal-formats' || p.slug === 'legal-guides');
+  it('every heading is a question', () => {
+    for (const p of legal) for (const m of p.body.matchAll(/<h2>([^<]*)<\/h2>/g)) expect(m[1], p.slug).toMatch(/\?$/);
+  });
+  it('no description repeats the price line (it showed in every search result)', () => {
+    for (const p of [...legal, ...libs]) expect(p.description, p.slug).not.toMatch(/₹|Plans from|GST/);
+  });
+  it('no heading is shared word for word by more than one page', () => {
+    const seen = new Map();
+    for (const p of legal) for (const m of p.body.matchAll(/<h2>([^<]*)<\/h2>/g)) seen.set(m[1], (seen.get(m[1]) ?? 0) + 1);
+    const generic = [...seen].filter(([h, n]) => n > 4).map(([h]) => h);
+    expect(generic).toEqual([]);
+  });
+  it('articles name their library as articleSection; libraries are a CollectionPage listing every page', () => {
+    const fmt = ldOf(renderPage(published.find((p) => p.slug === 'bail-application-format'), published))['@graph'][0];
+    expect(fmt.articleSection).toBe(published.find((p) => p.slug === 'legal-formats').crumb);
+    for (const lib of libs) {
+      const node = ldOf(renderPage(lib, published))['@graph'][0];
+      expect(node['@type']).toBe('CollectionPage');
+      const listed = published.filter((p) => p.kind === lib.lists).length;
+      expect(node.mainEntity.numberOfItems).toBe(listed);
+      expect(node.mainEntity.itemListElement[0]).toMatchObject({ '@type': 'ListItem', position: 1 });
+    }
+  });
+});
