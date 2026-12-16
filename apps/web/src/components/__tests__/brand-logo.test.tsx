@@ -75,7 +75,7 @@ describe('new-logo: icons and copies outside React', () => {
     expect(h).toContain('<link rel="icon" type="image/svg+xml" href="/favicon.svg" />');
     expect(h).toContain('<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />');
     expect(h).toContain('<link rel="apple-touch-icon" href="/apple-touch-icon.png" />');
-    expect(h).toContain('"logo": "https://difai.sirahdigital.in/brand/app-icon-512.png"');
+    expect(h).toContain('"logo": "https://difai.in/brand/app-icon-512.png"');
   });
 
   it('favicon.svg is the pixel-drawn 16 px symbol and follows the OS theme', () => {
