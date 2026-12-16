@@ -71,8 +71,8 @@ export const NOTES = {
       { q: 'Is Section 101 BNS the same as Section 302 IPC?', a: 'No. Section 101 BNS replaces Section 300 IPC, the definition of murder. Section 302 IPC, the punishment, is now Section 103(1) BNS.' },
     ],
     sources: [
-      { label: 'Bharatiya Nagarik Suraksha Sanhita, 2023, Sections 480 and 483 and First Schedule (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/20099' },
-      { label: 'Bharatiya Sakshya Adhiniyam, 2023, Section 108 (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/20063' },
+      { label: 'Bharatiya Nagarik Suraksha Sanhita, 2023, Sections 480 and 483 and First Schedule (India Code)', url: 'https://indiacode.gov.in/handle/123456789/496550' },
+      { label: 'Bharatiya Sakshya Adhiniyam, 2023, Section 108 (India Code)', url: 'https://indiacode.gov.in/handle/123456789/496549' },
       { label: 'Indian Penal Code, 1860, Section 300 (Indian Kanoon)', url: IK(626019) },
       { label: 'Indian Penal Code, 1860, Section 302 (Indian Kanoon)', url: IK(1560742) },
     ],

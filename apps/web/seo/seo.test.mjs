@@ -142,11 +142,12 @@ describe('rendered page is complete without JavaScript', () => {
   for (const g of PAGES.filter((p) => p.kind === 'guide' || p.kind === 'format')) {
     it(`${g.slug}: guide cites official sources, is dated and has an error link`, () => {
       expect(g.sources.length).toBeGreaterThan(0);
-      // Acts: India Code (indiacode.gov.in since 2026; the old nic.in links redirect) or eCourts.
+      // Acts: India Code (indiacode.gov.in; the old www.indiacode.nic.in links only redirect to its
+      // home page, so they are not accepted) or eCourts.
       // A judgment (judgment: true) may also link to the Supreme Court's own copy, a High Court
       // site or Indian Kanoon; so may a repealed code (repealed: true: CrPC, IPC, Evidence Act),
       // which India Code no longer carries in its central text.
-      const official = /^https:\/\/(www\.indiacode\.nic\.in|indiacode\.nic\.in|indiacode\.gov\.in|[a-z]+\.ecourts\.gov\.in|ecourts\.gov\.in)\//;
+      const official = /^https:\/\/(indiacode\.gov\.in|[a-z]+\.ecourts\.gov\.in|ecourts\.gov\.in)\//;
       const other = /^https:\/\/((www\.|main\.|digiscr\.|api\.)?sci\.gov\.in|indiankanoon\.org\/doc\/|[a-z.]*hc[a-z.]*\.(gov|nic)\.in)/;
       for (const s of g.sources) expect(official.test(s.url) || ((s.judgment === true || s.repealed === true) && other.test(s.url))).toBe(true);
       const html = renderPage(g, published);
@@ -160,6 +161,10 @@ describe('rendered page is complete without JavaScript', () => {
       for (const l of links) expect(PAGES.map((p) => p.slug)).toContain(l);
     });
   }
+  it('no page links to the old India Code address (it only redirects to the home page)', () => {
+    const bad = published.filter((p) => renderPage(p, published).includes('indiacode.nic.in/handle'));
+    expect(bad.map((p) => p.slug)).toEqual([]);
+  });
   it('escapes HTML in titles', () => {
     expect(renderPage({ ...published[0], title: 'A <b> & "c"' }, published)).toContain('A &lt;b&gt; &amp; &quot;c&quot;');
   });
