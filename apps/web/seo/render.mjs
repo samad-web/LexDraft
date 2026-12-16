@@ -64,13 +64,15 @@ function legislationNode(page, url) {
   };
 }
 
-/** Every JSON-LD node for one page, as a single @graph. `parent`: the library page it is listed in. */
-export function schemaFor(page, parent) {
+/** Every JSON-LD node for one page, as a single @graph. `parent`: the library page it is listed in;
+ * `items`: for a library, the pages it lists (a CollectionPage with an ItemList). */
+export function schemaFor(page, parent, items = []) {
+  const isLibrary = page.kind === 'library' && items.length > 0;
   const url = urlOf(page);
   const crumbs = [{ name: BRAND, item: `${ORIGIN}/` }, ...(parent ? [{ name: parent.crumb, item: urlOf(parent) }] : []), { name: page.crumb, item: url }];
   const graph = [
     {
-      '@type': isArticle(page) ? 'Article' : 'WebPage',
+      '@type': isArticle(page) ? 'Article' : isLibrary ? 'CollectionPage' : 'WebPage',
       '@id': `${url}#page`,
       url,
       name: page.title,
@@ -83,13 +85,23 @@ export function schemaFor(page, parent) {
       ...(isArticle(page)
         ? {
             mainEntityOfPage: url,
+            ...(parent ? { articleSection: parent.crumb } : {}),
+            isAccessibleForFree: true,
             author: { '@id': ORG_ID },
             image: `${ORIGIN}/og-image.png`,
             datePublished: page.published ?? page.updated,
             ...(page.legislation ? { about: { '@id': `${url}#legislation` } } : {}),
             citation: (page.sources ?? []).map((s) => ({ '@type': STATUTE.test(s.label) ? 'Legislation' : 'CreativeWork', name: s.label, url: s.url })),
           }
-        : { about: { '@id': ORG_ID } }),
+        : isLibrary
+          ? {
+              mainEntity: {
+                '@type': 'ItemList',
+                numberOfItems: items.length,
+                itemListElement: items.map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: urlOf(p), name: p.h1 })),
+              },
+            }
+          : { about: { '@id': ORG_ID } }),
     },
     {
       '@type': 'BreadcrumbList',
@@ -253,12 +265,17 @@ function withIds(html) {
   return { html: out, toc };
 }
 
+/** The pages a library lists: statute sections in section order; everything else A-Z. */
+const libraryItems = (page, published) =>
+  page.kind === 'library'
+    ? published
+        .filter((p) => p.kind === page.lists && (!page.listAct || p.act === page.listAct))
+        .sort((a, b) => (a.order ?? 0) - (b.order ?? 0) || a.h1.localeCompare(b.h1))
+    : [];
+
 /** Library page: a card for every published page of the listed kind. */
 function libraryHtml(page, published) {
-  // statute sections in section order; everything else A-Z
-  const items = published
-    .filter((p) => p.kind === page.lists && (!page.listAct || p.act === page.listAct))
-    .sort((a, b) => (a.order ?? 0) - (b.order ?? 0) || a.h1.localeCompare(b.h1));
+  const items = libraryItems(page, published);
   const first = (s) => s.split(/(?<=\.)\s/)[0];
   return `<h2>All ${esc(page.listTitle)}</h2><div class="cards">${items
     .map((p) => `<a class="card" href="/${p.slug}"><span class="card-h">${esc(p.h1)}</span><span class="card-p">${esc(first(p.answer))}</span></a>`)
@@ -333,7 +350,7 @@ ${relatedHtml(page, others)}`;
     body,
     canonical: urlOf(page),
     ...(page.noindex ? { robots: 'noindex, follow' } : {}),
-    schema: schemaFor(page, parent),
+    schema: schemaFor(page, parent, libraryItems(page, published)),
     nav: navHtml(published),
   });
 }

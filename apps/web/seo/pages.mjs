@@ -53,7 +53,7 @@ return [
     crumb: 'Legal formats',
     updated: '2026-11-30',
     title: 'Legal Formats for Indian Courts and Advocates | DifAi',
-    description: `Legal formats for Indian advocates: notices, petitions, bail, plaints, deeds and affidavits, each part explained. ${FREE}`,
+    description: "Legal formats for Indian advocates: notices, petitions, bail, plaints, deeds and affidavits, with each part explained and the rules to check.",
     h1: 'Legal formats for Indian advocates',
     answer:
       "This library holds DifAi's public formats for Indian courts: legal notices, bail and criminal petitions, plaints and civil applications, family petitions, deeds and affidavits. Each page shows the full layout with blanks, explains every part, names the governing sections and links the bare Act. DifAi drafts any of them with your facts, in Word and PDF.",
@@ -73,7 +73,7 @@ return [
     crumb: 'Legal guides',
     updated: '2026-11-30',
     title: 'Legal Guides for Indian Advocates | DifAi',
-    description: `Legal guides for Indian advocates: limitation periods, notices, cheque bounce, eCourts and BNSS, with sources. ${FREE}`,
+    description: "Legal guides for Indian advocates on limitation periods, notices, cheque bounce, eCourts and BNSS, each checked against the Act and cited.",
     h1: 'Legal guides for Indian advocates',
     answer:
       "DifAi's legal guides answer the questions Indian advocates search most: limitation periods for suits, appeals and complaints, notices under Section 80 CPC and Section 138 NI Act, eCourts case status, and the new BNSS procedure. Each guide quotes the section, links the bare Act on India Code and shows the date it was last checked.",
@@ -684,7 +684,7 @@ return [
     answer:
       "Draft the notice on an advocate's letterhead stating the parties, the facts, the legal basis of the claim, the exact demand and a deadline to comply, then send it by Registered Post AD or Speed Post and keep the receipts. Many civil claims need no notice by law, but suits against the Government (Section 80 CPC) and cheque bounce cases (Section 138 NI Act) do.",
     body: `
-<h2>When the law makes a notice compulsory</h2>
+<h2>When does the law make a legal notice compulsory?</h2>
 <table>
 <tr><th>Situation</th><th>Provision</th><th>Time</th></tr>
 <tr><td>Suing the Government or a public officer</td><td>Section 80, Code of Civil Procedure, 1908</td><td>Wait two months after delivery before filing the suit</td></tr>
@@ -692,7 +692,7 @@ return [
 <tr><td>Ending a lease or tenancy</td><td>Section 106, Transfer of Property Act, 1882</td><td>15 days for a month-to-month lease; six months for a year-to-year agricultural or manufacturing lease, unless the contract or local law says otherwise</td></tr>
 </table>
 <p>State rent control laws can change the tenancy rules, so check the law for the property's location. See the guides on <a href="/section-80-cpc-notice">Section 80 CPC notices</a> and <a href="/cheque-bounce-notice-section-138">cheque bounce notices</a>.</p>
-<h2>What the notice should contain</h2>
+<h2>What should a legal notice contain?</h2>
 <ol>
 <li>Name and address of the sender (your client) and of each recipient.</li>
 <li>The facts in date order: the agreement, the payment or act, and what went wrong.</li>
@@ -701,9 +701,9 @@ return [
 <li>A deadline to comply, and what your client will do if it is ignored.</li>
 <li>Date, place, and the advocate's signature on the letterhead.</li>
 </ol>
-<h2>How to send it</h2>
+<h2>How should you send a legal notice?</h2>
 <p>Send it by Registered Post with Acknowledgment Due, or Speed Post, to the recipient's last known address, and keep the postal receipt, tracking printout and returned acknowledgment card. Under Section 27 of the General Clauses Act, 1897, where a Central Act requires service by post, service is deemed effected "by properly addressing, pre-paying and posting by registered post, a letter containing the document". Courts often apply the same presumption to notices sent by registered post even where no Act requires it. Sending a copy by email as well does no harm.</p>
-<h2>If the other side ignores it</h2>
+<h2>What if the other side ignores the notice?</h2>
 <p>An unanswered notice does not stop you suing, and an ordinary notice does not extend limitation. Only a notice the law requires before suing, such as a Section 80 notice, has its period left out of the count, under Section 15(2) of the Limitation Act, 1963. Track the limitation date from the day the claim arose. See <a href="/limitation-period-money-recovery-suit">limitation for money recovery suits</a>.</p>`,
     faq: [
       { q: 'Is a legal notice compulsory before filing a civil suit?', a: 'Not in general. It is compulsory before suing the Government or a public officer (Section 80 CPC), before a cheque bounce complaint (Section 138 NI Act), and to end a lease under Section 106 of the Transfer of Property Act. Otherwise it is optional but usual.' },
@@ -732,9 +732,9 @@ return [
     answer:
       "Section 80 of the Code of Civil Procedure bars a suit against the Government, or against a public officer for an act done in official capacity, until two months after a written notice is delivered. The notice must state the cause of action, the plaintiff's name, description and residence, and the relief claimed, and the plaint must say the notice was delivered.",
     body: `
-<h2>What Section 80(1) says</h2>
+<h2>What does Section 80(1) CPC say?</h2>
 <blockquote>No suits shall be instituted against the Government … or against a public officer in respect of any act purporting to be done by such public officer in his official capacity, until the expiration of two months next after notice in writing has been delivered to, or left at the office of [the officer named below] … stating the cause of action, the name, description and place of residence of the plaintiff and the relief which he claims; and the plaint shall contain a statement that such notice has been delivered or left.</blockquote>
-<h2>Who the notice goes to</h2>
+<h2>Who must the Section 80 notice go to?</h2>
 <table>
 <tr><th>Suit against</th><th>Deliver to</th></tr>
 <tr><td>Central Government (not a railway)</td><td>A Secretary to that Government</td></tr>
@@ -743,11 +743,11 @@ return [
 <tr><td>A public officer</td><td>The officer personally, or left at their office</td></tr>
 </table>
 <p>The Code also names the officer for the Government of Jammu and Kashmir. When the right recipient is unclear, advocates often send copies to every likely one.</p>
-<h2>Suing without waiting: Section 80(2)</h2>
+<h2>Can you sue without waiting, under Section 80(2)?</h2>
 <p>For urgent or immediate relief, the court may give leave to file without notice, or before the two months end. It must not grant relief, interim or otherwise, until the Government or officer has had a reasonable chance to show cause. If the court finds no urgency, it returns the plaint to be presented after complying with Section 80(1).</p>
-<h2>Defects in the notice: Section 80(3)</h2>
+<h2>What if the notice has a defect, under Section 80(3)?</h2>
 <p>A suit is not dismissed only for an error or defect in the notice if it gave the plaintiff's name, description and residence so they can be identified, reached the right office, and substantially showed the cause of action and the relief claimed.</p>
-<h2>Limitation</h2>
+<h2>How does limitation apply to a Section 80 notice?</h2>
 <p>The two-month notice period is left out when counting limitation for the suit, under Section 15(2) of the Limitation Act, 1963.</p>
 <p>DifAi drafts Section 80 notices to the right recipient, with the cause of action and relief stated: see <a href="/legal-notice-drafting">legal notice drafting</a>.</p>`,
     faq: [
@@ -774,7 +774,7 @@ return [
     answer:
       "Under Section 138 of the Negotiable Instruments Act, the payee must send a written demand notice to the drawer within 30 days of receiving the bank's return memo. If the drawer does not pay within 15 days of receiving the notice, an offence is made out, and the complaint must be filed within one month after those 15 days end (Section 142).",
     body: `
-<h2>The timeline</h2>
+<h2>What is the timeline for a cheque bounce case?</h2>
 <table>
 <tr><th>Step</th><th>Time allowed</th><th>Provision</th></tr>
 <tr><td>Present the cheque to the bank</td><td>Within six months of its date, or within its validity, whichever is earlier (cheques are valid for three months under RBI rules)</td><td>Section 138, proviso (a)</td></tr>
@@ -782,16 +782,16 @@ return [
 <tr><td>Drawer pays</td><td>Within 15 days of receiving the notice</td><td>Section 138, proviso (c)</td></tr>
 <tr><td>File the complaint</td><td>Within one month of the day the 15 days end; the court may accept a later complaint for sufficient cause</td><td>Section 142(1)(b)</td></tr>
 </table>
-<h2>What the Act says about the notice</h2>
+<h2>What does the Act say about the notice?</h2>
 <blockquote>(b) the payee or the holder in due course of the cheque, as the case may be, makes a demand for the payment of the said amount of money by giving a notice in writing, to the drawer of the cheque, within thirty days of the receipt of information by him from the bank regarding the return of the cheque as unpaid; and<br />(c) the drawer of such cheque fails to make the payment of the said amount of money … within fifteen days of the receipt of the said notice.</blockquote>
-<h2>What to put in the notice</h2>
+<h2>What should the notice say?</h2>
 <ul>
 <li>Cheque number, date, amount and the bank and branch it was drawn on.</li>
 <li>The debt or liability the cheque was given for.</li>
 <li>Date of presentation, date of the return memo, and the reason given, such as "funds insufficient".</li>
 <li>A demand for the cheque amount within 15 days of receipt. Show any claim for interest or costs separately, so the demand for the cheque amount stays clear.</li>
 </ul>
-<h2>Penalty and where to file</h2>
+<h2>What is the penalty, and where do you file?</h2>
 <p>The offence is punishable "with imprisonment for a term which may be extended to two years, or with fine which may extend to twice the amount of the cheque, or with both". For a cheque deposited through an account, the complaint is filed where the payee's bank branch is, under Section 142(2). The court may order the drawer to pay interim compensation of up to 20% of the cheque amount, under Section 143A.</p>
 <p>DifAi drafts the demand notice and the reply, and its <a href="/limitation-calculator">limitation calculator</a> tracks each Section 138 deadline. See <a href="/legal-notice-drafting">legal notice drafting</a>.</p>`,
     faq: [
@@ -818,9 +818,9 @@ return [
     answer:
       'To check a case by CNR number, open services.ecourts.gov.in, choose the CNR Number search, enter the 16-character CNR without hyphens or spaces, type the captcha and search. You can also SMS ECOURTS followed by a space and the CNR number to 9766899899, or use the eCourts Services app. High Court cases are on hcservices.ecourts.gov.in.',
     body: `
-<h2>What a CNR number is</h2>
+<h2>What is a CNR number?</h2>
 <p>The CNR (Case Number Record) is a unique 16-character code eCourts gives each case, such as <em>MHAU019999992015</em>, the example eCourts itself uses. It stays the same for the life of the case, even when the case number changes on transfer.</p>
-<h2>Three ways to check</h2>
+<h2>How can you check case status by CNR number?</h2>
 <table>
 <tr><th>Method</th><th>How</th></tr>
 <tr><td>Website</td><td><a href="https://services.ecourts.gov.in/ecourtindia_v6/" rel="noopener">services.ecourts.gov.in</a> for District and Taluka courts, or <a href="https://hcservices.ecourts.gov.in/" rel="noopener">hcservices.ecourts.gov.in</a> for High Courts. Enter the CNR and the captcha.</td></tr>
@@ -829,9 +829,9 @@ return [
 </table>
 <h2>No CNR number?</h2>
 <p>On the same website you can search by party name, case number, filing number, FIR number, advocate name, Act or case type, after choosing the state, district and court complex. The result shows the CNR, which you can note for next time.</p>
-<h2>What the status shows</h2>
+<h2>What does the case status show?</h2>
 <p>The next hearing date, the stage of the case, the court and judge, the parties and advocates, the hearing history, and orders and judgments where the court has uploaded them.</p>
-<h2>Checking many cases every day</h2>
+<h2>How do you check many cases every day?</h2>
 <p>Checking each case by hand with a captcha takes time once you have dozens. <a href="/ecourts-case-status">DifAi tracks cases by CNR</a> automatically, twice a day, and sends one summary of what changed.</p>`,
     faq: [
       { q: 'Where do I find the CNR number of my case?', a: 'It is shown on the eCourts case status page and on orders downloaded from eCourts. If you only know the parties or case number, search eCourts by those and the result shows the CNR.' },
@@ -858,7 +858,7 @@ return [
     answer:
       'A suit to recover money in India must usually be filed within three years under the Limitation Act, 1963. What changes is when the three years start: from the date of the loan (Articles 19 and 21), the delivery of goods (Article 14), or the right to sue accruing (Article 113). A signed acknowledgment or part payment before expiry restarts the period.',
     body: `
-<h2>Common money claims (Schedule, Limitation Act, 1963)</h2>
+<h2>What are the limitation periods for common money claims?</h2>
 <table>
 <tr><th>Article</th><th>Description of suit</th><th>Period</th><th>Time runs from</th></tr>
 <tr><td>1</td><td>Balance due on a mutual, open and current account, with reciprocal demands</td><td>Three years</td><td>Close of the year in which the last item is admitted or entered in the account</td></tr>
@@ -870,12 +870,12 @@ return [
 <tr><td>113</td><td>Any suit with no period provided elsewhere in the Schedule</td><td>Three years</td><td>When the right to sue accrues</td></tr>
 </table>
 <p>Article 21 surprises people: for a loan payable on demand, time runs from the date of the loan, not from the demand.</p>
-<h2>What restarts the period</h2>
+<h2>What restarts the limitation period?</h2>
 <ul>
 <li><strong>Acknowledgment (Section 18):</strong> a written acknowledgment of the debt, signed by the debtor before the period expires, starts a fresh period from the date it was signed.</li>
 <li><strong>Part payment (Section 19):</strong> a payment towards the debt or interest, made before the period expires, starts a fresh period from the payment. The payment must be acknowledged in the payer's handwriting or a writing signed by them.</li>
 </ul>
-<h2>Rules to remember</h2>
+<h2>What should you remember about a money recovery suit?</h2>
 <ul>
 <li><strong>A late suit is dismissed</strong> even if the defendant does not raise limitation (Section 3).</li>
 <li><strong>Section 5 condonation does not apply to suits.</strong> It covers appeals and applications only.</li>
@@ -908,7 +908,7 @@ return [
     answer:
       'A cheque bounce complaint under Section 138 of the Negotiable Instruments Act, 1881 must be filed within one month of the date the cause of action arises, under Section 142(1)(b). The cause of action arises when the drawer fails to pay within 15 days of receiving the demand notice. The court may take a later complaint if the complainant shows sufficient cause, under the proviso.',
     body: `
-<h2>The Section 138 time limits (Negotiable Instruments Act, 1881)</h2>
+<h2>What are the time limits under Section 138 of the NI Act?</h2>
 <table>
 <tr><th>Section</th><th>Description</th><th>Period</th><th>Time runs from</th></tr>
 <tr><td>138, proviso (a)</td><td>Presenting the cheque to the bank</td><td>Six months, or the period of the cheque's validity, whichever is earlier</td><td>The date on which the cheque is drawn</td></tr>
@@ -917,7 +917,7 @@ return [
 <tr><td>142(1)(b)</td><td>Filing the complaint</td><td>One month</td><td>The date on which the cause of action arises under proviso (c), that is, when the 15 days end without payment</td></tr>
 </table>
 <p>Under RBI directions, banks treat a cheque as valid for three months from its date. So in practice the cheque must be presented within three months.</p>
-<h2>How to count the one month</h2>
+<h2>How do you count the one month?</h2>
 <ul>
 <li><strong>A month is a calendar month</strong>, not 30 days (Section 3(35), General Clauses Act, 1897).</li>
 <li><strong>The 15 days</strong> run from the day after the drawer receives the notice. The cause of action arises on the day after those 15 days end without payment.</li>
@@ -925,10 +925,10 @@ return [
 <li><strong>Example:</strong> the notice is received on 1 March. The 15 days end on 16 March and the cause of action arises on 17 March. The complaint is due by 17 April.</li>
 <li><strong>If the court is closed</strong> on the last day, the complaint filed on the next day it opens is in time (Section 10, General Clauses Act, 1897).</li>
 </ul>
-<h2>Filing late</h2>
+<h2>What if the complaint is filed late?</h2>
 <p>The proviso to Section 142(1)(b) lets the court take cognizance of a complaint filed after one month if the complainant shows sufficient cause for not filing in time. File an application to condone the delay with the complaint, and explain the whole period of delay. This proviso is the route, not Section 5 of the Limitation Act, 1963.</p>
 <p>There is no matching power for the notice. A notice sent more than 30 days after the bank's information cannot support a complaint on that dishonour.</p>
-<h2>Rules to remember</h2>
+<h2>What should you remember about a cheque bounce complaint?</h2>
 <ul>
 <li><strong>Keep proof of every date:</strong> the bank's return memo, the postal receipt, the tracking record and the acknowledgment card.</li>
 <li><strong>A notice returned "refused" or "unclaimed"</strong> at the correct address may be presumed served (Section 27, General Clauses Act, 1897). Check the latest Supreme Court position on which date to count from.</li>
@@ -962,7 +962,7 @@ return [
     answer:
       'Under Article 116 of the Limitation Act, 1963, a civil appeal under the CPC must be filed within 90 days if it lies to a High Court and 30 days if it lies to any other court. An appeal from a High Court to the same High Court gets 30 days (Article 117). Time runs from the date of the decree or order. Delay can be condoned under Section 5.',
     body: `
-<h2>Appeal periods (Schedule, Limitation Act, 1963)</h2>
+<h2>What are the appeal periods under the Limitation Act?</h2>
 <table>
 <tr><th>Article</th><th>Description of appeal</th><th>Period</th><th>Time runs from</th></tr>
 <tr><td>116(a)</td><td>Under the Code of Civil Procedure, 1908, to a High Court</td><td>Ninety days</td><td>The date of the decree or order</td></tr>
@@ -971,7 +971,7 @@ return [
 </table>
 <p>The period depends on the court that hears the appeal, not on the type of appeal. A first appeal (Section 96 CPC) or an appeal from an order (Section 104 and Order XLIII) gets 90 days if it lies to the High Court and 30 days if it lies to the District Court. A second appeal (Section 100) always lies to the High Court, so it gets 90 days. The decree bears the date the judgment was pronounced (Order XX Rule 7 CPC).</p>
 <p>Commercial disputes differ. An appeal under Section 13 of the Commercial Courts Act, 2015 is due within 60 days from the judgment or order.</p>
-<h2>How to count (Section 12)</h2>
+<h2>How do you count the period under Section 12?</h2>
 <ul>
 <li><strong>Leave out the day</strong> the judgment was pronounced.</li>
 <li><strong>Leave out the time needed to get a certified copy</strong> of the decree or order appealed from, and of the judgment it is based on.</li>
@@ -979,9 +979,9 @@ return [
 <li><strong>If the court is closed</strong> on the last day, file on the day it reopens (Section 4).</li>
 <li><strong>Section 14</strong> (time spent in the wrong court) covers suits and applications, not appeals. For an appeal, explain that time in a Section 5 application.</li>
 </ul>
-<h2>Filing late (Section 5)</h2>
+<h2>What if the appeal is filed late, under Section 5?</h2>
 <p>An appeal may be admitted after the period if the appellant satisfies the court of sufficient cause for the delay. File a condonation application with the appeal, supported by an affidavit, and explain the whole period of delay. Being misled by an order, practice or judgment of the High Court in computing the period may be sufficient cause (Explanation to Section 5).</p>
-<h2>Rules to remember</h2>
+<h2>What should you remember about a civil appeal?</h2>
 <ul>
 <li><strong>Count from the decree or order,</strong> not from the day you received the copy. Then add the Section 12 exclusions.</li>
 <li><strong>An appeal filed late without a condonation application</strong> is dismissed (Section 3).</li>
@@ -1015,7 +1015,7 @@ return [
     answer:
       'Under Article 115 of the Limitation Act, 1963, an appeal against a conviction must be filed within 60 days if it lies to the High Court and 30 days if it lies to any other court, from the date of the sentence. An appeal from a death sentence gets 30 days. A State appeal against an acquittal gets 90 days (Article 114). Delay can be condoned under Section 5.',
     body: `
-<h2>Criminal appeal periods (Schedule, Limitation Act, 1963)</h2>
+<h2>What are the criminal appeal periods under the Limitation Act?</h2>
 <table>
 <tr><th>Article</th><th>Description of appeal</th><th>Period</th><th>Time runs from</th></tr>
 <tr><td>114(a)</td><td>Appeal from an order of acquittal by the State or the Central Government</td><td>Ninety days</td><td>The date of the order appealed from</td></tr>
@@ -1025,20 +1025,20 @@ return [
 <tr><td>115(b)(ii)</td><td>Appeal from any other sentence, or any order other than an acquittal, to any other court</td><td>Thirty days</td><td>The date of the sentence or order</td></tr>
 </table>
 <p>The Schedule still names the Code of Criminal Procedure, 1898. Its references are read as the matching provisions of the later codes. Appeals against acquittal are now under Section 419 of the Bharatiya Nagarik Suraksha Sanhita, 2023 (Section 378 CrPC). In practice, a conviction by a Magistrate is appealed to the Sessions Court within 30 days, and a conviction by a Sessions Court to the High Court within 60 days.</p>
-<h2>Appeal against acquittal</h2>
+<h2>What is the time limit for an appeal against acquittal?</h2>
 <ul>
 <li><strong>By the State:</strong> 90 days from the order of acquittal. An appeal to the High Court also needs the High Court's leave (Section 419(3) BNSS).</li>
 <li><strong>By a complainant:</strong> first apply to the High Court for special leave. The application is due within six months of the acquittal if the complainant is a public servant, and within sixty days in every other case (Section 419(5) BNSS). Once leave is granted, the appeal is due within 30 days of the grant (Article 114(b)).</li>
 </ul>
-<h2>How to count (Section 12)</h2>
+<h2>How do you count the period under Section 12?</h2>
 <ul>
 <li><strong>Leave out the day</strong> the judgment was pronounced.</li>
 <li><strong>Leave out the time needed to get a copy</strong> of the sentence or order appealed from, and of the judgment.</li>
 <li><strong>If the court is closed</strong> on the last day, file on the day it reopens (Section 4).</li>
 </ul>
-<h2>Filing late (Section 5)</h2>
+<h2>What if the appeal is filed late, under Section 5?</h2>
 <p>Section 5 of the Limitation Act applies to criminal appeals and to applications for leave or special leave to appeal. File an application to condone the delay with the appeal, and explain the whole period of delay.</p>
-<h2>Rules to remember</h2>
+<h2>What should you remember about a criminal appeal?</h2>
 <ul>
 <li><strong>Count from the date of the sentence or order,</strong> then add the Section 12 exclusions.</li>
 <li><strong>For a case begun before 1 July 2024,</strong> check whether the CrPC still governs under the saving clause in Section 531 BNSS. The periods in the Limitation Act are the same either way.</li>
@@ -1071,29 +1071,29 @@ return [
     answer:
       'A civil or criminal revision petition must be filed within 90 days under Article 131 of the Limitation Act, 1963. Time runs from the date of the decree, order or sentence sought to be revised. The day of the order and the time needed to get a certified copy are left out (Section 12), and the court may condone delay under Section 5.',
     body: `
-<h2>Revision and review periods (Schedule, Limitation Act, 1963)</h2>
+<h2>What are the periods for revision and review?</h2>
 <table>
 <tr><th>Article</th><th>Description of application</th><th>Period</th><th>Time runs from</th></tr>
 <tr><td>131</td><td>To any court for the exercise of its powers of revision under the Code of Civil Procedure, 1908 or the Code of Criminal Procedure</td><td>Ninety days</td><td>The date of the decree, order or sentence sought to be revised</td></tr>
 <tr><td>124</td><td>For a review of judgment by a court other than the Supreme Court</td><td>Thirty days</td><td>The date of the decree or order</td></tr>
 </table>
 <p>Article 131 names the Code of Criminal Procedure, 1898. It is read as the revision provisions of the later codes, now Section 438 of the Bharatiya Nagarik Suraksha Sanhita, 2023 (Section 397 CrPC). Do not confuse a revision with a review: a review goes to the same court that passed the order, and has only 30 days.</p>
-<h2>When a revision lies</h2>
+<h2>When does a revision lie?</h2>
 <ul>
 <li><strong>Civil (Section 115 CPC):</strong> to the High Court, against a case decided by a subordinate court where no appeal lies, on a question of jurisdiction or a material irregularity. An order can be reversed only if, had it gone the applicant's way, it would have finally disposed of the suit or proceeding. Some States have amended Section 115, so check the local amendment.</li>
 <li><strong>Commercial courts:</strong> no civil revision lies against an interlocutory order of a Commercial Court (Section 8, Commercial Courts Act, 2015). Raise it in the appeal against the decree.</li>
 <li><strong>Criminal (Section 438 BNSS):</strong> no revision lies against an interlocutory order. If a person has applied to either the Sessions Judge or the High Court, that person cannot file a further revision before the other.</li>
 </ul>
-<h2>How to count (Section 12)</h2>
+<h2>How do you count the period under Section 12?</h2>
 <ul>
 <li><strong>Leave out the day</strong> the order was pronounced.</li>
 <li><strong>Leave out the time needed to get a certified copy</strong> of the decree, order or sentence, and of the judgment.</li>
 <li><strong>Time the court took to draw up the order</strong> before you applied for a copy is not left out.</li>
 <li><strong>If the court is closed</strong> on the last day, file on the day it reopens (Section 4).</li>
 </ul>
-<h2>Filing late (Section 5)</h2>
+<h2>What if the revision is filed late, under Section 5?</h2>
 <p>The court may admit a revision petition after 90 days if the petitioner shows sufficient cause for the delay. File a condonation application with the petition, supported by an affidavit, and explain the whole period of delay.</p>
-<h2>Rules to remember</h2>
+<h2>What should you remember about a revision petition?</h2>
 <ul>
 <li><strong>Check first whether an appeal lies.</strong> Where it does, a civil revision under Section 115 does not.</li>
 <li><strong>Count from the date of the order,</strong> not from the day you received the copy. Then add the Section 12 exclusions.</li>
@@ -1128,7 +1128,7 @@ return [
     answer:
       'An application to execute a civil court decree must be filed within 12 years from when the decree becomes enforceable, under Article 136 of the Limitation Act, 1963. A decree granting a mandatory injunction must be enforced within 3 years (Article 135). A decree granting a perpetual injunction has no limitation period. Section 5 condonation does not apply to execution applications under Order XXI CPC.',
     body: `
-<h2>Execution periods (Schedule, Limitation Act, 1963)</h2>
+<h2>What are the periods for executing a decree?</h2>
 <table>
 <tr><th>Article</th><th>Description of application</th><th>Period</th><th>Time runs from</th></tr>
 <tr><td>135</td><td>For the enforcement of a decree granting a mandatory injunction</td><td>Three years</td><td>The date of the decree, or where a date is fixed for performance, that date</td></tr>
@@ -1136,15 +1136,15 @@ return [
 <tr><td>136, proviso</td><td>Enforcement or execution of a decree granting a perpetual injunction</td><td>No limit</td><td>Not subject to any period of limitation</td></tr>
 </table>
 <p>For a decree payable in instalments, each default starts its own 12 years for that instalment. A decree that is conditional, or that fixes a later date, becomes enforceable only when the condition is met or the date arrives.</p>
-<h2>How to count</h2>
+<h2>How do you count the period?</h2>
 <ul>
 <li><strong>Stay of execution:</strong> if a court has stayed execution, the time the stay was in force, the day it was made and the day it was withdrawn are left out (Section 15(1)).</li>
 <li><strong>After an appeal,</strong> time generally runs from the appellate decree, which takes the place of the trial court's decree.</li>
 <li><strong>If the court is closed</strong> on the last day, file on the day it reopens (Section 4).</li>
 </ul>
-<h2>Filing late</h2>
+<h2>What if the execution petition is filed late?</h2>
 <p>Section 5 of the Limitation Act expressly excludes applications under Order XXI of the CPC. So the court cannot condone delay in an execution application. An application filed after 12 years, or 3 years for a mandatory injunction, is dismissed (Section 3).</p>
-<h2>Rules to remember</h2>
+<h2>What should you remember about executing a decree?</h2>
 <ul>
 <li><strong>The 12 years run once.</strong> A dismissed or closed execution petition does not start a fresh period. Every later petition must still fall within 12 years of when the decree became enforceable.</li>
 <li><strong>Notice to the judgment-debtor:</strong> if execution is sought more than two years after the date of the decree, the court must first issue a notice to show cause (Order XXI Rule 22 CPC).</li>
@@ -1178,28 +1178,28 @@ return [
     answer:
       'A suit for specific performance of a contract must be filed within three years under Article 54 of the Limitation Act, 1963. Time runs from the date fixed for performance. If the contract fixes no date, time runs from when the plaintiff has notice that performance is refused. Section 5 condonation does not apply to suits, so a late suit is dismissed.',
     body: `
-<h2>The article that applies (Schedule, Limitation Act, 1963)</h2>
+<h2>Which article of the Limitation Act applies?</h2>
 <table>
 <tr><th>Article</th><th>Description of suit</th><th>Period</th><th>Time runs from</th></tr>
 <tr><td>54</td><td>For specific performance of a contract</td><td>Three years</td><td>The date fixed for performance or, if no date is fixed, when the plaintiff has notice that performance is refused</td></tr>
 <tr><td>55</td><td>For compensation for breach of a contract, express or implied, not specially provided for elsewhere</td><td>Three years</td><td>When the contract is broken; for successive breaches, when the breach sued on occurs; for a continuing breach, when it ceases</td></tr>
 </table>
 <p>Article 55 matters when the plaint also asks, in the alternative, for damages for breach of the same contract.</p>
-<h2>Which limb of Article 54 applies</h2>
+<h2>Which limb of Article 54 applies?</h2>
 <ul>
 <li><strong>Date fixed in the contract:</strong> three years run from that date.</li>
 <li><strong>No date fixed:</strong> three years run from the day the plaintiff learns that the defendant refuses to perform. Plead that date and how the refusal was conveyed, such as a reply notice or a sale to a third party.</li>
 </ul>
-<h2>How to count</h2>
+<h2>How do you count the period?</h2>
 <ul>
 <li><strong>First day left out:</strong> the day from which the period runs is excluded (Section 12(1)).</li>
 <li><strong>Court closed on the last day:</strong> the suit may be filed on the day the court reopens (Section 4).</li>
 <li><strong>Wrong court:</strong> time spent prosecuting the same matter in good faith in a court without jurisdiction is excluded (Section 14).</li>
 <li><strong>Acknowledgment:</strong> a written acknowledgment of liability signed before expiry starts a fresh period (Section 18).</li>
 </ul>
-<h2>Delay</h2>
+<h2>Can delay in filing the suit be condoned?</h2>
 <p>Section 5 does not apply to suits. A suit filed after three years is dismissed under Section 3, even if the defendant does not raise limitation.</p>
-<h2>Rules to remember</h2>
+<h2>What should you remember about a specific performance suit?</h2>
 <ul>
 <li><strong>Find the right limb first:</strong> a date fixed in the agreement decides the start date.</li>
 <li><strong>Record the refusal date</strong> when no date is fixed, and plead it in the plaint.</li>
@@ -1231,7 +1231,7 @@ return [
     answer:
       'A suit for possession of immovable property must be filed within twelve years under the Limitation Act, 1963. Under Article 64, a suit based on previous possession runs from the date of dispossession. Under Article 65, a suit based on title runs only from when the defendant\'s possession becomes adverse to the plaintiff. Once the period expires, the owner\'s right itself is extinguished (Section 27).',
     body: `
-<h2>The articles that apply (Schedule, Limitation Act, 1963)</h2>
+<h2>Which articles of the Limitation Act apply?</h2>
 <table>
 <tr><th>Article</th><th>Description of suit</th><th>Period</th><th>Time runs from</th></tr>
 <tr><td>64</td><td>For possession of immovable property based on previous possession and not on title, where the plaintiff was dispossessed while in possession</td><td>Twelve years</td><td>The date of dispossession</td></tr>
@@ -1239,13 +1239,13 @@ return [
 <tr><td>66</td><td>For possession of immovable property where the plaintiff became entitled to possession because of a forfeiture or breach of condition</td><td>Twelve years</td><td>When the forfeiture is incurred or the condition is broken</td></tr>
 <tr><td>67</td><td>By a landlord to recover possession from a tenant</td><td>Twelve years</td><td>When the tenancy is determined</td></tr>
 </table>
-<h2>Article 64 or Article 65</h2>
+<h2>Does Article 64 or Article 65 apply?</h2>
 <ul>
 <li><strong>Article 64</strong> suits rest on prior possession alone. The clock starts on the day of dispossession.</li>
 <li><strong>Article 65</strong> suits rest on title. The plaintiff proves title. Time does not run merely because someone else is in possession; it runs only from when that possession becomes adverse. A defendant who says the suit is barred must show when and how his possession became adverse.</li>
 <li><strong>Explanation to Article 65:</strong> for a remainderman, reversioner (other than a landlord) or devisee, possession becomes adverse only when their estate falls into possession; for a Hindu or Muslim entitled on the death of a Hindu or Muslim female, only when she dies.</li>
 </ul>
-<h2>How adverse possession is pleaded</h2>
+<h2>How is adverse possession pleaded?</h2>
 <p>A party relying on adverse possession should plead, with dates:</p>
 <ul>
 <li>when and how possession began, and that it did not begin by permission, lease or licence;</li>
@@ -1254,13 +1254,13 @@ return [
 <li>that it lasted twelve years from that date before the suit or claim.</li>
 </ul>
 <p>Long possession alone is not enough. A tenant, licensee or co-owner holds with the owner's consent or on the owner's behalf, so time does not run until there is a clear, open assertion of hostile title.</p>
-<h2>How to count and delay</h2>
+<h2>How do you count the period, and what about delay?</h2>
 <ul>
 <li><strong>Court closed on the last day:</strong> the suit may be filed on the day the court reopens (Section 4).</li>
 <li><strong>Wrong court:</strong> time spent in good faith in a court without jurisdiction is excluded (Section 14).</li>
 <li><strong>No condonation:</strong> Section 5 does not apply to suits. A late suit is dismissed under Section 3.</li>
 </ul>
-<h2>Rules to remember</h2>
+<h2>What should you remember about a suit for possession?</h2>
 <ul>
 <li><strong>Expiry ends the right, not just the remedy</strong> (Section 27).</li>
 <li><strong>Government suits</strong> get thirty years, counted as for a like suit by a private person (Article 112).</li>
@@ -1292,7 +1292,7 @@ return [
     answer:
       'A consumer complaint must be filed within two years from the date on which the cause of action arose, under Section 69(1) of the Consumer Protection Act, 2019. The District, State or National Commission may admit a later complaint under Section 69(2) if the complainant shows sufficient cause for the delay, but only after recording its reasons for condoning it.',
     body: `
-<h2>The periods that apply (Consumer Protection Act, 2019)</h2>
+<h2>What periods apply under the Consumer Protection Act, 2019?</h2>
 <table>
 <tr><th>Section</th><th>Description</th><th>Period</th><th>Time runs from</th></tr>
 <tr><td>69(1)</td><td>Complaint to the District, State or National Commission</td><td>Two years</td><td>The date on which the cause of action arises</td></tr>
@@ -1301,15 +1301,15 @@ return [
 <tr><td>67</td><td>Appeal to the Supreme Court against a National Commission order in its original jurisdiction</td><td>30 days</td><td>The date of the order</td></tr>
 </table>
 <p>Each of these appeals needs a deposit of fifty per cent of the amount ordered before it is entertained, and each allows a later appeal for sufficient cause.</p>
-<h2>How to count</h2>
+<h2>How do you count the period?</h2>
 <ul>
 <li><strong>Fix the cause of action date:</strong> the day the deficiency in service, defective goods or unfair trade practice gave the right to complain, such as a refusal of a refund or a repudiation of a claim.</li>
 <li><strong>First day left out:</strong> a period counted "from" a date excludes that date (Section 9, General Clauses Act, 1897).</li>
 <li><strong>Commission closed on the last day:</strong> filing on the next working day is in time (Section 10, General Clauses Act, 1897).</li>
 </ul>
-<h2>Delay</h2>
+<h2>Can delay in filing a consumer complaint be condoned?</h2>
 <p>The Act has its own rule. Under Section 69(2) a late complaint may be entertained if the complainant satisfies the Commission that there was sufficient cause. No such complaint is entertained unless the Commission records its reasons for condoning the delay. File an application for condonation with an affidavit that explains the whole period of delay with dates and documents.</p>
-<h2>Rules to remember</h2>
+<h2>What should you remember about a consumer complaint?</h2>
 <ul>
 <li><strong>Two years</strong> from the cause of action, not from a legal notice. A notice does not extend time.</li>
 <li><strong>Delay needs a separate application</strong> and reasons recorded by the Commission.</li>
@@ -1342,7 +1342,7 @@ return [
     answer:
       'Under Order VIII Rule 1 of the Code of Civil Procedure, 1908, a defendant must file the written statement within 30 days from service of summons. The court may allow it up to 90 days from service, for reasons recorded in writing. In a commercial suit the outer limit is 120 days, with costs, after which the right to file is forfeited.',
     body: `
-<h2>The time limits (Order VIII, CPC)</h2>
+<h2>What are the time limits under Order VIII CPC?</h2>
 <table>
 <tr><th>Provision</th><th>Description</th><th>Period</th><th>Time runs from</th></tr>
 <tr><td>Order VIII Rule 1</td><td>Written statement of defence, any suit</td><td>30 days</td><td>The date of service of summons on the defendant</td></tr>
@@ -1350,19 +1350,19 @@ return [
 <tr><td>Order VIII Rule 1, proviso for commercial disputes</td><td>Later filing in a commercial suit, for reasons recorded in writing and on payment of costs</td><td>Not later than 120 days</td><td>The date of service of summons; after 120 days the right is forfeited and the court cannot take it on record</td></tr>
 </table>
 <p>The commercial proviso applies to commercial disputes of a specified value (Rs. 3,00,000 or more), because Section 16 of the Commercial Courts Act, 2015 amends the CPC for those suits. A proviso to Order VIII Rule 10 also bars the court from extending the time in a commercial suit.</p>
-<h2>Commercial and ordinary suits are treated differently</h2>
+<h2>How are commercial and ordinary suits treated differently?</h2>
 <ul>
 <li><strong>Commercial suits:</strong> the 120-day limit is mandatory. After it, the written statement cannot be taken on record.</li>
 <li><strong>Ordinary civil suits:</strong> courts have treated the 90-day limit as directory, not mandatory. A written statement may still be accepted after 90 days in exceptional cases, for reasons recorded and usually with costs. Do not rely on this; check the latest Supreme Court position.</li>
 </ul>
-<h2>How to count</h2>
+<h2>How do you count the days?</h2>
 <ul>
 <li><strong>Start from service:</strong> the day the summons was served is left out (Section 9, General Clauses Act, 1897).</li>
 <li><strong>Court closed on the last day:</strong> filing on the day it reopens is in time (Section 10, General Clauses Act, 1897).</li>
 </ul>
-<h2>Delay</h2>
+<h2>What happens if the written statement is late?</h2>
 <p>Section 5 of the Limitation Act does not govern this time. Seek leave under the proviso: file the written statement with an application, supported by an affidavit, explaining why it could not be filed in 30 days. If no written statement is filed, the court may pronounce judgment or make another order under Order VIII Rule 10.</p>
-<h2>Rules to remember</h2>
+<h2>What should you remember about a written statement?</h2>
 <ul>
 <li><strong>Diarise day 30, day 90 and, in commercial suits, day 120</strong> from service of summons.</li>
 <li><strong>Counter-claim and set-off</strong> go in the written statement (Order VIII Rules 6 and 6A).</li>
@@ -1396,7 +1396,7 @@ return [
     answer:
       'Section 5 of the Limitation Act, 1963 lets a court admit an appeal or application filed after the limitation period if the party shows sufficient cause for not filing in time. It does not apply to suits, or to applications under Order XXI CPC in execution. The delay is counted after exclusions such as Section 12 and must be explained in an affidavit.',
     body: `
-<h2>Common periods where Section 5 applies (Schedule, Limitation Act, 1963)</h2>
+<h2>Which common periods does Section 5 apply to?</h2>
 <table>
 <tr><th>Article</th><th>Description</th><th>Period</th><th>Time runs from</th></tr>
 <tr><td>116</td><td>Appeal under the CPC to a High Court</td><td>Ninety days</td><td>The date of the decree or order</td></tr>
@@ -1408,21 +1408,21 @@ return [
 <tr><td>131</td><td>Revision under the CPC</td><td>Ninety days</td><td>The date of the decree or order sought to be revised</td></tr>
 <tr><td>137</td><td>Any other application with no period provided elsewhere</td><td>Three years</td><td>When the right to apply accrues</td></tr>
 </table>
-<h2>What Section 5 says</h2>
+<h2>What does Section 5 say?</h2>
 <ul>
 <li><strong>Covers:</strong> any appeal or any application, other than an application under Order XXI CPC.</li>
 <li><strong>Test:</strong> the appellant or applicant must satisfy the court that there was sufficient cause for not filing within the period.</li>
 <li><strong>Explanation:</strong> being misled by an order, practice or judgment of the High Court in working out the period may be sufficient cause.</li>
 <li><strong>Does not cover suits.</strong> Under Section 3, a suit, appeal or application filed late is dismissed even if limitation is not raised as a defence, unless Sections 4 to 24 save it.</li>
 </ul>
-<h2>Count the delay correctly first</h2>
+<h2>How do you count the delay correctly?</h2>
 <ul>
 <li><strong>Section 12(2):</strong> for an appeal, revision or review, leave out the day the judgment was pronounced and the time needed to obtain a certified copy of the decree or order.</li>
 <li><strong>Section 4:</strong> if the court is closed on the last day, filing on the reopening day is in time.</li>
 <li><strong>Section 14:</strong> time spent in good faith in a court without jurisdiction is excluded for applications.</li>
 </ul>
 <p>Only the days left after these exclusions need to be condoned.</p>
-<h2>How the application is framed</h2>
+<h2>How is the application framed?</h2>
 <ol>
 <li><strong>Title:</strong> application under Section 5 of the Limitation Act, 1963 to condone a delay of a stated number of days in filing the appeal or application.</li>
 <li><strong>Dates:</strong> the date of the order, the date the copy was applied for and received, the last date to file, and the date of filing.</li>
@@ -1431,7 +1431,7 @@ return [
 <li><strong>Prayer:</strong> to condone the delay and take the appeal or application on file.</li>
 </ol>
 <p>For a late appeal under the CPC, Order XLI Rule 3A requires this application, supported by affidavit, to accompany the memorandum of appeal. Notice goes to the respondent and the court decides it before hearing the appeal.</p>
-<h2>Rules to remember</h2>
+<h2>What should you remember about condonation of delay?</h2>
 <ul>
 <li><strong>Section 5 is for appeals and applications only,</strong> never suits, and not Order XXI applications.</li>
 <li><strong>Special laws can exclude or cap it</strong> (Section 29(2)); some have their own proviso, such as Section 142(1)(b) NI Act and Section 69(2) Consumer Protection Act, 2019.</li>
@@ -1464,7 +1464,7 @@ return [
     answer:
       'The Bharatiya Nagarik Suraksha Sanhita, 2023 (BNSS) replaced the Code of Criminal Procedure, 1973 from 1 July 2024. Key moves: the FIR went from Section 154 to 173, remand from 167 to 187, regular bail from 437 and 439 to 480 and 483, anticipatory bail from 438 to 482, and inherent powers from 482 to 528. Under Section 531, matters pending on that date continue under the CrPC.',
     body: `
-<h2>FIR and investigation</h2>
+<h2>Which BNSS sections deal with FIR and investigation?</h2>
 <table>
 <tr><th>Subject</th><th>CrPC, 1973</th><th>BNSS, 2023</th></tr>
 <tr><td>Information in cognizable cases (FIR)</td><td>154(1)</td><td>173(1)</td></tr>
@@ -1483,7 +1483,7 @@ return [
 <tr><td>Further investigation</td><td>173(8)</td><td>193(9)</td></tr>
 <tr><td>Summons to produce a document or other thing</td><td>91</td><td>94</td></tr>
 </table>
-<h2>Arrest, remand and bail</h2>
+<h2>Which BNSS sections deal with arrest, remand and bail?</h2>
 <table>
 <tr><th>Subject</th><th>CrPC, 1973</th><th>BNSS, 2023</th></tr>
 <tr><td>When police may arrest without warrant</td><td>41</td><td>35</td></tr>
@@ -1501,7 +1501,7 @@ return [
 <tr><td>Anticipatory bail</td><td>438</td><td>482</td></tr>
 <tr><td>Special powers of the High Court or Court of Session regarding bail</td><td>439</td><td>483</td></tr>
 </table>
-<h2>Cognizance, process and trial</h2>
+<h2>Which BNSS sections deal with cognizance, process and trial?</h2>
 <table>
 <tr><th>Subject</th><th>CrPC, 1973</th><th>BNSS, 2023</th></tr>
 <tr><td>Cognizance of offences by a Magistrate</td><td>190</td><td>210</td></tr>
@@ -1526,7 +1526,7 @@ return [
 <tr><td>Withdrawal from prosecution</td><td>321</td><td>360</td></tr>
 <tr><td>Maintenance of wives, children and parents</td><td>125</td><td>144</td></tr>
 </table>
-<h2>Appeals, revision and other powers</h2>
+<h2>Which BNSS sections deal with appeals, revision and other powers?</h2>
 <table>
 <tr><th>Subject</th><th>CrPC, 1973</th><th>BNSS, 2023</th></tr>
 <tr><td>No appeal unless provided for</td><td>372</td><td>413</td></tr>
@@ -1543,7 +1543,7 @@ return [
 <tr><td>Inherent powers of the High Court</td><td>482</td><td>528</td></tr>
 <tr><td>Repeal and savings</td><td>484</td><td>531</td></tr>
 </table>
-<h2>Changes worth knowing</h2>
+<h2>Which changes from the CrPC are worth knowing?</h2>
 <ul>
 <li><strong>FIR (Section 173):</strong> information may be given at any police station, irrespective of where the offence was committed, and by electronic communication, which the informant must sign within three days.</li>
 <li><strong>Magistrate's order to investigate (Section 175(3)):</strong> the application must be supported by an affidavit made under Section 173(4), that is, after approaching the Superintendent of Police. The Magistrate may make an inquiry and consider the police officer's submission.</li>
@@ -1553,9 +1553,9 @@ return [
 <li><strong>Discharge applications:</strong> within 60 days of commitment in a Sessions case (Section 250(1)), and within 60 days of supply of copies in a warrant case (Section 262(1)).</li>
 <li><strong>Undertrial detention (Section 479):</strong> a first-time offender is released on bond after one-third of the maximum sentence. The section does not apply to offences punishable with death or life imprisonment, and Section 479(2) bars release where more than one case is pending.</li>
 </ul>
-<h2>Which code applies</h2>
+<h2>Which code applies, the CrPC or the BNSS?</h2>
 <p>Under Section 531(2)(a) BNSS, an appeal, application, trial, inquiry or investigation pending immediately before 1 July 2024 continues under the CrPC as if the BNSS had not come into force. Anything started after that date follows the BNSS. For proceedings that straddle the date, check the latest Supreme Court position.</p>
-<h2>Rules to remember</h2>
+<h2>What should you remember about the move from the CrPC to the BNSS?</h2>
 <ul>
 <li><strong>Section 482 has changed meaning.</strong> Old Section 482 CrPC (inherent powers, quash petitions) is now Section 528 BNSS. Section 482 BNSS is anticipatory bail.</li>
 <li><strong>Cite both numbers</strong> while courts and colleagues adjust, for example "Section 528 BNSS (old Section 482 CrPC)".</li>
@@ -1588,7 +1588,7 @@ return [
     answer:
       'The Bharatiya Nyaya Sanhita, 2023 (BNS) replaced the Indian Penal Code, 1860 from 1 July 2024. Most offences have new numbers: murder moved from Section 302 to 103(1), cheating under 420 to 318(4), cruelty under 498A to 85, rape under 376 to 64, and criminal intimidation under 506 to 351(2) and (3). An offence committed before 1 July 2024 stays under the IPC (Section 358 BNS).',
     body: `
-<h2>General principles</h2>
+<h2>Which BNS sections set out the general principles?</h2>
 <table>
 <tr><th>Subject</th><th>IPC, 1860</th><th>BNS, 2023</th></tr>
 <tr><td>Acts done by several persons in furtherance of common intention</td><td>34</td><td>3(5)</td></tr>
@@ -1596,7 +1596,7 @@ return [
 <tr><td>Criminal conspiracy: definition and punishment</td><td>120A, 120B</td><td>61(1), 61(2)</td></tr>
 <tr><td>Attempt to commit offences (general)</td><td>511</td><td>62</td></tr>
 </table>
-<h2>Offences against the body</h2>
+<h2>Which BNS sections cover offences against the body?</h2>
 <table>
 <tr><th>Offence</th><th>IPC, 1860</th><th>BNS, 2023</th></tr>
 <tr><td>Culpable homicide</td><td>299</td><td>100</td></tr>
@@ -1619,7 +1619,7 @@ return [
 <tr><td>Punishment for kidnapping</td><td>363</td><td>137(2)</td></tr>
 <tr><td>Kidnapping for ransom</td><td>364A</td><td>140(2)</td></tr>
 </table>
-<h2>Offences against women and marriage</h2>
+<h2>Which BNS sections cover offences against women and marriage?</h2>
 <table>
 <tr><th>Offence</th><th>IPC, 1860</th><th>BNS, 2023</th></tr>
 <tr><td>Rape</td><td>375</td><td>63</td></tr>
@@ -1635,7 +1635,7 @@ return [
 <tr><td>Marrying again during the lifetime of husband or wife</td><td>494</td><td>82(1)</td></tr>
 <tr><td>Cruelty by husband or his relatives</td><td>498A</td><td>85 (offence) and 86 (cruelty defined)</td></tr>
 </table>
-<h2>Offences against property</h2>
+<h2>Which BNS sections cover offences against property?</h2>
 <table>
 <tr><th>Offence</th><th>IPC, 1860</th><th>BNS, 2023</th></tr>
 <tr><td>Theft: definition and punishment</td><td>378, 379</td><td>303(1), 303(2)</td></tr>
@@ -1654,7 +1654,7 @@ return [
 <tr><td>Punishment for criminal trespass</td><td>447</td><td>329(3)</td></tr>
 <tr><td>Punishment for house-trespass</td><td>448</td><td>329(4)</td></tr>
 </table>
-<h2>Documents, intimidation, defamation and public order</h2>
+<h2>Which BNS sections cover documents, intimidation, defamation and public order?</h2>
 <table>
 <tr><th>Offence</th><th>IPC, 1860</th><th>BNS, 2023</th></tr>
 <tr><td>Making a false document</td><td>464</td><td>335</td></tr>
@@ -1672,7 +1672,7 @@ return [
 <tr><td>Deliberate and malicious acts intended to outrage religious feelings</td><td>295A</td><td>299</td></tr>
 <tr><td>Rash driving or riding on a public way</td><td>279</td><td>281</td></tr>
 </table>
-<h2>New offences with no IPC equivalent</h2>
+<h2>Which BNS offences have no IPC equivalent?</h2>
 <ul>
 <li><strong>Section 69:</strong> sexual intercourse by deceitful means, including a false promise to marry, not amounting to rape.</li>
 <li><strong>Section 103(2):</strong> murder by a group of five or more persons acting in concert on the ground of race, caste or community, sex, place of birth, language, personal belief or any other similar ground (mob lynching).</li>
@@ -1681,7 +1681,7 @@ return [
 <li><strong>Section 152:</strong> act endangering sovereignty, unity and integrity of India. Sedition under Section 124A IPC has no counterpart in the BNS; Section 152 is a new offence with different wording, so do not treat it as a renumbered 124A.</li>
 </ul>
 <p>Section 106(2) BNS (causing death by rash and negligent driving and escaping without reporting) was not brought into force with the rest of the Sanhita. Check whether it has been notified before you invoke it.</p>
-<h2>Rules to remember</h2>
+<h2>What should you remember about the move from the IPC to the BNS?</h2>
 <ul>
 <li><strong>Go by the date of the offence.</strong> Section 358 BNS keeps the IPC alive for offences committed before 1 July 2024, so those are still charged and punished under the IPC.</li>
 <li><strong>Many IPC sections are now sub-sections.</strong> Cite the sub-section, for example 318(4) BNS, not just 318.</li>
@@ -1714,7 +1714,7 @@ return [
     answer:
       'The Bharatiya Sakshya Adhiniyam, 2023 (BSA) replaced the Indian Evidence Act, 1872 from 1 July 2024. Key moves: electronic records under Section 65B are now Section 63, with a certificate in the Schedule form; confessions under Sections 24 to 27 are now Sections 22 and 23; the dying declaration in Section 32(1) is Section 26(a); and burden of proof, Sections 101 to 106, is now 104 to 109.',
     body: `
-<h2>Relevancy, admissions and confessions</h2>
+<h2>Which BSA sections cover relevancy, admissions and confessions?</h2>
 <table>
 <tr><th>Subject</th><th>Evidence Act, 1872</th><th>BSA, 2023</th></tr>
 <tr><td>Definitions (interpretation clause)</td><td>3</td><td>2</td></tr>
@@ -1729,7 +1729,7 @@ return [
 <tr><td>How much of information received from an accused may be proved (discovery)</td><td>27</td><td>Proviso to 23(2)</td></tr>
 <tr><td>Confession of a co-accused in a joint trial</td><td>30</td><td>24</td></tr>
 </table>
-<h2>Statements, judgments and opinions</h2>
+<h2>Which BSA sections cover statements, judgments and opinions?</h2>
 <table>
 <tr><th>Subject</th><th>Evidence Act, 1872</th><th>BSA, 2023</th></tr>
 <tr><td>Statement by a person who is dead or cannot be found: dying declaration</td><td>32(1)</td><td>26(a)</td></tr>
@@ -1740,7 +1740,7 @@ return [
 <tr><td>Opinion as to handwriting</td><td>47</td><td>41(1)</td></tr>
 <tr><td>Facts of which the court shall take judicial notice</td><td>57</td><td>52</td></tr>
 </table>
-<h2>Oral, documentary and electronic evidence</h2>
+<h2>Which BSA sections cover oral, documentary and electronic evidence?</h2>
 <table>
 <tr><th>Subject</th><th>Evidence Act, 1872</th><th>BSA, 2023</th></tr>
 <tr><td>Proof of facts by oral evidence</td><td>59</td><td>54</td></tr>
@@ -1757,7 +1757,7 @@ return [
 <tr><td>Evidence of terms of contracts, grants and dispositions reduced to a document</td><td>91</td><td>94</td></tr>
 <tr><td>Exclusion of evidence of oral agreement</td><td>92</td><td>95</td></tr>
 </table>
-<h2>Burden of proof, presumptions and estoppel</h2>
+<h2>Which BSA sections cover burden of proof, presumptions and estoppel?</h2>
 <table>
 <tr><th>Subject</th><th>Evidence Act, 1872</th><th>BSA, 2023</th></tr>
 <tr><td>Burden of proof</td><td>101</td><td>104</td></tr>
@@ -1771,7 +1771,7 @@ return [
 <tr><td>Presumption as to absence of consent in certain rape prosecutions</td><td>114A</td><td>120</td></tr>
 <tr><td>Estoppel</td><td>115</td><td>121</td></tr>
 </table>
-<h2>Witnesses and examination</h2>
+<h2>Which BSA sections cover witnesses and examination?</h2>
 <table>
 <tr><th>Subject</th><th>Evidence Act, 1872</th><th>BSA, 2023</th></tr>
 <tr><td>Who may testify</td><td>118</td><td>124</td></tr>
@@ -1790,14 +1790,14 @@ return [
 <tr><td>Refreshing memory</td><td>159</td><td>162</td></tr>
 <tr><td>Judge's power to put questions or order production</td><td>165</td><td>168</td></tr>
 </table>
-<h2>Electronic evidence under Section 63</h2>
+<h2>What does Section 63 BSA require for electronic evidence?</h2>
 <ul>
 <li><strong>The certificate is in a set form.</strong> Section 63(4) requires a certificate in the form specified in the Schedule. Part A is filled by the party producing the record; Part B is filled by an expert.</li>
 <li><strong>Two signatures:</strong> the certificate is signed by the person in charge of the computer or communication device, or of the relevant activities, and by an expert.</li>
 <li><strong>File it every time:</strong> the certificate is submitted along with the electronic record at each instance where the record is submitted for admission.</li>
 <li><strong>Wider scope:</strong> Section 63 covers records produced by a computer or any communication device, including semiconductor memory.</li>
 </ul>
-<h2>Rules to remember</h2>
+<h2>What should you remember about the move from the Evidence Act to the BSA?</h2>
 <ul>
 <li><strong>Pending matters stay on the old Act.</strong> Under Section 170(2) BSA, an application, trial, inquiry, investigation, proceeding or appeal pending immediately before 1 July 2024 is dealt with under the Indian Evidence Act.</li>
 <li><strong>Several old sections are now provisos or sub-sections.</strong> Old Section 27 is the proviso to Section 23(2); old Sections 28 and 29 are provisos to Section 22. Cite them that way.</li>
@@ -1830,7 +1830,7 @@ return [
     answer:
       'Anticipatory bail is sought before arrest: under Section 482 of the BNSS (old Section 438 CrPC), the Sessions Court or High Court directs that the person be released on bail if arrested for a non-bailable offence. Regular bail is sought after arrest or appearance: before a Magistrate under Section 480 (old 437), or before the Sessions Court or High Court under Section 483 (old 439).',
     body: `
-<h2>Regular bail and anticipatory bail compared</h2>
+<h2>How do regular bail and anticipatory bail compare?</h2>
 <table>
 <tr><th>Point</th><th>Regular bail</th><th>Anticipatory bail</th></tr>
 <tr><td>Stage</td><td>After arrest or detention, or when the accused appears or is brought before the court</td><td>Before arrest, when the person has reason to believe they may be arrested</td></tr>
@@ -1843,7 +1843,7 @@ return [
 <tr><td>Excluded offences</td><td>A Magistrate cannot grant it where there are reasonable grounds to believe the offence is punishable with death or life imprisonment, or for certain repeat offenders, unless the accused is a child, a woman, or sick or infirm (480(1))</td><td>Not available for offences under Section 65 or Section 70(2) of the BNS (482(4))</td></tr>
 <tr><td>Cancellation</td><td>The court that granted it (480(5)), or the Sessions Court or High Court (483(3))</td><td>The Sessions Court or High Court (483(3))</td></tr>
 </table>
-<h2>Which one to file</h2>
+<h2>Which one should you file?</h2>
 <table>
 <tr><th>Situation</th><th>Remedy</th><th>BNSS section</th></tr>
 <tr><td>Not yet arrested; fears arrest for a non-bailable offence</td><td>Anticipatory bail</td><td>482</td></tr>
@@ -1853,13 +1853,13 @@ return [
 <tr><td>Investigation not completed within 60 or 90 days of remand</td><td>Default bail</td><td>187(3)</td></tr>
 <tr><td>Undertrial detained for half the maximum sentence (one-third for a first-time offender)</td><td>Release under the undertrial provision</td><td>479</td></tr>
 </table>
-<h2>Hearing the Public Prosecutor and the informant</h2>
+<h2>When are the Public Prosecutor and the informant heard?</h2>
 <ul>
 <li><strong>Magistrate (480(1), fourth proviso):</strong> no bail for an offence punishable with death, life imprisonment or 7 years or more without giving the Public Prosecutor an opportunity of hearing.</li>
 <li><strong>Sessions Court or High Court (483(1), provisos):</strong> notice to the Public Prosecutor before granting bail for an offence triable exclusively by the Court of Session or punishable with life imprisonment, unless it is not practicable. For offences under Section 65 or 70(2) BNS, notice must be given within 15 days of receiving notice of the application.</li>
 <li><strong>Informant (483(2)):</strong> for offences under Section 65 or 70(2) BNS, the presence of the informant or a person authorised by them is obligatory at the bail hearing.</li>
 </ul>
-<h2>Rules to remember</h2>
+<h2>What should you remember about bail and anticipatory bail?</h2>
 <ul>
 <li><strong>Once arrested, anticipatory bail is gone.</strong> The remedy is regular bail under Section 480 or 483.</li>
 <li><strong>If arrested after an anticipatory bail order,</strong> the person must be released on bail if prepared to give bail (482(3)). If a Magistrate taking cognizance decides to issue a warrant in the first instance, it must be a bailable warrant.</li>
@@ -1894,7 +1894,7 @@ return [
     answer:
       'Under Section 173(1) BNSS, information about a cognizable offence can be given at any police station, irrespective of where the offence was committed. This is the zero FIR. It may be oral or electronic; an electronic one must be signed within three days. If the police refuse to record it, send it in writing by post to the Superintendent of Police (Section 173(4)), then apply to the Magistrate (Section 175(3)).',
     body: `
-<h2>Section 173 BNSS at a glance</h2>
+<h2>What does Section 173 BNSS say?</h2>
 <table>
 <tr><th>Provision</th><th>What it says</th><th>Old CrPC</th></tr>
 <tr><td>173(1)</td><td>Information about a cognizable offence, irrespective of the area where the offence was committed, may be given orally or by electronic communication to the officer in charge of a police station.</td><td>154(1), without the words on area or electronic communication</td></tr>
@@ -1906,19 +1906,19 @@ return [
 <tr><td>173(4)</td><td>If the officer in charge refuses to record the information, the person aggrieved may send its substance, in writing and by post, to the Superintendent of Police. If satisfied that it discloses a cognizable offence, the SP investigates or directs an investigation; failing which, the person may apply to the Magistrate.</td><td>154(3), without the last part on the Magistrate</td></tr>
 <tr><td>175(3)</td><td>A Magistrate empowered under Section 210 may order an investigation on an application supported by an affidavit made under Section 173(4), after such inquiry as the Magistrate thinks necessary and after considering the police officer's submission.</td><td>156(3)</td></tr>
 </table>
-<h2>If the police refuse to register the FIR</h2>
+<h2>What if the police refuse to register the FIR?</h2>
 <ol>
 <li><strong>Give the information at any police station.</strong> Under Section 173(1), the station need not be the one where the offence happened. Ask for your copy under Section 173(2).</li>
 <li><strong>Write to the Superintendent of Police.</strong> If the station refuses, send the substance of the information in writing, by post, to the SP concerned under Section 173(4). Keep the postal receipt and tracking record.</li>
 <li><strong>Apply to the Magistrate.</strong> If the SP does not act, file an application under Section 175(3) before a Magistrate empowered under Section 210. Support it with an affidavit, and attach the information, the letter to the SP and the proof of posting.</li>
 </ol>
-<h2>Zero FIR in practice</h2>
+<h2>How does a Zero FIR work in practice?</h2>
 <ul>
 <li><strong>The phrase "zero FIR" is not in the Sanhita.</strong> Its basis is the words "irrespective of the area where the offence is committed" in Section 173(1).</li>
 <li><strong>Section 173 does not itself say how the FIR then reaches the police station with jurisdiction.</strong> Ask the receiving station which station it will go to, and follow up there.</li>
 <li><strong>A non-cognizable offence is different.</strong> Under Section 174, the officer enters the substance in a book and refers the informant to the Magistrate, and the police cannot investigate without the Magistrate's order.</li>
 </ul>
-<h2>Rules to remember</h2>
+<h2>What should you remember about a Zero FIR?</h2>
 <ul>
 <li><strong>An e-FIR is not on record until signed.</strong> Information sent electronically must be signed by the informant within three days (Section 173(1)(ii)).</li>
 <li><strong>A preliminary enquiry is limited.</strong> It applies only to offences punishable with 3 years or more but less than 7 years, needs a DSP's prior permission, and must be done within 14 days (Section 173(3)).</li>
@@ -1951,7 +1951,7 @@ return [
     answer:
       'A cognizable offence is one for which police may arrest without a warrant, under Section 2(1)(g) of the Bharatiya Nagarik Suraksha Sanhita, 2023 (old CrPC Section 2(c)). Police must register an FIR and may investigate. In a non-cognizable case police only record the information and need a Magistrate\'s order to investigate (Section 174). The First Schedule classifies each offence.',
     body: `
-<h2>The difference at a glance (BNSS, 2023)</h2>
+<h2>What is the difference between cognizable and non-cognizable offences?</h2>
 <table>
 <tr><th>Point</th><th>Cognizable</th><th>Non-cognizable</th></tr>
 <tr><td>Definition</td><td>Section 2(1)(g): police may arrest without warrant, under the First Schedule or any other law in force</td><td>Section 2(1)(o) (old CrPC Section 2(l)): police have no authority to arrest without warrant</td></tr>
@@ -1960,7 +1960,7 @@ return [
 <tr><td>Arrest</td><td>Without warrant, subject to the conditions in Section 35</td><td>Only under a warrant</td></tr>
 <tr><td>How it reaches court</td><td>Police report after investigation</td><td>Complaint to the Magistrate; a police report after a Magistrate-ordered investigation is treated as a complaint (Explanation to Section 2(1)(h))</td></tr>
 </table>
-<h2>Where to check the classification</h2>
+<h2>Where do you check whether an offence is cognizable?</h2>
 <ul>
 <li><strong>First Schedule, Part I:</strong> lists each offence under the Bharatiya Nyaya Sanhita, 2023 with columns for punishment, cognizable or non-cognizable, bailable or non-bailable, and the court that tries it.</li>
 <li><strong>First Schedule, Part II:</strong> for offences under other laws. Punishable with death, life imprisonment or more than seven years: cognizable. Three years up to seven years: cognizable. Less than three years or fine only: non-cognizable.</li>
@@ -1972,13 +1972,13 @@ return [
 <tr><td>Theft (Section 303)</td><td>Cognizable</td></tr>
 <tr><td>Voluntarily causing hurt (Section 115(2))</td><td>Non-cognizable</td></tr>
 </table>
-<h2>When police will not act</h2>
+<h2>What if the police will not act?</h2>
 <ul>
 <li><strong>Cognizable offence, FIR refused:</strong> send the substance of the information in writing to the Superintendent of Police (Section 173(4)), then apply to the Magistrate, who may order an investigation (Section 175(3)).</li>
 <li><strong>Preliminary enquiry:</strong> for a cognizable offence punishable with three years or more but less than seven years, the officer may, with a Deputy Superintendent's prior permission, hold a preliminary enquiry for up to 14 days before deciding to investigate (Section 173(3)).</li>
 <li><strong>Non-cognizable offence:</strong> apply to the Magistrate for an order under Section 174(2), or file a private complaint.</li>
 </ul>
-<h2>Rules to remember</h2>
+<h2>What should you remember about cognizable and non-cognizable offences?</h2>
 <ul>
 <li><strong>Cognizable is not the same as non-bailable.</strong> Bailability is a separate column in the First Schedule.</li>
 <li><strong>Mixed cases:</strong> if at least one offence in the case is cognizable, the whole case is treated as cognizable (Section 174(4)).</li>
@@ -2011,7 +2011,7 @@ return [
     answer:
       'A summons orders a person to appear in court; a warrant of arrest directs police to arrest the person and bring them before the court. Under the BNSS, 2023, summons are governed from Section 63 and warrants from Section 72 (old CrPC Sections 61 and 70). In a summons-case the Magistrate issues a summons; in a warrant-case, a warrant or, if fit, a summons (Section 227).',
     body: `
-<h2>Summons and warrant compared (BNSS, 2023)</h2>
+<h2>How do a summons and a warrant compare?</h2>
 <table>
 <tr><th>Point</th><th>Summons</th><th>Warrant of arrest</th></tr>
 <tr><td>Form</td><td>In writing, in duplicate, signed by the presiding officer and sealed; may also be issued in electronic form bearing the court seal image or a digital signature (Section 63)</td><td>In writing, signed by the presiding officer and sealed (Section 72(1))</td></tr>
@@ -2020,29 +2020,29 @@ return [
 <tr><td>How long it lasts</td><td>For the date of appearance given</td><td>Until the issuing court cancels it or it is executed (Section 72(2))</td></tr>
 <tr><td>If ignored</td><td>The court may issue a warrant (Section 90)</td><td>Proclamation (Section 84) and attachment of property (Section 85)</td></tr>
 </table>
-<h2>Summons-case and warrant-case</h2>
+<h2>What are a summons-case and a warrant-case?</h2>
 <table>
 <tr><th>Type</th><th>Definition (BNSS)</th><th>Process on cognizance (Section 227(1))</th></tr>
 <tr><td>Warrant-case</td><td>An offence punishable with death, life imprisonment or imprisonment for more than two years (Section 2(1)(z); old CrPC Section 2(x))</td><td>A warrant, or a summons if the Magistrate thinks fit</td></tr>
 <tr><td>Summons-case</td><td>Any case that is not a warrant-case (Section 2(1)(x); old CrPC Section 2(w))</td><td>A summons</td></tr>
 </table>
 <p>The labels describe the type of case and its trial procedure, not only the process issued. A warrant-case may still start with a summons.</p>
-<h2>When a warrant replaces a summons</h2>
+<h2>When does a warrant replace a summons?</h2>
 <p>Under Section 90 the court may issue a warrant instead of, or as well as, a summons if:</p>
 <ul>
 <li>it has reason to believe the person has absconded or will not obey a summons; or</li>
 <li>the person fails to appear on the date fixed, the summons was duly served in time, and there is no reasonable excuse.</li>
 </ul>
-<h2>Bailable warrant</h2>
+<h2>What is a bailable warrant?</h2>
 <p>Under Section 73 (old CrPC Section 71) the court may endorse on the warrant that, if the person executes a bond with sufficient sureties to attend court, the officer shall take the security and release them. This is a bailable warrant. A warrant without the endorsement is commonly called a non-bailable warrant: the person must be produced before the court.</p>
-<h2>Recall of a warrant (practice)</h2>
+<h2>How is a warrant recalled in practice?</h2>
 <ol>
 <li><strong>Act quickly:</strong> the warrant stays in force until the issuing court cancels it (Section 72(2)).</li>
 <li><strong>Apply to the same court</strong> to recall or cancel the warrant, explaining the absence with documents such as a medical certificate.</li>
 <li><strong>Appear as the court requires:</strong> for a non-bailable warrant courts usually expect the accused to appear in person.</li>
 <li><strong>Expect terms:</strong> the court may cancel the warrant on costs or a fresh bond for appearance (Section 91).</li>
 </ol>
-<h2>Rules to remember</h2>
+<h2>What should you remember about summons and warrants?</h2>
 <ul>
 <li><strong>Proof of service matters:</strong> a warrant for non-appearance needs a summons that was duly served.</li>
 <li><strong>A proclamation</strong> gives at least 30 days to appear (Section 84).</li>
@@ -2074,7 +2074,7 @@ return [
     answer:
       'Under the Code of Civil Procedure, 1908, a judgment is the judge\'s statement of the grounds of a decree or order (Section 2(9)). A decree formally expresses an adjudication that conclusively determines the parties\' rights in the suit (Section 2(2)). An order formally expresses any other decision of a civil court (Section 2(14)). Decrees are appealed under Section 96; listed orders under Section 104 and Order XLIII.',
     body: `
-<h2>The three terms (Code of Civil Procedure, 1908)</h2>
+<h2>How does the CPC define the three terms?</h2>
 <table>
 <tr><th>Term</th><th>Section</th><th>What it is</th><th>Appeal</th></tr>
 <tr><td>Judgment</td><td>2(9)</td><td>The statement given by the judge of the grounds of a decree or order</td><td>The appeal lies against the decree or order it supports</td></tr>
@@ -2082,14 +2082,14 @@ return [
 <tr><td>Order</td><td>2(14)</td><td>The formal expression of any decision of a civil court which is not a decree</td><td>Only orders listed in Section 104 and Order XLIII Rule 1</td></tr>
 </table>
 <p>The decree is drawn up separately from the judgment and must agree with it (Order XX Rule 6).</p>
-<h2>What counts as a decree</h2>
+<h2>What counts as a decree?</h2>
 <ul>
 <li><strong>Included:</strong> rejection of a plaint (for example under Order VII Rule 11) and the determination of any question under Section 144 (restitution).</li>
 <li><strong>Excluded:</strong> an adjudication from which an appeal lies as an appeal from an order, and an order dismissing a suit for default.</li>
 <li><strong>Preliminary decree:</strong> when further proceedings are needed before the suit is completely disposed of, as in partition, mortgage or accounts suits.</li>
 <li><strong>Final decree:</strong> when the adjudication completely disposes of the suit. A decree may be partly preliminary and partly final.</li>
 </ul>
-<h2>Which route to challenge</h2>
+<h2>Which route do you take to challenge each one?</h2>
 <table>
 <tr><th>Decision</th><th>Remedy</th></tr>
 <tr><td>Decree in a suit</td><td>First appeal (Section 96), including an ex parte decree (Section 96(2)); no appeal from a consent decree (Section 96(3))</td></tr>
@@ -2098,7 +2098,7 @@ return [
 <tr><td>Order made in an appeal under Section 104</td><td>No further appeal (Section 104(2))</td></tr>
 <tr><td>Other orders</td><td>No appeal, but an error in the order may be raised as a ground in the appeal from the decree (Section 105); revision to the High Court where no appeal lies (Section 115)</td></tr>
 </table>
-<h2>Rules to remember</h2>
+<h2>What should you remember about decrees, judgments and orders?</h2>
 <ul>
 <li><strong>Dismissal for default is not a decree.</strong> Apply to restore the suit under Order IX Rule 9; an order rejecting that application is appealable under Order XLIII.</li>
 <li><strong>Rejection of a plaint is a decree,</strong> so it is challenged by a first appeal, not a revision.</li>
@@ -2131,7 +2131,7 @@ return [
     answer:
       'A certified copy of a court order is obtained by filing a copy application in the copying section of the court that passed it, with the prescribed fee; many courts also issue urgent copies for a higher fee. For an appeal, revision or review, the time needed to obtain the copy is excluded from limitation under Section 12(2) of the Limitation Act, 1963, so apply promptly.',
     body: `
-<h2>How to apply</h2>
+<h2>How do you apply for a certified copy?</h2>
 <ol>
 <li><strong>Collect the details:</strong> the court, case type, number and year, and the date of the order or judgment.</li>
 <li><strong>Fill the copy application</strong> in the court's form, listing each document you need: judgment, decree, order, deposition or exhibit.</li>
@@ -2141,12 +2141,12 @@ return [
 <li><strong>Check the copy:</strong> the certification, seal, signature and the dates endorsed on it.</li>
 </ol>
 <p>Copying fees, forms and who may apply differ between courts and are set by each High Court's rules. Many courts accept copy applications online; check the court's website.</p>
-<h2>Who is entitled to a copy</h2>
+<h2>Who is entitled to a copy?</h2>
 <ul>
 <li><strong>Civil:</strong> the parties may apply for certified copies of the judgment and decree, at their own expense (Order XX Rule 20, CPC).</li>
 <li><strong>Criminal:</strong> an accused sentenced to imprisonment gets a copy of the judgment at no cost immediately after it is pronounced, and any person affected by a judgment or order may apply for a copy on paying the charges (Section 404, BNSS, 2023; old CrPC Section 363).</li>
 </ul>
-<h2>Why it matters for limitation (Section 12, Limitation Act, 1963)</h2>
+<h2>Why does a certified copy matter for limitation?</h2>
 <table>
 <tr><th>Provision</th><th>What is excluded</th><th>Applies to</th></tr>
 <tr><td>12(1)</td><td>The day from which the period is reckoned</td><td>Every suit, appeal and application</td></tr>
@@ -2155,9 +2155,9 @@ return [
 <tr><td>12(4)</td><td>The time requisite to obtain a copy of the award</td><td>Applications to set aside an award</td></tr>
 </table>
 <p>Under the Explanation to Section 12, time the court takes to prepare the decree or order before you apply for a copy is not excluded. Courts generally count the time requisite from the date of the copy application to the date the copy is ready, so a late application or late collection does not help. Check the latest Supreme Court position if the dates are disputed.</p>
-<h2>eCourts copies are not certified copies</h2>
+<h2>Is an eCourts copy a certified copy?</h2>
 <p>Orders and judgments in many courts can be viewed and downloaded through eCourts case status. These downloads help you read the order quickly but are not certified copies. Where a rule requires a certified copy, apply for one. An appeal under the CPC must be filed with a copy of the judgment (Order XLI Rule 1).</p>
-<h2>Rules to remember</h2>
+<h2>What should you remember about certified copies?</h2>
 <ul>
 <li><strong>Apply for the copy within the limitation period;</strong> copy time cannot rescue an appeal that was already late.</li>
 <li><strong>Record four dates:</strong> order, copy application, copy ready, copy delivered.</li>
@@ -2192,7 +2192,7 @@ return [
       'To calculate limitation, find the Article in the Schedule to the Limitation Act, 1963 that fits the suit, appeal or application, note when time starts and leave out the first day (Section 12(1)). For appeals and revisions also exclude copy time (Section 12(2)). If the court is closed on the last day, file on reopening (Section 4). Late appeals and applications may be condoned under Section 5; suits cannot.',
     body: `
 <p>To skip the arithmetic, enter the dates in the <a href="/limitation-calculator">DifAi limitation calculator</a>. The method below is what it follows.</p>
-<h2>Step by step (Limitation Act, 1963)</h2>
+<h2>How do you calculate a limitation period, step by step?</h2>
 <ol>
 <li><strong>Find the Article.</strong> The Schedule has three divisions: suits (Articles 1 to 113), appeals (114 to 117) and applications (118 to 137). If a special law prescribes its own period, that period applies (Section 29(2)).</li>
 <li><strong>Find when time starts.</strong> The third column of the Article says when the period begins to run. If no Article fits, use Article 113 for suits or Article 137 for applications: three years from when the right to sue or apply accrues. Where fraud or mistake is involved, time runs from its discovery (Section 17).</li>
@@ -2204,7 +2204,7 @@ return [
 <li><strong>Last day a holiday:</strong> if the court is closed on the last day, filing on the day it reopens is in time (Section 4).</li>
 <li><strong>Still late:</strong> an appeal or application may be admitted for sufficient cause (Section 5), except applications under Order XXI CPC. A late suit is dismissed (Section 3).</li>
 </ol>
-<h2>Common periods (Schedule, Limitation Act, 1963)</h2>
+<h2>What are the common limitation periods?</h2>
 <table>
 <tr><th>Article</th><th>Description</th><th>Period</th><th>Time runs from</th></tr>
 <tr><td>113</td><td>Any suit with no period provided elsewhere in the Schedule</td><td>Three years</td><td>When the right to sue accrues</td></tr>
@@ -2215,7 +2215,7 @@ return [
 <tr><td>136</td><td>Execution of a decree or order of a civil court</td><td>Twelve years</td><td>When the decree or order becomes enforceable</td></tr>
 <tr><td>137</td><td>Any other application with no period provided elsewhere</td><td>Three years</td><td>When the right to apply accrues</td></tr>
 </table>
-<h2>Rules to remember</h2>
+<h2>What should you remember about calculating limitation?</h2>
 <ul>
 <li><strong>The court must dismiss a late case</strong> even if the other side does not raise limitation (Section 3).</li>
 <li><strong>Once time starts, it keeps running.</strong> A later disability or inability to sue does not stop it (Section 9).</li>
@@ -2242,12 +2242,12 @@ return [
     updated: '2026-11-30',
     published: '2026-11-30',
     title: 'Legal Notice Format for Money Recovery and Demands | DifAi',
-    description: `Legal notice format for money recovery and other demands, in the order advocates send it, with each blank marked. ${FREE}`,
+    description: "Legal notice format for money recovery and other demands, in the order advocates send it, with each blank marked and how many days to give.",
     h1: 'Legal notice format',
     answer:
       "A legal notice is a written demand an advocate sends for a client before going to court. For most private claims no statute requires it, though Section 80 CPC and Section 138 NI Act do for their cases. Its essential parts are the date and mode of dispatch, the addressee, a subject line, the facts, the breach, an exact demand with a deadline, the consequence, and the advocate's signature.",
     body: `
-<h2>The format</h2>
+<h2>What does a legal notice look like?</h2>
 <pre class="format">Dated: [Date of notice]
 By [Registered Post with Acknowledgment Due / Speed Post]
 Dispatch proof: [Postal receipt or tracking number]
@@ -2286,7 +2286,7 @@ Sub: Demand for [payment of Rs. ____/- due under ____ / the act your client requ
 Advocate, Enrolment No. [Enrolment number]
 [Office address and phone number]
 Place: [Place]</pre>
-<h2>Parts of a legal notice</h2>
+<h2>What are the parts of a legal notice?</h2>
 <table>
 <tr><th>Part</th><th>What to write</th></tr>
 <tr><td>Date and mode</td><td>The date, how the notice is sent, and the postal receipt or tracking number. Keep the acknowledgment card when it comes back.</td></tr>
@@ -2298,14 +2298,14 @@ Place: [Place]</pre>
 <tr><td>Consequence</td><td>The specific proceeding your client will start, not a vague threat.</td></tr>
 <tr><td>Signature</td><td>The advocate's name, enrolment number, address and place. Keep an office copy.</td></tr>
 </table>
-<h2>Legal notice format for recovery of money</h2>
+<h2>What should a legal notice for recovery of money say?</h2>
 <p>For a money claim, state the principal, the interest rate and the date interest runs from, and say what the principal is for (loan, unpaid invoices, deposit). Name the suit your client will file. If the claim rests on a written contract, promissory note or bill of exchange, a summary suit under Order XXXVII of the Code of Civil Procedure may be open in courts where that Order applies. If it is a commercial dispute under the Commercial Courts Act, 2015, Section 12A of that Act requires pre-institution mediation before the suit unless urgent interim relief is sought. A legal notice does not replace that mediation.</p>
 <p>A private legal notice does not stop or extend limitation. Count the limitation period from the date the claim arose. See <a href="/limitation-period-money-recovery-suit">limitation for money recovery suits</a>.</p>
-<h2>Legal notice format in Word, PDF, Tamil or Hindi</h2>
+<h2>Can you get the legal notice format in Word, PDF, Tamil or Hindi?</h2>
 <p>DifAi gives the finished notice as a Word file and as a PDF. A legal notice is not a High Court or Supreme Court filing, so DifAi can also translate it into any of 11 Indian languages: Hindi, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Bengali, Punjabi, Odia and Assamese.</p>
-<h2>Notices with their own format</h2>
+<h2>Which notices have their own format?</h2>
 <p>Some notices follow a statute and need different contents and time limits: a notice to the Government under <a href="/section-80-cpc-notice">Section 80 CPC</a>, a <a href="/cheque-bounce-notice-section-138">cheque bounce notice under Section 138</a>, and a notice to quit under Section 106 of the Transfer of Property Act. For sending and proof of service, see <a href="/how-to-send-legal-notice-india">how to send a legal notice</a>.</p>
-<h2>Draft it in DifAi</h2>
+<h2>How do you draft a legal notice in DifAi?</h2>
 <p>Describe the facts in plain words. DifAi asks for anything missing, such as the addressee's address or the date the money fell due, and never invents a fact: what you have not told it stays as a marked blank. Download the notice in Word or PDF. See <a href="/legal-notice-drafting">legal notice drafting</a>.</p>`,
     faq: [
       { q: 'How many days should a legal notice give?', a: 'No statute fixes the period for an ordinary demand notice, so the advocate chooses a reasonable one, often 7 to 15 days from receipt. Where a statute fixes it, follow the statute: 15 days to pay under Section 138 NI Act, and two months before suing under Section 80 CPC.' },
@@ -2327,12 +2327,12 @@ Place: [Place]</pre>
     updated: '2026-11-30',
     published: '2026-11-30',
     title: 'Reply to Legal Notice Format, with Interim Reply | DifAi',
-    description: `Reply to legal notice format: general denial, para-wise reply, true facts, counter-demand, plus an interim reply. ${FREE}`,
+    description: "Reply to legal notice format: general denial, para-wise reply, true facts, counter-demand, plus an interim reply and who should sign it.",
     h1: 'Reply to legal notice format',
     answer:
       "A reply to a legal notice is the advocate's letter answering a notice sent to the client. No statute requires one for most notices, but it puts the client's version on record before any case is filed. Its essential parts are a reference to the notice and its date, a general denial, a para-wise reply, the true facts, any counter-demand, and a reservation of rights.",
     body: `
-<h2>The format</h2>
+<h2>What does a reply to a legal notice look like?</h2>
 <pre class="format">REPLY TO LEGAL NOTICE
 
 [Name of the advocate]
@@ -2383,7 +2383,7 @@ Advocate, Enrolment No. [Enrolment number]
 Place: [Place]
 
 Copy kept in my office for future reference and use.</pre>
-<h2>Parts of a reply to a legal notice</h2>
+<h2>What are the parts of a reply to a legal notice?</h2>
 <table>
 <tr><th>Part</th><th>What to write</th></tr>
 <tr><td>Reference</td><td>The date of the notice, the date your client received it, and who sent it. A reply that does not identify the notice is of little use later.</td></tr>
@@ -2394,7 +2394,7 @@ Copy kept in my office for future reference and use.</pre>
 <tr><td>Counter-demand</td><td>Anything your client wants back, such as cheques, documents, goods or a deposit, with a deadline.</td></tr>
 <tr><td>Closing</td><td>Call on the sender to withdraw the notice, and reserve your client's rights.</td></tr>
 </table>
-<h2>Interim reply to legal notice format</h2>
+<h2>What does an interim reply look like?</h2>
 <p>Send an interim reply when you need time to collect documents or instructions. It denies the notice in general terms and says a detailed reply will follow. Keep it short.</p>
 <pre class="format">Dated: [Date]
 
@@ -2415,11 +2415,11 @@ Dear Sir / Madam,
 [Name of the advocate]
 Advocate, Enrolment No. [Enrolment number]
 Place: [Place]</pre>
-<h2>Reply to a cheque bounce notice</h2>
+<h2>How do you reply to a cheque bounce notice?</h2>
 <p>A reply to a Section 138 NI Act notice must deal with the cheque directly. Under Section 139 of the Negotiable Instruments Act, the court presumes that the holder received the cheque for the discharge of a debt or liability, unless the contrary is proved. So the reply should specifically deny that the cheque was issued for a legally enforceable debt, if that is your client's case, give the true facts (for example, a security cheque or a debt already paid), and ask for the cheque to be returned. DifAi has a separate built-in format for this reply. For the payee's side, see the <a href="/cheque-bounce-notice-section-138">Section 138 notice guide</a>.</p>
-<h2>Reply to legal notice format in Word, PDF, Tamil or Hindi</h2>
+<h2>Can you get the reply to legal notice format in Word, PDF, Tamil or Hindi?</h2>
 <p>DifAi gives the finished reply as a Word file and as a PDF. A reply notice is not a High Court or Supreme Court filing, so DifAi can also translate it into any of 11 Indian languages: Hindi, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Bengali, Punjabi, Odia and Assamese.</p>
-<h2>Draft it in DifAi</h2>
+<h2>How do you draft a reply to a legal notice in DifAi?</h2>
 <p>Paste or describe the notice you received and your client's version. DifAi asks for anything missing, such as the date of receipt, and never invents a fact: what you have not told it stays as a marked blank. Download the reply in Word or PDF. See <a href="/legal-notice-drafting">legal notice drafting</a>.</p>`,
     faq: [
       { q: 'Is it compulsory to reply to a legal notice?', a: 'For most notices, no statute requires a reply. But the notice is often filed with the case later, so a reasoned reply puts your client\'s version on record from the start.' },
@@ -2440,12 +2440,12 @@ Place: [Place]</pre>
     updated: '2026-11-30',
     published: '2026-11-30',
     title: 'Bail Application Format under BNSS (Sec. 480, 483) | DifAi',
-    description: `Bail application format for Magistrate and Sessions Courts under Sections 480 and 483 BNSS, with each blank marked. ${FREE}`,
+    description: "Bail application format for Magistrate and Sessions Courts under Sections 480 and 483 BNSS, with each blank marked and the papers to file.",
     h1: 'Bail application format',
     answer:
       'A regular bail application asks the court to release an accused who is in custody. Before a Magistrate it is filed under Section 480 of the Bharatiya Nagarik Suraksha Sanhita, 2023 (old Section 437 CrPC); before the Sessions Court or High Court, under Section 483 (old Section 439). Its parts are the cause title, custody details, prosecution case, grounds, undertaking, prayer and supporting papers.',
     body: `
-<h2>The format</h2>
+<h2>What does a bail application look like?</h2>
 <pre class="format">IN THE COURT OF THE [JUDICIAL MAGISTRATE NO. __ / PRINCIPAL SESSIONS JUDGE], [PLACE]
 
 Crl.M.P. No. ______ of [Year]
@@ -2488,7 +2488,7 @@ Place: [Place]
 Date: [Date]                              Counsel for the Petitioner
 
 Note: To be supported by affidavit of a relative of the accused and Vakalatnama duly attested by Jail Authorities.</pre>
-<h2>Parts of a bail application</h2>
+<h2>What are the parts of a bail application?</h2>
 <table>
 <tr><th>Part</th><th>What to write</th></tr>
 <tr><td>Cause title</td><td>The court, the petition number left blank for the registry, the crime number and police station, and the accused against the State.</td></tr>
@@ -2501,9 +2501,9 @@ Note: To be supported by affidavit of a relative of the accused and Vakalatnama 
 <tr><td>Special-statute bar</td><td>Where a special Act restricts bail, such as Section 37 of the NDPS Act, a paragraph meeting its conditions.</td></tr>
 <tr><td>Undertaking and prayer</td><td>The petitioner's undertaking to cooperate, and the prayer for release on terms.</td></tr>
 </table>
-<h2>Bail application format in the district court and Sessions Court</h2>
+<h2>How does the format differ in the district court and the Sessions Court?</h2>
 <p>In a district, a bail application goes first to the Magistrate who has the case, under Section 480 BNSS, or to the Sessions Court under Section 483. The format is the same. Change the court name in the cause title and the section in the heading. Section 480 limits a Magistrate's power where the offence is punishable with death or imprisonment for life, so those applications usually go to the Sessions Court. Petition numbering differs by state: courts in Tamil Nadu number them as Crl.M.P. at the trial-court level and as Crl.O.P. in the Madras High Court.</p>
-<h2>Bail application under BNSS: related provisions</h2>
+<h2>Which other BNSS provisions apply to bail?</h2>
 <table>
 <tr><th>Situation</th><th>BNSS section</th><th>Old CrPC section</th></tr>
 <tr><td>Bail in a bailable offence</td><td>478</td><td>436</td></tr>
@@ -2513,9 +2513,9 @@ Note: To be supported by affidavit of a relative of the accused and Vakalatnama 
 <tr><td>Default bail when the investigation is not completed in time</td><td>187(3)</td><td>167(2)</td></tr>
 </table>
 <p>For an FIR registered before 1 July 2024, check whether the CrPC still governs the proceeding under the saving clause in Section 531 BNSS. DifAi picks the code from the dates of the offence and the proceeding.</p>
-<h2>Bail application format in Word, PDF, Tamil or Hindi</h2>
+<h2>Can you get the bail application format in Word, PDF, Tamil or Hindi?</h2>
 <p>DifAi gives the finished application as a Word file and as a PDF. A bail application before a Magistrate or Sessions Court can also be translated into any of 11 Indian languages: Hindi, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Bengali, Punjabi, Odia and Assamese. A bail application in a High Court stays in English.</p>
-<h2>Draft it in DifAi</h2>
+<h2>How do you draft a bail application in DifAi?</h2>
 <p>Describe the case: the crime number, the sections, the date of arrest and your grounds. DifAi asks for anything missing, counts the days in custody from the arrest date, and never invents a fact: what you have not told it stays as a marked blank. Download it in Word or PDF, and track the case afterwards with <a href="/ecourts-case-status">eCourts case status</a>.</p>`,
     faq: [
       { q: 'Which section of BNSS is used for a bail application?', a: 'Section 480 BNSS for bail before a Magistrate (old Section 437 CrPC), and Section 483 BNSS before the Sessions Court or High Court (old Section 439 CrPC). For a bailable offence, bail is under Section 478 BNSS (old Section 436).' },
@@ -2535,12 +2535,12 @@ Note: To be supported by affidavit of a relative of the accused and Vakalatnama 
     updated: '2026-11-30',
     published: '2026-11-30',
     title: 'Anticipatory Bail Format under Section 482 BNSS | DifAi',
-    description: `Anticipatory bail format under Section 482 BNSS for the Sessions Court or High Court, with every blank marked. ${FREE}`,
+    description: "Anticipatory bail format under Section 482 BNSS for the Sessions Court or High Court, with every blank marked and when it can be sought.",
     h1: 'Anticipatory bail format',
     answer:
       'An anticipatory bail petition asks the court to direct that a person be released on bail if arrested for a non-bailable offence. It is filed under Section 482 of the Bharatiya Nagarik Suraksha Sanhita, 2023 (old Section 438 CrPC), before the Sessions Court or the High Court. Its parts are the cause title, the apprehension of arrest and its basis, the offence, grounds, undertaking and prayer.',
     body: `
-<h2>The format</h2>
+<h2>What does an anticipatory bail petition look like?</h2>
 <pre class="format">IN THE COURT OF THE [PRINCIPAL SESSIONS JUDGE], [PLACE]
 (or: IN THE HIGH COURT OF JUDICATURE AT [MADRAS])
 
@@ -2586,7 +2586,7 @@ Place: [Place]
 Date: [Date]                              Counsel for the Petitioner
 
 Note: To be supported by affidavit.</pre>
-<h2>Parts of an anticipatory bail petition</h2>
+<h2>What are the parts of an anticipatory bail petition?</h2>
 <table>
 <tr><th>Part</th><th>What to write</th></tr>
 <tr><td>Cause title</td><td>The Sessions Court or High Court, the petition number left blank, the crime number and police station, and the petitioner against the State.</td></tr>
@@ -2598,15 +2598,15 @@ Note: To be supported by affidavit.</pre>
 <tr><td>Earlier petitions</td><td>A statement that no other anticipatory bail petition is pending in the same crime.</td></tr>
 <tr><td>Prayer</td><td>A direction that the petitioner be released on bail if arrested in the named crime.</td></tr>
 </table>
-<h2>Anticipatory bail in the Sessions Court or the High Court</h2>
+<h2>Should you file in the Sessions Court or the High Court?</h2>
 <p>Section 482 BNSS gives the power to both the Court of Session and the High Court. The format is the same. Change the court in the cause title. Some offences are excluded: Section 482(4) BNSS bars anticipatory bail for offences under Section 65 and Section 70(2) of the Bharatiya Nyaya Sanhita, 2023, and the SC/ST (Prevention of Atrocities) Act, 1989 has its own bar in Section 18.</p>
-<h2>Anticipatory bail format in the Madras High Court</h2>
+<h2>What changes for anticipatory bail in the Madras High Court?</h2>
 <p>In the Madras High Court, bail and anticipatory bail petitions are filed as Crl.O.P., and the cause title reads "In the High Court of Judicature at Madras". Cases from the southern districts are filed at the Madurai Bench, and the cause title names that Bench. The petition stays in English.</p>
-<h2>Section 482 BNSS is not the old Section 482 CrPC</h2>
+<h2>Is Section 482 BNSS the same as the old Section 482 CrPC?</h2>
 <p>Under the CrPC, Section 482 was the High Court's inherent power, used for quash petitions. Under the BNSS, Section 482 is anticipatory bail, and the inherent power is now Section 528 BNSS. Check the heading of any old precedent before you reuse it.</p>
-<h2>Anticipatory bail format in Word, PDF, Tamil or Hindi</h2>
+<h2>Can you get the anticipatory bail format in Word, PDF, Tamil or Hindi?</h2>
 <p>DifAi gives the finished petition as a Word file and as a PDF. A petition before the Sessions Court can also be translated into any of 11 Indian languages: Hindi, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Bengali, Punjabi, Odia and Assamese. A petition in a High Court stays in English.</p>
-<h2>Draft it in DifAi</h2>
+<h2>How do you draft an anticipatory bail petition in DifAi?</h2>
 <p>Describe the case: the crime number, the sections, and why your client fears arrest. DifAi asks for anything missing, and never invents a fact: what you have not told it stays as a marked blank. Download it in Word or PDF, and follow the hearing dates with <a href="/ecourts-case-status">eCourts case tracking</a>.</p>`,
     faq: [
       { q: 'Under which section is anticipatory bail filed now?', a: 'Section 482 of the Bharatiya Nagarik Suraksha Sanhita, 2023, which replaced Section 438 of the CrPC. Either the Sessions Court or the High Court can hear it.' },
@@ -2626,12 +2626,12 @@ Note: To be supported by affidavit.</pre>
     updated: '2026-11-30',
     published: '2026-11-30',
     title: 'Cheque Bounce Notice Format under Section 138 | DifAi',
-    description: `Cheque bounce notice format under Section 138 NI Act: cheque details, return memo, 15-day demand, blanks marked. ${FREE}`,
+    description: "Cheque bounce notice format under Section 138 NI Act: cheque details, return memo, 15-day demand, and who to serve when the drawer is a company.",
     h1: 'Cheque bounce notice format',
     answer:
       "A cheque bounce notice is the payee's written demand to the drawer under clause (b) of the proviso to Section 138 of the Negotiable Instruments Act, 1881. It must state the debt, the cheque details, the dates of presentation and dishonour, the bank's reason, and a demand for the cheque amount within 15 days of receipt, failing which prosecution will follow.",
     body: `
-<h2>The format</h2>
+<h2>What does a cheque bounce notice look like?</h2>
 <pre class="format">[Name of the advocate]
 Advocate
 [Office address]
@@ -2675,7 +2675,7 @@ Advocate, Enrolment No. [Enrolment number]
 Place: [Place]
 
 Copy kept in my office for future reference and use.</pre>
-<h2>Parts of a cheque bounce notice</h2>
+<h2>What are the parts of a cheque bounce notice?</h2>
 <table>
 <tr><th>Part</th><th>What to write</th></tr>
 <tr><td>Addressee</td><td>The drawer of the cheque, at every known address. If the drawer is a company, send it to the company and also to each director or officer you intend to name in the complaint, as Section 141 makes them liable only in the stated cases.</td></tr>
@@ -2686,11 +2686,11 @@ Copy kept in my office for future reference and use.</pre>
 <tr><td>Demand</td><td>The cheque amount, payable within 15 days of receipt. Keep any claim for interest or costs separate, so the demand for the cheque amount stays clear.</td></tr>
 <tr><td>Consequence</td><td>Prosecution under Section 138 if the amount is not paid within 15 days.</td></tr>
 </table>
-<h2>Time limits</h2>
+<h2>What are the time limits for a cheque bounce notice?</h2>
 <p>The notice must go within 30 days of the return memo, the drawer gets 15 days from receipt to pay, and the complaint is filed within one month after that. The full timeline, with each proviso, is in the guide to the <a href="/cheque-bounce-notice-section-138">cheque bounce notice under Section 138</a>. The <a href="/limitation-calculator">limitation calculator</a> works out each date.</p>
-<h2>Cheque bounce notice format in Word, PDF, Tamil or Hindi</h2>
+<h2>Can you get the cheque bounce notice format in Word, PDF, Tamil or Hindi?</h2>
 <p>DifAi gives the finished notice as a Word file and as a PDF. A cheque bounce notice is not a High Court or Supreme Court filing, so DifAi can also translate it into any of 11 Indian languages: Hindi, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Bengali, Punjabi, Odia and Assamese.</p>
-<h2>Draft it in DifAi</h2>
+<h2>How do you draft a cheque bounce notice in DifAi?</h2>
 <p>Describe the cheque and the debt. DifAi asks for anything missing, such as the date your client received the return memo, writes the amount in words, keeps the payment period at the 15 days Section 138 gives, and never invents a fact: what you have not told it stays as a marked blank. Download the notice in Word or PDF. See <a href="/legal-notice-drafting">legal notice drafting</a>.</p>`,
     faq: [
       { q: 'Can a cheque bounce notice demand interest and costs?', a: 'Section 138 requires a demand for the cheque amount. If you also claim interest or costs, show them separately, so the demand for the cheque amount itself is clear.' },
@@ -2711,12 +2711,12 @@ Copy kept in my office for future reference and use.</pre>
     updated: '2026-11-30',
     published: '2026-11-30',
     title: 'Divorce Petition Format: Mutual and Contested | DifAi',
-    description: `Mutual consent (Section 13B, first and second motion) and contested (Section 13) divorce petition formats. ${FREE}`,
+    description: "Mutual consent (Section 13B, first and second motion) and contested (Section 13) divorce petition formats, and where the wife can file.",
     h1: 'Divorce petition format (mutual consent and contested)',
     answer:
       'A Hindu divorce petition is filed in the Family Court under the Hindu Marriage Act, 1955: jointly under Section 13B for mutual consent, in a first and a second motion, or by one spouse under Section 13 on a ground such as cruelty or desertion. It contains the cause title, marriage details, separation, settlement or grounds, jurisdiction under Section 19, prayer, verification and affidavit.',
     body: `
-<h2>The format</h2>
+<h2>What does a divorce petition look like?</h2>
 <h3>Mutual consent divorce: first motion (Section 13B(1))</h3>
 <pre class="format">IN THE COURT OF THE [PRINCIPAL JUDGE, FAMILY COURT], [CITY]
 F.C.O.P. No. ______ of [Year]
@@ -2875,7 +2875,7 @@ prayer to this Hon'ble Court.
 
 AFFIDAVIT OF THE PETITIONER IN SUPPORT OF THE PETITION
 [as above, by the petitioner alone]</pre>
-<h2>Parts of a divorce petition</h2>
+<h2>What are the parts of a divorce petition?</h2>
 <table>
 <tr><th>Part</th><th>What to write</th></tr>
 <tr><td>Cause title</td><td>The Family Court, the case number left blank for the registry, and the parties. Both spouses are petitioners in a mutual consent petition. In a contested petition one spouse is petitioner and the other is respondent.</td></tr>
@@ -2888,9 +2888,9 @@ AFFIDAVIT OF THE PETITIONER IN SUPPORT OF THE PETITION
 <tr><td>Prayer</td><td>The decree sought under the right sub-section, costs where contested, and further orders.</td></tr>
 <tr><td>Verification and affidavit</td><td>A verification by the petitioner (or both) and a supporting affidavit. A mutual consent petition carries a joint affidavit.</td></tr>
 </table>
-<h2>Divorce petition format in Word, PDF, Tamil or Hindi</h2>
+<h2>Can you get the divorce petition format in Word, PDF, Tamil or Hindi?</h2>
 <p>DifAi gives the finished petition as a Word file and as a PDF. A divorce petition is a Family Court document, so DifAi can also give it in any of 11 Indian languages: Hindi, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Bengali, Punjabi, Odia and Assamese. Use the language your Family Court accepts.</p>
-<h2>Mutual consent, by wife or by husband</h2>
+<h2>Does the format change for mutual consent, or for a petition by the wife or the husband?</h2>
 <ul>
 <li><strong>Mutual consent:</strong> both spouses file one joint petition. After one year of living separately they present the first motion. The second motion is made not earlier than six months and not later than eighteen months after the first petition was presented. The court can waive the six-month wait in suitable cases.</li>
 <li><strong>By the husband or the wife:</strong> either spouse can file a contested petition on the grounds in Section 13(1), such as adultery, cruelty, or desertion for at least two years. A wife has further grounds under Section 13(2).</li>
@@ -2899,7 +2899,7 @@ AFFIDAVIT OF THE PETITIONER IN SUPPORT OF THE PETITION
 <li><strong>Which court:</strong> where a Family Court has been set up, it hears these petitions. Elsewhere they go to the District Court. The case number prefix (such as F.C.O.P. or H.M.O.P.) follows the court's own practice.</li>
 <li><strong>Other marriages:</strong> this format is for marriages under the Hindu Marriage Act. A marriage registered under the Special Marriage Act, 1954 uses Section 28 for mutual consent and Section 27 for the other grounds.</li>
 </ul>
-<h2>Draft it in DifAi</h2>
+<h2>How do you draft a divorce petition in DifAi?</h2>
 <p>Describe the marriage, the separation and the settlement or the incidents, and DifAi drafts the petition and affidavit in this layout. It asks for anything missing, never invents facts, and leaves unknown details as marked blanks. Download it in Word or PDF. See <a href="/legal-drafting-software-india">legal drafting software</a> and track the case later with <a href="/ecourts-case-status">eCourts case status</a>.</p>`,
     faq: [
       { q: 'When can the second motion for mutual consent divorce be filed?', a: 'Not earlier than six months and not later than eighteen months after the first-motion petition was presented, under Section 13B(2) of the Hindu Marriage Act. The court can waive the six-month period in suitable cases.' },
@@ -2919,12 +2919,12 @@ AFFIDAVIT OF THE PETITIONER IN SUPPORT OF THE PETITION
     updated: '2026-11-30',
     published: '2026-11-30',
     title: 'Rent Agreement Format: 11-Month Lease, Word | DifAi',
-    description: `Rent agreement format with term, rent, deposit and notice clauses, plus when a lease must be registered. ${FREE}`,
+    description: "Rent agreement format with term, rent, deposit and notice clauses, when a lease must be registered, and why most run for 11 months.",
     h1: 'Rent agreement format',
     answer:
       'A rent agreement is a lease of a house, flat or shop between the landlord (lessor) and the tenant (lessee) under the Transfer of Property Act, 1882. It states the parties, premises, term, monthly rent, security deposit, escalation, use, maintenance, notice and handover. A lease for more than one year, or from year to year, must be registered under Section 17 of the Registration Act, 1908.',
     body: `
-<h2>The format</h2>
+<h2>What does a rent agreement look like?</h2>
 <pre class="format">RENT AGREEMENT (LEASE DEED)
 
 THIS DEED OF LEASE is made and executed at [Place] on [Date]
@@ -2988,7 +2988,7 @@ LESSOR                                 LESSEE
 WITNESSES (name, parentage and address):
 1. [Witness 1]
 2. [Witness 2]</pre>
-<h2>Parts of a rent agreement</h2>
+<h2>What are the parts of a rent agreement?</h2>
 <table>
 <tr><th>Part</th><th>What to write</th></tr>
 <tr><td>Parties</td><td>Full names, parentage and addresses of the landlord and tenant. For a company tenant, name the company and the officer signing for it.</td></tr>
@@ -3002,18 +3002,18 @@ WITNESSES (name, parentage and address):
 <tr><td>Schedule</td><td>A clear description of the premises, matching the address used for any registration or GST application.</td></tr>
 <tr><td>Signatures and witnesses</td><td>Both parties and two attesting witnesses.</td></tr>
 </table>
-<h2>Rent agreement format in Word, PDF, Tamil or Hindi</h2>
+<h2>Can you get the rent agreement format in Word, PDF, Tamil or Hindi?</h2>
 <p>DifAi gives the finished agreement as a Word file and as a PDF. A rent agreement is not a High Court document, so DifAi can also give it in any of 11 Indian languages: Hindi, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Bengali, Punjabi, Odia and Assamese.</p>
-<h2>Why rent agreements are made for 11 months</h2>
+<h2>Why are rent agreements made for 11 months?</h2>
 <p>Section 17(1)(d) of the Registration Act, 1908 makes registration compulsory for leases from year to year, for any term exceeding one year, or reserving a yearly rent. Section 107 of the Transfer of Property Act says the same kind of lease can be made only by a registered instrument. A lease of 11 months on monthly rent falls outside these, so many landlords and tenants use 11-month agreements and renew them.</p>
 <ul>
 <li>Stamp duty is set by each state and is payable on a lease even when it is not registered.</li>
 <li>Some states have their own tenancy laws that require tenancy agreements to be registered or reported to a rent authority, whatever the term. Check the law where the premises are.</li>
 <li>Notarising an agreement does not take the place of registration where registration is required.</li>
 </ul>
-<h2>Rent agreement for GST registration</h2>
+<h2>Which rent agreement works for GST registration?</h2>
 <p>When a business runs from rented premises, the GST registration application asks for the rent or lease agreement as proof of the principal place of business, along with a document showing the landlord's ownership, such as a property tax receipt, municipal khata copy or electricity bill. Make sure the agreement allows business use and that the address in the schedule matches the address in the application.</p>
-<h2>Draft it in DifAi</h2>
+<h2>How do you draft a rent agreement in DifAi?</h2>
 <p>Give DifAi the parties, the premises, the term and the rent, and it drafts the agreement in this layout. It asks for anything missing, never invents facts, and leaves unknown details as marked blanks. Download it in Word or PDF. If a tenancy later goes wrong, see <a href="/legal-notice-drafting">legal notice drafting</a>.</p>`,
     faq: [
       { q: 'Why is a rent agreement made for 11 months?', a: 'A lease for one year or less on monthly rent is not compulsorily registrable under Section 17(1)(d) of the Registration Act, 1908, so parties often keep the term to 11 months and renew it. Some state tenancy laws still require registration or reporting, and stamp duty is payable either way.' },
@@ -3034,12 +3034,12 @@ WITNESSES (name, parentage and address):
     updated: '2026-11-30',
     published: '2026-11-30',
     title: 'Sale Deed Format for Land and Property | DifAi',
-    description: `Sale deed format in English with title recitals, consideration, possession, covenants and property schedule. ${FREE}`,
+    description: "Sale deed format in English with title recitals, consideration, possession, covenants and property schedule, and the time to register it.",
     h1: 'Sale deed format',
     answer:
       'A sale deed is the registered document that transfers ownership of immovable property from the vendor to the purchaser for a price, under Section 54 of the Transfer of Property Act, 1882. It sets out the parties, the vendor\'s title, the sale consideration and how it was paid, the conveyance, delivery of possession, title covenants and indemnity, the property schedule with boundaries, and the witnesses.',
     body: `
-<h2>The format</h2>
+<h2>What does a sale deed look like?</h2>
 <pre class="format">SALE DEED
 
 THIS DEED OF ABSOLUTE SALE is made and executed at [Place] on
@@ -3113,7 +3113,7 @@ VENDOR                                 PURCHASER
 WITNESSES (name, parentage and address):
 1. [Witness 1]
 2. [Witness 2]</pre>
-<h2>Parts of a sale deed</h2>
+<h2>What are the parts of a sale deed?</h2>
 <table>
 <tr><th>Part</th><th>What to write</th></tr>
 <tr><td>Parties</td><td>Names, parentage, age and addresses of the vendor and purchaser, with the usual "heirs and assigns" clause.</td></tr>
@@ -3126,9 +3126,9 @@ WITNESSES (name, parentage and address):
 <tr><td>Schedule</td><td>Survey or door number, extent, village, taluk, district and four boundaries.</td></tr>
 <tr><td>Execution</td><td>Signatures of vendor and purchaser and two witnesses.</td></tr>
 </table>
-<h2>Sale deed format in Word, PDF, Tamil or Hindi</h2>
+<h2>Can you get the sale deed format in Word, PDF, Tamil or Hindi?</h2>
 <p>DifAi gives the finished deed as a Word file and as a PDF. A sale deed is not a High Court document, so DifAi can also give it in any of 11 Indian languages: Hindi, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Bengali, Punjabi, Odia and Assamese. Check which language the registration office accepts.</p>
-<h2>Registration, land and Tamil Nadu</h2>
+<h2>How is a sale deed registered, including land in Tamil Nadu?</h2>
 <ul>
 <li><strong>Registration is compulsory.</strong> Section 54 of the Transfer of Property Act says a sale of tangible immovable property worth one hundred rupees or more can be made only by a registered instrument. Section 17(1)(b) of the Registration Act, 1908 lists such documents as compulsorily registrable.</li>
 <li><strong>Time to register.</strong> Under Section 23 of the Registration Act, the deed must be presented for registration within four months of execution.</li>
@@ -3136,7 +3136,7 @@ WITNESSES (name, parentage and address):
 <li><strong>Sale deed for land.</strong> Describe agricultural land by survey and sub-division number, extent, village, taluk and district. Some states limit who may buy agricultural land, so check the state law.</li>
 <li><strong>Tamil Nadu.</strong> Recite the patta, and plan to transfer it after registration. Stamp duty and registration fee follow the state's rates, worked on the consideration or the guideline value, whichever is higher.</li>
 </ul>
-<h2>Draft it in DifAi</h2>
+<h2>How do you draft a sale deed in DifAi?</h2>
 <p>Give DifAi the parties, the vendor's title, the price and the property details, and it drafts the deed in this layout. It asks for anything missing, never invents facts, and leaves unknown details as marked blanks. Download it in Word or PDF. See <a href="/legal-drafting-software-india">legal drafting software</a>.</p>`,
     faq: [
       { q: 'Is an agreement for sale the same as a sale deed?', a: 'No. Under Section 54 of the Transfer of Property Act, a contract for sale does not by itself create any interest in the property. Ownership passes only when the registered sale deed is executed.' },
@@ -3157,12 +3157,12 @@ WITNESSES (name, parentage and address):
     updated: '2026-11-30',
     published: '2026-11-30',
     title: 'Power of Attorney Format: General and Special | DifAi',
-    description: `General and special power of attorney formats in English, including a power to sell or manage property. ${FREE}`,
+    description: "General and special power of attorney formats in English, including a power to sell or manage property, and when the power ends.",
     h1: 'Power of attorney format (general and special)',
     answer:
       'A power of attorney is a written instrument by which one person, the executant or principal, appoints another, the attorney, to act in their name. Under the Powers of Attorney Act, 1882, acts the attorney does within the authority given bind the principal. A general power covers a range of affairs; a special power covers one named act, such as selling a property.',
     body: `
-<h2>The format</h2>
+<h2>What does a power of attorney look like?</h2>
 <pre class="format">[GENERAL POWER OF ATTORNEY / SPECIAL POWER OF ATTORNEY TO
  EXECUTE A SALE DEED]
 
@@ -3210,7 +3210,7 @@ WITNESSES (name, parentage and address):
 2. [Witness 2]
 
 [Accepted: ATTORNEY ([Name]), where acceptance is recorded]</pre>
-<h2>Parts of a power of attorney</h2>
+<h2>What are the parts of a power of attorney?</h2>
 <table>
 <tr><th>Part</th><th>What to write</th></tr>
 <tr><td>Title</td><td>General or special, and for a special power, the act it covers.</td></tr>
@@ -3221,9 +3221,9 @@ WITNESSES (name, parentage and address):
 <tr><td>Schedule</td><td>The property, where the powers concern a property.</td></tr>
 <tr><td>Execution</td><td>Signature of the executant and two witnesses.</td></tr>
 </table>
-<h2>Power of attorney format in Word, PDF, Tamil or Hindi</h2>
+<h2>Can you get the power of attorney format in Word, PDF, Tamil or Hindi?</h2>
 <p>DifAi gives the finished power of attorney as a Word file and as a PDF. It is not a High Court document, so DifAi can also give it in any of 11 Indian languages: Hindi, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Bengali, Punjabi, Odia and Assamese.</p>
-<h2>General vs special, and powers for property</h2>
+<h2>How do general and special powers differ, and what about property?</h2>
 <ul>
 <li><strong>General power of attorney:</strong> authorises the attorney to handle a range of matters, such as managing property, banking or conducting cases.</li>
 <li><strong>Special power of attorney:</strong> authorises one act or one transaction, such as selling a named property or appearing in one matter.</li>
@@ -3232,7 +3232,7 @@ WITNESSES (name, parentage and address):
 <li><strong>Executed abroad:</strong> under Section 33, a power signed outside India should be executed before and authenticated by a notary public, a court, or an Indian consul, and then stamped as required once it reaches India.</li>
 <li><strong>Stamp duty</strong> is set by each state and differs for general and special powers.</li>
 </ul>
-<h2>Draft it in DifAi</h2>
+<h2>How do you draft a power of attorney in DifAi?</h2>
 <p>Tell DifAi who is appointing whom and for what, and it drafts the power of attorney in this layout. It asks for anything missing, never invents facts, and leaves unknown details as marked blanks. Download it in Word or PDF. See <a href="/legal-drafting-software-india">legal drafting software</a>.</p>`,
     faq: [
       { q: 'What is the difference between a general and a special power of attorney?', a: 'A general power of attorney lets the attorney act in a range of matters. A special power of attorney is limited to one named act or transaction, such as selling one property.' },
@@ -3252,12 +3252,12 @@ WITNESSES (name, parentage and address):
     updated: '2026-11-30',
     published: '2026-11-30',
     title: 'Consumer Complaint Format and Limitation Period | DifAi',
-    description: `Consumer complaint format for the District Commission under the Consumer Protection Act 2019, with time limit. ${FREE}`,
+    description: "Consumer complaint format for the District Commission under the Consumer Protection Act 2019, with the time limit and where to file.",
     h1: 'Consumer complaint format',
     answer:
       'A consumer complaint is filed before the District Consumer Disputes Redressal Commission under Section 35 of the Consumer Protection Act, 2019, within two years of the cause of action (Section 69). It names the complainant and opposite party, shows the complainant is a consumer, describes the transaction and the defect or deficiency, states jurisdiction and limitation, and prays for refund, replacement or compensation.',
     body: `
-<h2>The format</h2>
+<h2>What does a consumer complaint look like?</h2>
 <pre class="format">BEFORE THE DISTRICT CONSUMER DISPUTES REDRESSAL COMMISSION,
 [DISTRICT]
 C.C. No. ______ of [Year]
@@ -3334,7 +3334,7 @@ ____________, 20____.
 DEPONENT
 BEFORE ME,
 ADVOCATE / NOTARY PUBLIC</pre>
-<h2>Parts of a consumer complaint</h2>
+<h2>What are the parts of a consumer complaint?</h2>
 <table>
 <tr><th>Part</th><th>What to write</th></tr>
 <tr><td>Cause title</td><td>The District Commission, the complaint number left blank, the complainant and the opposite party.</td></tr>
@@ -3348,16 +3348,16 @@ ADVOCATE / NOTARY PUBLIC</pre>
 <tr><td>Relief and prayer</td><td>Refund, replacement or repair, and compensation with its basis, plus costs.</td></tr>
 <tr><td>Affidavit</td><td>An affidavit of the complainant supporting the complaint.</td></tr>
 </table>
-<h2>Consumer complaint format in Word, PDF, Tamil or Hindi</h2>
+<h2>Can you get the consumer complaint format in Word, PDF, Tamil or Hindi?</h2>
 <p>DifAi gives the finished complaint as a Word file and as a PDF. A District Commission complaint is not a High Court document, so DifAi can also give it in any of 11 Indian languages: Hindi, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Bengali, Punjabi, Odia and Assamese. Use the language the Commission accepts.</p>
-<h2>Limitation period and where to file</h2>
+<h2>What is the limitation period, and where do you file?</h2>
 <ul>
 <li><strong>Limitation:</strong> under Section 69(1), a complaint must be filed within two years from the date on which the cause of action arose. Under Section 69(2), a later complaint can be admitted if the complainant shows sufficient cause, and the Commission records its reasons for condoning the delay.</li>
 <li><strong>Pecuniary jurisdiction:</strong> it depends on the value of the goods or services paid as consideration, not on the compensation claimed. The limits for the District, State and National Commissions are set by Central Government rules and have been revised before, so check the current pecuniary limits before filing.</li>
 <li><strong>Territorial jurisdiction:</strong> under Section 34(2), file where the opposite party resides, carries on business or has a branch office, where the cause of action arose, or where the complainant resides or personally works for gain.</li>
 <li><strong>Who is a consumer:</strong> a buyer for a commercial purpose is not a consumer under Section 2(7), but goods or services used only to earn a livelihood by self-employment are not a commercial purpose. Online purchases are covered.</li>
 </ul>
-<h2>Draft it in DifAi</h2>
+<h2>How do you draft a consumer complaint in DifAi?</h2>
 <p>Describe what was bought, what went wrong and what the opposite party said, and DifAi drafts the complaint and affidavit in this layout. It asks for anything missing, never invents facts, and leaves unknown details as marked blanks. Download it in Word or PDF, and check the deadline with the <a href="/limitation-calculator">limitation calculator</a>. To send a notice first, see <a href="/legal-notice-drafting">legal notice drafting</a>.</p>`,
     faq: [
       { q: 'What is the limitation period for a consumer complaint?', a: 'Two years from the date on which the cause of action arose, under Section 69(1) of the Consumer Protection Act, 2019. A late complaint can be admitted under Section 69(2) if sufficient cause is shown and the Commission records its reasons.' },
@@ -3377,12 +3377,12 @@ ADVOCATE / NOTARY PUBLIC</pre>
     updated: '2026-11-30',
     published: '2026-11-30',
     title: 'Plaint Format under CPC Order VII Rule 1 | DifAi',
-    description: `Plaint format under Order VII Rule 1 CPC: cause title, cause of action, jurisdiction, limitation, prayer. ${FREE}`,
+    description: "Plaint format under Order VII Rule 1 CPC: cause title, cause of action, jurisdiction, limitation and prayer, and whether it needs an affidavit.",
     h1: 'Plaint format for a civil suit',
     answer:
       'A plaint is the written statement of claim that starts a civil suit, presented under Section 26 and Order VII Rule 1 of the Code of Civil Procedure, 1908. It contains the cause title, the parties, the facts, the cause of action with date and place, jurisdiction, limitation, valuation and court fee, the prayer, a verification, a list of documents and a supporting affidavit.',
     body: `
-<h2>The format</h2>
+<h2>What does a plaint look like?</h2>
 <p>This is the order DifAi uses for a suit for recovery of money in a District Munsif, Subordinate Judge or District Court. Every fact is a [bracketed] blank.</p>
 <pre class="format">IN THE COURT OF THE [PRINCIPAL DISTRICT MUNSIF / SUBORDINATE JUDGE / DISTRICT JUDGE], [PLACE]
 
@@ -3480,7 +3480,7 @@ LIST OF DOCUMENTS
 2. [Date]  [Description of the document]  [Original / Copy]
 
 [The plaint is supported by an affidavit of the plaintiff.]</pre>
-<h2>Parts of a plaint</h2>
+<h2>What are the parts of a plaint?</h2>
 <table>
 <tr><th>Part</th><th>What to write</th></tr>
 <tr><td>Cause title</td><td>The court, the suit number left blank, and each party's name, parentage, age, occupation and address. A firm or company is shown with its place of business and the person who represents it.</td></tr>
@@ -3493,13 +3493,13 @@ LIST OF DOCUMENTS
 <tr><td>Verification</td><td>Under Order VI Rule 15: which paras are true to knowledge and which on information, signed with place and date.</td></tr>
 <tr><td>List of documents and affidavit</td><td>The documents relied on (Order VII Rule 14) and the affidavit in support of the pleading (Order VI Rule 15(4)).</td></tr>
 </table>
-<h2>Plaint for recovery of money</h2>
+<h2>What does a plaint for recovery of money need?</h2>
 <p>A money suit must show the arithmetic: principal plus interest must equal the total claimed. An agreed rate of interest is pleaded with the document that fixes it. If the defendant is the Government or a public officer, plead the Section 80 CPC notice. A commercial dispute of Rs. 3,00,000 or more goes to the Commercial Court, needs pre-institution mediation under Section 12A of the Commercial Courts Act, 2015 unless urgent interim relief is sought, and carries a statement of truth. See the <a href="/limitation-period-money-recovery-suit">limitation period for a money recovery suit</a> and the <a href="/section-80-cpc-notice">Section 80 CPC notice</a> guide.</p>
-<h2>Summary suit plaint under Order XXXVII</h2>
+<h2>What changes in a summary suit plaint under Order XXXVII?</h2>
 <p>A summary suit is a different skeleton. It lies in the courts Order XXXVII covers, on a bill of exchange, hundi or promissory note, or for a debt or liquidated sum payable under a written contract, an enactment or a guarantee. The plaint must say it is filed under Order XXXVII, that no relief outside the Order is claimed, and carry the words "(Under Order XXXVII of the Code of Civil Procedure, 1908)" below the suit number. The defendant cannot defend without leave of the court. DifAi drafts summary suits as a separate format.</p>
-<h2>Plaint format in Word, PDF, Tamil or Hindi</h2>
+<h2>Can you get the plaint format in Word, PDF, Tamil or Hindi?</h2>
 <p>DifAi gives the finished plaint as a Word file and as a PDF. A plaint for a District Munsif, Subordinate Judge or District Court can be translated into any of 11 Indian languages: Hindi, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Bengali, Punjabi, Odia and Assamese. A suit filed on the original side of a High Court stays in English.</p>
-<h2>Draft it in DifAi</h2>
+<h2>How do you draft a plaint in DifAi?</h2>
 <p>Describe the transaction in plain words. DifAi asks for what is missing, checks limitation and the account arithmetic, and never invents facts: a detail you have not given stays as a marked blank. Download the plaint in Word or PDF. See <a href="/plaint-drafting">plaint drafting</a>.</p>`,
     faq: [
       { q: 'Which provision governs the contents of a plaint?', a: 'Order VII Rule 1 of the Code of Civil Procedure, 1908. It lists the court, the parties, the facts of the cause of action and when it arose, jurisdiction, the relief, any set-off, and the valuation for jurisdiction and court fee.' },
@@ -3521,12 +3521,12 @@ LIST OF DOCUMENTS
     updated: '2026-11-30',
     published: '2026-11-30',
     title: 'Written Statement Format under CPC Order VIII | DifAi',
-    description: `Written statement format under Order VIII CPC: preliminary objections, para-wise reply, pleas, verification. ${FREE}`,
+    description: "Written statement format under Order VIII CPC: preliminary objections, para-wise reply, pleas and verification, with the time limit to file.",
     h1: 'Written statement format under Order VIII CPC',
     answer:
       "A written statement is the defendant's reply to a plaint, filed under Order VIII of the Code of Civil Procedure, 1908, within 30 days of service of summons. It contains the cause title, preliminary objections, a para-wise reply to every paragraph of the plaint, additional pleas, any set-off or counter-claim, the prayer to dismiss the suit, and a verification.",
     body: `
-<h2>The format</h2>
+<h2>What does a written statement look like?</h2>
 <p>DifAi builds the written statement against the plaint: the reply on merits follows the plaint's own paragraph numbers, so no paragraph is left unanswered.</p>
 <pre class="format">IN THE COURT OF THE [PRINCIPAL DISTRICT MUNSIF / SUBORDINATE JUDGE / DISTRICT JUDGE], [PLACE]
 
@@ -3604,7 +3604,7 @@ LIST OF DOCUMENTS RELIED ON BY THE DEFENDANT
 
 [The written statement is supported by an affidavit of the
  defendant.]</pre>
-<h2>Parts of a written statement</h2>
+<h2>What are the parts of a written statement?</h2>
 <table>
 <tr><th>Part</th><th>What to write</th></tr>
 <tr><td>Cause title</td><td>The same court, suit number and parties as the plaint. Say which defendant is filing.</td></tr>
@@ -3616,15 +3616,15 @@ LIST OF DOCUMENTS RELIED ON BY THE DEFENDANT
 <tr><td>Verification and affidavit</td><td>Under Order VI Rule 15: which parts are true to knowledge and which on legal advice, with an affidavit in support.</td></tr>
 <tr><td>Documents</td><td>A list of the documents the defendant relies on, filed with the written statement (Order VIII Rule 1A).</td></tr>
 </table>
-<h2>Time limit to file a written statement</h2>
+<h2>What is the time limit to file a written statement?</h2>
 <p>Order VIII Rule 1 CPC gives 30 days from service of summons. The court may allow up to 90 days for reasons recorded in writing. In a commercial suit the limit is 120 days, and the defendant loses the right to file after that. A late written statement should explain the delay. DifAi's <a href="/limitation-calculator">limitation calculator</a> tracks these deadlines.</p>
-<h2>Written statement in a family court</h2>
+<h2>What changes in a family court?</h2>
 <p>Under Section 10 of the Family Courts Act, 1984, the Code of Civil Procedure applies to suits and proceedings in a Family Court, except maintenance proceedings, which follow criminal procedure. So the respondent's reply to a matrimonial petition follows the same structure: preliminary objections, a para-wise reply to the petition, the respondent's own version, prayer and verification. The parties are styled petitioner and respondent, and the reply is often titled a counter statement.</p>
-<h2>Written statement in a partition suit</h2>
+<h2>What changes in a partition suit?</h2>
 <p>In a partition suit the reply usually turns on four points. Admit or deny the family tree and each party's share. Go through the schedule of properties item by item and say which are joint and which are self-acquired. Plead any earlier partition, oral or by deed, and any sale already made. A defendant who wants his own share divided may ask for it in the written statement, paying the court fee his State's law requires.</p>
-<h2>Written statement format in Word, PDF, Tamil or Hindi</h2>
+<h2>Can you get the written statement format in Word, PDF, Tamil or Hindi?</h2>
 <p>DifAi gives the finished written statement as a Word file and as a PDF. For a District Munsif, Subordinate Judge, District Court or Family Court, it can be translated into any of 11 Indian languages: Hindi, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Bengali, Punjabi, Odia and Assamese. A written statement in a suit on the original side of a High Court stays in English.</p>
-<h2>Draft it in DifAi</h2>
+<h2>How do you draft a written statement in DifAi?</h2>
 <p>Upload or describe the plaint and tell DifAi your client's version. It drafts a reply for every plaint paragraph, asks for what is missing and never invents facts: any detail you have not given stays as a marked blank. Download it in Word or PDF. See <a href="/plaint-drafting">civil pleadings in DifAi</a>.</p>`,
     faq: [
       { q: 'What is the time limit to file a written statement?', a: '30 days from service of summons under Order VIII Rule 1 CPC, extendable up to 90 days for reasons recorded in writing. In a commercial suit the outer limit is 120 days.' },
@@ -3646,12 +3646,12 @@ LIST OF DOCUMENTS RELIED ON BY THE DEFENDANT
     updated: '2026-11-30',
     published: '2026-11-30',
     title: 'Writ Petition Format under Article 226 | DifAi',
-    description: `Writ petition format under Article 226: High Court cause title, facts, lettered grounds, prayer, affidavit. ${FREE}`,
+    description: "Writ petition format under Article 226: High Court cause title, facts, lettered grounds, prayer and affidavit, and writs against private persons.",
     h1: 'Writ petition format under Article 226',
     answer:
       'A writ petition under Article 226 of the Constitution of India asks a High Court to issue a writ, order or direction against the State or a public authority. It contains the cause title, the parties, the facts, the impugned order, lettered grounds, an averment on alternative remedy, a declaration that no similar petition is filed, the prayer, and a supporting affidavit.',
     body: `
-<h2>The format</h2>
+<h2>What does a writ petition look like?</h2>
 <p>This is the order DifAi uses, shown with the Madras High Court heading. For another High Court, use that Court's own heading and case type.</p>
 <pre class="format">IN THE HIGH COURT OF JUDICATURE AT MADRAS
 [(MADURAI BENCH), if filed at Madurai]
@@ -3756,7 +3756,7 @@ and signed [his / her] name in my presence.          DEPONENT
 
 BEFORE ME,
 [ADVOCATE / NOTARY PUBLIC]</pre>
-<h2>Parts of a writ petition</h2>
+<h2>What are the parts of a writ petition?</h2>
 <table>
 <tr><th>Part</th><th>What to write</th></tr>
 <tr><td>Cause title</td><td>The High Court, its jurisdiction side and bench, the case type and the parties. Authorities come first, private parties last.</td></tr>
@@ -3769,7 +3769,7 @@ BEFORE ME,
 <tr><td>Prayer</td><td>The specific writ and the exact order sought. Interim relief goes in a separate application.</td></tr>
 <tr><td>Verification and affidavit</td><td>The petitioner verifies the petition and swears an affidavit in support.</td></tr>
 </table>
-<h2>Which writ to ask for</h2>
+<h2>Which writ should you ask for?</h2>
 <table>
 <tr><th>Writ</th><th>Used when</th></tr>
 <tr><td>Habeas corpus</td><td>A person is held in unlawful detention.</td></tr>
@@ -3778,11 +3778,11 @@ BEFORE ME,
 <tr><td>Prohibition</td><td>To stop a lower court or tribunal from acting without jurisdiction.</td></tr>
 <tr><td>Quo warranto</td><td>A person holds a public office without legal authority.</td></tr>
 </table>
-<h2>Writ petition format for the Madras High Court</h2>
+<h2>What changes for a writ petition in the Madras High Court?</h2>
 <p>The heading is "IN THE HIGH COURT OF JUDICATURE AT MADRAS", with "(SPECIAL ORIGINAL JURISDICTION)" below it, and "(MADURAI BENCH)" added for a case filed at Madurai. A writ petition is numbered W.P. No. ___ of [year], and a habeas corpus petition H.C.P. No. ___ of [year]. Article 226(2) lets a High Court hear a petition where the cause of action arises wholly or partly within its territory, even if the authority sits outside it.</p>
-<h2>Writ petition format in Word, PDF, Tamil or Hindi</h2>
+<h2>Can you get the writ petition format in Word, PDF, Tamil or Hindi?</h2>
 <p>DifAi gives the finished writ petition as a Word file and as a PDF. A writ petition is a High Court document, so it stays in English. Translation into the 11 Indian languages DifAi supports is for district-court and other non-High-Court documents only.</p>
-<h2>Draft it in DifAi</h2>
+<h2>How do you draft a writ petition in DifAi?</h2>
 <p>Describe what the authority did and what your client wants. DifAi checks that the writ matches the relief, asks for what is missing, such as the order number and date or the alternative-remedy point, and never invents facts: any detail you have not given stays as a marked blank. Download it in Word or PDF, then track the case through <a href="/ecourts-case-status">eCourts case status</a>. See <a href="/legal-drafting-software-india">legal drafting software</a>.</p>`,
     faq: [
       { q: 'Under which article is a writ petition filed in a High Court?', a: 'Article 226 of the Constitution of India. It lets a High Court issue directions, orders or writs, including habeas corpus, mandamus, prohibition, quo warranto and certiorari, to enforce fundamental rights and for any other purpose.' },
@@ -3802,12 +3802,12 @@ BEFORE ME,
     updated: '2026-11-30',
     published: '2026-11-30',
     title: 'Vakalatnama Format: Civil, Criminal, High Court | DifAi',
-    description: `Vakalatnama format for civil, criminal and High Court cases: appointment, powers, certificate, acceptance. ${FREE}`,
+    description: "Vakalatnama format for civil, criminal and High Court cases: appointment, powers, certificate and acceptance, and how long it stays valid.",
     h1: 'Vakalatnama format for civil and criminal courts',
     answer:
       'A vakalatnama is the written authority by which a party appoints an advocate to appear and act in a case. In civil courts it is filed under Order III Rule 4 of the Code of Civil Procedure, 1908. It names the court, case and parties, the advocate appointed and the powers given, and carries the client signature, a certificate, and the advocate acceptance with enrolment number.',
     body: `
-<h2>The format</h2>
+<h2>What does a vakalatnama look like?</h2>
 <p>This is the civil form DifAi uses for a District Munsif, Subordinate Judge or District Court in Tamil Nadu. The criminal and Small Causes forms differ as shown below.</p>
 <pre class="format">IN THE COURT OF THE [NAME OF THE COURT], [PLACE]
 
@@ -3856,7 +3856,7 @@ IN THE COURT OF THE [NAME OF THE COURT], [PLACE]
 [Client]  Versus  [Opposite party]
 VAKALAT
 [Name of the advocate], Advocate for the [party]</pre>
-<h2>Parts of a vakalatnama</h2>
+<h2>What are the parts of a vakalatnama?</h2>
 <table>
 <tr><th>Part</th><th>What to write</th></tr>
 <tr><td>Cause title</td><td>The court, the case number (blank for a fresh case) and the parties with their roles.</td></tr>
@@ -3868,20 +3868,20 @@ VAKALAT
 <tr><td>Acceptance</td><td>The advocate's acceptance, address for service, Bar Council enrolment number and contact details.</td></tr>
 <tr><td>Backing sheet</td><td>The court, case number, parties and the advocate's name on the outer sheet.</td></tr>
 </table>
-<h2>Vakalatnama for a district court in Tamil Nadu</h2>
+<h2>What does a district court vakalatnama in Tamil Nadu need?</h2>
 <ul>
 <li><strong>Civil courts:</strong> the form above, titled VAKALAT, with "Dated at", a read-out certificate and the ACCEPTED address for service.</li>
 <li><strong>Criminal courts:</strong> titled VAKALATNAMA. The client is the petitioner, accused or complainant. The advocate is appointed to appear and plead, and to accept service of notices until disposal of the case. The certificate says the contents were read over and explained in the State language, and a details block records the advocate's enrolment number and the client's name, ID number, mobile and address.</li>
 <li><strong>Court of Small Causes, Chennai:</strong> titled VAKALAT, with a clause stating the fee and a declaration by both client and advocate that no counter-agreement on fees has been made.</li>
 </ul>
 <p>Affix the Advocates' Welfare Fund stamp where the State's welfare fund law requires one.</p>
-<h2>Vakalatnama in criminal cases</h2>
+<h2>What changes in criminal cases?</h2>
 <p>The Code of Civil Procedure does not govern criminal courts. An accused has the right to be defended by an advocate of choice under Section 340 of the Bharatiya Nagarik Suraksha Sanhita, 2023 (old Section 303 CrPC), and the vakalatnama follows the criminal court's form. Use it for bail applications, discharge, quash petitions and trials.</p>
-<h2>Vakalatnama for the High Court</h2>
+<h2>What changes for the High Court?</h2>
 <p>A High Court vakalatnama has the same parts, with the High Court's heading and its case type, such as W.P., C.R.P. or Crl.O.P. Follow the High Court's own rules and form for any extra details it requires. Where an advocate is already on record, a fresh vakalat by a new advocate usually needs the earlier advocate's no-objection or the court's leave, because under Order III Rule 4(2) an appointment continues until it is ended with the court's leave.</p>
-<h2>Vakalatnama format in Word, PDF, Tamil or Hindi</h2>
+<h2>Can you get the vakalatnama format in Word, PDF, Tamil or Hindi?</h2>
 <p>DifAi gives the finished vakalatnama as a Word file and as a PDF. A vakalatnama for a district or other non-High-Court court can be translated into any of 11 Indian languages: Hindi, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Bengali, Punjabi, Odia and Assamese. A High Court vakalatnama stays in English.</p>
-<h2>Draft it in DifAi</h2>
+<h2>How do you draft a vakalatnama in DifAi?</h2>
 <p>Tell DifAi the court, the case and the client. It picks the civil, criminal or Small Causes form, asks for what is missing, such as the enrolment number, and never invents facts: any detail you have not given stays as a marked blank. Download it in Word or PDF, and track the case in your <a href="/case-management-software-for-advocates">case management</a> list.</p>`,
     faq: [
       { q: 'Which provision governs a vakalatnama in a civil case?', a: 'Order III Rule 4 of the Code of Civil Procedure, 1908. The appointment must be in writing, signed by the party, and filed in court.' },
@@ -3902,12 +3902,12 @@ VAKALAT
     updated: '2026-11-30',
     published: '2026-11-30',
     title: 'Affidavit Format for Court, with Verification | DifAi',
-    description: `Affidavit format for an Indian court: deponent details, numbered facts, prayer, verification, attestation. ${FREE}`,
+    description: "Affidavit format for an Indian court: deponent details, numbered facts, prayer, verification and attestation, and who can attest it.",
     h1: 'Affidavit format for court',
     answer:
       'An affidavit is a written statement of facts sworn or affirmed before an authorised person. In civil courts, Order XIX of the Code of Civil Procedure, 1908 lets facts be proved by affidavit, and Section 139 says who may administer the oath. It contains the cause title, the deponent details, numbered facts, the prayer, a verification and the attestation.',
     body: `
-<h2>The format</h2>
+<h2>What does an affidavit look like?</h2>
 <p>This is the order DifAi uses for an affidavit filed in a pending suit or petition, such as one in support of an interlocutory application.</p>
 <pre class="format">IN THE COURT OF THE [NAME OF THE COURT], [PLACE]
 
@@ -3963,7 +3963,7 @@ on this [date] and signed            )
 BEFORE ME
 
 [Advocate / Notary Public / Oath Commissioner]</pre>
-<h2>Parts of an affidavit</h2>
+<h2>What are the parts of an affidavit?</h2>
 <table>
 <tr><th>Part</th><th>What to write</th></tr>
 <tr><td>Cause title</td><td>The court, the application and main case numbers, and the parties. A standalone affidavit for an authority has no cause title.</td></tr>
@@ -3975,13 +3975,13 @@ BEFORE ME
 <tr><td>Verification</td><td>That the contents are true to knowledge and information and nothing material is concealed, with place and date.</td></tr>
 <tr><td>Attestation</td><td>Sworn or affirmed before an advocate, notary or oath commissioner, who signs under "BEFORE ME".</td></tr>
 </table>
-<h2>The verification clause</h2>
+<h2>What should the verification clause say?</h2>
 <p>The verification is the deponent's statement, at the foot, that the contents are true. Separate what is from personal knowledge and what is from information or records, and name the source. A plaint or written statement carries its own verification under Order VI Rule 15 CPC, and Rule 15(4) adds a supporting affidavit. A false statement in an affidavit can be prosecuted as false evidence.</p>
-<h2>Affidavit for name change and other purposes</h2>
+<h2>Can the format be used for a name change and other purposes?</h2>
 <p>Affidavits are also sworn for use outside a pending case: a name change, correction of a name or date of birth in a record, or before a Tahsildar, Sub-Registrar or bank. These have no cause title and are addressed to the authority. DifAi drafts these on request from the facts you give.</p>
-<h2>Affidavit format in Word, PDF, Tamil or Hindi</h2>
+<h2>Can you get the affidavit format in Word, PDF, Tamil or Hindi?</h2>
 <p>DifAi gives the finished affidavit as a Word file and as a PDF. An affidavit for a district court or a non-court authority can be translated into any of 11 Indian languages: Hindi, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Bengali, Punjabi, Odia and Assamese. An affidavit filed in a High Court or the Supreme Court stays in English.</p>
-<h2>Draft it in DifAi</h2>
+<h2>How do you draft an affidavit in DifAi?</h2>
 <p>Describe the facts and the case the affidavit is for. DifAi numbers the paragraphs, asks for what is missing, such as the deponent's age or the authority to swear, and never invents facts: any detail you have not given stays as a marked blank. Download it in Word or PDF. See <a href="/legal-drafting-software-india">legal drafting software</a> and <a href="/plaint-drafting">plaint drafting</a>.</p>`,
     faq: [
       { q: 'Who can attest an affidavit for court?', a: 'Under Section 139 CPC, an oath on an affidavit may be administered by a court or magistrate, a notary, or an officer or other person the High Court or another empowered court appoints, such as an oath commissioner.' },
@@ -4234,12 +4234,12 @@ BEFORE ME
     updated: '2026-11-30',
     published: '2026-11-30',
     title: 'Will Format in India: Last Will and Testament | DifAi',
-    description: `Will format in English with sound-mind declaration, bequests, residue, executor, schedule and attestation. ${FREE}`,
+    description: "Will format in English with sound-mind declaration, bequests, residue, executor, schedule and attestation, and how many witnesses it needs.",
     h1: 'Will format (last will and testament)',
     answer:
       'A will is a legal declaration of how a person wants their property to pass after death. Under Section 63 of the Indian Succession Act, 1925, the testator signs it and at least two witnesses attest it. It contains the testator\'s details, a sound-mind declaration, revocation of earlier wills, the bequests, the residue clause, the executor, a property schedule and the attestation.',
     body: `
-<h2>The format</h2>
+<h2>What does a will look like?</h2>
 <pre class="format">WILL
 
 I, [Name of the testator], [S/o, D/o or W/o] [name of parent or
@@ -4292,7 +4292,7 @@ witness.
 WITNESSES (name, parentage and address):
 1. [Witness 1]
 2. [Witness 2]</pre>
-<h2>Parts of a will</h2>
+<h2>What are the parts of a will?</h2>
 <table>
 <tr><th>Part</th><th>What to write</th></tr>
 <tr><td>Testator</td><td>Full name, parentage, age and address, with the place and date of the will.</td></tr>
@@ -4305,9 +4305,9 @@ WITNESSES (name, parentage and address):
 <tr><td>Schedule</td><td>Each property described clearly enough to identify it: survey or door number for land, account numbers for deposits.</td></tr>
 <tr><td>Signature and attestation</td><td>The testator\'s signature and at least two attesting witnesses with their addresses.</td></tr>
 </table>
-<h2>Will format in Word, PDF, Tamil or Hindi</h2>
+<h2>Can you get the will format in Word, PDF, Tamil or Hindi?</h2>
 <p>DifAi gives the finished will as a Word file and as a PDF. A will is not a High Court document, so DifAi can also give it in any of 11 Indian languages: Hindi, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Bengali, Punjabi, Odia and Assamese. Make sure the testator understands the language the will is written in.</p>
-<h2>Execution, registration and codicils</h2>
+<h2>How is a will signed and registered, and what is a codicil?</h2>
 <ul>
 <li><strong>Who can make a will:</strong> any person of sound mind who is not a minor (Section 59, Indian Succession Act, 1925).</li>
 <li><strong>Signing:</strong> the testator signs or puts a mark on the will, or another person signs in the testator\'s presence and by the testator\'s direction (Section 63).</li>
@@ -4318,7 +4318,7 @@ WITNESSES (name, parentage and address):
 <li><strong>Changing the will:</strong> a will can be revoked or altered by the testator at any time while competent to dispose of the property (Section 62). A later will should revoke the earlier one in clear words.</li>
 <li><strong>Muslim wills</strong> are governed by Muslim personal law, not by the attestation rules above.</li>
 </ul>
-<h2>Draft it in DifAi</h2>
+<h2>How do you draft a will in DifAi?</h2>
 <p>Tell DifAi who is making the will, who gets which property, the executor and the witnesses, and it drafts the will in this layout. It asks for anything missing, never invents facts, and leaves unknown details as marked blanks. Download it in Word or PDF. See <a href="/legal-drafting-software-india">legal drafting software</a>.</p>`,
     faq: [
       { q: 'How many witnesses does a will need in India?', a: 'At least two. Under Section 63 of the Indian Succession Act, 1925, each witness must see the testator sign, or receive the testator\'s acknowledgment of the signature, and must sign in the testator\'s presence.' },
@@ -4339,12 +4339,12 @@ WITNESSES (name, parentage and address):
     updated: '2026-11-30',
     published: '2026-11-30',
     title: 'Gift Deed Format for Property in India | DifAi',
-    description: `Gift deed format for immovable property with title recital, gift, acceptance, possession and schedule. ${FREE}`,
+    description: "Gift deed format for immovable property with title recital, gift, acceptance, possession and schedule, and whether it is valid unregistered.",
     h1: 'Gift deed format',
     answer:
       'A gift deed transfers property from a donor to a donee voluntarily and without consideration. Under Sections 122 and 123 of the Transfer of Property Act, 1882, a gift of immovable property needs a registered deed signed by the donor, attested by at least two witnesses and accepted in the donor\'s lifetime. It sets out the parties, relationship, title, gift, acceptance, possession and schedule.',
     body: `
-<h2>The format</h2>
+<h2>What does a gift deed look like?</h2>
 <pre class="format">GIFT DEED
 
 THIS DEED OF GIFT is made and executed at [Place] on [Date] BY
@@ -4411,7 +4411,7 @@ DONOR                                  DONEE (gift accepted)
 WITNESSES (name, parentage and address):
 1. [Witness 1]
 2. [Witness 2]</pre>
-<h2>Parts of a gift deed</h2>
+<h2>What are the parts of a gift deed?</h2>
 <table>
 <tr><th>Part</th><th>What to write</th></tr>
 <tr><td>Parties</td><td>Names, parentage, age and addresses of the donor and donee.</td></tr>
@@ -4424,9 +4424,9 @@ WITNESSES (name, parentage and address):
 <tr><td>Market value</td><td>The value of the property, which the registration office uses for stamp duty.</td></tr>
 <tr><td>Schedule and execution</td><td>Property description with four boundaries, signatures of donor and donee, and two witnesses.</td></tr>
 </table>
-<h2>Gift deed format in Word, PDF, Tamil or Hindi</h2>
+<h2>Can you get the gift deed format in Word, PDF, Tamil or Hindi?</h2>
 <p>DifAi gives the finished deed as a Word file and as a PDF. A gift deed is not a High Court document, so DifAi can also give it in any of 11 Indian languages: Hindi, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Bengali, Punjabi, Odia and Assamese. Check which language the registration office accepts.</p>
-<h2>Registration, acceptance and family gifts</h2>
+<h2>What about registration, acceptance and gifts within the family?</h2>
 <ul>
 <li><strong>Registration is compulsory for immovable property.</strong> Section 123 of the Transfer of Property Act requires a registered instrument signed by or on behalf of the donor and attested by at least two witnesses. Section 17(1)(a) of the Registration Act, 1908 lists instruments of gift of immovable property as compulsorily registrable.</li>
 <li><strong>Acceptance in the donor\'s lifetime.</strong> Under Section 122, the donee must accept while the donor is alive and still capable of giving. If the donee dies before accepting, the gift is void.</li>
@@ -4437,7 +4437,7 @@ WITNESSES (name, parentage and address):
 <li><strong>Gift from father to son, daughter or spouse:</strong> the layout is the same; recite the relationship. Stamp duty is set by each State, and many States charge a lower rate for gifts within the family.</li>
 <li><strong>Muslim law gifts (hiba)</strong> follow their own rules, which Section 129 saves.</li>
 </ul>
-<h2>Draft it in DifAi</h2>
+<h2>How do you draft a gift deed in DifAi?</h2>
 <p>Give DifAi the donor, the donee, their relationship, the donor\'s title and the property details, and it drafts the gift deed in this layout. It asks for anything missing, never invents facts, and leaves unknown details as marked blanks. Download it in Word or PDF. See <a href="/legal-drafting-software-india">legal drafting software</a>.</p>`,
     faq: [
       { q: 'Is a gift deed valid without registration?', a: 'Not for immovable property. Section 123 of the Transfer of Property Act requires a registered deed attested by at least two witnesses. Movable property can also be gifted by delivery.' },
@@ -4458,12 +4458,12 @@ WITNESSES (name, parentage and address):
     updated: '2026-11-30',
     published: '2026-11-30',
     title: 'Partnership Deed Format for a Firm | DifAi',
-    description: `Partnership deed format with firm name, capital, profit sharing, working partners, banking, accounts and disputes. ${FREE}`,
+    description: "Partnership deed format with firm name, capital, profit sharing, working partners, banking, accounts and disputes, and whether to register.",
     h1: 'Partnership deed format',
     answer:
       'A partnership deed is the written agreement that sets the terms of a firm under the Indian Partnership Act, 1932. It records the firm name, partners, business, place of business, commencement and duration, capital, profit-sharing ratio, working partners\' remuneration, banking, books of account, duties and dispute resolution. The firm may then be registered with the Registrar of Firms under Section 58.',
     body: `
-<h2>The format</h2>
+<h2>What does a partnership deed look like?</h2>
 <pre class="format">DEED OF PARTNERSHIP
 
 THIS DEED OF PARTNERSHIP is made and executed at [Place] on
@@ -4534,7 +4534,7 @@ and at the place first above written, in the presence of:
 WITNESSES (name, parentage and address):
 1. [Witness 1]
 2. [Witness 2]</pre>
-<h2>Parts of a partnership deed</h2>
+<h2>What are the parts of a partnership deed?</h2>
 <table>
 <tr><th>Part</th><th>What to write</th></tr>
 <tr><td>Partners</td><td>Full name, parentage, age and address of each partner. There must be at least two.</td></tr>
@@ -4548,9 +4548,9 @@ WITNESSES (name, parentage and address):
 <tr><td>Accounts, duties and disputes</td><td>Books of account and accounting year, limits on partners\' powers, and arbitration.</td></tr>
 <tr><td>Execution</td><td>Signatures of every partner and two witnesses.</td></tr>
 </table>
-<h2>Partnership deed format in Word, PDF, Tamil or Hindi</h2>
+<h2>Can you get the partnership deed format in Word, PDF, Tamil or Hindi?</h2>
 <p>DifAi gives the finished deed as a Word file and as a PDF. A partnership deed is not a High Court document, so DifAi can also give it in any of 11 Indian languages: Hindi, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Bengali, Punjabi, Odia and Assamese. Check which language the Registrar of Firms and the bank accept.</p>
-<h2>Registration of the firm and what the deed should cover</h2>
+<h2>Must the firm be registered, and what should the deed cover?</h2>
 <ul>
 <li><strong>Registration with the Registrar of Firms.</strong> Under Section 58 of the Indian Partnership Act, 1932, the firm is registered by filing a statement in the prescribed form, with the fee, before the Registrar of the area where a place of business is situated. It gives the firm name, places of business, each partner\'s name, address and date of joining, and the duration of the firm. Every partner, or an agent, signs it.</li>
 <li><strong>Effect of not registering (Section 69).</strong> A partner cannot sue the firm or the other partners to enforce a right under the contract of partnership or the Act, and the firm cannot sue a third party to enforce a contract, unless the firm is registered and the persons suing are shown in the register as partners. A suit for dissolution or for accounts of a dissolved firm is still allowed.</li>
@@ -4560,7 +4560,7 @@ WITNESSES (name, parentage and address):
 <li><strong>Income tax:</strong> remuneration and interest paid to partners are allowed as a deduction only within limits and when the deed authorises them. Check the current income-tax rules before fixing the amounts.</li>
 <li><strong>Stamp duty</strong> on a partnership deed is set by each State.</li>
 </ul>
-<h2>Draft it in DifAi</h2>
+<h2>How do you draft a partnership deed in DifAi?</h2>
 <p>Give DifAi the partners, the firm name, the business, the capital and the profit shares, and it drafts the deed in this layout. It asks for anything missing, never invents facts, and leaves unknown details as marked blanks. Download it in Word or PDF. See <a href="/legal-drafting-software-india">legal drafting software</a>.</p>`,
     faq: [
       { q: 'Is registration of a partnership firm compulsory?', a: 'The Act does not force registration, but Section 69 of the Indian Partnership Act, 1932 bars an unregistered firm, and its partners, from suing to enforce contract rights. Most firms therefore register under Section 58.' },
@@ -4580,12 +4580,12 @@ WITNESSES (name, parentage and address):
     updated: '2026-11-30',
     published: '2026-11-30',
     title: 'Relinquishment Deed Format (Release Deed) | DifAi',
-    description: `Relinquishment (release) deed format for a co-owner or legal heir giving up a share in inherited property. ${FREE}`,
+    description: "Relinquishment (release) deed format for a co-owner or legal heir giving up a share in inherited property, and how it differs from a gift.",
     h1: 'Relinquishment deed format (release deed)',
     answer:
       'A relinquishment deed, also called a release deed, is the document by which a co-owner gives up their share in jointly owned property in favour of the other co-owners. Because it extinguishes a right in immovable property, it must be registered under Section 17(1)(b) of the Registration Act, 1908. It recites how the co-ownership arose, the share released, the release, no-claim and mutation clauses, and the property schedule.',
     body: `
-<h2>The format</h2>
+<h2>What does a relinquishment deed look like?</h2>
 <pre class="format">DEED OF RELEASE (RELINQUISHMENT)
 
 THIS DEED OF RELEASE (RELINQUISHMENT) is made and executed at
@@ -4650,7 +4650,7 @@ RELEASEE
 WITNESSES (name, parentage and address):
 1. [Witness 1]
 2. [Witness 2]</pre>
-<h2>Parts of a relinquishment deed</h2>
+<h2>What are the parts of a relinquishment deed?</h2>
 <table>
 <tr><th>Part</th><th>What to write</th></tr>
 <tr><td>Releasors and releasee</td><td>Names, parentage, age and addresses of each person giving up a share, and of the co-owner who receives it.</td></tr>
@@ -4661,9 +4661,9 @@ WITNESSES (name, parentage and address):
 <tr><td>Title and mutation</td><td>That the share is unencumbered, and the releasee\'s right to mutate the records.</td></tr>
 <tr><td>Schedule and execution</td><td>Property description, signatures of all releasors and the releasee, and two witnesses.</td></tr>
 </table>
-<h2>Relinquishment deed format in Word, PDF, Tamil or Hindi</h2>
+<h2>Can you get the relinquishment deed format in Word, PDF, Tamil or Hindi?</h2>
 <p>DifAi gives the finished deed as a Word file and as a PDF. A relinquishment deed is not a High Court document, so DifAi can also give it in any of 11 Indian languages: Hindi, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Bengali, Punjabi, Odia and Assamese. Check which language the registration office accepts.</p>
-<h2>Registration, legal heirs and who can receive a release</h2>
+<h2>Must it be registered, and who can receive a release?</h2>
 <ul>
 <li><strong>Registration is compulsory.</strong> A release extinguishes a right in immovable property, so Section 17(1)(b) of the Registration Act, 1908 makes it compulsorily registrable where the property is worth one hundred rupees or more.</li>
 <li><strong>Time to register.</strong> Under Section 23 of the Registration Act, the deed must be presented for registration within four months of execution.</li>
@@ -4672,7 +4672,7 @@ WITNESSES (name, parentage and address):
 <li><strong>Release by a sister in favour of a brother, or by heirs in favour of the mother:</strong> the layout is the same. Recite the death, the legal heirs and each person\'s share, and keep the death certificate and proof of heirship ready for registration.</li>
 <li><strong>Stamp duty</strong> is set by each State, and many States charge less for a release between family members.</li>
 </ul>
-<h2>Draft it in DifAi</h2>
+<h2>How do you draft a relinquishment deed in DifAi?</h2>
 <p>Give DifAi the releasors, the releasee, how the property was inherited, the share released and the property details, and it drafts the deed in this layout. It asks for anything missing, never invents facts, and leaves unknown details as marked blanks. Download it in Word or PDF. See <a href="/legal-drafting-software-india">legal drafting software</a>.</p>`,
     faq: [
       { q: 'Is registration of a relinquishment deed compulsory?', a: 'Yes, for immovable property worth one hundred rupees or more. A release extinguishes a right in the property, so Section 17(1)(b) of the Registration Act, 1908 makes it compulsorily registrable.' },
@@ -4693,12 +4693,12 @@ WITNESSES (name, parentage and address):
     updated: '2026-11-30',
     published: '2026-11-30',
     title: 'Agreement for Sale Format for Property | DifAi',
-    description: `Agreement for sale format for land or a house: price, advance, balance, time, title, possession and default. ${FREE}`,
+    description: "Agreement for sale format for land or a house: price, advance, balance, time, title, possession and default, and the time limit to sue on it.",
     h1: 'Agreement for sale format (agreement to sell)',
     answer:
       'An agreement for sale is a contract by which an owner agrees to sell immovable property to a buyer on settled terms, with the sale completed later by a registered sale deed. Under Section 54 of the Transfer of Property Act, 1882, it does not by itself create any interest in the property. It records the price, advance, balance, time for completion, title, possession, default and the property schedule.',
     body: `
-<h2>The format</h2>
+<h2>What does an agreement for sale look like?</h2>
 <pre class="format">AGREEMENT FOR SALE
 
 THIS AGREEMENT FOR SALE is made and executed at [Place] on [Date]
@@ -4768,7 +4768,7 @@ VENDOR                                 PURCHASER
 WITNESSES (name, parentage and address):
 1. [Witness 1]
 2. [Witness 2]</pre>
-<h2>Parts of an agreement for sale</h2>
+<h2>What are the parts of an agreement for sale?</h2>
 <table>
 <tr><th>Part</th><th>What to write</th></tr>
 <tr><td>Parties</td><td>Names, parentage, age and addresses of the vendor and the purchaser.</td></tr>
@@ -4781,9 +4781,9 @@ WITNESSES (name, parentage and address):
 <tr><td>Default</td><td>What each side may do if the other fails: specific performance, refund, termination after notice, forfeiture.</td></tr>
 <tr><td>Expenses, schedule and execution</td><td>Who pays stamp duty and registration, the property description, signatures and two witnesses.</td></tr>
 </table>
-<h2>Agreement for sale format in Word, PDF, Tamil or Hindi</h2>
+<h2>Can you get the agreement for sale format in Word, PDF, Tamil or Hindi?</h2>
 <p>DifAi gives the finished agreement as a Word file and as a PDF. An agreement for sale is not a High Court document, so DifAi can also give it in any of 11 Indian languages: Hindi, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Bengali, Punjabi, Odia and Assamese.</p>
-<h2>Agreement for sale vs sale deed, registration and breach</h2>
+<h2>How does it differ from a sale deed, and what about registration and breach?</h2>
 <ul>
 <li><strong>It does not transfer ownership.</strong> Under Section 54 of the Transfer of Property Act, a contract for sale does not by itself create any interest in or charge on the property. Ownership passes only by the registered sale deed.</li>
 <li><strong>Possession under the agreement (Section 53A).</strong> A buyer let into possession in part performance can resist the seller\'s attempt to take the property back only if the contract is in writing and, for documents executed after the 2001 amendment, registered. Section 17(1A) of the Registration Act, 1908 says an unregistered agreement has no effect for this purpose.</li>
@@ -4793,7 +4793,7 @@ WITNESSES (name, parentage and address):
 <li><strong>If the seller backs out.</strong> The buyer can sue for specific performance under the Specific Relief Act, 1963, and must plead and prove readiness and willingness to perform. The suit must be filed within three years under Article 54 of the Limitation Act, 1963: see the <a href="/limitation-period-specific-performance">limitation period for specific performance</a>.</li>
 <li><strong>Unregistered agreement as evidence.</strong> Under the proviso to Section 49 of the Registration Act, an unregistered agreement can still be received as evidence of the contract in a suit for specific performance.</li>
 </ul>
-<h2>Draft it in DifAi</h2>
+<h2>How do you draft an agreement for sale in DifAi?</h2>
 <p>Give DifAi the parties, the property, the price, the advance and the time for completion, and it drafts the agreement in this layout. It asks for anything missing, never invents facts, and leaves unknown details as marked blanks. Download it in Word or PDF. If the deal breaks down, DifAi also drafts the suit: see <a href="/plaint-drafting">plaint drafting</a>.</p>`,
     faq: [
       { q: 'Does an agreement for sale make the buyer the owner?', a: 'No. Under Section 54 of the Transfer of Property Act, 1882, a contract for sale does not by itself create any interest in the property. The buyer becomes owner only when the registered sale deed is executed.' },
@@ -4815,12 +4815,12 @@ WITNESSES (name, parentage and address):
     updated: '2026-11-30',
     published: '2026-11-30',
     title: 'Caveat Petition Format under Section 148A CPC | DifAi',
-    description: `Caveat petition format under Section 148A CPC: the order to be challenged, service on the other side, affidavit. ${FREE}`,
+    description: "Caveat petition format under Section 148A CPC: the order to be challenged, service on the other side and affidavit, and how long it lasts.",
     h1: 'Caveat petition format under Section 148A CPC',
     answer:
       'A caveat is filed under Section 148A of the Code of Civil Procedure, 1908 by a person who expects an application to be made against them in a suit or proceeding, so that no order is passed without notice to them. It names the expected applicant, the order or proceeding concerned, the right to be heard, service of the caveat by registered post, the prayer and an affidavit.',
     body: `
-<h2>The format</h2>
+<h2>What does a caveat petition look like?</h2>
 <p>This is the order DifAi uses. The example heading is the Madras High Court; for a district court, change the cause title to that court.</p>
 <pre class="format">IN THE HIGH COURT OF JUDICATURE AT MADRAS
 (or: IN THE COURT OF THE [PRINCIPAL DISTRICT JUDGE / SUBORDINATE JUDGE], [PLACE])
@@ -4892,7 +4892,7 @@ and signed [his / her] name in my presence.          DEPONENT
 
 BEFORE ME,
 [ADVOCATE / NOTARY PUBLIC]</pre>
-<h2>Parts of a caveat petition</h2>
+<h2>What are the parts of a caveat petition?</h2>
 <table>
 <tr><th>Part</th><th>What to write</th></tr>
 <tr><td>Cause title</td><td>The court where the application is expected, the caveat number left blank for the registry, and the order the caveat relates to, with its case number, date and court.</td></tr>
@@ -4904,7 +4904,7 @@ BEFORE ME,
 <tr><td>Prayer</td><td>That no order be passed without notice to the caveator or counsel.</td></tr>
 <tr><td>Affidavit</td><td>The caveator's affidavit confirming the facts and the service.</td></tr>
 </table>
-<h2>Section 148A CPC: the rules a caveat must meet</h2>
+<h2>What rules must a caveat meet under Section 148A CPC?</h2>
 <table>
 <tr><th>Sub-section</th><th>Rule</th></tr>
 <tr><td>148A(1)</td><td>Any person who claims a right to appear on the hearing of an application, made or expected to be made in a suit or proceeding already filed or about to be filed, may lodge a caveat.</td></tr>
@@ -4914,11 +4914,11 @@ BEFORE ME,
 <tr><td>148A(5)</td><td>The caveat lapses 90 days after it is lodged, unless the application is made within that time.</td></tr>
 </table>
 <p>Because the caveat lapses after 90 days, note the date of lodging in your diary. If the other side has still not filed and the risk remains, a fresh caveat is usually lodged. Section 148A sits in the Code of Civil Procedure, so it applies to civil suits and proceedings.</p>
-<h2>Caveat in a district court or the High Court</h2>
+<h2>Is a caveat filed in the district court or the High Court?</h2>
 <p>The format is the same in both. Change the court in the cause title and describe the expected proceeding: for example, an application for an interim injunction in a suit about to be filed in a district court, or an appeal or revision against a decree in the High Court. In the Madras High Court the heading reads "In the High Court of Judicature at Madras", with the Madurai Bench named for cases from the southern districts. DifAi leaves the caveat number blank for the registry.</p>
-<h2>Caveat petition format in Word, PDF, Tamil or Hindi</h2>
+<h2>Can you get the caveat petition format in Word, PDF, Tamil or Hindi?</h2>
 <p>DifAi gives the finished caveat as a Word file and as a PDF. A caveat for a district court or other court below the High Court can also be translated into any of 11 Indian languages: Hindi, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Bengali, Punjabi, Odia and Assamese. A caveat in a High Court stays in English.</p>
-<h2>Draft it in DifAi</h2>
+<h2>How do you draft a caveat petition in DifAi?</h2>
 <p>Describe the order your client won and what you expect the other side to file. DifAi asks for anything missing, such as the order date or the date of posting, and never invents a fact: what you have not told it stays as a marked blank. Download it in Word or PDF, keep the 90 days in your <a href="/advocate-diary">advocate diary</a>, and watch for a filing with <a href="/ecourts-case-status">eCourts case status</a>.</p>`,
     faq: [
       { q: 'How long is a caveat valid?', a: 'Ninety days from the date it is lodged, under Section 148A(5) of the Code of Civil Procedure. If the expected application is filed within that time, the court must give the caveator notice of it.' },
@@ -4938,12 +4938,12 @@ BEFORE ME,
     updated: '2026-11-30',
     published: '2026-11-30',
     title: 'Quash Petition Format under Section 528 BNSS | DifAi',
-    description: `Quash petition format under Section 528 BNSS (old 482 CrPC): Crl.O.P. title, grounds, affidavit and stay petition. ${FREE}`,
+    description: "Quash petition format under Section 528 BNSS (old 482 CrPC): Crl.O.P. title, grounds, affidavit and stay petition, and quashing on compromise.",
     h1: 'Quash petition format under Section 528 BNSS',
     answer:
       'A quash petition asks the High Court to use its inherent powers to quash an FIR, a charge sheet, a private complaint or a pending criminal case. It is filed under Section 528 of the Bharatiya Nagarik Suraksha Sanhita, 2023 (old Section 482 CrPC). Its parts are the cause title, the proceeding to be quashed, the offences, facts, lettered grounds, prayer, a supporting affidavit and usually a stay petition.',
     body: `
-<h2>The format</h2>
+<h2>What does a quash petition look like?</h2>
 <p>This is the order DifAi uses, with the Madras High Court heading and numbering. For another High Court, use that Court's own heading and case type.</p>
 <pre class="format">IN THE HIGH COURT OF JUDICATURE AT MADRAS
 [(MADURAI BENCH), if filed at Madurai]
@@ -5079,7 +5079,7 @@ case, and thus render justice.
 
 Place: [Place]
 Date:  [Date]                       Counsel for the Petitioner</pre>
-<h2>Parts of a quash petition</h2>
+<h2>What are the parts of a quash petition?</h2>
 <table>
 <tr><th>Part</th><th>What to write</th></tr>
 <tr><td>Cause title</td><td>The High Court, its criminal jurisdiction, the Crl.O.P. number left blank, the accused as petitioners, and the State through the Inspector of Police as the first respondent.</td></tr>
@@ -5092,9 +5092,9 @@ Date:  [Date]                       Counsel for the Petitioner</pre>
 <tr><td>Prayer and affidavit</td><td>The prayer to call for the record and quash it, and the petitioner's affidavit with a copy of the FIR, final report or complaint annexed.</td></tr>
 <tr><td>Stay petition</td><td>A separate Crl.M.P. in the Crl.O.P. to stay further proceedings until the main petition is decided.</td></tr>
 </table>
-<h2>Quash petition format for the Madras High Court</h2>
+<h2>What changes for a quash petition in the Madras High Court?</h2>
 <p>A quash petition in the Madras High Court is a Criminal Original Petition, numbered Crl.O.P. No. ___ of [year], under the heading "In the High Court of Judicature at Madras" and "(Criminal Jurisdiction)". At the Madurai Bench, the heading names the Bench and the number reads Crl.O.P.(MD). The stay petition is a Crl.M.P. filed in the Crl.O.P. A quash petition is filed only in the High Court, because the inherent power belongs to the High Court alone.</p>
-<h2>Quash petition under BNSS or CrPC</h2>
+<h2>Is a quash petition filed under the BNSS or the CrPC?</h2>
 <table>
 <tr><th>Provision</th><th>BNSS section</th><th>Old CrPC section</th></tr>
 <tr><td>Inherent powers of the High Court (quash petition)</td><td>528</td><td>482</td></tr>
@@ -5102,9 +5102,9 @@ Date:  [Date]                       Counsel for the Petitioner</pre>
 <tr><td>Repeal and savings</td><td>531</td><td>none</td></tr>
 </table>
 <p>Do not cite Section 482 BNSS for a quash petition: under the BNSS, Section 482 is anticipatory bail. For an FIR registered or a case pending before 1 July 2024, check whether the petition should cite Section 528 BNSS or Section 482 CrPC under the saving clause in Section 531 BNSS. DifAi picks the code from the dates of the offence and the proceeding.</p>
-<h2>Quash petition format in Word, PDF, Tamil or Hindi</h2>
+<h2>Can you get the quash petition format in Word, PDF, Tamil or Hindi?</h2>
 <p>DifAi gives the finished quash petition, affidavit and stay petition as a Word file and as a PDF. A quash petition is a High Court document, so it stays in English. Translation into the 11 Indian languages DifAi supports is for district-court and other non-High-Court documents only.</p>
-<h2>Draft it in DifAi</h2>
+<h2>How do you draft a quash petition in DifAi?</h2>
 <p>Describe the case: the crime or case number, the sections, what is alleged and why it should be quashed. DifAi asks for what is missing, such as the police station or the compromise memo, and never invents a fact: any detail you have not given stays as a marked blank. Download it in Word or PDF, then follow the hearings with <a href="/ecourts-case-status">eCourts case status</a>. See also <a href="/legal-drafting-software-india">legal drafting software</a>.</p>`,
     faq: [
       { q: 'Under which section is a quash petition filed after BNSS?', a: 'Section 528 of the Bharatiya Nagarik Suraksha Sanhita, 2023, which replaced Section 482 of the CrPC. Section 482 of the BNSS is now anticipatory bail, so do not reuse the old number.' },
@@ -5124,12 +5124,12 @@ Date:  [Date]                       Counsel for the Petitioner</pre>
     updated: '2026-11-30',
     published: '2026-11-30',
     title: 'Maintenance Petition Format under Section 144 BNSS | DifAi',
-    description: `Maintenance petition format under Section 144 BNSS (old 125 CrPC): wife, child or parent, and interim maintenance. ${FREE}`,
+    description: "Maintenance petition format under Section 144 BNSS (old 125 CrPC) for a wife, child or parent, with interim maintenance and who can file.",
     h1: 'Maintenance petition format under Section 144 BNSS',
     answer:
       'A maintenance petition asks the court to order a person with sufficient means to pay a monthly allowance to a wife, child or parent whom that person has neglected or refused to maintain. It is filed under Section 144 of the Bharatiya Nagarik Suraksha Sanhita, 2023 (old Section 125 CrPC) before a Magistrate or Family Court. It states the relationship, neglect, means, inability, amount, jurisdiction and prayer.',
     body: `
-<h2>The format</h2>
+<h2>What does a maintenance petition look like?</h2>
 <p>This is the order DifAi uses for a wife's petition, with a minor child joined where needed.</p>
 <pre class="format">IN THE [FAMILY COURT / COURT OF THE JUDICIAL MAGISTRATE NO. __], [PLACE]
 
@@ -5213,7 +5213,7 @@ Verified at [Place] on this [Date].
 
 [Note: To be supported by an affidavit and the petitioner's
 affidavit of assets and liabilities.]</pre>
-<h2>Parts of a maintenance petition</h2>
+<h2>What are the parts of a maintenance petition?</h2>
 <table>
 <tr><th>Part</th><th>What to write</th></tr>
 <tr><td>Cause title</td><td>The Family Court or Magistrate's court, the case number left blank, the claimants (a minor child through the mother as guardian) and the respondent.</td></tr>
@@ -5227,7 +5227,7 @@ affidavit of assets and liabilities.]</pre>
 <tr><td>Assets and liabilities affidavit</td><td>The petitioner's affidavit of assets and liabilities in the form prescribed by the Supreme Court. DifAi will not draft the petition without it.</td></tr>
 <tr><td>Prayer</td><td>Monthly maintenance for each claimant, interim maintenance, and costs.</td></tr>
 </table>
-<h2>Who can claim maintenance under Section 144 BNSS</h2>
+<h2>Who can claim maintenance under Section 144 BNSS?</h2>
 <table>
 <tr><th>Claimant</th><th>Condition</th></tr>
 <tr><td>Wife</td><td>Unable to maintain herself. "Wife" includes a divorced wife who has not remarried.</td></tr>
@@ -5236,9 +5236,9 @@ affidavit of assets and liabilities.]</pre>
 <tr><td>Father or mother</td><td>Unable to maintain himself or herself.</td></tr>
 </table>
 <p>A wife is not entitled if she is living in adultery, refuses without sufficient reason to live with her husband, or lives separately by mutual consent (Section 144(4)). The section sets no upper limit on the monthly amount. The allowance runs from the date of the order or, if the court so orders, from the date of the application.</p>
-<h2>Interim maintenance</h2>
+<h2>Can interim maintenance be claimed?</h2>
 <p>Under the second proviso to Section 144(1), the court may order interim maintenance and the expenses of the proceeding while the petition is pending. Under the third proviso, an application for interim maintenance should, as far as possible, be decided within 60 days of service of notice on the respondent. Ask for it in the prayer, or in a separate application where local practice requires one.</p>
-<h2>Family Court or Magistrate, and Section 24 HMA</h2>
+<h2>Should you file in the Family Court or before a Magistrate, and what about Section 24 HMA?</h2>
 <p>Section 144 BNSS gives the power to a Magistrate of the first class. Where a Family Court has been set up, it hears these petitions instead, under Section 7(2)(a) of the Family Courts Act, 1984. Section 144 applies whatever the parties' religion. Separately, in a pending proceeding under the Hindu Marriage Act, 1955, either spouse may ask for maintenance during the case and the expenses of the proceeding under Section 24 of that Act. DifAi numbers the petition M.C. No. ___, as courts in Tamil Nadu do; use your court's own case type elsewhere.</p>
 <table>
 <tr><th>Provision</th><th>BNSS section</th><th>Old CrPC section</th></tr>
@@ -5247,9 +5247,9 @@ affidavit of assets and liabilities.]</pre>
 <tr><td>Alteration in allowance</td><td>146</td><td>127</td></tr>
 <tr><td>Enforcement of the order</td><td>147</td><td>128</td></tr>
 </table>
-<h2>Maintenance petition format in Word, PDF, Tamil or Hindi</h2>
+<h2>Can you get the maintenance petition format in Word, PDF, Tamil or Hindi?</h2>
 <p>DifAi gives the finished petition as a Word file and as a PDF. A maintenance petition before a Family Court or Magistrate can also be translated into any of 11 Indian languages: Hindi, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Bengali, Punjabi, Odia and Assamese.</p>
-<h2>Draft it in DifAi</h2>
+<h2>How do you draft a maintenance petition in DifAi?</h2>
 <p>Describe the family: who is claiming, the marriage, when the neglect began, the respondent's income and the amount you want. DifAi asks for anything missing, such as the basis of the amount or the not-remarried statement for a divorced wife, and never invents a fact: what you have not told it stays as a marked blank. Download it in Word or PDF and track the case with <a href="/ecourts-case-status">eCourts case status</a>.</p>`,
     faq: [
       { q: 'Who can file a maintenance petition under Section 144 BNSS?', a: 'A wife (including a divorced wife who has not remarried) unable to maintain herself, a child unable to maintain itself, an adult child unable to maintain itself because of a physical or mental abnormality or injury, and a father or mother unable to maintain themselves.' },
@@ -5271,12 +5271,12 @@ affidavit of assets and liabilities.]</pre>
     updated: '2026-11-30',
     published: '2026-11-30',
     title: 'Cheque Bounce Complaint Format under Section 138 | DifAi',
-    description: `Cheque bounce complaint format under Sections 138 and 142 NI Act for the Magistrate, with the documents to file. ${FREE}`,
+    description: "Cheque bounce complaint format under Sections 138 and 142 NI Act for the Magistrate, with the documents to file and the court to file in.",
     h1: 'Cheque bounce complaint format under Section 138',
     answer:
       'A cheque bounce complaint is a private complaint to a Magistrate for the offence under Section 138 of the Negotiable Instruments Act, 1881, filed under Section 142 by the payee or holder in due course. It sets out the debt, the cheque, its dishonour, the demand notice and non-payment, the cause of action, jurisdiction and limitation, the prayer, and the lists of documents and witnesses.',
     body: `
-<h2>The format</h2>
+<h2>What does a cheque bounce complaint look like?</h2>
 <p>This is the order DifAi uses. The example court is a Metropolitan Magistrate in Chennai; change the court and case type for your district.</p>
 <pre class="format">IN THE COURT OF THE [METROPOLITAN MAGISTRATE / JUDICIAL MAGISTRATE
 OF THE FIRST CLASS], [COURT NO. __], [PLACE]
@@ -5385,7 +5385,7 @@ facts stated above are true and correct to the best of my
 knowledge, information and belief.
 
 Verified at [Place] on [Date].                      Complainant</pre>
-<h2>Parts of a cheque bounce complaint</h2>
+<h2>What are the parts of a cheque bounce complaint?</h2>
 <table>
 <tr><th>Part</th><th>What to write</th></tr>
 <tr><td>Cause title</td><td>The Magistrate's court, the case number left blank, the complainant and the accused. For a company complainant, name the authorised representative and plead the authorisation.</td></tr>
@@ -5399,7 +5399,7 @@ Verified at [Place] on [Date].                      Complainant</pre>
 <tr><td>Prayer</td><td>To take cognizance, summon, try and punish the accused, and to award compensation.</td></tr>
 <tr><td>Lists and verification</td><td>The documents, the witnesses, and the complainant's verification.</td></tr>
 </table>
-<h2>Documents to file with a cheque bounce complaint</h2>
+<h2>Which documents are filed with a cheque bounce complaint?</h2>
 <ul>
 <li>The original dishonoured cheque.</li>
 <li>The bank's return memo.</li>
@@ -5410,11 +5410,11 @@ Verified at [Place] on [Date].                      Complainant</pre>
 <li>For a company complainant, the board resolution or authorisation of the person filing.</li>
 <li>The complainant's affidavit for the sworn statement, and a vakalatnama.</li>
 </ul>
-<h2>After filing: sworn statement and summons</h2>
+<h2>What happens after filing?</h2>
 <p>The Magistrate takes cognizance under Section 210 BNSS (old Section 190 CrPC) and examines the complainant on oath under Section 223 BNSS (old Section 200 CrPC). Section 145 of the NI Act lets the complainant give evidence on affidavit, so the sworn statement is usually filed as an affidavit. Section 223 BNSS also requires the Magistrate to give the accused an opportunity of being heard before taking cognizance on a complaint. Cases under Section 138 are tried summarily under Section 143, the court may order interim compensation of up to 20 percent of the cheque amount under Section 143A, and the offence is compoundable under Section 147. The punishment is imprisonment up to two years, or a fine up to twice the cheque amount, or both.</p>
-<h2>Cheque bounce complaint format in Word, PDF, Tamil or Hindi</h2>
+<h2>Can you get the cheque bounce complaint format in Word, PDF, Tamil or Hindi?</h2>
 <p>DifAi gives the finished complaint, with its lists of documents and witnesses, as a Word file and as a PDF. A complaint before a Magistrate can also be translated into any of 11 Indian languages: Hindi, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Bengali, Punjabi, Odia and Assamese.</p>
-<h2>Draft it in DifAi</h2>
+<h2>How do you draft a cheque bounce complaint in DifAi?</h2>
 <p>Give the cheque details, the dates of presentation, return memo, notice and service, and how the debt arose. DifAi works out the cause of action and the last date to file, asks for anything missing, and never invents a fact: what you have not told it stays as a marked blank. Download it in Word or PDF. Check the dates with the <a href="/limitation-period-cheque-bounce-complaint">cheque bounce complaint limitation guide</a> and the <a href="/limitation-calculator">limitation calculator</a>, and see the <a href="/cheque-bounce-notice-section-138">Section 138 notice guide</a> for the notice that comes first.</p>`,
     faq: [
       { q: 'Under which section is a cheque bounce complaint filed?', a: 'Under Section 138 read with Section 142 of the Negotiable Instruments Act, 1881. The Magistrate takes cognizance under Section 210 BNSS and examines the complainant under Section 223 BNSS (old Sections 190 and 200 CrPC).' },
@@ -5435,12 +5435,12 @@ Verified at [Place] on [Date].                      Complainant</pre>
     updated: '2026-11-30',
     published: '2026-11-30',
     title: 'Succession Certificate Format under Section 372 | DifAi',
-    description: `Succession certificate format under Section 372, Indian Succession Act: heirs, schedule of debts, verification. ${FREE}`,
+    description: "Succession certificate format under Section 372, Indian Succession Act: heirs, schedule of debts and verification, and which court grants it.",
     h1: 'Succession certificate petition format',
     answer:
       'A succession certificate petition asks the District Judge to certify a person\'s right to collect the debts and securities of someone who has died, such as bank deposits. It is filed under Section 372 of the Indian Succession Act, 1925. It states the date and place of death, residence, the heirs, the petitioner\'s right, that no legal bar applies, a schedule of debts and securities, the prayer and verification.',
     body: `
-<h2>The format</h2>
+<h2>What does a succession certificate petition look like?</h2>
 <p>This is the order DifAi uses, shown for a District Court in Tamil Nadu, where the petition is numbered as an O.P.</p>
 <pre class="format">IN THE COURT OF THE [PRINCIPAL DISTRICT JUDGE], [PLACE]
 
@@ -5546,7 +5546,7 @@ and signed in my presence.                           DEPONENT
 
 BEFORE ME,
 [ADVOCATE / NOTARY PUBLIC]</pre>
-<h2>Parts of a succession certificate petition</h2>
+<h2>What are the parts of a succession certificate petition?</h2>
 <table>
 <tr><th>Part</th><th>What to write</th></tr>
 <tr><td>Cause title</td><td>The District Court, the petition number left blank, the petitioner, and the other legal heirs as respondents.</td></tr>
@@ -5559,7 +5559,7 @@ BEFORE ME,
 <tr><td>Prayer</td><td>The certificate with power to collect the scheduled items, and an order on security.</td></tr>
 <tr><td>Verification</td><td>Signed and verified in the way the Code of Civil Procedure requires for a plaint, as Section 372(1) directs.</td></tr>
 </table>
-<h2>Which court, court fee and procedure</h2>
+<h2>Which court, what court fee and what procedure?</h2>
 <ul>
 <li><strong>Court:</strong> the District Judge within whose jurisdiction the deceased ordinarily resided at death or, if there was no fixed residence, where any part of the property is found (Section 371). A State Government may invest a lower civil court with this power (Section 388).</li>
 <li><strong>Court fee:</strong> charged on the value of the debts and securities at the rate fixed by the State's court-fees law. The rate varies from State to State, so check the current schedule for your State.</li>
@@ -5567,16 +5567,16 @@ BEFORE ME,
 <li><strong>Security:</strong> the court may require the holder to give a bond with sureties (Section 375).</li>
 <li><strong>Effect:</strong> payment of a debt to the holder of the certificate is a good discharge to the person who pays (Section 381).</li>
 </ul>
-<h2>Succession certificate, legal heir certificate and letters of administration</h2>
+<h2>How does it differ from a legal heir certificate and letters of administration?</h2>
 <table>
 <tr><th>Document</th><th>Issued by</th><th>Used for</th></tr>
 <tr><td>Succession certificate</td><td>Civil court, under Section 372 of the Indian Succession Act</td><td>Collecting debts and securities of the deceased, such as deposits and shares. It does not cover immovable property.</td></tr>
 <tr><td>Legal heir certificate</td><td>Revenue authorities, under State procedure</td><td>Showing who the heirs are, for pensions, utility transfers and similar purposes.</td></tr>
 <tr><td>Probate or letters of administration</td><td>Civil court, under the same Act</td><td>Administering the estate under a will (probate) or without one (letters of administration).</td></tr>
 </table>
-<h2>Succession certificate format in Word, PDF, Tamil or Hindi</h2>
+<h2>Can you get the succession certificate format in Word, PDF, Tamil or Hindi?</h2>
 <p>DifAi gives the finished petition as a Word file and as a PDF. A succession certificate petition before a District Court can also be translated into any of 11 Indian languages: Hindi, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Bengali, Punjabi, Odia and Assamese.</p>
-<h2>Draft it in DifAi</h2>
+<h2>How do you draft a succession certificate petition in DifAi?</h2>
 <p>Tell DifAi who died, when and where, the family members, and the deposits and shares to be collected. It asks for anything missing, such as an heir's address or an account number, and never invents a fact: what you have not told it stays as a marked blank. Download it in Word or PDF, and follow the case with <a href="/ecourts-case-status">eCourts case status</a>. See also <a href="/legal-drafting-software-india">legal drafting software</a>.</p>`,
     faq: [
       { q: 'Which court grants a succession certificate?', a: 'The District Judge within whose jurisdiction the deceased ordinarily resided at the time of death or, if there was no fixed residence, where any part of the property is found (Section 371, Indian Succession Act, 1925). A State may invest a lower civil court with this power under Section 388.' },
@@ -5596,12 +5596,12 @@ BEFORE ME,
     updated: '2026-11-30',
     published: '2026-11-30',
     title: 'Lease Deed Format: Commercial and Long-Term Lease | DifAi',
-    description: `Lease deed format for shops, offices and long leases: term, escalation, lock-in, deposit and registration. ${FREE}`,
+    description: "Lease deed format for shops, offices and long leases: term, escalation, lock-in, deposit and registration, and how it differs from a rent agreement.",
     h1: 'Lease deed format for commercial and long-term leases',
     answer:
       'A lease deed transfers the right to use immovable property for a fixed term in return for rent or a premium, under Sections 105 to 107 of the Transfer of Property Act, 1882. It sets out the parties, premises, term, rent, escalation, deposit, use, maintenance, lock-in, termination and handover. A lease from year to year or for more than one year can be made only by a registered instrument.',
     body: `
-<h2>The format</h2>
+<h2>What does a lease deed look like?</h2>
 <pre class="format">LEASE DEED
 
 THIS DEED OF LEASE is made and executed at [Place] on [Date]
@@ -5685,7 +5685,7 @@ WITNESSES (name, parentage and address):
 registered instrument (s.107, Transfer of Property Act, 1882;
 s.17(1)(d), Registration Act, 1908). Stamp duty is payable as
 applicable in [State].]</pre>
-<h2>Parts of a lease deed</h2>
+<h2>What are the parts of a lease deed?</h2>
 <table>
 <tr><th>Part</th><th>What to write</th></tr>
 <tr><td>Parties</td><td>Names, parentage and addresses of lessor and lessee. For a company or firm, name it and the officer or partner signing, with the authority (board resolution or letter).</td></tr>
@@ -5700,11 +5700,11 @@ applicable in [State].]</pre>
 <tr><td>Schedule</td><td>A full description of the premises, including area, floor, car parks and fittings.</td></tr>
 <tr><td>Execution</td><td>Signatures of both lessor and lessee, and two attesting witnesses.</td></tr>
 </table>
-<h2>Lease deed format in Word, PDF, Tamil or Hindi</h2>
+<h2>Can you get the lease deed format in Word, PDF, Tamil or Hindi?</h2>
 <p>DifAi gives the finished deed as a Word file and as a PDF. A lease deed is not a High Court document, so DifAi can also give it in any of 11 Indian languages: Hindi, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Bengali, Punjabi, Odia and Assamese. Check which language the registration office accepts.</p>
 <h2>Lease deed or rent agreement?</h2>
 <p>Both are leases under Section 105 of the Transfer of Property Act. "Rent agreement" usually means a short residential tenancy of 11 months. "Lease deed" is the usual name for a longer lease, often of a shop, office, godown or factory, which has to be registered and carries terms a short tenancy does not need, such as lock-in, escalation and fit-out.</p>
-<h2>Registration and stamp duty</h2>
+<h2>What about registration and stamp duty?</h2>
 <ul>
 <li><strong>Registration.</strong> Section 107 of the Transfer of Property Act says a lease from year to year, for any term exceeding one year, or reserving a yearly rent, can be made only by a registered instrument. Section 17(1)(d) of the Registration Act, 1908 makes such leases compulsorily registrable.</li>
 <li><strong>Both sign.</strong> Where a lease is made by a registered instrument, Section 107 requires it to be executed by both the lessor and the lessee.</li>
@@ -5714,7 +5714,7 @@ applicable in [State].]</pre>
 <li><strong>Terms the deed leaves out.</strong> Where the deed is silent, Section 108 of the Transfer of Property Act supplies the rights and duties of lessor and lessee, and Section 111 sets out how a lease ends. Write the terms you want rather than rely on these defaults.</li>
 <li><strong>Tamil Nadu.</strong> The Tamil Nadu Regulation of Rights and Responsibilities of Landlords and Tenants Act, 2017 requires the tenancy agreement to be intimated to the Rent Authority. DifAi adds that clause for premises in Tamil Nadu.</li>
 </ul>
-<h2>Draft it in DifAi</h2>
+<h2>How do you draft a lease deed in DifAi?</h2>
 <p>Give DifAi the parties, the premises, the term, the rent and the commercial terms, and it drafts the lease deed in this layout. It asks for anything missing, never invents facts, and leaves unknown details as marked blanks. Download it in Word or PDF. To check a lease drafted by the other side, use <a href="/contract-review">contract review</a>; see also <a href="/legal-drafting-software-india">legal drafting software</a>.</p>`,
     faq: [
       { q: 'What is the difference between a lease deed and a rent agreement?', a: 'In law both are leases under the Transfer of Property Act. A rent agreement usually means a short residential tenancy of 11 months. A lease deed usually means a longer or commercial lease, which must be registered if it runs for more than one year.' },
@@ -5735,12 +5735,12 @@ applicable in [State].]</pre>
     updated: '2026-11-30',
     published: '2026-11-30',
     title: 'Eviction Notice Format: Section 106 TPA Notice | DifAi',
-    description: `Eviction notice to a tenant under Section 106 TPA: the notice period, the format, and how to serve the notice. ${FREE}`,
+    description: "Eviction notice to a tenant under Section 106 TPA: the notice period, the format, how to serve it, and what the landlord can do once it expires.",
     h1: 'Eviction notice format (notice to quit under Section 106 TPA)',
     answer:
       'An eviction notice, or notice to quit, ends a lease of immovable property under Section 106 of the Transfer of Property Act, 1882. Unless the contract or local law says otherwise, a month-to-month tenancy ends on 15 days\' notice and a year-to-year agricultural or manufacturing lease on six months\' notice, counted from receipt. It names the landlord, tenant, premises and rent, ends the tenancy and demands vacant possession.',
     body: `
-<h2>The format</h2>
+<h2>What does an eviction notice look like?</h2>
 <pre class="format">NOTICE OF EJECTMENT UNDER SECTION 106 OF THE
 TRANSFER OF PROPERTY ACT, 1882
 
@@ -5791,7 +5791,7 @@ Advocate
 Place: [Place]
 
 Copy kept in my office for future reference and use.</pre>
-<h2>Parts of an eviction notice</h2>
+<h2>What are the parts of an eviction notice?</h2>
 <table>
 <tr><th>Part</th><th>What to write</th></tr>
 <tr><td>Advocate's heading and mode of dispatch</td><td>Name, chamber address and phone, and how the notice is sent (registered post with acknowledgement due, speed post, or by hand).</td></tr>
@@ -5803,9 +5803,9 @@ Copy kept in my office for future reference and use.</pre>
 <tr><td>Consequences</td><td>That the landlord will take legal action and claim damages for use and occupation after the date to quit.</td></tr>
 <tr><td>Signature</td><td>The advocate's signature, place, and a note that an office copy is kept.</td></tr>
 </table>
-<h2>Eviction notice format in Word, PDF, Tamil or Hindi</h2>
+<h2>Can you get the eviction notice format in Word, PDF, Tamil or Hindi?</h2>
 <p>DifAi gives the finished notice as a Word file and as a PDF. An eviction notice is not a High Court document, so DifAi can also give it in any of 11 Indian languages: Hindi, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Bengali, Punjabi, Odia and Assamese.</p>
-<h2>Notice period under Section 106</h2>
+<h2>What notice period does Section 106 require?</h2>
 <table>
 <tr><th>Kind of lease</th><th>Notice to end it</th></tr>
 <tr><td>Lease for agricultural or manufacturing purposes (deemed year to year)</td><td>Six months</td></tr>
@@ -5817,11 +5817,11 @@ Copy kept in my office for future reference and use.</pre>
 <li>Under Section 106(3), a notice is not invalid only because the period it gives falls short, if the suit or proceeding is filed after the full period has run.</li>
 <li>When the notice period expires, the lease ends under Section 111(h).</li>
 </ul>
-<h2>How to serve the notice</h2>
+<h2>How do you serve the notice?</h2>
 <p>Section 106(4) requires the notice to be in writing and signed by or on behalf of the person giving it. It must be sent by post, or tendered or delivered personally to the tenant or to a member of the tenant's family or a servant at the tenant's residence. If that is not practicable, it may be affixed to a conspicuous part of the property. Keep the postal receipt, tracking record and acknowledgement card as proof. Under Section 27 of the General Clauses Act, 1897, service by registered post to the correct address is presumed. See <a href="/how-to-send-legal-notice-india">how to send a legal notice</a>.</p>
-<h2>Rent control laws</h2>
+<h2>Do rent control laws change this?</h2>
 <p>Where the premises are covered by a State rent control or tenancy law, that law usually decides the grounds for eviction and the forum, such as a Rent Controller or Rent Court. A Section 106 notice alone may not be enough there. Where no such law applies, a tenant who does not leave after the notice expires is removed by a suit for eviction and damages in the civil court, not by force.</p>
-<h2>Draft it in DifAi</h2>
+<h2>How do you draft an eviction notice in DifAi?</h2>
 <p>Tell DifAi who the landlord and tenant are, the premises, the rent and the date by which the tenant must leave, and it drafts the notice in this layout. It asks for anything missing, never invents facts, and leaves unknown details as marked blanks. Download it in Word or PDF. See <a href="/legal-notice-drafting">legal notice drafting</a>.</p>`,
     faq: [
       { q: 'How many days\' notice must a landlord give a tenant?', a: 'Under Section 106 of the Transfer of Property Act, 15 days for a month-to-month tenancy, such as a house or shop, and six months for a year-to-year agricultural or manufacturing lease, counted from receipt. A contract or local law can fix a different period.' },
@@ -5842,12 +5842,12 @@ Copy kept in my office for future reference and use.</pre>
     updated: '2026-11-30',
     published: '2026-11-30',
     title: 'Domestic Violence Complaint Format, Section 12 | DifAi',
-    description: `Section 12 DV Act application format: domestic relationship, incidents, reliefs under Sections 18 to 22, affidavit. ${FREE}`,
+    description: "Section 12 DV Act application format: domestic relationship, incidents, reliefs under Sections 18 to 22 and affidavit, and who can file.",
     h1: 'Domestic violence complaint format (Section 12 DV Act)',
     answer:
       'A domestic violence complaint is an application to the Magistrate under Section 12 of the Protection of Women from Domestic Violence Act, 2005, filed by the aggrieved woman, a Protection Officer or someone on her behalf. It states the domestic relationship, the shared household, the incidents of violence with dates, and the reliefs sought under Sections 18 to 22, with interim relief under Section 23 and a supporting affidavit.',
     body: `
-<h2>The format</h2>
+<h2>What does a domestic violence complaint look like?</h2>
 <pre class="format">IN THE COURT OF THE [JUDICIAL MAGISTRATE OF THE FIRST CLASS /
 METROPOLITAN MAGISTRATE], [PLACE]
 
@@ -5936,7 +5936,7 @@ Solemnly affirmed at [Place] on [Date].
                                                         DEPONENT
 BEFORE ME,
 ADVOCATE / NOTARY PUBLIC</pre>
-<h2>Parts of a domestic violence complaint</h2>
+<h2>What are the parts of a domestic violence complaint?</h2>
 <table>
 <tr><th>Part</th><th>What to write</th></tr>
 <tr><td>Cause title</td><td>The Magistrate's court, the case number blank, the aggrieved person and each respondent with their relationship to her.</td></tr>
@@ -5949,9 +5949,9 @@ ADVOCATE / NOTARY PUBLIC</pre>
 <tr><td>Prayer</td><td>One lettered clause for each order sought.</td></tr>
 <tr><td>Affidavit</td><td>The aggrieved person's affidavit adopting the facts, with verification.</td></tr>
 </table>
-<h2>Domestic violence complaint format in Word, PDF, Tamil or Hindi</h2>
+<h2>Can you get the domestic violence complaint format in Word, PDF, Tamil or Hindi?</h2>
 <p>DifAi gives the finished application as a Word file and as a PDF. It is filed before a Magistrate, not a High Court, so DifAi can also give it in any of 11 Indian languages: Hindi, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Bengali, Punjabi, Odia and Assamese.</p>
-<h2>Who files, where, and the Protection Officer</h2>
+<h2>Who files, where, and what does the Protection Officer do?</h2>
 <ul>
 <li><strong>Who can file.</strong> Under Section 12(1), the aggrieved person, a Protection Officer, or any other person on her behalf.</li>
 <li><strong>Which court.</strong> Under Section 27, a Judicial Magistrate of the first class or Metropolitan Magistrate within whose limits the aggrieved person permanently or temporarily resides, carries on business or is employed, or the respondent resides, carries on business or is employed, or the cause of action arose.</li>
@@ -5962,7 +5962,7 @@ ADVOCATE / NOTARY PUBLIC</pre>
 </ul>
 <h2>DV Act application or criminal complaint?</h2>
 <p>The DV Act gives civil-type reliefs: protection, residence, money, custody and compensation. Cruelty by a husband or his relatives is a separate offence under Section 85 of the Bharatiya Nyaya Sanhita, 2023 (old Section 498A IPC), set in motion by a police complaint. The two can run side by side. Under Section 26, the same reliefs can also be sought in a pending civil, family or criminal case. Breach of a protection order is itself an offence under Section 31.</p>
-<h2>Draft it in DifAi</h2>
+<h2>How do you draft a domestic violence complaint in DifAi?</h2>
 <p>Describe the relationship, the household and what happened, and DifAi drafts the application in this layout with the reliefs the facts support. It asks for anything missing, never invents facts, and leaves unknown details as marked blanks. Download it in Word or PDF. Track the case afterwards with <a href="/ecourts-case-status">eCourts case status</a>.</p>`,
     faq: [
       { q: 'Who can file a domestic violence case?', a: 'A woman who is or has been in a domestic relationship with the respondent and alleges domestic violence. Under Section 12, the application can be filed by her, by a Protection Officer, or by any other person on her behalf.' },
@@ -5982,12 +5982,12 @@ ADVOCATE / NOTARY PUBLIC</pre>
     updated: '2026-12-01',
     published: '2026-11-30',
     title: 'MACT Claim Petition Format: Section 166 MV Act | DifAi',
-    description: `MACT claim petition format under Section 166 MV Act for death and injury cases, with the documents to file. ${FREE}`,
+    description: "MACT claim petition format under Section 166 MV Act for death and injury cases, with the documents to file and why the insurer is a party.",
     h1: 'MACT claim petition format (Section 166 Motor Vehicles Act)',
     answer:
       'A MACT claim petition is an application for compensation under Section 166 of the Motor Vehicles Act, 1988, filed before the Motor Accidents Claims Tribunal by the injured person or the legal representatives of a person killed. It names the driver, owner and insurer, and sets out the accident, negligence, FIR details, the victim\'s age and income, a head-wise computation, jurisdiction and prayer, with verification and affidavit.',
     body: `
-<h2>The format</h2>
+<h2>What does a MACT claim petition look like?</h2>
 <pre class="format">BEFORE THE MOTOR ACCIDENTS CLAIMS TRIBUNAL, [PLACE]
 
 M.C.O.P. No. ______ of [Year]
@@ -6074,7 +6074,7 @@ Solemnly affirmed at [Place] on [Date].
                                                         DEPONENT
 BEFORE ME,
 ADVOCATE / NOTARY PUBLIC</pre>
-<h2>Parts of a MACT claim petition</h2>
+<h2>What are the parts of a MACT claim petition?</h2>
 <table>
 <tr><th>Part</th><th>What to write</th></tr>
 <tr><td>Cause title</td><td>The Tribunal, the M.C.O.P. number blank, every claimant with age, relationship and address, and the driver, owner and insurer as respondents.</td></tr>
@@ -6088,16 +6088,16 @@ ADVOCATE / NOTARY PUBLIC</pre>
 <tr><td>Jurisdiction</td><td>The ground under Section 166(2) on which this Tribunal can hear the claim.</td></tr>
 <tr><td>Prayer, verification and affidavit</td><td>The amount claimed with interest and costs, the claimants' verification, and the 1st petitioner's affidavit.</td></tr>
 </table>
-<h2>MACT claim petition format in Word, PDF, Tamil or Hindi</h2>
+<h2>Can you get the MACT claim petition format in Word, PDF, Tamil or Hindi?</h2>
 <p>DifAi gives the finished petition as a Word file and as a PDF. It is filed before the Claims Tribunal, not a High Court, so DifAi can also give it in any of 11 Indian languages: Hindi, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Bengali, Punjabi, Odia and Assamese. An appeal from the Tribunal's award goes to the High Court and stays in English.</p>
-<h2>Who can claim, where, and when</h2>
+<h2>Who can claim, where, and by when?</h2>
 <ul>
 <li><strong>Who can claim.</strong> Under Section 166(1): the injured person, the owner of damaged property, all or any of the legal representatives of a person killed, or an agent authorised by them.</li>
 <li><strong>Which Tribunal.</strong> Under Section 166(2), at the claimant's option: the Tribunal for the area where the accident occurred, or where the claimant resides or carries on business, or where the respondent resides.</li>
 <li><strong>Police accident report.</strong> The Act also lets the Tribunal treat the accident report forwarded by the police as a claim application. Check whether one has already been registered before filing.</li>
 <li><strong>Time limits.</strong> Section 166(3), inserted in 2019, requires the claim within six months of the accident. In November 2025 the Supreme Court stayed its operation by an interim order while a challenge to it is pending, and directed that no claim be dismissed as time-barred. Check the current position before filing, and state the accident date and filing date in the petition.</li>
 </ul>
-<h2>Documents to file with the claim petition</h2>
+<h2>Which documents are filed with the claim petition?</h2>
 <ul>
 <li>FIR, and the charge sheet if filed</li>
 <li>Wound certificate, medical records, discharge summary and bills (injury)</li>
@@ -6106,7 +6106,7 @@ ADVOCATE / NOTARY PUBLIC</pre>
 <li>Proof of age and income: school certificate or Aadhaar, salary slips, income tax returns, business records</li>
 <li>Vehicle papers: registration certificate, insurance policy and driving licence, and the motor vehicle inspector's report if any</li>
 </ul>
-<h2>Draft it in DifAi</h2>
+<h2>How do you draft a MACT claim petition in DifAi?</h2>
 <p>Describe the accident, the victim and the vehicle, and DifAi drafts the claim petition in this layout with the computation set out head by head. It asks for anything missing, never invents facts, and leaves unknown details as marked blanks. Download it in Word or PDF. Track the M.C.O.P. afterwards with <a href="/ecourts-case-status">eCourts case status</a>.</p>`,
     faq: [
       { q: 'Who can file a MACT claim petition?', a: 'Under Section 166(1) of the Motor Vehicles Act, the injured person, the owner of damaged property, all or any of the legal representatives of a person killed, or an agent they authorise. Legal representatives who do not join are made respondents.' },
@@ -6126,12 +6126,12 @@ ADVOCATE / NOTARY PUBLIC</pre>
     updated: '2026-11-30',
     published: '2026-11-30',
     title: 'Contempt Petition Format: Civil Contempt, High Court | DifAi',
-    description: `Civil contempt petition format for wilful disobedience of a court order, with the one-year limit and punishment. ${FREE}`,
+    description: "Civil contempt petition format for wilful disobedience of a court order, with the one-year limit, the punishment and district court orders.",
     h1: 'Contempt petition format (civil contempt)',
     answer:
       'A contempt petition asks the court to punish a party for civil contempt, which Section 2(b) of the Contempt of Courts Act, 1971 defines as wilful disobedience of a judgment, decree, direction, order, writ or other process of a court, or wilful breach of an undertaking given to a court. It is usually filed in the High Court and recites the order, knowledge, disobedience, limitation and prayer.',
     body: `
-<h2>The format</h2>
+<h2>What does a contempt petition look like?</h2>
 <pre class="format">IN THE HIGH COURT OF [JUDICATURE AT MADRAS / name of High Court]
 [(BENCH), if any]
 
@@ -6200,7 +6200,7 @@ Solemnly affirmed at [Place] on [Date].
                                                         DEPONENT
 BEFORE ME,
 ADVOCATE / NOTARY PUBLIC</pre>
-<h2>Parts of a contempt petition</h2>
+<h2>What are the parts of a contempt petition?</h2>
 <table>
 <tr><th>Part</th><th>What to write</th></tr>
 <tr><td>Cause title</td><td>The High Court, the contempt petition number blank, and the case in which the order was passed.</td></tr>
@@ -6213,9 +6213,9 @@ ADVOCATE / NOTARY PUBLIC</pre>
 <tr><td>Prayer</td><td>Punishment of the contemnors and a direction to comply with the order.</td></tr>
 <tr><td>Affidavit and annexures</td><td>The petitioner's affidavit, a copy of the order, proof of service or communication, and any representation and reminders.</td></tr>
 </table>
-<h2>Contempt petition format in Word, PDF, Tamil or Hindi</h2>
+<h2>Can you get the contempt petition format in Word, PDF, Tamil or Hindi?</h2>
 <p>DifAi gives the finished petition as a Word file and as a PDF. A contempt petition is filed in the High Court, so it stays in English; DifAi does not translate High Court or Supreme Court documents.</p>
-<h2>Points to check before filing</h2>
+<h2>What should you check before filing?</h2>
 <ul>
 <li><strong>One-year limit.</strong> Under Section 20, no court may initiate contempt proceedings after one year from the date on which the contempt is alleged to have been committed. Count from the date of the disobedience, not the date of the order.</li>
 <li><strong>Punishment.</strong> Under Section 12, simple imprisonment up to six months, or a fine up to two thousand rupees, or both. The contemnor may be discharged, or the punishment remitted, on an apology made to the court's satisfaction.</li>
@@ -6223,7 +6223,7 @@ ADVOCATE / NOTARY PUBLIC</pre>
 <li><strong>Orders of subordinate courts.</strong> Under Section 10, the High Court has the same power to punish contempt of courts subordinate to it. For breach of a temporary injunction granted by a civil court, the usual remedy is an application under Order XXXIX Rule 2A CPC in that court. A decree is enforced by execution; see <a href="/limitation-period-execution-of-decree">limitation for execution of a decree</a>.</li>
 <li><strong>Appeal.</strong> Section 19 gives an appeal as of right from an order of the High Court punishing for contempt: from a single Judge to a Bench of at least two Judges, and from a Bench to the Supreme Court.</li>
 </ul>
-<h2>Draft it in DifAi</h2>
+<h2>How do you draft a contempt petition in DifAi?</h2>
 <p>Give DifAi the order, the date it was served, and what the other side did or failed to do, and it drafts the contempt petition in this layout. It asks for anything missing, never invents facts, and leaves unknown details as marked blanks. Download it in Word or PDF. Track the main case and the contempt petition with <a href="/ecourts-case-status">eCourts case status</a>.</p>`,
     faq: [
       { q: 'What is the time limit for filing a contempt petition?', a: 'Section 20 of the Contempt of Courts Act, 1971 bars any court from initiating contempt proceedings after one year from the date on which the contempt is alleged to have been committed.' },
@@ -6244,12 +6244,12 @@ ADVOCATE / NOTARY PUBLIC</pre>
     updated: '2026-11-30',
     published: '2026-11-30',
     title: 'Transfer Petition Format under Section 24 CPC | DifAi',
-    description: `Transfer petition format under Section 24 CPC for the High Court or District Court, with grounds and affidavit. ${FREE}`,
+    description: "Transfer petition format under Section 24 CPC for the High Court or District Court, with grounds and affidavit, and notice to the other side.",
     h1: 'Transfer petition format under Section 24 CPC',
     answer:
       'A civil transfer petition asks the High Court or the District Court to withdraw a suit, appeal or other proceeding from one subordinate court and send it to another, under Section 24 of the Code of Civil Procedure, 1908. Its parts are the cause title, the case and both courts, brief facts, grounds, a statement that no similar petition was filed, the prayer and an affidavit.',
     body: `
-<h2>The format</h2>
+<h2>What does a transfer petition look like?</h2>
 <p>This is the order DifAi uses for a transfer within one State. The example heading is a High Court, numbered as a Tr.C.M.P. as in the Madras High Court; for a transfer between courts in one district, address the Principal District Judge instead.</p>
 <pre class="format">IN THE HIGH COURT OF JUDICATURE AT [PLACE]
 (or: IN THE COURT OF THE PRINCIPAL DISTRICT JUDGE, [PLACE])
@@ -6335,7 +6335,7 @@ and signed [his / her] name in my presence.          DEPONENT
 
 BEFORE ME,
 [ADVOCATE / NOTARY PUBLIC]</pre>
-<h2>Parts of a transfer petition</h2>
+<h2>What are the parts of a transfer petition?</h2>
 <table>
 <tr><th>Part</th><th>What to write</th></tr>
 <tr><td>Cause title</td><td>The court that will hear the petition, the petition number left blank for the registry, and every party to the case to be transferred. Section 24 requires notice to the parties, so none may be left out.</td></tr>
@@ -6347,7 +6347,7 @@ BEFORE ME,
 <tr><td>Affidavit</td><td>The petitioner's affidavit confirming the facts, with the verification.</td></tr>
 </table>
 <p>If the case may be decided before the transfer petition is heard, a stay of further proceedings in the transferor court is usually asked for in a separate petition.</p>
-<h2>Which court hears a civil transfer petition</h2>
+<h2>Which court hears a civil transfer petition?</h2>
 <table>
 <tr><th>Section of the CPC</th><th>What it covers</th></tr>
 <tr><td>22</td><td>Where a suit could have been filed in more than one court, a defendant may ask for it to be moved, after notice to the other parties, at the earliest opportunity and in any case before issues are settled.</td></tr>
@@ -6356,11 +6356,11 @@ BEFORE ME,
 <tr><td>24(5)</td><td>A suit or proceeding may be transferred even from a court that has no jurisdiction to try it.</td></tr>
 </table>
 <p>When both courts are in the same district and under the same District Judge, the petition usually goes to the Principal District Judge. When the courts are in different districts of the same State, only the High Court has power over both, so the petition goes there. A transfer from a court in one State to a court in another State lies only to the Supreme Court under Section 25 and is not covered by this format.</p>
-<h2>Transfer of a criminal case</h2>
+<h2>How is a criminal case transferred?</h2>
 <p>Section 24 CPC applies only to civil cases. A criminal case is transferred by the Sessions Judge under Section 448 of the Bharatiya Nagarik Suraksha Sanhita, 2023 (old Section 408 CrPC), or by the High Court under Section 447 BNSS (old Section 407 CrPC). An application to the High Court to move a case between criminal courts in the same sessions division does not lie unless an application to the Sessions Judge has been made and rejected. DifAi's built-in format is for civil transfers; a criminal transfer petition is drafted on request.</p>
-<h2>Transfer petition format in Word, PDF, Tamil or Hindi</h2>
+<h2>Can you get the transfer petition format in Word, PDF, Tamil or Hindi?</h2>
 <p>DifAi gives the finished petition as a Word file and as a PDF. A transfer petition before a District Court can also be translated into any of 11 Indian languages: Hindi, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Bengali, Punjabi, Odia and Assamese. A transfer petition in a High Court stays in English.</p>
-<h2>Draft it in DifAi</h2>
+<h2>How do you draft a transfer petition in DifAi?</h2>
 <p>Describe the case, the two courts and why it should move. DifAi asks for anything missing, such as a party's address or the case number, and never invents a fact: what you have not told it stays as a marked blank. Download it in Word or PDF, and follow both courts with <a href="/ecourts-case-status">eCourts case status</a>.</p>`,
     faq: [
       { q: 'Which court hears a transfer petition under Section 24 CPC?', a: 'The High Court or the District Court, for a case pending in a court subordinate to it. Between courts under the same District Judge, file before the Principal District Judge; between courts in different districts of the same State, file in the High Court.' },
@@ -6381,12 +6381,12 @@ BEFORE ME,
     updated: '2026-11-30',
     published: '2026-11-30',
     title: 'Adjournment Petition Format under Order XVII CPC | DifAi',
-    description: `Adjournment petition format under Order XVII Rule 1 CPC: the stage of the case, the cause shown and the affidavit. ${FREE}`,
+    description: "Adjournment petition format under Order XVII Rule 1 CPC: the stage of the case, the cause shown and the affidavit, and how many are allowed.",
     h1: 'Adjournment petition format under Order XVII CPC',
     answer:
       'An adjournment petition asks a civil court to postpone the hearing of a suit to a later date. It is filed under Order XVII Rule 1 of the Code of Civil Procedure, 1908, which allows time only for sufficient cause and no more than three adjournments to a party during the hearing. It states the stage of the case, the cause for adjournment, the prayer and a supporting affidavit.',
     body: `
-<h2>The format</h2>
+<h2>What does an adjournment petition look like?</h2>
 <p>This is the order DifAi uses. The court and case number are examples from a district civil court; change them to your court.</p>
 <pre class="format">PETITION FOR ADJOURNMENT UNDER ORDER XVII RULE 1 OF THE
 CODE OF CIVIL PROCEDURE, 1908
@@ -6441,7 +6441,7 @@ and signed [his / her] name in my presence.          DEPONENT
 
 BEFORE ME,
 [ADVOCATE / NOTARY PUBLIC]</pre>
-<h2>Parts of an adjournment petition</h2>
+<h2>What are the parts of an adjournment petition?</h2>
 <table>
 <tr><th>Part</th><th>What to write</th></tr>
 <tr><td>Heading</td><td>Petition for adjournment under Order XVII Rule 1 of the Code of Civil Procedure.</td></tr>
@@ -6452,7 +6452,7 @@ BEFORE ME,
 <tr><td>Prayer</td><td>To adjourn the hearing.</td></tr>
 <tr><td>Affidavit</td><td>The petitioner's affidavit confirming the facts.</td></tr>
 </table>
-<h2>Order XVII CPC: the rules on adjournment</h2>
+<h2>What are the rules on adjournment under Order XVII CPC?</h2>
 <table>
 <tr><th>Provision</th><th>Rule</th></tr>
 <tr><td>Rule 1(1)</td><td>The court may grant time and adjourn the hearing if sufficient cause is shown. No adjournment shall be granted more than three times to a party during the hearing of the suit.</td></tr>
@@ -6465,9 +6465,9 @@ BEFORE ME,
 <tr><td>Rule 2</td><td>If the parties, or any of them, fail to appear on the adjourned date, the court may proceed to dispose of the suit in one of the modes under Order IX.</td></tr>
 </table>
 <p>Because of proviso (c), do not plead that counsel is busy in another court. Give the real cause and, where there is one, attach the document that proves it. Keep count of the adjournments your side has already taken. This format is for civil suits; an adjournment in a criminal trial is governed by the BNSS and DifAi drafts it on request.</p>
-<h2>Adjournment petition format in Word, PDF, Tamil or Hindi</h2>
+<h2>Can you get the adjournment petition format in Word, PDF, Tamil or Hindi?</h2>
 <p>DifAi gives the finished petition as a Word file and as a PDF. An adjournment petition in a district court or other court below the High Court can also be translated into any of 11 Indian languages: Hindi, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Bengali, Punjabi, Odia and Assamese. A petition in a High Court stays in English.</p>
-<h2>Draft it in DifAi</h2>
+<h2>How do you draft an adjournment petition in DifAi?</h2>
 <p>Tell DifAi the case number, what the case is posted for and why you need time. It asks for anything missing, such as the hearing date, and never invents a fact or a cause: what you have not told it stays as a marked blank. Download it in Word or PDF, and note the next date in your <a href="/advocate-diary">advocate diary</a>.</p>`,
     faq: [
       { q: 'How many adjournments can a party get under Order XVII CPC?', a: 'The proviso to Order XVII Rule 1(1) says no adjournment shall be granted more than three times to a party during the hearing of the suit. Each adjournment needs sufficient cause, and the court may order costs.' },
@@ -6487,12 +6487,12 @@ BEFORE ME,
     updated: '2026-11-30',
     published: '2026-11-30',
     title: 'Temporary Injunction Application Format (O.39) | DifAi',
-    description: `Temporary injunction application under Order XXXIX Rules 1 and 2 CPC: the three tests, ex parte relief, affidavit. ${FREE}`,
+    description: "Temporary injunction application under Order XXXIX Rules 1 and 2 CPC: the three tests, ex parte relief and affidavit, and breach of the order.",
     h1: 'Temporary injunction application format',
     answer:
       'A temporary injunction application asks the civil court to restrain the other side from a specific act until the suit is decided. It is filed under Order XXXIX Rules 1 and 2 read with Section 151 of the Code of Civil Procedure, 1908. It pleads a prima facie case, the balance of convenience and irreparable injury, with an undertaking as to damages, a precise prayer and an affidavit.',
     body: `
-<h2>The format</h2>
+<h2>What does a temporary injunction application look like?</h2>
 <p>This is the order DifAi uses. The example is an interlocutory application in a suit before a District Munsif; change the court to yours.</p>
 <pre class="format">IN THE COURT OF THE [PRINCIPAL DISTRICT MUNSIF / SUBORDINATE JUDGE], [PLACE]
 
@@ -6581,7 +6581,7 @@ and signed [his / her] name in my presence.          DEPONENT
 
 BEFORE ME,
 [ADVOCATE / NOTARY PUBLIC]</pre>
-<h2>Parts of a temporary injunction application</h2>
+<h2>What are the parts of a temporary injunction application?</h2>
 <table>
 <tr><th>Part</th><th>What to write</th></tr>
 <tr><td>Cause title</td><td>The court, the I.A. number left blank for the registry, the suit number, and the parties with their roles in the suit.</td></tr>
@@ -6595,7 +6595,7 @@ BEFORE ME,
 <tr><td>Prayer</td><td>The exact act to be restrained, pending disposal of the suit. "Restrain the defendant" alone is too vague, and DifAi will not draft it.</td></tr>
 <tr><td>Schedule and affidavit</td><td>The property schedule matching the plaint, and the applicant's affidavit.</td></tr>
 </table>
-<h2>The three tests for a temporary injunction</h2>
+<h2>What are the three tests for a temporary injunction?</h2>
 <p>Courts look for three things before granting a temporary injunction, and the application should meet each in its own paragraph:</p>
 <ul>
 <li><strong>Prima facie case:</strong> the applicant has a fair question to be tried in the suit. It does not mean proof of the whole case.</li>
@@ -6603,7 +6603,7 @@ BEFORE ME,
 <li><strong>Irreparable injury:</strong> the applicant will suffer harm that cannot be adequately compensated in money if the injunction is not granted.</li>
 </ul>
 <p>A court of equity also weighs the applicant's own conduct, so delay in coming to court or hiding a material fact can defeat the application.</p>
-<h2>Ad-interim injunction and notice under Order XXXIX Rule 3</h2>
+<h2>When can an ad-interim injunction be granted, and what notice does Rule 3 need?</h2>
 <table>
 <tr><th>Provision</th><th>Rule</th></tr>
 <tr><td>Rule 1</td><td>A temporary injunction may be granted where the property in dispute is in danger of being wasted, damaged, alienated or wrongfully sold, where the defendant threatens to remove or dispose of property to defraud creditors, or where the defendant threatens to dispossess the plaintiff or otherwise cause injury in relation to the property.</td></tr>
@@ -6614,9 +6614,9 @@ BEFORE ME,
 <tr><td>Rule 4</td><td>An order for injunction may be discharged, varied or set aside on the application of a dissatisfied party.</td></tr>
 </table>
 <p>An ad-interim injunction is the order granted at the first hearing, often without notice, until the application itself is heard. If you seek it, include paragraph 6A, ask for it in the prayer, and be ready to comply with the Rule 3 proviso the same day.</p>
-<h2>Temporary injunction application format in Word, PDF, Tamil or Hindi</h2>
+<h2>Can you get the temporary injunction application format in Word, PDF, Tamil or Hindi?</h2>
 <p>DifAi gives the finished application as a Word file and as a PDF. An application in a district court or other civil court below the High Court can also be translated into any of 11 Indian languages: Hindi, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Bengali, Punjabi, Odia and Assamese. An application in a High Court stays in English.</p>
-<h2>Draft it in DifAi</h2>
+<h2>How do you draft a temporary injunction application in DifAi?</h2>
 <p>Describe the suit, the property and the act you want stopped. DifAi asks for anything missing, such as the schedule or why notice would defeat the purpose, and never invents a fact: what you have not told it stays as a marked blank. Download it in Word or PDF. If the suit is not yet filed, start with <a href="/plaint-drafting">plaint drafting</a>.</p>`,
     faq: [
       { q: 'Under which provision is a temporary injunction application filed?', a: 'Under Order XXXIX Rules 1 and 2 read with Section 151 of the Code of Civil Procedure, 1908, as an interlocutory application in the suit.' },
@@ -6636,12 +6636,12 @@ BEFORE ME,
     updated: '2026-11-30',
     published: '2026-11-30',
     title: 'Condone Delay Petition Format under Section 5 | DifAi',
-    description: `Condone delay petition format under Section 5 Limitation Act: the days of delay, the cause and the affidavit. ${FREE}`,
+    description: "Condone delay petition format under Section 5 Limitation Act: the days of delay, the cause and the affidavit, and whether a suit can be saved.",
     h1: 'Condone delay petition format',
     answer:
       'A condone delay petition asks the court to admit an appeal or application filed after the limitation period. It is filed under Section 5 of the Limitation Act, 1963, and must show sufficient cause for the delay. It states the order challenged, the period of limitation, the last day, the number of days of delay, the cause, the prayer and an affidavit explaining the delay.',
     body: `
-<h2>The format</h2>
+<h2>What does a condone delay petition look like?</h2>
 <p>This is the order DifAi uses. The example is a late appeal in a district court; for a High Court, change the heading and the case type.</p>
 <pre class="format">IN THE COURT OF THE [PRINCIPAL DISTRICT JUDGE / SUBORDINATE JUDGE], [PLACE]
 
@@ -6714,7 +6714,7 @@ and signed [his / her] name in my presence.          DEPONENT
 
 BEFORE ME,
 [ADVOCATE / NOTARY PUBLIC]</pre>
-<h2>Parts of a condone delay petition</h2>
+<h2>What are the parts of a condone delay petition?</h2>
 <table>
 <tr><th>Part</th><th>What to write</th></tr>
 <tr><td>Cause title</td><td>The court, the petition number left blank, the main appeal or application it accompanies, and the parties.</td></tr>
@@ -6726,7 +6726,7 @@ BEFORE ME,
 <tr><td>No advantage, no prejudice</td><td>That the delay was not deliberate and the other side is not prejudiced.</td></tr>
 <tr><td>Prayer and affidavit</td><td>To condone the delay of the stated days, and the petitioner's affidavit in the first person, naming the documents produced.</td></tr>
 </table>
-<h2>Computing the delay correctly</h2>
+<h2>How do you compute the delay correctly?</h2>
 <ol>
 <li>Find the period for the appeal or application in the Schedule to the Limitation Act, or in the special Act that governs it.</li>
 <li>Exclude the day the order was pronounced and the time requisite for obtaining a copy, under Section 12. Copy time applied for after the period has run is not excluded.</li>
@@ -6734,9 +6734,9 @@ BEFORE ME,
 <li>The delay is the number of days from the last day to the day of filing. State the same figure in the heading, the body, the prayer and the affidavit.</li>
 </ol>
 <p>Section 5 applies to appeals and applications only. It does not apply to suits, or to applications under Order XXI CPC in execution. For a first appeal filed late, Order XLI Rule 3A CPC requires the memorandum of appeal to be accompanied by an application supported by an affidavit setting out the facts relied on as sufficient cause. For the law on sufficient cause, see <a href="/condonation-of-delay-section-5-limitation-act">condonation of delay under Section 5</a>, and to find the last day, use the <a href="/limitation-calculator">limitation calculator</a>.</p>
-<h2>Condone delay petition format in Word, PDF, Tamil or Hindi</h2>
+<h2>Can you get the condone delay petition format in Word, PDF, Tamil or Hindi?</h2>
 <p>DifAi gives the finished petition and affidavit as a Word file and as a PDF. A petition in a district court or other court below the High Court can also be translated into any of 11 Indian languages: Hindi, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Bengali, Punjabi, Odia and Assamese. A petition in a High Court stays in English.</p>
-<h2>Draft it in DifAi</h2>
+<h2>How do you draft a condone delay petition in DifAi?</h2>
 <p>Give DifAi the order date, the copy dates, the filing date and what caused the delay. It computes the days of delay itself, asks for anything missing, and never invents a cause or a fact: what you have not told it stays as a marked blank. Download the petition and affidavit in Word or PDF.</p>`,
     faq: [
       { q: 'Under which section is a condone delay petition filed?', a: 'Under Section 5 of the Limitation Act, 1963. It lets the court admit an appeal or application after the prescribed period if the party shows sufficient cause for not filing in time.' },
@@ -6757,12 +6757,12 @@ BEFORE ME,
     updated: '2026-11-30',
     published: '2026-11-30',
     title: 'Default Bail Application Format, Sec. 187(3) BNSS | DifAi',
-    description: `Default bail format under Section 187(3) BNSS (old 167(2) CrPC) when no charge sheet is filed in 60 or 90 days. ${FREE}`,
+    description: "Default bail format under Section 187(3) BNSS (old 167(2) CrPC) when no charge sheet is filed in 60 or 90 days, and the NDPS and UAPA periods.",
     h1: 'Default bail application format under Section 187(3) BNSS',
     answer:
       'A default bail application asks the Magistrate to release an accused because the police did not file the charge sheet within the time allowed. It is filed under Section 187(3) of the Bharatiya Nagarik Suraksha Sanhita, 2023 (old Section 167(2) CrPC): 90 days for offences punishable with death, life or ten years or more, and 60 days for others. It must be filed before the charge sheet.',
     body: `
-<h2>The format</h2>
+<h2>What does a default bail application look like?</h2>
 <p>This is the order DifAi uses, with Tamil Nadu numbering (Crl.M.P.) as the example. Change the court and numbering to yours.</p>
 <pre class="format">IN THE COURT OF THE JUDICIAL MAGISTRATE [NO. __], [PLACE]
 
@@ -6850,7 +6850,7 @@ BEFORE ME,
 [ADVOCATE / NOTARY PUBLIC]
 
 Note: Vakalatnama to be duly attested by the Jail Authorities.</pre>
-<h2>Parts of a default bail application</h2>
+<h2>What are the parts of a default bail application?</h2>
 <table>
 <tr><th>Part</th><th>What to write</th></tr>
 <tr><td>Cause title</td><td>The Magistrate's court, the petition number left blank, the crime number and police station, and the accused against the State.</td></tr>
@@ -6861,7 +6861,7 @@ Note: Vakalatnama to be duly attested by the Jail Authorities.</pre>
 <tr><td>Prayer</td><td>Release on default bail under Section 187(3) BNSS, on terms.</td></tr>
 <tr><td>Affidavit</td><td>Usually by a relative, since the accused is in custody, with a vakalatnama attested by the jail authorities.</td></tr>
 </table>
-<h2>Default bail under Section 187(3) BNSS: the rules</h2>
+<h2>What are the rules for default bail under Section 187(3) BNSS?</h2>
 <table>
 <tr><th>Point</th><th>Rule</th></tr>
 <tr><td>90 days</td><td>Where the investigation relates to an offence punishable with death, imprisonment for life, or imprisonment for ten years or more.</td></tr>
@@ -6873,9 +6873,9 @@ Note: Vakalatnama to be duly attested by the Jail Authorities.</pre>
 <tr><td>Old cases</td><td>For an FIR registered before 1 July 2024, check whether Section 167(2) CrPC still governs the case under the saving clause in Section 531 BNSS.</td></tr>
 </table>
 <p>File the application as soon as the period expires. If the charge sheet is filed later the same day, the time each was filed can decide the right, so keep proof of when you presented the application. Default bail is separate from regular bail on merits; for that, see the <a href="/bail-application-format">bail application format</a>.</p>
-<h2>Default bail application format in Word, PDF, Tamil or Hindi</h2>
+<h2>Can you get the default bail application format in Word, PDF, Tamil or Hindi?</h2>
 <p>DifAi gives the finished application as a Word file and as a PDF. A default bail application before a Magistrate can also be translated into any of 11 Indian languages: Hindi, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Bengali, Punjabi, Odia and Assamese. An application in a High Court stays in English.</p>
-<h2>Draft it in DifAi</h2>
+<h2>How do you draft a default bail application in DifAi?</h2>
 <p>Give DifAi the crime number, the sections and the date of first remand. It works out the 60 or 90 days, the day the right accrued and the days in custody, asks for anything missing, and never invents a fact: what you have not told it stays as a marked blank. Download it in Word or PDF, and track the case with <a href="/ecourts-case-status">eCourts case status</a>.</p>`,
     faq: [
       { q: 'When does the right to default bail arise?', a: 'When the police do not file the charge sheet within 90 days (offences punishable with death, life or ten years or more) or 60 days (other offences), counted from the first remand. The accused must then apply and be ready to furnish bail.' },
@@ -6895,12 +6895,12 @@ Note: Vakalatnama to be duly attested by the Jail Authorities.</pre>
     updated: '2026-11-30',
     published: '2026-11-30',
     title: 'Counter Affidavit Format: Para-wise Reply | DifAi',
-    description: `Counter affidavit format for a writ petition or interim application: objections, para-wise reply and oath. ${FREE}`,
+    description: "Counter affidavit format for a writ petition or interim application: objections, para-wise reply and oath, and who signs for the Government.",
     h1: 'Counter affidavit format (para-wise reply)',
     answer:
       "A counter affidavit is the respondent's sworn reply to a writ petition, an interlocutory application or another petition supported by affidavit. Affidavits are governed by Order XIX of the Code of Civil Procedure and the court's own rules. Its parts are the cause title, the deponent and his authority, preliminary objections, a para-wise reply admitting or denying every paragraph, the prayer and the oath.",
     body: `
-<h2>The format</h2>
+<h2>What does a counter affidavit look like?</h2>
 <p>This is the order DifAi uses, with the Madras High Court heading for a writ petition as the example. For a counter to an interim application, or in a district court, change the heading and the case number.</p>
 <pre class="format">IN THE HIGH COURT OF JUDICATURE AT MADRAS
 [(MADURAI BENCH), if filed at Madurai]
@@ -6981,7 +6981,7 @@ DOCUMENTS RELIED ON BY THE RESPONDENT:
 Sl. No.   Description of document
 1.        [Document, with its date]
 2.        [Document, with its date]</pre>
-<h2>Parts of a counter affidavit</h2>
+<h2>What are the parts of a counter affidavit?</h2>
 <table>
 <tr><th>Part</th><th>What to write</th></tr>
 <tr><td>Cause title</td><td>The same court, case number and parties as the petition being answered. For a counter in an interim application, give the application number and the main case it is filed in.</td></tr>
@@ -6995,7 +6995,7 @@ Sl. No.   Description of document
 <tr><td>Oath and verification</td><td>The jurat before an advocate, notary or oath commissioner, and a verification where the court's rules ask for one, saying which paragraphs are from knowledge and which from records.</td></tr>
 <tr><td>Documents</td><td>A list of the documents the respondent relies on, each with its date, filed with the counter.</td></tr>
 </table>
-<h2>Counter affidavit in a writ petition, an application or a suit</h2>
+<h2>How does it differ in a writ petition, an application or a suit?</h2>
 <table>
 <tr><th>Proceeding</th><th>What the respondent files</th></tr>
 <tr><td>Writ petition in the High Court</td><td>A counter affidavit to the petitioner's affidavit, often sworn by an officer for a government respondent.</td></tr>
@@ -7003,9 +7003,9 @@ Sl. No.   Description of document
 <tr><td>Suit</td><td>Not a counter affidavit. The defendant answers the plaint with a written statement under Order VIII CPC.</td></tr>
 </table>
 <p>Under Order XIX Rule 3 CPC, an affidavit is confined to facts the deponent can prove from his own knowledge. In an interlocutory application, statements of belief may be included if the grounds for the belief are stated. An averment the counter does not deal with risks being treated as admitted, so answer every paragraph. The petitioner may then file a reply affidavit (rejoinder) to the counter.</p>
-<h2>Counter affidavit format in Word, PDF, Tamil or Hindi</h2>
+<h2>Can you get the counter affidavit format in Word, PDF, Tamil or Hindi?</h2>
 <p>DifAi gives the finished counter affidavit as a Word file and as a PDF. A counter in a High Court writ petition stays in English. A counter to an application in a district court can also be translated into any of 11 Indian languages: Hindi, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Bengali, Punjabi, Odia and Assamese.</p>
-<h2>Draft it in DifAi</h2>
+<h2>How do you draft a counter affidavit in DifAi?</h2>
 <p>Give DifAi the petition being answered and the respondent's version. It checks that every paragraph of the petition has a reply, pleads any paragraph you have not answered as "not admitted" instead of leaving it unanswered, asks for what is missing, and never invents a fact: details you have not given stay as marked blanks. Download it in Word or PDF and follow the case with <a href="/ecourts-case-status">eCourts case status</a>. See also <a href="/legal-drafting-software-india">legal drafting software</a>.</p>`,
     faq: [
       { q: 'What is the difference between a counter affidavit and a written statement?', a: 'A written statement answers a plaint in a suit, under Order VIII CPC. A counter affidavit answers a petition supported by an affidavit, such as a writ petition or an interim application, and is itself sworn evidence.' },
@@ -7025,12 +7025,12 @@ Sl. No.   Description of document
     updated: '2026-11-30',
     published: '2026-11-30',
     title: 'Civil Appeal Format under Section 96 CPC | DifAi',
-    description: `First appeal format under Section 96 and Order XLI CPC: grounds, valuation, decree copy and delay affidavit. ${FREE}`,
+    description: "First appeal format under Section 96 and Order XLI CPC: grounds, valuation, decree copy and delay affidavit, and whether an appeal stays the decree.",
     h1: 'Civil appeal format: first appeal under Section 96 CPC',
     answer:
       'A civil first appeal challenges the decree passed by a trial court in an original suit. It is filed under Section 96 and Order XLI Rule 1 of the Code of Civil Procedure, 1908, as a memorandum of appeal with a copy of the judgment. Its parts are the cause title, the decree appealed against, brief facts, numbered grounds of objection, valuation and court fee, limitation, and the prayer.',
     body: `
-<h2>The format</h2>
+<h2>What does a civil appeal look like?</h2>
 <p>This is the order DifAi uses, with Tamil Nadu numbering (A.S., Appeal Suit) as the example. Change the court and case type to yours.</p>
 <pre class="format">IN THE COURT OF THE [PRINCIPAL DISTRICT JUDGE], [PLACE]
 [or: IN THE HIGH COURT OF JUDICATURE AT MADRAS, where the value
@@ -7105,7 +7105,7 @@ Enclosures:
 3. [Petition under Order XLI Rule 5 CPC to stay execution, if
    needed.]
 4. Vakalatnama.</pre>
-<h2>Parts of a civil appeal</h2>
+<h2>What are the parts of a civil appeal?</h2>
 <table>
 <tr><th>Part</th><th>What to write</th></tr>
 <tr><td>Cause title</td><td>The appellate court, the A.S. number left blank, and the parties as appellant and respondent, each with their position in the suit.</td></tr>
@@ -7117,7 +7117,7 @@ Enclosures:
 <tr><td>Prayer</td><td>To set aside the decree and dismiss or decree the suit, with costs throughout.</td></tr>
 <tr><td>Enclosures</td><td>The certified copy of the judgment and decree, the delay application if late, any stay petition, and the vakalatnama.</td></tr>
 </table>
-<h2>Civil first appeal: the rules</h2>
+<h2>What are the rules for a civil first appeal?</h2>
 <table>
 <tr><th>Point</th><th>Rule</th></tr>
 <tr><td>What can be appealed</td><td>Every decree passed by a court in its original jurisdiction, including an ex parte decree (Section 96(1) and (2) CPC).</td></tr>
@@ -7130,9 +7130,9 @@ Enclosures:
 <tr><td>Stay</td><td>An appeal does not by itself stay the decree. Apply separately for a stay of execution under Order XLI Rule 5.</td></tr>
 </table>
 <p>A second appeal to the High Court under Section 100 CPC lies only on a substantial question of law, and an appeal from an order goes under Section 104 and Order XLIII. Those need different formats.</p>
-<h2>Civil appeal format in Word, PDF, Tamil or Hindi</h2>
+<h2>Can you get the civil appeal format in Word, PDF, Tamil or Hindi?</h2>
 <p>DifAi gives the finished memorandum of appeal as a Word file and as a PDF. An appeal to the District Court can also be translated into any of 11 Indian languages: Hindi, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Bengali, Punjabi, Odia and Assamese. An appeal to the High Court stays in English.</p>
-<h2>Draft it in DifAi</h2>
+<h2>How do you draft a civil appeal in DifAi?</h2>
 <p>Give DifAi the suit number, the trial court, the date of the decree and what went wrong. It works out the last day under Article 116, adds the Order XLI Rule 3A paragraph if the appeal is late, asks for what is missing, such as the valuation, and never invents a fact: details you have not given stay as marked blanks. Download it in Word or PDF and track the appeal with <a href="/ecourts-case-status">eCourts case status</a>. See also <a href="/plaint-drafting">plaint and petition drafting</a>.</p>`,
     faq: [
       { q: 'What is the time limit for a civil first appeal?', a: 'Ninety days to the High Court and thirty days to any other court, from the date of the decree, under Article 116 of the Limitation Act, 1963. The time taken to obtain copies is excluded under Section 12.' },
@@ -7153,12 +7153,12 @@ Enclosures:
     updated: '2026-11-30',
     published: '2026-11-30',
     title: 'Criminal Appeal Format under Section 415 BNSS | DifAi',
-    description: `Criminal appeal format under Section 415 BNSS (old 374 CrPC), with a petition to suspend the sentence. ${FREE}`,
+    description: "Criminal appeal format under Section 415 BNSS (old 374 CrPC), with a petition to suspend the sentence, where the appeal lies and the time limit.",
     h1: 'Criminal appeal format against conviction under Section 415 BNSS',
     answer:
       'A criminal appeal asks a higher court to set aside a conviction or reduce the sentence. It is filed under Section 415 of the Bharatiya Nagarik Suraksha Sanhita, 2023 (old Section 374 CrPC): to the High Court after a Sessions trial or a sentence above seven years, otherwise to the Sessions Court. Its parts are the cause title, judgment appealed, facts, grounds, limitation and prayer.',
     body: `
-<h2>The format</h2>
+<h2>What does a criminal appeal look like?</h2>
 <p>This is the order DifAi uses, with the Madras High Court heading as the example. For an appeal from a Magistrate, use the Sessions Court heading and Section 415(3).</p>
 <pre class="format">IN THE HIGH COURT OF JUDICATURE AT MADRAS
 [(MADURAI BENCH), if filed at Madurai]
@@ -7302,7 +7302,7 @@ and signed in my presence.                           DEPONENT
 
 BEFORE ME,
 ADVOCATE, [PLACE]</pre>
-<h2>Parts of a criminal appeal</h2>
+<h2>What are the parts of a criminal appeal?</h2>
 <table>
 <tr><th>Part</th><th>What to write</th></tr>
 <tr><td>Cause title</td><td>The appellate court, the Crl.A. number left blank, the convicted person as appellant, and the State through the Inspector of Police as respondent. In a private complaint case, such as a cheque bounce case, the complainant is the respondent.</td></tr>
@@ -7313,7 +7313,7 @@ ADVOCATE, [PLACE]</pre>
 <tr><td>Prayer</td><td>To set aside the conviction and acquit, or in the alternative to reduce the sentence.</td></tr>
 <tr><td>Suspension petition</td><td>A separate petition under Section 430 BNSS, with the appellant's affidavit, to suspend the sentence and grant bail until the appeal is decided.</td></tr>
 </table>
-<h2>Criminal appeal under BNSS or CrPC</h2>
+<h2>Is the appeal filed under the BNSS or the CrPC?</h2>
 <table>
 <tr><th>Provision</th><th>BNSS section</th><th>Old CrPC section</th></tr>
 <tr><td>Appeal to the High Court from a Sessions trial, or a sentence above seven years</td><td>415(2)</td><td>374(2)</td></tr>
@@ -7323,9 +7323,9 @@ ADVOCATE, [PLACE]</pre>
 <tr><td>Suspension of sentence pending appeal, and bail</td><td>430</td><td>389</td></tr>
 </table>
 <p>The time limit is 60 days for an appeal to the High Court and 30 days for an appeal to any other court, from the date of the sentence. An appeal from a sentence of death has 30 days (Article 115, Limitation Act). See the <a href="/limitation-period-criminal-appeal">limitation period for a criminal appeal</a>. For a trial that began before 1 July 2024, check whether the appeal should cite the BNSS or the CrPC under the saving clause in Section 531 BNSS. DifAi picks the code from the dates of the offence and the proceeding.</p>
-<h2>Criminal appeal format in Word, PDF, Tamil or Hindi</h2>
+<h2>Can you get the criminal appeal format in Word, PDF, Tamil or Hindi?</h2>
 <p>DifAi gives the finished appeal and suspension petition as a Word file and as a PDF. An appeal to the Sessions Court can also be translated into any of 11 Indian languages: Hindi, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Bengali, Punjabi, Odia and Assamese. An appeal to the High Court stays in English.</p>
-<h2>Draft it in DifAi</h2>
+<h2>How do you draft a criminal appeal in DifAi?</h2>
 <p>Give DifAi the case number, the trial court, the date of the judgment, the sections and the sentence. It checks the forum under Section 415, works out the last day under Article 115, asks for what is missing, and never invents a fact: details you have not given stay as marked blanks. Download it in Word or PDF and track the appeal with <a href="/ecourts-case-status">eCourts case status</a>. See also <a href="/legal-drafting-software-india">legal drafting software</a>.</p>`,
     faq: [
       { q: 'Where does an appeal against conviction lie?', a: 'To the High Court if the trial was held by a Sessions Judge or Additional Sessions Judge, or if any court passed a sentence of more than seven years (Section 415(2) BNSS). A conviction by a Magistrate otherwise goes to the Sessions Court (Section 415(3) BNSS).' },
@@ -7346,12 +7346,12 @@ ADVOCATE, [PLACE]</pre>
     updated: '2026-11-30',
     published: '2026-11-30',
     title: 'Revision Petition Format: Civil and Criminal | DifAi',
-    description: `Revision petition format: civil revision under Section 115 CPC, criminal revision under Section 438 BNSS (old 397). ${FREE}`,
+    description: "Revision petition format: civil revision under Section 115 CPC, criminal revision under Section 438 BNSS (old 397), and the time limit.",
     h1: 'Revision petition format: civil and criminal',
     answer:
       'A revision petition asks a superior court to call for the record of a lower court and correct an order passed without jurisdiction, illegally or improperly. A civil revision lies to the High Court under Section 115 CPC. A criminal revision lies to the Sessions Judge or the High Court under Section 438 BNSS (old Section 397 CrPC). It sets out the impugned order, facts, grounds and prayer.',
     body: `
-<h2>The format: civil revision petition</h2>
+<h2>What does a civil revision petition look like?</h2>
 <p>This is the order DifAi uses, with the Madras High Court heading as the example. For another High Court, use that Court's heading and case type.</p>
 <pre class="format">IN THE HIGH COURT OF JUDICATURE AT MADRAS
 [(MADURAI BENCH), if filed at Madurai]
@@ -7429,7 +7429,7 @@ Date:  [Date]                           Counsel for the Petitioner
 [File the certified copy of the impugned order with the revision.
 The interim stay is moved by a separate C.M.P. under Section 151 CPC
 with the petitioner's affidavit.]</pre>
-<h2>The format: criminal revision petition</h2>
+<h2>What does a criminal revision petition look like?</h2>
 <pre class="format">IN THE HIGH COURT OF JUDICATURE AT MADRAS
 [(MADURAI BENCH), if filed at Madurai]
 (CRIMINAL REVISIONAL JURISDICTION)
@@ -7501,7 +7501,7 @@ Date:  [Date]                           Counsel for the Petitioner
 Where the petitioner is serving a sentence, a petition under Section
 430 read with Section 442 BNSS to suspend it is filed with the
 revision, with the petitioner's affidavit.]</pre>
-<h2>Parts of a revision petition</h2>
+<h2>What are the parts of a revision petition?</h2>
 <table>
 <tr><th>Part</th><th>What to write</th></tr>
 <tr><td>Cause title</td><td>The revisional court, the case number left blank, and the parties with their position in the court below.</td></tr>
@@ -7512,7 +7512,7 @@ revision, with the petitioner's affidavit.]</pre>
 <tr><td>Limitation</td><td>That the revision is within 90 days under Article 131, or that a delay petition is filed with it.</td></tr>
 <tr><td>Prayer and interim prayer</td><td>To set aside the order, and a stay of the proceedings below (civil) or suspension of sentence (criminal) by a separate petition.</td></tr>
 </table>
-<h2>Civil and criminal revision: the rules</h2>
+<h2>What are the rules for civil and criminal revision?</h2>
 <table>
 <tr><th>Point</th><th>Civil revision</th><th>Criminal revision</th></tr>
 <tr><td>Provision</td><td>Section 115 CPC</td><td>Section 438 BNSS, with Section 440 (Sessions Judge) or Section 442 (High Court). Old Sections 397, 399 and 401 CrPC.</td></tr>
@@ -7525,9 +7525,9 @@ revision, with the petitioner's affidavit.]</pre>
 <tr><td>Madras High Court case type</td><td>C.R.P.(PD) or C.R.P.(NPD)</td><td>Crl.R.C.; before the Sessions Court, Crl.R.P.</td></tr>
 </table>
 <p>Some States have amended Section 115 CPC, so check the local amendment. No civil revision lies against an interlocutory order of a Commercial Court (Section 8, Commercial Courts Act, 2015). In a criminal revision, the High Court cannot convert a finding of acquittal into one of conviction. For the counting rules, see the <a href="/limitation-period-revision-petition">limitation period for a revision petition</a>.</p>
-<h2>Revision petition format in Word, PDF, Tamil or Hindi</h2>
+<h2>Can you get the revision petition format in Word, PDF, Tamil or Hindi?</h2>
 <p>DifAi gives the finished revision petition as a Word file and as a PDF. A civil revision is filed only in the High Court, so it stays in English, as does a criminal revision in the High Court. A criminal revision before the Sessions Court can also be translated into any of 11 Indian languages: Hindi, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Bengali, Punjabi, Odia and Assamese.</p>
-<h2>Draft it in DifAi</h2>
+<h2>How do you draft a revision petition in DifAi?</h2>
 <p>Tell DifAi which order you want revised, when and by which court it was passed, and what went wrong. It checks that a revision lies and not an appeal, works out the 90 days, asks for what is missing, and never invents a fact: details you have not given stay as marked blanks. Download it in Word or PDF and follow the case with <a href="/ecourts-case-status">eCourts case status</a>. Track the deadline with the <a href="/limitation-calculator">limitation calculator</a>.</p>`,
     faq: [
       { q: 'What is the difference between a revision and an appeal?', a: 'An appeal is a right given by statute and reopens facts and law. A revision is a supervisory power: the higher court calls for the record and corrects errors of jurisdiction, illegality or impropriety. Where an appeal lies, a revision generally does not.' },
@@ -7549,12 +7549,12 @@ revision, with the petitioner's affidavit.]</pre>
     updated: '2026-11-30',
     published: '2026-11-30',
     title: 'Cheque Bounce Notice Reply Format (Section 138) | DifAi',
-    description: `Reply to a Section 138 cheque bounce notice: denial of debt, security cheque defence, demand to return the cheque. ${FREE}`,
+    description: "Reply to a Section 138 cheque bounce notice: denial of debt, security cheque defence and demand to return the cheque, and the time to reply.",
     h1: 'Reply to cheque bounce notice format (Section 138 NI Act)',
     answer:
       "A reply to a cheque bounce notice is the drawer's advocate's letter answering the payee's demand notice under Section 138 of the Negotiable Instruments Act, 1881. No law requires a reply, but it records the defence early. It denies that the cheque was issued for a legally enforceable debt, gives the true facts, such as a security cheque, and asks for the cheque back.",
     body: `
-<h2>The format</h2>
+<h2>What does a reply to a cheque bounce notice look like?</h2>
 <pre class="format">REPLY TO LEGAL NOTICE UNDER SECTION 138 OF THE NEGOTIABLE
 INSTRUMENTS ACT, 1881
 
@@ -7618,7 +7618,7 @@ Advocate
 Place: [Place]
 
 Copy kept in my office for future reference and use.</pre>
-<h2>Parts of a reply to a cheque bounce notice</h2>
+<h2>What are the parts of a reply to a cheque bounce notice?</h2>
 <table>
 <tr><th>Part</th><th>What to write</th></tr>
 <tr><td>Letterhead and dispatch</td><td>The advocate's name, address and phone, the mode of dispatch, and the date of the reply.</td></tr>
@@ -7630,7 +7630,7 @@ Copy kept in my office for future reference and use.</pre>
 <tr><td>Return of the cheque</td><td>A demand that the cheque and any other signed cheques or documents be returned within a stated time.</td></tr>
 <tr><td>Closing</td><td>A call to withdraw the notice, and that the drawer will contest any case.</td></tr>
 </table>
-<h2>Defences to set out in the reply</h2>
+<h2>Which defences should the reply set out?</h2>
 <table>
 <tr><th>Defence</th><th>What to state</th></tr>
 <tr><td>Security cheque</td><td>What the cheque secured, when it was given, and that no amount was actually due when it was presented. A cheque given as security can still found a complaint if the debt was due on presentation, so give the facts, not just the word "security".</td></tr>
@@ -7640,11 +7640,11 @@ Copy kept in my office for future reference and use.</pre>
 <tr><td>Defects in the notice</td><td>For example, a notice sent more than 30 days after the bank's return memo, or a demand for a sum different from the cheque amount.</td></tr>
 </table>
 <p>Under Section 139 of the NI Act, the court presumes that the holder received the cheque for the discharge of a debt or liability, unless the contrary is proved. A reply alone does not rebut that presumption, but a prompt, specific reply puts the defence on record before any complaint is filed. If the amount is in fact due, paying the cheque amount within 15 days of receiving the notice means no offence under Section 138 is made out; sending a reply does not stop those 15 days running. See the <a href="/cheque-bounce-notice-section-138">Section 138 notice timeline</a>.</p>
-<h2>After the reply</h2>
+<h2>What happens after the reply?</h2>
 <p>If the drawer does not pay within the 15 days, the payee may file a complaint within one month after those 15 days end (Section 142(1)(b)). See the <a href="/limitation-period-cheque-bounce-complaint">limitation for a cheque bounce complaint</a>. The offence is compoundable (Section 147), so the parties can settle at any stage of the case.</p>
-<h2>Cheque bounce notice reply format in Word, PDF, Tamil or Hindi</h2>
+<h2>Can you get the cheque bounce notice reply format in Word, PDF, Tamil or Hindi?</h2>
 <p>DifAi gives the finished reply as a Word file and as a PDF. A reply notice is not a High Court document, so it can also be translated into any of 11 Indian languages: Hindi, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Bengali, Punjabi, Odia and Assamese.</p>
-<h2>Draft it in DifAi</h2>
+<h2>How do you draft a reply to a cheque bounce notice in DifAi?</h2>
 <p>Give DifAi the notice you received and your client's version: why the cheque was given and why nothing is due. It writes the denials and the true facts, asks for what is missing, such as the cheque number or the payments made, and never invents a fact: details you have not given stay as marked blanks. Download it in Word or PDF. See also <a href="/legal-notice-drafting">legal notice drafting</a>.</p>`,
     faq: [
       { q: 'Is it compulsory to reply to a cheque bounce notice?', a: 'No. The NI Act does not require a reply. But a specific reply records the defence early, before any complaint is filed, and asks for the cheque back.' },
@@ -7664,12 +7664,12 @@ Copy kept in my office for future reference and use.</pre>
     updated: '2026-11-30',
     published: '2026-11-30',
     title: 'Specific Performance Suit Format (SRA s.10, 16) | DifAi',
-    description: `Plaint for specific performance of an agreement for sale: readiness and willingness, Article 54, refund prayer. ${FREE}`,
+    description: "Plaint for specific performance of an agreement for sale: readiness and willingness, Article 54 limitation, refund prayer and the 2018 change.",
     h1: 'Specific performance suit format (agreement for sale)',
     answer:
       'A suit for specific performance asks the civil court to compel the seller to execute the sale deed promised in an agreement for sale. It is a plaint under Order VII Rule 1 CPC for relief under Section 10 of the Specific Relief Act, 1963. It pleads the agreement, advance, refusal, legal notice, readiness and willingness under Section 16(c), cause of action, limitation, valuation and the prayer.',
     body: `
-<h2>The format</h2>
+<h2>What does a specific performance suit look like?</h2>
 <p>This is the order DifAi uses for a buyer\'s suit against a seller who will not complete the sale. Every fact is a [bracketed] blank.</p>
 <pre class="format">IN THE COURT OF THE [PRINCIPAL SUBORDINATE JUDGE / DISTRICT JUDGE], [PLACE]
 
@@ -7778,7 +7778,7 @@ para is the humble prayer to this Hon\'ble Court.
 SCHEDULE OF THE SUIT PROPERTY
 [Registration district, sub-district, village, survey number,
 extent, door number and the four boundaries.]</pre>
-<h2>Parts of a specific performance suit</h2>
+<h2>What are the parts of a specific performance suit?</h2>
 <table>
 <tr><th>Part</th><th>What to write</th></tr>
 <tr><td>Cause title</td><td>The court, the suit number left blank, and the buyer and seller with parentage, age and address.</td></tr>
@@ -7791,7 +7791,7 @@ extent, door number and the four boundaries.]</pre>
 <tr><td>Prayer</td><td>Specific performance with execution of the sale deed and possession, and, if wanted, refund of earnest money in the alternative and an injunction against alienation.</td></tr>
 <tr><td>Verification, affidavit and schedule</td><td>Order VI Rule 15 verification, the supporting affidavit, and the property schedule with boundaries.</td></tr>
 </table>
-<h2>Specific performance after the 2018 amendment</h2>
+<h2>What changed with the 2018 amendment?</h2>
 <ul>
 <li><strong>Relief is no longer discretionary.</strong> Section 10 of the Specific Relief Act, as amended in 2018, says the court shall enforce specific performance, subject only to Section 11(2), Section 14 and Section 16. The old discretion under Section 20 was removed.</li>
 <li><strong>Readiness and willingness (Section 16(c)).</strong> Relief is barred to a plaintiff who fails to prove that he has performed, or has always been ready and willing to perform, the essential terms he had to perform. Plead it in its own paragraph and prove it with evidence of funds. The plaintiff need not tender or deposit the money unless the court directs.</li>
@@ -7801,9 +7801,9 @@ extent, door number and the four boundaries.]</pre>
 <li><strong>Unregistered agreement.</strong> Under the proviso to Section 49 of the Registration Act, 1908, an unregistered agreement can be received as evidence of the contract in a suit for specific performance.</li>
 <li><strong>Limitation.</strong> Three years under Article 54 of the Limitation Act, 1963: see the <a href="/limitation-period-specific-performance">limitation period for specific performance</a>.</li>
 </ul>
-<h2>Specific performance suit format in Word, PDF, Tamil or Hindi</h2>
+<h2>Can you get the specific performance suit format in Word, PDF, Tamil or Hindi?</h2>
 <p>DifAi gives the finished plaint as a Word file and as a PDF. A suit in a Subordinate Judge\'s or District Court can also be translated into any of 11 Indian languages: Hindi, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Bengali, Punjabi, Odia and Assamese. A suit on the original side of a High Court stays in English.</p>
-<h2>Draft it in DifAi</h2>
+<h2>How do you draft a specific performance suit in DifAi?</h2>
 <p>Describe the agreement, the payments and how the seller backed out. DifAi asks for what is missing, checks the price arithmetic and the Article 54 period, and never invents facts: anything you have not given stays as a marked blank. Download the plaint in Word or PDF. See <a href="/plaint-drafting">plaint drafting</a>.</p>`,
     faq: [
       { q: 'Is specific performance still a discretionary relief?', a: 'No. Since the 2018 amendment, Section 10 of the Specific Relief Act, 1963 says the court shall enforce specific performance, subject to Section 11(2), Section 14 and Section 16.' },
@@ -7826,12 +7826,12 @@ extent, door number and the four boundaries.]</pre>
     updated: '2026-11-30',
     published: '2026-11-30',
     title: 'Permanent Injunction Suit Format (SRA s.38) | DifAi',
-    description: `Suit for permanent injunction to protect possession: settled possession, the threat, valuation, specific prayer. ${FREE}`,
+    description: "Suit for permanent injunction to protect possession: settled possession, the threat, valuation and specific prayer, and when title is disputed.",
     h1: 'Permanent injunction suit format',
     answer:
       'A suit for permanent injunction asks the civil court for a decree forever restraining the defendant from a specific act, usually interfering with the plaintiff\'s possession of property. It is a plaint under Order VII Rule 1 CPC for relief under Sections 37(2) and 38 of the Specific Relief Act, 1963. It pleads possession and its basis, the threat, cause of action, valuation, jurisdiction and a precise prayer.',
     body: `
-<h2>The format</h2>
+<h2>What does a permanent injunction suit look like?</h2>
 <p>This is the order DifAi uses for a bare injunction suit by a plaintiff in settled possession, before a District Munsif. Every fact is a [bracketed] blank.</p>
 <pre class="format">IN THE COURT OF THE [PRINCIPAL DISTRICT MUNSIF], [PLACE]
 
@@ -7912,7 +7912,7 @@ SCHEDULE OF THE SUIT PROPERTY
 survey number, extent, door number, and the four boundaries.]
 
 [This plaint is supported by an affidavit of the plaintiff.]</pre>
-<h2>Parts of a permanent injunction suit</h2>
+<h2>What are the parts of a permanent injunction suit?</h2>
 <table>
 <tr><th>Part</th><th>What to write</th></tr>
 <tr><td>Cause title</td><td>The court, the suit number left blank, the plaintiff with parentage, age, occupation and address, and each defendant, with any relationship to the plaintiff.</td></tr>
@@ -7925,7 +7925,7 @@ survey number, extent, door number, and the four boundaries.]
 <tr><td>Prayer</td><td>The exact act to be restrained. "Restrain the defendants" alone is too vague, and DifAi will not draft it.</td></tr>
 <tr><td>Verification, schedule and affidavit</td><td>Order VI Rule 15 verification, the property schedule with boundaries, and the supporting affidavit.</td></tr>
 </table>
-<h2>The interim application filed with the suit</h2>
+<h2>What interim application is filed with the suit?</h2>
 <p>A permanent injunction is granted only by the decree at the end of the trial. To protect possession meanwhile, the plaintiff files, along with the plaint, an interlocutory application for a temporary injunction under Order XXXIX Rules 1 and 2 read with Section 151 CPC, supported by an affidavit. It pleads a prima facie case, the balance of convenience and irreparable injury, and asks for the same restraint "pending disposal of the suit", often ad-interim at the first hearing. DifAi drafts that application as a separate document.</p>
 <table>
 <tr><th></th><th>Permanent injunction</th><th>Temporary injunction</th></tr>
@@ -7933,16 +7933,16 @@ survey number, extent, door number, and the four boundaries.]
 <tr><td>Lasts</td><td>For good</td><td>Until disposal of the suit or further orders</td></tr>
 <tr><td>Document</td><td>Plaint</td><td>I.A. with affidavit</td></tr>
 </table>
-<h2>When a permanent injunction is granted or refused</h2>
+<h2>When is a permanent injunction granted or refused?</h2>
 <ul>
 <li><strong>Section 38.</strong> A perpetual injunction may be granted to prevent the breach of an obligation in the plaintiff\'s favour. Where the defendant invades or threatens the plaintiff\'s right to or enjoyment of property, it may be granted where there is no standard for measuring the damage, where money would not be adequate relief, or where it prevents a multiplicity of suits.</li>
 <li><strong>Title in dispute (Section 34).</strong> If the defendant denies the plaintiff\'s title, a bare injunction may not be enough. Consider a suit for declaration of title with injunction, and plead title and its documents.</li>
 <li><strong>Mandatory injunction (Section 39).</strong> To compel the defendant to undo something, such as removing a construction, ask for a mandatory injunction as well.</li>
 <li><strong>Section 41.</strong> An injunction is refused where equally efficacious relief can be had by another usual mode of proceeding, where the plaintiff\'s own conduct disentitles him, or where he has no personal interest in the matter.</li>
 </ul>
-<h2>Permanent injunction suit format in Word, PDF, Tamil or Hindi</h2>
+<h2>Can you get the permanent injunction suit format in Word, PDF, Tamil or Hindi?</h2>
 <p>DifAi gives the finished plaint as a Word file and as a PDF. An injunction suit in a District Munsif or other civil court below the High Court can also be translated into any of 11 Indian languages: Hindi, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Bengali, Punjabi, Odia and Assamese. A suit on the original side of a High Court stays in English.</p>
-<h2>Draft it in DifAi</h2>
+<h2>How do you draft a permanent injunction suit in DifAi?</h2>
 <p>Describe the property, how the plaintiff came to possess it and what the defendants are doing. DifAi asks for what is missing, such as the schedule or the exact act to restrain, and never invents a fact: what you have not told it stays as a marked blank. Download the plaint in Word or PDF. See <a href="/plaint-drafting">plaint drafting</a>, and track the suit once filed with <a href="/ecourts-case-status">eCourts case status</a>.</p>`,
     faq: [
       { q: 'Which law governs a suit for permanent injunction?', a: 'Sections 36 to 42 of the Specific Relief Act, 1963. Section 37(2) says a perpetual injunction is granted by a decree made at the hearing and on the merits, and Section 38 sets out when it may be granted.' },
@@ -7963,12 +7963,12 @@ survey number, extent, door number, and the four boundaries.]
     updated: '2026-11-30',
     published: '2026-11-30',
     title: 'Execution Petition Format under Order XXI Rule 11 | DifAi',
-    description: `Execution petition under Order XXI Rule 11(2) CPC: the tabular particulars, mode of execution, attachment schedule. ${FREE}`,
+    description: "Execution petition under Order XXI Rule 11(2) CPC: the tabular particulars, mode of execution and attachment schedule, and the time limit.",
     h1: 'Execution petition format (Order XXI Rule 11 CPC)',
     answer:
       'An execution petition is the decree-holder\'s written application asking the court to enforce a decree against the judgment-debtor. It is filed under Order XXI Rule 11(2) of the Code of Civil Procedure, 1908. It sets out, in tabular form, the suit, the parties, the decree date, any appeal, payments, earlier applications, the amount due with interest, costs, the person proceeded against and the mode of execution.',
     body: `
-<h2>The format</h2>
+<h2>What does an execution petition look like?</h2>
 <p>This is the order DifAi uses for a money decree executed in a District Munsif\'s court. Items (a) to (j) follow Order XXI Rule 11(2). Every fact is a [bracketed] blank.</p>
 <pre class="format">IN THE COURT OF THE [PRINCIPAL DISTRICT MUNSIF / SUBORDINATE JUDGE], [PLACE]
 
@@ -8039,7 +8039,7 @@ SCHEDULE OF PROPERTY
 Boundaries: North by [__], South by [__], East by [__], West by [__]
 
 [Enclosure: certified copy of the decree (Order XXI Rule 11(3) CPC).]</pre>
-<h2>Parts of an execution petition</h2>
+<h2>What are the parts of an execution petition?</h2>
 <table>
 <tr><th>Part</th><th>What to write</th></tr>
 <tr><td>Cause title</td><td>The executing court, the E.P. number left blank, the suit number, and the parties as decree-holder and judgment-debtor.</td></tr>
@@ -8052,7 +8052,7 @@ Boundaries: North by [__], South by [__], East by [__], West by [__]
 <tr><td>Prayer and verification</td><td>Execution in the mode at item (j), signed and verified by the decree-holder or a person acquainted with the facts.</td></tr>
 <tr><td>Enclosure</td><td>A certified copy of the decree, which the court may require under Order XXI Rule 11(3).</td></tr>
 </table>
-<h2>Modes of execution and the rules that go with them</h2>
+<h2>What are the modes of execution, and the rules for each?</h2>
 <table>
 <tr><th>Mode</th><th>Provision</th><th>What to add</th></tr>
 <tr><td>Attachment and sale of immovable property</td><td>Order XXI Rules 13, 54 and 64</td><td>Description sufficient to identify the property: survey number, extent and boundaries.</td></tr>
@@ -8062,7 +8062,7 @@ Boundaries: North by [__], South by [__], East by [__], West by [__]
 <tr><td>Delivery of possession</td><td>Order XXI Rules 31 and 35</td><td>The property decreed, as described in the decree.</td></tr>
 <tr><td>Decree for specific performance or injunction</td><td>Order XXI Rules 32 and 34</td><td>The act the judgment-debtor has failed to do; for a sale deed, a draft for the court to execute.</td></tr>
 </table>
-<h2>Which court, time limit and notice</h2>
+<h2>Which court, what time limit and what notice?</h2>
 <ul>
 <li><strong>Court.</strong> A decree is executed by the court that passed it or the court to which it is sent for execution (Section 38 CPC); transfer is under Section 39.</li>
 <li><strong>Limitation.</strong> Twelve years from when the decree becomes enforceable, under Article 136 of the Limitation Act, 1963. A decree granting a perpetual injunction has no time limit. See the <a href="/limitation-period-execution-of-decree">limitation period for execution of a decree</a>.</li>
@@ -8070,9 +8070,9 @@ Boundaries: North by [__], South by [__], East by [__], West by [__]
 <li><strong>Transferee of the decree.</strong> A person to whom the decree is transferred applies under Order XXI Rule 16.</li>
 <li><strong>Payment out of court.</strong> A payment or adjustment made outside court should be certified to the court under Order XXI Rule 2; show it at item (e).</li>
 </ul>
-<h2>Execution petition format in Word, PDF, Tamil or Hindi</h2>
+<h2>Can you get the execution petition format in Word, PDF, Tamil or Hindi?</h2>
 <p>DifAi gives the finished petition as a Word file and as a PDF. An execution petition in a District Munsif, Subordinate Judge or District Court can also be translated into any of 11 Indian languages: Hindi, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Bengali, Punjabi, Odia and Assamese. A petition to execute a High Court decree on its original side stays in English.</p>
-<h2>Draft it in DifAi</h2>
+<h2>How do you draft an execution petition in DifAi?</h2>
 <p>Give DifAi the decree, the amount, what has been paid and how you want it enforced. It asks for what is missing, computes interest to the date of the petition, and never invents facts: an unknown detail stays as a marked blank. Download it in Word or PDF. Use the <a href="/limitation-calculator">limitation calculator</a> to check the twelve-year period.</p>`,
     faq: [
       { q: 'Under which provision is an execution petition filed?', a: 'Under Order XXI Rule 11(2) of the Code of Civil Procedure, 1908. The application is in writing, signed and verified, and gives the particulars in clauses (a) to (j) in tabular form.' },
@@ -8093,12 +8093,12 @@ Boundaries: North by [__], South by [__], East by [__], West by [__]
     updated: '2026-11-30',
     published: '2026-11-30',
     title: 'Amendment Petition Format under Order VI Rule 17 | DifAi',
-    description: `Petition to amend a plaint or written statement under Order VI Rule 17 CPC: the changes, reasons, due diligence. ${FREE}`,
+    description: "Petition to amend a plaint or written statement under Order VI Rule 17 CPC: the changes, reasons and due diligence once the trial has begun.",
     h1: 'Amendment petition format (Order VI Rule 17 CPC)',
     answer:
       'An amendment petition asks the civil court to permit a party to alter its plaint or written statement. It is an interlocutory application under Order VI Rule 17 read with Section 151 CPC. It identifies the suit and the pleading, sets out each proposed amendment word for word, explains why it is necessary, pleads due diligence if the trial has begun, and is supported by an affidavit.',
     body: `
-<h2>The format</h2>
+<h2>What does an amendment petition look like?</h2>
 <p>This is the order DifAi uses for an application to amend a plaint in a district court. For a written statement, swap the roles. Every fact is a [bracketed] blank.</p>
 <pre class="format">IN THE COURT OF THE [PRINCIPAL DISTRICT MUNSIF / SUBORDINATE JUDGE], [PLACE]
 
@@ -8177,7 +8177,7 @@ signed [his / her] name in my presence.                 DEPONENT
 
 BEFORE ME,
 [ADVOCATE / NOTARY PUBLIC]</pre>
-<h2>Parts of an amendment petition</h2>
+<h2>What are the parts of an amendment petition?</h2>
 <table>
 <tr><th>Part</th><th>What to write</th></tr>
 <tr><td>Cause title</td><td>The court, the I.A. number left blank, the suit number, and the parties with their roles in the suit.</td></tr>
@@ -8189,9 +8189,9 @@ BEFORE ME,
 <tr><td>Prayer</td><td>Leave to carry out the amendments as set out.</td></tr>
 <tr><td>Affidavit</td><td>The applicant\'s affidavit in support, with verification.</td></tr>
 </table>
-<h2>Before and after the trial begins: the proviso</h2>
+<h2>What does the proviso say about amendment before and after the trial begins?</h2>
 <p>Order VI Rule 17 lets the court, at any stage of the proceedings, allow either party to alter or amend its pleadings in such manner and on such terms as may be just, and all amendments necessary for determining the real questions in controversy shall be made. The proviso, added in 2002, bars an amendment after the trial has commenced unless the court concludes that, in spite of due diligence, the party could not have raised the matter before the trial began. Explain the diligence with facts and dates: when the document or fact came to light and why it could not have been found earlier.</p>
-<h2>Points courts look at</h2>
+<h2>What do courts look at?</h2>
 <ul>
 <li><strong>Changes in the case.</strong> An amendment that only adds facts or particulars to the same cause of action is more readily allowed than one that sets up a wholly new case.</li>
 <li><strong>Limitation.</strong> An amendment that introduces a fresh claim already barred by limitation is likely to be opposed on that ground.</li>
@@ -8201,9 +8201,9 @@ BEFORE ME,
 <li><strong>Valuation.</strong> If the amendment raises the value of the suit, pay the extra court fee, and check that the suit stays within the court\'s pecuniary limit.</li>
 <li><strong>Other provisions.</strong> Adding or striking out a party is under Order I Rule 10. Clerical or arithmetical mistakes in a judgment, decree or order are corrected under Section 152 CPC.</li>
 </ul>
-<h2>Amendment petition format in Word, PDF, Tamil or Hindi</h2>
+<h2>Can you get the amendment petition format in Word, PDF, Tamil or Hindi?</h2>
 <p>DifAi gives the finished petition and affidavit as a Word file and as a PDF. An amendment petition in a District Munsif, Subordinate Judge or District Court can also be translated into any of 11 Indian languages: Hindi, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Bengali, Punjabi, Odia and Assamese. A petition in a High Court stays in English.</p>
-<h2>Draft it in DifAi</h2>
+<h2>How do you draft an amendment petition in DifAi?</h2>
 <p>Tell DifAi which pleading you want to change, what you want to add or remove, and the stage of the suit. It asks for anything missing, such as the due-diligence facts after trial has begun, and never invents a fact: what you have not given stays as a marked blank. Download it in Word or PDF. Keep the next hearing in your <a href="/advocate-diary">advocate diary</a>.</p>`,
     faq: [
       { q: 'Can a pleading be amended after the trial has started?', a: 'Only if the court concludes that, in spite of due diligence, the party could not have raised the matter before the trial commenced. This is the proviso to Order VI Rule 17 CPC.' },
@@ -8223,12 +8223,12 @@ BEFORE ME,
     updated: '2026-11-30',
     published: '2026-11-30',
     title: 'Mortgage Deed Format: Simple Mortgage, Section 58 | DifAi',
-    description: `Simple mortgage deed format under Section 58(b) TPA: loan, personal covenant, redemption, schedule, registration. ${FREE}`,
+    description: "Simple mortgage deed format under Section 58(b) TPA: loan, personal covenant, redemption, schedule and registration, and how an English mortgage differs.",
     h1: 'Mortgage deed format (simple mortgage)',
     answer:
       'A mortgage deed transfers an interest in specific immovable property to secure repayment of a loan. In a simple mortgage under Section 58(b) of the Transfer of Property Act, 1882, the mortgagor keeps possession, binds himself personally to repay, and agrees that on default the mortgagee may have the property sold. The deed records the loan, interest, repayment, redemption, the schedule and two attesting witnesses.',
     body: `
-<h2>The format</h2>
+<h2>What does a mortgage deed look like?</h2>
 <p>This is the order DifAi uses for a simple mortgage between individuals. Every fact is a [bracketed] blank.</p>
 <pre class="format">DEED OF SIMPLE MORTGAGE
 
@@ -8304,7 +8304,7 @@ MORTGAGOR
 WITNESSES (name, parentage and address):
 1. [Witness 1]
 2. [Witness 2]</pre>
-<h2>Parts of a mortgage deed</h2>
+<h2>What are the parts of a mortgage deed?</h2>
 <table>
 <tr><th>Part</th><th>What to write</th></tr>
 <tr><td>Parties</td><td>The mortgagor (borrower and owner) and the mortgagee (lender), with parentage, age and address. DifAi will not draft the deed unless both are named.</td></tr>
@@ -8317,7 +8317,7 @@ WITNESSES (name, parentage and address):
 <tr><td>Possession, preservation and title</td><td>Who keeps possession, who pays taxes, no further encumbrance without consent, and the title promise.</td></tr>
 <tr><td>Schedule and execution</td><td>The property with boundaries, the mortgagor\'s signature and two attesting witnesses.</td></tr>
 </table>
-<h2>Simple, English and other mortgages under Section 58</h2>
+<h2>What are simple, English and other mortgages under Section 58?</h2>
 <table>
 <tr><th>Kind</th><th>Section</th><th>Key feature</th></tr>
 <tr><td>Simple mortgage</td><td>58(b)</td><td>No possession; personal covenant to pay; mortgagee may have the property sold through court.</td></tr>
@@ -8328,7 +8328,7 @@ WITNESSES (name, parentage and address):
 <tr><td>Anomalous mortgage</td><td>58(g)</td><td>Any mortgage that is none of the above.</td></tr>
 </table>
 <p>DifAi\'s built-in format is the simple mortgage. DifAi also drafts other documents on request, so for an English or usufructuary mortgage, ask for that deed and give its terms.</p>
-<h2>Registration, stamp duty and redemption</h2>
+<h2>What about registration, stamp duty and redemption?</h2>
 <ul>
 <li><strong>Registration (Section 59 TPA).</strong> Where the principal money secured is one hundred rupees or more, a mortgage other than by deposit of title deeds can be made only by a registered instrument signed by the mortgagor and attested by at least two witnesses. Section 17(1)(b) of the Registration Act, 1908 also makes it compulsorily registrable.</li>
 <li><strong>Stamp duty.</strong> Payable on the amount secured, at the rate of the State where the deed is executed. Check the State\'s schedule before execution.</li>
@@ -8336,9 +8336,9 @@ WITNESSES (name, parentage and address):
 <li><strong>Enforcing the mortgage.</strong> A simple mortgagee sues for sale under Section 67 TPA and Order XXXIV CPC, which provides for a preliminary and then a final decree. The time limit is twelve years from when the money becomes due, under Article 62 of the Limitation Act, 1963.</li>
 <li><strong>Suit for redemption.</strong> The mortgagor\'s suit to redeem must be filed within thirty years from when the right to redeem accrues, under Article 61(a).</li>
 </ul>
-<h2>Mortgage deed format in Word, PDF, Tamil or Hindi</h2>
+<h2>Can you get the mortgage deed format in Word, PDF, Tamil or Hindi?</h2>
 <p>DifAi gives the finished deed as a Word file and as a PDF. A mortgage deed is not a High Court document, so DifAi can also give it in any of 11 Indian languages: Hindi, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Bengali, Punjabi, Odia and Assamese. Check the language the Sub-Registrar accepts before registration.</p>
-<h2>Draft it in DifAi</h2>
+<h2>How do you draft a mortgage deed in DifAi?</h2>
 <p>Give DifAi the parties, the property, the loan amount, the interest and the repayment terms, and it drafts the deed in this layout. It asks for anything missing, never invents facts, and leaves unknown details as marked blanks. Download it in Word or PDF. If the loan is not repaid, DifAi drafts the <a href="/legal-notice-drafting">legal notice</a> and the suit as well.</p>`,
     faq: [
       { q: 'Is registration compulsory for a mortgage deed?', a: 'Yes, where the principal money secured is one hundred rupees or more. Section 59 of the Transfer of Property Act requires a registered instrument signed by the mortgagor and attested by at least two witnesses, except for a mortgage by deposit of title deeds.' },
@@ -8361,12 +8361,12 @@ WITNESSES (name, parentage and address):
     updated: '2026-11-30',
     published: '2026-11-30',
     title: 'Habeas Corpus Petition Format under Article 226 | DifAi',
-    description: `Habeas corpus petition format for illegal or preventive detention: H.C.P. cause title, grounds and prayer. ${FREE}`,
+    description: "Habeas corpus petition format for illegal or preventive detention: H.C.P. cause title, grounds and prayer, and who can file the petition.",
     h1: 'Habeas corpus petition format (Article 226)',
     answer:
       'A habeas corpus petition asks the High Court, under Article 226 of the Constitution of India, to have a detained person produced and set at liberty when the detention is unlawful, including detention under a preventive detention order. It contains the cause title, the detenu and place of detention, the impugned order, facts, lettered grounds, a no-similar-petition declaration, the prayer and a supporting affidavit.',
     body: `
-<h2>The format</h2>
+<h2>What does a habeas corpus petition look like?</h2>
 <p>This is the order DifAi uses for a detenu held under a preventive detention order, with the Madras High Court heading. For another High Court, use that Court's heading and case type.</p>
 <pre class="format">IN THE HIGH COURT OF JUDICATURE AT MADRAS
 [(MADURAI BENCH), if filed at Madurai]
@@ -8445,7 +8445,7 @@ AFFIDAVIT OF THE PETITIONER
 [The petitioner affirms the facts and grounds in paras 1 to
 [__] of the petition, the relationship to the detenu, and that
 no similar petition is filed.]</pre>
-<h2>Parts of a habeas corpus petition</h2>
+<h2>What are the parts of a habeas corpus petition?</h2>
 <table>
 <tr><th>Part</th><th>What to write</th></tr>
 <tr><td>Cause title</td><td>The High Court, the criminal jurisdiction line, the H.C.P. number left blank, and the parties.</td></tr>
@@ -8458,18 +8458,18 @@ no similar petition is filed.]</pre>
 <tr><td>Prayer</td><td>Call for the records, quash the order, produce the detenu and set the detenu at liberty.</td></tr>
 <tr><td>Affidavit</td><td>Sworn by the petitioner, who is usually a family member of the detenu.</td></tr>
 </table>
-<h2>Preventive detention and illegal custody</h2>
+<h2>How do preventive detention and illegal custody cases differ?</h2>
 <ul>
 <li><strong>Preventive detention:</strong> Article 22(5) requires the detaining authority to communicate the grounds of detention as soon as may be and to give the detenu the earliest opportunity to make a representation. Grounds in a habeas corpus petition usually test those two duties, the material the authority relied on, and how the representation was handled.</li>
 <li><strong>Advisory Board:</strong> under Article 22(4), detention beyond three months needs an Advisory Board report that there is sufficient cause for it. Plead the dates of the reference and the report if they matter.</li>
 <li><strong>Illegal custody without an order:</strong> where the police hold a person and do not produce the person before a Magistrate within 24 hours, plead Article 22(2) and Section 58 of the Bharatiya Nagarik Suraksha Sanhita, 2023 (old Section 57 CrPC). The prayer then asks the Court to direct the respondents to produce the person and set the person at liberty. There is no detention order to quash.</li>
 <li><strong>Order not yet executed:</strong> where the detenu is not yet in custody, there is no one to produce. DifAi then frames the challenge as a writ petition for certiorari, numbered W.P.(Crl.), instead of an H.C.P.</li>
 </ul>
-<h2>Habeas corpus petition in the Madras High Court</h2>
+<h2>What changes for a habeas corpus petition in the Madras High Court?</h2>
 <p>The heading is "IN THE HIGH COURT OF JUDICATURE AT MADRAS" with "(CRIMINAL JURISDICTION)", and "(MADURAI BENCH)" for a case filed at Madurai, where the number carries "(MD)". For a detention under the Goondas Act, DifAi names the law in full as Tamil Nadu Act 14 of 1982 and arrays the State through the Home, Prohibition and Excise Department.</p>
-<h2>Habeas corpus petition format in Word, PDF, Tamil or Hindi</h2>
+<h2>Can you get the habeas corpus petition format in Word, PDF, Tamil or Hindi?</h2>
 <p>DifAi gives the finished petition as a Word file and as a PDF. A habeas corpus petition is a High Court document, so it stays in English. Translation into the 11 Indian languages DifAi supports is for district-court and other non-High-Court documents only.</p>
-<h2>Draft it in DifAi</h2>
+<h2>How do you draft a habeas corpus petition in DifAi?</h2>
 <p>Give DifAi the detention order, the cases relied on, the dates of arrest and service, and what happened to the representation. It arrays the respondents, picks H.C.P. or W.P.(Crl.) from whether the detenu is in custody, asks for what is missing such as the order number, and never invents facts: unknown details stay as marked blanks. Download it in Word or PDF and follow the case with <a href="/ecourts-case-status">eCourts case status</a>.</p>`,
     faq: [
       { q: 'Who can file a habeas corpus petition?', a: 'The detenu, or a relative or friend on the detenu\'s behalf. In practice a parent, spouse or sibling usually files it, states the relationship in the petition, and swears the supporting affidavit.' },
@@ -8490,12 +8490,12 @@ no similar petition is filed.]</pre>
     updated: '2026-11-30',
     published: '2026-11-30',
     title: 'Special Leave Petition Format under Article 136 | DifAi',
-    description: `Special leave petition format under Article 136: list of dates, questions of law, Rule 3(2) declaration. ${FREE}`,
+    description: "Special leave petition format under Article 136: list of dates, questions of law and Rule 3(2) declaration, with the limitation period.",
     h1: 'Special leave petition format (Article 136)',
     answer:
       'A special leave petition asks the Supreme Court, under Article 136 of the Constitution of India, for leave to appeal against a judgment or order of a High Court or tribunal. Under the Supreme Court Rules, 2013 it carries a synopsis and list of dates, the questions of law, declarations that no other SLP is filed and that annexures are true copies, brief facts, grounds, the prayer and an affidavit.',
     body: `
-<h2>The format</h2>
+<h2>What does a special leave petition look like?</h2>
 <p>This is the order DifAi uses for a civil SLP against a High Court judgment.</p>
 <pre class="format">IN THE SUPREME COURT OF INDIA
 CIVIL APPELLATE JURISDICTION
@@ -8600,7 +8600,7 @@ VERIFICATION
 Verified at [place] on [date] that the contents of this
 affidavit are true and correct, and nothing material has been
 concealed.                                           DEPONENT</pre>
-<h2>Parts of a special leave petition</h2>
+<h2>What are the parts of a special leave petition?</h2>
 <table>
 <tr><th>Part</th><th>What to write</th></tr>
 <tr><td>Cause title</td><td>The Supreme Court, the appellate jurisdiction, the governing rule, the SLP number left blank, and the line naming the judgment it arises from.</td></tr>
@@ -8613,17 +8613,17 @@ concealed.                                           DEPONENT</pre>
 <tr><td>Interim relief</td><td>The grounds and a separate prayer for any interim order, such as stay or status quo.</td></tr>
 <tr><td>Prayer and affidavit</td><td>Leave to appeal against the named judgment, and the petitioner's supporting affidavit.</td></tr>
 </table>
-<h2>Limitation for a special leave petition</h2>
+<h2>What is the limitation for a special leave petition?</h2>
 <ul>
 <li><strong>Ninety days:</strong> under Order XXI Rule 1 of the Supreme Court Rules, 2013, a civil SLP is filed within ninety days from the date of the judgment or order sought to be appealed from.</li>
 <li><strong>Sixty days:</strong> where the High Court has refused a certificate of fitness to appeal, the SLP is filed within sixty days from the date of the order of refusal.</li>
 <li><strong>Limitation Act:</strong> these periods are subject to Sections 4, 5, 12 and 14 of the Limitation Act, 1963. Section 12 excludes the time taken to obtain a copy of the judgment. A late petition needs an application for condonation of delay.</li>
 </ul>
-<h2>Civil and criminal SLP</h2>
+<h2>How do civil and criminal SLPs differ?</h2>
 <p>A criminal SLP follows the same structure. DifAi uses the Criminal Appellate Jurisdiction heading, Order XXII of the Supreme Court Rules, 2013 and SLP (Crl.) numbering, with the declarations under Rule 2(2) and Rule 4 in place of Rule 3(2) and Rule 5. A criminal SLP shows plain questions of law in a single paragraph. An SLP is filed in the Registry through an Advocate-on-Record, with the paper book the Registry requires.</p>
-<h2>Special leave petition format in Word, PDF, Tamil or Hindi</h2>
+<h2>Can you get the special leave petition format in Word, PDF, Tamil or Hindi?</h2>
 <p>DifAi gives the finished SLP as a Word file and as a PDF. It is a Supreme Court document, so it stays in English. Translation into the 11 Indian languages DifAi supports is for district-court and other non-High-Court documents only.</p>
-<h2>Draft it in DifAi</h2>
+<h2>How do you draft a special leave petition in DifAi?</h2>
 <p>Give DifAi the impugned judgment, its date and case number, the history in the courts below and your grounds. It works out the ninety-day date, builds the list of dates from what you give it, asks for anything missing, and never invents facts: unknown details stay as marked blanks. Download it in Word or PDF. See <a href="/legal-drafting-software-india">legal drafting software</a>.</p>`,
     faq: [
       { q: 'What is the limitation period for a special leave petition?', a: 'Ninety days from the date of the judgment or order appealed from, or sixty days from the date of an order refusing a certificate of fitness to appeal, under Order XXI Rule 1 of the Supreme Court Rules, 2013. A late petition needs an application for condonation of delay.' },
@@ -8644,12 +8644,12 @@ concealed.                                           DEPONENT</pre>
     updated: '2026-11-30',
     published: '2026-11-30',
     title: 'Probate Petition Format under Section 276 | DifAi',
-    description: `Probate and letters of administration petition format: will, executor, heirs as respondents, affidavit of assets. ${FREE}`,
+    description: "Probate and letters of administration petition format: will, executor, heirs as respondents and affidavit of assets, and who can apply.",
     h1: 'Probate petition format (and letters of administration)',
     answer:
       "A probate petition asks a court to certify a will and confirm the executor's authority to administer the estate. It is filed under Section 276 of the Indian Succession Act, 1925 before the District Judge or a High Court with testamentary jurisdiction. It states the death, the will and its due execution, the executor, the relatives, the assets, the prayer, and verification by the petitioner and an attesting witness.",
     body: `
-<h2>The format</h2>
+<h2>What does a probate petition look like?</h2>
 <p>This is the order DifAi uses. For probate it uses the Madras High Court testamentary heading. For letters of administration, or where the District Judge has jurisdiction, use the district court heading shown in brackets.</p>
 <pre class="format">IN THE HIGH COURT OF JUDICATURE AT MADRAS
 (TESTAMENTARY AND INTESTATE JURISDICTION)
@@ -8755,7 +8755,7 @@ following property, valued as on the date of death:
    Net value                                           Rs. [__]
                                                      DEPONENT
 [Supporting affidavit of the petitioner to follow.]</pre>
-<h2>Parts of a probate petition</h2>
+<h2>What are the parts of a probate petition?</h2>
 <table>
 <tr><th>Part</th><th>What to write</th></tr>
 <tr><td>Cause title</td><td>The court, the O.P. number left blank, "In the goods of" the deceased, the petitioner, and the relatives as respondents.</td></tr>
@@ -8769,14 +8769,14 @@ following property, valued as on the date of death:
 <tr><td>No other petition and jurisdiction</td><td>That no petition on the will is made elsewhere, and why this court has jurisdiction.</td></tr>
 <tr><td>Verifications</td><td>The petitioner's verification and the verification by an attesting witness to the will, where one is available.</td></tr>
 </table>
-<h2>Probate or letters of administration</h2>
+<h2>Do you need probate or letters of administration?</h2>
 <table>
 <tr><th>Grant</th><th>Who applies</th><th>Provision</th></tr>
 <tr><td>Probate</td><td>The executor named in the will</td><td>Sections 222 and 276</td></tr>
 <tr><td>Letters of administration with the will annexed</td><td>A beneficiary or other person entitled, where no executor is named or the executor is dead or declines</td><td>Section 232</td></tr>
 <tr><td>Letters of administration (no will)</td><td>A person entitled to the estate on intestacy</td><td>Section 278</td></tr>
 </table>
-<h2>Which court, citations and objections</h2>
+<h2>Which court, and how do citations and objections work?</h2>
 <ul>
 <li><strong>Court:</strong> under Section 270, the District Judge can grant probate or letters of administration where the deceased had a fixed place of abode, or any property, within the district at the time of death.</li>
 <li><strong>When probate is needed:</strong> under Section 213 read with Section 57, probate is needed before an executor or legatee can establish a right in court under a Hindu, Buddhist, Sikh or Jain will made within the territories named in Section 57, such as the original civil jurisdiction of the Madras and Bombay High Courts, or relating to immovable property there. Elsewhere such a will can still be probated, but it is not compulsory.</li>
@@ -8784,9 +8784,9 @@ following property, valued as on the date of death:
 <li><strong>Objections:</strong> under Section 295, once someone opposes the grant, the proceeding takes the form of a regular suit, with the petitioner as plaintiff and the objector as defendant.</li>
 <li><strong>Court fee:</strong> the fee is charged on the value of the estate at the rate set by the State's court-fees law, which is why the affidavit of assets values every item.</li>
 </ul>
-<h2>Probate petition format in Word, PDF, Tamil or Hindi</h2>
+<h2>Can you get the probate petition format in Word, PDF, Tamil or Hindi?</h2>
 <p>DifAi gives the finished petition as a Word file and as a PDF. A petition before the District Judge can also be translated into any of 11 Indian languages: Hindi, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Bengali, Punjabi, Odia and Assamese. A petition filed in a High Court on its testamentary side stays in English.</p>
-<h2>Draft it in DifAi</h2>
+<h2>How do you draft a probate petition in DifAi?</h2>
 <p>Tell DifAi who died and when, the date of the will, the executor, the witnesses, the relatives and the assets. It checks that a probate petitioner is the named executor, makes every relative a respondent, asks for anything missing, and never invents facts: unknown details stay as marked blanks. Download it in Word or PDF and follow the case with <a href="/ecourts-case-status">eCourts case status</a>.</p>`,
     faq: [
       { q: 'Who can apply for probate of a will?', a: 'Only an executor named in the will, under Section 222 of the Indian Succession Act, 1925. A beneficiary or other person, where there is no executor or the executor will not act, applies for letters of administration with the will annexed.' },
@@ -8806,12 +8806,12 @@ following property, valued as on the date of death:
     updated: '2026-11-30',
     published: '2026-11-30',
     title: 'Restitution of Conjugal Rights Petition Format | DifAi',
-    description: `Restitution of conjugal rights petition format under Section 9, Hindu Marriage Act, for the Family Court. ${FREE}`,
+    description: "Restitution of conjugal rights petition format under Section 9, Hindu Marriage Act, for the Family Court, and who must prove reasonable excuse.",
     h1: 'Restitution of conjugal rights petition format (Section 9 HMA)',
     answer:
       'A petition for restitution of conjugal rights is filed under Section 9 of the Hindu Marriage Act, 1955 when a spouse has, without reasonable excuse, withdrawn from the society of the other. It goes to the Family Court and contains the cause title, marriage details, residences, the date and facts of withdrawal, no-collusion and no-delay averments, jurisdiction, the prayer, verification and an affidavit.',
     body: `
-<h2>The format</h2>
+<h2>What does a restitution of conjugal rights petition look like?</h2>
 <pre class="format">IN THE COURT OF THE PRINCIPAL JUDGE, FAMILY COURT, [CITY]
 
 F.C.O.P. No. ______ of [Year]
@@ -8882,7 +8882,7 @@ Verified at [place] on this [date].
                                                    PETITIONER
 
 [Affidavit of the petitioner to be appended.]</pre>
-<h2>Parts of a restitution of conjugal rights petition</h2>
+<h2>What are the parts of a restitution of conjugal rights petition?</h2>
 <table>
 <tr><th>Part</th><th>What to write</th></tr>
 <tr><td>Cause title</td><td>The Family Court, the case number left blank, the petitioner spouse and the respondent spouse.</td></tr>
@@ -8894,7 +8894,7 @@ Verified at [place] on this [date].
 <tr><td>Prayer</td><td>A decree under Section 9 and further orders.</td></tr>
 <tr><td>Verification and affidavit</td><td>Which paras are on knowledge and which on information, then the petitioner's affidavit.</td></tr>
 </table>
-<h2>Reasonable excuse, enforcement and what follows</h2>
+<h2>What about reasonable excuse, enforcement and what follows the decree?</h2>
 <ul>
 <li><strong>Burden of proof:</strong> under the Explanation to Section 9, once withdrawal is shown, the spouse who withdrew must prove a reasonable excuse. Plead the withdrawal with dates, and deal with any excuse the respondent has given.</li>
 <li><strong>Enforcement:</strong> a spouse cannot be physically compelled to return. Under Order XXI Rule 32 of the Code of Civil Procedure, a decree for restitution of conjugal rights wilfully disobeyed can be enforced by attachment of the property of the spouse who disobeys.</li>
@@ -8903,9 +8903,9 @@ Verified at [place] on this [date].
 <li><strong>Which court:</strong> a Family Court hears it under Section 7 of the Family Courts Act, 1984. Where there is none, it goes to the court the State has designated under the Hindu Marriage Act.</li>
 <li><strong>Special Marriage Act:</strong> for a marriage under the Special Marriage Act, 1954, the corresponding provision is Section 22.</li>
 </ul>
-<h2>Restitution of conjugal rights petition format in Word, PDF, Tamil or Hindi</h2>
+<h2>Can you get the restitution of conjugal rights petition format in Word, PDF, Tamil or Hindi?</h2>
 <p>DifAi gives the finished petition as a Word file and as a PDF. It is a Family Court document, so DifAi can also give it in any of 11 Indian languages: Hindi, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Bengali, Punjabi, Odia and Assamese.</p>
-<h2>Draft it in DifAi</h2>
+<h2>How do you draft a restitution of conjugal rights petition in DifAi?</h2>
 <p>Tell DifAi about the marriage, the date the spouse left and what happened. It will not draft the petition without the withdrawal date and the no-collusion averment, asks for anything else missing, and never invents facts: unknown details stay as marked blanks. Download it in Word or PDF, and keep the hearing dates in the <a href="/advocate-diary">advocate diary</a>.</p>`,
     faq: [
       { q: 'Who has to prove reasonable excuse in a Section 9 petition?', a: 'The spouse who withdrew. The Explanation to Section 9 of the Hindu Marriage Act puts the burden of proving reasonable excuse on the person who has withdrawn from the society of the other.' },
@@ -8927,12 +8927,12 @@ Verified at [place] on this [date].
     updated: '2026-11-30',
     published: '2026-11-30',
     title: 'Judicial Separation Petition Format, Section 10 | DifAi',
-    description: `Judicial separation petition format under Section 10, Hindu Marriage Act, and how it differs from divorce. ${FREE}`,
+    description: "Judicial separation petition format under Section 10, Hindu Marriage Act, how it differs from divorce, and whether it can lead to one.",
     h1: 'Judicial separation petition format (Section 10 HMA)',
     answer:
       'A petition for judicial separation is filed in the Family Court under Section 10 of the Hindu Marriage Act, 1955, on any ground available for divorce under Section 13(1), and for a wife also under Section 13(2). The marriage continues but cohabitation stops being obligatory. It contains the cause title, marriage details, the ground with facts, statutory averments, jurisdiction, the prayer and verification.',
     body: `
-<h2>The format</h2>
+<h2>What does a judicial separation petition look like?</h2>
 <pre class="format">IN THE COURT OF THE PRINCIPAL JUDGE, FAMILY COURT, [CITY]
 
 F.C.O.P. No. ______ of [Year]
@@ -9011,7 +9011,7 @@ Verified at [place] on this [date].
                                                    PETITIONER
 
 [Affidavit of the petitioner to be appended.]</pre>
-<h2>Parts of a judicial separation petition</h2>
+<h2>What are the parts of a judicial separation petition?</h2>
 <table>
 <tr><th>Part</th><th>What to write</th></tr>
 <tr><td>Cause title</td><td>The Family Court, the case number left blank, and the two spouses.</td></tr>
@@ -9023,7 +9023,7 @@ Verified at [place] on this [date].
 <tr><td>Custody (optional)</td><td>The child, and the order sought under Section 26.</td></tr>
 <tr><td>Prayer and verification</td><td>The decree under Section 10, any custody order, further orders, then the verification and affidavit.</td></tr>
 </table>
-<h2>Judicial separation and divorce: the difference</h2>
+<h2>How is judicial separation different from divorce?</h2>
 <table>
 <tr><th>Point</th><th>Judicial separation (Section 10)</th><th>Divorce (Section 13)</th></tr>
 <tr><td>The marriage</td><td>Continues. Neither party can remarry.</td><td>Dissolved.</td></tr>
@@ -9033,9 +9033,9 @@ Verified at [place] on this [date].
 <tr><td>What follows</td><td>If cohabitation does not resume for one year or more after the decree, either party can seek divorce under Section 13(1A)(i).</td><td>Not applicable.</td></tr>
 </table>
 <p>The court can also pass a decree of judicial separation on a divorce petition, under Section 13A, except where the petition rests on conversion, renunciation of the world or presumed death. Some clients choose separation first because it keeps reconciliation open.</p>
-<h2>Judicial separation petition format in Word, PDF, Tamil or Hindi</h2>
+<h2>Can you get the judicial separation petition format in Word, PDF, Tamil or Hindi?</h2>
 <p>DifAi gives the finished petition as a Word file and as a PDF. It is a Family Court document, so DifAi can also give it in any of 11 Indian languages: Hindi, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Bengali, Punjabi, Odia and Assamese. For a marriage under the Special Marriage Act, 1954, judicial separation is under Section 23 of that Act.</p>
-<h2>Draft it in DifAi</h2>
+<h2>How do you draft a judicial separation petition in DifAi?</h2>
 <p>Tell DifAi about the marriage, the ground and the incidents with dates. It pleads the ground by its clause, adds the condonation averment for cruelty or adultery, adds a custody paragraph when you ask for one, and never invents facts: unknown details stay as marked blanks. Download it in Word or PDF, and track the case through <a href="/ecourts-case-status">eCourts case status</a>.</p>`,
     faq: [
       { q: 'Can a couple remarry after a decree of judicial separation?', a: 'No. The marriage continues after judicial separation. Only the duty to live together ends. Either party must first obtain a divorce before remarrying.' },
@@ -9056,12 +9056,12 @@ Verified at [place] on this [date].
     updated: '2026-11-30',
     published: '2026-11-30',
     title: 'Dissolution of Partnership Deed Format | DifAi',
-    description: `Dissolution of partnership deed format under Section 40: dissolution date, accounts, takeover, liabilities, notice. ${FREE}`,
+    description: "Dissolution of partnership deed format under Section 40: dissolution date, accounts, takeover, liabilities and notice, and later firm debts.",
     h1: 'Dissolution of partnership deed format',
     answer:
       'A deed of dissolution of partnership records the partners\' agreement to end their firm. Section 40 of the Indian Partnership Act, 1932 allows a firm to be dissolved with the consent of all the partners. The deed names the partners and the original partnership deed, fixes the date of dissolution, and records the settlement of accounts, any takeover, liabilities, custody of books, public notice and mutual release.',
     body: `
-<h2>The format</h2>
+<h2>What does a dissolution of partnership deed look like?</h2>
 <p>This is the order DifAi uses. Clauses 3 to 5 go in only when they apply, for example when one partner takes over the business and pays the others out.</p>
 <pre class="format">DEED OF DISSOLUTION OF PARTNERSHIP
 
@@ -9134,7 +9134,7 @@ WITNESSES (name, parentage and address):
 2. [Witness 2]
 
 [Stamp duty as payable under the Stamp Act of (State).]</pre>
-<h2>Parts of a dissolution of partnership deed</h2>
+<h2>What are the parts of a dissolution of partnership deed?</h2>
 <table>
 <tr><th>Part</th><th>What to write</th></tr>
 <tr><td>Partners</td><td>Every partner of the firm on the date of dissolution, with parentage, age and address. A deed signed by only some partners does not dissolve the firm by agreement.</td></tr>
@@ -9147,9 +9147,9 @@ WITNESSES (name, parentage and address):
 <tr><td>Public notice and Registrar</td><td>The promise to publish notice of the dissolution and to inform the Registrar of Firms.</td></tr>
 <tr><td>Release, disputes and execution</td><td>Mutual release, individual taxes, arbitration, and the signatures of all partners and two witnesses.</td></tr>
 </table>
-<h2>Dissolution of partnership deed format in Word, PDF, Tamil or Hindi</h2>
+<h2>Can you get the dissolution of partnership deed format in Word, PDF, Tamil or Hindi?</h2>
 <p>DifAi gives the finished deed as a Word file and as a PDF. A dissolution deed is not a High Court document, so DifAi can also give it in any of 11 Indian languages: Hindi, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Bengali, Punjabi, Odia and Assamese. Check which language the Registrar of Firms, the bank and the tax authorities will accept.</p>
-<h2>What the Indian Partnership Act requires on dissolution</h2>
+<h2>What does the Indian Partnership Act require on dissolution?</h2>
 <ul>
 <li><strong>Dissolution or retirement.</strong> Dissolving the partnership between all the partners dissolves the firm (Section 39). If one partner leaves and the others carry on the firm, that is retirement under Section 32, and a deed of retirement is the right document. Where only two partners remain and one takes the business on his own account, the firm ends and this deed applies.</li>
 <li><strong>Ways a firm is dissolved.</strong> By agreement of all partners or under their contract (Section 40), compulsorily (Section 41), on expiry of the term, completion of the venture, or death or insolvency of a partner, subject to the contract (Section 42), by notice in a partnership at will (Section 43), or by the court in a suit (Section 44).</li>
@@ -9159,7 +9159,7 @@ WITNESSES (name, parentage and address):
 <li><strong>Stamp duty and registration</strong> are set by each State. If immovable property of the firm passes to one partner, check whether the State Stamp Act charges the deed as a conveyance and whether it must be registered.</li>
 <li><strong>Tax.</strong> Distribution of the firm\'s assets on dissolution can have income-tax consequences for the firm. Check the current rules before fixing the settlement.</li>
 </ul>
-<h2>Draft it in DifAi</h2>
+<h2>How do you draft a dissolution of partnership deed in DifAi?</h2>
 <p>Tell DifAi the partners, the firm, the original deed, the date of dissolution and who takes over what. It asks for anything missing, never invents facts, and leaves unknown details, such as the mode of payment, as marked blanks. Download the deed in Word or PDF. See <a href="/legal-drafting-software-india">legal drafting software</a>.</p>`,
     faq: [
       { q: 'Can a partnership firm be dissolved by a simple deed?', a: 'Yes. Section 40 of the Indian Partnership Act, 1932 allows a firm to be dissolved with the consent of all the partners or under their contract. The deed records that consent, the date and the terms of settlement.' },
@@ -9179,12 +9179,12 @@ WITNESSES (name, parentage and address):
     updated: '2026-11-30',
     published: '2026-11-30',
     title: 'Summary Suit Format under Order XXXVII CPC | DifAi',
-    description: `Summary suit plaint format under Order XXXVII CPC: required averments, inscription, summons for judgment and leave. ${FREE}`,
+    description: "Summary suit plaint format under Order XXXVII CPC: required averments, inscription, summons for judgment and leave, and the time to seek leave.",
     h1: 'Summary suit format under Order XXXVII CPC',
     answer:
       'A summary suit is a money suit under Order XXXVII of the Code of Civil Procedure, 1908, on a bill of exchange, hundi or promissory note, or for a debt or liquidated demand under a written contract, an enactment or a guarantee. The plaint must say it is filed under Order XXXVII, claim no relief outside the Order, and carry the Order XXXVII inscription below the suit number.',
     body: `
-<h2>The format</h2>
+<h2>What does a summary suit plaint look like?</h2>
 <p>This is the order DifAi uses for a summary suit on a promissory note, cheque or written contract in a Subordinate Judge\'s or District Court. Every fact is a [bracketed] blank.</p>
 <pre class="format">IN THE COURT OF THE [PRINCIPAL SUBORDINATE JUDGE / DISTRICT JUDGE /
 CITY CIVIL COURT], [PLACE]
@@ -9277,7 +9277,7 @@ LIST OF DOCUMENTS
 2. [Date]  [Return memo, notice, acknowledgement]     [Original / Copy]
 
 [The plaint is supported by an affidavit of the plaintiff.]</pre>
-<h2>Parts of a summary suit plaint</h2>
+<h2>What are the parts of a summary suit plaint?</h2>
 <table>
 <tr><th>Part</th><th>What to write</th></tr>
 <tr><td>Inscription</td><td>"(Under Order XXXVII of the Code of Civil Procedure, 1908)" immediately below the suit number. Rule 2(1)(c) requires it.</td></tr>
@@ -9289,7 +9289,7 @@ LIST OF DOCUMENTS
 <tr><td>Prayer</td><td>A money decree with interest and costs only.</td></tr>
 <tr><td>Verification, documents and affidavit</td><td>Verification under Order VI Rule 15, the original instrument in the list of documents, and the supporting affidavit.</td></tr>
 </table>
-<h2>Which claims qualify for a summary suit</h2>
+<h2>Which claims qualify for a summary suit?</h2>
 <table>
 <tr><th>Claim</th><th>Summary suit?</th></tr>
 <tr><td>Bill of exchange, hundi, promissory note, dishonoured cheque</td><td>Yes (Rule 1(2)(a)). A cheque is a bill of exchange, so a civil summary suit can run alongside a Section 138 complaint.</td></tr>
@@ -9299,7 +9299,7 @@ LIST OF DOCUMENTS
 <tr><td>Oral loan with no writing, unliquidated damages, possession, injunction</td><td>No. File an ordinary suit. DifAi refuses to draft a summary suit for a claim outside the Order.</td></tr>
 </table>
 <p>The Order applies in High Courts, City Civil Courts and Courts of Small Causes, and in other courts subject to the categories of suits the High Court notifies. Check your High Court\'s notification before filing in a district court.</p>
-<h2>Summary suit procedure after filing</h2>
+<h2>What happens after filing a summary suit?</h2>
 <ol>
 <li>The summons goes in Form No. 4 of Appendix B, with a copy of the plaint and its annexures.</li>
 <li>The defendant must enter appearance within ten days of service. If he does not, the allegations in the plaint are deemed admitted and the plaintiff is entitled to a decree.</li>
@@ -9309,9 +9309,9 @@ LIST OF DOCUMENTS
 <li>If the defendant does not apply for leave, leave is refused, or a condition of leave is not met, the plaintiff is entitled to judgment forthwith. The court may excuse delay in appearing or applying for leave for sufficient cause (Rule 3(7)), and may set aside a decree under special circumstances (Rule 4).</li>
 </ol>
 <p>Limitation is the same as for an ordinary suit on the claim: for a promissory note or bill payable on demand, three years from its date under Article 35; for money lent, three years under Article 19. See the <a href="/limitation-period-money-recovery-suit">limitation period for a money recovery suit</a>.</p>
-<h2>Summary suit format in Word, PDF, Tamil or Hindi</h2>
+<h2>Can you get the summary suit format in Word, PDF, Tamil or Hindi?</h2>
 <p>DifAi gives the finished plaint as a Word file and as a PDF. A summary suit in a Subordinate Judge\'s, District or City Civil Court can be translated into any of 11 Indian languages: Hindi, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Bengali, Punjabi, Odia and Assamese. A summary suit on the original side of a High Court stays in English.</p>
-<h2>Draft it in DifAi</h2>
+<h2>How do you draft a summary suit plaint in DifAi?</h2>
 <p>Describe the debt and the instrument. DifAi checks that the claim falls within Order XXXVII, computes limitation and interest, asks for what is missing and never invents facts: anything you have not given stays as a marked blank. Download the plaint in Word or PDF. See <a href="/plaint-drafting">plaint drafting</a>.</p>`,
     faq: [
       { q: 'How long does the defendant have to seek leave to defend a summary suit?', a: 'Ten days from service of the summons for judgment, under Order XXXVII Rule 3(5) CPC. Before that, the defendant must enter appearance within ten days of service of the summons in the suit.' },
@@ -9332,12 +9332,12 @@ LIST OF DOCUMENTS
     updated: '2026-11-30',
     published: '2026-11-30',
     title: 'Indigent Petition Format under Order XXXIII CPC | DifAi',
-    description: `Indigent (pauper) petition format, Order XXXIII CPC: plaint particulars, property schedule, inquiry, court fee. ${FREE}`,
+    description: "Indigent (pauper) petition format, Order XXXIII CPC: plaint particulars, property schedule, inquiry and court fee, and if the petition fails.",
     h1: 'Indigent petition format under Order XXXIII CPC',
     answer:
       'An indigent petition, once called a pauper petition, asks a civil court for permission to sue without paying court fee because the plaintiff cannot afford it. It is filed under Order XXXIII of the Code of Civil Procedure, 1908. It carries every particular of a plaint, a schedule of the applicant\'s property with its value, and a verification, and is presented by the applicant in person.',
     body: `
-<h2>The format</h2>
+<h2>What does an indigent petition look like?</h2>
 <p>This is the order DifAi uses, with Tamil Nadu numbering (I.P.) as the example. The petition carries the plaint particulars, and the proposed plaint is annexed.</p>
 <pre class="format">IN THE COURT OF THE [DISTRICT MUNSIF / SUBORDINATE JUDGE /
 CIVIL JUDGE (SENIOR DIVISION)], [PLACE]
@@ -9434,7 +9434,7 @@ PRAYER: (a) [relief]; (b) costs; (c) further reliefs.
 
 [To be presented by the petitioner in person (Order XXXIII Rule 3
 CPC) and supported by an affidavit.]</pre>
-<h2>Parts of an indigent petition</h2>
+<h2>What are the parts of an indigent petition?</h2>
 <table>
 <tr><th>Part</th><th>What to write</th></tr>
 <tr><td>Cause title</td><td>The court, the petition number left blank, and the parties described as petitioner/plaintiff and respondent/defendant.</td></tr>
@@ -9445,7 +9445,7 @@ CPC) and supported by an affidavit.]</pre>
 <tr><td>Schedule of property</td><td>Every item of movable and immovable property the petitioner owns, with its estimated value, or "Nil". Leaving property out is the commonest ground of attack.</td></tr>
 <tr><td>Verification and presentation</td><td>Signed and verified like a plaint, and presented by the petitioner in person.</td></tr>
 </table>
-<h2>How an indigent petition is decided</h2>
+<h2>How is an indigent petition decided?</h2>
 <ul>
 <li><strong>Who is indigent (Rule 1, Explanation I).</strong> A person without sufficient means to pay the court fee for the suit, leaving out property exempt from attachment in execution and the subject matter of the suit. Where no fee is prescribed, a person not entitled to property worth Rs. 1,000. Property acquired after filing and before the decision also counts.</li>
 <li><strong>Presentation (Rule 3).</strong> In person, unless the applicant is exempt from appearing, in which case an authorised agent who can answer all material questions may present it. One of several plaintiffs may present it.</li>
@@ -9457,9 +9457,9 @@ CPC) and supported by an affidavit.]</pre>
 <li><strong>If refused (Rules 15 and 15A).</strong> A fresh indigent petition for the same suit is barred, but the suit can be filed in the ordinary way on paying the costs ordered. The court can give time to pay the court fee, and the suit is then treated as filed on the date of the indigent petition.</li>
 <li><strong>Appeals</strong> by an indigent person are governed by Order XLIV CPC.</li>
 </ul>
-<h2>Indigent petition format in Word, PDF, Tamil or Hindi</h2>
+<h2>Can you get the indigent petition format in Word, PDF, Tamil or Hindi?</h2>
 <p>DifAi gives the finished petition and the proposed plaint as a Word file and as a PDF. An indigent petition in a District Munsif, Subordinate Judge or District Court can be translated into any of 11 Indian languages: Hindi, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Bengali, Punjabi, Odia and Assamese. A petition on the original side of a High Court stays in English.</p>
-<h2>Draft it in DifAi</h2>
+<h2>How do you draft an indigent petition in DifAi?</h2>
 <p>Describe the claim and the petitioner\'s means. DifAi drafts the petition and the proposed plaint together, values the suit, asks for what is missing and never invents facts: an unlisted property or an unnamed respondent stays as a marked blank. Download it in Word or PDF. See <a href="/plaint-drafting">plaint drafting</a>.</p>`,
     faq: [
       { q: 'Is a pauper petition the same as an indigent petition?', a: 'Yes. The 1976 amendment to the Code of Civil Procedure replaced "pauper" with "indigent person". The petition is now filed under Order XXXIII CPC as an application for permission to sue as an indigent person.' },
@@ -9479,12 +9479,12 @@ CPC) and supported by an affidavit.]</pre>
     updated: '2026-11-30',
     published: '2026-11-30',
     title: 'Surrender Petition Format before a Magistrate | DifAi',
-    description: `Surrender petition format for an accused before a Magistrate, with remand or bail under Sections 187 and 480 BNSS. ${FREE}`,
+    description: "Surrender petition format for an accused before a Magistrate, with remand or bail under Sections 187 and 480 BNSS and identification marks.",
     h1: 'Surrender petition format for an accused',
     answer:
       'A surrender petition is filed by an accused who appears voluntarily before the Magistrate in a police case instead of waiting to be arrested. It names the crime number, police station and offence, states that the accused surrenders, lists identification marks, and asks the court to accept the surrender and either remand the accused under Section 187 BNSS or release him on bail under Section 480 BNSS.',
     body: `
-<h2>The format</h2>
+<h2>What does a surrender petition look like?</h2>
 <p>This is the order DifAi uses, with Tamil Nadu numbering (Crl.M.P.) as the example. A bail petition is usually filed with it, as a separate petition.</p>
 <pre class="format">SURRENDER PETITION
 
@@ -9531,7 +9531,7 @@ IDENTIFICATION MARKS OF THE ACCUSED:
 
 [Filed with: vakalatnama; bail petition under Section 480 BNSS,
 if bail is sought.]</pre>
-<h2>Parts of a surrender petition</h2>
+<h2>What are the parts of a surrender petition?</h2>
 <table>
 <tr><th>Part</th><th>What to write</th></tr>
 <tr><td>Court</td><td>The Magistrate having jurisdiction over the police station where the crime is registered.</td></tr>
@@ -9542,7 +9542,7 @@ if bail is sought.]</pre>
 <tr><td>Identification marks</td><td>At least one, usually two, visible marks to fix the identity of the person who surrenders. DifAi requires at least one.</td></tr>
 <tr><td>Signature and enclosures</td><td>Signed by the accused, with the vakalatnama and, if bail is sought, a separate bail petition.</td></tr>
 </table>
-<h2>Surrender and bail under BNSS</h2>
+<h2>How do surrender and bail work under the BNSS?</h2>
 <table>
 <tr><th>Point</th><th>Rule</th></tr>
 <tr><td>Effect of surrender</td><td>The accused submits to the court. The court records the appearance and, usually after calling for the police papers, decides whether to remand the accused or grant bail.</td></tr>
@@ -9554,9 +9554,9 @@ if bail is sought.]</pre>
 <tr><td>Old cases</td><td>For an FIR registered before 1 July 2024, check whether the CrPC still governs under the saving clause in Section 531 BNSS. DifAi switches to Sections 167 and 437 CrPC when the crime was registered before that date.</td></tr>
 </table>
 <p>Once the surrender is recorded, follow the next hearing and the bail order through <a href="/ecourts-case-status">eCourts case status</a>.</p>
-<h2>Surrender petition format in Word, PDF, Tamil or Hindi</h2>
+<h2>Can you get the surrender petition format in Word, PDF, Tamil or Hindi?</h2>
 <p>DifAi gives the finished petition as a Word file and as a PDF. A surrender petition before a Magistrate or Sessions Court can also be translated into any of 11 Indian languages: Hindi, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Bengali, Punjabi, Odia and Assamese. A petition in a High Court stays in English.</p>
-<h2>Draft it in DifAi</h2>
+<h2>How do you draft a surrender petition in DifAi?</h2>
 <p>Give DifAi the crime number, the police station, the sections and the identification marks. It picks the BNSS or CrPC sections by the date of the crime, asks for anything missing and never invents facts: a detail you have not given stays as a marked blank. Download it in Word or PDF, and keep the hearing in your <a href="/advocate-diary">advocate diary</a>.</p>`,
     faq: [
       { q: 'Under which section does a Magistrate remand an accused who surrenders?', a: 'Under Section 187 of the Bharatiya Nagarik Suraksha Sanhita, 2023 (old Section 167 CrPC). The Magistrate may instead grant bail under Section 480 BNSS (old Section 437 CrPC).' },
@@ -9576,12 +9576,12 @@ if bail is sought.]</pre>
     updated: '2026-11-30',
     published: '2026-11-30',
     title: 'Substituted Service Application Format, O.V R.20 | DifAi',
-    description: `Substituted service application format under Order V Rule 20 CPC: affixture, newspaper publication, affidavit. ${FREE}`,
+    description: "Substituted service application format under Order V Rule 20 CPC: affixture, newspaper publication and affidavit, and when it is allowed.",
     h1: 'Substituted service application format under Order V Rule 20 CPC',
     answer:
       'An application for substituted service asks a civil court to serve summons another way when the defendant cannot be served in the ordinary way. It is made under Order V Rule 20 of the Code of Civil Procedure, 1908. Supported by an affidavit of the failed attempts, it seeks affixture on the court notice board and the defendant\'s last known residence, and publication in a local daily newspaper.',
     body: `
-<h2>The format</h2>
+<h2>What does a substituted service application look like?</h2>
 <p>This is the order DifAi uses for an interlocutory application in a pending suit. Change the court and numbering to yours.</p>
 <pre class="format">PETITION UNDER ORDER V RULE 20 OF THE CODE OF CIVIL PROCEDURE, 1908
 
@@ -9639,7 +9639,7 @@ ____________ [Year], and signed his/her name in my presence.
                                                      DEPONENT
 BEFORE ME,
 ADVOCATE / NOTARY PUBLIC</pre>
-<h2>Parts of a substituted service application</h2>
+<h2>What are the parts of a substituted service application?</h2>
 <table>
 <tr><th>Part</th><th>What to write</th></tr>
 <tr><td>Cause title</td><td>The I.A. number left blank, the main suit number, and the parties as petitioner/plaintiff and respondent/defendant.</td></tr>
@@ -9650,7 +9650,7 @@ ADVOCATE / NOTARY PUBLIC</pre>
 <tr><td>Newspaper</td><td>The daily newspaper by name. DifAi requires it.</td></tr>
 <tr><td>Attestation</td><td>Sworn before an advocate or notary, with place and date.</td></tr>
 </table>
-<h2>When the court orders substituted service</h2>
+<h2>When does the court order substituted service?</h2>
 <table>
 <tr><th>Point</th><th>Rule under Order V CPC</th></tr>
 <tr><td>Ground (Rule 20(1))</td><td>The court is satisfied there is reason to believe the defendant is keeping out of the way to avoid service, or that for any other reason the summons cannot be served in the ordinary way.</td></tr>
@@ -9661,9 +9661,9 @@ ADVOCATE / NOTARY PUBLIC</pre>
 <tr><td>Not the same as Rule 17</td><td>Under Rule 17 the serving officer affixes the summons when the defendant refuses it or cannot be found, and the court verifies that return under Rule 19. Substituted service under Rule 20 needs an order of the court on an application like this one.</td></tr>
 </table>
 <p>Attach the returned covers and the process server\'s reports. After publication, file the newspaper page and the affixture report, because the court checks that service was duly made before it proceeds ex parte. Track the next hearing with <a href="/case-status-by-cnr-number">case status by CNR number</a>.</p>
-<h2>Substituted service application format in Word, PDF, Tamil or Hindi</h2>
+<h2>Can you get the substituted service application format in Word, PDF, Tamil or Hindi?</h2>
 <p>DifAi gives the finished application and affidavit as a Word file and as a PDF. An application in a District Munsif, Subordinate Judge or District Court can be translated into any of 11 Indian languages: Hindi, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Bengali, Punjabi, Odia and Assamese. An application in a High Court stays in English.</p>
-<h2>Draft it in DifAi</h2>
+<h2>How do you draft a substituted service application in DifAi?</h2>
 <p>Tell DifAi the suit number, the parties, each failed attempt at service and the newspaper. It asks for anything missing and never invents facts: a date or endorsement you have not given stays as a marked blank. Download it in Word or PDF. See <a href="/plaint-drafting">plaint drafting</a>.</p>`,
     faq: [
       { q: 'When can a plaintiff ask for substituted service?', a: 'When ordinary service has been tried and the defendant is keeping out of the way to avoid service, or cannot be served in the ordinary way for another reason (Order V Rule 20(1) CPC). The affidavit must show the attempts made.' },
@@ -9690,7 +9690,7 @@ ADVOCATE / NOTARY PUBLIC</pre>
     answer:
       'Under Order IX Rule 13 of the Code of Civil Procedure, 1908, a defendant may ask the court that passed an ex parte decree to set it aside by showing that the summons was not duly served or that sufficient cause prevented appearance. Apply within 30 days under Article 123 of the Limitation Act, 1963. The alternative is an appeal under Section 96(2) CPC.',
     body: `
-<h2>Remedies against an ex parte decree (CPC, 1908)</h2>
+<h2>What remedies are there against an ex parte decree?</h2>
 <table>
 <tr><th>Remedy</th><th>Provision</th><th>Where and on what ground</th><th>Time</th></tr>
 <tr><td>Application to set aside</td><td>Order IX Rule 13</td><td>The court that passed the decree. The defendant must show that the summons was not duly served, or that the defendant was prevented by sufficient cause from appearing when the suit was called on for hearing.</td><td>30 days (Article 123)</td></tr>
@@ -9698,7 +9698,7 @@ ADVOCATE / NOTARY PUBLIC</pre>
 <tr><td>Appeal against refusal</td><td>Order XLIII Rule 1(d), Section 104</td><td>An order rejecting an application under Order IX Rule 13 is appealable.</td><td>90 days to a High Court, 30 days to any other court (Article 116)</td></tr>
 <tr><td>Appearing before the decree</td><td>Order IX Rule 7</td><td>Where the hearing was adjourned ex parte, a defendant who appears at or before the adjourned hearing and assigns good cause for the earlier non-appearance may be heard in answer to the suit as if the defendant had appeared on the first day, on terms as to costs or otherwise.</td><td>At or before the adjourned hearing</td></tr>
 </table>
-<h2>What Order IX Rule 13 says</h2>
+<h2>What does Order IX Rule 13 say?</h2>
 <ul>
 <li><strong>Two grounds.</strong> The summons was not duly served, or sufficient cause prevented the defendant from appearing. Either one is enough.</li>
 <li><strong>Terms.</strong> If satisfied, the court sets the decree aside on terms as to costs, payment into court or otherwise, and fixes a day for proceeding with the suit.</li>
@@ -9707,7 +9707,7 @@ ADVOCATE / NOTARY PUBLIC</pre>
 <li><strong>Explanation.</strong> Once an appeal against the ex parte decree is disposed of on any ground other than its withdrawal, no application under Rule 13 lies.</li>
 <li><strong>Notice.</strong> The decree is not set aside without notice to the opposite party (Order IX Rule 14).</li>
 </ul>
-<h2>How it works in practice</h2>
+<h2>How does setting aside an ex parte decree work in practice?</h2>
 <ol>
 <li><strong>Get the decree and the service record.</strong> Apply for certified copies of the decree, the order sheet and the summons return. They show the date of the decree and how service was done.</li>
 <li><strong>Choose the remedy.</strong> If the case is about non-service or a good reason for absence, file under Order IX Rule 13. If the decree is wrong on the record itself, appeal under Section 96(2). The two may run side by side, but see the Explanation above.</li>
@@ -9715,13 +9715,13 @@ ADVOCATE / NOTARY PUBLIC</pre>
 <li><strong>Add a delay application if late.</strong> File an application under Section 5 of the Limitation Act with the petition if 30 days have passed.</li>
 <li><strong>Offer terms.</strong> Be ready to pay costs or deposit an amount if the court sets the decree aside on terms.</li>
 </ol>
-<h2>Limitation</h2>
+<h2>How does limitation apply to setting aside an ex parte decree?</h2>
 <ul>
 <li><strong>Article 123, Limitation Act, 1963:</strong> 30 days to set aside a decree passed ex parte, from the date of the decree; where the summons or notice was not duly served, from the date the applicant had knowledge of the decree.</li>
 <li><strong>Substituted service:</strong> under the Explanation to Article 123, substituted service under Order V Rule 20 is not treated as due service for this Article.</li>
 <li><strong>Delay:</strong> Section 5 applies to this application, so delay can be condoned on sufficient cause.</li>
 </ul>
-<h2>Rules to remember</h2>
+<h2>What should you remember about setting aside an ex parte decree?</h2>
 <ul>
 <li><strong>File before the court that passed the decree,</strong> not before the appellate court.</li>
 <li><strong>Do not let an appeal be decided first</strong> if you want a Rule 13 hearing: its disposal on any ground other than withdrawal bars the application.</li>
@@ -9755,7 +9755,7 @@ ADVOCATE / NOTARY PUBLIC</pre>
     answer:
       'Under Article 65 of the Limitation Act, 1963, an owner must sue for possession based on title within twelve years from when the other person\'s possession becomes adverse to the owner. When that period ends, Section 27 extinguishes the owner\'s right to the property. For a suit by the Government, the period is thirty years (Article 112). The possession must be actual, open, continuous and hostile.',
     body: `
-<h2>The provisions (Limitation Act, 1963)</h2>
+<h2>Which provisions of the Limitation Act apply?</h2>
 <table>
 <tr><th>Provision</th><th>What it covers</th><th>Period</th><th>Time runs from</th></tr>
 <tr><td>Article 65</td><td>Suit for possession of immovable property, or any interest in it, based on title</td><td>Twelve years</td><td>When the possession of the defendant becomes adverse to the plaintiff</td></tr>
@@ -9763,7 +9763,7 @@ ADVOCATE / NOTARY PUBLIC</pre>
 <tr><td>Section 27</td><td>When the period for a suit for possession of any property ends, the person's right to that property is extinguished</td><td>Not applicable</td><td>Not applicable</td></tr>
 <tr><td>Section 3</td><td>A suit filed after the period is dismissed, even if limitation is not pleaded as a defence</td><td>Not applicable</td><td>Not applicable</td></tr>
 </table>
-<h2>The elements in plain terms</h2>
+<h2>What must be shown for adverse possession?</h2>
 <ul>
 <li><strong>Actual possession.</strong> The claimant physically holds and uses the property, not just a paper claim.</li>
 <li><strong>Open.</strong> The possession is visible, so the owner could know of it. Secret possession does not count.</li>
@@ -9772,20 +9772,20 @@ ADVOCATE / NOTARY PUBLIC</pre>
 <li><strong>Hostile.</strong> Held as the claimant's own, against the true owner, and not by the owner's permission.</li>
 <li><strong>Known start date.</strong> The claimant must show when the possession became adverse. Long possession alone is not enough.</li>
 </ul>
-<h2>Who cannot easily claim it</h2>
+<h2>Who cannot easily claim adverse possession?</h2>
 <ul>
 <li><strong>Tenants, licensees, agents and mortgagees</strong> hold with the owner's consent. Time does not run until they clearly and openly deny the owner's title to the owner's knowledge.</li>
 <li><strong>Co-owners</strong> hold for each other. One co-owner's possession becomes adverse only on a clear, open exclusion of the others.</li>
 <li><strong>Explanation to Article 65:</strong> for a remainderman, a reversioner (other than a landlord) or a devisee, possession becomes adverse only when the estate falls into possession; for a Hindu or Muslim entitled on the death of a Hindu or Muslim female, only when she dies.</li>
 </ul>
-<h2>How it works in practice</h2>
+<h2>How does adverse possession work in practice?</h2>
 <ol>
 <li><strong>Owner's side:</strong> sue on title within twelve years of the date the defendant's possession became adverse. Plead title and deny that the possession was hostile.</li>
 <li><strong>Possessor's side:</strong> plead adverse possession in the written statement with the start date, how possession began, and facts showing it was open, continuous and hostile for the full period.</li>
 <li><strong>Prove it with evidence over time:</strong> tax receipts, utility bills, revenue entries and witnesses who saw the possession across the years.</li>
 <li><strong>Whether a person who has completed twelve years can sue as plaintiff</strong> on the basis of adverse possession: check the latest Supreme Court position.</li>
 </ol>
-<h2>Rules to remember</h2>
+<h2>What should you remember about adverse possession?</h2>
 <ul>
 <li><strong>Twelve years from adverse, not from entry</strong> (Article 65).</li>
 <li><strong>Thirty years against the Government</strong> (Article 112).</li>
@@ -9819,7 +9819,7 @@ ADVOCATE / NOTARY PUBLIC</pre>
     answer:
       'Section 17(1) of the Registration Act, 1908 makes registration compulsory for gifts of immovable property, other non-testamentary instruments creating or ending rights in immovable property worth Rs. 100 or more, receipts of consideration for them, leases above one year, and assignments of such decrees. Present the document within four months of execution (Section 23). If unregistered, it does not affect the property (Section 49).',
     body: `
-<h2>Section 17(1): documents that must be registered</h2>
+<h2>Which documents must be registered under Section 17(1)?</h2>
 <table>
 <tr><th>Clause</th><th>Document</th></tr>
 <tr><td>17(1)(a)</td><td>Instruments of gift of immovable property</td></tr>
@@ -9830,7 +9830,7 @@ ADVOCATE / NOTARY PUBLIC</pre>
 <tr><td>17(1A)</td><td>Contracts to transfer immovable property for consideration, for the purpose of Section 53A of the Transfer of Property Act, 1882, executed on or after the 2001 amendment came into force. If not registered, they have no effect for Section 53A.</td></tr>
 </table>
 <p>The State Government may exempt leases of up to five years with annual rent of up to Rs. 50 in a district (proviso to Section 17(1)). Several States have also added documents to Section 17 by local amendment, so check your State's text.</p>
-<h2>Key exceptions under Section 17(2)</h2>
+<h2>What are the main exceptions under Section 17(2)?</h2>
 <ul>
 <li><strong>Clause (v):</strong> a document that does not itself create or transfer a right but only creates a right to obtain another document that will. This does not cover documents under Section 17(1A).</li>
 <li><strong>Clause (vi):</strong> a decree or order of a court, except a compromise decree or order that comprises immovable property other than the subject matter of the suit or proceeding.</li>
@@ -9839,22 +9839,22 @@ ADVOCATE / NOTARY PUBLIC</pre>
 <li><strong>Clause (xii):</strong> a certificate of sale granted to the purchaser at a public auction by a civil or revenue officer.</li>
 <li><strong>Explanation:</strong> an agreement for sale does not need registration only because it recites payment of earnest money or of the price.</li>
 </ul>
-<h2>How it works in practice</h2>
+<h2>How does registration under Section 17 work in practice?</h2>
 <ol>
 <li><strong>Check the document against Section 17(1)</strong> and against the Transfer of Property Act: a sale of tangible immovable property worth Rs. 100 or more (Section 54), a lease from year to year or above one year (Section 107), a gift of immovable property (Section 123) and most mortgages for Rs. 100 or more (Section 59) must be by registered instrument.</li>
 <li><strong>Pay stamp duty</strong> under the State stamp law before presentation.</li>
 <li><strong>Present it in time</strong> before the Sub-Registrar within four months of execution (Section 23).</li>
 <li><strong>If an agreement for sale is meant to protect possession</strong> under Section 53A of the Transfer of Property Act, register it (Section 17(1A)).</li>
 </ol>
-<h2>Time limits</h2>
+<h2>What time limits apply to registration under Section 17?</h2>
 <ul>
 <li><strong>Section 23:</strong> no document other than a will is accepted for registration unless presented within four months from the date of execution. A copy of a decree or order may be presented within four months from the date it was made or, if appealable, from the date it became final.</li>
 <li><strong>Section 24:</strong> where several persons execute at different times, the document may be presented within four months of each execution.</li>
 <li><strong>Section 25:</strong> if the delay is due to urgent necessity or unavoidable accident and does not exceed a further four months, the Registrar may accept it on payment of a fine of up to ten times the registration fee.</li>
 </ul>
-<h2>Effect of non-registration: Section 49</h2>
+<h2>What happens if a document is not registered, under Section 49?</h2>
 <p>A document required to be registered by Section 17 or by the Transfer of Property Act does not affect the immovable property in it, and is not received as evidence of any transaction affecting that property, unless it is registered. Under the proviso, an unregistered document may still be received as evidence of a contract in a suit for specific performance, or as evidence of a collateral transaction that does not itself need a registered instrument.</p>
-<h2>Rules to remember</h2>
+<h2>What should you remember about registration under Section 17?</h2>
 <ul>
 <li><strong>Wills need not be registered;</strong> registration is optional (Section 18).</li>
 <li><strong>Four months from execution,</strong> plus at most four more months with a fine (Sections 23 and 25).</li>
@@ -9888,7 +9888,7 @@ ADVOCATE / NOTARY PUBLIC</pre>
     answer:
       'Under Section 148A of the Code of Civil Procedure, 1908, any person claiming a right to appear on an application expected or made in a suit or proceeding may lodge a caveat. The caveator must serve notice of it by registered post, acknowledgment due, on the likely applicant. The court must give the caveator notice of the application. The caveat lapses after 90 days unless the application is made.',
     body: `
-<h2>Section 148A at a glance</h2>
+<h2>What does Section 148A CPC say?</h2>
 <table>
 <tr><th>Sub-section</th><th>What it says</th></tr>
 <tr><td>148A(1)</td><td>Where an application is expected to be made, or has been made, in a suit or proceeding instituted or about to be instituted in a court, any person claiming a right to appear before the court on the hearing of that application may lodge a caveat.</td></tr>
@@ -9897,7 +9897,7 @@ ADVOCATE / NOTARY PUBLIC</pre>
 <tr><td>148A(4)</td><td>Once served with notice of the caveat, the applicant must at once give the caveator, at the caveator's expense, a copy of the application and of any papers or documents filed or to be filed in support.</td></tr>
 <tr><td>148A(5)</td><td>The caveat does not remain in force after 90 days from the date it was lodged, unless the application is made within that period.</td></tr>
 </table>
-<h2>How it works in practice</h2>
+<h2>How does a caveat work in practice?</h2>
 <ol>
 <li><strong>Identify the court and the expected application.</strong> Name the suit, appeal or proceeding and the order likely to be challenged, such as a decree you have won or an order in your favour.</li>
 <li><strong>Lodge the caveat</strong> in the court where the application is expected, with the court fee fixed under the State court-fees law.</li>
@@ -9905,11 +9905,11 @@ ADVOCATE / NOTARY PUBLIC</pre>
 <li><strong>Watch for the application.</strong> The court must give you notice of it (Section 148A(3)), and the applicant must give you copies of the papers at your expense (Section 148A(4)).</li>
 <li><strong>Diary the 90th day.</strong> If no application is made by then, the caveat lapses. In practice, a fresh caveat is lodged if the risk continues.</li>
 </ol>
-<h2>Time limit</h2>
+<h2>What time limits apply to a caveat?</h2>
 <ul>
 <li><strong>Section 148A(5):</strong> 90 days from the date of lodging. The Limitation Act sets no separate period for lodging a caveat.</li>
 </ul>
-<h2>Rules to remember</h2>
+<h2>What should you remember about a caveat?</h2>
 <ul>
 <li><strong>Who may lodge:</strong> any person claiming a right to appear on the hearing of the application, not only a party already on record.</li>
 <li><strong>Service is the caveator's job</strong> under Section 148A(2), by registered post, acknowledgment due.</li>
@@ -9942,7 +9942,7 @@ ADVOCATE / NOTARY PUBLIC</pre>
     answer:
       'A succession certificate is granted by the District Judge under Part X of the Indian Succession Act, 1925 (Sections 370 to 390). It lets the holder collect a deceased person\'s debts and securities, such as deposits and shares. A legal heir certificate is issued by State revenue authorities under executive orders; no central Act governs it. It identifies the heirs but carries no statutory protection for debtors.',
     body: `
-<h2>The difference at a glance</h2>
+<h2>What is the difference between a succession certificate and a legal heir certificate?</h2>
 <table>
 <tr><th>Point</th><th>Succession certificate</th><th>Legal heir certificate</th></tr>
 <tr><td>Basis</td><td>Part X, Indian Succession Act, 1925 (Sections 370 to 390)</td><td>Executive orders of each State; no central statute</td></tr>
@@ -9952,27 +9952,27 @@ ADVOCATE / NOTARY PUBLIC</pre>
 <tr><td>Effect</td><td>Conclusive against persons owing the debts; a debtor who pays the holder in good faith is fully discharged (Section 381)</td><td>Depends on the department or institution that accepts it</td></tr>
 <tr><td>Challenge</td><td>Revocation for cause (Section 383); appeal to the High Court against grant, refusal or revocation (Section 384)</td><td>As provided in the State's orders</td></tr>
 </table>
-<h2>When each is used</h2>
+<h2>When is each one used?</h2>
 <ul>
 <li><strong>Succession certificate:</strong> to recover a debt owed to the deceased, or to transfer securities, where the debtor or company insists on it. Under Section 214, a court will not decree payment of a debt to a person claiming on succession to the deceased unless that person produces a probate, letters of administration, a succession certificate specifying the debt, or another grant listed in that section.</li>
 <li><strong>Legal heir certificate:</strong> commonly asked for by departments and offices to show who the heirs are, for example for service or pension matters. It is not a grant under the Indian Succession Act and is not proof of title.</li>
 <li><strong>Immovable property:</strong> a succession certificate does not deal with land or buildings. It covers only debts and securities.</li>
 </ul>
-<h2>How a succession certificate is obtained</h2>
+<h2>How is a succession certificate obtained?</h2>
 <ol>
 <li><strong>Petition the District Judge</strong> with jurisdiction under Section 371, stating the time of death, the ordinary residence, the family or near relatives, the petitioner's right, that no bar under Section 370 applies, and the debts and securities claimed (Section 372).</li>
 <li><strong>Pay court fee</strong> on the value of the debts and securities under the State court-fees law.</li>
 <li><strong>Notice and hearing:</strong> the Judge fixes a hearing, issues notice as the Judge thinks fit, and decides the right summarily (Section 373).</li>
 <li><strong>Give security</strong> if the Judge requires it (Section 375), and collect the certificate.</li>
 </ol>
-<h2>Time limits</h2>
+<h2>What time limits apply to succession and legal heir certificates?</h2>
 <ul>
 <li><strong>Part X fixes no period</strong> for applying for a succession certificate. Whether Article 137 of the Limitation Act, 1963 applies, and from when, is not settled in all High Courts; check the latest position in your High Court.</li>
 <li><strong>The debt itself must still be recoverable:</strong> the limitation for suing on the debt is not extended by applying for the certificate.</li>
 </ul>
-<h2>Probate and letters of administration, briefly</h2>
+<h2>What are probate and letters of administration?</h2>
 <p>Probate (to an executor named in a will) and letters of administration (to an administrator) are granted under Part IX and cover the whole estate. A succession certificate cannot be granted for a debt or security where Section 212 or 213 requires probate or letters of administration (Section 370).</p>
-<h2>Rules to remember</h2>
+<h2>What should you remember about succession and legal heir certificates?</h2>
 <ul>
 <li><strong>Debts and securities only,</strong> not immovable property (Section 370).</li>
 <li><strong>The District Judge grants it</strong> (Sections 371 and 372).</li>
@@ -10006,7 +10006,7 @@ ADVOCATE / NOTARY PUBLIC</pre>
     answer:
       'Under Section 2(1)(c) of the BNSS (old CrPC Section 2(a)), a bailable offence is one shown as bailable in the First Schedule or made bailable by any other law; every other offence is non-bailable. For a bailable offence, bail is a right under Section 478 (old 436). For a non-bailable offence, bail is at the court\'s discretion under Section 480 (old 437) or 483.',
     body: `
-<h2>The difference at a glance (BNSS, 2023)</h2>
+<h2>What is the difference between bailable and non-bailable offences?</h2>
 <table>
 <tr><th>Point</th><th>Bailable offence</th><th>Non-bailable offence</th></tr>
 <tr><td>Definition</td><td>Section 2(1)(c): shown as bailable in the First Schedule, or made bailable by any other law for the time being in force</td><td>Section 2(1)(c): any offence other than a bailable offence</td></tr>
@@ -10017,7 +10017,7 @@ ADVOCATE / NOTARY PUBLIC</pre>
 <tr><td>When bail can be refused</td><td>Only where the person earlier failed to keep the time and place of attendance in the bond, in the same case (Section 478(2))</td><td>A Magistrate cannot grant it where there are reasonable grounds to believe the offence is punishable with death or life imprisonment, or for certain repeat offenders, unless the accused is a child, a woman, or sick or infirm (Section 480(1))</td></tr>
 <tr><td>Old CrPC sections</td><td>2(a) and 436</td><td>2(a), 437 and 439</td></tr>
 </table>
-<h2>How to check whether an offence is bailable</h2>
+<h2>How do you check whether an offence is bailable?</h2>
 <ul>
 <li><strong>First Schedule, Part I:</strong> each BNS offence has its own entry, with separate columns for punishment, cognizable or non-cognizable, bailable or non-bailable, and the court that tries it.</li>
 <li><strong>First Schedule, Part II:</strong> for offences under other laws. Punishable with imprisonment for less than three years or with fine only: bailable. Three years or more, life imprisonment or death: non-bailable.</li>
@@ -10029,7 +10029,7 @@ ADVOCATE / NOTARY PUBLIC</pre>
 <tr><td>Rash driving or riding on a public way (Section 281)</td><td>Cognizable</td><td>Bailable</td></tr>
 <tr><td>Voluntarily causing hurt (Section 115(2))</td><td>Non-cognizable</td><td>Bailable</td></tr>
 </table>
-<h2>Getting bail for a bailable offence in practice</h2>
+<h2>How do you get bail for a bailable offence in practice?</h2>
 <ol>
 <li><strong>Check every section in the FIR or complaint.</strong> Section 478 applies only to a person who is not accused of a non-bailable offence. If even one section is non-bailable, the application goes under Section 480 or 483.</li>
 <li><strong>Offer bail at the police station.</strong> If the person is arrested or detained without warrant, the officer in charge must release them once they are prepared to give bail (Section 478(1)).</li>
@@ -10037,14 +10037,14 @@ ADVOCATE / NOTARY PUBLIC</pre>
 <li><strong>Ask for release on a bond if the person cannot find a surety.</strong> If they cannot give a bail bond within a week of arrest, the officer or court may presume they are indigent (Explanation to Section 478(1)).</li>
 <li><strong>For a non-bailable offence,</strong> draft a full application with the grounds from the <a href="/bail-application-format">bail application format</a>.</li>
 </ol>
-<h2>Time limits that apply</h2>
+<h2>What time limits apply to bailable and non-bailable offences?</h2>
 <ul>
 <li><strong>No limitation period:</strong> bail may be sought at any time while in police custody or at any stage of the proceeding (Section 478(1)).</li>
 <li><strong>One week:</strong> inability to give a bail bond within a week of arrest is a sufficient ground to presume indigence (Explanation to Section 478(1)).</li>
 <li><strong>60 days:</strong> in a case triable by a Magistrate, if the case of a person accused of a non-bailable offence is not concluded within 60 days from the first date fixed for evidence, an accused in custody for the whole period shall be released on bail, unless the Magistrate records reasons otherwise (Section 480(6)).</li>
 <li><strong>Half the maximum sentence:</strong> an undertrial detained for half the maximum term (one-third for a first-time offender) is released under Section 479 (old 436A), subject to its exceptions.</li>
 </ul>
-<h2>Rules to remember</h2>
+<h2>What should you remember about bailable and non-bailable offences?</h2>
 <ul>
 <li><strong>Bailable is not the same as non-cognizable.</strong> They are separate columns in the First Schedule. Rash driving is cognizable but bailable.</li>
 <li><strong>Non-bailable does not mean no bail.</strong> It means bail is at the court\'s discretion, not a right.</li>
@@ -10079,7 +10079,7 @@ ADVOCATE / NOTARY PUBLIC</pre>
     answer:
       'Section 528 of the Bharatiya Nagarik Suraksha Sanhita, 2023 replaces Section 482 CrPC. It saves the inherent powers of the High Court to make orders needed to give effect to any order under the Sanhita, to prevent abuse of the process of any court, or otherwise to secure the ends of justice. It is the usual basis of a petition to quash an FIR or criminal proceedings.',
     body: `
-<h2>Section 528 BNSS and Section 482 CrPC compared</h2>
+<h2>How do Section 528 BNSS and Section 482 CrPC compare?</h2>
 <table>
 <tr><th>Point</th><th>Section 482 CrPC</th><th>Section 528 BNSS</th></tr>
 <tr><td>Heading</td><td>Saving of inherent powers of High Court</td><td>Saving of inherent powers of High Court</td></tr>
@@ -10090,14 +10090,14 @@ ADVOCATE / NOTARY PUBLIC</pre>
 <tr><td>Which court</td><td>High Court only</td><td>High Court only</td></tr>
 <tr><td>In force</td><td>Until 30 June 2024</td><td>From 1 July 2024</td></tr>
 </table>
-<h2>The three purposes</h2>
+<h2>What are the three purposes of Section 528?</h2>
 <ul>
 <li><strong>To give effect to an order under the Sanhita:</strong> where an order already passed needs a further direction before it can work.</li>
 <li><strong>To prevent abuse of the process of any court:</strong> where a criminal process is being used for a purpose it was not meant for, such as pressing a purely civil dispute or harassing the accused.</li>
 <li><strong>Otherwise to secure the ends of justice:</strong> the residual purpose, for a case the specific provisions do not cover.</li>
 </ul>
 <p>The section confers no new power. It says that nothing in the Sanhita limits or affects the High Court\'s inherent powers, which exist apart from the statute.</p>
-<h2>When it is used</h2>
+<h2>When is Section 528 used?</h2>
 <ul>
 <li>To quash an FIR, so that the investigation stops.</li>
 <li>To quash a charge sheet (police report), a private complaint, or a summoning order.</li>
@@ -10106,7 +10106,7 @@ ADVOCATE / NOTARY PUBLIC</pre>
 <li>Where the parties have settled, courts have quashed proceedings in some cases even for offences that cannot be compounded. Check the latest Supreme Court position, especially for serious offences.</li>
 </ul>
 <p><strong>Article 226 alternative:</strong> the High Court\'s writ jurisdiction under Article 226 of the Constitution can also be invoked against an FIR, and some petitions invoke both.</p>
-<h2>Filing a quash petition in practice</h2>
+<h2>How do you file a quash petition in practice?</h2>
 <ol>
 <li><strong>Identify what is to be quashed:</strong> the FIR number, police station and sections, or the case number and court.</li>
 <li><strong>Check the other remedies first:</strong> compounding under Section 359 BNSS (old 320) for a compoundable offence, or revision under Sections 438 and 442 (old 397 and 401) against an order. Explain in the petition why the inherent power is needed.</li>
@@ -10114,12 +10114,12 @@ ADVOCATE / NOTARY PUBLIC</pre>
 <li><strong>Annex the record:</strong> the FIR, the charge sheet or complaint, and the order challenged.</li>
 <li><strong>Make the right parties respondents:</strong> the State, through the police station or Public Prosecutor, and the complainant, as your High Court\'s rules require.</li>
 </ol>
-<h2>Time limits</h2>
+<h2>What time limits apply to a Section 528 petition?</h2>
 <ul>
 <li><strong>No period of limitation is prescribed</strong> for a petition under Section 528 BNSS. Explain any delay in the petition, because the High Court can weigh it.</li>
 <li><strong>Criminal revision:</strong> 90 days from the order under Article 131 of the Schedule to the Limitation Act, 1963.</li>
 </ul>
-<h2>Rules to remember</h2>
+<h2>What should you remember about a Section 528 petition?</h2>
 <ul>
 <li><strong>Section 482 BNSS is now anticipatory bail.</strong> Cite the inherent power as "Section 528 BNSS (old Section 482 CrPC)".</li>
 <li><strong>Only the High Court has this power.</strong> A Sessions Court or Magistrate cannot act under Section 528.</li>
@@ -10154,7 +10154,7 @@ ADVOCATE / NOTARY PUBLIC</pre>
     answer:
       'Under Section 144 of the BNSS (old Section 125 CrPC), a Magistrate of the first class may order a person with sufficient means who neglects or refuses to maintain his wife, child or parent, unable to maintain themselves, to pay a monthly allowance. Interim maintenance can be ordered while the case is pending, and should be decided, as far as possible, within 60 days of notice.',
     body: `
-<h2>Section 144 BNSS at a glance</h2>
+<h2>What does Section 144 BNSS say?</h2>
 <table>
 <tr><th>Provision</th><th>What it says</th><th>Old CrPC</th></tr>
 <tr><td>144(1)(a)</td><td>Wife, unable to maintain herself. "Wife" includes a woman divorced by or from her husband who has not remarried (Explanation).</td><td>125(1)(a)</td></tr>
@@ -10168,20 +10168,20 @@ ADVOCATE / NOTARY PUBLIC</pre>
 <tr><td>144(4), (5)</td><td>No allowance to a wife living in adultery, refusing without sufficient reason to live with her husband, or living separately by mutual consent; on proof, the order is cancelled.</td><td>125(4), (5)</td></tr>
 <tr><td>145</td><td>Where to file, and how evidence is taken.</td><td>126</td></tr>
 </table>
-<h2>What must be shown</h2>
+<h2>What must be shown to get maintenance?</h2>
 <ul>
 <li><strong>The relationship:</strong> wife, child, father or mother of the respondent.</li>
 <li><strong>Sufficient means:</strong> the respondent can pay.</li>
 <li><strong>Neglect or refusal:</strong> the respondent has neglected or refused to maintain the claimant.</li>
 <li><strong>Inability:</strong> the claimant cannot maintain himself, herself or itself.</li>
 </ul>
-<h2>Where to file: Section 145 and the Family Court</h2>
+<h2>Where do you file: under Section 145, or in the Family Court?</h2>
 <ul>
 <li><strong>Venue (Section 145(1)):</strong> in any district where the respondent is, where he or his wife resides, or where he last resided with his wife (or with the mother of an illegitimate child).</li>
 <li><strong>Forum:</strong> a Magistrate of the first class. Where a Family Court is set up, it hears these cases instead, under Section 7(2)(a) of the Family Courts Act, 1984.</li>
 <li><strong>Evidence (Section 145(2)):</strong> taken in the respondent\'s presence or that of his pleader. If he wilfully avoids service or neglects to attend, the case may be heard ex parte.</li>
 </ul>
-<h2>How it works in practice</h2>
+<h2>How does a Section 144 maintenance case work in practice?</h2>
 <ol>
 <li><strong>File the petition</strong> with the relationship, neglect, the respondent\'s means, the claimant\'s needs and the amount, plus the affidavit of assets and liabilities in the format the Supreme Court has prescribed.</li>
 <li><strong>Ask for interim maintenance</strong> and expenses, in the petition or a separate application.</li>
@@ -10189,13 +10189,13 @@ ADVOCATE / NOTARY PUBLIC</pre>
 <li><strong>Lead evidence</strong> on means and needs. Ask for the allowance from the date of the application, not only the date of the order.</li>
 <li><strong>Enforce on default</strong> under Section 144(3); the order can be enforced by any Magistrate where the respondent is (Section 147, old 128).</li>
 </ol>
-<h2>Time limits</h2>
+<h2>What time limits apply to a Section 144 maintenance case?</h2>
 <ul>
 <li><strong>Filing:</strong> Section 144 sets no period for filing the petition.</li>
 <li><strong>Interim maintenance:</strong> decided, as far as possible, within 60 days of service of notice (third proviso to Section 144(1)).</li>
 <li><strong>Arrears:</strong> no warrant can issue for any amount unless an application to levy it is made within one year from the date it became due (first proviso to Section 144(3)).</li>
 </ul>
-<h2>Rules to remember</h2>
+<h2>What should you remember about a Section 144 maintenance case?</h2>
 <ul>
 <li><strong>Apply for arrears every year.</strong> Amounts more than a year old cannot be recovered by warrant under Section 144(3).</li>
 <li><strong>An offer to maintain is not always enough.</strong> If the husband marries another woman or keeps a mistress, that is a just ground for the wife to refuse to live with him (Explanation to Section 144(3)).</li>
@@ -10231,7 +10231,7 @@ ADVOCATE / NOTARY PUBLIC</pre>
     answer:
       'Under Section 13B of the Hindu Marriage Act, 1955, both spouses jointly petition for divorce on the grounds that they have lived separately for one year or more, cannot live together, and have agreed that the marriage should be dissolved. The second motion is made not earlier than six months and not later than eighteen months after the petition is presented. A Family Court hears it where one exists.',
     body: `
-<h2>Section 13B at a glance</h2>
+<h2>What does Section 13B say?</h2>
 <table>
 <tr><th>Stage</th><th>Provision</th><th>What the law requires</th></tr>
 <tr><td>Who files</td><td>13B(1)</td><td>Both parties to the marriage, together, in one petition</td></tr>
@@ -10242,7 +10242,7 @@ ADVOCATE / NOTARY PUBLIC</pre>
 <tr><td>Decree</td><td>13B(2)</td><td>After hearing the parties and making such inquiry as it thinks fit, if satisfied that the marriage was solemnised and the averments are true, the court passes a decree dissolving the marriage from the date of the decree</td></tr>
 <tr><td>Appeal</td><td>Section 19(2) Family Courts Act</td><td>No appeal lies from a decree or order of a Family Court passed with the consent of the parties</td></tr>
 </table>
-<h2>How it works in practice</h2>
+<h2>How does mutual consent divorce work in practice?</h2>
 <ol>
 <li><strong>Settle the terms first.</strong> Permanent alimony, custody and access, stridhan and other property, and the withdrawal of any pending cases. Record them in writing.</li>
 <li><strong>File the joint petition</strong> before the court with jurisdiction under Section 19 HMA, for example where the marriage was solemnised or where the parties last resided together. Attach the affidavits of both parties and proof of the marriage.</li>
@@ -10251,14 +10251,14 @@ ADVOCATE / NOTARY PUBLIC</pre>
 <li><strong>Move the second motion jointly</strong> within the six-to-eighteen-month window. Both parties must still consent.</li>
 <li><strong>Obtain the decree</strong> and a certified copy. The marriage is dissolved from the date of the decree.</li>
 </ol>
-<h2>Time limits</h2>
+<h2>What time limits apply to mutual consent divorce?</h2>
 <ul>
 <li><strong>One year apart:</strong> the parties must have lived separately for one year or more before the petition is presented (Section 13B(1)).</li>
 <li><strong>Six to eighteen months:</strong> the second motion is made not earlier than six months and not later than eighteen months after the petition was presented (Section 13B(2)).</li>
 <li><strong>Waiver of the six months:</strong> courts have allowed the six-month period to be waived in some cases. Check the latest Supreme Court position before asking for it.</li>
 <li><strong>Appeal:</strong> an appeal from a Family Court lies within 30 days (Section 19(3), Family Courts Act), but none lies from a decree passed with the consent of the parties (Section 19(2)).</li>
 </ul>
-<h2>Rules to remember</h2>
+<h2>What should you remember about mutual consent divorce?</h2>
 <ul>
 <li><strong>Consent must last to the end.</strong> The second motion is a motion of both parties, and the petition must not have been withdrawn in the meantime.</li>
 <li><strong>Miss the eighteen months and the joint motion window closes.</strong> Diary the six-month and eighteen-month dates on the day the petition is filed.</li>
@@ -10292,7 +10292,7 @@ ADVOCATE / NOTARY PUBLIC</pre>
     answer:
       'Under Sections 34, 47 and 58 of the Consumer Protection Act, 2019, read with the Consumer Protection (Jurisdiction of the District Commission, the State Commission and the National Commission) Rules, 2021, the District Commission hears complaints where the consideration paid is up to Rs 50 lakh, the State Commission above Rs 50 lakh up to Rs 2 crore, and the National Commission above Rs 2 crore.',
     body: `
-<h2>Which commission hears the complaint</h2>
+<h2>Which commission hears the complaint?</h2>
 <table>
 <tr><th>Commission</th><th>Value of goods or services paid as consideration (2021 Rules)</th><th>Section</th><th>Limit in the Act as enacted</th><th>First appeal</th></tr>
 <tr><td>District Commission</td><td>Up to Rs 50 lakh</td><td>34(1)</td><td>Up to Rs 1 crore</td><td>State Commission, within 45 days (Section 41)</td></tr>
@@ -10300,14 +10300,14 @@ ADVOCATE / NOTARY PUBLIC</pre>
 <tr><td>National Commission</td><td>Above Rs 2 crore</td><td>58(1)(a)(i)</td><td>Above Rs 10 crore</td><td>Supreme Court, within 30 days (Section 67)</td></tr>
 </table>
 <p>The Act lets the Central Government prescribe other values, and the 2021 Rules, notified in December 2021, did so. The test is the value paid as consideration, not the compensation claimed.</p>
-<h2>Territorial jurisdiction: Section 34(2)</h2>
+<h2>Where can you file, under Section 34(2)?</h2>
 <p>A complaint before the District Commission can be filed where:</p>
 <ul>
 <li>the opposite party, or each of them, ordinarily resides, carries on business, has a branch office or personally works for gain (Section 34(2)(a));</li>
 <li>the cause of action arises, wholly or in part (Section 34(2)(c)); or</li>
 <li>the complainant resides or personally works for gain (Section 34(2)(d)).</li>
 </ul>
-<h2>Choosing the forum in practice</h2>
+<h2>How do you choose the forum in practice?</h2>
 <ol>
 <li><strong>Find the consideration paid.</strong> Take the price actually paid for the goods or services, from the invoice, receipts or bank record.</li>
 <li><strong>Match it to the table.</strong> Up to Rs 50 lakh goes to the District Commission, above Rs 50 lakh up to Rs 2 crore to the State Commission, above Rs 2 crore to the National Commission.</li>
@@ -10315,7 +10315,7 @@ ADVOCATE / NOTARY PUBLIC</pre>
 <li><strong>Check limitation.</strong> Count two years from the date the cause of action arose, and attach a delay condonation application if it is late.</li>
 <li><strong>Plead both kinds of jurisdiction</strong> in the complaint: the amount paid, and the basis for the place.</li>
 </ol>
-<h2>Limitation and appeal periods</h2>
+<h2>What are the limitation and appeal periods?</h2>
 <table>
 <tr><th>Step</th><th>Section</th><th>Period</th><th>Condition</th></tr>
 <tr><td>Complaint</td><td>69(1), (2)</td><td>2 years from the date the cause of action arose</td><td>Later complaint admitted only on sufficient cause, with reasons recorded</td></tr>
@@ -10323,7 +10323,7 @@ ADVOCATE / NOTARY PUBLIC</pre>
 <tr><td>Appeal, State to National Commission (original complaints)</td><td>51(1)</td><td>30 days from the date of the order</td><td>Delay condonable on sufficient cause; 50% deposit of the amount ordered</td></tr>
 <tr><td>Appeal, National Commission to Supreme Court (original complaints)</td><td>67</td><td>30 days from the date of the order</td><td>Delay condonable on sufficient cause; 50% deposit of the amount ordered</td></tr>
 </table>
-<h2>Rules to remember</h2>
+<h2>What should you remember about choosing a consumer commission?</h2>
 <ul>
 <li><strong>Consideration paid, not compensation claimed,</strong> decides the commission. A large claim for a small purchase stays with the District Commission.</li>
 <li><strong>The limits can change again.</strong> They are set by rules, not by the Act itself. Check for any later notification before filing.</li>
@@ -10358,7 +10358,7 @@ ADVOCATE / NOTARY PUBLIC</pre>
     answer:
       'Under Order VII Rule 11 of the Code of Civil Procedure, 1908, the court must reject a plaint that discloses no cause of action, is undervalued or insufficiently stamped and not corrected in time, appears barred by law from its own statements, is not filed in duplicate, or fails Rule 9. Rejection is a deemed decree under Section 2(2), so an appeal lies, and Rule 13 allows a fresh plaint.',
     body: `
-<h2>The grounds in Order VII Rule 11 (CPC, 1908)</h2>
+<h2>What are the grounds in Order VII Rule 11?</h2>
 <table>
 <tr><th>Clause</th><th>The plaint is rejected where</th></tr>
 <tr><td>11(a)</td><td>It does not disclose a cause of action.</td></tr>
@@ -10369,7 +10369,7 @@ ADVOCATE / NOTARY PUBLIC</pre>
 <tr><td>11(f)</td><td>The plaintiff fails to comply with Rule 9 (copies of the plaint and the fee for service of summons on the defendants).</td></tr>
 </table>
 <p><strong>Proviso:</strong> the time fixed for correcting the valuation or supplying stamp-paper is not extended unless the court, for reasons recorded, is satisfied that a cause of an exceptional nature prevented the plaintiff and that refusing more time would cause grave injustice.</p>
-<h2>How the court decides</h2>
+<h2>How does the court decide?</h2>
 <ul>
 <li><strong>Only the plaint and its documents.</strong> The court reads the averments in the plaint and the documents filed with it, taken as true. The written statement and the defendant's version are not looked at.</li>
 <li><strong>At any stage.</strong> The court may reject the plaint on its own or on the defendant's application, at any stage of the suit. The defendant need not file a written statement first.</li>
@@ -10377,7 +10377,7 @@ ADVOCATE / NOTARY PUBLIC</pre>
 <li><strong>Rule 12:</strong> where a plaint is rejected, the court records an order to that effect with its reasons.</li>
 <li><strong>Rule 13:</strong> rejection on any of these grounds does not, of its own force, bar the plaintiff from presenting a fresh plaint on the same cause of action.</li>
 </ul>
-<h2>Rejection and return of plaint</h2>
+<h2>How is rejection different from return of a plaint?</h2>
 <table>
 <tr><th>Point</th><th>Rejection (Order VII Rule 11)</th><th>Return (Order VII Rule 10)</th></tr>
 <tr><td>Why</td><td>One of the grounds in clauses (a) to (f)</td><td>The suit should have been instituted in another court, for want of jurisdiction</td></tr>
@@ -10385,7 +10385,7 @@ ADVOCATE / NOTARY PUBLIC</pre>
 <tr><td>Nature of the order</td><td>A deemed decree under Section 2(2)</td><td>An order</td></tr>
 <tr><td>Remedy</td><td>First appeal under Section 96</td><td>Appeal under Order XLIII Rule 1(a)</td></tr>
 </table>
-<h2>How it works in practice</h2>
+<h2>How does rejection of a plaint work in practice?</h2>
 <ol>
 <li><strong>For the defendant:</strong> file an application under Order VII Rule 11 naming the clause relied on, and point only to the plaint and its documents. Do not argue your own defence.</li>
 <li><strong>For clause (d):</strong> show the bar, such as limitation or a statutory bar, from the plaint itself, including the dates the plaintiff has pleaded.</li>
@@ -10393,14 +10393,14 @@ ADVOCATE / NOTARY PUBLIC</pre>
 <li><strong>For the plaintiff:</strong> answer from the plaint. If the defect is curable, consider seeking leave to amend before the application is heard.</li>
 <li><strong>After rejection:</strong> appeal under Section 96, or file a fresh plaint that cures the defect if the cause of action and limitation allow.</li>
 </ol>
-<h2>Limitation and time limits</h2>
+<h2>What time limits apply to rejection of a plaint?</h2>
 <ul>
 <li><strong>The application:</strong> no fixed period. It may be filed at any stage of the suit.</li>
 <li><strong>Appeal against rejection:</strong> Article 116, Limitation Act, 1963: 90 days to a High Court, 30 days to any other court, from the date of the decree.</li>
 <li><strong>Fresh plaint:</strong> the new suit must itself be within limitation. Time spent on the rejected plaint is not excluded automatically.</li>
 <li><strong>Returned plaint:</strong> Section 14 of the Limitation Act excludes time spent prosecuting a proceeding in good faith in a court that could not entertain it for defect of jurisdiction or other cause of a like nature.</li>
 </ul>
-<h2>Rules to remember</h2>
+<h2>What should you remember about rejection of a plaint?</h2>
 <ul>
 <li><strong>Read the plaint, not the defence.</strong></li>
 <li><strong>Clause (d) needs the bar on the face of the plaint.</strong> A bar that depends on disputed facts is tried as an issue.</li>
@@ -10435,7 +10435,7 @@ ADVOCATE / NOTARY PUBLIC</pre>
     answer:
       'Under Section 11 of the Code of Civil Procedure, 1908, no court shall try a suit or issue that was directly and substantially in issue in a former suit between the same parties, or those claiming under them, litigating under the same title, in a court competent to try the later suit, and heard and finally decided. Explanation IV adds matters that might and ought to have been raised.',
     body: `
-<h2>The conditions in Section 11 (CPC, 1908)</h2>
+<h2>What are the conditions in Section 11?</h2>
 <table>
 <tr><th>Condition</th><th>What it means</th></tr>
 <tr><td>Same matter in issue</td><td>The matter directly and substantially in issue in the later suit was directly and substantially in issue in the former suit.</td></tr>
@@ -10444,7 +10444,7 @@ ADVOCATE / NOTARY PUBLIC</pre>
 <tr><td>Competent court</td><td>The former court was competent to try the later suit, or the suit in which the issue is now raised.</td></tr>
 <tr><td>Heard and finally decided</td><td>The matter was heard and finally decided by that court.</td></tr>
 </table>
-<h2>The Explanations in plain terms</h2>
+<h2>What do the Explanations to Section 11 mean?</h2>
 <ul>
 <li><strong>Explanation I:</strong> a "former suit" is one decided before the suit in question, whether or not it was instituted before it.</li>
 <li><strong>Explanation II:</strong> competence of the court is judged without regard to any right of appeal from its decision.</li>
@@ -10455,7 +10455,7 @@ ADVOCATE / NOTARY PUBLIC</pre>
 <li><strong>Explanation VII:</strong> the section applies to proceedings for execution of a decree, with "suit", "issue" and "former suit" read as the execution proceeding, the question in it and a former execution proceeding of that decree.</li>
 <li><strong>Explanation VIII:</strong> an issue heard and finally decided by a court of limited jurisdiction competent to decide that issue operates as res judicata in a later suit, even though that court could not have tried the later suit.</li>
 </ul>
-<h2>Res judicata and res sub judice</h2>
+<h2>How is res judicata different from res sub judice?</h2>
 <table>
 <tr><th>Point</th><th>Section 11 (res judicata)</th><th>Section 10 (res sub judice)</th></tr>
 <tr><td>Earlier case</td><td>Already heard and finally decided</td><td>Previously instituted and still pending</td></tr>
@@ -10463,7 +10463,7 @@ ADVOCATE / NOTARY PUBLIC</pre>
 <tr><td>Forum of earlier case</td><td>A court competent to try the later suit (subject to Explanations II and VIII)</td><td>The same or any other court in India with jurisdiction to grant the relief claimed, or a court outside India established or continued by the Central Government, or the Supreme Court</td></tr>
 <tr><td>Foreign court</td><td>Not covered by Section 11; see Section 13 on foreign judgments</td><td>A suit pending in a foreign court does not stop Indian courts from trying a suit on the same cause of action (Explanation)</td></tr>
 </table>
-<h2>How to plead and raise it</h2>
+<h2>How do you plead and raise res judicata?</h2>
 <ol>
 <li><strong>Plead it in the written statement</strong> with the particulars of the former suit: court, case number, parties, the issue, and the result. Order VIII Rule 2 requires a defendant to raise any ground that shows the suit is not maintainable.</li>
 <li><strong>Produce the earlier record.</strong> File certified copies of the earlier plaint, written statement, issues, judgment and decree. The plea is proved from that record.</li>
@@ -10471,12 +10471,12 @@ ADVOCATE / NOTARY PUBLIC</pre>
 <li><strong>For the plaintiff:</strong> show which condition fails, such as a different matter in issue, a different capacity, a court not competent, or no final decision on the merits.</li>
 <li><strong>In execution:</strong> raise it against a point already decided in an earlier execution proceeding of the same decree (Explanation VII).</li>
 </ol>
-<h2>Time limits</h2>
+<h2>What time limits apply to res judicata?</h2>
 <ul>
 <li><strong>Section 11 fixes no period.</strong> The plea goes in the written statement, which is due within 30 days of service of summons, extendable to 90 days for recorded reasons (Order VIII Rule 1); 120 days in a commercial suit.</li>
 <li><strong>Section 10 stay:</strong> no fixed period, but apply before the trial of the later suit proceeds.</li>
 </ul>
-<h2>Rules to remember</h2>
+<h2>What should you remember about res judicata?</h2>
 <ul>
 <li><strong>All five conditions must be met.</strong> Missing one, Section 11 does not apply.</li>
 <li><strong>"Might and ought"</strong> is the test for constructive res judicata (Explanation IV).</li>
@@ -10510,14 +10510,14 @@ ADVOCATE / NOTARY PUBLIC</pre>
     answer:
       'Under Order VI Rule 17 of the Code of Civil Procedure, 1908, the court may at any stage allow a party to amend pleadings on just terms, and shall allow amendments needed to decide the real questions in controversy. After trial has commenced, it is allowed only if, despite due diligence, the party could not have raised it earlier. Amend within the time fixed, or 14 days (Rule 18).',
     body: `
-<h2>The provisions (CPC, 1908)</h2>
+<h2>What does the CPC provide on amendment?</h2>
 <table>
 <tr><th>Provision</th><th>What it says</th></tr>
 <tr><td>Order VI Rule 17</td><td>The court may at any stage of the proceedings allow either party to alter or amend its pleadings in such manner and on such terms as may be just. All amendments necessary for determining the real questions in controversy between the parties shall be made.</td></tr>
 <tr><td>Proviso to Rule 17</td><td>No application for amendment is allowed after the trial has commenced, unless the court concludes that, in spite of due diligence, the party could not have raised the matter before the trial commenced.</td></tr>
 <tr><td>Order VI Rule 18</td><td>A party who gets leave to amend but does not amend within the time limited by the order, or within 14 days of the order if no time is fixed, is not permitted to amend later unless the court extends the time.</td></tr>
 </table>
-<h2>How courts apply the Rule</h2>
+<h2>How do courts apply Order VI Rule 17?</h2>
 <ul>
 <li><strong>Real questions in controversy.</strong> An amendment needed to decide the real dispute and avoid more litigation is ordinarily allowed.</li>
 <li><strong>Prejudice and costs.</strong> It is refused where it causes the other side injustice that costs cannot make good. Where costs can, the court may allow it on terms.</li>
@@ -10527,7 +10527,7 @@ ADVOCATE / NOTARY PUBLIC</pre>
 <li><strong>Admissions.</strong> A party is generally not allowed to withdraw a clear admission by amendment where that would prejudice the other side.</li>
 <li><strong>Merits are not tried.</strong> At this stage the court does not decide whether the amended case is true.</li>
 </ul>
-<h2>How it works in practice</h2>
+<h2>How does amending pleadings work in practice?</h2>
 <ol>
 <li><strong>Move early.</strong> Before trial commences, only the general test applies. After it, you must also show due diligence.</li>
 <li><strong>Set out the exact amendment.</strong> Quote the paragraphs to be added, altered or deleted, with paragraph numbers, or annex the proposed amended pleading.</li>
@@ -10536,13 +10536,13 @@ ADVOCATE / NOTARY PUBLIC</pre>
 <li><strong>File the amended pleading in time</strong> once leave is granted (Rule 18). The other side is usually allowed to file an additional or amended written statement in reply.</li>
 <li><strong>Commercial suits:</strong> amendments must be verified by a statement of truth unless the court orders otherwise (Order VI Rule 15A, as applied by the Commercial Courts Act, 2015).</li>
 </ol>
-<h2>Limitation and time limits</h2>
+<h2>What time limits apply to amending pleadings?</h2>
 <ul>
 <li><strong>The application:</strong> no fixed period; "at any stage", subject to the proviso after trial commences.</li>
 <li><strong>Carrying out the amendment:</strong> within the time in the order, or 14 days from the order if none is fixed (Order VI Rule 18).</li>
 <li><strong>Adding a party is different:</strong> it is done under Order I Rule 10, and under Section 21 of the Limitation Act, 1963 the suit is deemed instituted against a newly added defendant when that defendant is made a party, unless the court directs an earlier date for a good-faith mistake.</li>
 </ul>
-<h2>Rules to remember</h2>
+<h2>What should you remember about amending pleadings?</h2>
 <ul>
 <li><strong>Before trial: liberal. After trial commences: due diligence.</strong></li>
 <li><strong>The test is the real questions in controversy,</strong> not whether the new case will succeed.</li>
@@ -10579,7 +10579,7 @@ ADVOCATE / NOTARY PUBLIC</pre>
     answer:
       'Under Order XXXIX Rules 1 and 2 of the Code of Civil Procedure, 1908, the court may grant a temporary injunction where disputed property is in danger of waste or alienation, the defendant threatens dispossession or injury, or to restrain a breach of contract or other injury. The applicant must show a prima facie case, balance of convenience and irreparable injury. An appeal lies under Order XLIII Rule 1(r).',
     body: `
-<h2>The provisions (CPC, 1908)</h2>
+<h2>What does the CPC provide on temporary injunctions?</h2>
 <table>
 <tr><th>Provision</th><th>What it covers</th></tr>
 <tr><td>Order XXXIX Rule 1</td><td>Where it is proved by affidavit or otherwise that (a) property in dispute is in danger of being wasted, damaged or alienated by a party, or wrongfully sold in execution of a decree; (b) the defendant threatens or intends to remove or dispose of property to defraud creditors; or (c) the defendant threatens to dispossess the plaintiff or otherwise cause injury to the plaintiff in relation to property in dispute. The court may restrain the act until disposal of the suit or further orders.</td></tr>
@@ -10590,7 +10590,7 @@ ADVOCATE / NOTARY PUBLIC</pre>
 <tr><td>Rule 4</td><td>An injunction may be discharged, varied or set aside on the application of a party dissatisfied with it.</td></tr>
 <tr><td>Order XLIII Rule 1(r)</td><td>An appeal lies from an order under Rule 1, 2, 2A, 4 or 10 of Order XXXIX.</td></tr>
 </table>
-<h2>The three tests</h2>
+<h2>What are the three tests for a temporary injunction?</h2>
 <ul>
 <li><strong>Prima facie case.</strong> A serious question to be tried, with a fair chance of success. It is not proof of the case.</li>
 <li><strong>Balance of convenience.</strong> Greater harm would be caused to the applicant by refusing the injunction than to the other side by granting it.</li>
@@ -10598,14 +10598,14 @@ ADVOCATE / NOTARY PUBLIC</pre>
 <li><strong>Conduct counts.</strong> The relief is discretionary. Delay, suppression of material facts or unclean hands can defeat it even where the three tests are met.</li>
 <li><strong>Mandatory interim orders</strong> that compel an act are granted only in clear cases, on a stronger showing than for a prohibitory order.</li>
 </ul>
-<h2>Ex parte injunction: Rule 3</h2>
+<h2>When can an injunction be granted ex parte, under Rule 3?</h2>
 <ul>
 <li><strong>Reasons on record.</strong> To grant an injunction without notice, the court must record why the object would be defeated by delay.</li>
 <li><strong>Serve at once.</strong> Immediately after the order, the applicant must deliver to the opposite party, or send by registered post, a copy of the application with the supporting affidavit, the plaint and the documents relied on.</li>
 <li><strong>Affidavit of service.</strong> On the day the injunction is granted or the next day, the applicant must file an affidavit stating that the copies were delivered or sent.</li>
 <li><strong>30 days.</strong> The court then aims to decide the application finally within 30 days of the grant (Rule 3A).</li>
 </ul>
-<h2>How it works in practice</h2>
+<h2>How does a temporary injunction work in practice?</h2>
 <ol>
 <li><strong>File the suit and the application together.</strong> Name the Rule relied on, and support it with an affidavit and the key documents.</li>
 <li><strong>Plead each test with facts:</strong> title or right, the threat and its date, why damages will not do, and why the balance favours you.</li>
@@ -10613,14 +10613,14 @@ ADVOCATE / NOTARY PUBLIC</pre>
 <li><strong>For the opposite party:</strong> file a counter and, if an ex parte order was obtained on a false or misleading statement, apply under Rule 4 to vacate it.</li>
 <li><strong>If the order is disobeyed,</strong> apply under Rule 2A in the court that granted it.</li>
 </ol>
-<h2>Time limits</h2>
+<h2>What time limits apply to a temporary injunction?</h2>
 <ul>
 <li><strong>Affidavit of service (Rule 3):</strong> on the day of the ex parte order or the next day.</li>
 <li><strong>Disposal after an ex parte order (Rule 3A):</strong> 30 days from the grant.</li>
 <li><strong>Appeal under Order XLIII Rule 1(r):</strong> Article 116, Limitation Act, 1963: 90 days to a High Court, 30 days to any other court, from the date of the order.</li>
 <li><strong>Rule 2A:</strong> detention up to three months; attachment up to one year.</li>
 </ul>
-<h2>Rules to remember</h2>
+<h2>What should you remember about a temporary injunction?</h2>
 <ul>
 <li><strong>All three tests,</strong> plus clean conduct.</li>
 <li><strong>Rule 3 copies and affidavit are the applicant's duty</strong>, not the court's.</li>
@@ -10656,7 +10656,7 @@ ADVOCATE / NOTARY PUBLIC</pre>
     answer:
       'Under Section 12A of the Commercial Courts Act, 2015, a commercial suit that does not contemplate urgent interim relief cannot be instituted until the plaintiff exhausts pre-institution mediation under the 2018 Rules. The mediation must finish within three months, extendable by two months with the parties\' consent. The time spent in it is not counted for limitation (second proviso to Section 12A(3)).',
     body: `
-<h2>Section 12A at a glance (Commercial Courts Act, 2015)</h2>
+<h2>What does Section 12A of the Commercial Courts Act say?</h2>
 <table>
 <tr><th>Sub-section</th><th>What it says</th></tr>
 <tr><td>12A(1)</td><td>A suit which does not contemplate any urgent interim relief under the Act shall not be instituted unless the plaintiff exhausts pre-institution mediation in the manner and procedure prescribed by rules made by the Central Government.</td></tr>
@@ -10665,14 +10665,14 @@ ADVOCATE / NOTARY PUBLIC</pre>
 <tr><td>12A(4)</td><td>A settlement is reduced to writing and signed by the parties and the mediator.</td></tr>
 <tr><td>12A(5)</td><td>The settlement has the same status and effect as an arbitral award on agreed terms under Section 30(4) of the Arbitration and Conciliation Act, 1996.</td></tr>
 </table>
-<h2>When it applies</h2>
+<h2>When does Section 12A apply?</h2>
 <ul>
 <li><strong>Commercial suits.</strong> It applies to a suit on a commercial dispute of the specified value, which is at least Rs. 3,00,000 (Section 2(1)(i)), filed before a Commercial Court or Commercial Division.</li>
 <li><strong>Mandatory.</strong> Section 12A(1) says the suit "shall not be instituted" until mediation is exhausted.</li>
 <li><strong>Exception: urgent interim relief.</strong> A suit that contemplates urgent interim relief may be filed without it. Plead the urgency with facts and move the interim application with the suit; a bare prayer for interim relief may not be enough.</li>
 <li><strong>Suits without it.</strong> On what happens to a suit filed without pre-institution mediation, and from which date, check the latest Supreme Court position.</li>
 </ul>
-<h2>How it works in practice</h2>
+<h2>How does pre-institution mediation work in practice?</h2>
 <ol>
 <li><strong>Apply to the Legal Services Authority authorised under Section 12A(2),</strong> usually the District Legal Services Authority, in the form and with the fee set by the Commercial Courts (Pre-Institution Mediation and Settlement) Rules, 2018.</li>
 <li><strong>Notice to the other side.</strong> The Authority issues notice to the opposite party to appear and take part.</li>
@@ -10680,13 +10680,13 @@ ADVOCATE / NOTARY PUBLIC</pre>
 <li><strong>Mediation sessions</strong> are held before a mediator within the three-month window (plus two months by consent).</li>
 <li><strong>Outcome:</strong> a signed settlement (Section 12A(4) and (5)), or a failure report. File that report with the plaint.</li>
 </ol>
-<h2>Limitation and time limits</h2>
+<h2>What time limits apply to pre-institution mediation?</h2>
 <ul>
 <li><strong>Mediation period:</strong> three months from the application, extendable by two months with the parties' consent (Section 12A(3) and its first proviso).</li>
 <li><strong>Limitation:</strong> the time the parties remained occupied with the mediation is excluded when computing limitation for the suit (second proviso to Section 12A(3)).</li>
 <li><strong>The suit itself</strong> remains governed by the Limitation Act, 1963 article that applies to it, such as Article 113 or a specific article for the claim.</li>
 </ul>
-<h2>Rules to remember</h2>
+<h2>What should you remember about pre-institution mediation?</h2>
 <ul>
 <li><strong>No urgent interim relief, no suit without mediation</strong> (Section 12A(1)).</li>
 <li><strong>Three months plus two by consent.</strong></li>
@@ -10721,7 +10721,7 @@ ADVOCATE / NOTARY PUBLIC</pre>
     answer:
       'Under Section 35(3) of the BNSS (old Section 41A CrPC), where arrest is not required under Section 35(1), the police officer shall issue a notice directing the person to appear before him or at a specified place. The person must comply. While he complies, he shall not be arrested unless the officer records reasons. If he fails to comply or will not identify himself, he may be arrested.',
     body: `
-<h2>Section 35(3) to (7) BNSS at a glance</h2>
+<h2>What do Sections 35(3) to 35(7) BNSS say?</h2>
 <table>
 <tr><th>Sub-section</th><th>What it says</th><th>Old CrPC</th></tr>
 <tr><td>35(3)</td><td>In all cases where arrest is not required under Section 35(1), the police officer shall issue a notice directing the person against whom a reasonable complaint has been made, credible information has been received, or a reasonable suspicion exists that he has committed a cognizable offence, to appear before him or at such other place as the notice specifies.</td><td>41A(1)</td></tr>
@@ -10730,13 +10730,13 @@ ADVOCATE / NOTARY PUBLIC</pre>
 <tr><td>35(6)</td><td>If the person at any time fails to comply, or is unwilling to identify himself, the officer may arrest him for the offence named in the notice, subject to any orders a competent court has passed in this behalf.</td><td>41A(4)</td></tr>
 <tr><td>35(7)</td><td>No arrest without the prior permission of an officer not below the rank of Deputy Superintendent of Police, where the offence is punishable with less than three years and the person is infirm or above sixty years of age.</td><td>No equivalent (new)</td></tr>
 </table>
-<h2>When the notice applies</h2>
+<h2>When does the notice apply?</h2>
 <ul>
 <li><strong>A cognizable offence, but no need to arrest.</strong> The notice is the route whenever arrest is not required under Section 35(1).</li>
 <li><strong>Offences punishable with up to seven years.</strong> Under Section 35(1)(b), the officer may arrest without warrant only if he has reason to believe the person committed the offence and is satisfied that arrest is necessary for a listed purpose: to prevent a further offence, for proper investigation, to stop evidence being tampered with, to stop threats or inducements to witnesses, or to secure attendance in court. He must record his reasons in writing for arresting, and also for not arresting.</li>
 <li><strong>Non-cognizable offences.</strong> No arrest without a warrant or an order of a Magistrate, subject to Section 39 (Section 35(2)).</li>
 </ul>
-<h2>Acting on a notice in practice</h2>
+<h2>How do you act on a notice in practice?</h2>
 <ol>
 <li><strong>Read the notice closely:</strong> the crime or FIR number, the offence, and the date, time and place to appear. Keep a copy and note when it was served.</li>
 <li><strong>Appear on the date fixed.</strong> If the client truly cannot attend, write to the officer before the date with reasons and a proposed date, and keep proof of sending.</li>
@@ -10745,14 +10745,14 @@ ADVOCATE / NOTARY PUBLIC</pre>
 <li><strong>If arrest is still feared,</strong> apply for anticipatory bail under Section 482 BNSS (old 438 CrPC). If the case itself is an abuse of process, consider a petition under Section 528 BNSS (old 482 CrPC).</li>
 <li><strong>If the person is arrested despite complying,</strong> raise it at the first production before the Magistrate and ask whether reasons were recorded under Section 35(5), or whether DSP permission was taken under Section 35(7).</li>
 </ol>
-<h2>Time limits</h2>
+<h2>What time limits apply to a Section 35(3) notice?</h2>
 <ul>
 <li><strong>The notice:</strong> Section 35 sets no fixed period for issuing or answering it. The person must appear on the date and at the place stated in the notice.</li>
 <li><strong>Service and mode:</strong> check the latest Supreme Court directions on when the notice should issue after the case is registered and how it may be served.</li>
 <li><strong>Anticipatory bail:</strong> no limitation period. Apply as soon as arrest is reasonably feared.</li>
 <li><strong>Old cases:</strong> for an FIR registered before 1 July 2024, check whether the CrPC still governs under the saving clause in Section 531 BNSS.</li>
 </ul>
-<h2>Rules to remember</h2>
+<h2>What should you remember about a Section 35(3) notice?</h2>
 <ul>
 <li><strong>Compliance is a shield, not immunity.</strong> The officer can still arrest, but only after recording reasons.</li>
 <li><strong>Court orders come first.</strong> Arrest for non-compliance under Section 35(6) is subject to any order of a competent court, such as anticipatory bail or a no-coercive-steps order.</li>
@@ -10786,7 +10786,7 @@ ADVOCATE / NOTARY PUBLIC</pre>
     answer:
       'Under Section 187(3) of the BNSS (old Section 167(2) CrPC), a Magistrate cannot authorise detention during investigation beyond 90 days for an offence punishable with death, life imprisonment or imprisonment of ten years or more, or 60 days for any other offence. When that period ends without a charge sheet, the accused shall be released on bail if he is prepared to and does furnish bail.',
     body: `
-<h2>Section 187 BNSS at a glance</h2>
+<h2>What does Section 187 BNSS say?</h2>
 <table>
 <tr><th>Point</th><th>Section 187 BNSS</th><th>Old CrPC</th></tr>
 <tr><td>Remand of up to 15 days</td><td>The Magistrate may authorise detention "for a term not exceeding fifteen days in the whole, or in parts, at any time during the initial forty days or sixty days out of detention period of sixty days or ninety days", as the case may be (Section 187(2))</td><td>167(2): up to fifteen days in the whole</td></tr>
@@ -10795,7 +10795,7 @@ ADVOCATE / NOTARY PUBLIC</pre>
 <tr><td>On expiry of the period</td><td>The accused "shall be released on bail if he is prepared to and does furnish bail"</td><td>Same words</td></tr>
 <tr><td>Nature of the release</td><td>Treated as release on bail under the bail chapter of the Sanhita, for the purposes of that chapter</td><td>Same</td></tr>
 </table>
-<h2>How the days are counted</h2>
+<h2>How are the days counted?</h2>
 <ul>
 <li><strong>What the section counts:</strong> the total period of detention the Magistrate authorises during investigation. It is not a period for the police to finish investigating; it is a cap on custody.</li>
 <li><strong>The category:</strong> fixed by the punishment for the offence under investigation. Check every section in the FIR, because one offence in the 90-day class moves the whole case into it. Whether an offence whose maximum is exactly ten years falls in the 90-day class turns on the words "ten years or more"; check the latest Supreme Court position.</li>
@@ -10803,7 +10803,7 @@ ADVOCATE / NOTARY PUBLIC</pre>
 <li><strong>Police custody in parts:</strong> Section 187(2) allows the fifteen days to be taken in parts within the first forty days (60-day cases) or sixty days (90-day cases). How courts apply this window is still being worked out; check the latest Supreme Court position.</li>
 <li><strong>Special Acts:</strong> some special statutes allow longer periods for investigation or extensions on a report of the Public Prosecutor. Check the special Act before counting.</li>
 </ul>
-<h2>Claiming default bail in practice</h2>
+<h2>How do you claim default bail in practice?</h2>
 <ol>
 <li><strong>Note the date of the first remand</strong> and the sections, and work out the last day of the 60-day or 90-day period.</li>
 <li><strong>Check the court record</strong> on the day after the period ends to confirm no charge sheet (police report under Section 193 BNSS, old 173 CrPC) has been filed.</li>
@@ -10811,17 +10811,17 @@ ADVOCATE / NOTARY PUBLIC</pre>
 <li><strong>Have sureties ready</strong> so that bail can be furnished the same day. The right is to release on bail, so custody continues until bail is actually furnished.</li>
 <li><strong>Ask for the order that day.</strong> The Magistrate fixes the bail amount and any conditions.</li>
 </ol>
-<h2>When the right is lost</h2>
+<h2>When is the right to default bail lost?</h2>
 <ul>
 <li><strong>Charge sheet filed first:</strong> if the charge sheet is filed before the accused applies and offers to furnish bail, the right to default bail is lost. He must then seek regular bail on the merits under Section 480 or 483 BNSS.</li>
 <li><strong>Application filed first:</strong> once the accused has applied and is ready to furnish bail, a charge sheet filed later should not defeat the claim. Check the latest Supreme Court position on what counts as availing the right, and on charge sheets filed while investigation is still incomplete.</li>
 </ul>
-<h2>Time limits</h2>
+<h2>What time limits apply to default bail?</h2>
 <ul>
 <li><strong>90 days</strong> for offences punishable with death, life imprisonment or ten years or more; <strong>60 days</strong> for all others (Section 187(3)).</li>
 <li><strong>No limitation period</strong> for the application, but it must be made after the period ends and before the charge sheet is filed.</li>
 </ul>
-<h2>Rules to remember</h2>
+<h2>What should you remember about default bail?</h2>
 <ul>
 <li><strong>It is a statutory right.</strong> "Shall be released" leaves no room to refuse on the gravity of the offence once the conditions are met.</li>
 <li><strong>Apply on the first possible day.</strong> Every day of delay gives the police time to file the charge sheet.</li>
@@ -10855,7 +10855,7 @@ ADVOCATE / NOTARY PUBLIC</pre>
     answer:
       'Under Section 143A of the Negotiable Instruments Act, 1881, the court trying a Section 138 cheque bounce case may order the drawer to pay interim compensation of up to 20% of the cheque amount: in a summary trial or summons case once he pleads not guilty, and in any other case on framing of charge. It is payable within 60 days, extendable by 30, and refundable with interest on acquittal.',
     body: `
-<h2>Section 143A at a glance</h2>
+<h2>What does Section 143A of the NI Act say?</h2>
 <table>
 <tr><th>Sub-section</th><th>What it says</th></tr>
 <tr><td>143A(1)</td><td>Despite anything in the Code of Criminal Procedure, the court trying an offence under Section 138 may order the drawer of the cheque to pay interim compensation to the complainant: (a) in a summary trial or a summons case, where he pleads not guilty to the accusation in the complaint; and (b) in any other case, on framing of charge.</td></tr>
@@ -10865,14 +10865,14 @@ ADVOCATE / NOTARY PUBLIC</pre>
 <tr><td>143A(5)</td><td>Recoverable as if it were a fine under Section 421 CrPC (now Section 461 BNSS).</td></tr>
 <tr><td>143A(6)</td><td>Any fine under Section 138, or compensation under Section 357 CrPC (now Section 395 BNSS), is reduced by the interim compensation paid or recovered.</td></tr>
 </table>
-<h2>Related: deposit in appeal under Section 148</h2>
+<h2>What deposit is needed in an appeal under Section 148?</h2>
 <ul>
 <li><strong>Who:</strong> the drawer appealing against a conviction under Section 138.</li>
 <li><strong>How much:</strong> the appellate court may order a deposit of at least twenty per cent of the fine or compensation awarded by the trial court. This is in addition to any interim compensation already paid under Section 143A.</li>
 <li><strong>When:</strong> within sixty days of the order, or a further period of not more than thirty days on sufficient cause shown by the appellant.</li>
 <li><strong>Release and refund:</strong> the appellate court may release the deposit to the complainant while the appeal is pending. If the appellant is acquitted, the complainant must repay it with interest at the RBI bank rate.</li>
 </ul>
-<h2>How it works in practice</h2>
+<h2>How does interim compensation work in practice?</h2>
 <ol>
 <li><strong>Wait for the right stage.</strong> Section 138 cases are usually tried summarily under Section 143, so the stage is the accused\'s plea of not guilty. In any other case, it is the framing of charge.</li>
 <li><strong>File an application under Section 143A</strong> stating the cheque amount, the dishonour, the notice and the plea date, and the amount sought (not more than 20% of the cheque amount).</li>
@@ -10880,7 +10880,7 @@ ADVOCATE / NOTARY PUBLIC</pre>
 <li><strong>Follow up on payment.</strong> If the drawer does not pay within the time allowed, apply for recovery as a fine.</li>
 <li><strong>At the end of the case,</strong> the amount paid is adjusted against the fine or compensation on conviction, and refunded with interest on acquittal.</li>
 </ol>
-<h2>Time limits</h2>
+<h2>What time limits apply to interim compensation?</h2>
 <ul>
 <li><strong>Payment of interim compensation:</strong> 60 days from the order, plus up to 30 days more on sufficient cause (Section 143A(3)).</li>
 <li><strong>Refund on acquittal:</strong> 60 days from the order, plus up to 30 days more (Section 143A(4)).</li>
@@ -10888,7 +10888,7 @@ ADVOCATE / NOTARY PUBLIC</pre>
 <li><strong>Appeal against conviction:</strong> 30 days to the Sessions Court and 60 days to the High Court, from the date of the sentence (Article 115(b) of the Limitation Act, 1963).</li>
 <li><strong>The complaint itself:</strong> within one month of the cause of action (Section 142(1)(b)).</li>
 </ul>
-<h2>Rules to remember</h2>
+<h2>What should you remember about interim compensation?</h2>
 <ul>
 <li><strong>It is not automatic.</strong> The court "may" order it, and the order should give reasons.</li>
 <li><strong>The cap is 20% of the cheque amount,</strong> not of the total debt or the amount claimed.</li>
@@ -10924,7 +10924,7 @@ ADVOCATE / NOTARY PUBLIC</pre>
     answer:
       'A discharge ends a criminal case before a charge is framed, because the court finds no sufficient ground to proceed (Section 250 BNSS, old 227 CrPC, in sessions cases) or the charge groundless (Section 262, old 239, in warrant cases on a police report). An acquittal is a finding of not guilty after trial. A discharge is not an acquittal, so the bar on a second trial does not apply.',
     body: `
-<h2>The difference at a glance (BNSS, 2023)</h2>
+<h2>What is the difference between discharge and acquittal?</h2>
 <table>
 <tr><th>Point</th><th>Discharge</th><th>Acquittal</th></tr>
 <tr><td>Stage</td><td>Before a charge is framed, on the record and the documents</td><td>After trial, on the evidence</td></tr>
@@ -10936,7 +10936,7 @@ ADVOCATE / NOTARY PUBLIC</pre>
 <tr><td>Second trial</td><td>Not barred. A discharge is not an acquittal (Explanation to Section 337, old 300)</td><td>Barred for the same offence, and on the same facts for any other offence for which a different charge could have been made (Section 337(1)), subject to the section\'s exceptions</td></tr>
 <tr><td>Challenge</td><td>Revision under Sections 438 and 442 (old 397 and 401)</td><td>Appeal under Section 419 (old 378), or a victim\'s appeal under the proviso to Section 413 (old 372)</td></tr>
 </table>
-<h2>Seeking a discharge in practice</h2>
+<h2>How do you seek a discharge in practice?</h2>
 <ol>
 <li><strong>Mark the 60-day window.</strong> In a sessions case it runs from the date of commitment; in a warrant case on a police report, from the date copies were supplied to the accused.</li>
 <li><strong>Work from the prosecution\'s own record.</strong> The Judge considers the record and documents and hears both sides (Section 250(2)); the Magistrate considers the police report and the documents sent with it under Section 193 (Section 262(2)).</li>
@@ -10944,7 +10944,7 @@ ADVOCATE / NOTARY PUBLIC</pre>
 <li><strong>Ask for a reasoned order.</strong> Both sections require the court to record its reasons for discharging.</li>
 <li><strong>If discharge is refused,</strong> a charge is framed and the trial proceeds. In a sessions case, argue again at the close of the prosecution evidence for an acquittal under Section 255.</li>
 </ol>
-<h2>Challenging the order</h2>
+<h2>How do you challenge the order?</h2>
 <ul>
 <li><strong>Against a discharge:</strong> the State or the complainant may file a revision to the Sessions Court or the High Court. A discharge ends the case, so it is not an interlocutory order.</li>
 <li><strong>Against an acquittal by the State:</strong> an appeal under Section 419. An appeal to the High Court needs its leave (Section 419(3)).</li>
@@ -10952,7 +10952,7 @@ ADVOCATE / NOTARY PUBLIC</pre>
 <li><strong>By a victim:</strong> an appeal against an acquittal under the proviso to Section 413, to the court that ordinarily hears appeals from that court\'s convictions.</li>
 <li><strong>Revision cannot convert an acquittal into a conviction</strong> (Section 442(3), old 401(3)).</li>
 </ul>
-<h2>Time limits</h2>
+<h2>What time limits apply to discharge and acquittal?</h2>
 <ul>
 <li><strong>Discharge application:</strong> 60 days (Sections 250(1) and 262(1)). Check how your High Court treats an application filed after the window.</li>
 <li><strong>Revision against a discharge:</strong> 90 days from the order (Article 131 of the Limitation Act, 1963).</li>
@@ -10960,7 +10960,7 @@ ADVOCATE / NOTARY PUBLIC</pre>
 <li><strong>Complainant\'s appeal:</strong> apply for special leave within six months if a public servant, and sixty days in any other case (Section 419(5)); then appeal within 30 days of the grant (Article 114(b)).</li>
 <li><strong>Victim\'s appeal:</strong> no article of its own in the Schedule. Check the latest Supreme Court position.</li>
 </ul>
-<h2>Rules to remember</h2>
+<h2>What should you remember about discharge and acquittal?</h2>
 <ul>
 <li><strong>Discharge is not acquittal.</strong> The bar on a second trial in Section 337 does not protect a discharged accused.</li>
 <li><strong>The 60-day window is new in the BNSS.</strong> The CrPC set no period for seeking discharge.</li>
@@ -10995,7 +10995,7 @@ ADVOCATE / NOTARY PUBLIC</pre>
     answer:
       'Under the Protection of Women from Domestic Violence Act, 2005, an aggrieved woman, a Protection Officer or anyone on her behalf can apply to the Magistrate under Section 12 for protection (Section 18), residence (Section 19), monetary relief (Section 20), custody (Section 21) and compensation (Section 22) orders. Section 23 allows interim and ex parte orders. The Magistrate should try to decide within 60 days of the first hearing.',
     body: `
-<h2>The reliefs at a glance</h2>
+<h2>What reliefs does the DV Act give?</h2>
 <table>
 <tr><th>Section</th><th>Relief</th><th>What the Magistrate can order</th></tr>
 <tr><td>18</td><td>Protection order</td><td>On being prima facie satisfied that domestic violence has taken place or is likely to, prohibit the respondent from committing or aiding any act of domestic violence; entering her place of work, school or other place she frequents; communicating with her in any form; alienating assets or operating bank lockers or accounts, including her stridhan, without the Magistrate\'s leave; and causing violence to her dependants, relatives or helpers.</td></tr>
@@ -11005,13 +11005,13 @@ ADVOCATE / NOTARY PUBLIC</pre>
 <tr><td>22</td><td>Compensation order</td><td>Compensation and damages for injuries, including mental torture and emotional distress, caused by the acts of domestic violence. This is in addition to the other reliefs.</td></tr>
 <tr><td>23</td><td>Interim and ex parte orders</td><td>Any interim order the Magistrate thinks just and proper. If the application prima facie discloses that the respondent is committing or has committed domestic violence, or is likely to, an ex parte order under Sections 18 to 22 on her affidavit.</td></tr>
 </table>
-<h2>The Protection Officer and the DIR</h2>
+<h2>What do the Protection Officer and the DIR do?</h2>
 <ul>
 <li><strong>Protection Officer:</strong> appointed by the State Government under Section 8, and as far as possible a woman. Under Section 9, the officer assists the Magistrate and helps the aggrieved woman get legal aid, medical help and shelter.</li>
 <li><strong>Domestic incident report (DIR):</strong> the report the Protection Officer makes to the Magistrate on receiving a complaint of domestic violence (Section 2(e) and Section 9). It is made in Form I of the Protection of Women from Domestic Violence Rules, 2006.</li>
 <li><strong>The Magistrate must consider any DIR</strong> received from the Protection Officer or a service provider before passing an order (proviso to Section 12(1)).</li>
 </ul>
-<h2>How the application works in practice</h2>
+<h2>How does the application work in practice?</h2>
 <ol>
 <li><strong>Choose the court (Section 27):</strong> a Judicial Magistrate of the first class or Metropolitan Magistrate where she lives, even temporarily, or works; where the respondent lives or works; or where the cause of action arose.</li>
 <li><strong>File the application under Section 12</strong> in Form II of the 2006 Rules, or close to it, with the domestic relationship, the shared household, the incidents with dates and the reliefs sought.</li>
@@ -11020,14 +11020,14 @@ ADVOCATE / NOTARY PUBLIC</pre>
 <li><strong>Disclose other cases.</strong> If she has obtained relief in any other proceeding, such as maintenance, she must tell the Magistrate (Section 26(3)).</li>
 <li><strong>Enforce the order.</strong> Breach of a protection order or interim protection order is an offence under Section 31, punishable with up to one year, a fine of up to twenty thousand rupees, or both.</li>
 </ol>
-<h2>Time limits</h2>
+<h2>What time limits apply to a DV Act case?</h2>
 <ul>
 <li><strong>First hearing:</strong> ordinarily within three days of the court receiving the application (Section 12(4)).</li>
 <li><strong>Disposal:</strong> the Magistrate shall endeavour to dispose of the application within sixty days of the first hearing (Section 12(5)).</li>
 <li><strong>Appeal:</strong> to the Court of Session within thirty days from the date the order is served on the aggrieved person or the respondent, whichever is later (Section 29).</li>
 <li><strong>Filing:</strong> the Act sets no period for a Section 12 application. Explain any delay in the facts.</li>
 </ul>
-<h2>Rules to remember</h2>
+<h2>What should you remember about a DV Act case?</h2>
 <ul>
 <li><strong>Ask for every relief needed in one application.</strong> Section 12 allows "one or more reliefs".</li>
 <li><strong>No removal order against a woman.</strong> A direction to remove oneself from the shared household cannot be passed against a woman (proviso to Section 19(1)).</li>
@@ -11062,7 +11062,7 @@ ADVOCATE / NOTARY PUBLIC</pre>
     answer:
       'To check a Madras High Court case, open hcservices.ecourts.gov.in, choose Madras High Court and its bench, the Principal Bench at Chennai or the Madurai Bench, and search by the 16-character CNR number, case number or party name. Principal Bench CNR numbers begin with HCMA01. DifAi can track the case by CNR and update the next hearing date twice a day.',
     body: `
-<h2>Madras High Court on eCourts</h2>
+<h2>How is the Madras High Court listed on eCourts?</h2>
 <table>
 <tr><th>Point</th><th>Detail</th></tr>
 <tr><td>Name on eCourts</td><td>Madras High Court</td></tr>
@@ -11071,7 +11071,7 @@ ADVOCATE / NOTARY PUBLIC</pre>
 <tr><td>CNR number</td><td>16 characters. CNR numbers of the Principal Bench begin with <strong>HCMA01</strong>, followed by 10 digits that end with the year of filing.</td></tr>
 <tr><td>Where to search</td><td><a href="https://hcservices.ecourts.gov.in/" rel="noopener">hcservices.ecourts.gov.in</a> or the eCourts Services app</td></tr>
 </table>
-<h2>How to check the case status</h2>
+<h2>How do you check the case status in the Madras High Court?</h2>
 <ol>
 <li><strong>Open the High Court services site</strong> at hcservices.ecourts.gov.in, or the eCourts Services app.</li>
 <li><strong>Choose the court and bench:</strong> Madras High Court, then the bench. Pick the bench where the case was filed. A case at the Madurai Bench will not be found under the Principal Bench.</li>
@@ -11079,16 +11079,16 @@ ADVOCATE / NOTARY PUBLIC</pre>
 <li><strong>No CNR?</strong> Use Case Status and search by case type, number and year, by party name, by advocate name or by filing number. The result shows the CNR; note it for next time.</li>
 <li><strong>Type the captcha</strong> and open the case to see its status.</li>
 </ol>
-<h2>What the status shows</h2>
+<h2>What does the case status of the Madras High Court show?</h2>
 <p>The next hearing date, the stage of the case, the bench and judge, the parties and advocates, the hearing history, and orders where the court has uploaded them.</p>
-<h2>Tracking Madras High Court cases in DifAi</h2>
+<h2>How do you track Madras High Court cases in DifAi?</h2>
 <ul>
 <li><strong>Add the CNR once.</strong> DifAi links the matter to the case on eCourts.</li>
 <li><strong>Twice a day,</strong> at 9 AM and 7 PM IST, DifAi checks eCourts and updates the next hearing date and stage.</li>
 <li><strong>One summary</strong> of what changed across all your cases after each check, and a reminder before each hearing.</li>
 <li><strong>If eCourts is down,</strong> DifAi retries every 30 minutes instead of giving up.</li>
 </ul>
-<h2>Rules to remember</h2>
+<h2>What should you remember about Madras High Court case status?</h2>
 <ul>
 <li><strong>The CNR never changes</strong> for the life of the case, even when the case number does.</li>
 <li><strong>Use the right bench.</strong> A search under the wrong bench returns no record.</li>
@@ -11121,7 +11121,7 @@ ADVOCATE / NOTARY PUBLIC</pre>
     answer:
       'To check a Karnataka High Court case, open hcservices.ecourts.gov.in, choose High Court of Karnataka and its bench, Bengaluru, Dharwad or Kalaburagi, and search by the 16-character CNR number, case number or party name. CNR numbers of the Principal Bench at Bengaluru begin with KAHC01. DifAi can track the case by CNR and update the next hearing date twice a day.',
     body: `
-<h2>High Court of Karnataka on eCourts</h2>
+<h2>How is the High Court of Karnataka listed on eCourts?</h2>
 <table>
 <tr><th>Point</th><th>Detail</th></tr>
 <tr><td>Name on eCourts</td><td>High Court of Karnataka</td></tr>
@@ -11130,7 +11130,7 @@ ADVOCATE / NOTARY PUBLIC</pre>
 <tr><td>CNR number</td><td>16 characters. CNR numbers of the Principal Bench at Bengaluru begin with <strong>KAHC01</strong>, followed by 10 digits that end with the year of filing.</td></tr>
 <tr><td>Where to search</td><td><a href="https://hcservices.ecourts.gov.in/" rel="noopener">hcservices.ecourts.gov.in</a> or the eCourts Services app</td></tr>
 </table>
-<h2>How to check the case status</h2>
+<h2>How do you check the case status in the High Court of Karnataka?</h2>
 <ol>
 <li><strong>Open the High Court services site</strong> at hcservices.ecourts.gov.in, or the eCourts Services app.</li>
 <li><strong>Choose the court and bench:</strong> High Court of Karnataka, then the bench. Pick the bench where the case was filed: Bengaluru, Dharwad or Kalaburagi. Each bench keeps its own case numbers.</li>
@@ -11138,16 +11138,16 @@ ADVOCATE / NOTARY PUBLIC</pre>
 <li><strong>No CNR?</strong> Use Case Status and search by case type, number and year, by party name, by advocate name or by filing number. The result shows the CNR; note it for next time.</li>
 <li><strong>Type the captcha</strong> and open the case to see its status.</li>
 </ol>
-<h2>What the status shows</h2>
+<h2>What does the case status of the High Court of Karnataka show?</h2>
 <p>The next hearing date, the stage of the case, the bench and judge, the parties and advocates, the hearing history, and orders where the court has uploaded them.</p>
-<h2>Tracking High Court of Karnataka cases in DifAi</h2>
+<h2>How do you track High Court of Karnataka cases in DifAi?</h2>
 <ul>
 <li><strong>Add the CNR once.</strong> DifAi links the matter to the case on eCourts.</li>
 <li><strong>Twice a day,</strong> at 9 AM and 7 PM IST, DifAi checks eCourts and updates the next hearing date and stage.</li>
 <li><strong>One summary</strong> of what changed across all your cases after each check, and a reminder before each hearing.</li>
 <li><strong>If eCourts is down,</strong> DifAi retries every 30 minutes instead of giving up.</li>
 </ul>
-<h2>Rules to remember</h2>
+<h2>What should you remember about Karnataka High Court case status?</h2>
 <ul>
 <li><strong>The CNR never changes</strong> for the life of the case, even when the case number does.</li>
 <li><strong>Use the right bench.</strong> A search under the wrong bench returns no record.</li>
@@ -11180,7 +11180,7 @@ ADVOCATE / NOTARY PUBLIC</pre>
     answer:
       'To check a Kerala High Court case, open hcservices.ecourts.gov.in, choose High Court of Kerala and its single bench at Ernakulam, and search by the 16-character CNR number, case number or party name. Kerala High Court CNR numbers begin with KLHC01. DifAi can track the case by CNR and update the next hearing date twice a day, with one summary of changes.',
     body: `
-<h2>High Court of Kerala on eCourts</h2>
+<h2>How is the High Court of Kerala listed on eCourts?</h2>
 <table>
 <tr><th>Point</th><th>Detail</th></tr>
 <tr><td>Name on eCourts</td><td>High Court of Kerala</td></tr>
@@ -11189,7 +11189,7 @@ ADVOCATE / NOTARY PUBLIC</pre>
 <tr><td>CNR number</td><td>16 characters. CNR numbers of the High Court begin with <strong>KLHC01</strong>, followed by 10 digits that end with the year of filing.</td></tr>
 <tr><td>Where to search</td><td><a href="https://hcservices.ecourts.gov.in/" rel="noopener">hcservices.ecourts.gov.in</a> or the eCourts Services app</td></tr>
 </table>
-<h2>How to check the case status</h2>
+<h2>How do you check the case status in the High Court of Kerala?</h2>
 <ol>
 <li><strong>Open the High Court services site</strong> at hcservices.ecourts.gov.in, or the eCourts Services app.</li>
 <li><strong>Choose the court and bench:</strong> High Court of Kerala, then the bench. The High Court of Kerala sits only at Ernakulam, so there is one bench to choose.</li>
@@ -11197,16 +11197,16 @@ ADVOCATE / NOTARY PUBLIC</pre>
 <li><strong>No CNR?</strong> Use Case Status and search by case type, number and year, by party name, by advocate name or by filing number. The result shows the CNR; note it for next time.</li>
 <li><strong>Type the captcha</strong> and open the case to see its status.</li>
 </ol>
-<h2>What the status shows</h2>
+<h2>What does the case status of the High Court of Kerala show?</h2>
 <p>The next hearing date, the stage of the case, the bench and judge, the parties and advocates, the hearing history, and orders where the court has uploaded them.</p>
-<h2>Tracking High Court of Kerala cases in DifAi</h2>
+<h2>How do you track High Court of Kerala cases in DifAi?</h2>
 <ul>
 <li><strong>Add the CNR once.</strong> DifAi links the matter to the case on eCourts.</li>
 <li><strong>Twice a day,</strong> at 9 AM and 7 PM IST, DifAi checks eCourts and updates the next hearing date and stage.</li>
 <li><strong>One summary</strong> of what changed across all your cases after each check, and a reminder before each hearing.</li>
 <li><strong>If eCourts is down,</strong> DifAi retries every 30 minutes instead of giving up.</li>
 </ul>
-<h2>Rules to remember</h2>
+<h2>What should you remember about Kerala High Court case status?</h2>
 <ul>
 <li><strong>The CNR never changes</strong> for the life of the case, even when the case number does.</li>
 <li><strong>Use the right bench.</strong> A search under the wrong bench returns no record.</li>
@@ -11239,7 +11239,7 @@ ADVOCATE / NOTARY PUBLIC</pre>
     answer:
       'To check an Andhra Pradesh High Court case, open hcservices.ecourts.gov.in, choose High Court of Andhra Pradesh and its Principal Bench at Amaravati, and search by the 16-character CNR number, case number or party name. Its CNR numbers begin with APHC01. DifAi can track the case by CNR and update the next hearing date twice a day.',
     body: `
-<h2>High Court of Andhra Pradesh on eCourts</h2>
+<h2>How is the High Court of Andhra Pradesh listed on eCourts?</h2>
 <table>
 <tr><th>Point</th><th>Detail</th></tr>
 <tr><td>Name on eCourts</td><td>High Court of Andhra Pradesh</td></tr>
@@ -11248,7 +11248,7 @@ ADVOCATE / NOTARY PUBLIC</pre>
 <tr><td>CNR number</td><td>16 characters. CNR numbers of the High Court begin with <strong>APHC01</strong>, followed by 10 digits that end with the year of filing.</td></tr>
 <tr><td>Where to search</td><td><a href="https://hcservices.ecourts.gov.in/" rel="noopener">hcservices.ecourts.gov.in</a> or the eCourts Services app</td></tr>
 </table>
-<h2>How to check the case status</h2>
+<h2>How do you check the case status in the High Court of Andhra Pradesh?</h2>
 <ol>
 <li><strong>Open the High Court services site</strong> at hcservices.ecourts.gov.in, or the eCourts Services app.</li>
 <li><strong>Choose the court and bench:</strong> High Court of Andhra Pradesh, then the bench. eCourts lists one bench for this High Court, the Principal Bench at Amaravati.</li>
@@ -11256,16 +11256,16 @@ ADVOCATE / NOTARY PUBLIC</pre>
 <li><strong>No CNR?</strong> Use Case Status and search by case type, number and year, by party name, by advocate name or by filing number. The result shows the CNR; note it for next time.</li>
 <li><strong>Type the captcha</strong> and open the case to see its status.</li>
 </ol>
-<h2>What the status shows</h2>
+<h2>What does the case status of the High Court of Andhra Pradesh show?</h2>
 <p>The next hearing date, the stage of the case, the bench and judge, the parties and advocates, the hearing history, and orders where the court has uploaded them.</p>
-<h2>Tracking High Court of Andhra Pradesh cases in DifAi</h2>
+<h2>How do you track High Court of Andhra Pradesh cases in DifAi?</h2>
 <ul>
 <li><strong>Add the CNR once.</strong> DifAi links the matter to the case on eCourts.</li>
 <li><strong>Twice a day,</strong> at 9 AM and 7 PM IST, DifAi checks eCourts and updates the next hearing date and stage.</li>
 <li><strong>One summary</strong> of what changed across all your cases after each check, and a reminder before each hearing.</li>
 <li><strong>If eCourts is down,</strong> DifAi retries every 30 minutes instead of giving up.</li>
 </ul>
-<h2>Rules to remember</h2>
+<h2>What should you remember about Andhra Pradesh High Court case status?</h2>
 <ul>
 <li><strong>The CNR never changes</strong> for the life of the case, even when the case number does.</li>
 <li><strong>Use the right bench.</strong> A search under the wrong bench returns no record.</li>
@@ -11291,12 +11291,12 @@ ADVOCATE / NOTARY PUBLIC</pre>
     updated: '2026-12-01',
     published: '2026-12-01',
     title: 'Mutual Consent Divorce Petition Format, 13B | DifAi',
-    description: `Joint petition format for mutual consent divorce under Section 13B(1) HMA: separation, settlement, joint affidavit. ${FREE}`,
+    description: "Joint petition format for mutual consent divorce under Section 13B(1) HMA: separation, settlement and joint affidavit, and where to file it.",
     h1: 'Mutual consent divorce petition format under Section 13B(1)',
     answer:
       'A mutual consent divorce petition is the joint petition, or first motion, that both spouses present under Section 13B(1) of the Hindu Marriage Act, 1955. It states that they have lived separately for one year or more, cannot live together and have agreed to end the marriage. It sets out the settlement on alimony, custody and property, the Section 19 jurisdiction, the prayer and a joint affidavit.',
     body: `
-<h2>The format</h2>
+<h2>What does a mutual consent divorce petition look like?</h2>
 <p>This is the order DifAi uses for the first motion, with Family Court numbering (F.C.O.P.) as the example. Where no Family Court has been set up, the petition goes to the District Court, where it is often numbered H.M.O.P.</p>
 <pre class="format">IN THE COURT OF THE [PRINCIPAL JUDGE, FAMILY COURT], [CITY]
 
@@ -11397,7 +11397,7 @@ ____________, 20____, and signed their names in my presence.
 DEPONENT NO. 1                                  DEPONENT NO. 2
 BEFORE ME,
 ADVOCATE / NOTARY PUBLIC</pre>
-<h2>Parts of a mutual consent divorce petition</h2>
+<h2>What are the parts of a mutual consent divorce petition?</h2>
 <table>
 <tr><th>Part</th><th>What to write</th></tr>
 <tr><td>Cause title</td><td>The Family Court, the case number left blank for the registry, and both spouses as petitioners 1 and 2. There is no respondent.</td></tr>
@@ -11411,7 +11411,7 @@ ADVOCATE / NOTARY PUBLIC</pre>
 <tr><td>Prayer</td><td>To record the first motion now, and to pass the decree on the second motion under Section 13B(2).</td></tr>
 <tr><td>Joint affidavit</td><td>Sworn by both petitioners together, adopting the facts in the petition. DifAi requires it.</td></tr>
 </table>
-<h2>Rules for the first motion</h2>
+<h2>What are the rules for the first motion?</h2>
 <table>
 <tr><th>Point</th><th>Rule</th></tr>
 <tr><td>Who presents it</td><td>Both parties to the marriage, together, in one petition (Section 13B(1), Hindu Marriage Act).</td></tr>
@@ -11422,9 +11422,9 @@ ADVOCATE / NOTARY PUBLIC</pre>
 <tr><td>Other marriages</td><td>This format is for marriages under the Hindu Marriage Act. A marriage under the Special Marriage Act, 1954 uses Section 28 of that Act.</td></tr>
 </table>
 <p>Diary the six-month and eighteen-month dates on the day the petition is presented, for example in your <a href="/advocate-diary">advocate diary</a>.</p>
-<h2>Mutual consent divorce petition format in Word, PDF, Tamil or Hindi</h2>
+<h2>Can you get the mutual consent divorce petition format in Word, PDF, Tamil or Hindi?</h2>
 <p>DifAi gives the finished petition and joint affidavit as a Word file and as a PDF. A mutual consent divorce petition is a Family Court or District Court document, so DifAi can also give it in any of 11 Indian languages: Hindi, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Bengali, Punjabi, Odia and Assamese. Use the language your court accepts.</p>
-<h2>Draft it in DifAi</h2>
+<h2>How do you draft a mutual consent divorce petition in DifAi?</h2>
 <p>Give DifAi the marriage and separation dates and the settlement terms, and it drafts the petition and joint affidavit in this layout. It asks for anything missing and never invents facts: an address or age you have not given stays as a marked blank. Download it in Word or PDF, read the full procedure in the <a href="/mutual-consent-divorce-section-13b">Section 13B guide</a>, and see contested petitions in the <a href="/divorce-petition-format">divorce petition format</a>.</p>`,
     faq: [
       { q: 'How long must spouses live apart before a mutual consent divorce petition?', a: 'One year or more before the joint petition is presented, under Section 13B(1) of the Hindu Marriage Act, 1955. The petition must also state that they cannot live together and have agreed that the marriage should be dissolved.' },
@@ -11445,12 +11445,12 @@ ADVOCATE / NOTARY PUBLIC</pre>
     updated: '2026-12-01',
     published: '2026-12-01',
     title: 'Second Motion Format for Mutual Divorce, 13B(2) | DifAi',
-    description: `Second motion format for mutual consent divorce under Section 13B(2) HMA, moved 6 to 18 months after the petition. ${FREE}`,
+    description: "Second motion format for mutual consent divorce under Section 13B(2) HMA, moved 6 to 18 months after the petition, and waiving the wait.",
     h1: 'Second motion format for mutual consent divorce under Section 13B(2)',
     answer:
       'The second motion is the joint motion both spouses make under Section 13B(2) of the Hindu Marriage Act, 1955, not earlier than six months and not later than eighteen months after the first-motion petition was presented. It is filed in the same case. It reaffirms their consent, records that the settlement is carried out and that there is no collusion, and prays for a decree dissolving the marriage.',
     body: `
-<h2>The format</h2>
+<h2>What does a second motion look like?</h2>
 <p>This is the order DifAi uses for the second motion, with Family Court numbering (F.C.O.P.) as the example. It carries the number of the first-motion petition, because it is moved in the same proceeding.</p>
 <pre class="format">IN THE COURT OF THE [PRINCIPAL JUDGE, FAMILY COURT], [CITY]
 
@@ -11540,7 +11540,7 @@ ____________, 20____, and signed their names in my presence.
 DEPONENT NO. 1                                  DEPONENT NO. 2
 BEFORE ME,
 ADVOCATE / NOTARY PUBLIC</pre>
-<h2>Parts of a second motion</h2>
+<h2>What are the parts of a second motion?</h2>
 <table>
 <tr><th>Part</th><th>What to write</th></tr>
 <tr><td>Cause title</td><td>The same court and the same case number as the first motion, with both spouses as petitioners.</td></tr>
@@ -11553,7 +11553,7 @@ ADVOCATE / NOTARY PUBLIC</pre>
 <tr><td>Waiver line</td><td>Only where the motion is moved before six months: that a waiver application is filed. DifAi adds it only when the settlement is already carried out.</td></tr>
 <tr><td>Prayer and joint affidavit</td><td>The decree under Section 13B(2), and a joint affidavit by both parties that repeats the time averment.</td></tr>
 </table>
-<h2>When the second motion can be moved</h2>
+<h2>When can the second motion be moved?</h2>
 <table>
 <tr><th>Point</th><th>Rule</th></tr>
 <tr><td>Earliest date</td><td>Six months after the date the first-motion petition was presented (Section 13B(2)). Count from presentation, not from a later hearing date.</td></tr>
@@ -11566,9 +11566,9 @@ ADVOCATE / NOTARY PUBLIC</pre>
 <tr><td>Appeal</td><td>No appeal lies from a decree or order of a Family Court passed with the consent of the parties (Section 19(2), Family Courts Act).</td></tr>
 </table>
 <p>Keep the six-month and eighteen-month dates in your <a href="/advocate-diary">advocate diary</a>, and follow the hearing through <a href="/ecourts-case-status">eCourts case status</a>.</p>
-<h2>Second motion format in Word, PDF, Tamil or Hindi</h2>
+<h2>Can you get the second motion format in Word, PDF, Tamil or Hindi?</h2>
 <p>DifAi gives the finished second motion and joint affidavit as a Word file and as a PDF. It is a Family Court or District Court document, so DifAi can also give it in any of 11 Indian languages: Hindi, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Bengali, Punjabi, Odia and Assamese. Use the language your court accepts.</p>
-<h2>Draft it in DifAi</h2>
+<h2>How do you draft a second motion in DifAi?</h2>
 <p>Give DifAi the case number, the date the first motion was presented, the date of the first-motion order and how far the settlement has been carried out. It checks the six-to-eighteen-month window, asks for anything missing and never invents facts: a date you have not given stays as a marked blank. Download it in Word or PDF, and see the full procedure in the <a href="/mutual-consent-divorce-section-13b">Section 13B guide</a> and both motions in the <a href="/divorce-petition-format">divorce petition format</a>.</p>`,
     faq: [
       { q: 'When can the second motion for mutual consent divorce be filed?', a: 'Not earlier than six months and not later than eighteen months after the date the first-motion petition was presented, under Section 13B(2) of the Hindu Marriage Act, 1955, if the petition has not been withdrawn in the meantime.' },
@@ -11589,12 +11589,12 @@ ADVOCATE / NOTARY PUBLIC</pre>
     updated: '2026-12-01',
     published: '2026-12-01',
     title: 'Certified Copy Application Format for Court | DifAi',
-    description: `Copy application format for certified copies of a judgment, decree, order or deposition, with the documents table. ${FREE}`,
+    description: "Copy application format for certified copies of a judgment, decree, order or deposition, with the documents table and who can apply.",
     h1: 'Certified copy application format',
     answer:
       'A certified copy application asks a court\'s copying section for certified copies of documents on its record, such as a judgment, decree, order, deposition or exhibit. It is made in the form set by the court\'s civil rules of practice, and parties are entitled to copies of the judgment and decree under Order XX Rule 20 CPC. It gives the case number, parties, applicant and a table of documents.',
     body: `
-<h2>The format</h2>
+<h2>What does a certified copy application look like?</h2>
 <p>This is the order DifAi uses for a civil copy application in a District Munsif, Subordinate Judge or City Civil Court. The rule number and form name differ from state to state, so DifAi leaves them as a blank.</p>
 <pre class="format">IN THE COURT OF THE [SUBORDINATE JUDGE / DISTRICT MUNSIF / CITY
 CIVIL COURT] AT [PLACE]
@@ -11626,7 +11626,7 @@ No.    | of document    | document  | of document  | under which the
 Dated this [__] day of [Month] 20[__].
 
                                 Counsel for [Plaintiff / Defendant]</pre>
-<h2>Parts of a certified copy application</h2>
+<h2>What are the parts of a certified copy application?</h2>
 <table>
 <tr><th>Part</th><th>What to write</th></tr>
 <tr><td>Court and case number</td><td>The court that holds the record and the suit number with its year, exactly as on the case papers.</td></tr>
@@ -11638,7 +11638,7 @@ Dated this [__] day of [Month] 20[__].
 <tr><td>Purpose</td><td>Optional, such as filing an appeal or a connected case.</td></tr>
 <tr><td>Date and signature</td><td>The date of the application and the counsel's signature. Keep the receipt: the application date matters for limitation.</td></tr>
 </table>
-<h2>Copy rules that matter</h2>
+<h2>Which copy rules matter?</h2>
 <table>
 <tr><th>Point</th><th>Rule</th></tr>
 <tr><td>Right to copies</td><td>Certified copies of the judgment and decree are furnished to the parties on application to the court, at their expense (Order XX Rule 20 CPC).</td></tr>
@@ -11650,9 +11650,9 @@ Dated this [__] day of [Month] 20[__].
 <tr><td>eCourts downloads</td><td>An order downloaded from eCourts helps you read it quickly but is not a certified copy.</td></tr>
 </table>
 <p>Read how to apply and how copy time is counted in the guide to the <a href="/certified-copy-of-court-order">certified copy of a court order</a>, and count the appeal deadline with the <a href="/limitation-calculator">limitation calculator</a>.</p>
-<h2>Certified copy application format in Word, PDF, Tamil or Hindi</h2>
+<h2>Can you get the certified copy application format in Word, PDF, Tamil or Hindi?</h2>
 <p>DifAi gives the finished application as a Word file and as a PDF. An application in a District Munsif, Subordinate Judge, City Civil or District Court can be translated into any of 11 Indian languages: Hindi, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Bengali, Punjabi, Odia and Assamese. An application in a High Court stays in English.</p>
-<h2>Draft it in DifAi</h2>
+<h2>How do you draft a certified copy application in DifAi?</h2>
 <p>Give DifAi the case number, the parties, which side you act for and the documents you need, and it fills the copy form with each document in the table. It never invents facts: a filing date or rule number you have not given stays as a blank line on the form. Download it in Word or PDF, and find the order first through <a href="/case-status-by-cnr-number">case status by CNR number</a>.</p>`,
     faq: [
       { q: 'Who can apply for a certified copy of a judgment and decree?', a: 'The parties to the case, on application to the court and at their expense, under Order XX Rule 20 CPC. Whether anyone else may apply, and on what terms, depends on the court\'s own rules.' },
@@ -11673,12 +11673,12 @@ Dated this [__] day of [Month] 20[__].
     updated: '2026-12-01',
     published: '2026-12-01',
     title: 'Affidavit of Service Format for Court Notice | DifAi',
-    description: `Affidavit of service format to prove notice in an I.A. or suit: personal service or a returned registered cover. ${FREE}`,
+    description: "Affidavit of service format to prove notice in an I.A. or suit: personal service or a returned registered cover, and who should swear it.",
     h1: 'Affidavit of service format',
     answer:
       'An affidavit of service is a sworn statement proving that a court notice or summons was served on the opposite party, or that the registered cover came back unserved. It is usually sworn by the advocate\'s clerk or by counsel. It gives the I.A. and suit numbers, the notice and its returnable date, how and when it was served or returned, and the postal endorsement, with the proof enclosed.',
     body: `
-<h2>The format</h2>
+<h2>What does an affidavit of service look like?</h2>
 <p>This is the order DifAi uses for an affidavit of service in an interlocutory application, with the back sheet that goes on the file. Use the alternative in paragraph 3 that fits the facts.</p>
 <pre class="format">IN THE COURT OF [COURT] AT [PLACE]
 
@@ -11732,7 +11732,7 @@ Versus
 AFFIDAVIT OF SERVICE
 Mr. / Ms. [Name of counsel]
 Counsel for the Petitioner</pre>
-<h2>Parts of an affidavit of service</h2>
+<h2>What are the parts of an affidavit of service?</h2>
 <table>
 <tr><th>Part</th><th>What to write</th></tr>
 <tr><td>Cause title</td><td>The court, the I.A. number and the main suit number, and the parties as petitioner and respondent. In a suit itself, use plaintiff and defendant.</td></tr>
@@ -11743,7 +11743,7 @@ Counsel for the Petitioner</pre>
 <tr><td>Enclosures</td><td>The copy of the notice with the acknowledgment, or the returned cover.</td></tr>
 <tr><td>Attestation and back sheet</td><td>Sworn before an advocate or other authorised person, with a back sheet naming the counsel who files it.</td></tr>
 </table>
-<h2>When an affidavit of service is filed</h2>
+<h2>When is an affidavit of service filed?</h2>
 <table>
 <tr><th>Situation</th><th>Rule</th></tr>
 <tr><td>Notice in an I.A.</td><td>In many courts, notice on an interlocutory application is taken out by the party's counsel and proved by an affidavit of service, under the court's civil rules of practice. Check the local rules.</td></tr>
@@ -11754,9 +11754,9 @@ Counsel for the Petitioner</pre>
 <tr><td>Who attests</td><td>A court or Magistrate, a notary, or an officer or other person appointed by the High Court, such as an oath commissioner (Section 139 CPC).</td></tr>
 </table>
 <p>If the cover keeps coming back, see the <a href="/substituted-service-application-format">substituted service application format</a>. For the Rule 3 duty after an ex parte order, see the guide to the <a href="/temporary-injunction-order-39-rules-1-2">temporary injunction under Order XXXIX</a>.</p>
-<h2>Affidavit of service format in Word, PDF, Tamil or Hindi</h2>
+<h2>Can you get the affidavit of service format in Word, PDF, Tamil or Hindi?</h2>
 <p>DifAi gives the finished affidavit and back sheet as a Word file and as a PDF. An affidavit of service in a District Munsif, Subordinate Judge or District Court can be translated into any of 11 Indian languages: Hindi, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Bengali, Punjabi, Odia and Assamese. An affidavit in a High Court stays in English.</p>
-<h2>Draft it in DifAi</h2>
+<h2>How do you draft an affidavit of service in DifAi?</h2>
 <p>Give DifAi the case numbers, the deponent, the returnable date and what happened to the notice, and it fills the affidavit with the right alternative for personal service or a returned cover. It never invents facts: a name, date or endorsement you have not given stays as a blank line on the form. Download it in Word or PDF, and see the general <a href="/affidavit-format">affidavit format</a>.</p>`,
     faq: [
       { q: 'Who should swear an affidavit of service?', a: 'The person who actually served or posted the notice, usually the registered clerk of the counsel on record or counsel. Order XIX Rule 3 CPC confines an affidavit to facts within the deponent\'s own knowledge, except on interlocutory applications where grounds of belief are stated.' },
@@ -11776,12 +11776,12 @@ Counsel for the Petitioner</pre>
     updated: '2026-12-01',
     published: '2026-12-01',
     title: 'Order 39 Rule 2A Application Format, Disobedience | DifAi',
-    description: `Order 39 Rule 2A CPC petition format for breach of an injunction: order, knowledge, acts of breach, attachment. ${FREE}`,
+    description: "Order 39 Rule 2A CPC petition format for breach of an injunction: order, knowledge, acts of breach and attachment, and whether it is appealable.",
     h1: 'Order XXXIX Rule 2A application format for disobedience of an injunction',
     answer:
       'An Order XXXIX Rule 2A application asks the civil court that granted a temporary injunction to act on its disobedience. It is filed under Order XXXIX Rule 2A read with Section 151 of the Code of Civil Procedure, 1908. It recites the injunction order, the respondent\'s knowledge of it and the specific acts of breach, and prays for attachment of property and civil detention of up to three months.',
     body: `
-<h2>The format</h2>
+<h2>What does an Order 39 Rule 2A application look like?</h2>
 <p>This is the order DifAi uses for an interlocutory application in the pending suit. Choose the prayer in (b) that fits: removal of a construction put up in breach, or restoration of the earlier position.</p>
 <pre class="format">IN THE COURT OF THE [PRINCIPAL DISTRICT MUNSIF / SUBORDINATE
 JUDGE], [PLACE]
@@ -11870,7 +11870,7 @@ ____________, 20____, and signed his/her name in my presence.
                                                         DEPONENT
 BEFORE ME,
 ADVOCATE / NOTARY PUBLIC</pre>
-<h2>Parts of an Order 39 Rule 2A application</h2>
+<h2>What are the parts of an Order 39 Rule 2A application?</h2>
 <table>
 <tr><th>Part</th><th>What to write</th></tr>
 <tr><td>Cause title</td><td>The I.A. number left blank, the main suit number, and the parties as petitioner/plaintiff and respondent/defendant.</td></tr>
@@ -11882,7 +11882,7 @@ ADVOCATE / NOTARY PUBLIC</pre>
 <tr><td>Prayer</td><td>Attachment and detention under Rule 2A, removal of any construction or restoration of the earlier position, and further orders.</td></tr>
 <tr><td>Affidavit</td><td>The petitioner's affidavit adopting the facts. Attach photographs, the order copy and proof of service.</td></tr>
 </table>
-<h2>What Rule 2A allows</h2>
+<h2>What does Rule 2A allow?</h2>
 <table>
 <tr><th>Point</th><th>Rule under the CPC</th></tr>
 <tr><td>Orders covered</td><td>Disobedience of an injunction granted or other order made under Order XXXIX Rule 1 or 2, or breach of any term on which it was granted (Rule 2A(1)).</td></tr>
@@ -11895,9 +11895,9 @@ ADVOCATE / NOTARY PUBLIC</pre>
 <tr><td>Breach of a final decree</td><td>Rule 2A covers temporary orders. Disobedience of a decree for injunction is enforced in execution under Order XXI Rule 32, by detention, attachment or both.</td></tr>
 </table>
 <p>For the injunction itself, see the guide to the <a href="/temporary-injunction-order-39-rules-1-2">temporary injunction under Order XXXIX Rules 1 and 2</a> and the <a href="/temporary-injunction-application-format">temporary injunction application format</a>. To enforce a final decree, see the <a href="/execution-petition-format">execution petition format</a>.</p>
-<h2>Order 39 Rule 2A application format in Word, PDF, Tamil or Hindi</h2>
+<h2>Can you get the Order 39 Rule 2A application format in Word, PDF, Tamil or Hindi?</h2>
 <p>DifAi gives the finished petition and affidavit as a Word file and as a PDF. A petition in a District Munsif, Subordinate Judge or District Court can be translated into any of 11 Indian languages: Hindi, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Bengali, Punjabi, Odia and Assamese. A petition in a High Court stays in English.</p>
-<h2>Draft it in DifAi</h2>
+<h2>How do you draft an Order 39 Rule 2A application in DifAi?</h2>
 <p>Give DifAi the suit number, the date of the injunction order, how the respondent came to know of it and what was done in breach. It asks for anything missing and never invents facts: a property to attach that you have not described stays as a marked blank. Download it in Word or PDF, and keep the hearing in your <a href="/advocate-diary">advocate diary</a>.</p>`,
     faq: [
       { q: 'What can the court order under Order XXXIX Rule 2A?', a: 'Attachment of the property of the person guilty of the disobedience or breach, and detention in the civil prison for up to three months. An attachment lasts at most one year; if the breach continues, the property may be sold and compensation paid to the injured party.' },
@@ -11918,12 +11918,12 @@ ADVOCATE / NOTARY PUBLIC</pre>
     updated: '2026-12-01',
     published: '2026-12-01',
     title: 'Petition to Dispense with Personal Appearance Format | DifAi',
-    description: `Petition to dispense with an accused's personal appearance under Section 355 BNSS, with supporting affidavit. ${FREE}`,
+    description: "Petition to dispense with an accused's personal appearance under Section 355 BNSS, with supporting affidavit and what it must say.",
     h1: 'Petition to dispense with personal appearance format',
     answer:
       'A petition to dispense with personal appearance asks a criminal court to excuse the accused from attending on a hearing date and let the advocate appear instead. It is filed under Section 355 of the Bharatiya Nagarik Suraksha Sanhita, 2023 (old Section 317 CrPC). It gives the reason for the absence, states that the absence is neither wanton nor wilful, and is supported by the accused\'s affidavit.',
     body: `
-<h2>The format</h2>
+<h2>What does a petition to dispense with personal appearance look like?</h2>
 <p>This is the order DifAi uses. The petition is short: the reason for the absence, the averment that it is not wanton or wilful, and the prayer, followed by the accused's affidavit.</p>
 <pre class="format">PETITION UNDER SECTION 355 OF THE BHARATIYA NAGARIK SURAKSHA
 SANHITA, 2023
@@ -11984,7 +11984,7 @@ and signed in my presence.
 BEFORE ME                                               DEPONENT
 
 ADVOCATE, [PLACE]</pre>
-<h2>Parts of a petition to dispense with personal appearance</h2>
+<h2>What are the parts of a petition to dispense with personal appearance?</h2>
 <table>
 <tr><th>Part</th><th>What to write</th></tr>
 <tr><td>Heading</td><td>The provision the petition is filed under: Section 355 BNSS for a case under the new law, or the CrPC section for an older case.</td></tr>
@@ -11995,7 +11995,7 @@ ADVOCATE, [PLACE]</pre>
 <tr><td>Identity undertaking</td><td>Optional. An undertaking that the accused will not dispute identity, which courts often look for when the accused is absent.</td></tr>
 <tr><td>Affidavit</td><td>Sworn by the accused, repeating the reason in the first person. Attach proof of the reason, such as a medical certificate, where you have it.</td></tr>
 </table>
-<h2>Section 355 or Section 228 BNSS</h2>
+<h2>Should you use Section 355 or Section 228 BNSS?</h2>
 <table>
 <tr><th>Point</th><th>Rule</th></tr>
 <tr><td>Section 355 BNSS</td><td>At any stage of an inquiry or trial, the Judge or Magistrate may, for reasons recorded, dispense with the personal attendance of an accused who is represented by an advocate, if attendance is not necessary in the interests of justice. The court may later direct the accused to attend.</td></tr>
@@ -12004,9 +12004,9 @@ ADVOCATE, [PLACE]</pre>
 <tr><td>Old cases</td><td>A case instituted before 1 July 2024 may continue under the CrPC under the saving clause in Section 531 BNSS. DifAi reads the year in the case number: up to 2023 it cites the CrPC, from 2025 the BNSS, and for a 2024 case it shows both for you to confirm.</td></tr>
 </table>
 <p>If the accused has missed a date and the court has already issued a warrant, this petition is too late; the accused needs a petition to recall the warrant. For moving a hearing date rather than excusing the accused, see the <a href="/adjournment-petition-format">adjournment petition format</a>, and for how summons and warrant cases differ, see <a href="/summons-vs-warrant">summons vs warrant</a>.</p>
-<h2>Petition to dispense with personal appearance format in Word, PDF, Tamil or Hindi</h2>
+<h2>Can you get the petition to dispense with personal appearance format in Word, PDF, Tamil or Hindi?</h2>
 <p>DifAi gives the finished petition and affidavit as a Word file and as a PDF. A petition before a Magistrate or Sessions Court can also be translated into any of 11 Indian languages: Hindi, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Bengali, Punjabi, Odia and Assamese. A petition in a High Court stays in English.</p>
-<h2>Draft it in DifAi</h2>
+<h2>How do you draft a petition to dispense with personal appearance in DifAi?</h2>
 <p>Give DifAi the case number, the parties, the hearing date and the reason for the absence. It picks the BNSS or CrPC section from the case year, asks for anything missing and never invents facts: a detail you have not given stays as a marked blank. Download it in Word or PDF, and keep the next date in your <a href="/advocate-diary">advocate diary</a>.</p>`,
     faq: [
       { q: 'Under which section is personal appearance of the accused dispensed with?', a: 'Under Section 355 of the Bharatiya Nagarik Suraksha Sanhita, 2023 at any stage of an inquiry or trial, and under Section 228 BNSS when the Magistrate issues a summons. For older cases the CrPC may still apply.' },
@@ -12026,12 +12026,12 @@ ADVOCATE, [PLACE]</pre>
     updated: '2026-12-01',
     published: '2026-12-01',
     title: 'Petition to Recall Warrant Format (NBW) | DifAi',
-    description: `Petition to recall a non-bailable warrant under Section 72(2) BNSS, with the accused's affidavit and undertaking. ${FREE}`,
+    description: "Petition to recall a non-bailable warrant under Section 72(2) BNSS, with the accused's affidavit and undertaking, and what it should contain.",
     h1: 'Petition to recall warrant format',
     answer:
       'A petition to recall warrant asks the court that issued a non-bailable warrant to cancel it after the accused missed a hearing. Under Section 72(2) of the Bharatiya Nagarik Suraksha Sanhita, 2023 (old Section 70(2) CrPC), a warrant stays in force until the issuing court cancels it or it is executed. The petition explains the absence, states it was not wilful, and undertakes regular appearance.',
     body: `
-<h2>The format</h2>
+<h2>What does a petition to recall warrant look like?</h2>
 <p>This is the order DifAi uses. The petition is filed in the court that issued the warrant, with the accused's affidavit.</p>
 <pre class="format">PETITION UNDER SECTION 72(2) OF THE BHARATIYA NAGARIK SURAKSHA
 SANHITA, 2023 TO RECALL WARRANT
@@ -12098,7 +12098,7 @@ and signed in my presence.
 BEFORE ME                                               DEPONENT
 
 ADVOCATE, [PLACE]</pre>
-<h2>Parts of a petition to recall warrant</h2>
+<h2>What are the parts of a petition to recall warrant?</h2>
 <table>
 <tr><th>Part</th><th>What to write</th></tr>
 <tr><td>Heading</td><td>Section 72(2) BNSS for a case under the new law, or the CrPC section for an older case.</td></tr>
@@ -12110,7 +12110,7 @@ ADVOCATE, [PLACE]</pre>
 <tr><td>Documents</td><td>Proof of the reason, such as a medical certificate or travel record.</td></tr>
 <tr><td>Prayer and affidavit</td><td>To recall the warrant, with the accused's affidavit in support.</td></tr>
 </table>
-<h2>Recall of a non-bailable warrant: practical points</h2>
+<h2>What practical points apply to recalling a non-bailable warrant?</h2>
 <table>
 <tr><th>Point</th><th>Rule</th></tr>
 <tr><td>Which court</td><td>Only the court that issued the warrant can cancel it. File the petition in that court.</td></tr>
@@ -12120,9 +12120,9 @@ ADVOCATE, [PLACE]</pre>
 <tr><td>Old cases</td><td>A case instituted before 1 July 2024 may continue under the CrPC under the saving clause in Section 531 BNSS. DifAi reads the year in the case number: up to 2023 it cites the CrPC, from 2025 the BNSS, and for a 2024 case it shows both for you to confirm.</td></tr>
 </table>
 <p>Where the accused wants to give himself up rather than seek recall, see the <a href="/surrender-petition-format">surrender petition format</a>. For the difference between a summons and a warrant, see <a href="/summons-vs-warrant">summons vs warrant</a>.</p>
-<h2>Petition to recall warrant format in Word, PDF, Tamil or Hindi</h2>
+<h2>Can you get the petition to recall warrant format in Word, PDF, Tamil or Hindi?</h2>
 <p>DifAi gives the finished petition and affidavit as a Word file and as a PDF. A petition before a Magistrate or Sessions Court can also be translated into any of 11 Indian languages: Hindi, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Bengali, Punjabi, Odia and Assamese. A petition in a High Court stays in English.</p>
-<h2>Draft it in DifAi</h2>
+<h2>How do you draft a petition to recall warrant in DifAi?</h2>
 <p>Give DifAi the case number, the date the warrant was issued, the reason for the absence and any supporting document. It picks the BNSS or CrPC section from the case year, asks for anything missing and never invents facts: a detail you have not given stays as a marked blank. Download it in Word or PDF, and follow the next date through <a href="/ecourts-case-status">eCourts case status</a>.</p>`,
     faq: [
       { q: 'Under which section is a non-bailable warrant recalled?', a: 'Section 72(2) of the Bharatiya Nagarik Suraksha Sanhita, 2023 says a warrant remains in force until the court that issued it cancels it or it is executed. The recall petition asks that court to cancel it.' },
@@ -12142,12 +12142,12 @@ ADVOCATE, [PLACE]</pre>
     updated: '2026-12-01',
     published: '2026-12-01',
     title: 'Bail Bond Format with Sureties under BNSS | DifAi',
-    description: `Bail bond format for an accused granted bail, with surety undertakings, under Sections 478 to 485 BNSS. ${FREE}`,
+    description: "Bail bond format for an accused granted bail, with surety undertakings, under Sections 478 to 485 BNSS, and what happens on non-appearance.",
     h1: 'Bail bond format with sureties',
     answer:
       'A bail bond is the undertaking an accused signs after a court grants bail. The accused binds himself to attend court whenever required, failing which he forfeits a stated sum to the Government, and one or more sureties bind themselves to produce him. It is executed under Sections 478 to 485 of the Bharatiya Nagarik Suraksha Sanhita, 2023 (old Sections 436 to 441 CrPC).',
     body: `
-<h2>The format</h2>
+<h2>What does a bail bond look like?</h2>
 <p>This is the order DifAi uses. The bond is executed before the court that granted bail, unless the order names another court.</p>
 <pre class="format">BAIL BOND
 (Under Sections 478 to 485 of the Bharatiya Nagarik Suraksha
@@ -12191,7 +12191,7 @@ SURETIES:
       Rs. [Amount], who binds himself/herself to produce the
       accused before the Court whenever required, in default
       whereof to forfeit the said sum to the Government.</pre>
-<h2>Parts of a bail bond</h2>
+<h2>What are the parts of a bail bond?</h2>
 <table>
 <tr><th>Part</th><th>What to write</th></tr>
 <tr><td>Heading and court</td><td>The provisions, and the court before which the bond is executed.</td></tr>
@@ -12202,7 +12202,7 @@ SURETIES:
 <tr><td>Sureties</td><td>Each surety's name, address and sum, and the undertaking to produce the accused. At least one surety is required in DifAi; most orders fix two.</td></tr>
 <tr><td>Signatures</td><td>Signed by the accused and by each surety before the court officer.</td></tr>
 </table>
-<h2>Bail bond under BNSS: the rules</h2>
+<h2>What rules apply to a bail bond under the BNSS?</h2>
 <table>
 <tr><th>Point</th><th>Rule</th></tr>
 <tr><td>Amount</td><td>Section 484 BNSS: the amount is fixed with due regard to the circumstances of the case and must not be excessive. The High Court or Sessions Court may direct that it be reduced.</td></tr>
@@ -12213,9 +12213,9 @@ SURETIES:
 <tr><td>Old cases</td><td>A case instituted before 1 July 2024 may continue under the CrPC under the saving clause in Section 531 BNSS. DifAi reads the year in the case number: up to 2023 it cites the CrPC, from 2025 the BNSS, and for a 2024 case it shows both for you to confirm.</td></tr>
 </table>
 <p>The bond follows the bail order. For the application that comes first, see the <a href="/bail-application-format">bail application format</a>, and for bail before arrest, the <a href="/anticipatory-bail-format">anticipatory bail format</a>.</p>
-<h2>Bail bond format in Word, PDF, Tamil or Hindi</h2>
+<h2>Can you get the bail bond format in Word, PDF, Tamil or Hindi?</h2>
 <p>DifAi gives the finished bond as a Word file and as a PDF. A bond executed before a Magistrate or Sessions Court can also be translated into any of 11 Indian languages: Hindi, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Bengali, Punjabi, Odia and Assamese. A document filed in a High Court stays in English.</p>
-<h2>Draft it in DifAi</h2>
+<h2>How do you draft a bail bond in DifAi?</h2>
 <p>Give DifAi the bail order: the court, the date, the sum and the sureties. It fills the recital and the surety clauses, asks for anything missing and never invents facts: a detail you have not given stays as a marked blank. Download it in Word or PDF, and track the case with <a href="/ecourts-case-status">eCourts case status</a>.</p>`,
     faq: [
       { q: 'When is a bail bond executed?', a: 'Only after the court has granted bail. The accused and the sureties sign the bond for the sum fixed in the bail order, and the accused is then released.' },
@@ -12235,12 +12235,12 @@ SURETIES:
     updated: '2026-12-01',
     published: '2026-12-01',
     title: 'Surety Affidavit Format for Bail | DifAi',
-    description: `Surety affidavit format for bail: identity, property, income and other suretyships, as Section 486 BNSS requires. ${FREE}`,
+    description: "Surety affidavit format for bail: identity, property, income and other suretyships, as Section 486 BNSS requires, and the papers a surety needs.",
     h1: 'Surety affidavit format for bail',
     answer:
       'A surety affidavit is sworn by a person who offers to stand surety for an accused who has been granted bail. It names the accused, the offence and the bail sum, gives the surety\'s occupation, income, property and title documents, lists identity proofs, declares other suretyships as Section 486 of the Bharatiya Nagarik Suraksha Sanhita, 2023 requires (old Section 441A CrPC), and asks the court to accept the surety.',
     body: `
-<h2>The format</h2>
+<h2>What does a surety affidavit look like?</h2>
 <p>DifAi produces two versions. This is the short surety affidavit, in the order DifAi uses. The long Affidavit of Surety form is described below it.</p>
 <pre class="format">SURETY AFFIDAVIT
 
@@ -12304,7 +12304,7 @@ and signed before me.
 BEFORE ME                                     Signature of Surety
 
 ADVOCATE, [PLACE]</pre>
-<h2>Parts of a surety affidavit</h2>
+<h2>What are the parts of a surety affidavit?</h2>
 <table>
 <tr><th>Part</th><th>What to write</th></tr>
 <tr><td>Cause title</td><td>The court, the case or petition number, the crime number, the State and the accused.</td></tr>
@@ -12315,7 +12315,7 @@ ADVOCATE, [PLACE]</pre>
 <tr><td>Other suretyships</td><td>Whether the surety stands surety for anyone else, with particulars. This is the declaration Section 486 BNSS requires.</td></tr>
 <tr><td>Undertaking and prayer</td><td>Not to alienate the property, to secure the accused's presence, and to be accepted as surety for the bail sum.</td></tr>
 </table>
-<h2>The long Affidavit of Surety form</h2>
+<h2>What is the long Affidavit of Surety form?</h2>
 <p>Some courts ask for a longer questionnaire. DifAi also produces this Affidavit of Surety. It fills the cause title, the crime number, the accused, the sections, the bail sum in figures and words and the bail order date from the case, and leaves the rest as fill-in lines for the surety to complete.</p>
 <table>
 <tr><th>Section</th><th>What it asks</th></tr>
@@ -12329,9 +12329,9 @@ ADVOCATE, [PLACE]</pre>
 <tr><td>Proof and photographs</td><td>The documents produced, one listed identity document (passport, voter identity card, PAN card, a bank card with photograph plus proof of residence, or a government identity card), and two passport-size photographs.</td></tr>
 </table>
 <p>The identity-proof and photograph clauses follow the Criminal Rules of Practice cited in the forms DifAi uses. Rules differ by State, so check your court's rules. The bond itself is a separate document; see the <a href="/bail-application-format">bail application format</a> for the step before it, and the <a href="/affidavit-format">affidavit format</a> for the general rules on affidavits.</p>
-<h2>Surety affidavit format in Word, PDF, Tamil or Hindi</h2>
+<h2>Can you get the surety affidavit format in Word, PDF, Tamil or Hindi?</h2>
 <p>DifAi gives the finished affidavit as a Word file and as a PDF. A surety affidavit before a Magistrate or Sessions Court can also be translated into any of 11 Indian languages: Hindi, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Bengali, Punjabi, Odia and Assamese. A document filed in a High Court stays in English.</p>
-<h2>Draft it in DifAi</h2>
+<h2>How do you draft a surety affidavit in DifAi?</h2>
 <p>Give DifAi the bail order, the surety's particulars and the documents the surety will produce. It asks for anything missing and never invents facts: a detail you have not given stays as a marked blank for the surety to fill. Download it in Word or PDF, and keep the date for producing the sureties in your <a href="/advocate-diary">advocate diary</a>.</p>`,
     faq: [
       { q: 'What documents does a surety need for bail?', a: 'Usually an identity document with photograph, proof of residence, proof of property or income such as a title deed, patta or salary certificate, and passport-size photographs. Check the list your court\'s rules require.' },
@@ -12351,12 +12351,12 @@ ADVOCATE, [PLACE]</pre>
     updated: '2026-12-01',
     published: '2026-12-01',
     title: 'Memo of Appearance Format for Advocates | DifAi',
-    description: `Memo of appearance format for an advocate entering appearance for a party, in district courts and High Courts. ${FREE}`,
+    description: "Memo of appearance format for an advocate entering appearance for a party, in district courts and High Courts, and how it differs from a vakalatnama.",
     h1: 'Memo of appearance format for advocates',
     answer:
       'A memo of appearance is a short filing by which an advocate tells the court that he or she appears for a party in a case. It gives the court, the case number and cause title, the party represented, and the advocate\'s name and enrolment number. In civil suits, Order III Rule 4 of the Code of Civil Procedure, 1908 requires one from an advocate engaged only to plead.',
     body: `
-<h2>The format</h2>
+<h2>What does a memo of appearance look like?</h2>
 <p>This is the order DifAi uses. The cause title always shows the party who brought the case first, even when you appear for the respondent.</p>
 <pre class="format">MEMO OF APPEARANCE
 
@@ -12384,7 +12384,7 @@ Place: [Place]          Dated: [Date]
                                         [Name of the advocate]
                                         Counsel for [the party]
 Enrolment No.: [Enrolment number]</pre>
-<h2>Parts of a memo of appearance</h2>
+<h2>What are the parts of a memo of appearance?</h2>
 <table>
 <tr><th>Part</th><th>What to write</th></tr>
 <tr><td>Court and case number</td><td>The court and the number of the case, appeal or petition in which you appear.</td></tr>
@@ -12394,7 +12394,7 @@ Enrolment No.: [Enrolment number]</pre>
 <tr><td>Statement</td><td>A request to enter your appearance, as you have been instructed.</td></tr>
 <tr><td>Signature block</td><td>Your name, "Counsel for" the party, and your enrolment number. DifAi will not draft the memo without the advocate's name.</td></tr>
 </table>
-<h2>Memo of appearance and vakalatnama</h2>
+<h2>How does a memo of appearance differ from a vakalatnama?</h2>
 <table>
 <tr><th>Point</th><th>Rule</th></tr>
 <tr><td>Vakalatnama</td><td>The vakalatnama is the client's written authority appointing you. It is signed by the client and accepted by you. See the <a href="/vakalatnama-format">vakalatnama format</a>.</td></tr>
@@ -12404,9 +12404,9 @@ Enrolment No.: [Enrolment number]</pre>
 <tr><td>Court practice</td><td>High Courts and district courts have their own rules on when a memo is needed and whom it is addressed to. Follow your court's practice.</td></tr>
 </table>
 <p>If you appear for a caveator, see the <a href="/caveat-petition-format">caveat petition format</a>. Once your name is on record, track the listings through <a href="/ecourts-case-status">eCourts case status</a>.</p>
-<h2>Memo of appearance format in Word, PDF, Tamil or Hindi</h2>
+<h2>Can you get the memo of appearance format in Word, PDF, Tamil or Hindi?</h2>
 <p>DifAi gives the finished memo as a Word file and as a PDF. A memo filed in a district court or other court below the High Court can also be translated into any of 11 Indian languages: Hindi, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Bengali, Punjabi, Odia and Assamese. A memo filed in a High Court stays in English.</p>
-<h2>Draft it in DifAi</h2>
+<h2>How do you draft a memo of appearance in DifAi?</h2>
 <p>Give DifAi the case number, the parties, the party you appear for and your enrolment number. It sets the cause title in the right order, asks for anything missing and never invents facts: a detail you have not given stays as a marked blank. Download it in Word or PDF, and add the case to your <a href="/advocate-diary">advocate diary</a>.</p>`,
     faq: [
       { q: 'What is the difference between a vakalatnama and a memo of appearance?', a: 'A vakalatnama is the client\'s authority appointing the advocate, signed by the client. A memo of appearance is the advocate\'s own notice that he or she appears for a party, signed by the advocate.' },
@@ -12433,7 +12433,7 @@ Enrolment No.: [Enrolment number]</pre>
     answer:
       'A civil suit under the Code of Civil Procedure, 1908 starts with a plaint (Order VII) and summons (Order V). The defendant files a written statement within 30 days of service, extendable to 90 days (Order VIII Rule 1). The court then examines the parties (Order X), frames issues (Order XIV), records evidence (Order XVIII), hears arguments and pronounces judgment and decree (Order XX).',
     body: `
-<h2>The stages at a glance (CPC, 1908)</h2>
+<h2>What are the stages of a civil suit?</h2>
 <table>
 <tr><th>Stage</th><th>Provision</th><th>Time limit in the CPC</th></tr>
 <tr><td>Plaint presented; suit instituted</td><td>Section 26, Order IV Rule 1, Order VII</td><td>None in the CPC (the suit must be within limitation)</td></tr>
@@ -12452,7 +12452,7 @@ Enrolment No.: [Enrolment number]</pre>
 <tr><td>Appeal</td><td>Section 96, Order XLI</td><td>None in the CPC; see Limitation below</td></tr>
 <tr><td>Execution</td><td>Sections 36 to 74, Order XXI</td><td>None in the CPC; see Limitation below</td></tr>
 </table>
-<h2>How each stage works in practice</h2>
+<h2>How does each stage work in practice?</h2>
 <ol>
 <li><strong>Plaint.</strong> Draft it with the particulars in Order VII Rule 1, verify it (Order VI Rule 15) and file the documents sued on with it (Order VII Rule 14). The court may reject it under Order VII Rule 11 or return it for presentation to the proper court under Order VII Rule 10.</li>
 <li><strong>Summons.</strong> The court issues summons once the plaint is admitted. Service may be through the court, by registered post, speed post, courier, fax or email (Order V Rule 9), or by the plaintiff with the court's permission (Order V Rule 9A).</li>
@@ -12465,13 +12465,13 @@ Enrolment No.: [Enrolment number]</pre>
 <li><strong>Judgment and decree.</strong> The court pronounces judgment in open court with its findings on each issue (Order XX Rules 1 and 5), and the decree follows (Order XX Rule 6). In suits such as partition or accounts, a preliminary decree comes first and a final decree later.</li>
 <li><strong>Appeal and execution.</strong> A first appeal lies from an original decree (Section 96). The decree-holder executes the decree under Order XXI.</li>
 </ol>
-<h2>Limitation</h2>
+<h2>How does limitation apply to a civil suit?</h2>
 <ul>
 <li><strong>Filing the suit:</strong> the period depends on the claim, under the Schedule to the Limitation Act, 1963. A suit filed late is dismissed even if limitation is not set up as a defence (Section 3).</li>
 <li><strong>Appeal from a decree:</strong> 90 days to a High Court and 30 days to any other court, from the date of the decree (Article 116). The time taken to obtain a copy of the decree is excluded (Section 12(2)).</li>
 <li><strong>Execution:</strong> 12 years from when the decree becomes enforceable (Article 136); 3 years for a mandatory injunction (Article 135).</li>
 </ul>
-<h2>Rules to remember</h2>
+<h2>What should you remember about a civil suit?</h2>
 <ul>
 <li><strong>Diarise day 30 and day 90 from service</strong> for the written statement, and day 120 in a commercial suit. In an ordinary suit, for filing after 90 days, check the latest Supreme Court position.</li>
 <li><strong>File every document with the pleading.</strong> Documents not filed with the plaint or written statement need the court's leave later (Order VII Rule 14(3), Order VIII Rule 1A(3)).</li>
@@ -12505,7 +12505,7 @@ Enrolment No.: [Enrolment number]</pre>
     answer:
       'Under Order IX Rule 9 of the Code of Civil Procedure, 1908, a plaintiff whose suit was dismissed under Rule 8 for non-appearance cannot file a fresh suit on the same cause of action, but may apply to set the dismissal aside by showing sufficient cause. Apply within 30 days from the dismissal under Article 122 of the Limitation Act, 1963. Rejection is appealable under Order XLIII Rule 1(c).',
     body: `
-<h2>Dismissal for default and the remedy (CPC, 1908)</h2>
+<h2>What is the remedy when a suit is dismissed for default?</h2>
 <table>
 <tr><th>Dismissal under</th><th>When it happens</th><th>Fresh suit?</th><th>Remedy</th></tr>
 <tr><td>Order IX Rule 2</td><td>Summons not served because the plaintiff failed to pay the court-fee or postal charges for service, or to present copies of the plaint under Order VII Rule 9. No dismissal if the defendant attends anyway.</td><td>Yes, subject to limitation (Rule 4)</td><td>Apply to set aside on sufficient cause for the failure (Rule 4)</td></tr>
@@ -12513,14 +12513,14 @@ Enrolment No.: [Enrolment number]</pre>
 <tr><td>Order IX Rule 8</td><td>The defendant appears and the plaintiff does not. The suit is dismissed, unless the defendant admits the claim or part of it, in which case a decree follows on the admission and the rest is dismissed.</td><td>No: barred on the same cause of action (Rule 9(1))</td><td>Apply to set aside on sufficient cause for non-appearance (Rule 9)</td></tr>
 </table>
 <p>Where a party fails to appear on an adjourned date, Order XVII Rule 2 lets the court dispose of the suit in one of the modes in Order IX, so the same remedies follow.</p>
-<h2>What Order IX Rule 9 says</h2>
+<h2>What does Order IX Rule 9 say?</h2>
 <ul>
 <li><strong>Bar on a fresh suit.</strong> A suit dismissed wholly or partly under Rule 8 cannot be filed again on the same cause of action.</li>
 <li><strong>Sufficient cause.</strong> If the plaintiff shows sufficient cause for not appearing when the suit was called on for hearing, the court shall set the dismissal aside.</li>
 <li><strong>Terms.</strong> The court may restore the suit on terms as to costs or otherwise, and appoints a day for proceeding with it.</li>
 <li><strong>Notice.</strong> No order is made unless notice of the application has been served on the opposite party (Rule 9(2)).</li>
 </ul>
-<h2>Order IX Rule 9 and Order IX Rule 13 compared</h2>
+<h2>How do Order IX Rule 9 and Rule 13 compare?</h2>
 <table>
 <tr><th>Point</th><th>Order IX Rule 9</th><th>Order IX Rule 13</th></tr>
 <tr><td>Who applies</td><td>The plaintiff</td><td>The defendant</td></tr>
@@ -12529,7 +12529,7 @@ Enrolment No.: [Enrolment number]</pre>
 <tr><td>Limitation</td><td>30 days from the dismissal (Article 122)</td><td>30 days from the decree, or from knowledge where summons was not duly served (Article 123)</td></tr>
 <tr><td>Appeal if rejected</td><td>Order XLIII Rule 1(c)</td><td>Order XLIII Rule 1(d)</td></tr>
 </table>
-<h2>How it works in practice</h2>
+<h2>How does restoring a suit work in practice?</h2>
 <ol>
 <li><strong>Get the order sheet.</strong> Confirm the rule under which the suit was dismissed and the date. The remedy and the bar on a fresh suit turn on it.</li>
 <li><strong>State the cause with facts and dates.</strong> Explain why the plaintiff or counsel was absent, such as illness, a clash of hearings, or a wrong date noted, and support it with an affidavit and documents.</li>
@@ -12538,13 +12538,13 @@ Enrolment No.: [Enrolment number]</pre>
 <li><strong>Be ready for terms.</strong> The court may restore the suit on payment of costs.</li>
 <li><strong>If rejected,</strong> appeal under Order XLIII Rule 1(c) read with Section 104.</li>
 </ol>
-<h2>Limitation</h2>
+<h2>How does limitation apply to restoring a suit?</h2>
 <ul>
 <li><strong>Article 122, Limitation Act, 1963:</strong> 30 days from the date of dismissal to restore a suit, appeal, review or revision dismissed for default of appearance, for want of prosecution, or for failure to pay costs of service of process or to furnish security for costs.</li>
 <li><strong>Delay:</strong> Section 5 applies to this application, so delay can be condoned on sufficient cause.</li>
 <li><strong>Appeal against rejection:</strong> 90 days to a High Court and 30 days to any other court, from the date of the order (Article 116).</li>
 </ul>
-<h2>Rules to remember</h2>
+<h2>What should you remember about restoring a suit?</h2>
 <ul>
 <li><strong>Rule 8 dismissal bars a fresh suit;</strong> restoration under Rule 9 is the only way back.</li>
 <li><strong>Rules 2 and 3 do not bar a fresh suit,</strong> but limitation keeps running, so restoration under Rule 4 is often safer.</li>
@@ -12578,7 +12578,7 @@ Enrolment No.: [Enrolment number]</pre>
     answer:
       'Under Order XXII of the Code of Civil Procedure, 1908, a suit does not abate on a party\'s death if the right to sue survives. An application to bring the legal representatives on record must be made within 90 days of the death (Article 120, Limitation Act, 1963). If none is made, the suit abates as to that party, and abatement may be set aside within 60 days (Article 121).',
     body: `
-<h2>The rules on death of a party (Order XXII, CPC, 1908)</h2>
+<h2>What happens when a party dies, under Order XXII?</h2>
 <table>
 <tr><th>Rule</th><th>Situation</th><th>What happens</th></tr>
 <tr><td>Rule 1</td><td>A plaintiff or defendant dies</td><td>The suit does not abate if the right to sue survives.</td></tr>
@@ -12592,7 +12592,7 @@ Enrolment No.: [Enrolment number]</pre>
 </table>
 <h2>Does the right to sue survive?</h2>
 <p>Most claims about property, money and contracts survive. Section 306 of the Indian Succession Act, 1925 states the general rule: rights to sue or defend survive to and against the executors or administrators, except causes of action for defamation, assault or other personal injuries not causing death, and cases where the relief could not be enjoyed after death, or granting it would be pointless. A legal representative is a person who in law represents the estate of the deceased, and includes a person who intermeddles with the estate (Section 2(11) CPC).</p>
-<h2>How it works in practice</h2>
+<h2>How does abatement and substitution work in practice?</h2>
 <ol>
 <li><strong>Inform the court.</strong> Counsel for the deceased party files a memo reporting the death (Rule 10A). Note the date of death; time runs from it.</li>
 <li><strong>Apply to bring the legal representatives on record</strong> under Rule 3 or Rule 4, with the death certificate and the names, addresses and relationship of each legal representative.</li>
@@ -12601,13 +12601,13 @@ Enrolment No.: [Enrolment number]</pre>
 <li><strong>If time has run,</strong> file one petition to set aside the abatement (Rule 9), to condone delay (Section 5) and to bring the legal representatives on record. If the plaintiff did not know of the defendant's death, say so: the court must have due regard to proved ignorance (Rule 4(5)).</li>
 <li><strong>Amend the cause title</strong> once the order is made.</li>
 </ol>
-<h2>Limitation</h2>
+<h2>How does limitation apply to abatement and substitution?</h2>
 <ul>
 <li><strong>Article 120, Limitation Act, 1963:</strong> 90 days from the date of death to have the legal representative of a deceased plaintiff, appellant, defendant or respondent made a party.</li>
 <li><strong>Article 121:</strong> 60 days from the date of abatement for an order to set aside an abatement.</li>
 <li><strong>Delay:</strong> Section 5 applies to both applications (Rule 9(3) also applies it to applications to set aside abatement).</li>
 </ul>
-<h2>Rules to remember</h2>
+<h2>What should you remember about abatement and substitution?</h2>
 <ul>
 <li><strong>Order XXII applies to appeals too,</strong> with appellant and respondent in place of plaintiff and defendant (Rule 11).</li>
 <li><strong>Rules 3, 4 and 8 do not apply to execution proceedings</strong> (Rule 12).</li>
@@ -12642,7 +12642,7 @@ Enrolment No.: [Enrolment number]</pre>
     answer:
       'A decree is executed by the court that passed it or the court to which it is sent (Section 38, Code of Civil Procedure, 1908). The decree-holder applies under Order XXI Rule 11, and the court enforces it by the modes in Section 51, within 12 years from when the decree becomes enforceable (Article 136, Limitation Act, 1963). Questions between the parties go to the executing court under Section 47.',
     body: `
-<h2>The framework (CPC, 1908)</h2>
+<h2>How does the CPC set out execution?</h2>
 <table>
 <tr><th>Question</th><th>Provision</th><th>The rule</th></tr>
 <tr><td>Which court executes</td><td>Section 38</td><td>The court which passed the decree, or the court to which it is sent for execution.</td></tr>
@@ -12653,14 +12653,14 @@ Enrolment No.: [Enrolment number]</pre>
 <tr><td>Third-party claims to attached property</td><td>Order XXI Rule 58</td><td>The executing court decides the claim or objection, including questions of title. It is not entertained if the property is already sold, or if the court finds the claim designedly or unnecessarily delayed. The order is treated as a decree.</td></tr>
 <tr><td>Resistance to delivery of possession</td><td>Order XXI Rules 97 to 101</td><td>The decree-holder or auction-purchaser complains of resistance or obstruction (Rule 97); a person other than the judgment-debtor who is dispossessed may apply (Rule 99). All questions, including title, are decided by the executing court (Rule 101), and the orders are treated as decrees (Rule 103).</td></tr>
 </table>
-<h2>Arrest and detention: the safeguards</h2>
+<h2>What safeguards apply to arrest and detention?</h2>
 <ul>
 <li><strong>Show cause first.</strong> For a money decree, detention is not ordered unless the judgment-debtor has had a chance to show cause, and the court records reasons that the judgment-debtor is likely to abscond, has dishonestly transferred or concealed property, has the means to pay and refuses or neglects to pay, or owes the sum in a fiduciary capacity (proviso to Section 51).</li>
 <li><strong>Notice instead of warrant.</strong> In a money decree, the court shall issue a notice to appear and show cause instead of a warrant of arrest, unless it is satisfied that the judgment-debtor is likely to abscond to delay execution (Order XXI Rule 37). It then holds an inquiry (Rule 40).</li>
 <li><strong>Limits on arrest.</strong> No dwelling house may be entered between sunset and sunrise to make an arrest (Section 55), and a woman cannot be arrested or detained in execution of a decree for money (Section 56).</li>
 <li><strong>Limits on detention.</strong> Up to three months where the decree exceeds Rs. 5,000, up to six weeks where it exceeds Rs. 2,000 but not Rs. 5,000, and no detention where it does not exceed Rs. 2,000 (Section 58).</li>
 </ul>
-<h2>How it works in practice</h2>
+<h2>How does executing a decree work in practice?</h2>
 <ol>
 <li><strong>Get a certified copy of the decree</strong> and check when it became enforceable.</li>
 <li><strong>File the execution petition</strong> under Order XXI Rule 11 in the court that passed the decree, or apply for transfer under Section 39 if the property or judgment-debtor is elsewhere.</li>
@@ -12670,7 +12670,7 @@ Enrolment No.: [Enrolment number]</pre>
 <li><strong>Sale.</strong> The court issues a proclamation of sale (Rule 66) and sells by public auction. The buyer of immovable property deposits 25% at once (Rule 84) and the balance within 15 days (Rule 85). The sale is then confirmed (Rule 92).</li>
 <li><strong>Specific decrees.</strong> A decree for possession is executed under Rule 35, and a decree for specific performance or an injunction by detention, attachment, or both (Rule 32).</li>
 </ol>
-<h2>Limitation</h2>
+<h2>How does limitation apply to executing a decree?</h2>
 <ul>
 <li><strong>Article 136, Limitation Act, 1963:</strong> 12 years from when the decree becomes enforceable; for payment or delivery due on a certain date or at recurring periods, from the default in question.</li>
 <li><strong>The injunction exception:</strong> a decree granting a mandatory injunction must be enforced within 3 years (Article 135), and a decree granting a perpetual injunction is not subject to any period of limitation (proviso to Article 136).</li>
@@ -12678,7 +12678,7 @@ Enrolment No.: [Enrolment number]</pre>
 <li><strong>Objections to a sale:</strong> 60 days from the sale to set it aside under Order XXI Rules 89 to 91 (Article 127).</li>
 <li><strong>Possession disputes:</strong> 30 days for a decree-holder or purchaser to complain of resistance (Article 129), and 30 days for a dispossessed person under Rule 99 (Article 128).</li>
 </ul>
-<h2>Rules to remember</h2>
+<h2>What should you remember about executing a decree?</h2>
 <ul>
 <li><strong>Payment outside court must be certified.</strong> An uncertified payment or adjustment is not recognised by the executing court (Order XXI Rule 2(3)).</li>
 <li><strong>Some property cannot be attached,</strong> such as necessary wearing apparel and tools of artisans; see the list in Section 60.</li>
@@ -12712,7 +12712,7 @@ Enrolment No.: [Enrolment number]</pre>
     answer:
       'Under Order III Rule 4 of the Code of Civil Procedure, 1908, a party appoints an advocate in writing, signed by the party, and the appointment is filed in court. That document is the vakalatnama. The advocate signs to accept it and files it at the first appearance, with any welfare fund stamp the State requires. It remains in force until ended with the court\'s leave.',
     body: `
-<h2>What the law requires (Order III Rule 4, CPC, 1908)</h2>
+<h2>What does Order III Rule 4 CPC require?</h2>
 <table>
 <tr><th>Point</th><th>Rule</th></tr>
 <tr><td>Form</td><td>The appointment of a pleader to appear, apply or act for a person must be in writing (Rule 4(1)). A pleader includes an advocate (Section 2(15)).</td></tr>
@@ -12723,7 +12723,7 @@ Enrolment No.: [Enrolment number]</pre>
 <tr><td>A party who cannot write</td><td>The High Court may direct how the party's mark is to be attested (Rule 4(4)).</td></tr>
 <tr><td>Advocate engaged only to plead</td><td>Files a memorandum of appearance instead, unless engaged by an advocate already appointed for that party (Rule 4(5)).</td></tr>
 </table>
-<h2>What a vakalatnama contains</h2>
+<h2>What does a vakalatnama contain?</h2>
 <ul>
 <li><strong>The heading:</strong> the court, the case type and number, and the cause title.</li>
 <li><strong>The appointment:</strong> the name and status of the party (plaintiff, defendant, petitioner, respondent) and the name of each advocate appointed.</li>
@@ -12731,7 +12731,7 @@ Enrolment No.: [Enrolment number]</pre>
 <li><strong>The party's signature</strong> with the date, and any attestation or identification the court's rules require.</li>
 <li><strong>The acceptance:</strong> the advocate's signature, enrolment number and address for service.</li>
 </ul>
-<h2>How to file it</h2>
+<h2>How do you file a vakalatnama?</h2>
 <ol>
 <li><strong>Use the court's form.</strong> District courts and High Courts follow their own civil rules of practice; use the form printed or prescribed under them.</li>
 <li><strong>Get it signed by the right person.</strong> For a company or other body, the person it has authorised, such as under a board resolution. For a minor or person of unsound mind, the next friend or guardian appointed under Order XXXII. For a party abroad, a holder of a power of attorney.</li>
@@ -12739,18 +12739,18 @@ Enrolment No.: [Enrolment number]</pre>
 <li><strong>Affix the Advocates' Welfare Fund stamp.</strong> The stamp and its value are fixed by each State's Advocates' Welfare Fund Act, so check the current rate where you file.</li>
 <li><strong>File it with the first appearance</strong>, with the plaint, written statement, petition or counter, or by itself on the first hearing date. Keep a copy with the filing number.</li>
 </ol>
-<h2>Changing your advocate</h2>
+<h2>How do you change your advocate?</h2>
 <ul>
 <li><strong>With a no-objection.</strong> The new advocate files a fresh vakalatnama with the earlier advocate's no-objection endorsed on it or attached.</li>
 <li><strong>Without one.</strong> Apply for the court's leave. Because the earlier appointment lasts until ended with the court's leave (Rule 4(2)), the court decides the change.</li>
 <li><strong>An advocate withdrawing</strong> also needs the court's leave, by a writing filed in court, usually after notice to the client.</li>
 </ul>
-<h2>Time limits</h2>
+<h2>What time limits apply to filing a vakalatnama?</h2>
 <ul>
 <li><strong>The CPC fixes no period</strong> for filing a vakalatnama. File it before or at the first appearance, because an advocate acts for a party only on an appointment filed in court.</li>
 <li><strong>The case's own deadlines still run,</strong> such as 30 days for the written statement under Order VIII Rule 1.</li>
 </ul>
-<h2>Rules to remember</h2>
+<h2>What should you remember about filing a vakalatnama?</h2>
 <ul>
 <li><strong>In an appeal,</strong> follow the appellate court's own rules; most require a fresh vakalatnama there.</li>
 <li><strong>A memo of appearance is the alternative</strong> only for an advocate engaged to plead (Rule 4(5)).</li>
@@ -12784,7 +12784,7 @@ Enrolment No.: [Enrolment number]</pre>
     answer:
       'A complaint is an allegation made to a Magistrate, orally or in writing, that some person has committed an offence (Section 2(1)(h) BNSS). Under Section 223 (old Section 200 CrPC), the Magistrate examines the complainant and witnesses on oath, and must give the accused an opportunity of being heard before taking cognizance. The Magistrate then dismisses the complaint under Section 226 or issues process under Section 227.',
     body: `
-<h2>The complaint route at a glance (BNSS, 2023)</h2>
+<h2>How does the complaint route work under the BNSS?</h2>
 <table>
 <tr><th>Stage</th><th>Section</th><th>What it says</th><th>Old CrPC</th></tr>
 <tr><td>What a complaint is</td><td>2(1)(h)</td><td>Any allegation made orally or in writing to a Magistrate, with a view to his taking action, that some person, known or unknown, has committed an offence. It does not include a police report, but a police report that discloses only a non-cognizable offence after investigation is deemed a complaint.</td><td>2(d)</td></tr>
@@ -12798,13 +12798,13 @@ Enrolment No.: [Enrolment number]</pre>
 <tr><td>Dismissal</td><td>226</td><td>If there is no sufficient ground for proceeding, the Magistrate dismisses the complaint and briefly records his reasons.</td><td>203</td></tr>
 <tr><td>Issue of process</td><td>227</td><td>If there is sufficient ground: a summons in a summons case; a warrant or summons in a warrant case. Process may be issued by electronic means.</td><td>204</td></tr>
 </table>
-<h2>Limits on the inquiry under Section 225</h2>
+<h2>What limits apply to the inquiry under Section 225?</h2>
 <ul>
 <li><strong>No police investigation</strong> where the offence is triable exclusively by the Court of Session, or where the complaint is not by a Court and the complainant and witnesses have not been examined on oath under Section 223.</li>
 <li><strong>Sessions offences:</strong> in an inquiry, the Magistrate must call on the complainant to produce all his witnesses and examine them on oath (Section 225(2), proviso).</li>
 <li><strong>A person other than a police officer</strong> who investigates has the powers of an officer in charge of a police station, except the power to arrest without warrant (Section 225(3)).</li>
 </ul>
-<h2>Filing a private complaint in practice</h2>
+<h2>How do you file a private complaint in practice?</h2>
 <ol>
 <li><strong>Pick the route.</strong> For a cognizable offence, the first step is usually an FIR under Section 173, or an application under Section 175(3) if the police will not act. A complaint suits non-cognizable offences and cases the complainant wants to prove himself.</li>
 <li><strong>Draft the complaint</strong> with the facts that make up each ingredient of the offence, the BNS sections, the facts giving the court jurisdiction, the list of witnesses and the documents relied on.</li>
@@ -12813,7 +12813,7 @@ Enrolment No.: [Enrolment number]</pre>
 <li><strong>Against a public servant,</strong> meet Section 223(2), and check whether sanction is needed under Section 218.</li>
 <li><strong>Once process is ordered,</strong> file the list of prosecution witnesses (Section 227(2)) and pay the process fees. Unpaid fees can lead to dismissal of the complaint (Section 227(4)).</li>
 </ol>
-<h2>Time limits</h2>
+<h2>What time limits apply to a private complaint?</h2>
 <ul>
 <li><strong>Bar to cognizance (Section 514):</strong> six months if the offence is punishable with fine only; one year if punishable with imprisonment up to one year; three years if punishable with imprisonment above one year and up to three years. No period is fixed for graver offences.</li>
 <li><strong>The relevant date</strong> is the date the complaint is filed under Section 223 (Explanation to Section 514), and the period runs from the date of the offence or of knowledge of it (Section 515).</li>
@@ -12821,7 +12821,7 @@ Enrolment No.: [Enrolment number]</pre>
 <li><strong>Special Acts set their own periods,</strong> such as one month for a cheque bounce complaint under Section 142(1)(b) of the Negotiable Instruments Act, 1881.</li>
 <li><strong>Revision against a dismissal:</strong> 90 days from the order (Article 131 of the Limitation Act, 1963).</li>
 </ul>
-<h2>Rules to remember</h2>
+<h2>What should you remember about a private complaint?</h2>
 <ul>
 <li><strong>The sworn statement is the case at this stage.</strong> Vague evidence on oath is the commonest reason for dismissal under Section 226.</li>
 <li><strong>Draft for two readers.</strong> The accused will be heard before cognizance, so every allegation should be specific and backed by a document or witness.</li>
@@ -12856,7 +12856,7 @@ Enrolment No.: [Enrolment number]</pre>
     answer:
       'Under Section 359 of the BNSS (old Section 320 CrPC), offences in the table to sub-section (1) may be compounded by the person named there without the court\'s permission. Offences in the table to sub-section (2) need the permission of the court where the prosecution is pending. Composition has the effect of an acquittal. No other offence can be compounded under this section.',
     body: `
-<h2>Section 359 BNSS at a glance</h2>
+<h2>What does Section 359 BNSS say?</h2>
 <table>
 <tr><th>Sub-section</th><th>What it says</th><th>Old CrPC</th></tr>
 <tr><td>359(1)</td><td>Offences in the first table may be compounded by the person named in its third column.</td><td>320(1)</td></tr>
@@ -12869,7 +12869,7 @@ Enrolment No.: [Enrolment number]</pre>
 <tr><td>359(8)</td><td>Composition has the effect of an acquittal of the accused with whom the offence is compounded.</td><td>320(8)</td></tr>
 <tr><td>359(9)</td><td>No offence shall be compounded except as provided by this section.</td><td>320(9)</td></tr>
 </table>
-<h2>Examples from the two tables</h2>
+<h2>Which offences are in the two tables?</h2>
 <table>
 <tr><th>Offence</th><th>BNS section</th><th>Who may compound</th><th>Court\'s permission</th></tr>
 <tr><td>Voluntarily causing hurt</td><td>115(2) (old IPC 323)</td><td>The person to whom the hurt is caused</td><td>Not needed</td></tr>
@@ -12877,7 +12877,7 @@ Enrolment No.: [Enrolment number]</pre>
 <tr><td>Criminal breach of trust</td><td>316(2) (old IPC 406)</td><td>The owner of the property in respect of which the breach of trust was committed</td><td>Needed</td></tr>
 <tr><td>Cheating and dishonestly inducing delivery of property</td><td>318(4) (old IPC 420)</td><td>The person cheated</td><td>Needed</td></tr>
 </table>
-<h2>Compounding in practice</h2>
+<h2>How does compounding work in practice?</h2>
 <ol>
 <li><strong>Match the exact sub-section.</strong> The tables list BNS sub-sections, so 318(2) cheating is in the first table while 318(4) is in the second. Check every offence in the charge sheet or complaint.</li>
 <li><strong>Identify who may compound</strong> from the third column. Only that person can compound, or the substitute allowed by Section 359(4).</li>
@@ -12886,12 +12886,12 @@ Enrolment No.: [Enrolment number]</pre>
 <li><strong>At the appeal or revision stage,</strong> apply to that court for leave under Section 359(5) or (6).</li>
 <li><strong>If some offences are not compoundable,</strong> only the compoundable ones end by composition. For the rest, the parties may approach the High Court under Section 528 to quash on the basis of the settlement; check the latest Supreme Court position on which offences it will quash.</li>
 </ol>
-<h2>Time limits</h2>
+<h2>What time limits apply to compounding?</h2>
 <ul>
 <li><strong>No period is fixed</strong> by Section 359. Compounding is possible while the prosecution is pending, after committal and during an appeal (with leave, Section 359(5)), and in revision (Section 359(6)).</li>
 <li><strong>Section 528 petitions</strong> have no period fixed by statute, but explain any delay.</li>
 </ul>
-<h2>Rules to remember</h2>
+<h2>What should you remember about compounding?</h2>
 <ul>
 <li><strong>Only the listed offences, only the listed person.</strong> Section 359(9) shuts out compounding of anything else under this section.</li>
 <li><strong>A previous conviction can bar compounding</strong> where it makes the accused liable to enhanced punishment (Section 359(7)).</li>
@@ -12926,7 +12926,7 @@ Enrolment No.: [Enrolment number]</pre>
     answer:
       'Police custody keeps an arrested person with the police for investigation; judicial custody keeps him in prison on the Magistrate\'s order. Under Section 187 BNSS (old Section 167 CrPC), police custody cannot exceed fifteen days in the whole, taken at once or in parts within the first 40 days (60-day cases) or 60 days (90-day cases). Total detention during investigation is capped at 60 or 90 days.',
     body: `
-<h2>The difference at a glance (Section 187 BNSS)</h2>
+<h2>What is the difference between police and judicial custody?</h2>
 <table>
 <tr><th>Point</th><th>Police custody</th><th>Judicial custody</th></tr>
 <tr><td>Where held</td><td>In a police station</td><td>In prison, or a place declared a prison by the Central or State Government</td></tr>
@@ -12936,7 +12936,7 @@ Enrolment No.: [Enrolment number]</pre>
 <tr><td>Reasons</td><td>The Magistrate must record reasons for police custody (Section 187(7))</td><td>Beyond fifteen days, the Magistrate must be satisfied that adequate grounds exist (Section 187(3))</td></tr>
 <tr><td>Woman under eighteen</td><td>Not in police custody: detention is authorised in a remand home or recognised social institution (proviso to Explanation II, Section 187)</td><td>Same: a remand home or recognised social institution</td></tr>
 </table>
-<h2>Arrest to first remand</h2>
+<h2>What happens from arrest to first remand?</h2>
 <ul>
 <li><strong>The 24-hour rule:</strong> a person arrested without warrant cannot be held by the police for more than twenty-four hours without a special order of a Magistrate under Section 187, excluding the journey to the Magistrate\'s Court, whether or not that court has jurisdiction (Section 58, old 57; Article 22(2) of the Constitution).</li>
 <li><strong>Forwarding:</strong> if investigation cannot be completed in twenty-four hours, the officer in charge or an investigating officer not below the rank of sub-inspector sends the case diary entries and the accused to the nearest Magistrate (Section 187(1)).</li>
@@ -12944,7 +12944,7 @@ Enrolment No.: [Enrolment number]</pre>
 <li><strong>Advocate during interrogation:</strong> an arrested person may meet an advocate of his choice during interrogation, though not throughout it (Section 38).</li>
 <li><strong>Executive Magistrate:</strong> where a Magistrate is not available, an Executive Magistrate may authorise detention for up to seven days in the aggregate. That period counts towards the 60 or 90 days (Section 187(6)).</li>
 </ul>
-<h2>At the remand hearing in practice</h2>
+<h2>What happens at the remand hearing in practice?</h2>
 <ol>
 <li><strong>Check the arrest and production times</strong> against the 24-hour limit, and note the date of the first remand.</li>
 <li><strong>Insist on production in person</strong> for any police custody, and use it to raise any complaint of ill-treatment and ask for the medical examination report.</li>
@@ -12952,7 +12952,7 @@ Enrolment No.: [Enrolment number]</pre>
 <li><strong>Keep a running count</strong> of police custody days used and of the 40-day or 60-day window, and of total detention towards the 60 or 90 days.</li>
 <li><strong>Apply for bail</strong> on the merits at any stage, and for default bail on the first day after the 60 or 90 days if no charge sheet is filed.</li>
 </ol>
-<h2>Time limits</h2>
+<h2>What time limits apply to police and judicial custody?</h2>
 <ul>
 <li><strong>24 hours</strong> from arrest to production, excluding journey time (Section 58).</li>
 <li><strong>15 days</strong> of police custody in total, within the first 40 or 60 days (Section 187(2)).</li>
@@ -12960,7 +12960,7 @@ Enrolment No.: [Enrolment number]</pre>
 <li><strong>7 days</strong> on an Executive Magistrate\'s order (Section 187(6)).</li>
 <li><strong>After the charge sheet,</strong> remand is under Section 346(2), for not more than fifteen days at a time.</li>
 </ul>
-<h2>Rules to remember</h2>
+<h2>What should you remember about police and judicial custody?</h2>
 <ul>
 <li><strong>Police custody is the exception.</strong> The Magistrate must record reasons, and the accused must be produced in person.</li>
 <li><strong>The fifteen days need not be continuous.</strong> How courts apply the 40-day and 60-day windows is still being worked out; check the latest Supreme Court position.</li>
@@ -12995,7 +12995,7 @@ Enrolment No.: [Enrolment number]</pre>
     answer:
       'Plea bargaining under Chapter XXIII of the BNSS (Sections 289 to 300; old Sections 265A to 265L CrPC) lets an accused facing an offence punishable with up to seven years apply, within thirty days of framing of charge, for a mutually satisfactory disposition. It does not apply to offences affecting the socio-economic condition of the country, or committed against a woman or a child. The judgment is final.',
     body: `
-<h2>Chapter XXIII at a glance</h2>
+<h2>What does Chapter XXIII of the BNSS provide?</h2>
 <table>
 <tr><th>Section</th><th>What it says</th><th>Old CrPC</th></tr>
 <tr><td>289</td><td>Applies where a police report under Section 193, or a complaint on which the Magistrate has examined the complainant under Section 223 and issued process under Section 227, alleges an offence not punishable with death, life imprisonment or imprisonment above seven years. It does not apply where the offence affects the socio-economic condition of the country (as notified by the Central Government) or is committed against a woman or a child.</td><td>265A</td></tr>
@@ -13006,14 +13006,14 @@ Enrolment No.: [Enrolment number]</pre>
 <tr><td>294 and 295</td><td>Judgment in open court. It is final, and no appeal lies except a special leave petition under Article 136 and a writ petition under Articles 226 and 227 of the Constitution.</td><td>265F and 265G</td></tr>
 <tr><td>296 to 300</td><td>The court\'s powers; set-off of detention already undergone under Section 468; overriding effect of the chapter; statements in the application not to be used for any other purpose; no application to a child under the Juvenile Justice (Care and Protection of Children) Act, 2015.</td><td>265H to 265L</td></tr>
 </table>
-<h2>The sentence (Section 293)</h2>
+<h2>What sentence can be given under Section 293?</h2>
 <table>
 <tr><th>Offence</th><th>Sentence</th><th>First-time offender</th></tr>
 <tr><td>Minimum punishment provided</td><td>Half of the minimum</td><td>One-fourth of the minimum</td></tr>
 <tr><td>No minimum provided</td><td>One-fourth of the punishment provided or extendable</td><td>One-sixth of the punishment provided or extendable</td></tr>
 </table>
 <p>The reductions for a first-time offender, one who has not been convicted of any offence in the past, are new in the BNSS.</p>
-<h2>Plea bargaining in practice</h2>
+<h2>How does plea bargaining work in practice?</h2>
 <ol>
 <li><strong>Check eligibility.</strong> Every offence charged must carry not more than seven years. Check the Central Government notification on socio-economic offences, whether the victim is a woman or a child, and the client\'s record for a past conviction for the same offence.</li>
 <li><strong>Mark the 30 days</strong> from the date of framing of charge. Where no formal charge is framed, as in a summons case, check how your High Court applies the time limit.</li>
@@ -13022,13 +13022,13 @@ Enrolment No.: [Enrolment number]</pre>
 <li><strong>Work out the disposition</strong> within the sixty days, including compensation and case expenses for the victim.</li>
 <li><strong>Argue sentence</strong> on the report: probation first, then the reduced sentence for the category.</li>
 </ol>
-<h2>Time limits</h2>
+<h2>What time limits apply to plea bargaining?</h2>
 <ul>
 <li><strong>Application:</strong> within thirty days from the date of framing of charge (Section 290(1)). The CrPC set no period.</li>
 <li><strong>Working out the disposition:</strong> not more than sixty days from the court\'s order (Section 290(4)(a)).</li>
 <li><strong>Set-off:</strong> detention already undergone is set off against the sentence (Section 297).</li>
 </ul>
-<h2>Rules to remember</h2>
+<h2>What should you remember about plea bargaining?</h2>
 <ul>
 <li><strong>Offences against a woman or a child are out,</strong> whatever the punishment.</li>
 <li><strong>The admission stays inside the chapter.</strong> Statements in the application cannot be used for any other purpose (Section 299).</li>
@@ -13063,7 +13063,7 @@ Enrolment No.: [Enrolment number]</pre>
     answer:
       'A charge sheet is the police report under Section 193(3) of the BNSS (old Section 173 CrPC), sent to the Magistrate after investigation. It states the parties, the information, the witnesses, whether an offence appears to have been committed and by whom, and whether the accused is in custody or on bail. The Magistrate takes cognizance on it under Section 210(1)(b). Further investigation stays open under Section 193(9).',
     body: `
-<h2>Section 193 BNSS at a glance</h2>
+<h2>What does Section 193 BNSS say?</h2>
 <table>
 <tr><th>Sub-section</th><th>What it says</th><th>Old CrPC</th></tr>
 <tr><td>193(1)</td><td>Every investigation shall be completed without unnecessary delay.</td><td>173(1)</td></tr>
@@ -13075,14 +13075,14 @@ Enrolment No.: [Enrolment number]</pre>
 <tr><td>193(7) and (8)</td><td>The officer may ask the Magistrate to exclude irrelevant or sensitive parts of statements, and files indexed copies for supply to the accused under Section 230. Supply by electronic communication counts as service.</td><td>173(6) and (7)</td></tr>
 <tr><td>193(9)</td><td>Further investigation is not barred after the report is filed; further evidence goes to the Magistrate in a further report. Further investigation during the trial needs the permission of the court trying the case, and must be completed within ninety days, which the court may extend.</td><td>173(8), without the proviso</td></tr>
 </table>
-<h2>After the charge sheet is filed</h2>
+<h2>What happens after the charge sheet is filed?</h2>
 <ul>
 <li><strong>Cognizance:</strong> the Magistrate may take cognizance on a police report, submitted in any mode including electronic mode (Section 210(1)(b), old 190(1)(b)).</li>
 <li><strong>Copies:</strong> the Magistrate must supply the police report, the FIR, the statements and the documents to the accused, and to the victim if represented by an advocate, within fourteen days of the accused\'s production or appearance (Section 230).</li>
 <li><strong>Discharge:</strong> the accused may then seek a discharge within sixty days, under Section 262 in a warrant case or Section 250 in a sessions case after committal.</li>
 <li><strong>Closure report:</strong> where the police find the evidence deficient, the accused is released on a bond or bail bond (Section 189) and the report says so. The Magistrate may accept it, take cognizance anyway or direct further investigation. Check the latest Supreme Court position on hearing the informant first.</li>
 </ul>
-<h2>Using the charge sheet in practice</h2>
+<h2>How do you use the charge sheet in practice?</h2>
 <ol>
 <li><strong>Count from the first remand.</strong> If the charge sheet is not filed within 60 days, or 90 days for offences punishable with death, life imprisonment or ten years or more, the accused can claim default bail under Section 187(3).</li>
 <li><strong>Check the report is complete.</strong> Compare it with the clauses of Section 193(3)(i) and the documents required by Section 193(6). Whether an incomplete charge sheet defeats default bail is a question to check against the latest Supreme Court position.</li>
@@ -13090,7 +13090,7 @@ Enrolment No.: [Enrolment number]</pre>
 <li><strong>Collect the copies</strong> under Section 230 and note the date, which starts the sixty days for discharge in a warrant case.</li>
 <li><strong>Watch for further reports</strong> under Section 193(9). In the trial court, further investigation needs the court\'s permission, so oppose an application that has no new material behind it.</li>
 </ol>
-<h2>Time limits</h2>
+<h2>What time limits apply to a charge sheet?</h2>
 <ul>
 <li><strong>Two months</strong> to complete investigation of the listed sexual offences (Section 193(2)).</li>
 <li><strong>Ninety days</strong> to inform the informant or victim of progress (Section 193(3)(ii)).</li>
@@ -13099,7 +13099,7 @@ Enrolment No.: [Enrolment number]</pre>
 <li><strong>Ninety days,</strong> extendable by the court, for further investigation during the trial (proviso to Section 193(9)).</li>
 <li><strong>Bar to cognizance:</strong> for offences punishable with up to three years, the periods in Section 514 apply, counted to the date the information was recorded under Section 173 (Explanation to Section 514).</li>
 </ul>
-<h2>Rules to remember</h2>
+<h2>What should you remember about a charge sheet?</h2>
 <ul>
 <li><strong>The ninety-day limit on further investigation applies during the trial.</strong> Before the trial begins, Section 193(9) sets no period.</li>
 <li><strong>The victim has a right to be told of progress,</strong> not only the first informant.</li>
@@ -13134,7 +13134,7 @@ Enrolment No.: [Enrolment number]</pre>
     answer:
       'An appeal is a right given by statute: a first appeal under Section 96 CPC, or an appeal from conviction under Section 415 BNSS (Section 374 CrPC), reopens facts and law. A revision is a supervisory power, not a right. Under Section 115 CPC it lies only where no appeal lies, on errors of jurisdiction or material irregularity. Revision is due within 90 days (Article 131, Limitation Act, 1963).',
     body: `
-<h2>Appeal and revision compared</h2>
+<h2>How do an appeal and a revision compare?</h2>
 <table>
 <tr><th>Point</th><th>Appeal</th><th>Revision</th></tr>
 <tr><td>Nature</td><td>A right, but only where a statute gives one. No criminal appeal lies except as the Sanhita or another law provides (Section 413 BNSS).</td><td>A supervisory power the superior court may use at its discretion. In a criminal revision no party has a right to be heard, though the court may hear any party (Section 444 BNSS).</td></tr>
@@ -13142,7 +13142,7 @@ Enrolment No.: [Enrolment number]</pre>
 <tr><td>When it lies</td><td>Against the decrees, sentences and orders a statute makes appealable</td><td>Civil: only where no appeal lies (Section 115(2) CPC). Criminal: not against an interlocutory order (Section 438(2) BNSS).</td></tr>
 <tr><td>Limitation</td><td>Civil: 90 days to a High Court, 30 days to any other court (Article 116). Criminal: 60 days to a High Court, 30 days to any other court (Article 115).</td><td>90 days from the decree, order or sentence (Article 131)</td></tr>
 </table>
-<h2>Civil routes (CPC, 1908)</h2>
+<h2>What are the civil routes under the CPC?</h2>
 <table>
 <tr><th>Route</th><th>Provision</th><th>What it lies against</th></tr>
 <tr><td>First appeal</td><td>Section 96, Order XLI</td><td>Every decree passed by a court in its original jurisdiction, including an ex parte decree. No appeal lies from a decree passed with the consent of parties (Section 96(3)). In a suit of the kind triable by a Court of Small Causes, where the subject-matter does not exceed Rs. 10,000, an appeal lies only on a question of law (Section 96(4)).</td></tr>
@@ -13150,7 +13150,7 @@ Enrolment No.: [Enrolment number]</pre>
 <tr><td>Appeal from orders</td><td>Section 104, Order XLIII Rule 1</td><td>Only the orders listed there, and no others unless a law expressly provides. No appeal lies from an order passed in such an appeal (Section 104(2)).</td></tr>
 <tr><td>Revision</td><td>Section 115</td><td>A case decided by a court subordinate to the High Court in which no appeal lies to the High Court or to any subordinate court.</td></tr>
 </table>
-<h2>The limits on a civil revision (Section 115 CPC)</h2>
+<h2>What limits apply to a civil revision under Section 115?</h2>
 <ul>
 <li><strong>Three grounds only.</strong> The subordinate court exercised a jurisdiction not vested in it by law, failed to exercise a jurisdiction so vested, or acted in the exercise of its jurisdiction illegally or with material irregularity.</li>
 <li><strong>The proviso.</strong> An order made, or an order deciding an issue, in the course of a suit or proceeding can be varied or reversed only if, had it been made in the applicant's favour, it would have finally disposed of the suit or proceeding.</li>
@@ -13158,7 +13158,7 @@ Enrolment No.: [Enrolment number]</pre>
 <li><strong>No automatic stay.</strong> A revision does not stay the suit or proceeding unless the High Court stays it (Section 115(3)).</li>
 <li><strong>Local amendments.</strong> Some States have amended Section 115, so check the amendment in force in your State.</li>
 </ul>
-<h2>Criminal routes (BNSS, 2023)</h2>
+<h2>What are the criminal routes under the BNSS?</h2>
 <table>
 <tr><th>Route</th><th>Provision</th><th>The rule</th></tr>
 <tr><td>Appeal from conviction</td><td>Section 415 (Section 374 CrPC)</td><td>From a High Court trial in its extraordinary original criminal jurisdiction, to the Supreme Court. From a trial by a Sessions Judge or Additional Sessions Judge, or any trial where a sentence of more than seven years is passed, to the High Court. From a Magistrate of the first or second class, to the Court of Session.</td></tr>
@@ -13168,7 +13168,7 @@ Enrolment No.: [Enrolment number]</pre>
 <tr><td>Finality at the Sessions Court</td><td>Section 440(3)</td><td>Where a person applies to the Sessions Judge, that decision is final for that person, and no further revision at that person's instance is entertained by the High Court or any other court.</td></tr>
 <tr><td>High Court's revision powers</td><td>Section 442 (Section 401 CrPC)</td><td>The High Court may use the powers of an appellate court, but cannot convert an acquittal into a conviction (Section 442(3)). Where an appeal lies and none is brought, no revision is entertained at the instance of the party who could have appealed (Section 442(4)). A revision filed in the mistaken belief that no appeal lay may be treated as an appeal (Section 442(5)).</td></tr>
 </table>
-<h2>How to choose in practice</h2>
+<h2>How do you choose in practice?</h2>
 <ol>
 <li><strong>Check whether an appeal lies.</strong> Look for an express provision: Section 96, 100 or 104 with Order XLIII in civil cases, or Sections 415 to 419 BNSS in criminal cases.</li>
 <li><strong>If an appeal lies, file the appeal.</strong> A civil revision is barred (Section 115(2) CPC), and in criminal cases the party who could have appealed cannot revise instead (Section 442(4) BNSS).</li>
@@ -13177,14 +13177,14 @@ Enrolment No.: [Enrolment number]</pre>
 <li><strong>Pick one criminal revisional forum.</strong> Going to the Sessions Judge closes the High Court revision for the same person (Sections 438(3) and 440(3) BNSS).</li>
 <li><strong>Ask for interim relief</strong> if needed. A civil revision does not stay the suit by itself, and a criminal revisional court may suspend the sentence or order while it examines the record (Section 438(1) BNSS).</li>
 </ol>
-<h2>Limitation</h2>
+<h2>How does limitation apply to revision and appeal?</h2>
 <ul>
 <li><strong>Article 116, Limitation Act, 1963:</strong> an appeal under the CPC, 90 days to a High Court and 30 days to any other court, from the date of the decree or order. This covers first appeals, second appeals and appeals from orders.</li>
 <li><strong>Article 115:</strong> a criminal appeal from a conviction, 60 days to a High Court and 30 days to any other court, from the date of the sentence or order; 30 days from a sentence of death.</li>
 <li><strong>Article 131:</strong> a civil or criminal revision, 90 days from the decree, order or sentence sought to be revised.</li>
 <li><strong>Exclusions and delay:</strong> the day of the order and the time taken to get a copy are left out (Section 12), and delay can be condoned on sufficient cause (Section 5).</li>
 </ul>
-<h2>Rules to remember</h2>
+<h2>What should you remember about revision and appeal?</h2>
 <ul>
 <li><strong>Appeal first.</strong> Where an appeal lies, revision is not the remedy.</li>
 <li><strong>A second appeal needs a substantial question of law,</strong> stated in the memorandum.</li>
@@ -13220,7 +13220,7 @@ Enrolment No.: [Enrolment number]</pre>
     answer:
       'Under Order XXXVII of the Code of Civil Procedure, 1908, a suit on a bill of exchange, hundi or promissory note, or for a debt or liquidated demand on a written contract, enactment or guarantee, may be filed as a summary suit. The defendant must appear within 10 days of service, then seek leave to defend within 10 days of the summons for judgment, or the plaintiff gets judgment.',
     body: `
-<h2>The stages of a summary suit (Order XXXVII, CPC, 1908)</h2>
+<h2>What are the stages of a summary suit?</h2>
 <table>
 <tr><th>Stage</th><th>Provision</th><th>The rule</th></tr>
 <tr><td>Courts</td><td>Rule 1(1)</td><td>High Courts, City Civil Courts, Courts of Small Causes and other courts. For the other courts, the High Court may by notification restrict or vary the categories of suits the Order covers.</td></tr>
@@ -13234,14 +13234,14 @@ Enrolment No.: [Enrolment number]</pre>
 <tr><td>Judgment</td><td>Rule 3(6)</td><td>If no leave is sought, or leave is refused, the plaintiff is entitled to judgment at once. If leave is granted on a condition such as security, and the condition is not met in time, the plaintiff is entitled to judgment at once.</td></tr>
 <tr><td>Setting aside the decree</td><td>Rule 4</td><td>After decree, the court may, under special circumstances, set aside the decree, stay or set aside execution if needed, and give the defendant leave to appear and defend, on terms.</td></tr>
 </table>
-<h2>When leave to defend is granted or refused (Rule 3(5))</h2>
+<h2>When is leave to defend granted or refused, under Rule 3(5)?</h2>
 <ul>
 <li><strong>Unconditional or on terms.</strong> Leave may be granted unconditionally or on terms the court finds just.</li>
 <li><strong>Refusal.</strong> Leave shall not be refused unless the court is satisfied that the facts disclosed do not indicate a substantial defence, or that the intended defence is frivolous or vexatious.</li>
 <li><strong>Admitted amount.</strong> Where the defendant admits part of the claim, leave is not granted unless the admitted amount is deposited in court.</li>
 <li><strong>Delay.</strong> The court may excuse delay in entering appearance or applying for leave to defend, for sufficient cause (Rule 3(7)).</li>
 </ul>
-<h2>How it works in practice</h2>
+<h2>How does a summary suit work in practice?</h2>
 <ol>
 <li><strong>Check that the claim fits Rule 1(2).</strong> A claim for unliquidated damages, or one mixed with other reliefs, does not.</li>
 <li><strong>Draft the plaint</strong> with the Rule 2(1) averments and inscription, and file the instrument or contract.</li>
@@ -13251,14 +13251,14 @@ Enrolment No.: [Enrolment number]</pre>
 <li><strong>Comply with conditions.</strong> If leave is conditional, deposit or give security within the time fixed, or judgment follows.</li>
 <li><strong>After a decree,</strong> the defendant may apply under Rule 4, showing special circumstances, with a defence on the merits.</li>
 </ol>
-<h2>Limitation and time limits</h2>
+<h2>What time limits apply to a summary suit?</h2>
 <ul>
 <li><strong>The suit itself:</strong> the summary procedure does not change the limitation period for the claim. It is the same as for an ordinary money suit under the matching article of the Schedule to the Limitation Act, 1963.</li>
 <li><strong>Appearance:</strong> 10 days from service of the summons (Rule 3(1)).</li>
 <li><strong>Leave to defend:</strong> 10 days from service of the summons for judgment (Rule 3(5)). Delay may be excused for sufficient cause (Rule 3(7)).</li>
 <li><strong>Rule 4 application:</strong> no article of the Schedule names it. Apply without delay, and check the latest Supreme Court position on which article governs.</li>
 </ul>
-<h2>Rules to remember</h2>
+<h2>What should you remember about a summary suit?</h2>
 <ul>
 <li><strong>Two separate 10 days:</strong> one to appear, one to seek leave after the summons for judgment.</li>
 <li><strong>No appearance means a decree</strong> on the plaint, executable at once (Rule 2(3)).</li>
@@ -13292,7 +13292,7 @@ Enrolment No.: [Enrolment number]</pre>
     answer:
       'Under Section 114 and Order XLVII Rule 1 of the Code of Civil Procedure, 1908, a party may ask the court that passed a decree or order to review it, on discovery of new evidence despite due diligence, an error apparent on the face of the record, or any other sufficient reason. The same judge hears it if available (Rule 5). File within 30 days (Article 124, Limitation Act, 1963).',
     body: `
-<h2>Review at a glance (CPC, 1908)</h2>
+<h2>What does the CPC say about review?</h2>
 <table>
 <tr><th>Point</th><th>Provision</th><th>The rule</th></tr>
 <tr><td>Who may apply</td><td>Section 114, Order XLVII Rule 1(1)</td><td>A person aggrieved by a decree or order from which an appeal is allowed but none has been preferred, by a decree or order from which no appeal is allowed, or by a decision on a reference from a Court of Small Causes.</td></tr>
@@ -13304,7 +13304,7 @@ Enrolment No.: [Enrolment number]</pre>
 <tr><td>Rejection</td><td>Rule 7(1)</td><td>An order rejecting the application is not appealable. An order granting it may be objected to at once by appeal, or in the appeal from the final decree or order.</td></tr>
 <tr><td>No second review</td><td>Rule 9</td><td>No application to review an order made on a review application, or a decree or order passed on review, is entertained.</td></tr>
 </table>
-<h2>Review and appeal compared</h2>
+<h2>How do review and appeal compare?</h2>
 <table>
 <tr><th>Point</th><th>Review</th><th>Appeal</th></tr>
 <tr><td>Forum</td><td>The same court, usually the same judge</td><td>A higher court</td></tr>
@@ -13313,7 +13313,7 @@ Enrolment No.: [Enrolment number]</pre>
 <tr><td>Limitation</td><td>30 days (Article 124)</td><td>90 days to a High Court, 30 days to any other court (Article 116)</td></tr>
 <tr><td>Further challenge</td><td>Rejection is not appealable (Rule 7); no review of a review (Rule 9)</td><td>Second appeal or further remedies as the law allows</td></tr>
 </table>
-<h2>How it works in practice</h2>
+<h2>How does a review petition work in practice?</h2>
 <ol>
 <li><strong>Decide between review and appeal early.</strong> If you have already preferred an appeal, Rule 1(1)(a) does not let you seek review of the same decree or order.</li>
 <li><strong>Name the ground precisely.</strong> An error must be apparent on the face of the record, not one that needs a long argument to find. New evidence needs proof that it could not be found or produced earlier with due diligence.</li>
@@ -13322,14 +13322,14 @@ Enrolment No.: [Enrolment number]</pre>
 <li><strong>Serve the other side.</strong> The court cannot grant review without notice to the opposite party (Rule 4(2)).</li>
 <li><strong>If granted,</strong> the court rehears the matter or makes such order as it thinks fit (Rule 8).</li>
 </ol>
-<h2>Limitation</h2>
+<h2>How does limitation apply to a review petition?</h2>
 <ul>
 <li><strong>Article 124, Limitation Act, 1963:</strong> 30 days from the date of the decree or order, for a review of judgment by a court other than the Supreme Court.</li>
 <li><strong>Exclusions:</strong> the day of the decree or order and the time taken to get a copy are left out (Section 12).</li>
 <li><strong>Delay:</strong> Section 5 applies, so the court may admit a late review application on sufficient cause.</li>
 <li><strong>Dismissal for default:</strong> a review dismissed for default may be restored within 30 days (Article 122).</li>
 </ul>
-<h2>Rules to remember</h2>
+<h2>What should you remember about a review petition?</h2>
 <ul>
 <li><strong>Review is not an appeal in disguise.</strong> Rearguing the merits is not a ground.</li>
 <li><strong>A later change in the law</strong> by a superior court in another case is not a ground (Explanation to Rule 1).</li>
@@ -13365,7 +13365,7 @@ Enrolment No.: [Enrolment number]</pre>
     answer:
       'Under Section 24 of the Code of Civil Procedure, 1908, the High Court or District Court may, on a party\'s application after notice, or on its own motion, transfer or withdraw any suit, appeal or proceeding at any stage. The Supreme Court transfers civil cases between States (Section 25). Criminal cases are transferred under Sections 446 to 448 BNSS (Sections 406 to 408 CrPC).',
     body: `
-<h2>Who can transfer, and under what</h2>
+<h2>Which court can transfer a case, and under which provision?</h2>
 <table>
 <tr><th>Court</th><th>Provision</th><th>The power</th></tr>
 <tr><td>High Court or District Court (civil)</td><td>Section 24 CPC</td><td>On a party's application, after notice to the parties and hearing those who wish to be heard, or of its own motion without notice, at any stage: transfer a suit, appeal or proceeding pending before it to a competent subordinate court, or withdraw one from a subordinate court and try it, transfer it to another competent subordinate court, or send it back.</td></tr>
@@ -13374,14 +13374,14 @@ Enrolment No.: [Enrolment number]</pre>
 <tr><td>High Court (criminal)</td><td>Section 447 BNSS (Section 407 CrPC)</td><td>Where a fair and impartial inquiry or trial cannot be had in a subordinate court, a question of law of unusual difficulty is likely to arise, or a transfer is required by the Sanhita, will serve the general convenience of the parties or witnesses, or is expedient for the ends of justice.</td></tr>
 <tr><td>Sessions Judge (criminal)</td><td>Section 448 BNSS (Section 408 CrPC)</td><td>If expedient for the ends of justice, transfer a case from one criminal court to another within the sessions division.</td></tr>
 </table>
-<h2>Grounds courts look at</h2>
+<h2>What grounds do courts look at?</h2>
 <ul>
 <li><strong>A fair trial.</strong> A reasonable apprehension, based on facts, that a fair and impartial hearing cannot be had. A bare allegation against the judge is not enough.</li>
 <li><strong>Convenience.</strong> Where the parties and witnesses live, the distance and cost of travel, and the balance of convenience between the parties. In matrimonial cases courts often weigh the convenience of the wife.</li>
 <li><strong>Related cases.</strong> Connected suits or cases on the same facts pending in different courts, where a joint trial avoids conflicting decisions.</li>
 <li><strong>Jurisdiction.</strong> A civil suit may be transferred even from a court which has no jurisdiction to try it (Section 24(5) CPC).</li>
 </ul>
-<h2>Notice and procedure</h2>
+<h2>What notice and procedure apply?</h2>
 <ul>
 <li><strong>Civil:</strong> an order on a party's application is made only after notice to the parties (Sections 24(1) and 25(1) CPC). The receiving court may retry the case or proceed from where it was transferred, subject to the order (Section 24(2)).</li>
 <li><strong>Criminal, High Court:</strong> the application is by motion with an affidavit, except by the Advocate-General. An accused applicant must give the Public Prosecutor written notice with the grounds, and no order on merits is made until at least 24 hours after that notice (Section 447(3) and (5) BNSS).</li>
@@ -13389,7 +13389,7 @@ Enrolment No.: [Enrolment number]</pre>
 <li><strong>Stay:</strong> the High Court may stay the proceedings below while a criminal transfer application is pending, without affecting the power of remand (Section 447(6) BNSS).</li>
 <li><strong>Costs:</strong> a frivolous or vexatious application may be dismissed with compensation to the opposing party (Section 25(4) CPC, Sections 446(3) and 447(7) BNSS).</li>
 </ul>
-<h2>How it works in practice</h2>
+<h2>How does transferring a case work in practice?</h2>
 <ol>
 <li><strong>Pick the right forum.</strong> Within a district, the District Court; across districts in one State, the High Court; across States, the Supreme Court. In criminal cases within one sessions division, go to the Sessions Judge first.</li>
 <li><strong>Plead facts, not feelings.</strong> Give dates, distances, the stage of the case, and the specific events behind any apprehension, on affidavit.</li>
@@ -13397,13 +13397,13 @@ Enrolment No.: [Enrolment number]</pre>
 <li><strong>Ask for interim stay</strong> of the proceedings below if the next hearing is near.</li>
 <li><strong>Inform the trial court</strong> once the transfer order is made, and appear before the receiving court.</li>
 </ol>
-<h2>Time limits</h2>
+<h2>What time limits apply to transferring a case?</h2>
 <ul>
 <li><strong>No article of the Schedule to the Limitation Act, 1963</strong> fixes a period for a transfer application. Section 24 allows transfer at any stage.</li>
 <li><strong>Apply as soon as the ground arises.</strong> Under Section 22 CPC, where a suit could be filed in more than one court, a defendant seeking transfer must apply at the earliest opportunity, and in all cases where issues are settled, at or before settlement.</li>
 <li><strong>Criminal notice:</strong> at least 24 hours between notice to the Public Prosecutor and the hearing on merits (Section 447(5) BNSS).</li>
 </ul>
-<h2>Rules to remember</h2>
+<h2>What should you remember about transferring a case?</h2>
 <ul>
 <li><strong>Section 24 is for courts within the same State;</strong> across States, use Section 25 CPC or Section 446 BNSS.</li>
 <li><strong>The court may act on its own motion</strong> under Section 24, without notice.</li>
@@ -13438,7 +13438,7 @@ Enrolment No.: [Enrolment number]</pre>
     answer:
       'Under Order VIII Rule 6 of the Code of Civil Procedure, 1908, a defendant in a money suit may set off an ascertained sum legally recoverable from the plaintiff, within the court\'s pecuniary limits. Under Rule 6A, a defendant may raise a counter-claim on any cause of action accruing before the defence is delivered or the time for it expires. A counter-claim is treated as a plaint (Rule 6A(4)).',
     body: `
-<h2>Set-off and counter-claim compared (Order VIII, CPC, 1908)</h2>
+<h2>How do set-off and counter-claim compare?</h2>
 <table>
 <tr><th>Point</th><th>Set-off (Rule 6)</th><th>Counter-claim (Rule 6A)</th></tr>
 <tr><td>Kind of suit</td><td>Only a suit for the recovery of money</td><td>Any suit</td></tr>
@@ -13450,7 +13450,7 @@ Enrolment No.: [Enrolment number]</pre>
 <tr><td>Effect</td><td>Same effect as a plaint in a cross-suit, so one judgment covers both (Rule 6(2))</td><td>Same effect as a cross-suit (Rule 6A(2)), and treated as a plaint (Rule 6A(4))</td></tr>
 <tr><td>Reply</td><td>The rules on written statements apply to the answer (Rule 6(3))</td><td>The plaintiff may file a written statement within the time the court fixes (Rule 6A(3))</td></tr>
 </table>
-<h2>Counter-claim: the supporting rules</h2>
+<h2>What rules support a counter-claim?</h2>
 <ul>
 <li><strong>Treated as a plaint (Rule 6A(4)).</strong> The rules on plaints govern it, so it needs the particulars of a plaint, a valuation and a prayer.</li>
 <li><strong>Exclusion (Rule 6C).</strong> The plaintiff may, before issues are settled on the counter-claim, ask the court to exclude it and leave it to a separate suit.</li>
@@ -13459,7 +13459,7 @@ Enrolment No.: [Enrolment number]</pre>
 <li><strong>Balance (Rule 6F).</strong> Where a set-off or counter-claim is established and a balance is due to either party, the court may give judgment for that balance.</li>
 <li><strong>Reply rules (Rule 6G).</strong> The rules on written statements apply to the written statement in answer to a counter-claim.</li>
 </ul>
-<h2>How it works in practice</h2>
+<h2>How does set-off and counter-claim work in practice?</h2>
 <ol>
 <li><strong>Decide which you need.</strong> A fixed, recoverable debt in a money suit suits a set-off. Anything else, such as damages or a claim to property, needs a counter-claim.</li>
 <li><strong>Plead it in the written statement</strong> under a separate heading, and say expressly that it is a set-off or a counter-claim.</li>
@@ -13467,13 +13467,13 @@ Enrolment No.: [Enrolment number]</pre>
 <li><strong>Pay court fee.</strong> A counter-claim is valued and stamped like a plaint under the court-fee law of your State. Check the State Act for whether fee is also payable on a set-off.</li>
 <li><strong>Plaintiff: file the reply</strong> to the counter-claim within the time the court fixes, or risk judgment under Rule 6E.</li>
 </ol>
-<h2>Limitation</h2>
+<h2>How does limitation apply to set-off and counter-claim?</h2>
 <ul>
 <li><strong>Section 3(2)(b), Limitation Act, 1963:</strong> a set-off or counter-claim is treated as a separate suit. A set-off is deemed instituted on the same date as the suit in which it is pleaded. A counter-claim is deemed instituted on the date it is made in court.</li>
 <li><strong>So check the period</strong> for the defendant's own claim under the matching article of the Schedule, counted to that deemed date.</li>
 <li><strong>Written statement time:</strong> the counter-claim goes in with the written statement, which is due within 30 days of service of summons, extendable for reasons up to 90 days (Order VIII Rule 1).</li>
 </ul>
-<h2>Rules to remember</h2>
+<h2>What should you remember about set-off and counter-claim?</h2>
 <ul>
 <li><strong>Set-off is for money suits and ascertained sums only.</strong> An uncertain or disputed amount needs a counter-claim.</li>
 <li><strong>Both must stay within the court's pecuniary limits.</strong></li>
@@ -13508,7 +13508,7 @@ Enrolment No.: [Enrolment number]</pre>
     answer:
       'Under Section 106 of the Transfer of Property Act, 1882, a lease for agricultural or manufacturing purposes is deemed a lease from year to year, ended by six months\' notice. Any other lease is month to month, ended by fifteen days\' notice. A contract, local law or usage can say otherwise. The period runs from receipt, and the notice must be written, signed and posted or delivered.',
     body: `
-<h2>Section 106 at a glance</h2>
+<h2>What does Section 106 TPA say?</h2>
 <table>
 <tr><th>Sub-section</th><th>What it says</th><th>Before the 2002 amendment</th></tr>
 <tr><td>106(1)</td><td>In the absence of a contract or local law or usage to the contrary, a lease of immovable property for agricultural or manufacturing purposes is deemed a lease from year to year, terminable by the lessor or the lessee by six months' notice. A lease for any other purpose is deemed a lease from month to month, terminable by either side by fifteen days' notice.</td><td>Same periods, but the notice had to expire with the end of a year, or of a month, of the tenancy.</td></tr>
@@ -13516,13 +13516,13 @@ Enrolment No.: [Enrolment number]</pre>
 <tr><td>106(3)</td><td>A notice is not invalid merely because the period stated in it falls short of the period in sub-section (1), where the suit or proceeding is filed after that period has expired.</td><td>No provision</td></tr>
 <tr><td>106(4)</td><td>The notice must be in writing and signed by or on behalf of the person giving it. It must be sent by post to the party to be bound, or tendered or delivered personally to that party or to one of his family or servants at his residence. If tender or delivery is not practicable, it may be affixed to a conspicuous part of the property.</td><td>The same requirements were in the body of the section.</td></tr>
 </table>
-<h2>When Section 106 does not decide the period</h2>
+<h2>When does Section 106 not decide the period?</h2>
 <ul>
 <li><strong>A contract to the contrary:</strong> a lease deed with its own notice clause governs. A lease for a fixed term ends when the term expires (Section 111(a)), without a notice to quit.</li>
 <li><strong>Local law:</strong> where a State rent control Act covers the building, it overrides Section 106. The landlord can evict only on the grounds, and before the forum, that the Act provides.</li>
 <li><strong>Usage:</strong> a proved local usage on notice periods also displaces the default.</li>
 </ul>
-<h2>Serving a notice to quit in practice</h2>
+<h2>How do you serve a notice to quit in practice?</h2>
 <ol>
 <li><strong>Read the lease and the State rent law first.</strong> Decide whether the default period applies at all.</li>
 <li><strong>Fix the purpose of the lease.</strong> Agricultural or manufacturing means six months; residential, commercial and every other purpose means fifteen days.</li>
@@ -13532,14 +13532,14 @@ Enrolment No.: [Enrolment number]</pre>
 <li><strong>Do not accept rent</strong> for any period after the notice expires. That can waive the notice (Section 113).</li>
 <li><strong>File the suit for possession</strong> only after the period has run from receipt.</li>
 </ol>
-<h2>Time limits</h2>
+<h2>What time limits apply to a notice to quit?</h2>
 <ul>
 <li><strong>Fifteen days or six months</strong> from the date of receipt (Section 106(1) and (2)). Exclude the day of receipt (Section 9, General Clauses Act, 1897).</li>
 <li><strong>Service by post</strong> is presumed effected when the letter would be delivered in the ordinary course of post, if it was properly addressed, prepaid and sent by registered post, unless the contrary is proved (Section 27, General Clauses Act, 1897).</li>
 <li><strong>Suit for possession:</strong> twelve years from when the tenancy is determined (Article 67, Limitation Act, 1963).</li>
 <li><strong>Mesne profits:</strong> three years from when the profits are received (Article 51, Limitation Act, 1963).</li>
 </ul>
-<h2>Rules to remember</h2>
+<h2>What should you remember about a notice to quit?</h2>
 <ul>
 <li><strong>Receipt, not dispatch,</strong> starts the period.</li>
 <li><strong>A short notice is saved</strong> only if the suit is filed after the full statutory period from receipt (Section 106(3)).</li>
@@ -13575,7 +13575,7 @@ Enrolment No.: [Enrolment number]</pre>
     answer:
       'Under Section 483(3) of the BNSS (old Section 439(2) CrPC), a High Court or Court of Session may direct that any person released on bail under Chapter XXXV be arrested and committed to custody. Under Section 480(5) (old Section 437(5)), a court that granted bail under Section 480(1) or (2) may do the same. Usual grounds are misuse of liberty, witness tampering and breach of conditions.',
     body: `
-<h2>The cancellation powers at a glance</h2>
+<h2>What powers to cancel bail does the BNSS give?</h2>
 <table>
 <tr><th>Provision</th><th>Which court</th><th>What it allows</th><th>Old CrPC</th></tr>
 <tr><td>480(5)</td><td>The court that released the person on bail under Section 480(1) or (2)</td><td>If it considers it necessary, direct that the person be arrested and commit him to custody.</td><td>437(5)</td></tr>
@@ -13584,7 +13584,7 @@ Enrolment No.: [Enrolment number]</pre>
 <tr><td>478(2)</td><td>The court in a bailable offence</td><td>Refuse bail on a later occasion in the same case where the person failed to keep the conditions of the bond as to time and place of attendance.</td><td>436(2)</td></tr>
 <tr><td>492</td><td>The police officer or court before whom the bond was executed</td><td>Where a bond is forfeited for breach of a condition, the bonds of the person and his sureties stand cancelled, and he cannot again be released only on his own bond without sufficient cause for the failure.</td><td>446A</td></tr>
 </table>
-<h2>Grounds courts consider</h2>
+<h2>What grounds do courts consider?</h2>
 <ul>
 <li><strong>Misuse of liberty:</strong> conduct after release that shows the accused cannot be trusted with bail.</li>
 <li><strong>Tampering with evidence,</strong> or threatening, inducing or influencing witnesses.</li>
@@ -13600,14 +13600,14 @@ Enrolment No.: [Enrolment number]</pre>
 <tr><td>Forum</td><td>The court that granted bail (Section 480(5)), or the High Court or Court of Session (Section 483(3))</td><td>A superior court</td></tr>
 <tr><td>Appeal</td><td>Not an appeal</td><td>The BNSS gives no appeal against a grant of bail (Section 413). Some special Acts do, for example Section 14A(2) of the Scheduled Castes and the Scheduled Tribes (Prevention of Atrocities) Act, 1989</td></tr>
 </table>
-<h2>Who may apply</h2>
+<h2>Who may apply for cancellation?</h2>
 <ul>
 <li><strong>The State,</strong> through the Public Prosecutor.</li>
 <li><strong>The complainant or informant.</strong></li>
 <li><strong>The victim,</strong> which includes the victim's guardian or legal heir (Section 2(1)(y)).</li>
 <li><strong>The court on its own,</strong> since both sections let the court act when it considers it necessary. For an application by anyone else, check the latest Supreme Court position.</li>
 </ul>
-<h2>Seeking cancellation in practice</h2>
+<h2>How do you seek cancellation in practice?</h2>
 <ol>
 <li><strong>Choose the forum:</strong> the court that granted bail, or the Court of Session or High Court under Section 483(3).</li>
 <li><strong>Plead specific facts with dates</strong> that arose after release, and attach proof: a new FIR, a witness's complaint, the order sheet showing absence.</li>
@@ -13616,12 +13616,12 @@ Enrolment No.: [Enrolment number]</pre>
 <li><strong>Pray in the alternative</strong> for stricter conditions under Section 480(3) or 483(1).</li>
 <li><strong>For the accused,</strong> answer each allegation on affidavit, with the attendance record and proof of compliance with each condition.</li>
 </ol>
-<h2>Time limits</h2>
+<h2>What time limits apply to cancellation of bail?</h2>
 <ul>
 <li><strong>No period is fixed</strong> by the BNSS for an application to cancel bail. Move promptly: delay weakens the claim that liberty is being misused.</li>
 <li><strong>Special Acts:</strong> an appeal under Section 14A of the Scheduled Castes and the Scheduled Tribes (Prevention of Atrocities) Act, 1989 lies within ninety days of the order (Section 14A(3)).</li>
 </ul>
-<h2>Rules to remember</h2>
+<h2>What should you remember about cancellation of bail?</h2>
 <ul>
 <li><strong>Cancellation is not a rehearing</strong> of the bail application. Show new circumstances, or a grant that was flawed.</li>
 <li><strong>Section 480(5) reaches only bail the court itself granted</strong> under Section 480(1) or (2). A Magistrate cannot cancel bail granted by a Court of Session or High Court.</li>
@@ -13654,7 +13654,7 @@ Enrolment No.: [Enrolment number]</pre>
     answer:
       'Under Section 63 of the Bharatiya Sakshya Adhiniyam, 2023 (old Section 65B), a computer output of an electronic record is deemed a document, admissible without the original, if the four conditions in Section 63(2) are met. A certificate in the form in the Schedule must be submitted with the record each time it is offered for admission, with Part A for the party and Part B for an expert.',
     body: `
-<h2>Section 63 BSA at a glance</h2>
+<h2>What does Section 63 BSA say?</h2>
 <table>
 <tr><th>Sub-section</th><th>What it says</th><th>Old Evidence Act</th></tr>
 <tr><td>63(1)</td><td>Information in an electronic record that is printed on paper, or stored, recorded or copied in optical or magnetic media or semiconductor memory, produced by a computer or any communication device, or otherwise stored, recorded or copied in electronic form (the "computer output"), is deemed to be a document. If the conditions are met, it is admissible without further proof or production of the original.</td><td>65B(1); semiconductor memory and communication devices are new</td></tr>
@@ -13663,7 +13663,7 @@ Enrolment No.: [Enrolment number]</pre>
 <tr><td>63(4)</td><td>A certificate must be submitted along with the electronic record at each instance it is submitted for admission. It identifies the record and how it was produced, gives particulars of the device, and deals with the conditions in Section 63(2). It is signed by the person in charge of the computer or device or the management of the activities, and an expert, to the best of their knowledge and belief, in the certificate specified in the Schedule.</td><td>65B(4): no prescribed form, no expert, and no "each instance" wording</td></tr>
 <tr><td>63(5)</td><td>Information supplied, and output produced, through any appropriate equipment, with or without human intervention, counts.</td><td>65B(5)</td></tr>
 </table>
-<h2>What counts as an electronic record</h2>
+<h2>What counts as an electronic record?</h2>
 <ul>
 <li><strong>A document</strong> includes electronic and digital records (Section 2(1)(d)). Illustration (vi) lists emails, server logs, documents on computers, laptops or smartphones, messages, websites, locational evidence and voice mail messages stored on digital devices.</li>
 <li><strong>Documentary evidence</strong> includes electronic or digital records produced for inspection, and oral evidence includes statements given electronically (Section 2(1)(e)).</li>
@@ -13671,19 +13671,19 @@ Enrolment No.: [Enrolment number]</pre>
 <li><strong>Primary evidence:</strong> Explanations 4 to 7 to Section 57 treat as primary evidence each file where a record is stored in multiple files, a record produced from proper custody unless disputed, each stored copy of a video recording, and each automated storage in a computer resource.</li>
 <li><strong>No exclusion for being electronic:</strong> an electronic or digital record is not inadmissible only because it is electronic, and has the same legal effect as other documents, subject to Section 63 (Section 61). Its contents may be proved under Section 63 (Section 62).</li>
 </ul>
-<h2>The certificate in the Schedule</h2>
+<h2>What is the certificate in the Schedule?</h2>
 <table>
 <tr><th>Part</th><th>Filled by</th><th>What it states</th></tr>
 <tr><td>Part A</td><td>The party</td><td>The device or source (computer or storage media, DVR, mobile, flash drive, CD/DVD, server, cloud or other), make and model, colour, serial number and IMEI, UIN, UID, MAC or cloud ID; that the device was under lawful control and working properly and information was regularly fed in; whether it was owned, maintained, managed or operated by the signatory; and the hash value with the algorithm used (SHA1, SHA256, MD5 or another acceptable standard), with the hash report enclosed.</td></tr>
 <tr><td>Part B</td><td>The expert</td><td>The device or source and its particulars, and the hash value with the algorithm, with the hash report enclosed. Signed with the expert's name and designation.</td></tr>
 </table>
-<h2>When the certificate is needed</h2>
+<h2>When is the certificate needed?</h2>
 <ul>
 <li><strong>Always file it</strong> when you produce a printout, screenshot, CD, DVD, pen drive or other copy of an electronic record. That is a computer output under Section 63(1).</li>
 <li><strong>Under the old Act,</strong> the certificate was held to be a condition for admitting a copy, but not needed where the original device itself was produced and proved by its owner. How that fits with the wider Explanations to Section 57, whether both Part A and Part B are needed in every case, and whether a late certificate can be allowed: check the latest Supreme Court position.</li>
 <li><strong>Proceedings pending</strong> on the date the BSA came into force continue under the Indian Evidence Act, 1872 (Section 170(2)), so Section 65B governs them.</li>
 </ul>
-<h2>Proving electronic evidence in practice</h2>
+<h2>How do you prove electronic evidence in practice?</h2>
 <ol>
 <li><strong>Identify the source:</strong> the device, account or server, who controls it, and whether you will produce the original or a copy.</li>
 <li><strong>Take the hash value</strong> when the copy is made, and keep the hash report. Record each transfer of the device or copy.</li>
@@ -13692,13 +13692,13 @@ Enrolment No.: [Enrolment number]</pre>
 <li><strong>If a third party holds the record,</strong> such as a service provider or bank, ask the court to summon the document or device (Section 94 BNSS in a criminal case; Order XVI CPC in a civil suit).</li>
 <li><strong>When opposing,</strong> compare hash values, check the device particulars, and object at the time of marking if the certificate is missing or defective.</li>
 </ol>
-<h2>Time limits</h2>
+<h2>What time limits apply to electronic evidence?</h2>
 <ul>
 <li><strong>No separate period</strong> is set for the certificate. It goes with the record each time it is submitted for admission (Section 63(4)).</li>
 <li><strong>Civil suits:</strong> documents relied on are filed with the plaint (Order VII Rule 14 CPC) or the written statement (Order VIII Rule 1A CPC), and originals are produced at or before the settlement of issues (Order XIII Rule 1 CPC).</li>
 <li><strong>Criminal cases:</strong> the police report states the sequence of custody of any electronic device (Section 193(3)(i)(i) BNSS), and copies go to the accused within fourteen days of production or appearance (Section 230 BNSS).</li>
 </ul>
-<h2>Rules to remember</h2>
+<h2>What should you remember about electronic evidence?</h2>
 <ul>
 <li><strong>An electronic record is a document,</strong> but a copy is admitted through Section 63, not through the general rules on secondary evidence.</li>
 <li><strong>The certificate may speak to the best of the signatory's knowledge and belief</strong> (Section 63(4)).</li>
@@ -13734,7 +13734,7 @@ Enrolment No.: [Enrolment number]</pre>
     answer:
       'Under Section 143 of the Bharatiya Sakshya Adhiniyam, 2023 (old Section 138 of the Evidence Act), a witness is first examined-in-chief by the party calling him, then cross-examined if the adverse party wishes, then re-examined if the calling party wishes. Chief and cross must relate to relevant facts, but cross need not be confined to the chief. Re-examination explains matters raised in cross. Leading questions are governed by Section 146.',
     body: `
-<h2>The three examinations at a glance</h2>
+<h2>What are the three examinations?</h2>
 <table>
 <tr><th>Stage</th><th>Who examines</th><th>Scope</th><th>Leading questions</th><th>BSA (old Evidence Act)</th></tr>
 <tr><td>Examination-in-chief</td><td>The party who calls the witness</td><td>Relevant facts</td><td>Not if the adverse party objects, except with the court's permission. Allowed on introductory or undisputed matters, or matters already sufficiently proved.</td><td>142(1), 143(1) and (2), 146(2) and (3) (137, 138, 142)</td></tr>
@@ -13742,7 +13742,7 @@ Enrolment No.: [Enrolment number]</pre>
 <tr><td>Re-examination</td><td>The party who called the witness, if it wishes</td><td>Explaining matters raised in cross. New matter needs the court's permission, and the adverse party may then cross-examine on it.</td><td>Same as in chief</td><td>142(3), 143(3), 146(2) and (3) (137, 138, 142)</td></tr>
 </table>
 <p>A leading question is one that suggests the answer the person asking it wishes or expects to receive (Section 146(1), old 141).</p>
-<h2>Other rules in Chapter X</h2>
+<h2>What other rules does Chapter X set?</h2>
 <table>
 <tr><th>BSA section</th><th>Rule</th><th>Old Evidence Act</th></tr>
 <tr><td>140</td><td>The order in which witnesses are produced follows the civil and criminal procedure law and practice, or else the court's discretion.</td><td>135</td></tr>
@@ -13757,7 +13757,7 @@ Enrolment No.: [Enrolment number]</pre>
 <tr><td>162 to 164</td><td>A witness may refresh memory from a writing made by himself at the time or soon after, or made by another and read by him then, knowing it to be correct. A copy may be used with the court's permission if non-production of the original is explained, and an expert may refer to professional treatises. The adverse party may see the writing and cross-examine on it.</td><td>159 to 161</td></tr>
 <tr><td>168</td><td>The judge may ask any question, in any form, at any time, of any witness or party, and order production of any document or thing. No objection lies, and no cross-examination on the answer without leave.</td><td>165</td></tr>
 </table>
-<h2>Examining witnesses in practice</h2>
+<h2>How do you examine witnesses in practice?</h2>
 <ol>
 <li><strong>Civil suits:</strong> the examination-in-chief is on affidavit, with copies to the other side. Cross-examination and re-examination are taken by the court or a commissioner (Order XVIII Rule 4 CPC). The party with the right to begin leads evidence first (Order XVIII Rule 2), and a party who wishes to testify appears before his other witnesses unless the court permits otherwise (Order XVIII Rule 3A).</li>
 <li><strong>Criminal trials:</strong> evidence is taken in the presence of the accused, or of his advocate where attendance is dispensed with, including through audio-video electronic means (Section 308 BNSS, old 273 CrPC).</li>
@@ -13767,13 +13767,13 @@ Enrolment No.: [Enrolment number]</pre>
 <li><strong>In re-examination,</strong> deal only with matters raised in cross, or ask leave to introduce new matter.</li>
 <li><strong>To recall a witness,</strong> apply under Order XVIII Rule 17 CPC in a civil suit or Section 348 BNSS (old 311 CrPC) in a criminal case.</li>
 </ol>
-<h2>Time limits</h2>
+<h2>What time limits apply to examining witnesses?</h2>
 <ul>
 <li><strong>Adjournments in civil suits:</strong> not more than three to a party during the hearing (proviso to Order XVII Rule 1 CPC).</li>
 <li><strong>Criminal trials:</strong> continue from day to day until all witnesses in attendance are examined, unless the court records reasons. Witnesses in attendance are not sent back unexamined except for special reasons recorded in writing (Section 346 BNSS).</li>
 <li><strong>Trials of offences under Sections 64 to 71 of the BNS</strong> (except Section 69): to be completed within two months of the charge sheet (proviso to Section 346(1) BNSS).</li>
 </ul>
-<h2>Rules to remember</h2>
+<h2>What should you remember about examining witnesses?</h2>
 <ul>
 <li><strong>Cross is not limited to the chief,</strong> but it must still relate to relevant facts (Section 143(2)).</li>
 <li><strong>Leading questions in chief are allowed unless objected to,</strong> and even then with the court's permission (Section 146(2)). Object at the time.</li>
@@ -13809,7 +13809,7 @@ Enrolment No.: [Enrolment number]</pre>
     answer:
       'Article 226 of the Constitution lets every High Court issue directions, orders or writs, including the five named writs: habeas corpus to test a detention, mandamus to compel a public duty, certiorari to quash a decision, prohibition to stop proceedings beyond jurisdiction, and quo warranto to challenge the holder of a public office. They lie for Part III rights and for any other purpose.',
     body: `
-<h2>The five writs at a glance</h2>
+<h2>What are the five writs?</h2>
 <table>
 <tr><th>Writ</th><th>What it does</th><th>Against whom</th><th>Who usually applies</th></tr>
 <tr><td>Habeas corpus</td><td>Directs the person holding someone in custody to produce him before the court, so the court can test the detention and release him if it is unlawful.</td><td>The State, the police or any authority, and also a private person holding someone in illegal custody</td><td>The detained person, or a relative or friend on his behalf</td></tr>
@@ -13819,7 +13819,7 @@ Enrolment No.: [Enrolment number]</pre>
 <tr><td>Quo warranto</td><td>Asks the holder of a public office by what authority he holds it, and can remove him if he holds it unlawfully.</td><td>A person holding a substantive public office created by the Constitution or a statute</td><td>Generally any person, even one not personally affected</td></tr>
 </table>
 <p>Article 226(1) is not limited to these five. A High Court may issue any direction, order or writ "for the enforcement of any of the rights conferred by Part III and for any other purpose", to any person or authority, including in appropriate cases any Government, within its territories.</p>
-<h2>Article 226 and Article 32 compared</h2>
+<h2>How do Article 226 and Article 32 compare?</h2>
 <table>
 <tr><th>Point</th><th>Article 32</th><th>Article 226</th></tr>
 <tr><td>Court</td><td>The Supreme Court</td><td>Every High Court</td></tr>
@@ -13828,14 +13828,14 @@ Enrolment No.: [Enrolment number]</pre>
 <tr><td>Reach</td><td>The whole of India</td><td>The High Court's territories, and also where the cause of action arises wholly or in part (Article 226(2))</td></tr>
 <tr><td>Relation</td><td>The right shall not be suspended except as the Constitution provides (Article 32(4))</td><td>The power is not in derogation of the Supreme Court's power under Article 32(2) (Article 226(4))</td></tr>
 </table>
-<h2>Discretionary grounds for refusing a writ</h2>
+<h2>On what grounds can a writ be refused?</h2>
 <ul>
 <li><strong>Alternative remedy:</strong> where an effective remedy such as a statutory appeal exists, the High Court usually asks the petitioner to use it. This is a rule of discretion, not a bar to jurisdiction. Courts generally entertain the petition anyway where a fundamental right is in issue, natural justice was breached, the order is wholly without jurisdiction, or the validity of a law is challenged.</li>
 <li><strong>Delay and laches:</strong> unexplained delay can defeat a writ, especially where third-party rights have arisen in the meantime. Delay is seldom held against a person in illegal detention.</li>
 <li><strong>Disputed facts:</strong> questions of fact that need full evidence are generally left to a suit.</li>
 <li><strong>Conduct:</strong> suppression of material facts can cost the petitioner relief.</li>
 </ul>
-<h2>Choosing and filing a writ in practice</h2>
+<h2>How do you choose and file a writ in practice?</h2>
 <ol>
 <li><strong>Start from the relief:</strong> release (habeas corpus), action (mandamus), quashing a decision (certiorari), stopping proceedings (prohibition) or ousting an office-holder (quo warranto). Pray also for "any other appropriate writ, order or direction".</li>
 <li><strong>Pick the High Court:</strong> where the authority sits, or where any part of the cause of action arose (Article 226(2)).</li>
@@ -13843,13 +13843,13 @@ Enrolment No.: [Enrolment number]</pre>
 <li><strong>Annex the impugned order</strong>, or in habeas corpus the detention order and grounds served.</li>
 <li><strong>For the respondent,</strong> if an interim order was passed without copies of the petition and a hearing, apply to vacate it and give a copy of the application to the petitioner or his counsel (Article 226(3)).</li>
 </ol>
-<h2>Time limits</h2>
+<h2>What time limits apply to writs?</h2>
 <ul>
 <li><strong>No period</strong> under the Limitation Act, 1963 applies to a writ petition. Courts judge delay case by case, so explain every gap.</li>
 <li><strong>Two weeks (Article 226(3)):</strong> an application to vacate an interim order passed without copies and a hearing must be disposed of within two weeks from the date it is received or the date the copy is furnished to the other side, whichever is later. If the High Court is closed on the last day, it must be disposed of before the end of the next day the court is open. If it is not disposed of, the interim order stands vacated.</li>
 <li><strong>Writ appeals:</strong> the period for an intra-court appeal from a single judge depends on the High Court's own rules and Letters Patent; check them.</li>
 </ul>
-<h2>Rules to remember</h2>
+<h2>What should you remember about writs?</h2>
 <ul>
 <li><strong>Article 226 is wider than Article 32</strong> in purpose, but narrower in territory.</li>
 <li><strong>Certiorari is after a decision; prohibition is before.</strong></li>
