@@ -76,15 +76,18 @@ async function assertNotLastFirmAdmin(
 
   // Lock the firm's admin rows for the duration of the surrounding tx so a
   // concurrent demotion can't pass its own check before we commit ours.
+  // Postgres refuses FOR UPDATE next to count(), so lock in a subquery.
   const counts = await sqlExec<Array<{ c: string | number }>>`
-    select count(*)::int as c
-    from users u
-    join roles r on r.id = u.role_id
-    where u.firm_id = ${row.firm_id}::uuid
-      and r.name = 'Firm Admin' and r.is_system = true
-      and u.status = 'active'
-      and u.id <> ${opts.excludingUserId ?? opts.userId}::uuid
-    for update
+    select count(*)::int as c from (
+      select u.id
+      from users u
+      join roles r on r.id = u.role_id
+      where u.firm_id = ${row.firm_id}::uuid
+        and r.name = 'Firm Admin' and r.is_system = true
+        and u.status = 'active'
+        and u.id <> ${opts.excludingUserId ?? opts.userId}::uuid
+      for update of u
+    ) admins
   `;
   if (Number(counts[0]?.c ?? 0) === 0) {
     throw badRequest(
