@@ -92,7 +92,7 @@ export const ROLL_SOURCES: RollSource[] = [
 /** Download one roll PDF and parse every page. */
 export async function fetchRoll(src: RollSource): Promise<RollEntry[]> {
   const res = await fetch(src.url, {
-    headers: { 'User-Agent': 'DifAi-advocate-verification (+https://difai.sirahdigital.in)' },
+    headers: { 'User-Agent': 'DifAi-advocate-verification (+https://difai.in)' },
     signal: AbortSignal.timeout(10 * 60 * 1000),
   });
   if (!res.ok) throw new Error(`${src.council} roll: ${new URL(src.url).host} answered ${res.status}`);

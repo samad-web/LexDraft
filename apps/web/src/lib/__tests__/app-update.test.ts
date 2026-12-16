@@ -164,7 +164,7 @@ describe('court-mode-app-install: Android self-update', () => {
   });
 
   it('an older Play version that loads the live site never downloads a copy', async () => {
-    vi.stubGlobal('location', { hostname: 'difai.sirahdigital.in' });
+    vi.stubGlobal('location', { hostname: 'difai.in' });
     serve(newer);
     const { checkForUpdate } = await load();
     await checkForUpdate();

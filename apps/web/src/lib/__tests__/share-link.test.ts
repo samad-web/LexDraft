@@ -19,7 +19,7 @@ const { createShareLink, fetchShareMeta, linkNote, linkStatus, openShare, shareU
 
 beforeEach(() => {
   h.posts = [];
-  vi.stubGlobal('window', { location: { origin: 'https://difai.sirahdigital.in' } });
+  vi.stubGlobal('window', { location: { origin: 'https://difai.in' } });
 });
 afterEach(() => vi.unstubAllGlobals());
 
@@ -35,7 +35,7 @@ describe('Secure share link (web)', () => {
     expect(p.headers['X-Share-Days']).toBe('7');
     expect(p.headers['X-Share-Password']).toBe('482913');
     // Token after #: browsers never send it to a server, so no access log records it.
-    expect(link.url).toBe(`https://difai.sirahdigital.in/s#${'T'.repeat(43)}`);
+    expect(link.url).toBe(`https://difai.in/s#${'T'.repeat(43)}`);
   });
 
   it('sends no password header when the link has no password', async () => {
@@ -60,7 +60,7 @@ describe('Secure share link (web)', () => {
   });
 
   it('builds the URL from the site origin', () => {
-    expect(shareUrl('abc', 'https://difai.sirahdigital.in')).toBe('https://difai.sirahdigital.in/s#abc');
+    expect(shareUrl('abc', 'https://difai.in')).toBe('https://difai.in/s#abc');
   });
 
   it("public page shows the server's message and status for a dead or wrong-password link", async () => {

@@ -4,7 +4,7 @@
 User request 2026-11-04: changes should reach the Play Store app automatically. User chose "server driven UI": the app loads the live website instead of a bundled copy.
 
 ## Design
-- `capacitor.config.ts` → `server.url = https://difai.sirahdigital.in`, `server.errorPath = offline.html`.
+- `capacitor.config.ts` → `server.url = https://difai.in`, `server.errorPath = offline.html`.
 - Every web deploy reaches the app on its next open (index.html is `no-store`). Only native changes (new plugin, permission, icon, name, SDK) need a Play release.
 - `public/offline.html`: self-contained "Can't reach DifAi / Try again" page, served from the APK by Capacitor's local server (`isErrorUrl`) when the site can't load (offline, DNS, 5xx).
 - Capacitor injects the native bridge into the remote page, so `isNativePlatform()`, plugins (Google sign-in, biometric lock, dictation, share, filesystem, back button) keep working.

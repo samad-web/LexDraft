@@ -10,12 +10,12 @@ In court there is no signal or it lags. The DifAi app must open with zero networ
   - It stops loading the live site (`server.url` removed from capacitor.config.ts). The APK carries the built web app (`build:mobile`), served from `https://localhost` as before 2.2. Prod CORS already allows it (checked 2026-12-02: 204).
   - Self-update, so web deploys still reach phones without a Play release:
     - The web build writes `dist/app-version.json` `{version, files:[...]}`, using Vite `build.manifest` for the list.
-    - The app checks `https://difai.sirahdigital.in/app-version.json` on start and when coming back online.
+    - The app checks `https://difai.in/app-version.json` on start and when coming back online.
     - A newer version is downloaded file by file (`Filesystem.downloadFile`) into `Data/web/<version>/` and checked: count, size, and `index.html` last.
     - On the next open it switches with Capacitor's `WebView.setServerBasePath` + `persistServerBasePath` (built into @capacitor/core). Old versions are deleted.
     - Rollback: the new version must call `markBootOk()` within 15 s. If not, the next start returns to the previous version.
     - A new Play install always starts from its own bundled files (Capacitor `isNewBinary`).
-  - One build for both: the API base is `https://difai.sirahdigital.in` when running from `https://localhost`, otherwise same-origin. Links shown to people (share links, invites) use `publicOrigin()`, never `location.origin` (5 places today).
+  - One build for both: the API base is `https://difai.in` when running from `https://localhost`, otherwise same-origin. Links shown to people (share links, invites) use `publicOrigin()`, never `location.origin` (5 places today).
 - **Website / iPhone Home Screen**: `public/sw.js` (already the push worker) also caches the app.
   - It precaches `app-version.json` files + `/index.html`.
   - `/app/*` navigations are network-first with a 5 s timeout, falling back to the cached `index.html`.
@@ -40,5 +40,5 @@ In court there is no signal or it lags. The DifAi app must open with zero networ
 - Fresh install + airplane mode → app opens to sign-in / Court Mode screens (device test).
 - Deploy a new web version → the app picks it up on the next open with no Play release; a broken version rolls back.
 - Website: after one online visit, airplane mode + reload on `/app/...` opens the app (Chrome desktop, Chrome Android, iPhone Home Screen).
-- Share/invite links from the app point to `https://difai.sirahdigital.in`.
+- Share/invite links from the app point to `https://difai.in`.
 - Push still arrives and opens the right screen (web and Android).

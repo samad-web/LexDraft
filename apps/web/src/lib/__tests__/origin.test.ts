@@ -12,13 +12,13 @@ describe('court-mode-app-install: origins', () => {
   it('app: API and shared links use the live site, never localhost', () => {
     h.native = true;
     expect(apiBase()).toBe(import.meta.env.VITE_API_URL || LIVE_ORIGIN);
-    expect(publicOrigin()).toBe('https://difai.sirahdigital.in');
+    expect(publicOrigin()).toBe('https://difai.in');
   });
 
   it('website: links use the page origin; API is same-origin', () => {
     h.native = false;
-    (window as unknown as { location: { origin: string } }).location.origin = 'https://difai.sirahdigital.in';
-    expect(publicOrigin()).toBe('https://difai.sirahdigital.in');
+    (window as unknown as { location: { origin: string } }).location.origin = 'https://difai.in';
+    expect(publicOrigin()).toBe('https://difai.in');
     expect(apiBase()).toBe(import.meta.env.VITE_API_URL || '');
   });
 });

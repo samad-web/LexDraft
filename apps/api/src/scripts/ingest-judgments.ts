@@ -48,7 +48,7 @@ const DATASET = 'AWS Open Data (Dattam Labs), CC-BY-4.0';
 const MAX_PDF_BYTES = 25 * 1024 * 1024;
 const MIN_TEXT_CHARS = 400;
 const EMBED_BATCH = 32;
-const UA = { 'user-agent': 'DifAi-judgments-ingest/1.0 (+https://difai.sirahdigital.in)' };
+const UA = { 'user-agent': 'DifAi-judgments-ingest/1.0 (+https://difai.in)' };
 
 interface Args {
   court: string;

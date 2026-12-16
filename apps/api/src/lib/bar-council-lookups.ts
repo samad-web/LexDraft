@@ -6,7 +6,7 @@
  */
 import type { BarRecord } from './bar-councils';
 
-const UA = 'DifAi-advocate-verification (+https://difai.sirahdigital.in)';
+const UA = 'DifAi-advocate-verification (+https://difai.in)';
 const TIMEOUT_MS = 20_000;
 
 const str = (v: unknown): string | undefined => (v == null || String(v).trim() === '' ? undefined : String(v).trim());

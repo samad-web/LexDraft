@@ -32,7 +32,7 @@ Sample values: plan_name=Advocate, end_date=17 Dec 2026, app_link=https://play.g
 `difai_plan_renewal` (env `WHATSAPP_RENEWAL_TEMPLATE=difai_plan_renewal`):
 > Hi, your DifAi {{plan_name}} plan ends on {{end_date}}. Renew at {{renew_link}} to keep using DifAi without a break. Thank you.
 
-Sample values: plan_name=Chambers, end_date=24 Nov 2026, renew_link=https://difai.sirahdigital.in/app/billing
+Sample values: plan_name=Chambers, end_date=24 Nov 2026, renew_link=https://difai.in/app/billing
 
 ## Impact map
 - `jobs.service.ts`: `invoice.whatsapp` handler now also sends plan-active; new cron job. Invoice sending unchanged (still first, still idempotent).

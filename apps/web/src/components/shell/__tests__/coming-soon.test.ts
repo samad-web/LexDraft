@@ -27,10 +27,10 @@ describe('Coming soon in the sidebar', () => {
 
 describe('co-counsel: Send on WhatsApp', () => {
   it('AC2: opens WhatsApp to the bound number with the link typed in', () => {
-    const u = waLink('+91 98765 43210', 'Ravi v. State', 'https://difai.sirahdigital.in/co-counsel/accept/tok');
+    const u = waLink('+91 98765 43210', 'Ravi v. State', 'https://difai.in/co-counsel/accept/tok');
     expect(u).toMatch(/^https:\/\/wa\.me\/919876543210\?text=/);
     expect(decodeURIComponent(u!.split('text=')[1]!)).toContain('"Ravi v. State"');
-    expect(decodeURIComponent(u!.split('text=')[1]!)).toContain('https://difai.sirahdigital.in/co-counsel/accept/tok');
+    expect(decodeURIComponent(u!.split('text=')[1]!)).toContain('https://difai.in/co-counsel/accept/tok');
   });
   it('AC2: a bare 10-digit number gets +91; no number -> no button', () => {
     expect(waLink('9876543210', undefined, 'u')).toMatch(/wa\.me\/919876543210\?/);

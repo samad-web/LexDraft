@@ -252,7 +252,7 @@ const Schema = z.object({
   VAPID_PUBLIC_KEY: z.string().optional().default(''),
   VAPID_PRIVATE_KEY: z.string().optional().default(''),
   /** Contact for push services: the site URL (a mailto: also works). */
-  VAPID_SUBJECT: z.string().optional().default('https://difai.sirahdigital.in'),
+  VAPID_SUBJECT: z.string().optional().default('https://difai.in'),
   /** Android app push (Firebase Cloud Messaging): base64 of the Firebase
    *  service-account JSON. A secret (lives in /etc/lexdraft/secrets.env).
    *  Blank = Android push off (build-docs/features/android-push.md). */
