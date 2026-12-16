@@ -16,7 +16,7 @@ const SIGNUP = '/auth?signup=1';
 /** "What is DifAi / Why DifAi": on every public page, right under the answer
  * (owner 2026-11-30). Only claims the product meets today (claims.test.mjs). */
 export const WHY = {
-  what: `${BRAND} is an AI assistant for Indian advocates: it drafts court-ready documents in Indian formats and tracks your eCourts cases, in one app.`,
+  what: `${BRAND} is an AI drafting and case-tracking app for Indian advocates. It writes your documents in Indian court formats and keeps your eCourts cases in one place.`,
   why: [
     'Never invents facts: anything you did not give stays a marked blank, so nothing wrong goes out under your name.',
     '84 Indian court formats (notices, plaints, bail, writs, deeds) plus any other document on request, downloaded in Word.',
@@ -33,9 +33,41 @@ const isArticle = (page) => page.kind === 'guide' || page.kind === 'format' || p
 
 export const urlOf = (page) => `${ORIGIN}/${page.slug}`;
 
-/** Every JSON-LD node for one page, as a single @graph. */
-export function schemaFor(page) {
+const LOGO = { '@type': 'ImageObject', url: `${ORIGIN}/brand/app-icon-512.png` };
+// Same @id and facts as the homepage's nodes (index.html), so every page names one organisation and one site.
+const ORG_NODE = { ...ORG_REF, logo: LOGO, parentOrganization: { '@type': 'Organization', '@id': 'https://sirahdigital.in/#organization', name: 'Sirah Digital', url: 'https://sirahdigital.in/' } };
+const SITE_NODE = { '@type': 'WebSite', '@id': `${ORIGIN}/#website`, name: BRAND, url: `${ORIGIN}/`, publisher: { '@id': ORG_ID }, inLanguage: 'en-IN' };
+// A source is typed Legislation only when it is a statute; anything else is a plain CreativeWork.
+const STATUTE = /\b(Act|Sanhita|Adhiniyam|Code|Rules|Schedule|Constitution|Regulations?)\b/;
+const INDIA = { '@type': 'Country', name: 'India' };
+
+/** The statute section a page is about: the section, inside its Act. */
+function legislationNode(page, url) {
+  const L = page.legislation;
+  return {
+    '@type': 'Legislation',
+    '@id': `${url}#legislation`,
+    name: `Section ${L.n}, ${L.act}`,
+    alternateName: `Section ${L.n} ${L.short}`,
+    legislationIdentifier: `${L.actNo}, section ${L.n}`,
+    legislationJurisdiction: INDIA,
+    ...(L.inForce ? { legislationLegalForce: { '@id': 'https://schema.org/InForce' } } : {}),
+    inLanguage: 'en',
+    isPartOf: {
+      '@type': 'Legislation',
+      name: L.act,
+      legislationIdentifier: L.actNo,
+      legislationType: 'Act',
+      legislationJurisdiction: INDIA,
+      url: L.url,
+    },
+  };
+}
+
+/** Every JSON-LD node for one page, as a single @graph. `parent`: the library page it is listed in. */
+export function schemaFor(page, parent) {
   const url = urlOf(page);
+  const crumbs = [{ name: BRAND, item: `${ORIGIN}/` }, ...(parent ? [{ name: parent.crumb, item: urlOf(parent) }] : []), { name: page.crumb, item: url }];
   const graph = [
     {
       '@type': isArticle(page) ? 'Article' : 'WebPage',
@@ -46,24 +78,27 @@ export function schemaFor(page) {
       description: page.description,
       inLanguage: 'en-IN',
       isPartOf: { '@id': `${ORIGIN}/#website` },
-      publisher: { ...ORG_REF, logo: { '@type': 'ImageObject', url: `${ORIGIN}/brand/app-icon-512.png` } },
+      publisher: { '@id': ORG_ID },
       dateModified: page.updated,
       ...(isArticle(page)
         ? {
-            author: ORG_REF,
+            mainEntityOfPage: url,
+            author: { '@id': ORG_ID },
             image: `${ORIGIN}/og-image.png`,
             datePublished: page.published ?? page.updated,
-            citation: (page.sources ?? []).map((s) => ({ '@type': 'Legislation', name: s.label, url: s.url })),
+            ...(page.legislation ? { about: { '@id': `${url}#legislation` } } : {}),
+            citation: (page.sources ?? []).map((s) => ({ '@type': STATUTE.test(s.label) ? 'Legislation' : 'CreativeWork', name: s.label, url: s.url })),
           }
         : { about: { '@id': ORG_ID } }),
     },
     {
       '@type': 'BreadcrumbList',
-      itemListElement: [
-        { '@type': 'ListItem', position: 1, name: BRAND, item: `${ORIGIN}/` },
-        { '@type': 'ListItem', position: 2, name: page.crumb, item: url },
-      ],
+      '@id': `${url}#breadcrumb`,
+      itemListElement: crumbs.map((c, i) => ({ '@type': 'ListItem', position: i + 1, ...c })),
     },
+    ...(page.legislation ? [legislationNode(page, url)] : []),
+    ORG_NODE,
+    SITE_NODE,
   ];
   if (page.faq?.length) {
     graph.push({
@@ -164,7 +199,7 @@ ${schema ? `<script type="application/ld+json">${JSON.stringify(schema).replace(
 <style>${CSS}</style>
 </head>
 <body>
-<header><div class="wrap">
+<header><div class="wrap" data-nosnippet>
 <a class="brand" href="/">${LOGO_SVG}</a>
 <nav class="top" aria-label="Main">${nav}</nav>
 <a class="btn" href="${SIGNUP}">Get started</a>
@@ -172,7 +207,7 @@ ${schema ? `<script type="application/ld+json">${JSON.stringify(schema).replace(
 <main class="wrap">
 ${body}
 </main>
-<footer><div class="wrap">${page.footer}</div></footer>
+<footer><div class="wrap" data-nosnippet>${page.footer}</div></footer>
 </body>
 </html>
 `;
@@ -194,11 +229,11 @@ function footerHtml(pages) {
 }
 
 function whyHtml() {
-  return `<aside class="why" aria-label="What is ${BRAND}"><h2>What is ${BRAND}?</h2>
+  return `<aside class="why" aria-label="What is ${BRAND}"><div data-nosnippet><h2>What is ${BRAND}?</h2>
 <p>${esc(WHY.what)}</p>
 <h3>Why advocates choose ${BRAND}</h3>
 <ul>${WHY.why.map((w) => `<li>${esc(w)}</li>`).join('')}</ul>
-<p>${esc(OFFER.line)} <a href="/why-difai">Why ${BRAND}</a> · <a href="${SIGNUP}">Get started</a></p></aside>`;
+<p>${esc(OFFER.line)} <a href="/why-difai">Why ${BRAND}</a> · <a href="${SIGNUP}">Get started</a></p></div></aside>`;
 }
 
 const tablesWrapped = (html) => html.replace(/<table>/g, '<div class="tw"><table>').replace(/<\/table>/g, '</table></div>');
@@ -240,13 +275,18 @@ function relatedHtml(page, others) {
     (p) => (p.kind === 'library' && (!p.listAct || p.listAct === page.act)) || p.slug === 'why-difai' || p.slug === 'pricing',
   );
   const links = [...next, ...hubs.filter((h) => !next.includes(h))];
-  return `<section class="related"><h2>More from ${BRAND}</h2><ul>${links
+  return `<section class="related" data-nosnippet><h2>More from ${BRAND}</h2><ul>${links
     .map((p) => `<li><a href="/${p.slug}">${esc(p.h1)}</a></li>`)
     .join('')}</ul></section>`;
 }
 
+/** The library a page is listed in (formats, guides, an Act's sections), for the breadcrumb. */
+const parentOf = (page, published) =>
+  published.find((p) => p.kind === 'library' && p.lists === page.kind && (!p.listAct || p.listAct === page.act) && p.slug !== page.slug);
+
 export function renderPage(page, published) {
   const others = published.filter((p) => p.slug !== page.slug);
+  const parent = parentOf(page, published);
   const faq = page.faq?.length
     ? `<h2>Frequently asked questions</h2>${page.faq
         .map((f) => `<details><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`)
@@ -259,7 +299,7 @@ export function renderPage(page, published) {
     : '';
   const report = `Spotted an error? <a href="mailto:support@sirahdigital.in?subject=${encodeURIComponent(`Error on /${page.slug}`)}">Report it</a>.`;
   const checked = isArticle(page)
-    ? `<p class="note">Last checked ${esc(page.updated)} against ${esc(page.checkedAgainst ?? 'the bare Act')}.${page.reviewedBy ? ` Practice notes reviewed by ${esc(page.reviewedBy)}.` : ''} This is general information, not legal advice. ${report}</p>`
+    ? `<p class="note">Last checked ${esc(page.updated)} against ${esc(page.checkedAgainst ?? 'the bare Act')}.${page.reviewedBy ? ` Practice notes reviewed by ${esc(page.reviewedBy)}.` : ''} <span data-nosnippet>This is general information, not legal advice. ${report}</span></p>`
     : page.kind === 'compare'
       ? `<p class="note">Facts about other products checked on ${esc(page.updated)} from their own public pages, listed under Sources. Prices and features change, so check their site before you decide. ${report}</p>`
       : '';
@@ -271,7 +311,7 @@ export function renderPage(page, published) {
   const whyLast = page.kind === 'section';
   const body = `<div class="page">
 <article>
-<p class="crumbs"><a href="/">${BRAND}</a> › ${esc(page.crumb)}</p>
+<p class="crumbs"><a href="/">${BRAND}</a> › ${parent ? `<a href="/${parent.slug}">${esc(parent.crumb)}</a> › ` : ''}${esc(page.crumb)}</p>
 <h1>${esc(page.h1)}</h1>
 <p class="answer">${esc(page.answer)}</p>
 ${whyLast ? '' : whyHtml()}
@@ -279,12 +319,12 @@ ${content}
 ${checked}
 ${whyLast ? whyHtml() : ''}
 </article>
-<aside class="rail" aria-label="On this page">
+<aside class="rail" aria-label="On this page"><div data-nosnippet>
 ${toc.length > 1 ? `<p class="rail-h">On this page</p><ol>${toc.map((t) => `<li><a href="#${t.id}">${t.text}</a></li>`).join('')}</ol>` : ''}
 <div class="rail-cta"><p><strong>${esc(page.cta ?? `Draft your next matter in ${BRAND}`)}</strong></p>${whyLast ? '' : `<p>${OFFER.line}</p>`}<a class="btn" href="${SIGNUP}">Get started</a></div>
-</aside>
+</div></aside>
 </div>
-<section class="cta"><h2 style="margin-top:0">${esc(page.cta ?? `Draft your next matter in ${BRAND}`)}</h2>
+<section class="cta" data-nosnippet><h2 style="margin-top:0">${esc(page.cta ?? `Draft your next matter in ${BRAND}`)}</h2>
 <p>${OFFER.line}</p>
 <a class="btn" href="${SIGNUP}">Create your ${BRAND} account</a></section>
 ${relatedHtml(page, others)}`;
@@ -293,7 +333,7 @@ ${relatedHtml(page, others)}`;
     body,
     canonical: urlOf(page),
     ...(page.noindex ? { robots: 'noindex, follow' } : {}),
-    schema: schemaFor(page),
+    schema: schemaFor(page, parent),
     nav: navHtml(published),
   });
 }

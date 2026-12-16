@@ -39,6 +39,16 @@ describe('CTR rules for every page (drafts too, so they are ready to publish)', 
   for (const [label, pages] of VARIANTS) {
     for (const p of pages) {
       it(`${label} ${p.slug}: title <= 60 chars and names the brand`, () => {
+        // A statute heading is often long: its title may run to 70 and leave out the brand, but only
+        // when the brand does not fit (Google shows the site name above the result anyway).
+        if (p.kind === 'section' && !p.title.includes('DifAi')) {
+          expect(p.title.length).toBeLessThanOrEqual(70);
+          expect(`${p.title} | DifAi`.length).toBeGreaterThan(60);
+          // a cut heading never ends on a half phrase (a heading that itself ends "provided for" is whole)
+          if (!p.h1.toLowerCase().endsWith(p.title.replace(/^[^:]+: /, '').replace(/\u2026$/, '').toLowerCase()))
+            expect(p.title).not.toMatch(/\s(of|and|or|to|the|a|an|by|in|for|with|when|than)\u2026?$/i);
+          return;
+        }
         expect(p.title.length).toBeLessThanOrEqual(60);
         expect(p.title).toContain('DifAi');
       });
@@ -221,12 +231,12 @@ describe('related statute sections', () => {
     it(`${slug(g.key, g.main)} (${g.topic}) links to its ${g.related.length} sections and each links back`, () => {
       const main = bySlug.get(slug(g.key, g.main));
       expect(main.noindex).toBeFalsy();
-      const block = main.body.match(/<h2>Related sections<\/h2>[\s\S]*?<\/ul>/)[0];
+      const block = main.body.match(/<h2>Which other [^<]+ sections deal with the same subject\?<\/h2>[\s\S]*?<\/ul>/)[0];
       for (const n of g.related) {
         expect(block).toContain(`href="/${slug(g.key, n)}"`);
         const leaf = bySlug.get(slug(g.key, n));
         expect(leaf.noindex).toBeFalsy();
-        expect(leaf.body).toMatch(new RegExp(`<h2>Related sections</h2>\\s*<p>[^<]*<a href="/${slug(g.key, g.main)}">`));
+        expect(leaf.body).toMatch(new RegExp(`<h2>Which other [^<]+ sections deal with the same subject\\?</h2>\\s*<p>[^<]*<a href="/${slug(g.key, g.main)}">`));
       }
     });
   }
@@ -540,7 +550,7 @@ describe('P2-J layout: desktop width, phones, libraries (owner 2026-11-30)', () 
       expect(ids.size).toBe([...html.matchAll(/<h2 id="/g)].length); // ids unique
     });
     it(`${p.slug}: related links are a short list that includes the libraries`, () => {
-      const rel = html.match(/<section class="related">[\s\S]*?<\/section>/)[0];
+      const rel = html.match(/<section class="related"[^>]*>[\s\S]*?<\/section>/)[0];
       expect((rel.match(/<li>/g) ?? []).length).toBeLessThanOrEqual(10);
       for (const lib of ['legal-formats', 'legal-guides']) if (p.slug !== lib) expect(rel).toContain(`href="/${lib}"`);
     });
@@ -665,5 +675,85 @@ describe('Mediation Act, 2023 data from the Gazette', () => {
     const p = PAGES.find((x) => x.slug === 'section-5-mediation-act');
     expect(p.body).toContain('brought into force in stages');
     expect(p.body).not.toMatch(/Old (IPC|CrPC|null)/);
+  });
+});
+
+// Owner feedback 2026-12-16: Google showed the same "What is DifAi?" text as the snippet for every
+// section page. Repeated blocks carry data-nosnippet, so a snippet comes from the page's own words.
+describe('no repeated text in search snippets (data-nosnippet)', () => {
+  const sample = [...published.filter((p) => p.kind !== 'section'), ...published.filter((p) => p.kind === 'section').filter((_, i) => i % 50 === 0)];
+  for (const p of sample) {
+    it(`${p.slug}: the DifAi box, side panel, sign-up box, related links, header and footer are not quotable`, () => {
+      const html = renderPage(p, published);
+      expect(html).toMatch(/<aside class="why"[^>]*><div data-nosnippet>/);
+      expect(html).toMatch(/<aside class="rail"[^>]*><div data-nosnippet>/);
+      expect(html).toContain('<section class="cta" data-nosnippet>');
+      expect(html).toContain('<section class="related" data-nosnippet>');
+      expect(html).toContain('<header><div class="wrap" data-nosnippet>');
+      expect(html).toContain('<footer><div class="wrap" data-nosnippet>');
+      // the page's own answer stays quotable
+      expect(html).toMatch(/<p class="answer">[^<]+<\/p>/);
+    });
+  }
+});
+
+describe('statute section wording', () => {
+  const secs = published.filter((p) => p.kind === 'section');
+  const sentences = (s) => s.split(/(?<=[.”])\s+/).filter((x) => x.length > 30);
+  it('no FAQ answer repeats a sentence of the answer at the top of the page', () => {
+    for (const p of secs) {
+      const top = new Set(sentences(p.answer));
+      for (const f of p.faq) for (const x of sentences(f.a)) expect(top.has(x), `${p.slug}: ${x}`).toBe(false);
+    }
+  });
+  it('descriptions are whole sentences: no heading cut mid-phrase', () => {
+    for (const p of secs) expect(p.description, p.slug).not.toMatch(/\s(of|and|or|to|the|by|in|for|with|when|than),? (with|from|in full|the full)\b/);
+  });
+  it('no long dash in a title, description, answer or FAQ (the Act text itself is quoted as printed)', () => {
+    for (const p of secs) {
+      for (const t of [p.title, p.description, p.answer, ...p.faq.flatMap((f) => [f.q, f.a])]) expect(t, p.slug).not.toMatch(/[–—]/);
+    }
+  });
+  it('headings are questions', () => {
+    for (const p of secs) {
+      const hs = [...p.body.matchAll(/<h2>([^<]*)<\/h2>/g)].map((m) => m[1]);
+      for (const h of hs) expect(h, p.slug).toMatch(/\?$/);
+    }
+  });
+});
+
+describe('structured data on every page', () => {
+  for (const p of published.filter((x, i) => x.kind !== 'section' || i % 25 === 0)) {
+    it(`${p.slug}: one organisation and one site, every @id it points to is defined`, () => {
+      const graph = ldOf(renderPage(p, published))['@graph'];
+      const defined = new Set(graph.map((n) => n['@id']).filter(Boolean));
+      expect(defined).toContain(`${ORIGIN}/#org`);
+      expect(defined).toContain(`${ORIGIN}/#website`);
+      const refs = JSON.stringify(graph).match(/\{"@id":"[^"]+"\}/g) ?? [];
+      for (const r of refs) {
+        const id = JSON.parse(r)['@id'];
+        if (!id.startsWith('https://schema.org/')) expect(defined, `${p.slug} -> ${id}`).toContain(id);
+      }
+    });
+  }
+  it('section pages describe the section as Legislation inside its Act, with a three-step breadcrumb', () => {
+    const p = published.find((x) => x.slug === 'section-303-bns');
+    const graph = ldOf(renderPage(p, published))['@graph'];
+    const law = graph.find((n) => n['@type'] === 'Legislation');
+    expect(law.name).toBe('Section 303, Bharatiya Nyaya Sanhita, 2023');
+    expect(law.legislationIdentifier).toBe('Act 45 of 2023, section 303');
+    expect(law.isPartOf).toMatchObject({ '@type': 'Legislation', legislationIdentifier: 'Act 45 of 2023', legislationType: 'Act' });
+    expect(graph[0].about).toEqual({ '@id': law['@id'] });
+    const crumbs = graph.find((n) => n['@type'] === 'BreadcrumbList').itemListElement.map((c) => c.item);
+    expect(crumbs).toEqual([`${ORIGIN}/`, `${ORIGIN}/bns-sections`, `${ORIGIN}/section-303-bns`]);
+  });
+  it('Mediation Act sections make no in-force claim (the Act is notified in stages)', () => {
+    const p = published.find((x) => x.slug.endsWith('-mediation-act'));
+    const law = ldOf(renderPage(p, published))['@graph'].find((n) => n['@type'] === 'Legislation');
+    expect(law.legislationLegalForce).toBeUndefined();
+  });
+  it('a source that is not a statute is not typed Legislation', () => {
+    const page = { ...published[0], kind: 'guide', sources: [{ label: 'Supreme Court judgment', url: 'https://example.org/a' }, { label: 'Limitation Act, 1963', url: 'https://example.org/b' }] };
+    expect(schemaFor(page)['@graph'][0].citation.map((c) => c['@type'])).toEqual(['CreativeWork', 'Legislation']);
   });
 });
