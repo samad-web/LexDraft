@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent } from 'react';
-import { TermsAgree } from '@/components/TermsConsent';
+import { TermsAgree, WhatsAppUpdatesOptIn } from '@/components/TermsConsent';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Icon, FieldError, validators } from '@lexdraft/ui';
 import {
@@ -125,6 +125,8 @@ export function AuthView() {
   const renewToken = renewTokenFrom(signIn.error) ?? renewTokenFrom(googleSignIn.error);
   /** Terms + Privacy box on the Google sign-up form. Unticked by default. */
   const [agreedTerms, setAgreedTerms] = useState(false);
+  /** Optional WhatsApp setup-tips box (whatsapp-nurture.md). Unticked by default. */
+  const [wantsWhatsapp, setWantsWhatsapp] = useState(false);
 
   // MFA challenge sub-step. Populated when the sign-in POST returns
   // { mfaRequired: true, challengeId, expiresAt } instead of a session.
@@ -298,7 +300,7 @@ export function AuthView() {
         { signupToken: suChallenge.signupToken, challengeId: suChallenge.challengeId, code: suCode },
         {
           onSuccess: (v) => signUp.mutate(
-            { signupToken: v.signupToken, password: newPassword, name: suName.trim(), role: 'solo', acceptTerms: true },
+            { signupToken: v.signupToken, password: newPassword, name: suName.trim(), role: 'solo', acceptTerms: true, whatsappUpdates: wantsWhatsapp },
             { onSuccess: () => navigate('/onboarding', { replace: true }) },
           ),
         },
@@ -306,7 +308,7 @@ export function AuthView() {
       return;
     }
     signupComplete.mutate(
-      { signupToken: suChallenge.signupToken, challengeId: suChallenge.challengeId, code: suCode, password: newPassword, acceptTerms: true },
+      { signupToken: suChallenge.signupToken, challengeId: suChallenge.challengeId, code: suCode, password: newPassword, acceptTerms: true, whatsappUpdates: wantsWhatsapp },
       { onSuccess: () => navigate('/onboarding', { replace: true }) },
     );
   };
@@ -665,6 +667,7 @@ export function AuthView() {
                 {suShow('password') && <span role="alert" className="auth-field-error">{suShow('password')}</span>}
                 {suStartError && <div role="alert" style={noticeStyle}>{suStartError.message}</div>}
                 <TermsAgree checked={agreedTerms} onChange={setAgreedTerms} />
+                <WhatsAppUpdatesOptIn checked={wantsWhatsapp} onChange={setWantsWhatsapp} />
                 <div className="auth-actions" style={{ justifyContent: 'flex-end' }}>
                   <button
                     type="submit"

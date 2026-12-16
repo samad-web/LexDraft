@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { TermsAgree } from '@/components/TermsConsent';
+import { TermsAgree, WhatsAppUpdatesOptIn } from '@/components/TermsConsent';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Icon } from '@lexdraft/ui';
 import { useGoogleSignUp, useDemoRequest } from '@/hooks/useAuth';
@@ -329,6 +329,7 @@ function SignupFormCard(props: { intent: 'trial' | 'paid' }): JSX.Element {
   const [firm, setFirm] = useState('');
   const [password, setPassword] = useState({ value: '', ok: false });
   const [agreedTerms, setAgreedTerms] = useState(false);
+  const [wantsWhatsapp, setWantsWhatsapp] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const isTrial = props.intent === 'trial';
@@ -351,6 +352,7 @@ function SignupFormCard(props: { intent: 'trial' | 'paid' }): JSX.Element {
         password: password.value,
         name: name.trim() || undefined,
         acceptTerms: true,
+        whatsappUpdates: wantsWhatsapp,
         role,
         firm: firm.trim() || undefined,
         intent: props.intent,
@@ -407,6 +409,7 @@ function SignupFormCard(props: { intent: 'trial' | 'paid' }): JSX.Element {
           )}
           <NewPasswordFields onChange={setPassword} />
           <TermsAgree checked={agreedTerms} onChange={setAgreedTerms} />
+          <WhatsAppUpdatesOptIn checked={wantsWhatsapp} onChange={setWantsWhatsapp} />
           <div style={{ marginTop: 8 }}>
             <button type="submit" className="btn btn-primary btn-lg" disabled={isSubmitting || signUp.isPending || !password.ok || !agreedTerms}>
               {isSubmitting || signUp.isPending ? 'Creating…' : ctaLabel}

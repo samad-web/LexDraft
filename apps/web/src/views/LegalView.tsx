@@ -334,7 +334,8 @@ export function PrivacyPolicyView() {
       <ul>
         <li>To create and secure your account (including verifying your WhatsApp number with a one-time code) and provide drafting, case tracking, contract review, billing, research and limitation features.</li>
         <li>To process payments and issue GST invoices.</li>
-        <li>To send service messages (hearing and limitation alerts, security and billing notices). We do not send marketing messages.</li>
+        <li>To send service messages (hearing and limitation alerts, security and billing notices).</li>
+        <li>To help you get started in your first week: we may message you on WhatsApp about finishing your set-up and using DifAi. Automatic setup tips go only to people who tick the WhatsApp box at sign-up or tell us yes. Reply STOP or write to us to stop them at any time. We do not send other marketing messages.</li>
         <li>To maintain security, detect and prevent fraud and abuse, debug, and improve the Service using aggregated or de-identified data.</li>
         <li>To comply with law, respond to lawful orders, and enforce our Terms.</li>
       </ul>
@@ -354,7 +355,7 @@ export function PrivacyPolicyView() {
         <li>Our cloud hosting provider (Hostinger), which runs our servers and database.</li>
         <li>AI model providers (above).</li>
         <li>Our payment partner (Razorpay Software Pvt. Ltd.) and banks, for UPI, NEFT and card processing.</li>
-        <li>Our WhatsApp messaging provider, to deliver one-time codes, and email providers when we send you email.</li>
+        <li>Our WhatsApp messaging provider, to deliver one-time codes, service messages and first-week setup tips, and email providers when we send you email.</li>
         <li>Google, if you choose Google sign-in.</li>
         <li>Professional advisers, auditors and insurers under confidentiality.</li>
         <li>Courts, regulators, law enforcement or the Data Protection Board when legally required (see clause 4.5 of the Terms for notice to you).</li>
