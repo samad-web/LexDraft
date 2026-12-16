@@ -2,10 +2,14 @@
 // <act>.json files that extract_bns.py / extract_act.py build from the Gazette. Only sections
 // listed in released.json become pages: "preview" ones as drafts, "published" ones live.
 import { readFileSync } from 'node:fs';
+import { NOTES } from './notes.mjs';
 
 const here = (f) => new URL(f, import.meta.url);
 const load = (f) => JSON.parse(readFileSync(here(f), 'utf8'));
 const RELEASED = load('./released.json');
+const NOINDEX = load('./noindex.json');
+// Topic groups: main section -> the sections it links to under "Related sections" (and that link back).
+const TOPICS = load('./topics.json');
 
 // One entry per Act. `schedule`: offences classified in the BNSS First Schedule (BNS only).
 const ACTS = [
@@ -165,7 +169,26 @@ function answerFor(A, s) {
   return words(a) >= 40 ? a : `${a} The full text is below, with links to the sections before and after it.`;
 }
 
-function bodyFor(A, s, prev, next) {
+/** "Related sections": a main page lists its topic's sections; each of those links back to it.
+ * `page(n)` gives a section that is built alongside this one, or nothing. */
+function relatedFor(A, s, page) {
+  const link = (x) => `<a href="/${slugOf(A, x.n)}">Section ${x.n} ${A.short}: ${esc(noDot(x.heading))}</a>`;
+  const topics = TOPICS[A.key] ?? {};
+  const items = (topics[s.n]?.related ?? []).map(page).filter(Boolean);
+  if (items.length) {
+    return `<h2>Related sections</h2>
+<p>Other ${A.short} sections on the same subject:</p>
+<ul>${items.map((x) => `<li>${link(x)}</li>`).join('')}</ul>`;
+  }
+  const mainN = Object.keys(topics).find((m) => topics[m].related.includes(s.n));
+  const main = mainN && page(Number(mainN));
+  return main
+    ? `<h2>Related sections</h2>
+<p>For the main section on this subject, and the other sections that go with it, see ${link(main)}.</p>`
+    : '';
+}
+
+function bodyFor(A, s, prev, next, related, note) {
   const facts = [
     ['Act', `${A.name} (${A.actNo})`],
     ['Chapter', s.chapter],
@@ -176,8 +199,16 @@ function bodyFor(A, s, prev, next) {
     facts.push(['Cognizable', r.cognizable], ['Bailable', r.bailable], ['Triable by', r.triable]);
   }
   const factRows = facts.map(([k, v]) => `<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`).join('');
+  // Reviewed pages put every heading as the reader's question (section pages review 2026-12-15).
+  const h = note
+    ? {
+        glance: `What are the key facts about Section ${s.n} ${A.short}?`,
+        text: `What does Section ${s.n} ${A.short} say?`,
+        sched: 'What does the First Schedule say about punishment and bail?',
+      }
+    : { glance: `Section ${s.n} ${A.short} at a glance`, text: `Text of Section ${s.n}`, sched: 'Punishment and classification' };
   const sched = s.schedule.length
-    ? `<h2>Punishment and classification</h2>
+    ? `<h2>${h.sched}</h2>
 <p>From the First Schedule to the Bharatiya Nagarik Suraksha Sanhita, 2023, which classifies every BNS offence. The Schedule's own note says its entries indicate the substance of the section, not its exact words.</p>
 <table>
 <tr><th>Section</th><th>Offence</th><th>Punishment</th><th>Cognizable</th><th>Bailable</th><th>Triable by</th></tr>
@@ -195,12 +226,14 @@ ${s.schedule
     : '';
   return `${A.note ? `
 <p class="note">${esc(A.note)}</p>` : ''}
-<h2>Section ${s.n} ${A.short} at a glance</h2>
+<h2>${h.glance}</h2>
 <table>${factRows}</table>
-<h2>Text of Section ${s.n}</h2>
+${note ? note.questions.map((x) => `<h2>${esc(x.q)}</h2>\n${x.html}`).join('\n') : ''}
+<h2>${h.text}</h2>
 <blockquote>${s.text.split('\n').map((p) => `<p>${esc(p)}</p>`).join('')}</blockquote>
 ${sched}
 ${guides}
+${related}
 <h2>Nearby sections</h2>
 <p>${nav.join(' · ')}</p>
 <p>Every section: <a href="/${A.key}-sections">${A.short} sections list</a>.${A.table ? ` Old ${A.old} numbers: <a href="/${A.table.slug}">${A.table.label}</a>.` : ''}</p>`;
@@ -230,18 +263,28 @@ function faqFor(A, s) {
   return faq;
 }
 
-/** Section pages for released sections of every Act, plus each Act's index page. */
-export function sectionPages() {
+/** Section pages for released sections of every Act, plus each Act's index page.
+ * `unreviewed: true` (review preview only) also applies notes no advocate has signed off. */
+export function sectionPages({ unreviewed = false } = {}) {
   const out = [];
   for (const A of ACTS) {
     const rel = RELEASED[A.key] ?? { preview: [], published: [] };
     const preview = new Set(rel.preview);
     const live = new Set(rel.published);
+    const noindex = new Set(NOINDEX[A.key] ?? []);
     if (!preview.size && !live.size) continue;
     const all = load(A.file).sections;
+    const byN = new Map(all.map((s) => [s.n, s]));
+    // Link only to pages built with the same status, so a live page never points at an unbuilt draft.
+    const built = (from) => (n) => {
+      const x = byN.get(n);
+      return x && !x.held && (live.has(from.n) ? live.has(n) : preview.has(n) || live.has(n)) ? x : null;
+    };
     const pages = [];
     for (const [i, s] of all.entries()) {
       if (s.held || !(preview.has(s.n) || live.has(s.n))) continue;
+      const found = NOTES[slugOf(A, s.n)];
+      const note = found && (found.reviewedOn || unreviewed) ? found : null;
       pages.push({
         slug: slugOf(A, s.n),
         kind: 'section',
@@ -252,11 +295,12 @@ export function sectionPages() {
         updated: UPDATED,
         published: UPDATED,
         ...(live.has(s.n) ? {} : { draft: true }),
+        ...(noindex.has(s.n) ? { noindex: true } : {}),
         title: titleFor(A, s),
         description: descriptionFor(A, s),
         h1: `Section ${s.n} ${A.short}: ${noDot(s.heading)}`,
         answer: answerFor(A, s),
-        body: bodyFor(A, s, all[i - 1], all[i + 1]),
+        body: bodyFor(A, s, all[i - 1], all[i + 1], relatedFor(A, s, built(s))),
         faq: faqFor(A, s),
         sources: [
           { label: `${A.name} (India Code)`, url: load(A.file).source.indiacode },
@@ -269,6 +313,17 @@ export function sectionPages() {
           : `the Gazette text of the ${A.short}, 2023`,
         cta: A.cta,
       });
+      if (note) {
+        const p = pages.at(-1);
+        Object.assign(p, {
+          description: note.description,
+          answer: note.answer,
+          body: bodyFor(A, s, all[i - 1], all[i + 1], relatedFor(A, s, built(s)), note),
+          faq: note.faq,
+          sources: [...p.sources, ...note.sources],
+          ...(note.reviewedOn ? { updated: note.reviewedOn, reviewedBy: note.reviewedBy } : {}),
+        });
+      }
     }
     const anyLive = pages.some((p) => !p.draft);
     out.push(

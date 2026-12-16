@@ -9,6 +9,8 @@ export const BRAND = 'DifAi';
 // The DifAi wordmark (the symbol is its D) from components/brand/Logo.tsx, in currentColor so it follows the theme.
 export const LOGO_SVG = '<svg viewBox="0 -1.5 272.32 101.5" fill="currentColor" role="img" aria-label="DifAi"><path d="M0 0H50C80.9 0 101.5 20 101.5 50C101.5 80 80.9 100 50 100H0ZM17 15H50C71.3 15 85.5 29 85.5 50C85.5 71 71.3 85 50 85H17Z" fill-rule="evenodd"/><path d="M29 28H68V39H29Z"/><path d="M29 46H76V57H29Z"/><path d="M29 64H44V75H29Z"/><path d="M51 60H59V79H51Z"/><g transform="translate(6.32 0)"><path d="M111.18 30H111.18A7 7 0 0 1 118.18 37V93A7 7 0 0 1 111.18 100H111.18A7 7 0 0 1 104.18 93V37A7 7 0 0 1 111.18 30Z"/><path d="M103.2 6.98A7.98 7.98 0 1 0 119.16 6.98A7.98 7.98 0 1 0 103.2 6.98Z"/><path d="M137.08 100V21.7A21.7 21.7 0 0 1 158.78 0H165.78V12.88H158.78A7.7 8.82 0 0 0 151.08 21.7V100Z"/><path d="M125.18 30H167.18V41.48H125.18Z"/><path d="M156.68 100L195.8 -1.5H207.56L171.52 100Z"/><path d="M229.6 100L195.8 -1.5H207.56L246.68 100Z"/><path d="M178.47 63H223.34V74.2H178.47Z"/><path d="M259 30H259A7 7 0 0 1 266 37V93A7 7 0 0 1 259 100H259A7 7 0 0 1 252 93V37A7 7 0 0 1 259 30Z"/><path d="M252 -1H266V15.8H252Z"/></g></svg>';
 const ORG_ID = `${ORIGIN}/#org`;
+// The full Organization node lives on the homepage; pages name it too, so author and publisher resolve.
+const ORG_REF = { '@type': 'Organization', '@id': ORG_ID, name: BRAND, url: `${ORIGIN}/` };
 const SIGNUP = '/auth?signup=1';
 
 /** "What is DifAi / Why DifAi": on every public page, right under the answer
@@ -44,11 +46,12 @@ export function schemaFor(page) {
       description: page.description,
       inLanguage: 'en-IN',
       isPartOf: { '@id': `${ORIGIN}/#website` },
-      publisher: { '@id': ORG_ID },
+      publisher: { ...ORG_REF, logo: { '@type': 'ImageObject', url: `${ORIGIN}/brand/app-icon-512.png` } },
       dateModified: page.updated,
       ...(isArticle(page)
         ? {
-            author: { '@id': ORG_ID },
+            author: ORG_REF,
+            image: `${ORIGIN}/og-image.png`,
             datePublished: page.published ?? page.updated,
             citation: (page.sources ?? []).map((s) => ({ '@type': 'Legislation', name: s.label, url: s.url })),
           }
@@ -256,7 +259,7 @@ export function renderPage(page, published) {
     : '';
   const report = `Spotted an error? <a href="mailto:support@sirahdigital.in?subject=${encodeURIComponent(`Error on /${page.slug}`)}">Report it</a>.`;
   const checked = isArticle(page)
-    ? `<p class="note">Last checked ${esc(page.updated)} against ${esc(page.checkedAgainst ?? 'the bare Act')}. This is general information, not legal advice. ${report}</p>`
+    ? `<p class="note">Last checked ${esc(page.updated)} against ${esc(page.checkedAgainst ?? 'the bare Act')}.${page.reviewedBy ? ` Practice notes reviewed by ${esc(page.reviewedBy)}.` : ''} This is general information, not legal advice. ${report}</p>`
     : page.kind === 'compare'
       ? `<p class="note">Facts about other products checked on ${esc(page.updated)} from their own public pages, listed under Sources. Prices and features change, so check their site before you decide. ${report}</p>`
       : '';
@@ -264,18 +267,21 @@ export function renderPage(page, published) {
   const { html: content, toc } = withIds(
     `${tablesWrapped(page.body)}${page.kind === 'library' ? libraryHtml(page, published) : ''}${faq}${sources}`,
   );
+  // Statute sections: the Act's text comes first, the plans box after the sources (review 2026-12-15).
+  const whyLast = page.kind === 'section';
   const body = `<div class="page">
 <article>
 <p class="crumbs"><a href="/">${BRAND}</a> › ${esc(page.crumb)}</p>
 <h1>${esc(page.h1)}</h1>
 <p class="answer">${esc(page.answer)}</p>
-${whyHtml()}
+${whyLast ? '' : whyHtml()}
 ${content}
 ${checked}
+${whyLast ? whyHtml() : ''}
 </article>
 <aside class="rail" aria-label="On this page">
 ${toc.length > 1 ? `<p class="rail-h">On this page</p><ol>${toc.map((t) => `<li><a href="#${t.id}">${t.text}</a></li>`).join('')}</ol>` : ''}
-<div class="rail-cta"><p><strong>${esc(page.cta ?? `Draft your next matter in ${BRAND}`)}</strong></p><p>${OFFER.line}</p><a class="btn" href="${SIGNUP}">Get started</a></div>
+<div class="rail-cta"><p><strong>${esc(page.cta ?? `Draft your next matter in ${BRAND}`)}</strong></p>${whyLast ? '' : `<p>${OFFER.line}</p>`}<a class="btn" href="${SIGNUP}">Get started</a></div>
 </aside>
 </div>
 <section class="cta"><h2 style="margin-top:0">${esc(page.cta ?? `Draft your next matter in ${BRAND}`)}</h2>
@@ -286,6 +292,7 @@ ${relatedHtml(page, others)}`;
     page: { ...page, footer: footerHtml(published) },
     body,
     canonical: urlOf(page),
+    ...(page.noindex ? { robots: 'noindex, follow' } : {}),
     schema: schemaFor(page),
     nav: navHtml(published),
   });
@@ -308,7 +315,10 @@ export function render404(published) {
 }
 
 export function renderSitemap(published, homeUpdated) {
-  const urls = [{ loc: `${ORIGIN}/`, lastmod: homeUpdated }, ...published.map((p) => ({ loc: urlOf(p), lastmod: p.updated }))];
+  const urls = [
+    { loc: `${ORIGIN}/`, lastmod: homeUpdated },
+    ...published.filter((p) => !p.noindex).map((p) => ({ loc: urlOf(p), lastmod: p.updated })),
+  ];
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.map((u) => `  <url><loc>${u.loc}</loc><lastmod>${u.lastmod}</lastmod></url>`).join('\n')}
