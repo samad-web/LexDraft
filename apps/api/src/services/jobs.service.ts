@@ -517,6 +517,14 @@ jobs.register('plan.renewal.reminders', async () => {
   logger.info(await planWhatsappService.sendRenewalReminders(), 'plan.renewal.reminders complete');
 }, { cron: '0 10 * * *', tz: 'Asia/Kolkata' });
 
+// WhatsApp nurture (whatsapp-nurture.md): enrol new sign-ups and send the
+// due steps that have an approved template. Every 15 min; sends only
+// 10:00-19:00 IST (checked inside), claims make reruns harmless.
+jobs.register('nurture.run', async () => {
+  const { nurtureService } = await import('./nurture.service');
+  logger.info(await nurtureService.run(), 'nurture.run complete');
+}, { cron: '*/15 * * * *', tz: 'Asia/Kolkata' });
+
 // AI budget alerts to superadmins (admin-ai-spend-guard). Hourly; each threshold
 // is sent once per month (state in platform_settings), so reruns are harmless.
 jobs.register('ai.budget.check', async () => {

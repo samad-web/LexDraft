@@ -75,6 +75,7 @@ import { engagementRouter } from './engagement.routes';
 import { caseloadHealthRouter } from './caseload-health.routes';
 import { exportsRouter } from './exports.routes';
 import { adminErrorsRouter } from './admin-errors.routes';
+import { adminNurtureRouter } from './admin-nurture.routes';
 import { surveyRouter } from './survey.routes';
 import { surveyDraftRouter } from './survey-draft.routes';
 import { calendarFeedLimiter, shareOpenLimiter, signUpLimiter, surveyDraftLimiter } from '../middleware/rateLimit';
@@ -263,3 +264,5 @@ apiRouter.use('/exports',             requireAuth, requireActivePlan, exportsRou
 apiRouter.use('/admin', requireAuth, requireSuperadmin, adminRouter);
 // Internal error log - superadmin-only viewer + resolve actions.
 apiRouter.use('/admin/errors', requireAuth, requireSuperadmin, adminErrorsRouter);
+// WhatsApp nurture for new sign-ups (whatsapp-nurture.md).
+apiRouter.use('/admin/nurture', requireAuth, requireSuperadmin, adminNurtureRouter);

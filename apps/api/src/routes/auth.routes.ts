@@ -11,7 +11,11 @@ import { strongPassword } from '../lib/password';
 import { normalizePhone } from '../services/phone-otp.service';
 
 /** IP + user agent stored with the sign-up consent record. */
-const consentMeta = (req: Request) => ({ ip: req.ip ?? null, userAgent: req.get('user-agent')?.slice(0, 512) ?? null });
+const consentMeta = (req: Request, whatsappUpdates?: boolean) => ({
+  ip: req.ip ?? null, userAgent: req.get('user-agent')?.slice(0, 512) ?? null, whatsappUpdates: whatsappUpdates === true,
+});
+/** The optional, unticked "setup tips on WhatsApp" box (whatsapp-nurture.md). */
+const whatsappUpdates = z.boolean().optional();
 
 /** Optional contact phone: blank, or an Indian (+91) mobile number. */
 const optionalIndianPhone = z.string().max(40).optional().transform((v, ctx) => {
@@ -53,6 +57,7 @@ const SignUp = z.object({
   /** Recorded only (billing_events); old app builds still send free/solo/practice. */
   plan: z.enum(['free', 'advocate', 'chambers', 'law_firm']).optional(),
   billingCycle: z.enum(['monthly', 'annual']).optional(),
+  whatsappUpdates,
 }).strict();
 
 const GoogleSignIn = z.object({
@@ -89,6 +94,7 @@ const GoogleSignUp = z.object({
   intent: z.enum(['trial', 'paid', 'demo']).optional(),
   plan: z.enum(['free', 'advocate', 'chambers', 'law_firm']).optional(),
   billingCycle: z.enum(['monthly', 'annual']).optional(),
+  whatsappUpdates,
 }).strict();
 
 const FirmEnquiry = z.object({
@@ -136,7 +142,7 @@ authRouter.post('/sign-up', signUpLimiter, async (req, res, next) => {
       throw new ForbiddenError('Create your account with Google.', { code: 'password_signup_disabled' });
     }
     const body = SignUp.parse(req.body);
-    res.status(201).json(await authService.signUp(body, consentMeta(req)));
+    res.status(201).json(await authService.signUp(body, consentMeta(req, body.whatsappUpdates)));
   } catch (err) {
     next(err);
   }
@@ -205,6 +211,7 @@ const EmailSignupComplete = z.object({
   code: z.string().regex(/^\d{6}$/, 'Enter the 6-digit code'),
   password: strongPassword,
   acceptTerms: z.literal(true, { errorMap: () => ({ message: 'Agree to the Terms of Service and Privacy Policy to continue.' }) }),
+  whatsappUpdates,
 }).strict();
 
 authRouter.post('/signup/email/start', otpSendLimiter, async (req, res, next) => {
@@ -219,7 +226,7 @@ authRouter.post('/signup/email/start', otpSendLimiter, async (req, res, next) =>
 authRouter.post('/signup/email/complete', signUpLimiter, async (req, res, next) => {
   try {
     const body = EmailSignupComplete.parse(req.body);
-    res.status(201).json(await authService.completeEmailSignup(body, consentMeta(req)));
+    res.status(201).json(await authService.completeEmailSignup(body, consentMeta(req, body.whatsappUpdates)));
   } catch (err) {
     next(err);
   }
@@ -237,7 +244,7 @@ authRouter.post('/google/connect', requireAuth, signInLimiter, async (req, res, 
 authRouter.post('/google/sign-up', signUpLimiter, async (req, res, next) => {
   try {
     const body = GoogleSignUp.parse(req.body);
-    res.status(201).json(await authService.googleSignUp(body, consentMeta(req)));
+    res.status(201).json(await authService.googleSignUp(body, consentMeta(req, body.whatsappUpdates)));
   } catch (err) {
     next(err);
   }

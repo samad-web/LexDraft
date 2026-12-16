@@ -1,4 +1,11 @@
 # Testing
+## whatsapp-nurture — 2026-12-16
+- api lib/nurture.test (15): profile/track/segment from onboarding answers, segment wording replaces "all" per day, turned-off steps skipped, due step = latest come and after the last done (no burst on a late start), round closes after last step or 10 days, placeholders + unknown ones caught, wa.me encoding, 10:00-19:00 IST window, IST day start. Pass.
+- web nurture-view.test (7): Send today splits by-hand from automatic with the reason, auto-enrol-off warning, Messages by stage with template + Copy for Meta, Leads day chips, 3 settings switches, {name} -> {{name}}, no colour tokens on any tab. Pass. nav.test: the new menu item has a route. Pass.
+- api nurture.integration (15) on PGlite 0.6.3 (Postgres 17 + pgvector, local socket; no Docker/Postgres on this PC): who joins (new owner yes; old, unverified, invited no), auto-enrol off, no template -> Send today, template + opt-in + window -> one Wasi send with name/firm/link and never twice, no opt-in -> by hand unless the rule is off, 21:00 IST nothing sent, Wasi failure kept and not retried, by hand records + wa.me link + 409 twice + resend, dashboard auto refuses without opt-in, paying -> paid track + conversion, students' track, STOP consent + restart round 2, late start sends latest step + round completes, message validation, sign-up box saves whatsapp_updates consent only when ticked. Pass. 0132 applied twice in a fresh schema: OK (18 messages).
+- Related integration on PGlite: team-join, password-reset, plan-whatsapp, invoice-whatsapp, superadmin-team pass; signup-flow 16/21 (the same 5 fail on unchanged main on PGlite: its socket mixes parallel connections' prepared statements, not a code fault).
+- Regression: api unit 115/116 files, 1,383 tests pass (share-links.test needs apps/api/.env + local DB on 5433, absent in the worktree; unrelated). web 81/81 files, 18,276 tests pass. api + web tsc clean.
+
 ## P3-13 niche answer pages (drafts) — 2026-12-07
 - 6 drafts pass CTR rules (title <= 60 + DifAi, description 120-155 both pricing variants, answer 40-70 words) and claims tests: seo suite 16,978 pass, exit 0. Each feature checked present in the live branch (a737016, e22a280, 70527fb, 7448960, fb5cfbd, 194f9b4). Unverified claims removed before commit: Munshi tasks, PDF OCR.
 

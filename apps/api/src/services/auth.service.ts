@@ -1,3 +1,4 @@
+import { NURTURE_CONSENT_TYPE, NURTURE_CONSENT_VERSION } from '../lib/nurture';
 import crypto from 'node:crypto';
 import { assertDeliverableEmail } from '../lib/email-check';
 import bcrypt from 'bcryptjs';
@@ -228,7 +229,12 @@ export function issueImpersonationToken(target: User, admin: ActAsClaim): { toke
   return { token, expiresAt };
 }
 
-export interface ConsentMeta { ip: string | null; userAgent: string | null }
+export interface ConsentMeta {
+  ip: string | null;
+  userAgent: string | null;
+  /** Ticked the optional "setup tips on WhatsApp" box (whatsapp-nurture.md). */
+  whatsappUpdates?: boolean;
+}
 
 /** Records the Terms + Privacy agreement given at sign-up. A failure leaves
  *  the account in place; the in-app consent gate then asks again. */
@@ -244,6 +250,14 @@ async function recordTermsAcceptance(user: User, meta?: ConsentMeta): Promise<vo
     delete user.needsTermsAcceptance;
   } catch {
     user.needsTermsAcceptance = true;
+  }
+  // Only a tick is recorded; no record = never asked / didn't tick.
+  if (meta?.whatsappUpdates) {
+    await sql`
+      insert into consent_log (user_id, firm_id, consent_type, consent_version, granted, ip, user_agent)
+      select u.id, u.firm_id, ${NURTURE_CONSENT_TYPE}, ${NURTURE_CONSENT_VERSION}, true, ${meta.ip}, ${meta.userAgent}
+      from users u where u.id = ${user.id}::uuid
+    `.catch(() => undefined);
   }
 }
 
