@@ -166,7 +166,7 @@ export function UsersView() {
   const requestDelete = async (u: AdminUserSummary) => {
     const ok = await confirm({
       title: `Permanently delete ${u.email}?`,
-      message: 'This will remove the user account and revoke their access. This cannot be undone.',
+      message: 'This will remove the user account and revoke their access. If they are the only person in their firm, the firm and its data are deleted too. This cannot be undone.',
       confirmLabel: 'Delete user',
       danger: true,
     });

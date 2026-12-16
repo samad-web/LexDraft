@@ -729,20 +729,51 @@ export const adminService = {
     return rowToUserSummary(r);
   },
 
+  /** Deletes the user. The only member of a firm (every self sign-up has its
+   *  own firm) takes the firm with them, since users.firm_id is ON DELETE
+   *  RESTRICT and an empty firm has no one left to own it. A firm with
+   *  invoices is kept (tax records). */
   async deleteUser(id: string, actor: { id: string; email: string }): Promise<void> {
     const sql = db();
     if (!sql) throw new Error('Database not configured');
-    await sql.begin(async (tx) => {
-      await assertNotLastFirmAdmin({ userId: id }, tx);
-      await assertSuperadminRemovable(tx, id, actor.id);
-      await tx`delete from users where id = ${id}::uuid`;
-    });
+    let deletedFirmId: string | null = null;
+    try {
+      await sql.begin(async (tx) => {
+        const [u] = await tx<Array<{ firm_id: string | null; is_superadmin: boolean; others: number; invoices: number }>>`
+          select u.firm_id, u.is_superadmin,
+                 (select count(*)::int from users o where o.firm_id = u.firm_id and o.id <> u.id) as others,
+                 (select count(*)::int from subscription_invoices i where i.firm_id = u.firm_id) as invoices
+          from users u where u.id = ${id}::uuid
+        `;
+        if (!u) return;
+        const soleMember = !!u.firm_id && u.others === 0 && !u.is_superadmin;
+        if (soleMember && u.invoices > 0) {
+          throw badRequest('This account has invoices, which must be kept for tax records. Suspend it instead of deleting.');
+        }
+        if (!soleMember) await assertNotLastFirmAdmin({ userId: id }, tx);
+        await assertSuperadminRemovable(tx, id, actor.id);
+        await tx`delete from users where id = ${id}::uuid`;
+        if (soleMember) {
+          await tx`delete from firms where id = ${u.firm_id}::uuid`;
+          deletedFirmId = u.firm_id;
+        }
+      });
+    } catch (err) {
+      // 23503: a row that must be kept still points at the user or firm
+      // (case notes, uploads, reports). P0001: a table that refuses changes.
+      const code = (err as { code?: string }).code;
+      if (code === '23503' || code === 'P0001') {
+        throw badRequest('This account still has records that must be kept (for example case notes, uploads or reports). Suspend it instead of deleting.');
+      }
+      throw err;
+    }
     invalidatePermissionsCache(id);
     invalidateTenantCache(id);
     dropSuperadminCache(id);
     await auditService.write({
       actorUserId: actor.id, actorEmail: actor.email,
-      action: 'user.delete', targetType: 'user', targetId: id, payload: null,
+      action: 'user.delete', targetType: 'user', targetId: id,
+      payload: deletedFirmId ? { firmDeleted: deletedFirmId } : null,
     });
   },
 

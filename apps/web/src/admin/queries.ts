@@ -146,7 +146,8 @@ export function useDeleteUser() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (id: string) => adminApi.deleteUser(id),
-    onSuccess: () => { qc.invalidateQueries({ queryKey: ['admin', 'users'] }); qc.invalidateQueries({ queryKey: adminKeys.stats }); },
+    // The firm goes too when the user was its only member.
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ['admin', 'users'] }); qc.invalidateQueries({ queryKey: adminKeys.firms }); qc.invalidateQueries({ queryKey: adminKeys.stats }); },
   });
 }
 
