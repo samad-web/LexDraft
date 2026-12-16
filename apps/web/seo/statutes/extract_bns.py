@@ -332,7 +332,7 @@ def main():
         "act": "Bharatiya Nyaya Sanhita, 2023", "short": "BNS", "old": "IPC",
         "source": {"act": "https://egazette.gov.in/WriteReadData/2023/250883.pdf", "act_sha256": sha(a.act),
                    "schedule": "BNSS 2023, First Schedule, Part I", "schedule_sha256": sha(a.schedule),
-                   "indiacode": "https://www.indiacode.nic.in/handle/123456789/20062"},
+                   "indiacode": "https://indiacode.gov.in/handle/123456789/496548"},
         "sections": [{**s, "old": ipc.get(s["n"], []), "schedule": by_sec.get(s["n"], []),
                       **({"held": held[s["n"]]} if s["n"] in held else {})} for s in secs],
     }

@@ -382,7 +382,7 @@ export function sectionPages({ unreviewed = false } = {}) {
         sources: [
           { label: `${A.name} (India Code)`, url: load(A.file).source.indiacode },
           ...(s.schedule.length
-            ? [{ label: 'Bharatiya Nagarik Suraksha Sanhita, 2023, First Schedule (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/20099' }]
+            ? [{ label: 'Bharatiya Nagarik Suraksha Sanhita, 2023, First Schedule (India Code)', url: 'https://indiacode.gov.in/handle/123456789/496550' }]
             : []),
         ],
         // For the Legislation node in the page's JSON-LD (render.mjs). The Mediation Act is notified in stages, so no in-force claim.

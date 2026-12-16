@@ -142,7 +142,9 @@ describe('rendered page is complete without JavaScript', () => {
   for (const g of PAGES.filter((p) => p.kind === 'guide' || p.kind === 'format')) {
     it(`${g.slug}: guide cites official sources, is dated and has an error link`, () => {
       expect(g.sources.length).toBeGreaterThan(0);
-      for (const s of g.sources) expect(s.url).toMatch(/^https:\/\/(www\.indiacode\.nic\.in|[a-z]+\.ecourts\.gov\.in|ecourts\.gov\.in)\//);
+      // Acts: India Code (indiacode.gov.in; the old www.indiacode.nic.in links only redirect to its
+      // home page, so they are not accepted) or eCourts.
+      for (const s of g.sources) expect(s.url).toMatch(/^https:\/\/(indiacode\.gov\.in|[a-z]+\.ecourts\.gov\.in|ecourts\.gov\.in)\//);
       const html = renderPage(g, published);
       expect(html).toContain(`Last checked ${g.updated}`);
       expect(html).toContain('Report it</a>');
@@ -154,6 +156,10 @@ describe('rendered page is complete without JavaScript', () => {
       for (const l of links) expect(PAGES.map((p) => p.slug)).toContain(l);
     });
   }
+  it('no page links to the old India Code address (it only redirects to the home page)', () => {
+    const bad = published.filter((p) => renderPage(p, published).includes('indiacode.nic.in/handle'));
+    expect(bad.map((p) => p.slug)).toEqual([]);
+  });
   it('escapes HTML in titles', () => {
     expect(renderPage({ ...published[0], title: 'A <b> & "c"' }, published)).toContain('A &lt;b&gt; &amp; &quot;c&quot;');
   });
