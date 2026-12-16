@@ -4,6 +4,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { Select, Skeleton } from '@lexdraft/ui';
 import type { AdminUserSummary, UserStatus } from '@lexdraft/types';
 import { adminApi } from '../api';
+import { campaignText, cameFromLabel } from '../came-from-label';
 import { useAdminUsers, useDeleteUser, useResetPassword, useSetFirmFreePlan, useUpdateUser } from '../queries';
 import { useAuthStore } from '@/store/auth';
 import { useUIStore } from '@/store/ui';
@@ -85,6 +86,11 @@ function detailRows(u: AdminUserSummary): [string, string][] {
     ['Storage used', formatBytes(u.storageBytes ?? 0)],
     ['Storage limit', u.storageLimitBytes ? formatBytes(u.storageLimitBytes) : 'Unlimited'],
     ['Sign-in method', u.signInMethod === 'google' ? 'Google' : 'Password'],
+    ['Came from', cameFromLabel(u.cameFrom)],
+    ['Sent by website', u.cameFrom?.ref ?? ''],
+    ['First page visited', u.cameFrom?.landing ?? ''],
+    ['Campaign tags', campaignText(u.cameFrom)],
+    ['First visit', u.cameFrom?.firstSeen ? formatDate(u.cameFrom.firstSeen) : ''],
     ['Joined', formatDate(u.createdAt)],
     ['Last active', formatDate(u.lastSeenAt)],
     ['Status', u.status],
@@ -271,6 +277,7 @@ export function UsersView() {
               <th>WhatsApp</th>
               <th>State</th>
               <th>Plan</th>
+              <th>Came from</th>
               <th>Storage</th>
               <th>Joined</th>
               <th>Last active</th>
@@ -286,6 +293,7 @@ export function UsersView() {
                 <td><Skeleton width={110} height={12} /></td>
                 <td><Skeleton width={80} height={13} /></td>
                 <td><Skeleton width={110} height={13} /></td>
+                <td><Skeleton width={90} height={13} /></td>
                 <td><Skeleton width={70} height={13} /></td>
                 <td><Skeleton width={80} height={13} /></td>
                 <td><Skeleton width={80} height={13} /></td>
@@ -304,6 +312,7 @@ export function UsersView() {
               <th>WhatsApp</th>
               <th>State</th>
               <th>Plan</th>
+              <th>Came from</th>
               <th>Storage</th>
               <th>Joined</th>
               <th>Last active</th>
@@ -348,6 +357,9 @@ export function UsersView() {
                 </td>
                 <td style={{ fontSize: 12 }}>{u.state || '-'}</td>
                 <td style={{ fontSize: 12 }}>{planLabel(u)}</td>
+                <td style={{ fontSize: 12 }} title={u.cameFrom?.landing ? `First page: ${u.cameFrom.landing}` : undefined}>
+                  {cameFromLabel(u.cameFrom) || '-'}
+                </td>
                 <td className="mono" style={{ fontSize: 12 }}>
                   {formatBytes(u.storageBytes ?? 0)}
                   {u.storageLimitBytes ? (

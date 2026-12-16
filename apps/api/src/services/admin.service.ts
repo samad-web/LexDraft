@@ -3,6 +3,7 @@ import { passwordProblem, PASSWORD_RULE, randomStrongPassword } from '../lib/pas
 import type {
   AdminCreateFirmRequest,
   BillingPlanId,
+  CameFrom,
   AdminCreateFirmResponse,
   AdminUpdateBrandingRequest,
   AdminUpdateFirmRequest,
@@ -157,6 +158,8 @@ interface UserRow {
   renews_at?: Date | null;
   billing_cycle?: 'monthly' | 'annual' | null;
   selected_plan?: BillingPlanId | null;
+  /** Migration 0131. */
+  came_from?: CameFrom | null;
   id_document_type?: string | null;
   id_document_number?: string | null;
   has_id_document?: boolean | null;
@@ -235,6 +238,7 @@ function rowToUserSummary(r: UserRow): AdminUserSummary {
     renewsAt: r.renews_at ? new Date(r.renews_at).toISOString() : null,
     billingCycle: r.billing_cycle ?? null,
     selectedPlan: r.selected_plan ?? null,
+    cameFrom: r.came_from ?? null,
     idDocumentType: r.id_document_type ?? null,
     idDocumentNumber: r.id_document_number ?? null,
     hasIdDocument: !!r.has_id_document,
@@ -302,7 +306,7 @@ export const adminService = {
                f.name as firm_name, u.status, u.created_at, u.last_seen_at,
              u.phone, u.phone_verified_at, u.google_sub,
              u.account_type, u.enrolment, u.primary_court, u.practice_areas,
-             u.city, u.state, u.college, u.study_year, u.team_size,
+             u.city, u.state, u.college, u.study_year, u.team_size, u.came_from,
              f.plan_tier, f.plan_status, coalesce(f.free_plan, false) as free_plan, f.trial_ends_at,
              f.renews_at, f.billing_cycle, f.selected_plan,
              u.id_document_type, u.id_document_number, (u.id_document_key is not null) as has_id_document,
@@ -596,7 +600,7 @@ export const adminService = {
              f.name as firm_name, u.status, u.created_at, u.last_seen_at,
              u.phone, u.phone_verified_at, u.google_sub,
              u.account_type, u.enrolment, u.primary_court, u.practice_areas,
-             u.city, u.state, u.college, u.study_year, u.team_size,
+             u.city, u.state, u.college, u.study_year, u.team_size, u.came_from,
              f.plan_tier, f.plan_status, coalesce(f.free_plan, false) as free_plan, f.trial_ends_at,
              f.renews_at, f.billing_cycle, f.selected_plan,
              u.id_document_type, u.id_document_number, (u.id_document_key is not null) as has_id_document,
@@ -708,7 +712,7 @@ export const adminService = {
              f.name as firm_name, u.status, u.created_at, u.last_seen_at,
              u.phone, u.phone_verified_at, u.google_sub,
              u.account_type, u.enrolment, u.primary_court, u.practice_areas,
-             u.city, u.state, u.college, u.study_year, u.team_size,
+             u.city, u.state, u.college, u.study_year, u.team_size, u.came_from,
              f.plan_tier, f.plan_status, coalesce(f.free_plan, false) as free_plan, f.trial_ends_at,
              f.renews_at, f.billing_cycle, f.selected_plan,
              u.id_document_type, u.id_document_number, (u.id_document_key is not null) as has_id_document,

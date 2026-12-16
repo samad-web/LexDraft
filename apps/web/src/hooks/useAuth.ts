@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import type { AuthResponse, SignInRequest, SignUpRequest } from '@lexdraft/types';
 import { api } from '@/lib/api';
+import { readCameFrom } from '@/lib/came-from';
 import { useAuthStore } from '@/store/auth';
 import { useUIStore } from '@/store/ui';
 import { isMfaChallenge, type SignInResult } from '@/lib/auth-types';
@@ -65,7 +66,7 @@ export function useSignUp() {
   const setSession = useAuthStore((s) => s.setSession);
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (body: SignUpRequest) => api.post<AuthResponse>('/auth/sign-up', body),
+    mutationFn: (body: SignUpRequest) => api.post<AuthResponse>('/auth/sign-up', { ...body, cameFrom: readCameFrom() }),
     onSuccess: (r) => {
       qc.clear();
       setSession(r.user, r.token);
@@ -170,7 +171,7 @@ export function useGoogleSignUp() {
   const setSession = useAuthStore((s) => s.setSession);
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (body: GoogleSignUpRequest) => api.post<AuthResponse>('/auth/google/sign-up', body),
+    mutationFn: (body: GoogleSignUpRequest) => api.post<AuthResponse>('/auth/google/sign-up', { ...body, cameFrom: readCameFrom() }),
     onSuccess: (r) => {
       qc.clear();
       setSession(r.user, r.token);
@@ -278,7 +279,7 @@ export function useEmailSignupComplete() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (body: { signupToken: string; challengeId: string; code: string; password: string; acceptTerms: true }) =>
-      api.post<AuthResponse>('/auth/signup/email/complete', body),
+      api.post<AuthResponse>('/auth/signup/email/complete', { ...body, cameFrom: readCameFrom() }),
     onSuccess: (r) => {
       qc.clear();
       setSession(r.user, r.token);

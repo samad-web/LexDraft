@@ -307,6 +307,21 @@ export interface SignUpRequest {
    *  trial gets a 14-day clock; paid lands directly active; demo is a
    *  trial with the is_demo flag set so the UI can badge / convert it. */
   intent?: 'trial' | 'paid' | 'demo';
+  /** First visit's source, saved in the browser (migration 0131). */
+  cameFrom?: CameFrom;
+}
+
+/** Where a sign-up first came from (features/came-from.md). ref = host of the
+ *  site that sent the first visit; landing = first DifAi page; utm_* tags. */
+export interface CameFrom {
+  ref?: string;
+  landing?: string;
+  firstSeen?: string;
+  utm_source?: string;
+  utm_medium?: string;
+  utm_campaign?: string;
+  utm_term?: string;
+  utm_content?: string;
 }
 
 export interface DashboardSummary {
@@ -1184,6 +1199,8 @@ export interface AdminUserSummary {
   renewsAt?: string | null;
   billingCycle?: BillingCycle | null;
   selectedPlan?: BillingPlanId | null;
+  /** Where the sign-up first came from (migration 0131). Null on older accounts. */
+  cameFrom?: CameFrom | null;
   /** Verification details from /onboarding (migration 0097). */
   idDocumentType?: string | null;
   idDocumentNumber?: string | null;

@@ -2,7 +2,7 @@ import crypto from 'node:crypto';
 import { assertDeliverableEmail } from '../lib/email-check';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
-import type { AuthResponse, SignInRequest, SignUpRequest, User, UserPlan } from '@lexdraft/types';
+import type { AuthResponse, CameFrom, SignInRequest, SignUpRequest, User, UserPlan } from '@lexdraft/types';
 import { env } from '../env';
 import { db } from '../db/client';
 import { mfaService } from './mfa.service';
@@ -46,6 +46,8 @@ interface StoredUser extends User {
   phone?: string;
   /** Sign-up profile (migration 0095). */
   profile?: SignupProfile;
+  /** First visit's source (migration 0131). */
+  cameFrom?: CameFrom;
 }
 
 /** Extra details the sign-up form collects (migration 0095). */
@@ -406,7 +408,7 @@ async function insertUserWithNewFirm(
           firm_id, name, email, role, role_id, is_superadmin, password_hash,
           enrolment, primary_court, practice_areas,
           google_sub, phone, phone_verified_at,
-          account_type, city, state, college, study_year, team_size, onboarded_at
+          account_type, city, state, college, study_year, team_size, onboarded_at, came_from
         )
         values (
           ${newFirmId}::uuid, ${record.name}, ${record.email.toLowerCase()},
@@ -415,7 +417,8 @@ async function insertUserWithNewFirm(
           ${record.googleSub ?? null}, ${record.phone ?? null}, ${record.phone ? new Date() : null},
           ${profile.accountType ?? null}, ${profile.city ?? null}, ${profile.state ?? null},
           ${profile.college ?? null}, ${profile.studyYear ?? null}, ${profile.teamSize ?? null},
-          ${unpaid ? null : new Date()}
+          ${unpaid ? null : new Date()},
+          ${record.cameFrom ? JSON.stringify(record.cameFrom) : null}::jsonb
         )
         returning id, name, email, role, is_superadmin, password_hash, firm_id,
                   enrolment, primary_court, practice_areas
@@ -510,6 +513,7 @@ export interface GoogleSignUpInput {
   intent?: SignUpIntent;
   plan?: SignUpRequest['plan'];
   billingCycle?: SignUpRequest['billingCycle'];
+  cameFrom?: CameFrom;
 }
 
 /** Post-authentication gate shared by password and Google sign-in: plan
@@ -776,7 +780,7 @@ export const authService = {
     return { user, token: issueToken(user, { mfaVerifiedAt }) };
   },
 
-  async completeEmailSignup(input: { signupToken: string; challengeId: string; code: string; password: string }, meta?: ConsentMeta): Promise<AuthResponse> {
+  async completeEmailSignup(input: { signupToken: string; challengeId: string; code: string; password: string; cameFrom?: CameFrom }, meta?: ConsentMeta): Promise<AuthResponse> {
     const claims = await authService.verifyEmailSignup(input);
     const phone = claims.phone;
     const user = await insertUserWithNewFirm(
@@ -790,6 +794,7 @@ export const authService = {
         passwordHash: await bcrypt.hash(input.password, 10),
         phone,
         profile: {},
+        cameFrom: input.cameFrom,
       },
       `${claims.name} (Solo)`,
       'unpaid',
@@ -875,6 +880,7 @@ export const authService = {
         googleSub: google.sub,
         phone,
         profile: signupProfile(input),
+        cameFrom: input.cameFrom,
       },
       deriveFirmName(signUpShape),
       'unpaid',
@@ -933,6 +939,7 @@ export const authService = {
         primaryCourt: input.primaryCourt,
         practiceAreas: input.practiceAreas,
         profile: signupProfile(input),
+        cameFrom: input.cameFrom,
       },
       deriveFirmName(input),
       'unpaid',

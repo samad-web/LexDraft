@@ -3,6 +3,7 @@
 // on them. Plain functions, no dependencies, so `vite build` stays unchanged.
 
 import { OFFER } from './pages.mjs';
+import { CAME_FROM_SNIPPET } from './came-from.mjs';
 
 export const ORIGIN = 'https://difai.in';
 export const BRAND = 'DifAi';
@@ -209,6 +210,7 @@ ${canonical ? `<meta property="og:url" content="${canonical}" />` : ''}
 <meta name="twitter:image" content="${ORIGIN}/og-image.png" />
 ${schema ? `<script type="application/ld+json">${JSON.stringify(schema).replace(/</g, '\\u003c')}</script>` : ''}
 <style>${CSS}</style>
+<script>${CAME_FROM_SNIPPET}</script>
 </head>
 <body>
 <header><div class="wrap" data-nosnippet>

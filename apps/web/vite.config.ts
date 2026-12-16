@@ -2,9 +2,15 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import path from 'node:path';
 import { appVersion } from './app-version.mjs';
+import { CAME_FROM_SNIPPET } from './seo/came-from.mjs';
 
 export default defineConfig(() => ({
-  plugins: [react(), appVersion()],
+  plugins: [
+    react(),
+    appVersion(),
+    // Same first-visit snippet as the SEO pages (features/came-from.md).
+    { name: 'came-from', transformIndexHtml: () => [{ tag: 'script', children: CAME_FROM_SNIPPET, injectTo: 'head' }] },
+  ],
   resolve: {
     alias: {
       '@': path.resolve(__dirname, 'src'),

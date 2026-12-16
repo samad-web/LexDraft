@@ -9,9 +9,13 @@ import { env } from '../env';
 import { ForbiddenError } from '../lib/errors';
 import { strongPassword } from '../lib/password';
 import { normalizePhone } from '../services/phone-otp.service';
+import { cleanCameFrom } from '../lib/came-from';
 
 /** IP + user agent stored with the sign-up consent record. */
 const consentMeta = (req: Request) => ({ ip: req.ip ?? null, userAgent: req.get('user-agent')?.slice(0, 512) ?? null });
+
+/** First visit's source from the browser; malformed parts are dropped, never refused. */
+const cameFrom = z.unknown().optional().transform((v) => cleanCameFrom(v) ?? undefined);
 
 /** Optional contact phone: blank, or an Indian (+91) mobile number. */
 const optionalIndianPhone = z.string().max(40).optional().transform((v, ctx) => {
@@ -53,6 +57,7 @@ const SignUp = z.object({
   /** Recorded only (billing_events); old app builds still send free/solo/practice. */
   plan: z.enum(['free', 'advocate', 'chambers', 'law_firm']).optional(),
   billingCycle: z.enum(['monthly', 'annual']).optional(),
+  cameFrom,
 }).strict();
 
 const GoogleSignIn = z.object({
@@ -89,6 +94,7 @@ const GoogleSignUp = z.object({
   intent: z.enum(['trial', 'paid', 'demo']).optional(),
   plan: z.enum(['free', 'advocate', 'chambers', 'law_firm']).optional(),
   billingCycle: z.enum(['monthly', 'annual']).optional(),
+  cameFrom,
 }).strict();
 
 const FirmEnquiry = z.object({
@@ -205,6 +211,7 @@ const EmailSignupComplete = z.object({
   code: z.string().regex(/^\d{6}$/, 'Enter the 6-digit code'),
   password: strongPassword,
   acceptTerms: z.literal(true, { errorMap: () => ({ message: 'Agree to the Terms of Service and Privacy Policy to continue.' }) }),
+  cameFrom,
 }).strict();
 
 authRouter.post('/signup/email/start', otpSendLimiter, async (req, res, next) => {
