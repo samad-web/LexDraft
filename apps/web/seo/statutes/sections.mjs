@@ -111,62 +111,122 @@ const oldShort = (s) =>
 const COUNT = ['', 'one', 'both', 'all three', 'all four', 'all five', 'all six', 'all seven', 'all eight'];
 
 // Words a title or description must not end on after trimming.
-const DANGLING = /\s+(a|an|the|of|or|and|to|by|in|for|on|with|from|as|at)$/i;
+const DANGLING = /\s+(a|an|the|of|or|and|to|by|in|for|on|with|from|as|at|when|where|which|who|not|being|is|are|may|be|that|than|etc)$/i;
 function trimWords(s, fits) {
   let h = s;
   while (h && !fits(h)) h = h.split(' ').slice(0, -1).join(' ').replace(/[,;:]$/, '').replace(DANGLING, '');
   while (DANGLING.test(h)) h = h.replace(DANGLING, '');
-  return h;
+  return h.replace(/[,;:]$/, '');
 }
+/** Shortest clean cut of a long heading: drop a bracketed aside, then stop at a comma, then at a word. */
+function cutHeading(s, fits) {
+  const h = s.replace(/\s*\([^)]*\)/g, '').replace(/,?\s*etc$/i, '');
+  if (fits(h)) return h;
+  const parts = h.split(/,\s+/);
+  for (let k = parts.length - 1; k >= 1; k--) {
+    const c = parts.slice(0, k).join(', ');
+    if (fits(c) && c.length >= 20 && !DANGLING.test(c)) return c;
+  }
+  return trimWords(h, fits);
+}
+// Headings start a sentence in prose ("deals with hurt"), unless they open with a proper name ("High Court", "Central Government").
+const lcHead = (s) =>
+  /^(India|Indian|Parliament|President|Governor)\b|^(High|Supreme|Central|State|Union|Chief|Executive|Judicial|Metropolitan|Sessions|Assistant|Additional|Special|Public|District|Mediation|Court|Magistrate|Commissioner|Superintendent) [A-Z]/.test(s) ? s : lc1(s);
+const cap1 = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+// A heading that is a clause ("Sentence may be wholly or partly rigorous or simple") cannot follow "deals with"; it is quoted instead.
+const isClause = (h) =>
+  /^(When|Where|Every|Nothing|Act|Acts|Things?|Persons?|Offences?|Whoever|No)\b/.test(h) ||
+  /\b(may|shall|is|are|be|been|extends?|when|where|not|how|what|who|whom|which|guilty|liable|deemed|does|do|can|cannot)\b/i.test(h);
+/** "on theft" or "headed “Sentence may be …”", to follow a section's name. */
+const onHead = (h) => (isClause(h) ? `headed \u201c${h}\u201d` : `on ${lcHead(h)}`);
 
-/** Title within 60 characters: the heading, or the Schedule's shorter name, trimmed at a word. */
+/** Title: the heading in full with the brand when it fits in 60 characters; a long heading may use up
+ * to 70 without the brand (Google shows the site name above every result); otherwise cut at a clean point. */
 function titleFor(A, s) {
-  const fits = (h) => `Section ${s.n} ${A.short}: ${h} | DifAi`.length <= 60;
+  const base = `Section ${s.n} ${A.short}`;
   const names = [noDot(s.heading), noDot(s.heading).replace(/^Punishment for /i, ''),
-    ...s.schedule.slice(0, 1).map((r) => noDot(r.offence).replace(/^Punishment for /i, ''))];
-  const whole = names.find((h) => h && fits(h));
-  const h = whole ?? trimWords(names[1], fits);
-  return h
-    ? `Section ${s.n} ${A.short}: ${h.charAt(0).toUpperCase()}${h.slice(1)} | DifAi`
-    : `Section ${s.n} ${A.short}, ${A.name.replace(/, \d{4}$/, '')} | DifAi`;
+    ...s.schedule.slice(0, 1).map((r) => noDot(r.offence).replace(/^Punishment for /i, ''))].filter(Boolean);
+  const branded = names.find((h) => `${base}: ${h} | DifAi`.length <= 60);
+  if (branded) return `${base}: ${cap1(branded)} | DifAi`;
+  const plain = names.find((h) => `${base}: ${h}`.length <= 70);
+  if (plain) return `${base}: ${cap1(plain)}`;
+  const h = cutHeading(names[1], (x) => `${base}: ${x}\u2026`.length <= 70);
+  if (!h) return `${base}, ${A.name.replace(/, \d{4}$/, '')} | DifAi`;
+  // cut at a word: say so with an ellipsis rather than end on a half phrase
+  const clean = names[1].replace(/\s*\([^)]*\)/g, '').replace(/,?\s*etc$/i, '').split(/,\s+/).some((_, k, a) => a.slice(0, k + 1).join(', ') === h);
+  const out = `${base}: ${cap1(h)}${clean ? '' : '\u2026'}`;
+  return `${out} | DifAi`.length <= 60 ? `${out} | DifAi` : out;
 }
 
-/** Description 120-155 characters. */
+/** Description 120-155 characters, written as a sentence. */
 function descriptionFor(A, s) {
   const old = A.old && s.old.length ? ` (old ${A.old} ${oldNums(s).slice(0, 3).join(', ')}${s.old.length > 3 ? ' and more' : ''})` : '';
-  const what = s.schedule.length
-    ? 'Punishment, cognizable or not, bailable or not, the trial court and the full text.'
-    : 'The full text from the Gazette and the chapter it sits in.';
-  const fits = (h) => `Section ${s.n} ${A.short}${old}: ${h}. ${what}`.length <= 155;
-  const h = trimWords(noDot(s.heading), fits) || noDot(s.heading).split(' ')[0];
-  let d = `Section ${s.n} ${A.short}${old}: ${h}. ${what}`;
+  const sec = `Section ${s.n} ${A.short}${old}`;
+  // Longest wording first; a shorter one before cutting the heading.
+  const head = noDot(s.heading).replace(/\s*\([^)]*\)/g, '');
+  // a name follows "on" (", on theft"); a clause is quoted (", “Sentence may be …”")
+  const ref = (h) => (isClause(head) ? `, \u201c${h}\u201d` : ` on ${lcHead(h)}`);
+  const says = s.schedule.length
+    ? [...(isClause(head) ? [] : [(h) => `What ${sec} says${ref(h)}: the punishment, whether it is bailable or cognizable, and which court tries it.`]),
+       (h) => `${sec}${ref(h)}: the punishment, whether it is bailable or cognizable, and which court tries it.`,
+       (h) => `${sec}${ref(h)}: the punishment, bail, whether it is cognizable, and the trial court.`,
+       (h) => `${sec}${ref(h)}: punishment, bail and trial court.`]
+    : [(h) => `The full text of ${sec}${ref(h)}, with the chapter it sits in and the sections around it.`,
+       (h) => `The full text of ${sec}${ref(h)}, from the Gazette of India.`,
+       (h) => `${sec}${ref(h)}: the full text from the Gazette.`];
+  const say = says.find((f) => f(head).length <= 155);
+  const last = says.at(-1);
+  let d = say ? say(head) : last(cutHeading(head, (x) => last(x).length <= 155) || head.split(' ')[0]);
   // pad short ones with plain facts, never past 155
-  for (const extra of [` ${A.name}.`, ...(A.old ? [` It replaced the ${A.old} from 1 July 2024.`] : []), ` ${A.short}, 2023.`]) {
+  for (const extra of [' From the Gazette of India.', ` ${A.name}.`]) {
     if (d.length < 120 && (d + extra).length <= 155) d += extra;
   }
   return d;
 }
 
+/** "Section 378 ... of the IPC" for running text. */
+const oldIn = (A, s) => `${oldShort(s)} of the ${A.old}`;
+
 /** The 40-70 word quotable answer. */
 function answerFor(A, s) {
-  const old = A.old && s.old.length ? ` Old ${A.old}: ${oldShort(s)}.` : '';
+  const opening = isClause(noDot(s.heading))
+    ? `Section ${s.n} of the ${named(A)} is headed \u201c${noDot(s.heading)}\u201d.`
+    : `Section ${s.n} of the ${named(A)} deals with ${lcHead(noDot(s.heading))}.`;
+  const old = A.old && s.old.length ? ` It replaced ${oldIn(A, s)} on 1 July 2024.` : '';
   if (s.schedule.length) {
     const r = s.schedule[0];
-    const many = s.schedule.length > 1 ? ` The table below gives ${COUNT[s.schedule.length] ?? `all ${s.schedule.length}`} entries.` : '';
-    const core = `Section ${s.n} of the ${named(A)} deals with ${lc1(noDot(s.heading))}.${old} Under the First Schedule to the BNSS, ${offencePhrase(r.offence)} is ${cog(r.cognizable)}, ${bail(r.bailable)} and triable by ${court(r.triable)}`;
-    const withPun = `${core}, with ${lc1(noDot(r.punishment))}.${many}`;
+    const one = s.schedule.length === 1;
+    const many = one ? '' : ` The Schedule has ${s.schedule.length} entries for this section, all in the table below.`;
+    const who = one ? 'it' : offencePhrase(r.offence);
+    const core = `${opening}${old} Under the First Schedule to the BNSS, ${who} is ${cog(r.cognizable)}, ${bail(r.bailable)} and triable by ${court(r.triable)}`;
+    const withPun = one
+      ? `${core}. The punishment listed is ${lc1(noDot(r.punishment))}.`
+      : `${core}, with ${lc1(noDot(r.punishment))}.${many}`;
     let a = words(withPun) <= 70 ? withPun : `${core}.${many}`;
-    if (words(a) > 70) a = `Section ${s.n} of the ${named(A)} deals with ${lc1(noDot(s.heading))}.${old} The First Schedule to the BNSS says whether it is cognizable and bailable and which court tries it; the table below gives each entry.`;
-    if (words(a) < 40) a += ' The full text of the section and the First Schedule entries are below.';
+    if (words(a) > 70) a = `${opening}${old} The First Schedule to the BNSS says whether it is cognizable and bailable and which court tries it; the table below gives each entry.`;
+    if (words(a) > 70) a = `${opening} The First Schedule to the BNSS says whether it is cognizable and bailable and which court tries it; the table below gives each entry.`;
+    if (words(a) < 40) a += ' The exact words of the section are below, followed by the Schedule entry.';
     return a;
   }
-  const lead = `Section ${s.n} of the ${named(A)}, in Chapter ${s.chapter}, is headed "${noDot(s.heading)}".${old} It reads:`;
-  const text = s.text.replace(/^\d+\.\s*/, '').replace(/\n/g, ' ').split(/\s+/);
-  const room = Math.max(8, 62 - words(lead));
-  const quote = text.length > room ? `${text.slice(0, room).join(' ')}…` : text.join(' ');
-  const a = `${lead} “${quote}”`;
+  const lead = `${opening} It is in Chapter ${s.chapter}.${old}`;
+  let text = s.text.replace(/^\d+\.\s*/, '').replace(/\n/g, ' ').split(/\s+/);
+  // The short quote stops before the Gazette's first long dash ("Explanation.\u2014"), so the answer a search
+  // engine may quote has none; the full text further down stays exactly as printed.
+  const dash = text.findIndex((w) => /[\u2013\u2014]/.test(w));
+  if (dash >= 0) {
+    const before = text[dash].split(/[\u2013\u2014]/)[0].replace(/[,;:]+$/, '');
+    text = [...text.slice(0, dash), ...(before ? [before] : []), '\u2014'];
+  }
+  const room = Math.min(Math.max(8, 62 - words(lead)), dash >= 0 ? text.length - 1 : Infinity);
+  const whole = text.length <= room;
+  // a quote of a word or two ("Where…") says nothing, so it is left out
+  const a = !whole && room < 4
+    ? `${lead} Its full text is set out below, as printed in the Gazette.`
+    : `${lead} The section ${whole ? 'reads' : 'begins'}: “${whole ? text.join(' ') : `${text.slice(0, room).join(' ')}…`}”`;
   // a one-line section (BNS 114 "Hurt") is short: add where to read on
-  return words(a) >= 40 ? a : `${a} The full text is below, with links to the sections before and after it.`;
+  let out = words(a) >= 40 ? a : `${a} The sections before and after it are linked at the end of the page.`;
+  if (words(out) < 40) out += ' Read the whole section below before relying on it.';
+  return out;
 }
 
 /** "Related sections": a main page lists its topic's sections; each of those links back to it.
@@ -176,15 +236,15 @@ function relatedFor(A, s, page) {
   const topics = TOPICS[A.key] ?? {};
   const items = (topics[s.n]?.related ?? []).map(page).filter(Boolean);
   if (items.length) {
-    return `<h2>Related sections</h2>
-<p>Other ${A.short} sections on the same subject:</p>
+    return `<h2>Which other ${A.short} sections deal with the same subject?</h2>
+<p>Read these with Section ${s.n}:</p>
 <ul>${items.map((x) => `<li>${link(x)}</li>`).join('')}</ul>`;
   }
   const mainN = Object.keys(topics).find((m) => topics[m].related.includes(s.n));
   const main = mainN && page(Number(mainN));
   return main
-    ? `<h2>Related sections</h2>
-<p>For the main section on this subject, and the other sections that go with it, see ${link(main)}.</p>`
+    ? `<h2>Which other ${A.short} sections deal with the same subject?</h2>
+<p>The main section on this subject is ${link(main)}. It lists the other sections that go with it.</p>`
     : '';
 }
 
@@ -199,17 +259,15 @@ function bodyFor(A, s, prev, next, related, note) {
     facts.push(['Cognizable', r.cognizable], ['Bailable', r.bailable], ['Triable by', r.triable]);
   }
   const factRows = facts.map(([k, v]) => `<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`).join('');
-  // Reviewed pages put every heading as the reader's question (section pages review 2026-12-15).
-  const h = note
-    ? {
-        glance: `What are the key facts about Section ${s.n} ${A.short}?`,
-        text: `What does Section ${s.n} ${A.short} say?`,
-        sched: 'What does the First Schedule say about punishment and bail?',
-      }
-    : { glance: `Section ${s.n} ${A.short} at a glance`, text: `Text of Section ${s.n}`, sched: 'Punishment and classification' };
+  // Every heading is the reader's question (section pages review 2026-12-15).
+  const h = {
+    glance: `What are the key facts about Section ${s.n} ${A.short}?`,
+    text: `What does Section ${s.n} ${A.short} say?`,
+    sched: note ? 'What does the First Schedule say about punishment and bail?' : `Is Section ${s.n} ${A.short} cognizable and bailable, and what is the punishment?`,
+  };
   const sched = s.schedule.length
     ? `<h2>${h.sched}</h2>
-<p>From the First Schedule to the Bharatiya Nagarik Suraksha Sanhita, 2023, which classifies every BNS offence. The Schedule's own note says its entries indicate the substance of the section, not its exact words.</p>
+<p>This comes from the First Schedule to the Bharatiya Nagarik Suraksha Sanhita, 2023, which classifies every BNS offence. The Schedule gives the substance of each section, not its exact words, so check the section text above for the precise terms.</p>
 <table>
 <tr><th>Section</th><th>Offence</th><th>Punishment</th><th>Cognizable</th><th>Bailable</th><th>Triable by</th></tr>
 ${s.schedule
@@ -234,30 +292,49 @@ ${note ? note.questions.map((x) => `<h2>${esc(x.q)}</h2>\n${x.html}`).join('\n')
 ${sched}
 ${guides}
 ${related}
-<h2>Nearby sections</h2>
+<h2>Which sections come before and after Section ${s.n}?</h2>
 <p>${nav.join(' · ')}</p>
-<p>Every section: <a href="/${A.key}-sections">${A.short} sections list</a>.${A.table ? ` Old ${A.old} numbers: <a href="/${A.table.slug}">${A.table.label}</a>.` : ''}</p>`;
+<p>See every section in the <a href="/${A.key}-sections">${A.short} sections list</a>.${A.table ? ` To find a section by its old ${A.old} number, use the <a href="/${A.table.slug}">${A.table.label}</a>.` : ''}</p>`;
 }
 
+/** Whole sentences up to `max` characters, so an answer never stops mid-word. */
+function upTo(parts, max) {
+  let out = '';
+  for (const p of parts) {
+    if (out && (out + ' ' + p).length > max) return `${out} The table above lists the rest.`;
+    out = out ? `${out} ${p}` : p;
+  }
+  return out;
+}
+
+// FAQ answers say the facts in their own words: none repeats the answer at the top of the page.
 function faqFor(A, s) {
-  const faq = [{ q: `What is Section ${s.n} of the ${A.short}?`, a: answerFor(A, s).split(/(?<=\.)\s/).slice(0, 2).join(' ') }];
+  const faq = [{
+    q: `What is Section ${s.n} of the ${A.short}?`,
+    a: `It is the section of the ${A.name} ${onHead(noDot(s.heading))}, in Chapter ${s.chapter} of the Act. Its full text, from the Gazette, is on this page.`,
+  }];
   if (s.schedule.length) {
+    const one = s.schedule.length === 1;
+    const r = s.schedule[0];
     faq.push({
       q: `Is Section ${s.n} ${A.short} bailable or non-bailable?`,
-      a: s.schedule
-        .map((r) => `${noDot(r.offence)}: ${bail(r.bailable)}, ${cog(r.cognizable)}, triable by ${court(r.triable)}.`)
-        .join(' ')
-        .slice(0, 600),
+      a: one
+        ? `The First Schedule to the BNSS lists it as ${bail(r.bailable)} and ${cog(r.cognizable)}, triable by ${court(r.triable)}.`
+        : upTo([`The First Schedule to the BNSS has ${s.schedule.length} entries for this section.`,
+            ...s.schedule.map((x) => `${noDot(x.offence)}: ${bail(x.bailable)}, ${cog(x.cognizable)}, triable by ${court(x.triable)}.`)], 600),
     });
     faq.push({
       q: `What is the punishment under Section ${s.n} ${A.short}?`,
-      a: s.schedule.map((r) => `${noDot(r.offence)}: ${lc1(noDot(r.punishment))}.`).join(' ').slice(0, 600),
+      a: one
+        ? `${cap1(lc1(noDot(r.punishment)))}, as summarised in the First Schedule to the BNSS. The section's own words, quoted on this page, set the exact limits.`
+        : upTo([...s.schedule.map((x) => `${noDot(x.offence)}: ${lc1(noDot(x.punishment))}.`),
+            'The section’s own words, quoted on this page, set the exact limits.'], 600),
     });
   }
   if (A.old && s.old.length) {
     faq.push({
       q: `What was Section ${s.n} ${A.short} in the ${A.old}?`,
-      a: `In the ${A.oldName}: ${oldLong(s)}. The ${A.short} replaced the ${A.old} from 1 July 2024.`,
+      a: `Before 1 July 2024 it was ${oldLong(s)} of the ${A.oldName}. The ${A.short} replaced the ${A.old} on that date.`,
     });
   }
   return faq;
@@ -308,6 +385,8 @@ export function sectionPages({ unreviewed = false } = {}) {
             ? [{ label: 'Bharatiya Nagarik Suraksha Sanhita, 2023, First Schedule (India Code)', url: 'https://www.indiacode.nic.in/handle/123456789/20099' }]
             : []),
         ],
+        // For the Legislation node in the page's JSON-LD (render.mjs). The Mediation Act is notified in stages, so no in-force claim.
+        legislation: { n: s.n, act: A.name, actNo: A.actNo, short: A.short, url: load(A.file).source.indiacode, inForce: !A.note },
         checkedAgainst: s.schedule.length
           ? `the Gazette text of the ${A.short}, 2023 and the First Schedule to the BNSS, 2023`
           : `the Gazette text of the ${A.short}, 2023`,
