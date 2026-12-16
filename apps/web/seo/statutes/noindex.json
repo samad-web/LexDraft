@@ -1,0 +1,7 @@
+{
+ "_note": "Section pages kept live but marked noindex, follow and left out of the sitemap: housekeeping sections nobody searches for. From the 'Noindex' verdicts in DifAi-section-pages-review-2026-12-15.xlsx (38 pages). They stay reachable from each Act's sections list.",
+ "bns": [1, 358],
+ "bnss": [1, 46, 109, 197, 248, 252, 264, 456, 531],
+ "bsa": [1, 47, 51, 54, 56, 70, 71, 139, 145, 150, 170],
+ "mediation-act": [1, 31, 32, 33, 34, 37, 38, 42, 45, 46, 50, 51, 52, 54, 55, 56]
+}

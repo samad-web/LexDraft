@@ -152,11 +152,11 @@ describe('rendered page is complete without JavaScript', () => {
 describe('sitemap, llms.txt, 404', () => {
   const sitemap = renderSitemap(published, '2026-11-13');
   const llms = renderLlms(published);
-  it('sitemap lists home and exactly the published pages', () => {
+  it('sitemap lists home and exactly the published, indexable pages', () => {
     const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
-    expect(locs).toEqual([`${ORIGIN}/`, ...published.map((p) => `${ORIGIN}/${p.slug}`)]);
+    expect(locs).toEqual([`${ORIGIN}/`, ...published.filter((p) => !p.noindex).map((p) => `${ORIGIN}/${p.slug}`)]);
     // whole URL: a draft slug can be the tail of a live one (section-223-bns / private-complaint-section-223-bnss)
-    for (const d of drafts) expect(sitemap).not.toContain(`${ORIGIN}/${d.slug}<`);
+    for (const d of [...drafts, ...published.filter((p) => p.noindex)]) expect(sitemap).not.toContain(`${ORIGIN}/${d.slug}<`);
   });
   // Statute sections (hundreds) are reached through their Act index page, which is listed
   // (statute-section-pages plan, approved 2026-12-01); every other page is listed itself.
@@ -171,6 +171,121 @@ describe('sitemap, llms.txt, 404', () => {
     expect(html).toContain('content="noindex"');
     expect(html).not.toContain('rel="canonical"');
   });
+});
+
+// Section pages review 2026-12-15: 38 housekeeping sections stay live but out of the index.
+describe('noindex statute sections', () => {
+  const noindex = published.filter((p) => p.noindex);
+  it('are the 38 reviewed pages, all statute sections', () => {
+    expect(noindex.length).toBe(38);
+    for (const p of noindex) expect(p.kind).toBe('section');
+    for (const slug of ['section-1-bns', 'section-358-bns', 'section-531-bnss', 'section-170-bsa', 'section-56-mediation-act'])
+      expect(noindex.map((p) => p.slug)).toContain(slug);
+  });
+  it('say noindex, follow and keep their canonical; every other page stays indexable', () => {
+    for (const p of published) {
+      const html = renderPage(p, published);
+      if (p.noindex) {
+        expect(html).toContain('<meta name="robots" content="noindex, follow" />');
+        expect(html).toContain(`<link rel="canonical" href="${ORIGIN}/${p.slug}" />`);
+      } else {
+        expect(html).toContain('<meta name="robots" content="index, follow');
+      }
+    }
+  });
+  it("stay reachable from their Act's sections list", () => {
+    for (const p of noindex) {
+      const lib = published.find((x) => x.slug === actIndex(p.act));
+      expect(renderPage(lib, published)).toContain(`<a class="card" href="/${p.slug}">`);
+    }
+  });
+});
+
+// Section pages review 2026-12-15, step 2: main topic pages and their sections link both ways.
+describe('related statute sections', () => {
+  const topics = JSON.parse(readFileSync(new URL('./statutes/topics.json', import.meta.url), 'utf8'));
+  const SHORT = { bns: 'BNS', bnss: 'BNSS', bsa: 'BSA', 'mediation-act': 'Mediation Act' };
+  const groups = Object.entries(topics)
+    .filter(([k]) => k !== '_note')
+    .flatMap(([key, g]) => Object.entries(g).map(([main, t]) => ({ key, act: SHORT[key], main: Number(main), ...t })));
+  const bySlug = new Map(published.map((p) => [p.slug, p]));
+  const slug = (key, n) => `section-${n}-${key}`;
+  it('has 52 topics covering 262 sections, each section in one topic only and never a main page itself', () => {
+    expect(groups.length).toBe(52);
+    const rel = groups.flatMap((g) => g.related.map((n) => slug(g.key, n)));
+    expect(rel.length).toBe(262);
+    expect(new Set(rel).size).toBe(rel.length);
+    for (const g of groups) expect(rel).not.toContain(slug(g.key, g.main));
+  });
+  for (const g of groups) {
+    it(`${slug(g.key, g.main)} (${g.topic}) links to its ${g.related.length} sections and each links back`, () => {
+      const main = bySlug.get(slug(g.key, g.main));
+      expect(main.noindex).toBeFalsy();
+      const block = main.body.match(/<h2>Related sections<\/h2>[\s\S]*?<\/ul>/)[0];
+      for (const n of g.related) {
+        expect(block).toContain(`href="/${slug(g.key, n)}"`);
+        const leaf = bySlug.get(slug(g.key, n));
+        expect(leaf.noindex).toBeFalsy();
+        expect(leaf.body).toMatch(new RegExp(`<h2>Related sections</h2>\\s*<p>[^<]*<a href="/${slug(g.key, g.main)}">`));
+      }
+    });
+  }
+  it('every link on a section page goes to a published page', () => {
+    const live = new Set(published.map((p) => p.slug));
+    for (const p of published.filter((x) => x.kind === 'section'))
+      for (const [, l] of p.body.matchAll(/href="\/([a-z0-9-]+)"/g)) expect(live.has(l), `${p.slug} -> ${l}`).toBe(true);
+  });
+});
+
+// Section pages review 2026-12-15, step 3: improved pages, live only after an advocate's review.
+describe('improved statute section pages (statutes/notes.mjs)', async () => {
+  const { NOTES } = await import('./statutes/notes.mjs');
+  const { sectionPages } = await import('./statutes/sections.mjs');
+  const preview = new Map(sectionPages({ unreviewed: true }).map((p) => [p.slug, p]));
+  const live = new Set(published.map((p) => p.slug));
+  const otherDescriptions = new Set(published.filter((p) => !NOTES[p.slug]).map((p) => p.description));
+  const BANNED = /[–—!]|\b(best|#1|ultimate|comprehensive|delve|navigate the complexities|it's important to note|fast-paced)\b/i;
+  for (const [slug, n] of Object.entries(NOTES)) {
+    const page = preview.get(slug);
+    it(`${slug}: is a published statute section page`, () => {
+      expect(live.has(slug)).toBe(true);
+      expect(page.kind).toBe('section');
+    });
+    it(`${slug}: goes live only with a named reviewer and review date`, () => {
+      expect(Boolean(n.reviewedBy)).toBe(Boolean(n.reviewedOn));
+      const built = PAGES.find((p) => p.slug === slug);
+      if (n.reviewedOn) {
+        expect(n.reviewedOn).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+        expect(built.answer).toBe(n.answer);
+        expect(renderPage(built, published)).toContain(`Practice notes reviewed by ${n.reviewedBy}.`);
+      } else {
+        expect(built.answer).not.toBe(n.answer);
+        expect(built.body).not.toContain(n.questions[0].html);
+      }
+    });
+    it(`${slug}: meets the page rules (description, answer, unique, question headings, five FAQs)`, () => {
+      expect(n.description.length).toBeGreaterThanOrEqual(120);
+      expect(n.description.length).toBeLessThanOrEqual(155);
+      expect(otherDescriptions.has(n.description)).toBe(false);
+      expect(words(n.answer)).toBeGreaterThanOrEqual(40);
+      expect(words(n.answer)).toBeLessThanOrEqual(70);
+      for (const q of n.questions) expect(q.q).toMatch(/\?$/);
+      expect(n.faq.length).toBe(5);
+      expect(n.questions.some((q) => q.html.includes('Illustration only'))).toBe(true);
+      expect(n.questions.some((q) => /^What changed from/.test(q.q))).toBe(true);
+      expect(n.review.length).toBeGreaterThan(0);
+    });
+    it(`${slug}: follows the writing rules (no long dashes, exclamation marks or stock phrases)`, () => {
+      const text = JSON.stringify({ ...n, review: [] });
+      expect(text).not.toMatch(BANNED);
+    });
+    it(`${slug}: every link goes to a published page and the page renders with one h1`, () => {
+      for (const [, l] of page.body.matchAll(/href="\/([a-z0-9-]+)"/g)) expect(live.has(l), l).toBe(true);
+      const html = renderPage(page, published);
+      expect((html.match(/<h1>/g) ?? []).length).toBe(1);
+      expect(html.indexOf(n.questions[0].q.replace(/'/g, '&#39;'))).toBeLessThan(html.indexOf('<blockquote>'));
+    });
+  }
 });
 
 describe('routing: real 404s without breaking the app', () => {
@@ -277,11 +392,22 @@ describe('P2-A homepage title', () => {
 describe('P2-I What is DifAi / Why DifAi on every page', () => {
   for (const p of published) {
     const html = renderPage(p, published);
-    it(`${p.slug}: box sits right under the answer, before the body`, () => {
+    // Statute sections put the Act's text first: the box goes after the sources and "Last checked" note.
+    const where = p.kind === 'section' ? 'after the sources' : 'right under the answer, before the body';
+    it(`${p.slug}: box sits ${where}`, () => {
       const a = html.indexOf('class="answer"');
       const w = html.indexOf('class="why"');
       expect(a).toBeGreaterThan(0);
       expect(w).toBeGreaterThan(a);
+      if (p.kind === 'section') {
+        expect(w).toBeGreaterThan(html.indexOf('id="sources"'));
+        expect(w).toBeGreaterThan(html.indexOf('Last checked'));
+        expect(html.slice(0, w)).not.toContain('Plans from');
+        // the sticky side panel sits beside the Act's text, so no price there either
+        expect(html.match(/<aside class="rail"[\s\S]*?<\/aside>/)[0]).not.toContain('Plans from');
+      } else if (html.includes('<h2 id=')) {
+        expect(w).toBeLessThan(html.indexOf('<h2 id='));
+      }
       const box = html.slice(w, html.indexOf('</aside>', w));
       expect(box).toContain('<h3>Why advocates choose'); // h3 inside the box, so the page's own h2 outline is untouched
       expect(html).toContain(WHY.what);
