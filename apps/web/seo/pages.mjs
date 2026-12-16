@@ -9,6 +9,7 @@
 // True since paid plans went live: it swaps the offer line on every page and
 // publishes /pricing. seo.test.mjs checks both settings.
 import { sectionPages } from './statutes/sections.mjs';
+import { GUIDES_2026_12_16 } from './guides-2026-12-16.mjs';
 
 export const PRICING_LIVE = true;
 
@@ -13907,6 +13908,8 @@ ${plans.map((p) => `<tr><td><strong>${p.name}</strong><br />${p.seats === 1 ? '1
     ],
     cta: 'Choose your plan',
   },
+  // Guides written 2026-12-16: drafts until an advocate approves each one.
+  ...GUIDES_2026_12_16,
   // Statute section pages, generated from the Gazette (statutes/sections.mjs).
   ...sectionPages(),
 ];
