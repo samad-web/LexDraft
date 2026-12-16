@@ -786,3 +786,15 @@ describe('guides and formats: plain wording and schema', () => {
     }
   });
 });
+
+// Owner 2026-12-16: price in the snippet only where people compare software; task pages lead with what they do.
+describe('price line in descriptions', () => {
+  const TASK = ['legal-notice-drafting', 'plaint-drafting', 'ecourts-case-status', 'contract-review', 'limitation-calculator', 'advocate-diary', 'faq'];
+  const BUYER = ['pricing', 'why-difai', 'ai-for-advocates-india', 'legal-drafting-software-india', 'case-management-software-for-advocates', 'law-firm-software-india'];
+  it('task pages do not show the price in their description', () => {
+    for (const s of TASK) expect(published.find((p) => p.slug === s).description, s).not.toMatch(/₹|Plans from|GST/);
+  });
+  it('buyer pages keep it', () => {
+    for (const s of BUYER) expect(published.find((p) => p.slug === s).description, s).toMatch(/₹/);
+  });
+});

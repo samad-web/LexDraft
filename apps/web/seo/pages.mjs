@@ -91,7 +91,7 @@ return [
     crumb: 'Legal notice drafting',
     updated: '2026-11-13',
     title: 'Legal Notice Drafting Software for Advocates | DifAi',
-    description: `Draft cheque bounce, Section 80 CPC, eviction and recovery notices in Indian format in minutes. Exports to Word. ${FREE}`,
+    description: `Draft cheque bounce, Section 80 CPC, eviction and recovery notices, and replies to them, in Indian format in minutes. Exports to Word.`,
     h1: 'Legal notice drafting for Indian advocates',
     answer:
       'DifAi drafts legal notices in the formats Indian advocates use: Section 138 cheque bounce notices and replies, Section 80 CPC notices to the Government, Section 106 notices to quit, and general demand notices. You describe the facts in plain words, DifAi asks for anything missing, and you get an editable Word draft.',
@@ -127,7 +127,7 @@ return [
     crumb: 'Plaint and pleading drafting',
     updated: '2026-11-13',
     title: 'Plaint & Petition Drafting Software for India | DifAi',
-    description: `Plaints, written statements, bail and writ petitions in Indian court formats. Missing facts flagged, not invented. ${FREE}`,
+    description: `Plaints, written statements, bail and writ petitions in Indian court formats. Facts you have not given stay as marked blanks, never invented.`,
     h1: 'Plaint, petition and pleading drafting in Indian court formats',
     answer:
       'DifAi drafts civil and criminal pleadings in Indian court formats: plaints, written statements, summary suits under Order XXXVII, injunction and eviction suits, bail and anticipatory bail applications, writ and quash petitions, and more. You give the facts once and DifAi produces a structured Word draft with cause of action, jurisdiction, valuation and prayer sections.',
@@ -160,7 +160,7 @@ return [
     crumb: 'eCourts case tracking',
     updated: '2026-11-13',
     title: 'eCourts Case Status Tracker for Advocates | DifAi',
-    description: `Add a CNR number once and DifAi syncs hearing dates from eCourts twice a day, with reminders before each hearing. ${FREE}`,
+    description: `Add a CNR number once and DifAi syncs District Court and High Court hearing dates from eCourts twice a day, with reminders before each hearing.`,
     h1: 'Track eCourts case status by CNR number, automatically',
     answer:
       "DifAi tracks your District Court and High Court cases through eCourts. Add each case's 16-character CNR number once; DifAi checks eCourts every morning and evening, updates the next hearing date and stage, and sends you one summary of what changed, plus a reminder before each hearing.",
@@ -189,7 +189,7 @@ return [
     crumb: 'Contract review',
     updated: '2026-11-13',
     title: 'AI Contract Review for Indian Lawyers | DifAi',
-    description: `Upload a contract, get clause-by-clause risks, a risk score and suggested redlines, then send it for approval. ${FREE}`,
+    description: `Upload a contract, get clause-by-clause risks, a risk score and suggested redlines, then attach the review to a matter and send it for approval.`,
     h1: 'AI contract review, clause by clause',
     answer:
       'DifAi reviews a contract clause by clause and returns each risk it finds, how serious it is, and a suggested redline or counter-clause, along with an overall risk score. You can attach the review to a matter and assign it to a colleague, who approves it or asks for changes.',
@@ -214,7 +214,7 @@ return [
     crumb: 'Limitation calculator',
     updated: '2026-11-13',
     title: 'Limitation Period Calculator & Tracker India | DifAi',
-    description: `Limitation Act 1963 and NI Act deadlines calculated, with alerts 90, 30, 7 and 1 day before they fall. ${FREE}`,
+    description: `Limitation Act, 1963 and Section 138 NI Act deadlines worked out for you, then tracked with alerts 90, 30, 7 and 1 day before each one falls.`,
     h1: 'Limitation period calculator and deadline tracker',
     answer:
       'DifAi calculates limitation deadlines for the most-used articles of the Limitation Act, 1963 and the Section 138 NI Act timeline, then tracks each deadline and alerts you 90, 30, 7 and 1 day before it falls. Each result shows the article relied on, so you can check it against the bare Act.',
@@ -245,7 +245,7 @@ return [
     crumb: 'Advocate diary app',
     updated: '2026-11-13',
     title: 'Advocate Diary App: Hearings & Case Dates | DifAi',
-    description: `An advocate diary that fills itself from eCourts: hearings, judgments and filings, with reminders on Android. ${FREE}`,
+    description: `An advocate diary that fills itself from eCourts: hearings, judgments and filings, with a reminder on Android on the morning of each hearing.`,
     h1: 'A digital advocate diary that fills itself',
     answer:
       "DifAi's diary lists every hearing, judgment and filing date across your matters, filled in automatically from eCourts for cases with a CNR number and editable by hand for the rest. It reminds you on the morning of each hearing and lets you ask a colleague to cover a hearing you can't attend.",
@@ -270,7 +270,7 @@ return [
     crumb: 'FAQ',
     updated: '2026-11-13',
     title: 'DifAi FAQ: Pricing, Data, Courts, Languages',
-    description: `What DifAi costs, where data is stored, which courts it tracks, how eFiling works and which languages it drafts in. ${FREE}`,
+    description: `Answers on where DifAi stores data, which courts it tracks, how eFiling works, which languages it drafts in, and what the plans cost.`,
     h1: 'Frequently asked questions about DifAi',
     answer:
       `DifAi is legal drafting and practice management software for Indian advocates. ${COST} Data is stored in India. It drafts in English, tracks District and High Court cases through eCourts, and runs on the web and Android.`,
