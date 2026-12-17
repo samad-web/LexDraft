@@ -16,6 +16,8 @@ export interface CaseMeta {
 export const LIMITATION_DAYS = 7;
 const OWNER_KEY = 'setting:owner';
 const CLEANUP_KEY = 'setting:last-cleanup';
+/** When cases were last saved for court (written by prepare.ts). */
+export const STATUS_KEY = 'prep:status';
 
 /** The phone's own calendar date, YYYY-MM-DD. */
 export function localDay(d = new Date()): string {

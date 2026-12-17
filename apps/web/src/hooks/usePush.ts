@@ -13,10 +13,18 @@ const supported = () => typeof window !== 'undefined' && 'serviceWorker' in navi
 const isIos = () => isIosDevice();
 const standalone = () => isStandalone();
 
-/** Register the worker once (no caching in it; push only). */
+/** Wait after the page has loaded before registering: a first install downloads the
+ *  whole app for the offline copy, which must not compete with the first screen. */
+export const REGISTER_DELAY_MS = 5_000;
+
+/** Register the worker once: push notifications and the offline copy (sw.js). */
 export function registerPushWorker(): void {
   if (!supported()) return;
-  void navigator.serviceWorker.register('/sw.js').catch(() => undefined);
+  const register = () => setTimeout(() => {
+    void navigator.serviceWorker.register('/sw.js').catch(() => undefined);
+  }, REGISTER_DELAY_MS);
+  if (document.readyState === 'complete') register();
+  else window.addEventListener('load', register, { once: true });
 }
 
 function keyBytes(base64url: string): ArrayBuffer {

@@ -6,9 +6,8 @@ import { api, apiClient } from '@/lib/api';
 import { queryClient } from '@/lib/queryClient';
 import { useAuthStore } from '@/store/auth';
 import { isOffline, useNet } from '@/lib/connectivity';
-import { getStore, localDay } from './store';
-import { prepare, STATUS_KEY, type PrepStatus, type PrepareApi } from './prepare';
-import { saveAllFormats } from './formats';
+import { getStore, localDay, STATUS_KEY } from './store';
+import type { PrepStatus, PrepareApi } from './prepare';
 import { flush, listOutbox, useOutbox } from './outbox';
 
 export const AUTO_EVERY_MS = 2 * 60 * 60_000;
@@ -57,6 +56,8 @@ export async function runPrepare(force = false): Promise<PrepStatus | null> {
   const run = async () => {
     usePrep.setState({ running: true });
     try {
+      // Loaded only when a run starts, so this code stays out of the first page load.
+      const [{ prepare }, { saveAllFormats }] = await Promise.all([import('./prepare'), import('./formats')]);
       await flush(store, apiClient).catch(() => undefined); // send what was written offline first
       const status = await prepare({ store, api: prepApi, userId: user.id, onWifi: onWifi(), stillOnline: () => !isOffline() });
       usePrep.setState({ last: status });

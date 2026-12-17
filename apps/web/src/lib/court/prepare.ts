@@ -2,7 +2,7 @@
 // the cases the advocate will need in court (court-mode-prepare.md).
 import type { Case, CaseNote, DashboardToday, DocumentRecord, Limitation, SavedDraft, TaskBoard } from '@lexdraft/types';
 import { latestOrder, type EcourtsCaseHistory, type EcourtsOrder } from '@/hooks/useEcourts';
-import { ensureOwner, keepStoragePersistent, localDay, type CaseMeta, type CourtStore } from './store';
+import { ensureOwner, keepStoragePersistent, localDay, STATUS_KEY, type CaseMeta, type CourtStore } from './store';
 import { isWord, PER_CASE_BYTES, PER_DAY_BYTES, planFiles, prioritise, sameCase, selectCases, type FileState } from './select';
 
 /** What the phone keeps for one case (read by Court Mode screens). */
@@ -34,7 +34,7 @@ export interface PrepareApi {
 
 export const KEPT_CASES_KEY = 'setting:kept-cases';
 export const ALWAYS_KEEP_DOCS_KEY = 'setting:always-keep-docs';
-export const STATUS_KEY = 'prep:status';
+export { STATUS_KEY };
 
 const bytesOf = async (b: Blob) => new Uint8Array(await b.arrayBuffer());
 const orderDate = (o: EcourtsOrder) => String((o as Record<string, unknown>).order_date1f || (o as Record<string, unknown>).order_date1 || (o as Record<string, unknown>).order_date || '');

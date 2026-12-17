@@ -137,6 +137,24 @@ describe('court-mode-app-install: website offline copy (sw.js)', () => {
     expect(h.cached('/assets/new.js')).toBeDefined();
   });
 
+  it('downloads at most 4 files at a time, so the open page keeps the connection', async () => {
+    let active = 0;
+    let peak = 0;
+    const slow = (body: string) => async () => {
+      active++; peak = Math.max(peak, active);
+      await new Promise((r) => setTimeout(r, 5));
+      active--;
+      return new Response(body);
+    };
+    const files = Array.from({ length: 12 }, (_, i) => `assets/f${i}.js`);
+    const routes: Record<string, Route> = { '/app-version.json': manifest('aaa111', ['index.html', ...files]), '/index.html': page('v1') };
+    for (const f of files) routes['/' + f] = slow(f);
+    const h = harness(routes);
+    await h.dispatch('install');
+    expect(peak).toBe(4);
+    for (const f of files) expect(await h.cached('/' + f)?.text()).toBe(f);
+  });
+
   it('a failed file download keeps the old version marker so it retries', async () => {
     const routes: Record<string, Route> = { '/app-version.json': manifest('v1v1v1', ['index.html', 'assets/a.js']), '/index.html': page('v1') };
     const h = harness(routes); // assets/a.js missing → 404

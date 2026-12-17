@@ -19,6 +19,25 @@ self.addEventListener('activate', (event) => event.waitUntil(self.clients.claim(
 
 const toPath = (f) => '/' + String(f).replace(/^\/+/, '');
 
+/* A few downloads at a time: ~190 files at once took the whole connection
+   from the page the person had just opened (slow server, 2026-12-17). */
+const PRECACHE_PARALLEL = 4;
+
+/** Promise.allSettled over items, running at most `limit` of fn at once. */
+async function allSettledPooled(items, limit, fn) {
+  const results = new Array(items.length);
+  let next = 0;
+  async function worker() {
+    while (next < items.length) {
+      const i = next++;
+      try { results[i] = { status: 'fulfilled', value: await fn(items[i]) }; }
+      catch (reason) { results[i] = { status: 'rejected', reason }; }
+    }
+  }
+  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, worker));
+  return results;
+}
+
 /** Save the current version's files. Keeps the previous version's files for one
  *  more update, so a page opened before a deploy can still load its screens. */
 async function precache() {
@@ -32,12 +51,12 @@ async function precache() {
   if (saved && saved.version === next.version) return;
 
   const urls = next.files.map(toPath);
-  const results = await Promise.allSettled(urls.map(async (u) => {
+  const results = await allSettledPooled(urls, PRECACHE_PARALLEL, async (u) => {
     if (u !== '/index.html' && (await cache.match(u))) return;
     const r = await fetch(u, { cache: 'no-store' });
     if (!r.ok) throw new Error(`${u}: ${r.status}`);
     await cache.put(u, r);
-  }));
+  });
   if (results.some((r) => r.status === 'rejected')) return; // try again on the next page load
 
   const prevFiles = saved ? saved.files : [];

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { lazy, Suspense, useMemo, useState } from 'react';
 import { useAuthStore } from '@/store/auth';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useIsFetching } from '@tanstack/react-query';
@@ -7,11 +7,12 @@ import { useUIStore } from '@/store/ui';
 import { useMeFeatures } from '@/hooks/useFirmAdmin';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { ROUTE_TITLES, locateInNav, visibleNavGroups } from './nav-config';
-import { NotificationPanel } from './NotificationPanel';
 import { useUnreadCount } from '@/store/notifications';
 import { useNotifications } from '@/hooks/useNotifications';
 import { useSignOut } from '@/hooks/useAuth';
 import { useConfirm } from '@/components/ConfirmDialog';
+
+const NotificationPanel = lazy(() => import('./NotificationPanel').then((m) => ({ default: m.NotificationPanel })));
 
 const IS_MAC = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform);
 
@@ -160,12 +161,14 @@ export function Topbar() {
           )}
         </button>
         {notifOpen && (
-          <NotificationPanel
-            onClose={() => setNotifOpen(false)}
-            onNav={(to) => navigate(`/app/${to}`)}
-            onMarkRead={markRead}
-            onMarkAllRead={markAllRead}
-          />
+          <Suspense fallback={null}>
+            <NotificationPanel
+              onClose={() => setNotifOpen(false)}
+              onNav={(to) => navigate(`/app/${to}`)}
+              onMarkRead={markRead}
+              onMarkAllRead={markAllRead}
+            />
+          </Suspense>
         )}
       </div>
 

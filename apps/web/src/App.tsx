@@ -13,7 +13,6 @@ import { MobileNav } from '@/components/shell/MobileNav';
 import { Gate } from '@/components/Gate';
 import { FreePlanLocked } from '@/components/FreePlanLocked';
 import { Toast } from '@/components/shell/Toast';
-import { CmdK } from '@/components/shell/CmdK';
 import { SectionTabs } from '@/components/shell/SectionTabs';
 import { KeyboardShortcuts } from '@/components/KeyboardShortcuts';
 import { OfflineBanner } from '@/components/OfflineBanner';
@@ -28,8 +27,10 @@ import { uiFor, watchStackedTables } from '@/lib/chambers';
 // only download when the user actually navigates to a view that needs them. The
 // app shell (Sidebar/Topbar/banners) stays eager. Named exports are unwrapped to
 // a default via .then(...) so prop types are preserved through React.lazy.
-import { TermsConsentView } from '@/components/TermsConsent';
 import { PageLoader } from '@/components/PageLoader';
+// Shown only on demand (Ctrl+K, terms update, superadmin console): kept out of the first download.
+const CmdK = lazy(() => import('@/components/shell/CmdK').then((m) => ({ default: m.CmdK })));
+const TermsConsentView = lazy(() => import('@/components/TermsConsent').then((m) => ({ default: m.TermsConsentView })));
 const LandingView = lazy(() => import('@/views/LandingView').then((m) => ({ default: m.LandingView })));
 const AuthView = lazy(() => import('@/views/AuthView').then((m) => ({ default: m.AuthView })));
 const SignupView = lazy(() => import('@/views/SignupView').then((m) => ({ default: m.SignupView })));
@@ -99,8 +100,8 @@ import { DeletionScheduledBanner } from '@/components/DeletionScheduledBanner';
 import { TrialBanner } from '@/components/TrialBanner';
 import { NotifyPrompt } from '@/components/NotifyPrompt';
 import { useNativePush } from '@/hooks/useNativePush';
-import { AdminShell } from '@/admin/AdminShell';
-import { AdminLoginView } from '@/admin/AdminLoginView';
+const AdminShell = lazy(() => import('@/admin/AdminShell').then((m) => ({ default: m.AdminShell })));
+const AdminLoginView = lazy(() => import('@/admin/AdminLoginView').then((m) => ({ default: m.AdminLoginView })));
 const AdminDashboardView = lazy(() => import('@/admin/views/AdminDashboardView').then((m) => ({ default: m.AdminDashboardView })));
 const AiUsageView = lazy(() => import('@/admin/views/AiUsageView').then((m) => ({ default: m.AiUsageView })));
 const AdminFirmsView = lazy(() => import('@/admin/views/FirmsView').then((m) => ({ default: m.FirmsView })));
@@ -243,21 +244,21 @@ export function App() {
           </Routes>
         </Suspense>
         <Toast />
-        {cmdK && <CmdK />}
+        {cmdK && <Suspense fallback={null}><CmdK /></Suspense>}
       </>
     );
   }
 
   if (!user) {
     // The superadmin console has its own username + password sign-in.
-    if (isAdminRoute) return <><AdminLoginView /><Toast /></>;
+    if (isAdminRoute) return <><Suspense fallback={pageFallback}><AdminLoginView /></Suspense><Toast /></>;
     return <Navigate to="/auth" replace state={{ from: location }} />;
   }
 
   // Agree to the current Terms + Privacy version before anything else
   // (features/terms-consent.md). Disagree signs the user out.
   if (user.needsTermsAcceptance && !user.isSuperadmin && !actAs) {
-    return <><TermsConsentView /><Toast /></>;
+    return <><Suspense fallback={pageFallback}><TermsConsentView /></Suspense><Toast /></>;
   }
 
   // New self-serve accounts pick a plan and set up the practice first.
@@ -314,7 +315,7 @@ export function App() {
           </Routes>
         </Suspense>
         <Toast />
-        {cmdK && <CmdK />}
+        {cmdK && <Suspense fallback={null}><CmdK /></Suspense>}
       </>
     );
   }
@@ -405,7 +406,7 @@ export function App() {
       </div>
       <Toast />
       <CapExceededModal />
-      {cmdK && <CmdK />}
+      {cmdK && <Suspense fallback={null}><CmdK /></Suspense>}
       <KeyboardShortcuts />
       <ProductTour />
     </>
