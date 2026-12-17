@@ -27,7 +27,10 @@ export const nurtureApi = {
   updateMessage: (id: string, patch: { body?: string; wasiTemplate?: string | null; active?: boolean }) =>
     api.patch<NurtureMessage>(`/admin/nurture/messages/${id}`, patch),
   deleteMessage: (id: string) => api.delete<void>(`/admin/nurture/messages/${id}`),
-  updateSettings: (patch: Partial<NurtureSettings>) => api.patch<NurtureSettings>('/admin/nurture/settings', patch),
+  updateSettings: (patch: Partial<Pick<NurtureSettings, 'autoEnroll' | 'autoSend' | 'autoSendNeedsOptIn' | 'approvedForClients'>>) =>
+    api.patch<NurtureSettings>('/admin/nurture/settings', patch),
+  sendTest: (m: { messageId: string; phone: string; channel: 'manual' | 'auto' }) =>
+    api.post<{ body: string; waLink: string | null }>('/admin/nurture/test', m),
 };
 
 const ROOT = ['admin', 'nurture'] as const;
@@ -65,3 +68,6 @@ export const useUpdateMessage = () => useNurtureMutation(
 );
 export const useDeleteMessage = () => useNurtureMutation(nurtureApi.deleteMessage);
 export const useUpdateNurtureSettings = () => useNurtureMutation(nurtureApi.updateSettings);
+export const useSendTest = () => useNurtureMutation(nurtureApi.sendTest);
+/** Clients get nothing until the owner tested and approved (whatsapp-nurture.md). */
+export const useApprovedForClients = () => useNurtureOverview().data?.settings.approvedForClients ?? false;

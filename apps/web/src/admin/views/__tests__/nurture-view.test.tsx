@@ -29,6 +29,7 @@ vi.mock('../../nurture-queries', () => ({
   useNurtureMessages: () => ({ data: state.messages, isLoading: false }),
   useEnroll: () => idle, useLeadAction: () => idle, useLeadNote: () => idle, useSendStep: () => idle, useSkipStep: () => idle,
   useCreateMessage: () => idle, useUpdateMessage: () => idle, useDeleteMessage: () => idle, useUpdateNurtureSettings: () => idle,
+  useSendTest: () => idle, useApprovedForClients: () => state.overview.settings.approvedForClients,
 }));
 
 import { NurtureView, metaTemplateText } from '../NurtureView';
@@ -36,7 +37,7 @@ import { NurtureView, metaTemplateText } from '../NurtureView';
 const render = (path = '/admin/nurture') => renderToStaticMarkup(<MemoryRouter initialEntries={[path]}><NurtureView /></MemoryRouter>);
 
 state.overview = {
-  settings: { autoEnroll: true, autoSend: true, autoSendNeedsOptIn: true },
+  settings: { autoEnroll: true, autoSend: true, autoSendNeedsOptIn: true, approvedForClients: true, approvedAt: '2026-12-17T05:00:00Z', approvedBy: 'owner@difai.test', testPhone: '+919876543210', lastTestAt: '2026-12-17T04:55:00Z' },
   stats: { active: 2, dueManual: 1, sentToday: 3, sentWeek: 9, convertedMonth: 1, optedOut: 0 },
   queue: [
     { lead: lead('a', 'Priya'), day: 1, messageId: 'm1', body: 'Hi Priya, tip one', reason: 'no_template', lastError: null },
@@ -85,11 +86,35 @@ describe('WhatsApp nurture screen', () => {
     const html = render('/admin/nurture?tab=settings');
     expect(html).toContain('Add new sign-ups on their own');
     expect(html).toContain('Only send on their own to people who opted in');
-    expect((html.match(/role="switch"/g) ?? []).length).toBe(3);
+    expect((html.match(/role="switch"/g) ?? []).length).toBe(4);
   });
 
   it('Copy for Meta turns {name} into {{name}}', () => {
     expect(metaTemplateText('Hi {name}, {firm}: {link} {plan}')).toBe('Hi {{name}}, {{firm}}: {{link}} {plan}');
+  });
+
+  it('not approved: banner with the two steps, Approve off until a test was sent, Start disabled', () => {
+    const live = state.overview;
+    state.overview = { ...live, settings: { ...live.settings, approvedForClients: false, approvedAt: null, approvedBy: null, lastTestAt: null } };
+    state.leads = [];
+    let html = render('/admin/nurture?tab=settings');
+    expect(html).toContain('Not live for clients yet');
+    expect(html).toContain('1. Send a test');
+    expect(html).toMatch(/<button[^>]*aria-label="Approved for clients"[^>]*disabled/);
+    state.overview = { ...state.overview, settings: { ...state.overview.settings, lastTestAt: '2026-12-17T04:55:00Z' } };
+    html = render('/admin/nurture?tab=settings');
+    expect(html).toContain('Step 1 done');
+    expect(html).not.toMatch(/<button[^>]*aria-label="Approved for clients"[^>]*disabled/);
+    state.overview = live;
+  });
+
+  it('approved: no banner; Messages tab has the test number and Send test', () => {
+    expect(render()).not.toContain('Not live for clients yet');
+    const html = render('/admin/nurture?tab=messages');
+    expect(html).toContain('Test on your own number');
+    expect(html).toContain('+919876543210');
+    expect(html).toContain('Send test');
+    expect(html).toContain('Test via Wasi'); // the student message has a template
   });
 
   it('uses no colour tokens (black and white only)', () => {

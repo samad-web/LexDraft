@@ -1430,6 +1430,13 @@ export interface NurtureSettings {
   autoSend: boolean;
   /** Auto-send only to leads who ticked the WhatsApp box at sign-up (or said yes on chat). */
   autoSendNeedsOptIn: boolean;
+  /** Owner gate: nothing goes to clients until a test was sent and this is on. */
+  approvedForClients: boolean;
+  approvedAt: string | null;
+  approvedBy: string | null;
+  /** Number the "Send test" buttons use (the owner's own). */
+  testPhone: string | null;
+  lastTestAt: string | null;
 }
 
 export interface NurtureMessage {
@@ -1550,7 +1557,7 @@ export type AuditAction =
   // WhatsApp nurture (whatsapp-nurture.md).
   | 'nurture.enroll' | 'nurture.status' | 'nurture.send' | 'nurture.skip' | 'nurture.consent'
   | 'nurture.message.create' | 'nurture.message.update' | 'nurture.message.delete'
-  | 'nurture.settings.update'
+  | 'nurture.settings.update' | 'nurture.test' | 'nurture.approve'
   | 'platform.land_records.set'
   | 'user.credit_cap.set'
   | 'firm.ai.resumed'
