@@ -1,4 +1,10 @@
 # Testing
+## 35 guides published — 2026-12-17
+- Final review of all 35 (seven reviewers, one per batch, brief REVIEWER.md): every review note settled from sources opened today or the page changed; 35 APPROVE, 0 HOLD. Reports: scratchpad blog/reports/review-*.md (copied to LEXDRAFT/DifAi-guides-for-advocate-review-2026-12-17/working-files/reports/).
+- Spot checks by hand: the 9 Sep 2026 curative order (Medico Legal Society v. Bar of Indian Lawyers), MITC Rolling Mills (2025 INSC 1300) paras 17 and 19, John Mathew (2026 INSC 1020) PDF on sci.gov.in.
+- Rule check 35 drafts, 0 problems; 121 source and judgment links all 200; web 18504/18504 on the deploy branch.
+- Live: 35/35 pages 200, canonical difai.in, in sitemap (1268), no noindex; IndexNow 1268 -> 200.
+
 ## whatsapp-nurture — 2026-12-16
 - api lib/nurture.test (15): profile/track/segment from onboarding answers, segment wording replaces "all" per day, turned-off steps skipped, due step = latest come and after the last done (no burst on a late start), round closes after last step or 10 days, placeholders + unknown ones caught, wa.me encoding, 10:00-19:00 IST window, IST day start. Pass.
 - web nurture-view.test (7): Send today splits by-hand from automatic with the reason, auto-enrol-off warning, Messages by stage with template + Copy for Meta, Leads day chips, 3 settings switches, {name} -> {{name}}, no colour tokens on any tab. Pass. nav.test: the new menu item has a route. Pass.
