@@ -1,4 +1,8 @@
 # Testing
+## whatsapp-nurture owner gate — 2026-12-17
+- api nurture.integration (17, was 15) on PGlite: earlier tests now run with approval given; new: before approval the job joins and sends nobody and Start / Start again / send return 409; approval refused before a test; Send test gives a wa.me link to the typed number (normalised) with sample name, nothing via Wasi; Test via Wasi refused without a template, then sends the template to that number only; bad number refused; number + last test saved; approve saves who/when, un-approve clears it; audit rows. Pass. Dummy number in tests, not the owner's.
+- web nurture-view.test (9, was 7): not approved -> banner with the two steps, Start and send buttons off, 4 switches; approved -> no banner, Messages has the saved test number and Send test. Pass.
+- Full suites: api 1,383 pass (share-links needs apps/api/.env + DB on 5433, same as before); web 81 files, 18,278 pass; api + web tsc clean.
 ## 35 guides published — 2026-12-17
 - Final review of all 35 (seven reviewers, one per batch, brief REVIEWER.md): every review note settled from sources opened today or the page changed; 35 APPROVE, 0 HOLD. Reports: scratchpad blog/reports/review-*.md (copied to LEXDRAFT/DifAi-guides-for-advocate-review-2026-12-17/working-files/reports/).
 - Spot checks by hand: the 9 Sep 2026 curative order (Medico Legal Society v. Bar of Indian Lawyers), MITC Rolling Mills (2025 INSC 1300) paras 17 and 19, John Mathew (2026 INSC 1020) PDF on sci.gov.in.

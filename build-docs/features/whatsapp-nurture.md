@@ -19,15 +19,21 @@ Status: built 2026-12-16 on branch feat/whatsapp-nurture. Migration 0132 (0131 i
 - **Opt-in:** new optional, unticked box at sign-up (all three sign-up paths): "Send me setup tips on WhatsApp during my first week". A tick is saved in `consent_log` as `whatsapp_updates` v1. Admin can record a yes ("They said yes") or a STOP ("They said STOP": consent `granted=false`, flow stops). No inbound webhook from Wasi yet, so a STOP reply is marked by hand.
 - **Conversion:** first time the run sees a lead paid who was unpaid at the start → `converted_at` ("Paid while in flow" tile).
 
+## Owner gate: test first, then approve (2026-12-17)
+- Nothing goes to clients until the owner has sent a test to their own number and switched on **Approved for clients**. Until then the job does nothing (no joins, no sends), and Start, Start again from day 0, Open WhatsApp and Send via Wasi for a lead are refused (409 "Not live for clients yet...").
+- **Test:** Messages → "Test on your own number": type the number once (kept in settings as `testPhone`), then "Send test" on any message opens WhatsApp to that number with the text filled in, using the name "Test" and firm "Your Chambers"; "Test via Wasi" sends the real template (only when a template name is set). Each test sets `lastTestAt` and is audited `nurture.test`. Tests work before and after approval.
+- **Approve:** Settings → "Approved for clients" can only be switched on after a test (400 otherwise); saves `approvedAt` / `approvedBy`, audited `nurture.approve`. Switching it off stops everything again at once.
+- The banner at the top of the page shows the two steps until approval.
+
 ## Screen `/admin/nurture` (Clients & users → WhatsApp nurture)
 - **Send today:** tiles (in flow, waiting for you, sent today/7 days, paid while in flow/opted out); "Send today" list with message, reason it is not automatic, Open WhatsApp, Skip; "Going out on their own" list.
 - **Leads:** filter (in flow / paused / ended / all), day chips (D0 D1 …: filled = sent or skipped, bold = due); "Sign-ups not in the flow" with Start / Start again.
 - **Lead window:** details, Pause / Resume / Stop / Start again from day 0 / They said yes / They said STOP, every step with Open WhatsApp or Send via Wasi, note, history.
-- **Messages:** edit text and Wasi template name, turn on/off, delete, add (stage, who, day), "Copy for Meta" ({name} → {{name}}).
-- **Settings:** add new sign-ups on their own; send steps with a template on their own; only send on their own to people who opted in (turning it off asks first: Meta can block the number, and sign-up OTPs share it).
+- **Messages:** "Test on your own number" (Send test / Test via Wasi on each message); edit text and Wasi template name, turn on/off, delete, add (stage, who, day), "Copy for Meta" ({name} → {{name}}).
+- **Settings:** approved for clients (LIVE / NOT LIVE, needs a test first); add new sign-ups on their own; send steps with a template on their own; only send on their own to people who opted in (turning it off asks first: Meta can block the number, and sign-up OTPs share it).
 
 ## API (superadmin, audited)
-`/admin/nurture`: `GET overview`, `GET|PATCH settings`, `GET leads?status=`, `GET candidates`, `POST leads {userId}`, `GET leads/:id`, `PATCH leads/:id {action?, note?}`, `POST leads/:id/send {day, channel, resend?}`, `POST leads/:id/skip {day}`, `GET|POST messages`, `PATCH|DELETE messages/:id`. Audit actions `nurture.*`.
+`/admin/nurture`: `GET overview`, `GET|PATCH settings`, `POST test {messageId, phone, channel}`, `GET leads?status=`, `GET candidates`, `POST leads {userId}`, `GET leads/:id`, `PATCH leads/:id {action?, note?}`, `POST leads/:id/send {day, channel, resend?}`, `POST leads/:id/skip {day}`, `GET|POST messages`, `PATCH|DELETE messages/:id`. Audit actions `nurture.*`.
 
 ## Privacy policy
 - The live policy said WhatsApp is only for one-time codes and "We do not send marketing messages". Changed (LegalView): first-week WhatsApp messages about set-up, automatic tips only with the opt-in or a yes, STOP any time; "no other marketing messages". The WhatsApp provider line now covers service messages and setup tips.
@@ -49,6 +55,7 @@ Status: built 2026-12-16 on branch feat/whatsapp-nurture. Migration 0132 (0131 i
 - Paused leads get nothing and are not in the list; resumed, they get the latest due step only.
 
 ## Acceptance criteria
+- Before approval nobody joins and nothing is sent to a client; after a test to the owner's number and approval, the flow runs as below.
 - A new owner with a verified number appears in "In the flow" within 15 minutes of signing up; day 0 is in "Send today" (no template) or sent by Wasi (template + opt-in, 10:00-19:00 IST).
 - Open WhatsApp opens the chat with the text filled in and the step shows as sent; it is never sent twice by the job.
 - Paying moves the lead to the paid messages and counts in "Paid while in flow".

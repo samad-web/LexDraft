@@ -25,12 +25,17 @@ import {
   plannedDays, profileOf, renderBody, roundFinished, segmentOf, trackOf, unknownPlaceholders, waLink, type MessageRow,
 } from '../lib/nurture';
 import { auditService } from './audit.service';
+import { normalizePhone } from './phone-otp.service';
 import { whatsappService } from './whatsapp.service';
 
 type Actor = { id: string; email: string };
 
 const SETTINGS_KEY = 'nurture';
-const DEFAULT_SETTINGS: NurtureSettings = { autoEnroll: true, autoSend: true, autoSendNeedsOptIn: true };
+const DEFAULT_SETTINGS: NurtureSettings = {
+  autoEnroll: true, autoSend: true, autoSendNeedsOptIn: true,
+  approvedForClients: false, approvedAt: null, approvedBy: null, testPhone: null, lastTestAt: null,
+};
+const NOT_APPROVED = 'Not live for clients yet: send yourself a test, then approve the messages in WhatsApp nurture → Settings.';
 const TEMPLATE_RE = /^[a-z0-9_]{1,100}$/;
 const reason = (err: unknown) => (err instanceof Error ? err.message : String(err)).slice(0, 300);
 const base = () => env.webPublicBaseUrl.replace(/\/$/, '');
@@ -50,6 +55,19 @@ async function readSettings(): Promise<NurtureSettings> {
   if (!sql) return DEFAULT_SETTINGS;
   const [r] = await sql<{ value: Partial<NurtureSettings> }[]>`select value from platform_settings where key = ${SETTINGS_KEY}`;
   return { ...DEFAULT_SETTINGS, ...(r?.value ?? {}) };
+}
+
+async function writeSettings(next: NurtureSettings, actor: Actor): Promise<void> {
+  const sql = sqlOrThrow();
+  await sql`
+    insert into platform_settings (key, value, updated_at, updated_by)
+    values (${SETTINGS_KEY}, ${sql.json(next as never)}, now(), ${actor.id}::uuid)
+    on conflict (key) do update set value = excluded.value, updated_at = now(), updated_by = excluded.updated_by`;
+}
+
+/** Owner gate (whatsapp-nurture.md): clients get nothing until the messages are approved. */
+async function assertApproved(): Promise<void> {
+  if (!(await readSettings()).approvedForClients) throw new ConflictError(NOT_APPROVED);
 }
 
 // ---- loading leads ---------------------------------------------------------
@@ -148,15 +166,47 @@ async function sendAuto(r: LeadRow, msg: MessageRow, day: number, body: string, 
 export const nurtureService = {
   settings: readSettings,
 
-  async updateSettings(patch: Partial<NurtureSettings>, actor: Actor): Promise<NurtureSettings> {
-    const sql = sqlOrThrow();
-    const next = { ...(await readSettings()), ...patch };
-    await sql`
-      insert into platform_settings (key, value, updated_at, updated_by)
-      values (${SETTINGS_KEY}, ${sql.json(next as never)}, now(), ${actor.id}::uuid)
-      on conflict (key) do update set value = excluded.value, updated_at = now(), updated_by = excluded.updated_by`;
-    await auditService.write({ actorUserId: actor.id, actorEmail: actor.email, action: 'nurture.settings.update', targetType: 'platform', payload: patch });
+  async updateSettings(patch: Partial<Pick<NurtureSettings, 'autoEnroll' | 'autoSend' | 'autoSendNeedsOptIn' | 'approvedForClients'>>, actor: Actor): Promise<NurtureSettings> {
+    const current = await readSettings();
+    const next: NurtureSettings = { ...current, ...patch };
+    if (patch.approvedForClients === true && !current.approvedForClients) {
+      if (!current.lastTestAt) throw new BadRequestError('Send yourself a test message first (Messages tab → Send test), then approve.');
+      next.approvedAt = new Date().toISOString();
+      next.approvedBy = actor.email;
+    }
+    if (patch.approvedForClients === false) { next.approvedAt = null; next.approvedBy = null; }
+    await writeSettings(next, actor);
+    await auditService.write({
+      actorUserId: actor.id, actorEmail: actor.email, targetType: 'platform', payload: patch,
+      action: patch.approvedForClients !== undefined ? 'nurture.approve' : 'nurture.settings.update',
+    });
     return next;
+  },
+
+  /**
+   * Test one message on the owner's own number before any client gets it.
+   * manual: returns the wa.me link. auto: sends the step's Wasi template now.
+   * The number is kept as the default for the next test.
+   */
+  async sendTest(messageId: string, rawPhone: string, channel: 'manual' | 'auto', actor: Actor): Promise<{ body: string; waLink: string | null }> {
+    const sql = sqlOrThrow();
+    const phone = normalizePhone(rawPhone);
+    const [msg] = await sql<MessageRow[]>`select id, track, segment, day::int as day, body, wasi_template, active from nurture_messages where id = ${messageId}::uuid`;
+    if (!msg) throw new NotFoundError('Message not found');
+    const sample = { name: 'Test', firm: 'Your Chambers', paid: msg.track === 'paid' };
+    const body = render(sample, msg.body);
+    if (channel === 'auto') {
+      if (!msg.wasi_template?.trim()) throw new BadRequestError('This step has no approved Wasi template yet. Use "Send test" (your own WhatsApp) instead.');
+      try {
+        await whatsappService.sendTemplate(phone, msg.wasi_template.trim(), { name: sample.name, firm: sample.firm, link: linkFor(sample.paid) });
+      } catch (err) {
+        throw new BadRequestError(`WhatsApp test failed: ${reason(err)}`);
+      }
+    }
+    const current = await readSettings();
+    await writeSettings({ ...current, testPhone: phone, lastTestAt: new Date().toISOString() }, actor);
+    await auditService.write({ actorUserId: actor.id, actorEmail: actor.email, action: 'nurture.test', targetType: 'platform', targetId: messageId, payload: { channel, day: msg.day, track: msg.track } });
+    return { body, waLink: channel === 'manual' ? waLink(phone, body) : null };
   },
 
   // ---- leads ---------------------------------------------------------------
@@ -247,6 +297,7 @@ export const nurtureService = {
   /** Put one person in the flow from day 0 now (a past round is kept as history). */
   async enroll(userId: string, actor: Actor): Promise<NurtureLead> {
     const sql = sqlOrThrow();
+    await assertApproved();
     const [u] = await sql<{ id: string; firm_id: string; paid: boolean }[]>`
       select u.id, u.firm_id, (f.plan_status = 'active') as paid from users u join firms f on f.id = u.firm_id
       where u.id = ${userId}::uuid and ${eligibleOwner(sql)}`;
@@ -280,6 +331,7 @@ export const nurtureService = {
     if (action === 'resume' && r.status !== 'paused') throw new BadRequestError('Only a paused lead can be resumed.');
     if (action === 'pause' && r.status !== 'active') throw new BadRequestError('Only an active lead can be paused.');
     if (action === 'restart') {
+      await assertApproved();
       await sql`update nurture_enrollments set round = round + 1, started_at = now(), status = 'active', status_changed_at = now(),
         started_by = ${actor.id}::uuid, paid_at_start = ${r.paid}, converted_at = null where id = ${enrollmentId}::uuid`;
     } else if (status) {
@@ -305,6 +357,7 @@ export const nurtureService = {
    */
   async send(enrollmentId: string, day: number, channel: 'manual' | 'auto', actor: Actor, resend = false): Promise<{ body: string; waLink: string | null; recorded: boolean }> {
     const sql = sqlOrThrow();
+    await assertApproved();
     const r = await getLeadRow(enrollmentId);
     if (!r.phone) throw new BadRequestError('This person has no WhatsApp number.');
     const messages = await loadMessages();
@@ -408,6 +461,8 @@ export const nurtureService = {
     const sql = db();
     if (!sql) return out;
     const settings = await readSettings();
+    // Not approved yet: nobody joins and nothing is sent (the owner is still testing).
+    if (!settings.approvedForClients) return out;
     if (settings.autoEnroll) {
       // Sign-ups of the last day only: switching this on never sweeps in the back catalogue.
       const rows = await sql`
