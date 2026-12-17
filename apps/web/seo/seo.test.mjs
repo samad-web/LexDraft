@@ -144,7 +144,12 @@ describe('rendered page is complete without JavaScript', () => {
       expect(g.sources.length).toBeGreaterThan(0);
       // Acts: India Code (indiacode.gov.in; the old www.indiacode.nic.in links only redirect to its
       // home page, so they are not accepted) or eCourts.
-      for (const s of g.sources) expect(s.url).toMatch(/^https:\/\/(indiacode\.gov\.in|[a-z]+\.ecourts\.gov\.in|ecourts\.gov\.in)\//);
+      // A judgment (judgment: true) may also link to the Supreme Court's own copy, a High Court
+      // site or Indian Kanoon; so may a repealed code (repealed: true: CrPC, IPC, Evidence Act),
+      // which India Code no longer carries in its central text.
+      const official = /^https:\/\/(indiacode\.gov\.in|[a-z]+\.ecourts\.gov\.in|ecourts\.gov\.in)\//;
+      const other = /^https:\/\/((www\.|main\.|digiscr\.|api\.)?sci\.gov\.in|indiankanoon\.org\/doc\/|[a-z.]*hc[a-z.]*\.(gov|nic)\.in)/;
+      for (const s of g.sources) expect(official.test(s.url) || ((s.judgment === true || s.repealed === true) && other.test(s.url))).toBe(true);
       const html = renderPage(g, published);
       expect(html).toContain(`Last checked ${g.updated}`);
       expect(html).toContain('Report it</a>');
