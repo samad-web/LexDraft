@@ -31,9 +31,18 @@ const SettingsPatch = z.object({
   autoEnroll: z.boolean().optional(),
   autoSend: z.boolean().optional(),
   autoSendNeedsOptIn: z.boolean().optional(),
+  approvedForClients: z.boolean().optional(),
 }).strict();
 adminNurtureRouter.patch('/settings', async (req, res, next) => {
   try { res.json(await nurtureService.updateSettings(SettingsPatch.parse(req.body), actor(req))); } catch (err) { next(err); }
+});
+
+const TestBody = z.object({ messageId: z.string().uuid(), phone: z.string().min(8).max(24), channel: z.enum(['manual', 'auto']) }).strict();
+adminNurtureRouter.post('/test', async (req, res, next) => {
+  try {
+    const b = TestBody.parse(req.body);
+    res.json(await nurtureService.sendTest(b.messageId, b.phone, b.channel, actor(req)));
+  } catch (err) { next(err); }
 });
 
 // ---- leads ------------------------------------------------------------------

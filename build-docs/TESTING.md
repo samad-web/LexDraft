@@ -1,4 +1,9 @@
 # Testing
+## whatsapp-nurture owner gate — 2026-12-17
+- api nurture.integration (17, was 15) on PGlite: earlier tests now run with approval given; new: before approval the job joins and sends nobody and Start / Start again / send return 409; approval refused before a test; Send test gives a wa.me link to the typed number (normalised) with sample name, nothing via Wasi; Test via Wasi refused without a template, then sends the template to that number only; bad number refused; number + last test saved; approve saves who/when, un-approve clears it; audit rows. Pass. Dummy number in tests, not the owner's.
+- web nurture-view.test (9, was 7): not approved -> banner with the two steps, Start and send buttons off, 4 switches; approved -> no banner, Messages has the saved test number and Send test. Pass.
+- Full suites: api 1,383 pass (share-links needs apps/api/.env + DB on 5433, same as before); web 81 files, 18,278 pass; api + web tsc clean.
+
 ## whatsapp-nurture — 2026-12-16
 - api lib/nurture.test (15): profile/track/segment from onboarding answers, segment wording replaces "all" per day, turned-off steps skipped, due step = latest come and after the last done (no burst on a late start), round closes after last step or 10 days, placeholders + unknown ones caught, wa.me encoding, 10:00-19:00 IST window, IST day start. Pass.
 - web nurture-view.test (7): Send today splits by-hand from automatic with the reason, auto-enrol-off warning, Messages by stage with template + Copy for Meta, Leads day chips, 3 settings switches, {name} -> {{name}}, no colour tokens on any tab. Pass. nav.test: the new menu item has a route. Pass.

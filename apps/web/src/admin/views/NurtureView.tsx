@@ -2,12 +2,12 @@ import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Skeleton } from '@lexdraft/ui';
 import type {
-  NurtureLead, NurtureManualReason, NurtureMessage, NurtureQueueItem, NurtureSegment, NurtureSettings, NurtureStatus, NurtureTrack,
+  NurtureLead, NurtureManualReason, NurtureMessage, NurtureQueueItem, NurtureSegment, NurtureStatus, NurtureTrack,
 } from '@lexdraft/types';
 import {
   useCreateMessage, useDeleteMessage, useEnroll, useLeadAction, useLeadNote, useNurtureCandidates, useNurtureLead,
   useNurtureLeads, useNurtureMessages, useNurtureOverview, useSendStep, useSkipStep, useUpdateMessage,
-  useUpdateNurtureSettings, type LeadAction, type LeadFilter,
+  useUpdateNurtureSettings, useSendTest, useApprovedForClients, type LeadAction, type LeadFilter,
 } from '../nurture-queries';
 import { useUIStore } from '@/store/ui';
 import { useConfirm } from '@/components/ConfirmDialog';
@@ -83,6 +83,8 @@ export function NurtureView() {
         ))}
       </div>
 
+      <ApprovalBanner onGo={(t) => setParams({ tab: t }, { replace: true })} />
+
       {tab === 'today' && <TodayTab onOpenLead={setOpenLead} />}
       {tab === 'leads' && <LeadsTab onOpenLead={setOpenLead} />}
       {tab === 'messages' && <MessagesTab />}
@@ -90,6 +92,25 @@ export function NurtureView() {
 
       <LeadModal id={openLead} onClose={() => setOpenLead(null)} />
     </div>
+  );
+}
+
+/** Until the owner has tested and approved, nothing goes to clients (server enforces it too). */
+function ApprovalBanner({ onGo }: { onGo: (tab: 'messages' | 'settings') => void }) {
+  const { data } = useNurtureOverview();
+  if (!data || data.settings.approvedForClients) return null;
+  const tested = !!data.settings.lastTestAt;
+  return (
+    <section className="card" role="status" style={{ padding: 20, border: '1px solid var(--text-primary)' }}>
+      <h2 className="heading-md" style={{ marginBottom: 6 }}>Not live for clients yet</h2>
+      <p className="body-sm" style={{ lineHeight: 1.55 }}>
+        Nothing is sent to clients and nobody joins the flow until you approve. {tested ? <>Step 1 done: test sent on {fmtDateTime(data.settings.lastTestAt!)}.</> : <>Step 1: send yourself a test from the Messages tab.</>} Step 2: approve in Settings.
+      </p>
+      <div style={{ display: 'flex', gap: 8, marginTop: 10, flexWrap: 'wrap' }}>
+        <button type="button" className={`btn btn-sm${tested ? '' : ' btn-primary'}`} onClick={() => onGo('messages')}>1. Send a test</button>
+        <button type="button" className={`btn btn-sm${tested ? ' btn-primary' : ''}`} onClick={() => onGo('settings')}>2. Approve for clients</button>
+      </div>
+    </section>
   );
 }
 
@@ -307,6 +328,7 @@ function LeadsTab({ onOpenLead }: { onOpenLead: (id: string) => void }) {
 
 function CandidatesCard() {
   const { data: rows, isLoading } = useNurtureCandidates();
+  const approved = useApprovedForClients();
   const enroll = useEnroll();
   const showToast = useUIStore((s) => s.showToast);
   return (
@@ -335,7 +357,8 @@ function CandidatesCard() {
                       <button
                         type="button"
                         className="btn btn-sm"
-                        disabled={enroll.isPending}
+                        disabled={enroll.isPending || !approved}
+                        title={approved ? undefined : 'Approve the messages in Settings first'}
                         onClick={() => enroll.mutate(c.userId, {
                           onSuccess: () => showToast({ type: 'cobalt', text: `${c.name} is in the nurture flow from day 0` }),
                           onError: (err) => showToast({ type: 'vermillion', text: errText(err, 'Couldn’t add') }),
@@ -365,6 +388,7 @@ function LeadModal({ id, onClose }: { id: string | null; onClose: () => void }) 
   const confirm = useConfirm();
   const showToast = useUIStore((s) => s.showToast);
   const [note, setNote] = useState<string | null>(null);
+  const approved = useApprovedForClients();
 
   const lead = data?.lead;
   const run = async (action: LeadAction) => {
@@ -418,8 +442,8 @@ function LeadModal({ id, onClose }: { id: string | null; onClose: () => void }) 
                     <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
                       <span className="badge mono" style={{ fontSize: 9 }}>DAY {s.day}</span>
                       <span className="body-xs muted" style={{ flex: 1 }}>{done ? 'Sent or skipped' : lead.dueDay === s.day ? <strong>Due now</strong> : 'Not sent'}</span>
-                      <button type="button" className="btn btn-sm" disabled={wa.pending} onClick={() => wa.open(lead, s.day, done)}>{done ? 'Open again' : 'Open WhatsApp'}</button>
-                      {s.hasTemplate && !done && <button type="button" className="btn btn-sm" disabled={auto.pending} onClick={() => auto.send(lead, s.day)}>Send via Wasi</button>}
+                      <button type="button" className="btn btn-sm" disabled={wa.pending || !approved} title={approved ? undefined : 'Approve the messages in Settings first'} onClick={() => wa.open(lead, s.day, done)}>{done ? 'Open again' : 'Open WhatsApp'}</button>
+                      {s.hasTemplate && !done && <button type="button" className="btn btn-sm" disabled={auto.pending || !approved} onClick={() => auto.send(lead, s.day)}>Send via Wasi</button>}
                     </div>
                     <p className="body-sm" style={{ whiteSpace: 'pre-wrap', marginTop: 6, lineHeight: 1.5 }}>{s.body}</p>
                   </div>
@@ -477,7 +501,10 @@ export const metaTemplateText = (body: string) => body.replace(/\{(name|firm|lin
 
 function MessagesTab() {
   const { data: messages, isLoading } = useNurtureMessages();
+  const { data: overview } = useNurtureOverview();
   const [adding, setAdding] = useState(false);
+  const [testPhone, setTestPhone] = useState<string | null>(null);
+  const phone = testPhone ?? overview?.settings.testPhone ?? '';
   if (isLoading) return <Skeleton height={240} />;
   return (
     <>
@@ -490,6 +517,17 @@ function MessagesTab() {
         </ul>
         <button type="button" className="btn btn-primary btn-sm" style={{ marginTop: 16 }} onClick={() => setAdding(true)}>Add a message</button>
       </section>
+      <section className="card" style={{ padding: 24 }} aria-labelledby="test-h">
+        <h2 id="test-h" className="heading-lg" style={{ marginBottom: 8 }}>Test on your own number</h2>
+        <p className="body-sm muted" style={{ marginBottom: 12, maxWidth: 640, lineHeight: 1.55 }}>
+          “Send test” on any message opens WhatsApp to this number with the message filled in (name shown as “Test”).
+          “Test via Wasi” sends the approved template for real. Clients get nothing from a test.
+        </p>
+        <label className="body-sm" style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+          Your WhatsApp number
+          <input className="input mono" style={{ width: 200 }} inputMode="tel" value={phone} onChange={(e) => setTestPhone(e.target.value)} placeholder="98765 43210" />
+        </label>
+      </section>
       {TRACKS.map((track) => {
         const rows = (messages ?? []).filter((m) => m.track === track);
         return (
@@ -499,7 +537,7 @@ function MessagesTab() {
               {track === 'unpaid' ? 'Signed up, has not paid. Moves to “Paid” the moment they pay.' : track === 'paid' ? 'Paid accounts: get them to their first draft.' : 'Students, paid or not.'}
             </p>
             <div className="col" style={{ gap: 12 }}>
-              {rows.length ? rows.map((m) => <MessageEditor key={m.id} message={m} />) : <p className="muted body-sm">No messages on this stage.</p>}
+              {rows.length ? rows.map((m) => <MessageEditor key={m.id} message={m} testPhone={phone} />) : <p className="muted body-sm">No messages on this stage.</p>}
             </div>
           </section>
         );
@@ -509,8 +547,9 @@ function MessagesTab() {
   );
 }
 
-function MessageEditor({ message }: { message: NurtureMessage }) {
+function MessageEditor({ message, testPhone }: { message: NurtureMessage; testPhone: string }) {
   const update = useUpdateMessage();
+  const test = useSendTest();
   const del = useDeleteMessage();
   const confirm = useConfirm();
   const showToast = useUIStore((s) => s.showToast);
@@ -545,6 +584,34 @@ function MessageEditor({ message }: { message: NurtureMessage }) {
           <input className="input mono" style={{ width: 220, fontSize: 12 }} value={tpl} onChange={(e) => setTpl(e.target.value)} placeholder="not approved yet" />
         </label>
         <span style={{ flex: 1 }} />
+        <button
+          type="button"
+          className="btn btn-sm"
+          disabled={test.isPending || dirty || testPhone.replace(/\D/g, '').length < 10}
+          title={dirty ? 'Save the message first' : testPhone ? undefined : 'Enter your number above'}
+          onClick={() => {
+            const tab = window.open('', '_blank');
+            test.mutate({ messageId: message.id, phone: testPhone, channel: 'manual' }, {
+              onSuccess: (r) => { if (r.waLink && tab) { tab.opener = null; tab.location.href = r.waLink; } showToast({ type: 'cobalt', text: 'Test opened in WhatsApp. Press send there.' }); },
+              onError: (err) => { tab?.close(); showToast({ type: 'vermillion', text: errText(err, 'Couldn’t open the test') }); },
+            });
+          }}
+        >
+          Send test
+        </button>
+        {message.wasiTemplate && (
+          <button
+            type="button"
+            className="btn btn-sm"
+            disabled={test.isPending || dirty || testPhone.replace(/\D/g, '').length < 10}
+            onClick={() => test.mutate({ messageId: message.id, phone: testPhone, channel: 'auto' }, {
+              onSuccess: () => showToast({ type: 'cobalt', text: 'Test sent through Wasi. Check your WhatsApp.' }),
+              onError: (err) => showToast({ type: 'vermillion', text: errText(err, 'Wasi test failed') }),
+            })}
+          >
+            Test via Wasi
+          </button>
+        )}
         <button
           type="button"
           className="btn btn-sm"
@@ -634,7 +701,8 @@ function AddMessageModal({ open, onClose }: { open: boolean; onClose: () => void
 
 // ---- Settings ---------------------------------------------------------------
 
-const SETTING_ROWS: Array<{ key: keyof NurtureSettings; label: string; on: string; off: string }> = [
+type SwitchKey = 'autoEnroll' | 'autoSend' | 'autoSendNeedsOptIn';
+const SETTING_ROWS: Array<{ key: SwitchKey; label: string; on: string; off: string }> = [
   { key: 'autoEnroll', label: 'Add new sign-ups on their own', on: 'Every new account owner with a verified WhatsApp number starts the 7 days when they sign up.', off: 'Nobody is added on their own. Add leads from the Leads tab.' },
   { key: 'autoSend', label: 'Send steps with a template on their own', on: 'Steps with an approved Wasi template go out between 10:00 and 19:00 IST. Others wait in “Send today”.', off: 'Every step waits in “Send today” for you to send from WhatsApp.' },
   { key: 'autoSendNeedsOptIn', label: 'Only send on their own to people who opted in', on: 'Automatic messages go only to people who ticked “Send me setup tips on WhatsApp” at sign-up, or told you yes. Everyone else is sent by hand.', off: 'Automatic messages go to every lead. Meta can limit or block the number if people report them, and sign-up codes go out from the same number.' },
@@ -646,7 +714,7 @@ function SettingsTab() {
   const confirm = useConfirm();
   const showToast = useUIStore((s) => s.showToast);
   if (!data) return <Skeleton height={200} />;
-  const toggle = async (key: keyof NurtureSettings) => {
+  const toggle = async (key: SwitchKey) => {
     const next = !data.settings[key];
     if (key === 'autoSendNeedsOptIn' && !next) {
       const ok = await confirm({
@@ -661,9 +729,41 @@ function SettingsTab() {
       onError: (err) => showToast({ type: 'vermillion', text: errText(err, 'Couldn’t save') }),
     });
   };
+  const s0 = data.settings;
+  const approve = async () => {
+    if (!s0.approvedForClients) {
+      const ok = await confirm({
+        title: 'Approve the nurture messages for clients?',
+        message: 'From now on new sign-ups join the 7-day flow and you can send to clients. Steps with an approved template go out on their own.',
+        confirmLabel: 'Approve for clients',
+      });
+      if (!ok) return;
+    } else {
+      const ok = await confirm({ title: 'Stop sending to clients?', message: 'Nothing goes to clients and nobody joins until you approve again.', confirmLabel: 'Stop' });
+      if (!ok) return;
+    }
+    update.mutate({ approvedForClients: !s0.approvedForClients }, {
+      onSuccess: () => showToast({ type: 'cobalt', text: s0.approvedForClients ? 'Stopped for clients' : 'Approved: live for clients' }),
+      onError: (err) => showToast({ type: 'vermillion', text: errText(err, 'Couldn’t save') }),
+    });
+  };
   return (
     <section className="card" style={{ padding: 24 }}>
       <h2 className="heading-lg" style={{ marginBottom: 16 }}>Settings</h2>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 16, padding: '12px 14px', border: '1px solid var(--text-primary)', borderRadius: 'var(--radius-sm)', marginBottom: 10 }}>
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <div style={{ fontWeight: 600 }}>Approved for clients</div>
+          <div className="muted" style={{ fontSize: 12 }}>
+            {s0.approvedForClients
+              ? `Live since ${s0.approvedAt ? fmtDateTime(s0.approvedAt) : '—'}${s0.approvedBy ? ` (${s0.approvedBy})` : ''}.`
+              : s0.lastTestAt ? `Test sent ${fmtDateTime(s0.lastTestAt)}. Approve to start sending to clients.` : 'Send yourself a test from the Messages tab first.'}
+          </div>
+        </div>
+        <span className="badge mono" style={{ fontSize: 9 }}>{s0.approvedForClients ? 'LIVE' : 'NOT LIVE'}</span>
+        <button type="button" role="switch" aria-checked={s0.approvedForClients} aria-label="Approved for clients" className={`btn btn-sm${s0.approvedForClients ? '' : ' btn-primary'}`} style={{ minWidth: 92 }} disabled={update.isPending || (!s0.approvedForClients && !s0.lastTestAt)} onClick={() => void approve()}>
+          {s0.approvedForClients ? 'Stop' : 'Approve'}
+        </button>
+      </div>
       <div className="col" style={{ gap: 10 }}>
         {SETTING_ROWS.map((s) => {
           const on = data.settings[s.key];
