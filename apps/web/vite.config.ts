@@ -3,6 +3,7 @@ import react from '@vitejs/plugin-react';
 import path from 'node:path';
 import { appVersion } from './app-version.mjs';
 import { CAME_FROM_SNIPPET } from './seo/came-from.mjs';
+import { claritySnippet } from './seo/clarity.mjs';
 
 export default defineConfig(() => ({
   plugins: [
@@ -10,6 +11,8 @@ export default defineConfig(() => ({
     appVersion(),
     // Same first-visit snippet as the SEO pages (features/came-from.md).
     { name: 'came-from', transformIndexHtml: () => [{ tag: 'script', children: CAME_FROM_SNIPPET, injectTo: 'head' }] },
+    // Microsoft Clarity, public screens on difai.in only (seo/clarity.mjs).
+    { name: 'clarity', transformIndexHtml: () => [{ tag: 'script', children: claritySnippet(true), injectTo: 'head' }] },
   ],
   resolve: {
     alias: {

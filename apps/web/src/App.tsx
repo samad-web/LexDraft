@@ -1,7 +1,8 @@
 import { EdgeSwipe } from '@/components/shell/EdgeSwipe';
 import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { CreditsLowBanner } from '@/components/CreditsLowBanner';
-import { useEffect, lazy, Suspense } from 'react';
+import { useEffect, useLayoutEffect, lazy, Suspense } from 'react';
+import { clarityRoute } from '@/lib/clarity';
 import { useQuery } from '@tanstack/react-query';
 import { Capacitor } from '@capacitor/core';
 import type { User } from '@lexdraft/types';
@@ -147,6 +148,12 @@ export function App() {
   const navigate = useNavigate();
   const cmdK = useUIStore((s) => s.cmdK);
   const toggleCmdK = useUIStore((s) => s.toggleCmdK);
+
+  // Clarity records public screens only: stop it before a private screen
+  // paints (layout effect, same commit as the route change). seo/clarity.mjs
+  useLayoutEffect(() => {
+    clarityRoute(location.pathname);
+  }, [location.pathname]);
 
   // Shared loading screens while a code-split route chunk downloads:
   // full-screen outside the app shell, content-column inside it.
