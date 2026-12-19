@@ -223,12 +223,13 @@ export function TermsView() {
       <Part id="part-d">Part D: Cookie and Device Permissions Notice</Part>
 
       <H3>1. Website</H3>
-      <p>DifAi does not use advertising, analytics or cross-site tracking cookies. The website keeps only what it needs to work in your browser&rsquo;s storage:</p>
+      <p>DifAi does not use advertising or cross-site tracking cookies. The website keeps what it needs to work in your browser&rsquo;s storage, and our public web pages also use Microsoft Clarity to understand how visitors use them:</p>
       <Table
         head={['Type', 'Purpose', 'Consent needed']}
         rows={[
           ['Strictly necessary (sign-in session, security)', 'Keep you signed in and the site secure', 'No'],
           ['Preferences (theme, layout choices)', 'Remember your choices on this device', 'No; you can clear them from your browser at any time'],
+          ['Analytics (Microsoft Clarity, public web pages only)', 'See which pages visitors open and where they click and scroll, so we can improve the website. Clarity sets its own cookies (such as _clck and _clsk). It does not run inside the app, the admin area or the Android app', 'Not asked; you can block or clear these cookies in your browser at any time and the website still works'],
         ]}
       />
 
@@ -323,6 +324,7 @@ export function PrivacyPolicyView() {
           ['Documents and drafts', 'Notices, plaints, contracts, uploaded files and photos, prompts and AI outputs', 'You'],
           ['Billing data', 'Plan, invoices, retainer ledgers, NEFT/UPI references, GST details, payment status', 'You, payment partner'],
           ['Technical data', 'IP address, device and browser type, app version, server and security logs', 'Automatically'],
+          ['Website usage (public web pages only)', 'Pages viewed, clicks, scrolling and mouse movement, with text typed into forms masked. Never collected inside the app, the admin area or the Android app', 'Automatically, through Microsoft Clarity'],
           ['Support data', 'Messages and attachments you send us', 'You'],
           ['Request records', 'Your Terms and Privacy answers (version, time, IP address, device), and export, deletion and grievance requests you make', 'Generated'],
           ['Sign-in data (if you use Google sign-in)', 'Name, email, Google account identifier', 'Google'],
@@ -357,14 +359,15 @@ export function PrivacyPolicyView() {
         <li>Our payment partner (Razorpay Software Pvt. Ltd.) and banks, for UPI, NEFT and card processing.</li>
         <li>Our WhatsApp messaging provider, to deliver one-time codes, service messages and first-week setup tips, and email providers when we send you email.</li>
         <li>Google, if you choose Google sign-in.</li>
+        <li>Microsoft (Microsoft Clarity), for usage analytics on our public web pages: which pages are viewed and where visitors click and scroll. Text typed into forms is masked, and Clarity does not run inside the app, the admin area or the Android app, so your matters, documents and client data never reach it. Microsoft handles this data under its own privacy statement.</li>
         <li>Professional advisers, auditors and insurers under confidentiality.</li>
         <li>Courts, regulators, law enforcement or the Data Protection Board when legally required (see clause 4.5 of the Terms for notice to you).</li>
         <li>A successor entity in a merger or sale, with notice to you.</li>
       </ul>
-      <p>We do not use third-party analytics, advertising or crash-reporting services. Processors are bound to keep data confidential, use it only to provide their service to us, apply reasonable security safeguards and notify breaches. This list is our current sub-processor list; we will update it here when it changes, and you can ask us for it at {mail}.</p>
+      <p>Apart from Microsoft Clarity on our public web pages, we do not use third-party analytics, and we use no advertising or crash-reporting services. Processors are bound to keep data confidential, use it only to provide their service to us, apply reasonable security safeguards and notify breaches. This list is our current sub-processor list; we will update it here when it changes, and you can ask us for it at {mail}.</p>
 
       <H3>6. Transfers outside India</H3>
-      <p>Some providers, including our AI model providers, process data outside India. We transfer personal data only to countries or territories not restricted by the Central Government under Section 16 of the DPDP Act. If you need your data processed only in India for professional reasons, write to {mail}.</p>
+      <p>Some providers, including our AI model providers and Microsoft Clarity, process data outside India. We transfer personal data only to countries or territories not restricted by the Central Government under Section 16 of the DPDP Act. If you need your data processed only in India for professional reasons, write to {mail}.</p>
 
       <H3>7. Retention and deletion</H3>
       <Table
