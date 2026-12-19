@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import type { AuthResponse, SignInRequest, SignUpRequest } from '@lexdraft/types';
 import { api } from '@/lib/api';
 import { readCameFrom } from '@/lib/came-from';
+import { claritySignedUp } from '@/lib/clarity';
 import { useAuthStore } from '@/store/auth';
 import { useUIStore } from '@/store/ui';
 import { isMfaChallenge, type SignInResult } from '@/lib/auth-types';
@@ -68,6 +69,7 @@ export function useSignUp() {
   return useMutation({
     mutationFn: (body: SignUpRequest) => api.post<AuthResponse>('/auth/sign-up', { ...body, cameFrom: readCameFrom() }),
     onSuccess: (r) => {
+      claritySignedUp();
       qc.clear();
       setSession(r.user, r.token);
     },
@@ -173,6 +175,7 @@ export function useGoogleSignUp() {
   return useMutation({
     mutationFn: (body: GoogleSignUpRequest) => api.post<AuthResponse>('/auth/google/sign-up', { ...body, cameFrom: readCameFrom() }),
     onSuccess: (r) => {
+      claritySignedUp();
       qc.clear();
       setSession(r.user, r.token);
     },
@@ -281,6 +284,7 @@ export function useEmailSignupComplete() {
     mutationFn: (body: { signupToken: string; challengeId: string; code: string; password: string; acceptTerms: true; whatsappUpdates?: boolean }) =>
       api.post<AuthResponse>('/auth/signup/email/complete', { ...body, cameFrom: readCameFrom() }),
     onSuccess: (r) => {
+      claritySignedUp();
       qc.clear();
       setSession(r.user, r.token);
     },
