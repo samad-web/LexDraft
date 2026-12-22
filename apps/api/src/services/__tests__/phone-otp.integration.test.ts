@@ -1,0 +1,142 @@
+/**
+ * WhatsApp codes that arrive late (owner 2026-12-22, signup-code-ux): any
+ * unexpired code of the same sign-up / reset works, the guess limit is not
+ * loosened, and the send limits say when to try again. Real Postgres; the
+ * WhatsApp send is stubbed (no real message).
+ */
+import { vi } from 'vitest';
+
+const otp = vi.hoisted(() => ({ sent: [] as Array<{ phone: string; code: string }> }));
+vi.mock('../whatsapp.service', () => ({
+  whatsappService: {
+    sendOtp: async (phone: string, code: string) => { otp.sent.push({ phone, code }); },
+    sendTemplate: async () => undefined,
+  },
+}));
+
+import { beforeEach, describe, expect, it } from 'vitest';
+import { getIntegrationSql } from '../../__tests__/integration-db';
+import { seedFirm, seedUser } from '../../__tests__/integration-fixtures';
+import { phoneOtpService } from '../phone-otp.service';
+
+const sql = () => getIntegrationSql();
+let n = 0;
+const nextPhone = () => `+9196${String(10_000_000 + ++n).slice(-8)}`;
+const lastCode = () => otp.sent[otp.sent.length - 1]!.code;
+const wrong = (code: string) => String((Number(code) + 1) % 1_000_000).padStart(6, '0');
+/** Make earlier codes to this number older, past the 30 s resend wait. */
+const age = (phone: string, seconds = 40) =>
+  sql()`update phone_otp_challenges set created_at = created_at - make_interval(secs => ${seconds}) where phone = ${phone}`;
+
+async function signupCode(phone: string, googleSub = 'google-sub-1') {
+  const r = await phoneOtpService.start({ phone, googleSub, ip: null });
+  return { id: r.challengeId, code: lastCode(), r };
+}
+const verify = (challengeId: string, code: string, googleSub = 'google-sub-1') => phoneOtpService.verify({ challengeId, code, googleSub });
+
+beforeEach(async () => {
+  otp.sent.length = 0;
+  await sql()`delete from phone_otp_challenges`;
+});
+
+describe('a late code still works', () => {
+  it('the first code, arriving after a resend, verifies the sign-up; then every code of it is used up', async () => {
+    const phone = nextPhone();
+    const first = await signupCode(phone);
+    await age(phone);
+    const second = await signupCode(phone);
+    expect(second.r).toMatchObject({ resendAfterSeconds: 30, expiresAt: expect.any(String) });
+    // The page only knows the newest challenge; the slow first code arrives now.
+    await expect(verify(second.id, first.code)).resolves.toBe(phone);
+    await expect(verify(second.id, second.code)).rejects.toThrow(/no longer valid/);
+    await expect(verify(first.id, first.code)).rejects.toThrow(/no longer valid/);
+  });
+
+  it('only codes of the SAME sign-up: another Google account / email or another number never counts', async () => {
+    const phone = nextPhone();
+    const other = await signupCode(phone, 'email:someone-else@example.in');
+    await age(phone);
+    const mine = await signupCode(phone, 'google-sub-1');
+    await expect(verify(mine.id, other.code)).rejects.toThrow(/Incorrect code/);
+
+    const phone2 = nextPhone();
+    const otherNumber = await signupCode(phone2, 'google-sub-1');
+    await expect(verify(mine.id, otherNumber.code)).rejects.toThrow(/Incorrect code/);
+    await expect(verify(mine.id, mine.code)).resolves.toBe(phone);
+  });
+
+  it('an expired code is not accepted; the reply says expired (the page offers Resend)', async () => {
+    const phone = nextPhone();
+    const first = await signupCode(phone);
+    await sql()`update phone_otp_challenges set expires_at = now() - interval '1 second' where id = ${first.id}::uuid`;
+    await expect(verify(first.id, first.code)).rejects.toMatchObject({ status: 401, code: 'otp_expired', message: /expired/ });
+  });
+});
+
+describe('guessing does not get easier', () => {
+  it('each guess counts against every live code; after 5 wrong guesses no code of that sign-up works', async () => {
+    const phone = nextPhone();
+    const first = await signupCode(phone);
+    await age(phone);
+    const second = await signupCode(phone);
+    const bad = [first.code, second.code].includes(wrong(first.code)) ? wrong(wrong(first.code)) : wrong(first.code);
+
+    await expect(verify(second.id, bad)).rejects.toThrow('Incorrect code. 4 attempts left.');
+    for (let i = 0; i < 3; i++) await verify(second.id, bad).catch(() => undefined);
+    await expect(verify(second.id, bad)).rejects.toThrow('Incorrect code. Request a new one.');
+    const rows = await sql()<{ attempts: number }[]>`select attempts from phone_otp_challenges where phone = ${phone}`;
+    expect(rows.map((r) => r.attempts)).toEqual([5, 5]);
+    // Both real codes are now dead.
+    await expect(verify(second.id, first.code)).rejects.toThrow(/expired/);
+    await expect(verify(second.id, second.code)).rejects.toThrow(/expired/);
+  });
+
+  it('a fresh code after typos starts with 5 guesses of its own', async () => {
+    const phone = nextPhone();
+    const first = await signupCode(phone);
+    for (let i = 0; i < 5; i++) await verify(first.id, wrong(first.code)).catch(() => undefined);
+    await age(phone);
+    const fresh = await signupCode(phone);
+    await expect(verify(fresh.id, fresh.code)).resolves.toBe(phone);
+  });
+});
+
+describe('password reset uses the same rules, scoped to the account', () => {
+  it('a late reset code works once; a sign-up code to the same number never resets', async () => {
+    const f = await seedFirm('Reset firm', 'Solo');
+    const u = await seedUser(f.id);
+    const phone = nextPhone();
+    const signup = await signupCode(phone);
+    await age(phone);
+    await phoneOtpService.start({ phone, userId: u.id, ip: null });
+    const late = lastCode();
+    await age(phone);
+    const { challengeId } = await phoneOtpService.start({ phone, userId: u.id, ip: null });
+
+    await expect(phoneOtpService.verifyReset({ challengeId, code: signup.code })).rejects.toThrow(/Incorrect code/);
+    await expect(phoneOtpService.verifyReset({ challengeId, code: late })).resolves.toBe(u.id);
+    await expect(phoneOtpService.verifyReset({ challengeId, code: lastCode() })).rejects.toThrow(/no longer valid/);
+    // The sign-up code is untouched by the reset.
+    await expect(verify(signup.id, signup.code)).resolves.toBe(phone);
+  });
+});
+
+describe('send limits say when to try again', () => {
+  it('resend too soon: seconds left', async () => {
+    const phone = nextPhone();
+    await signupCode(phone);
+    await expect(signupCode(phone)).rejects.toMatchObject({ status: 429, code: 'otp_wait', message: expect.stringMatching(/^Wait (29|30) seconds/) });
+  });
+
+  it('5 an hour: minutes left and the IST time, and earlier codes still work', async () => {
+    const phone = nextPhone();
+    for (let i = 0; i < 5; i++) { await signupCode(phone); await age(phone, 600); }
+    // Oldest of the five is now ~50 minutes old -> about 10 minutes to wait.
+    type Limit = { status: number; code: string; message: string; details: { retryAfterSeconds: number } };
+    const err = await signupCode(phone).then(() => null, (e: unknown) => e as Limit);
+    if (!err) throw new Error('expected the 6th code to be refused');
+    expect(err).toMatchObject({ status: 429, code: 'otp_limit' });
+    expect(err.message).toMatch(/^5 codes have been sent to this number in the last hour\. Try again in 1[01] minutes \(after \d{1,2}:\d{2} (am|pm)\)\. Any code already sent still works until it expires\.$/);
+    expect(err.details.retryAfterSeconds).toBeGreaterThan(540);
+  });
+});

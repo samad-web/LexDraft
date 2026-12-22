@@ -92,6 +92,23 @@ describe('join with email + password (no Google)', () => {
     expect((await call('POST', '/auth/sign-in', { email, password: 'Strong#Pass9' })).status).toBe(200);
   });
 
+  it('AC1b: a slow first code still joins after "Resend" (signup-code-ux, 2026-12-22)', async () => {
+    const { firm, owner } = await paidFirm();
+    const email = `late-${uniq()}@firm-no-google.test`;
+    const token = await invite(firm.id, owner, email);
+    const phone = phoneFor();
+    await call('POST', `/invitations/by-token/${token}/email/start`, { name: 'Late Code', phone: phone.slice(3) });
+    const firstCode = otp.last.get(phone)!;
+    await sql()`update phone_otp_challenges set created_at = created_at - interval '40 seconds' where phone = ${phone}`;
+    const resend = await call('POST', `/invitations/by-token/${token}/email/start`, { name: 'Late Code', phone: phone.slice(3) });
+    expect(resend.status).toBe(200);
+    const res = await call('POST', `/invitations/by-token/${token}/email/accept`, {
+      signupToken: resend.body.signupToken, challengeId: resend.body.challengeId, code: firstCode, password: 'Strong#Pass9',
+    });
+    expect(res.status).toBe(201);
+    expect(await userRow(email)).toMatchObject({ firm_id: firm.id, phone });
+  });
+
   it('AC2: wrong code, weak password, or an email that already has an account are refused', async () => {
     const { firm, owner } = await paidFirm();
     const email = `ravi-${uniq()}@firm-no-google.test`;

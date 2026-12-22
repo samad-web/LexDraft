@@ -40,7 +40,19 @@ type Challenge = {
   code_hash: string; attempts: number; expires_at: Date; verified_at: Date | null;
 };
 
-/** Checks the code (one use, TTL, attempts) for a challenge `owns` accepts. */
+/**
+ * Checks the code for a challenge `owns` accepts. WhatsApp codes can arrive
+ * minutes late, after the person asked for another one, so any unexpired,
+ * unused code sent for the SAME sign-up (same phone + same Google account /
+ * email) or the SAME password reset (same phone + same account) is accepted,
+ * not only the newest one (owner 2026-12-22).
+ *
+ * Guessing does not get easier: every guess counts against EVERY code it is
+ * checked against, and a code stops being checked after 5 guesses. So each
+ * code still faces at most 5 guesses, exactly as before (5 codes an hour x 5
+ * guesses = the same odds). A fresh code starts at 0, so typos are fixed by
+ * resending. A right code uses up all codes of that sign-up / reset.
+ */
 async function consume(challengeId: string, code: string, owns: (c: Challenge) => boolean): Promise<Challenge> {
   const sql = db();
   if (!sql) throw new Error('DATABASE_URL not configured');
@@ -51,17 +63,40 @@ async function consume(challengeId: string, code: string, owns: (c: Challenge) =
   if (!c || !owns(c) || c.verified_at) {
     throw new UnauthorizedError('That code is no longer valid. Request a new one.');
   }
-  if (new Date(c.expires_at) < new Date() || c.attempts >= OTP_MAX_ATTEMPTS) {
-    throw new UnauthorizedError('That code has expired. Request a new one.');
+  const sameOwner = c.purpose === 'password_reset'
+    ? sql`user_id = ${c.user_id}::uuid`
+    : sql`google_sub = ${c.google_sub}`;
+  // Claim one guess on every live code of this sign-up / reset at once.
+  const live = await sql<Challenge[]>`
+    update phone_otp_challenges set attempts = attempts + 1
+    where phone = ${c.phone} and purpose = ${c.purpose} and ${sameOwner}
+      and verified_at is null and expires_at > now() and attempts < ${OTP_MAX_ATTEMPTS}
+    returning id, phone, purpose, google_sub, user_id, code_hash, attempts, expires_at, verified_at
+  `;
+  if (!live.length) {
+    throw new UnauthorizedError('That code has expired. Request a new one.', { code: 'otp_expired' });
   }
-  await sql`update phone_otp_challenges set attempts = attempts + 1 where id = ${c.id}::uuid`;
-  if (hashOtp(code) !== c.code_hash) {
-    const left = OTP_MAX_ATTEMPTS - c.attempts - 1;
-    throw new UnauthorizedError(left > 0 ? `Incorrect code. ${left} attempt${left === 1 ? '' : 's'} left.` : 'Incorrect code. Request a new one.');
+  const hash = hashOtp(code);
+  const match = live.find((l) => l.code_hash === hash && owns(l));
+  if (!match) {
+    // Guesses left = the best any live code still has.
+    const left = OTP_MAX_ATTEMPTS - Math.min(...live.map((l) => l.attempts));
+    throw left > 0
+      ? new UnauthorizedError(`Incorrect code. ${left} attempt${left === 1 ? '' : 's'} left.`)
+      : new UnauthorizedError('Incorrect code. Request a new one.', { code: 'otp_expired' });
   }
-  await sql`update phone_otp_challenges set verified_at = now() where id = ${c.id}::uuid`;
-  return c;
+  // One use: this code and its siblings, so a late code can't be used again.
+  const [won] = await sql<{ id: string }[]>`
+    update phone_otp_challenges set verified_at = now() where id = ${match.id}::uuid and verified_at is null returning id`;
+  if (!won) throw new UnauthorizedError('That code is no longer valid. Request a new one.');
+  await sql`update phone_otp_challenges set verified_at = now()
+    where id = any(${live.map((l) => l.id)}::uuid[]) and verified_at is null`;
+  return match;
 }
+
+/** IST clock time, e.g. "4:05 pm", for "try again after". */
+const istTime = (d: Date) =>
+  new Intl.DateTimeFormat('en-IN', { hour: 'numeric', minute: '2-digit', hour12: true, timeZone: 'Asia/Kolkata' }).format(d).toLowerCase();
 
 export const phoneOtpService = {
   /** googleSub = sign-up code; userId = password-reset code for that account. */
@@ -73,16 +108,27 @@ export const phoneOtpService = {
     const sql = db();
     if (!sql) throw new Error('DATABASE_URL not configured');
 
-    const [recent] = await sql<{ sent_last_hour: number; last_sent: Date | null }[]>`
-      select count(*)::int as sent_last_hour, max(created_at) as last_sent
+    const [recent] = await sql<{ sent_last_hour: number; last_sent: Date | null; first_sent: Date | null; now: Date }[]>`
+      select count(*)::int as sent_last_hour, max(created_at) as last_sent, min(created_at) as first_sent, now() as now
       from phone_otp_challenges
       where phone = ${input.phone} and created_at > now() - interval '1 hour'
     `;
-    if (recent && recent.last_sent && Date.now() - new Date(recent.last_sent).getTime() < RESEND_AFTER_SECONDS * 1000) {
-      throw new TooManyRequestsError(`Wait ${RESEND_AFTER_SECONDS} seconds before requesting another code.`);
+    const now = recent ? new Date(recent.now).getTime() : Date.now();
+    if (recent && recent.last_sent && now - new Date(recent.last_sent).getTime() < RESEND_AFTER_SECONDS * 1000) {
+      const wait = Math.max(1, Math.ceil((new Date(recent.last_sent).getTime() + RESEND_AFTER_SECONDS * 1000 - now) / 1000));
+      throw new TooManyRequestsError(`Wait ${wait} second${wait === 1 ? '' : 's'} before requesting another code.`, {
+        code: 'otp_wait', details: { retryAfterSeconds: wait },
+      });
     }
-    if (recent && recent.sent_last_hour >= MAX_SENDS_PER_HOUR) {
-      throw new TooManyRequestsError('Too many codes sent to this number. Try again in an hour.');
+    if (recent && recent.first_sent && recent.sent_last_hour >= MAX_SENDS_PER_HOUR) {
+      // The oldest code of the hour drops out of the count first.
+      const at = new Date(new Date(recent.first_sent).getTime() + 60 * 60_000);
+      const wait = Math.max(1, Math.ceil((at.getTime() - now) / 1000));
+      const mins = Math.ceil(wait / 60);
+      throw new TooManyRequestsError(
+        `${MAX_SENDS_PER_HOUR} codes have been sent to this number in the last hour. Try again in ${mins} minute${mins === 1 ? '' : 's'} (after ${istTime(at)}). Any code already sent still works until it expires.`,
+        { code: 'otp_limit', details: { retryAfterSeconds: wait } },
+      );
     }
 
     const code = String(randomInt(0, 1_000_000)).padStart(6, '0');
