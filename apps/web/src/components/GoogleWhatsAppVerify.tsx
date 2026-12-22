@@ -12,6 +12,7 @@ import {
 import type { SignInResult } from '@/lib/auth-types';
 import { googleSignInAvailable, GOOGLE_CLIENT_ID, isNativeApp, loadGoogleIdentity, nativeGoogleCredential } from '@/lib/google';
 import { FOREIGN_NUMBER_MESSAGE, isIndianMobile, readIndianMobile, toE164India } from '@/lib/indian-phone';
+import { CodeWait } from '@/components/CodeWait';
 
 /** WhatsApp number field: fixed +91 prefix, 10 national digits only. */
 function IndianMobileField({ id, value, foreign, onChange, autoFocus, required }: {
@@ -113,20 +114,13 @@ export function GoogleWhatsAppVerify({ onSignedIn, onVerified, startWith, button
   const [phone, setPhone] = useState('');
   const [phoneForeign, setPhoneForeign] = useState(false);
   const onPhone = (r: { digits: string; foreign: boolean }) => { setPhone(r.digits); setPhoneForeign(r.foreign); };
-  const [challenge, setChallenge] = useState<{ id: string; phone: string } | null>(null);
+  const [challenge, setChallenge] = useState<{ id: string; phone: string; expiresAt: string; resendAfterSeconds: number; sentAt: number } | null>(null);
   const [code, setCode] = useState('');
-  const [resendIn, setResendIn] = useState(0);
   const [wrongAccount, setWrongAccount] = useState<string | null>(null);
 
   useEffect(() => {
     if (startWith) setPending(startWith);
   }, [startWith]);
-
-  useEffect(() => {
-    if (resendIn <= 0) return;
-    const t = setTimeout(() => setResendIn((s) => s - 1), 1000);
-    return () => clearTimeout(t);
-  }, [resendIn]);
 
   const handleCredential = (credential: string) => {
     googleSignIn.mutate(
@@ -162,9 +156,8 @@ export function GoogleWhatsAppVerify({ onSignedIn, onVerified, startWith, button
       { signupToken, phone: toE164India(phone) },
       {
         onSuccess: (r) => {
-          setChallenge({ id: r.challengeId, phone: r.phone });
-          setCode('');
-          setResendIn(r.resendAfterSeconds);
+          // A resend keeps what was typed: the first code still works if it arrives late.
+          setChallenge({ id: r.challengeId, phone: r.phone, expiresAt: r.expiresAt, resendAfterSeconds: r.resendAfterSeconds, sentAt: Date.now() });
         },
       },
     );
@@ -314,16 +307,20 @@ export function GoogleWhatsAppVerify({ onSignedIn, onVerified, startWith, button
         />
       </div>
       {verifyOtp.isError && <div role="alert" style={noticeStyle}>{verifyOtp.error.message}</div>}
+      <CodeWait
+        expiresAt={challenge.expiresAt}
+        resendAfterSeconds={challenge.resendAfterSeconds}
+        sentAt={challenge.sentAt}
+        onResend={() => handleSend()}
+        resending={sendOtp.isPending}
+      />
       {sendOtp.isError && <div role="alert" style={noticeStyle}>{sendOtp.error.message}</div>}
       <button type="submit" className="btn btn-primary btn-block btn-lg" disabled={verifyOtp.isPending || code.length !== 6}>
         {verifyOtp.isPending ? 'Verifying…' : 'Verify'}
       </button>
-      <div className="row" style={{ justifyContent: 'space-between', gap: 8 }}>
+      <div className="row" style={{ justifyContent: 'flex-start', gap: 8 }}>
         <button type="button" className="btn btn-ghost btn-sm" onClick={() => { setChallenge(null); verifyOtp.reset(); }}>
           Change number
-        </button>
-        <button type="button" className="btn btn-ghost btn-sm" disabled={resendIn > 0 || sendOtp.isPending} onClick={() => handleSend()}>
-          {resendIn > 0 ? `Resend in ${resendIn}s` : 'Resend code'}
         </button>
       </div>
     </form>

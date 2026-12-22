@@ -22,6 +22,7 @@ import { googleSignInAvailable, isNativeApp } from '@/lib/google';
 import { NATIVE_COPY } from '@/lib/play-policy';
 import { GoogleButton } from '@/components/GoogleWhatsAppVerify';
 import { ForgotPassword } from '@/components/ForgotPassword';
+import { CodeWait } from '@/components/CodeWait';
 import { LogoMark, Wordmark } from '@/components/brand/Logo';
 import { CycleToggle, gstLine, inr, MunshiPicker, PlanCards, planTotal, SIGNUP_PLANS } from '@/components/PlanCards';
 import { useRenewCheckout } from '@/hooks/useBilling';
@@ -183,6 +184,11 @@ export function AuthView() {
   const [suCode, setSuCode] = useState('');
   const [suChallenge, setSuChallenge] = useState<EmailSignupChallenge | null>(null);
   const [suTouched, setSuTouched] = useState<Record<string, boolean>>({});
+  // When the current code was asked for (signup-code-ux): drives "Resend code in Ns".
+  const [suSentAt, setSuSentAt] = useState(0);
+  useEffect(() => { if (suChallenge) setSuSentAt(Date.now()); }, [suChallenge?.challengeId]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Start stays enabled; an unticked Terms box is explained and focused instead.
+  const [termsHint, setTermsHint] = useState(false);
   const suProblems = signupProblems({ name: suName, email: suEmail, phone: suPhone, phoneForeign: suPhoneForeign, password: newPassword });
   const suShow = (f: 'name' | 'email' | 'phone' | 'password') => (suTouched[f] ? suProblems[f] : null);
   const touch = (f: string) => setSuTouched((t) => ({ ...t, [f]: true }));
@@ -277,6 +283,7 @@ export function AuthView() {
   const handleSignupStart = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setSuTouched({ name: true, email: true, phone: true, password: true });
+    if (!agreedTerms) { setTermsHint(true); document.getElementById('su-terms')?.focus(); }
     if (suProblems.name || suProblems.email || (!googleSignup && suProblems.emailTypo) || suProblems.phone || suProblems.password || !agreedTerms) return;
     if (googleSignup) {
       const { signupToken } = googleSignup;
@@ -290,6 +297,17 @@ export function AuthView() {
       { name: suName.trim(), email: suEmail.trim(), phone: toE164India(suPhone) },
       { onSuccess: (c) => { setSuChallenge(c); setSuCode(''); } },
     );
+  };
+
+  /** Another code to the same number (the server accepts any unexpired one). */
+  const resendSignupCode = () => {
+    if (!suChallenge) return;
+    if (googleSignup) {
+      const { signupToken } = googleSignup;
+      googleOtpSend.mutate({ signupToken, phone: toE164India(suPhone) }, { onSuccess: (r) => setSuChallenge({ signupToken, ...r }) });
+      return;
+    }
+    signupStart.mutate({ name: suName.trim(), email: suEmail.trim(), phone: toE164India(suPhone) }, { onSuccess: setSuChallenge });
   };
 
   const handleSignupComplete = (e: FormEvent<HTMLFormElement>) => {
@@ -666,13 +684,16 @@ export function AuthView() {
                 </label>
                 {suShow('password') && <span role="alert" className="auth-field-error">{suShow('password')}</span>}
                 {suStartError && <div role="alert" style={noticeStyle}>{suStartError.message}</div>}
-                <TermsAgree checked={agreedTerms} onChange={setAgreedTerms} />
+                <TermsAgree id="su-terms" checked={agreedTerms} onChange={setAgreedTerms} />
                 <WhatsAppUpdatesOptIn checked={wantsWhatsapp} onChange={setWantsWhatsapp} />
-                <div className="auth-actions" style={{ justifyContent: 'flex-end' }}>
+                <div className="auth-actions" style={{ justifyContent: 'flex-end', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+                  {termsHint && !agreedTerms && (
+                    <span role="alert" className="body-sm" style={{ fontWeight: 600 }}>Tick the Terms box to continue</span>
+                  )}
                   <button
                     type="submit"
                     className="btn btn-primary btn-lg btn-pill auth-submit"
-                    disabled={suSending || !agreedTerms}
+                    disabled={suSending}
                   >
                     {suSending ? 'Sending…' : 'Start'}
                   </button>
@@ -695,6 +716,14 @@ export function AuthView() {
                   />
                 </label>
                 {suCompleteError && <div role="alert" style={noticeStyle}>{suCompleteError.message}</div>}
+                <CodeWait
+                  expiresAt={suChallenge.expiresAt}
+                  resendAfterSeconds={suChallenge.resendAfterSeconds}
+                  sentAt={suSentAt}
+                  onResend={resendSignupCode}
+                  resending={suSending}
+                />
+                {suStartError && <div role="alert" style={noticeStyle}>{suStartError.message}</div>}
                 <div className="auth-actions">
                   <button type="button" className="auth-forgot" style={{ background: 'none', border: 0, cursor: 'pointer', padding: 0 }} onClick={() => { setSuChallenge(null); setSuCode(''); signupComplete.reset(); googleOtpVerify.reset(); signUp.reset(); }}>
                     Change details

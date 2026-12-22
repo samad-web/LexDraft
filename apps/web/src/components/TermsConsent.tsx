@@ -16,10 +16,11 @@ const legalLink = (href: string, label: string) => (
 );
 
 /** Required, unticked by default. The sign-up button stays disabled until it is ticked. */
-export function TermsAgree({ checked, onChange }: { checked: boolean; onChange: (v: boolean) => void }) {
+export function TermsAgree({ checked, onChange, id }: { checked: boolean; onChange: (v: boolean) => void; id?: string }) {
   return (
     <label className="body-sm" style={{ display: 'flex', gap: 10, alignItems: 'flex-start', color: 'var(--text-secondary)', lineHeight: 1.5, cursor: 'pointer', textAlign: 'left' }}>
       <input
+        id={id}
         type="checkbox"
         required
         checked={checked}
