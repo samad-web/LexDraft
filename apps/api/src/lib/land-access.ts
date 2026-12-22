@@ -1,24 +1,17 @@
 /**
  * Who may use Land Records (build-docs/features/land-records-tn-gate.md).
- * It reads Tamil Nadu's eServices site only, so it is for TN advocates; the
- * superadmin can switch it off for everyone or override it per firm.
+ * Coming soon for everyone (owner, 2026-12-22); the superadmin can switch it
+ * off for everyone or turn it on per firm.
  */
 import type { LandAccess } from '@lexdraft/types';
 import { db } from '../db/client';
 import { HttpError } from './errors';
 
-export function isTamilNadu(state: string | null | undefined): boolean {
-  const s = (state ?? '').toLowerCase().replace(/[^a-z]/g, '');
-  return s === 'tamilnadu' || s === 'tn';
-}
-
-/** The rule itself, without the database (see the feature doc, steps 1-5). */
-export function decideLandAccess(i: { platformOn: boolean; firmMode: 'on' | 'off' | null; state: string | null }): LandAccess['status'] {
+/** The rule itself, without the database. */
+export function decideLandAccess(i: { platformOn: boolean; firmMode: 'on' | 'off' | null }): LandAccess['status'] {
   if (!i.platformOn) return 'disabled';
   if (i.firmMode === 'off') return 'disabled';
   if (i.firmMode === 'on') return 'available';
-  if (isTamilNadu(i.state)) return 'available';
-  if (!i.state || !i.state.trim()) return 'state_required';
   return 'coming_soon';
 }
 
@@ -32,7 +25,7 @@ export async function landAccessFor(userId: string): Promise<LandAccess> {
   ]);
   const state = u?.state?.trim() || null;
   return {
-    status: decideLandAccess({ platformOn: setting?.value?.enabled !== false, firmMode: u?.land_records ?? null, state }),
+    status: decideLandAccess({ platformOn: setting?.value?.enabled !== false, firmMode: u?.land_records ?? null }),
     state,
   };
 }
@@ -40,7 +33,7 @@ export async function landAccessFor(userId: string): Promise<LandAccess> {
 const REFUSALS: Record<Exclude<LandAccess['status'], 'available'>, (state: string | null) => string> = {
   disabled: () => 'Land Records is switched off for now.',
   state_required: () => 'Tell us which state you practise in to use Land Records.',
-  coming_soon: (state) => `Land Records for ${state ?? 'your state'} is coming soon. It is available for Tamil Nadu advocates today.`,
+  coming_soon: () => 'Land Records is coming soon.',
 };
 
 /** Throws 403 unless this user may use Land Records. */

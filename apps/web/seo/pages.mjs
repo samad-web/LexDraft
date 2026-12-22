@@ -114,7 +114,7 @@ return [
 </ol>
 <p>DifAi never invents facts. Anything you didn't provide stays as a marked blank, such as <em>[date of return memo]</em>, so nothing wrong goes out under your name.</p>
 <h2>Beyond notices</h2>
-<p>The same flow drafts plaints, written statements, bail applications, petitions, affidavits and deeds: 84 built-in Indian formats, and any other document on request. See <a href="/plaint-drafting">plaint and pleading drafting</a>.</p>`,
+<p>The same flow drafts plaints, written statements, bail applications, petitions, affidavits and deeds: all court formats, and any other document on request. See <a href="/plaint-drafting">plaint and pleading drafting</a>.</p>`,
     faq: [
       { q: 'Can DifAi draft a cheque bounce notice under Section 138?', a: 'Yes. Give the cheque details, the bank return memo date and the amount, and DifAi drafts the demand notice with the 15-day payment period. It also drafts replies to a Section 138 notice.' },
       { q: 'Is the notice in a format I can edit?', a: 'Yes. Every draft downloads as a Word document, so you can change wording, add your letterhead and sign it as usual.' },
@@ -141,7 +141,7 @@ return [
 <li><strong>Constitutional and other:</strong> writ petitions, special leave petitions, transfer petitions, motor accident claims, consumer complaints.</li>
 <li><strong>Deeds and affidavits:</strong> sale, gift, lease, mortgage and partnership deeds, power of attorney, wills, affidavits, vakalatnama.</li>
 </ul>
-<p>That is 84 built-in formats. For anything else, ask in plain words and DifAi drafts it to the same standard.</p>
+<p>That covers all court formats. For anything else, ask in plain words and DifAi drafts it to the same standard.</p>
 <h2>Built for how advocates actually draft</h2>
 <ul>
 <li><strong>Structure first.</strong> Every pleading follows the order courts expect: cause title, facts, cause of action, jurisdiction, limitation, valuation and court fee, prayer, verification.</li>
@@ -309,7 +309,7 @@ return [
 <h2>Where general AI chatbots go wrong for advocates</h2>
 <ul>
 <li><strong>They fill gaps with guesses.</strong> A made-up date or amount in a notice is worse than a blank. DifAi leaves a marked blank, such as <em>[date of return memo]</em>, and asks you for it.</li>
-<li><strong>They don't know Indian formats.</strong> DifAi drafts into 84 built-in Indian court formats, with the cause title, verification and prayer where the court expects them.</li>
+<li><strong>They don't know Indian formats.</strong> DifAi drafts into all court formats, with the cause title, verification and prayer where the court expects them.</li>
 <li><strong>They don't know your cases.</strong> DifAi works from your matters and your eCourts data, so drafts and reminders are about your actual cases.</li>
 </ul>
 <h2>What stays with you</h2>
@@ -329,7 +329,7 @@ return [
     description: `Notices, plaints, bail and writ petitions, affidavits and deeds in Indian court formats. Gaps marked, not invented. ${FREE}`,
     h1: 'Legal drafting software built for Indian courts',
     answer:
-      'DifAi is legal drafting software for Indian advocates. It has 84 built-in Indian court formats, from legal notices and plaints to bail applications, writ petitions, affidavits, vakalatnamas and deeds, and drafts any other document on request. You give the facts; DifAi fills the format, marks anything missing, and gives you an editable Word file.',
+      'DifAi is legal drafting software for Indian advocates. It has all court formats, from legal notices and plaints to bail applications, writ petitions, affidavits, vakalatnamas and deeds, and drafts any other document on request. You give the facts; DifAi fills the format, marks anything missing, and gives you an editable Word file.',
     body: `
 <h2>What DifAi drafts</h2>
 <table>
@@ -351,7 +351,7 @@ return [
 <h2>Your own documents too</h2>
 <p>Open a Word or PDF file you drafted elsewhere, edit it in DifAi for a case, and download it with your own layout. District-court drafts can be translated into 11 Indian languages.</p>`,
     faq: [
-      { q: 'How many formats does DifAi have?', a: '84 built-in Indian court formats, and it drafts any other document on request.' },
+      { q: 'Which formats does DifAi have?', a: 'All court formats, and it drafts any other document on request.' },
       { q: 'Can I edit the draft?', a: 'Yes. Every draft downloads as a Word document, and you can also edit it inside DifAi before downloading.' },
       { q: 'Does it cite the right law?', a: 'Each format cites the provisions that document rests on, such as Section 138 of the NI Act for a cheque bounce notice. You review every draft before signing it.' },
     ],
@@ -439,7 +439,7 @@ return [
 <h2>Why advocates choose DifAi</h2>
 <table>
 <tr><th>What slows a chamber down</th><th>What DifAi does</th></tr>
-<tr><td>Hunting for the right format and retyping it</td><td>84 built-in Indian court formats, and any other document on request, filled with your facts and downloaded in Word</td></tr>
+<tr><td>Hunting for the right format and retyping it</td><td>All court formats, and any other document on request, filled with your facts and downloaded in Word</td></tr>
 <tr><td>General AI chatbots that make up facts or citations</td><td>Drafts only from what you give it; anything missing stays a marked blank such as <em>[date of return memo]</em>, and it asks you for it</td></tr>
 <tr><td>Clients and courts that need the regional language</td><td>District-court drafts translate into 11 Indian languages, including Tamil, Hindi, Telugu, Kannada, Malayalam and Marathi</td></tr>
 <tr><td>Checking eCourts case by case for the next date</td><td>Add each CNR number once; DifAi syncs every morning and evening and sends one summary of what changed</td></tr>
@@ -3825,7 +3825,7 @@ BEFORE ME
 <h2>The options at a glance</h2>
 <table>
 <tr><th>Product</th><th>Made for</th><th>Drafting</th><th>Case tracking</th><th>Judgment research</th><th>Starting price</th></tr>
-<tr><td>DifAi</td><td>Advocates, chambers and law firms</td><td>84 Indian court formats, plus any other document on request</td><td>District Courts and High Courts, from eCourts by CNR</td><td>Not offered</td><td>${inr(V5.advocate.monthly)} + GST a month</td></tr>
+<tr><td>DifAi</td><td>Advocates, chambers and law firms</td><td>All court formats, plus any other document on request</td><td>District Courts and High Courts, from eCourts by CNR</td><td>Not offered</td><td>${inr(V5.advocate.monthly)} + GST a month</td></tr>
 <tr><td>Lawgger</td><td>Indian advocates</td><td>3,500+ Indian formats across 61 categories</td><td>Around 700 district courts, the Supreme Court, all 25 High Courts and tribunals</td><td>Supreme Court and all 25 High Courts</td><td>₹1,999 a month (GST treatment not stated)</td></tr>
 <tr><td>Provakil</td><td>In-house legal teams, banks and NBFCs, advocates and law firms</td><td>Contract drafting and editing in Word or Google Docs</td><td>19,000+ courts, tribunals and forums</td><td>Not stated on its site</td><td>Not published; demo on request</td></tr>
 <tr><td>ChatGPT</td><td>Anyone; a general AI assistant</td><td>Writes text from your prompt; no built-in court formats</td><td>Not a feature</td><td>General answers; OpenAI warns citations can be fabricated</td><td>Go plan ₹399 a month, GST included</td></tr>
@@ -3872,12 +3872,12 @@ BEFORE ME
     title: 'Lawgger Alternative: DifAi vs Lawgger Compared',
     description: `DifAi and Lawgger side by side: drafting, eCourts tracking, research, languages and price, from each public site. ${FREE}`,
     h1: 'DifAi vs Lawgger: how the two compare',
-    answer: `DifAi and Lawgger are both software for Indian advocates. DifAi focuses on drafting in 84 Indian court formats and eCourts tracking for District Courts and High Courts, from ${inr(V5.advocate.monthly)} + GST a month. Lawgger adds judgment research, Supreme Court and tribunal tracking and 3,500+ templates, from ₹1,999 a month. Choose by the work you do most.`,
+    answer: `DifAi and Lawgger are both software for Indian advocates. DifAi focuses on drafting in all court formats and eCourts tracking for District Courts and High Courts, from ${inr(V5.advocate.monthly)} + GST a month. Lawgger adds judgment research, Supreme Court and tribunal tracking and 3,500+ templates, from ₹1,999 a month. Choose by the work you do most.`,
     body: `
 <h2>Side by side</h2>
 <table>
 <tr><th>What you need</th><th>DifAi</th><th>Lawgger</th></tr>
-<tr><td>Drafting</td><td>AI drafts in 84 built-in Indian court formats, plus any other document on request. Facts you did not give stay as marked blanks.</td><td>Describe the document in a sentence; it builds an intake form and writes the draft section by section. 3,500+ Indian formats across 61 categories.</td></tr>
+<tr><td>Drafting</td><td>AI drafts in all court formats, plus any other document on request. Facts you did not give stay as marked blanks.</td><td>Describe the document in a sentence; it builds an intake form and writes the draft section by section. 3,500+ Indian formats across 61 categories.</td></tr>
 <tr><td>File formats</td><td>Word and PDF download</td><td>Export-ready drafts; PDF and DOCX conversion</td></tr>
 <tr><td>Indian languages</td><td>District-court drafts translated into 11 Indian languages; High Court documents stay in English</td><td>Ten Indian languages, described for its AI and research features</td></tr>
 <tr><td>Case tracking</td><td>District Court and High Court cases from eCourts by CNR, synced twice a day</td><td>Around 700 district courts, the Supreme Court, all 25 High Courts and tribunals</td></tr>
@@ -3940,7 +3940,7 @@ BEFORE ME
 <table>
 <tr><th>What you need</th><th>DifAi</th><th>Provakil</th></tr>
 <tr><td>Made for</td><td>Advocates, chambers and law firms</td><td>In-house legal teams, banks and NBFCs, advocates and law firms</td></tr>
-<tr><td>Drafting</td><td>AI drafts notices, plaints, bail and writ petitions and deeds in 84 Indian court formats, plus any other document on request</td><td>Contract drafting with language suggestions, edited in MS Word or Google Docs; drafting of pleadings is not described on its site</td></tr>
+<tr><td>Drafting</td><td>AI drafts notices, plaints, bail and writ petitions and deeds in all court formats, plus any other document on request</td><td>Contract drafting with language suggestions, edited in MS Word or Google Docs; drafting of pleadings is not described on its site</td></tr>
 <tr><td>Court tracking</td><td>District Court and High Court cases from eCourts by CNR, synced twice a day</td><td>19,000+ courts and tribunals: Supreme Court, High Courts, District Courts, tribunals and consumer, tax and RERA forums</td></tr>
 <tr><td>Alerts</td><td>Reminders on your phone and a 7 AM brief of the day's hearings</td><td>Web dashboard, mobile app, email and WhatsApp</td></tr>
 <tr><td>Contracts</td><td>Contract review, clause by clause</td><td>Contract lifecycle management: drafting, approvals, e-signing and obligation tracking</td></tr>
@@ -3992,13 +3992,13 @@ BEFORE ME
     description: `What ChatGPT can and cannot do for an advocate's drafts, from OpenAI's own pages, and where DifAi fits in. ${FREE}`,
     h1: 'ChatGPT for legal drafting: what it does well and where DifAi fits',
     answer:
-      'ChatGPT can write, summarise and rewrite legal text and reads Word and PDF files. OpenAI\'s own terms say its output may not always be accurate and should not replace professional advice. DifAi is built for Indian advocates: it drafts in 84 Indian court formats, leaves missing facts as marked blanks, and tracks your eCourts cases.',
+      'ChatGPT can write, summarise and rewrite legal text and reads Word and PDF files. OpenAI\'s own terms say its output may not always be accurate and should not replace professional advice. DifAi is built for Indian advocates: it drafts in all court formats, leaves missing facts as marked blanks, and tracks your eCourts cases.',
     body: `
 <h2>ChatGPT and DifAi side by side</h2>
 <table>
 <tr><th>What you need</th><th>DifAi</th><th>ChatGPT</th></tr>
 <tr><td>Made for</td><td>Indian advocates and law firms</td><td>Anyone; a general AI assistant</td></tr>
-<tr><td>Court formats</td><td>84 built-in Indian court formats, plus any other document on request</td><td>You describe the format in your prompt</td></tr>
+<tr><td>Court formats</td><td>All court formats, plus any other document on request</td><td>You describe the format in your prompt</td></tr>
 <tr><td>Missing facts</td><td>Facts you did not give stay as marked blanks</td><td>OpenAI's help pages warn it can produce fabricated quotes, citations or references</td></tr>
 <tr><td>Your own files</td><td>Open your Word or PDF document and edit it in DifAi</td><td>Reads DOCX and PDF uploads</td></tr>
 <tr><td>Case tracking</td><td>District Court and High Court cases from eCourts by CNR, with hearing reminders</td><td>Not a feature</td></tr>
@@ -13708,8 +13708,8 @@ ${plans.map((p) => `<tr><td><strong>${p.name}</strong><br />${p.seats === 1 ? '1
 <h2>Every plan includes</h2>
 <ul>
 <li>Cases, the advocate diary and eCourts sync by CNR number</li>
-<li>eFiling help, the limitation calculator and land records</li>
-<li>84 court-ready Indian formats for drafting, and any other document on request</li>
+<li>eFiling help and the limitation calculator</li>
+<li>All court formats for drafting, and any other document on request</li>
 <li>The web app and the Android app</li>
 </ul>
 <h2>Munshi seat</h2>

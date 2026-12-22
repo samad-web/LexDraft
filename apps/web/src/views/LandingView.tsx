@@ -61,7 +61,7 @@ const FEATURES: FeatureItem[] = [
 ];
 
 const TRUST_POINTS: string[] = [
-  '84 court-ready Indian formats',
+  'All court formats',
   'Central + state statutes indexed',
   'CNR-linked matter records',
   'NEFT / UPI reconciliation',

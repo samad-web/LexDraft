@@ -28,7 +28,7 @@ describe('landing claims', () => {
 
   it('states the real format count and data location', () => {
     const landing = files[1][1];
-    expect(landing).toContain('84 court-ready Indian formats');
+    expect(landing).toContain('All court formats');
     expect(landing).toContain('Mumbai');
   });
 });

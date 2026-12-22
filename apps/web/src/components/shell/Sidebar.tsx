@@ -34,7 +34,7 @@ export function Sidebar() {
   // team-chat live stream as well as rendering its unread badge.
   useTeamChatStream();
   const chatUnread = useTeamChatUnreadTotal();
-  // Land Records: TN advocates only; others see "Soon", hidden when switched off.
+  // Land Records: "Soon" unless turned on for the firm; hidden when switched off.
   const land = useLandAccess(!!user);
 
   // Close the drawer on route change (mobile UX).

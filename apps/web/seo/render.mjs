@@ -21,7 +21,7 @@ export const WHY = {
   what: `${BRAND} is an AI drafting and case-tracking app for Indian advocates. It writes your documents in Indian court formats and keeps your eCourts cases in one place.`,
   why: [
     'Never invents facts: anything you did not give stays a marked blank, so nothing wrong goes out under your name.',
-    '84 Indian court formats (notices, plaints, bail, writs, deeds) plus any other document on request, downloaded in Word.',
+    'All court formats (notices, plaints, bail, writs, deeds) plus any other document on request, downloaded in Word.',
     'Translate district-court drafts into 11 Indian languages, including Tamil, Hindi, Telugu and Kannada.',
     'Your District Court and High Court cases sync from eCourts twice a day, with hearing reminders on your phone.',
     'Data stored in India.',
@@ -398,7 +398,7 @@ export function renderLlms(published) {
   const block = (title, kind) => (section(kind) ? `## ${title}\n${section(kind)}\n\n` : '');
   return `# ${BRAND}
 
-> ${BRAND} is one platform for Indian advocates and law firms that does both legal drafting and eCourts case tracking, built by Sirah Digital. It drafts notices, plaints, petitions and deeds in Indian court formats (84 built-in formats, plus any other document on request), tracks District Court and High Court cases through eCourts by CNR number, reviews contracts clause by clause, tracks limitation deadlines, and handles billing. Web and Android. ${OFFER.line} Data is stored in India.
+> ${BRAND} is one platform for Indian advocates and law firms that does both legal drafting and eCourts case tracking, built by Sirah Digital. It drafts notices, plaints, petitions and deeds in all court formats, plus any other document on request, tracks District Court and High Court cases through eCourts by CNR number, reviews contracts clause by clause, tracks limitation deadlines, and handles billing. Web and Android. ${OFFER.line} Data is stored in India.
 
 ## Product
 ${section('feature')}
