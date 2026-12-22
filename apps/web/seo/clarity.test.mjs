@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CLARITY_PROJECT_ID, claritySnippet, startClarity } from './clarity.mjs';
+import { CLARITY_PROJECT_ID, GTM_ID, claritySnippet, startClarity } from './clarity.mjs';
 import { renderPage } from './render.mjs';
 import { PAGES } from './pages.mjs';
 
@@ -80,6 +80,44 @@ describe('Clarity snippet', () => {
     const page = fakeWindow('https://difai.in/features');
     new Function('window', claritySnippet(false))(page.w);
     expect(loaded(page)).toBe(true);
+  });
+});
+
+const gtmLoaded = ({ added }) => added.some((el) => el.src === `https://www.googletagmanager.com/gtm.js?id=${GTM_ID}`);
+
+describe('Google Tag Manager rides on the Clarity gate', () => {
+  it('loads with the start event on public screens and prerendered pages', () => {
+    for (const [href, spa] of [['https://difai.in/', true], ['https://www.difai.in/signup', true], ['https://difai.in/pricing', false]]) {
+      const f = fakeWindow(href);
+      new Function('window', claritySnippet(spa))(f.w);
+      expect(gtmLoaded(f), href).toBe(true);
+      expect(f.w.dataLayer.some((e) => e.event === 'gtm.js'), href).toBe(true);
+      expect(f.w.dataLayer.some((e) => e[0] === 'js'), href).toBe(true);
+    }
+  });
+
+  it('never loads on private screens or off difai.in', () => {
+    const off = ['https://localhost/', 'http://localhost:5173/', 'https://difai.sirahdigital.in/'];
+    for (const href of ['https://difai.in/app/dashboard', 'https://difai.in/onboarding', 'https://difai.in/admin', ...off]) {
+      const f = fakeWindow(href);
+      new Function('window', claritySnippet(true))(f.w);
+      if (off.includes(href)) new Function('window', claritySnippet(false))(f.w);
+      expect(gtmLoaded(f), href).toBe(false);
+      expect(f.w.dataLayer, href).toBeUndefined();
+    }
+  });
+
+  it('denies Google consent once, on the move to a private screen', () => {
+    const f = fakeWindow('https://difai.in/');
+    new Function('window', claritySnippet(true))(f.w);
+    const consent = () => f.w.dataLayer.filter((e) => e[0] === 'consent').map((e) => [...e]);
+    f.w.difaiClarityRoute('/signup');
+    expect(consent()).toEqual([]);
+    f.w.difaiClarityRoute('/app/dashboard');
+    f.w.difaiClarityRoute('/admin');
+    expect(consent()).toEqual([['consent', 'update', {
+      ad_storage: 'denied', analytics_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied',
+    }]]);
   });
 });
 
