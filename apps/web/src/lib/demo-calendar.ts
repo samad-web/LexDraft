@@ -1,7 +1,7 @@
 // "Book a guided demo" on /signup?intent=demo opens this booking page in a
 // new tab. The visitor picks the slot there and the booking service emails
 // the confirmation; DifAi only keeps the lead (demo_requests).
-export const DEMO_CALENDAR_URL = 'TODO-OWNER-BOOKING-LINK';
+export const DEMO_CALENDAR_URL = 'https://calendar.app.google/Gb17wpbizdyMUT6ZA';
 
 /** Opens the booking page in a new tab. Call it inside the click handler so
  *  the browser doesn't block it. Returns false when the browser blocked it.
