@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useState, type FormEvent, type ReactNode } from 'react';
 import { TermsAgree, WhatsAppUpdatesOptIn } from '@/components/TermsConsent';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Icon } from '@lexdraft/ui';
@@ -9,6 +9,7 @@ import { isMfaChallenge, type SignInResult } from '@/lib/auth-types';
 import { GoogleWhatsAppVerify, type VerifiedGoogleSignup } from '@/components/GoogleWhatsAppVerify';
 import { FOREIGN_NUMBER_MESSAGE, isIndianMobile, readIndianMobile, toE164India } from '@/lib/indian-phone';
 import { passwordProblem, PASSWORD_RULE } from '@/lib/password';
+import { DEMO_CALENDAR_URL, openDemoCalendar } from '@/lib/demo-calendar';
 
 /**
  * SignupView — the new landing-funnel destination at `/signup?intent=…`.
@@ -24,8 +25,6 @@ import { passwordProblem, PASSWORD_RULE } from '@/lib/password';
 
 type Intent = 'demo' | 'trial' | 'paid';
 type DemoChoice = 'contact' | 'schedule';
-
-const SCHEDULE_URL = 'https://cal.com/lexdraft/demo'; // configurable; defaults to a generic slug
 
 function parseIntent(raw: string | null): Intent {
   if (raw === 'demo' || raw === 'trial' || raw === 'paid') return raw;
@@ -99,8 +98,9 @@ export function SignupView(): JSX.Element {
 
 function DemoChoiceScreen(): JSX.Element {
   const [choice, setChoice] = useState<DemoChoice | null>(null);
-  if (choice === 'contact')     return <DemoContactForm onBack={() => setChoice(null)} demoType="contact" />;
-  if (choice === 'schedule')    return <DemoContactForm onBack={() => setChoice(null)} demoType="schedule" />;
+  const [calendarBlocked, setCalendarBlocked] = useState(false);
+  if (choice === 'contact')     return <DemoContactForm onBack={() => setChoice(null)} demoType="contact" calendarBlocked={false} />;
+  if (choice === 'schedule')    return <DemoContactForm onBack={() => setChoice(null)} demoType="schedule" calendarBlocked={calendarBlocked} />;
   return (
     <div>
       <div className="eyebrow" style={{ marginBottom: 8 }}>See DifAi</div>
@@ -119,7 +119,12 @@ function DemoChoiceScreen(): JSX.Element {
           title="Book a guided demo"
           desc="Pick a slot that works for you. We'll walk you through the parts of the product most relevant to your practice."
           chevronLabel="Open calendar"
-          onClick={() => setChoice('schedule')}
+          onClick={() => {
+            // Opened inside the click so the browser doesn't treat it as an
+            // unrequested pop-up.
+            setCalendarBlocked(!openDemoCalendar());
+            setChoice('schedule');
+          }}
         />
       </div>
     </div>
@@ -159,7 +164,7 @@ function DemoChoiceCard(props: {
   );
 }
 
-function DemoContactForm(props: { demoType: 'contact' | 'schedule'; onBack: () => void }): JSX.Element {
+function DemoContactForm(props: { demoType: 'contact' | 'schedule'; calendarBlocked: boolean; onBack: () => void }): JSX.Element {
   const demo = useDemoRequest();
   const showToast = useUIStore((s) => s.showToast);
   const [name, setName] = useState('');
@@ -171,33 +176,35 @@ function DemoContactForm(props: { demoType: 'contact' | 'schedule'; onBack: () =
   const phoneProblem = phoneForeign
     ? FOREIGN_NUMBER_MESSAGE
     : phone && !isIndianMobile(phone) ? 'Enter a 10-digit Indian mobile number, or leave it blank' : null;
-  const [preferredTime, setPreferredTime] = useState('');
   const [message, setMessage] = useState('');
   const [submitted, setSubmitted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [popupBlocked, setPopupBlocked] = useState(false);
-
-  // Schedule path: open the external calendar in a new tab so the user can
-  // pick a slot, then still post the request so sales has the context. If
-  // they close the tab without picking, the lead row is still on file.
-  // window.open returns null (or a closed-looking window) when the browser's
-  // popup blocker intercepts it — surface that instead of asserting it opened.
-  useEffect(() => {
-    if (props.demoType === 'schedule' && typeof window !== 'undefined') {
-      const win = window.open(SCHEDULE_URL, '_blank', 'noopener,noreferrer');
-      if (!win) setPopupBlocked(true);
-    }
-  }, [props.demoType]);
+  // Schedule path: the booking calendar was opened in a new tab by the
+  // "Book a guided demo" click (DemoChoiceScreen). The slot is booked there;
+  // this form only gives sales the context, so the lead is on file even if
+  // they close the calendar without picking.
+  const popupBlocked = props.calendarBlocked;
+  const calendarLink = (
+    <a href={DEMO_CALENDAR_URL} target="_blank" rel="noopener noreferrer">
+      {popupBlocked ? 'Open the calendar' : 'open it again'}
+    </a>
+  );
 
   if (submitted) {
-    return (
+    return props.demoType === 'schedule' ? (
       <DonePanel
-        title={props.demoType === 'schedule' ? 'You\'re scheduled' : 'Got it, we\'ll be in touch'}
+        title="Thanks, we have your details"
         body={
-          props.demoType === 'schedule'
-            ? 'A confirmation email is on its way. Reply if you need to move the slot.'
-            : 'A partner will email you within one business day. Tell anyone else who should be on the call.'
+          <>
+            The calendar emails you a confirmation once you pick a slot. Haven&apos;t picked one yet?{' '}
+            <a href={DEMO_CALENDAR_URL} target="_blank" rel="noopener noreferrer">Open the calendar</a>.
+          </>
         }
+      />
+    ) : (
+      <DonePanel
+        title="Got it, we'll be in touch"
+        body="A partner will email you within one business day. Tell anyone else who should be on the call."
       />
     );
   }
@@ -212,7 +219,6 @@ function DemoContactForm(props: { demoType: 'contact' | 'schedule'; onBack: () =
         email: email.trim(),
         firmName: firmName.trim() || undefined,
         phone: phone ? toE164India(phone) : undefined,
-        preferredTime: preferredTime.trim() || undefined,
         message: message.trim() || undefined,
         demoType: props.demoType,
       });
@@ -227,23 +233,14 @@ function DemoContactForm(props: { demoType: 'contact' | 'schedule'; onBack: () =
     <div>
       <BackLink onClick={props.onBack} />
       <h1 className="heading-xl" style={{ marginBottom: 8 }}>
-        {props.demoType === 'schedule' ? 'Confirm your slot' : 'Talk to our team'}
+        {props.demoType === 'schedule' ? 'Book your demo' : 'Talk to our team'}
       </h1>
       <p className="lede" style={{ color: 'var(--text-secondary)', marginBottom: 24 }}>
         {props.demoType === 'schedule'
           ? popupBlocked
-            ? 'Your browser blocked the calendar pop-up.'
-            : 'A calendar opened in a new tab. Drop your details so we have context when we connect.'
+            ? <>Your browser blocked the calendar. {calendarLink} to pick a slot, then leave your details here so we can prepare.</>
+            : <>The calendar opened in a new tab: pick a slot there (or {calendarLink}). Then leave your details here so we can prepare.</>
           : 'A few details and a partner will be in touch within a business day.'}
-        {props.demoType === 'schedule' && popupBlocked && (
-          <>
-            {' '}
-            <a href={SCHEDULE_URL} target="_blank" rel="noopener noreferrer">
-              Click here to open the calendar
-            </a>
-            .
-          </>
-        )}
       </p>
       <form onSubmit={onSubmit} className="card" style={{ padding: 24, display: 'flex', flexDirection: 'column', gap: 14 }}>
         <Labelled label="Your name *">
@@ -275,11 +272,6 @@ function DemoContactForm(props: { demoType: 'contact' | 'schedule'; onBack: () =
           </div>
           {phoneProblem && <span role="alert" className="auth-field-error" style={{ marginTop: 6 }}>{phoneProblem}</span>}
         </Labelled>
-        {props.demoType === 'schedule' && (
-          <Labelled label="Preferred time window">
-            <input className="input" placeholder="e.g. Weekdays 4–6pm IST" value={preferredTime} onChange={(e) => setPreferredTime(e.target.value)} />
-          </Labelled>
-        )}
         <Labelled label="Anything we should prepare?">
           <textarea
             className="input"
@@ -493,7 +485,7 @@ function BackLink(props: { onClick: () => void }): JSX.Element {
   );
 }
 
-function DonePanel(props: { title: string; body: string }): JSX.Element {
+function DonePanel(props: { title: string; body: ReactNode }): JSX.Element {
   const navigate = useNavigate();
   return (
     <div className="card" style={{ padding: 28, textAlign: 'center' }}>

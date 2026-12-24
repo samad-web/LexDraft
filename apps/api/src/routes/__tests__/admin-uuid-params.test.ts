@@ -31,6 +31,7 @@ describe('admin-v3 A1: non-uuid ids are rejected with 400', () => {
     ['PATCH', '/users/42'],
     ['POST', '/users/42/reset-password'],
     ['POST', '/impersonate/nope'],
+    ['PATCH', '/demo-requests/not-a-uuid'],
     ['GET', '/templates/t1'],
     ['GET', '/errors/e1'],
     ['POST', '/errors/e1/resolve'],

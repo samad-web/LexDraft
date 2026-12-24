@@ -23,6 +23,7 @@ import { impersonationService } from '../services/impersonation.service';
 import { auditService } from '../services/audit.service';
 import { creditService } from '../services/credit.service';
 import { analyticsRefreshService } from '../services/analytics-refresh.service';
+import { demoRequestsService, DEMO_STATUSES } from '../services/demo-requests.service';
 
 export const adminRouter: Router = Router();
 rejectNonUuidParams(adminRouter, 'id', 'userId');
@@ -474,6 +475,21 @@ const GrantSuperadmin = z.union([
     password: z.string().min(8).max(128),
   }).strict(),
 ]);
+
+// ---- demo requests (landing "Get a demo" form) ----------------------------
+
+adminRouter.get('/demo-requests', async (_req, res, next) => {
+  try { res.json({ items: await demoRequestsService.list() }); } catch (err) { next(err); }
+});
+
+const DemoStatusPatch = z.object({ status: z.enum(DEMO_STATUSES) }).strict();
+
+adminRouter.patch('/demo-requests/:id', async (req, res, next) => {
+  try {
+    const { status } = DemoStatusPatch.parse(req.body);
+    res.json(await demoRequestsService.setStatus(req.params.id!, status));
+  } catch (err) { next(err); }
+});
 
 adminRouter.get('/team', async (_req, res, next) => {
   try { res.json({ items: await superadminService.list() }); } catch (err) { next(err); }

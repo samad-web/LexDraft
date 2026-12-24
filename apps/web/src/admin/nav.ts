@@ -31,6 +31,7 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
       { id: 'users',   label: 'Users',   icon: 'clients',  to: '/admin/users' },
       { id: 'billing', label: 'Billing', icon: 'invoices', to: '/admin/billing' },
       { id: 'nurture', label: 'WhatsApp nurture', icon: 'leads', to: '/admin/nurture' },
+      { id: 'demo-requests', label: 'Demo requests', icon: 'calendar', to: '/admin/demo-requests' },
     ],
   },
   {

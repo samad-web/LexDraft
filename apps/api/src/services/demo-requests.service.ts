@@ -1,5 +1,6 @@
 import { db } from '../db/client';
 import { logger } from '../logger';
+import { NotFoundError } from '../lib/errors';
 
 /**
  * demo-requests.service — public capture of "show me the product" submissions
@@ -8,6 +9,50 @@ import { logger } from '../logger';
  */
 
 export type DemoType = 'contact' | 'schedule';
+export const DEMO_STATUSES = ['new', 'contacted', 'demoed', 'won', 'lost'] as const;
+export type DemoStatus = (typeof DEMO_STATUSES)[number];
+
+/** One row of the admin "Demo requests" list. */
+export interface DemoRequestAdminRow {
+  id: string;
+  submittedAt: string;
+  name: string;
+  email: string;
+  firmName: string | null;
+  phone: string | null;
+  preferredTime: string | null;
+  message: string | null;
+  demoType: DemoType;
+  status: DemoStatus;
+}
+
+interface AdminRow {
+  id: string;
+  submitted_at: string | Date;
+  name: string;
+  email: string;
+  firm_name: string | null;
+  phone: string | null;
+  preferred_time: string | null;
+  message: string | null;
+  demo_type: DemoType;
+  status: DemoStatus;
+}
+
+function fromAdminRow(r: AdminRow): DemoRequestAdminRow {
+  return {
+    id: r.id,
+    submittedAt: r.submitted_at instanceof Date ? r.submitted_at.toISOString() : r.submitted_at,
+    name: r.name,
+    email: r.email,
+    firmName: r.firm_name,
+    phone: r.phone,
+    preferredTime: r.preferred_time,
+    message: r.message,
+    demoType: r.demo_type,
+    status: r.status,
+  };
+}
 
 export interface DemoRequestInput {
   name: string;
@@ -79,5 +124,33 @@ export const demoRequestsService = {
       'demo request captured',
     );
     return created;
+  },
+
+  /** Newest first, for the admin "Demo requests" page. */
+  async list(limit = 200): Promise<DemoRequestAdminRow[]> {
+    const sql = db();
+    if (!sql) return [];
+    const rows = await sql<AdminRow[]>`
+      select id, submitted_at, name, email, firm_name, phone,
+             preferred_time, message, demo_type, status
+        from demo_requests
+       order by submitted_at desc
+       limit ${limit}
+    `;
+    return rows.map(fromAdminRow);
+  },
+
+  /** Sales moves a request along: new -> contacted -> demoed -> won | lost. */
+  async setStatus(id: string, status: DemoStatus): Promise<DemoRequestAdminRow> {
+    const sql = db();
+    if (!sql) throw new Error('DATABASE_URL not configured');
+    const rows = await sql<AdminRow[]>`
+      update demo_requests set status = ${status}
+       where id = ${id}::uuid
+      returning id, submitted_at, name, email, firm_name, phone,
+                preferred_time, message, demo_type, status
+    `;
+    if (!rows[0]) throw new NotFoundError('Demo request not found');
+    return fromAdminRow(rows[0]);
   },
 };
