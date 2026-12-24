@@ -4,11 +4,11 @@ import { api } from '@/lib/api';
 import { useUIStore } from '@/store/ui';
 
 // =============================================================================
-// Demo requests: every "Get a demo" form sent from /signup?intent=demo
-// (api: demo-requests.service). "Talk to our team" asks for a call back;
-// "Book a guided demo" also opened the booking calendar, where the slot
-// itself is booked. Sales moves each one along: new -> contacted -> demoed
-// -> won | lost.
+// Demo requests sent through the old "Get a demo" form (api:
+// demo-requests.service). Since 2026-12-24 /signup?intent=demo embeds the
+// owner's Google Calendar booking page instead, so new bookings land in
+// Google Calendar. Sales moves each request along: new -> contacted ->
+// demoed -> won | lost.
 // =============================================================================
 
 type DemoStatus = 'new' | 'contacted' | 'demoed' | 'won' | 'lost';
@@ -64,8 +64,8 @@ export function DemoRequestsView() {
         <div className="eyebrow" style={{ marginBottom: 8 }}>Clients &amp; users · Demo requests</div>
         <h1 className="display-md">Demo requests</h1>
         <p className="muted" style={{ fontSize: 13, marginTop: 8, maxWidth: 680, lineHeight: 1.55 }}>
-          Everyone who sent the “Get a demo” form, newest first. “Call back” wants a partner to reach out;
-          “Booked via calendar” also opened the booking calendar, so check it for their slot.
+          New demo bookings now go straight to your Google Calendar (the “DifAi demo” booking page), with
+          the Meet link. This list keeps the requests sent through the old form, newest first.
           {!isLoading && !isError && <> {fresh === 0 ? 'Nothing new.' : `${fresh} new, not contacted yet.`}</>}
         </p>
       </header>

@@ -1,16 +1,11 @@
-// "Book a guided demo" on /signup?intent=demo opens this booking page in a
-// new tab. The visitor picks the slot there and the booking service emails
-// the confirmation; DifAi only keeps the lead (demo_requests).
+// "Get a demo" (/signup?intent=demo) shows the owner's Google Calendar
+// booking page ("DifAi demo"). Google collects the visitor's details, books
+// the slot, adds a Meet link and emails the confirmation.
+
+/** Short share link, for "open in a new tab". */
 export const DEMO_CALENDAR_URL = 'https://calendar.app.google/Gb17wpbizdyMUT6ZA';
 
-/** Opens the booking page in a new tab. Call it inside the click handler so
- *  the browser doesn't block it. Returns false when the browser blocked it.
- *  (Passing 'noopener' to window.open makes it return null even when the tab
- *  opened, so the opener link is cut by hand instead.) */
-export function openDemoCalendar(): boolean {
-  if (typeof window === 'undefined') return false;
-  const win = window.open(DEMO_CALENDAR_URL, '_blank');
-  if (!win) return false;
-  try { win.opener = null; } catch { /* cross-origin already */ }
-  return true;
-}
+/** The same page in Google's embeddable form (?gv=true is Google's own
+ *  website-embed flag; without it the page refuses to load in a frame). */
+export const DEMO_CALENDAR_EMBED_URL =
+  'https://calendar.google.com/calendar/appointments/schedules/AcZssZ0ISq6q75YkNqBbwqo0mP1U4hzb9tYANqh92qNeaKNTzH-5xXyvqVPH0KJcMXz40-78QfWEdaTT?gv=true';

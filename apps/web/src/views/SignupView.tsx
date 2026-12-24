@@ -1,20 +1,18 @@
-import { useState, type FormEvent, type ReactNode } from 'react';
+import { useState, type FormEvent } from 'react';
 import { TermsAgree, WhatsAppUpdatesOptIn } from '@/components/TermsConsent';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { Icon } from '@lexdraft/ui';
-import { useGoogleSignUp, useDemoRequest } from '@/hooks/useAuth';
+import { useGoogleSignUp } from '@/hooks/useAuth';
 import { Wordmark } from '@/components/brand/Logo';
 import { useUIStore } from '@/store/ui';
 import { isMfaChallenge, type SignInResult } from '@/lib/auth-types';
 import { GoogleWhatsAppVerify, type VerifiedGoogleSignup } from '@/components/GoogleWhatsAppVerify';
-import { FOREIGN_NUMBER_MESSAGE, isIndianMobile, readIndianMobile, toE164India } from '@/lib/indian-phone';
 import { passwordProblem, PASSWORD_RULE } from '@/lib/password';
-import { DEMO_CALENDAR_URL, openDemoCalendar } from '@/lib/demo-calendar';
+import { DEMO_CALENDAR_EMBED_URL, DEMO_CALENDAR_URL } from '@/lib/demo-calendar';
 
 /**
  * SignupView — the new landing-funnel destination at `/signup?intent=…`.
  *
- *   intent=demo  → DemoChoiceScreen   (Talk to sales / Try interactive / Book a call)
+ *   intent=demo  → DemoBookingScreen  (the Google Calendar booking page, embedded)
  *   intent=trial → SignupFormCard     (plan + payment at /onboarding, pricing v4)
  *   intent=paid  → AccountSignupForm  (same fields; lands on plan_status='active'
  *                                      so billing/checkout can flow later)
@@ -24,7 +22,6 @@ import { DEMO_CALENDAR_URL, openDemoCalendar } from '@/lib/demo-calendar';
  */
 
 type Intent = 'demo' | 'trial' | 'paid';
-type DemoChoice = 'contact' | 'schedule';
 
 function parseIntent(raw: string | null): Intent {
   if (raw === 'demo' || raw === 'trial' || raw === 'paid') return raw;
@@ -82,8 +79,8 @@ export function SignupView(): JSX.Element {
           padding: '48px 20px 96px',
         }}
       >
-        <div className="signup-shell" style={{ width: '100%', maxWidth: 520 }}>
-          {intent === 'demo'  && <DemoChoiceScreen />}
+        <div className="signup-shell" style={{ width: '100%', maxWidth: intent === 'demo' ? 760 : 520 }}>
+          {intent === 'demo'  && <DemoBookingScreen />}
           {intent === 'trial' && <SignupFormCard intent="trial" />}
           {intent === 'paid'  && <SignupFormCard intent="paid" />}
         </div>
@@ -93,206 +90,39 @@ export function SignupView(): JSX.Element {
 }
 
 // ---------------------------------------------------------------------------
-// Demo choice (intent=demo)
+// Demo booking (intent=demo): the owner's Google Calendar booking page,
+// embedded. Google collects the visitor's details, books the slot and emails
+// the Meet link; the booking lands on the owner's calendar.
 // ---------------------------------------------------------------------------
 
-function DemoChoiceScreen(): JSX.Element {
-  const [choice, setChoice] = useState<DemoChoice | null>(null);
-  const [calendarBlocked, setCalendarBlocked] = useState(false);
-  if (choice === 'contact')     return <DemoContactForm onBack={() => setChoice(null)} demoType="contact" calendarBlocked={false} />;
-  if (choice === 'schedule')    return <DemoContactForm onBack={() => setChoice(null)} demoType="schedule" calendarBlocked={calendarBlocked} />;
+function DemoBookingScreen(): JSX.Element {
+  // On a phone Google stacks the month above the time slots: give the frame
+  // room for both so visitors don't scroll inside it.
+  const narrow = typeof window !== 'undefined' && window.innerWidth < 700;
   return (
     <div>
       <div className="eyebrow" style={{ marginBottom: 8 }}>See DifAi</div>
-      <h1 className="heading-xl" style={{ marginBottom: 8 }}>How would you like the demo?</h1>
-      <p className="lede" style={{ color: 'var(--text-secondary)', marginBottom: 28 }}>
-        Two ways: pick the one that suits your week.
-      </p>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-        <DemoChoiceCard
-          title="Talk to our team"
-          desc="Share a few details. A partner reaches out within one business day to walk you through what matters for your firm."
-          chevronLabel="Send a message"
-          onClick={() => setChoice('contact')}
-        />
-        <DemoChoiceCard
-          title="Book a guided demo"
-          desc="Pick a slot that works for you. We'll walk you through the parts of the product most relevant to your practice."
-          chevronLabel="Open calendar"
-          onClick={() => {
-            // Opened inside the click so the browser doesn't treat it as an
-            // unrequested pop-up.
-            setCalendarBlocked(!openDemoCalendar());
-            setChoice('schedule');
-          }}
-        />
-      </div>
-    </div>
-  );
-}
-
-function DemoChoiceCard(props: {
-  title: string;
-  desc: string;
-  chevronLabel: string;
-  onClick: () => void;
-}): JSX.Element {
-  return (
-    <button
-      type="button"
-      onClick={props.onClick}
-      className="card"
-      style={{
-        textAlign: 'left',
-        padding: 20,
-        cursor: 'pointer',
-        background: 'var(--bg-surface)',
-        borderColor: 'var(--border-default)',
-        display: 'flex',
-        alignItems: 'center',
-        gap: 16,
-      }}
-    >
-      <div style={{ flex: 1, minWidth: 0 }}>
-        <div className="heading-sm" style={{ marginBottom: 6 }}>{props.title}</div>
-        <div className="body-sm muted" style={{ lineHeight: 1.55 }}>{props.desc}</div>
-      </div>
-      <div className="mono" style={{ fontSize: 11, letterSpacing: '0.12em', color: 'var(--text-tertiary)', display: 'flex', alignItems: 'center', gap: 6 }}>
-        {props.chevronLabel.toUpperCase()} <Icon name="arrow" size={12} />
-      </div>
-    </button>
-  );
-}
-
-function DemoContactForm(props: { demoType: 'contact' | 'schedule'; calendarBlocked: boolean; onBack: () => void }): JSX.Element {
-  const demo = useDemoRequest();
-  const showToast = useUIStore((s) => s.showToast);
-  const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
-  const [firmName, setFirmName] = useState('');
-  // Optional phone: 10 national digits behind a fixed +91.
-  const [phone, setPhone] = useState('');
-  const [phoneForeign, setPhoneForeign] = useState(false);
-  const phoneProblem = phoneForeign
-    ? FOREIGN_NUMBER_MESSAGE
-    : phone && !isIndianMobile(phone) ? 'Enter a 10-digit Indian mobile number, or leave it blank' : null;
-  const [message, setMessage] = useState('');
-  const [submitted, setSubmitted] = useState(false);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  // Schedule path: the booking calendar was opened in a new tab by the
-  // "Book a guided demo" click (DemoChoiceScreen). The slot is booked there;
-  // this form only gives sales the context, so the lead is on file even if
-  // they close the calendar without picking.
-  const popupBlocked = props.calendarBlocked;
-  const calendarLink = (
-    <a href={DEMO_CALENDAR_URL} target="_blank" rel="noopener noreferrer">
-      {popupBlocked ? 'Open the calendar' : 'open it again'}
-    </a>
-  );
-
-  if (submitted) {
-    return props.demoType === 'schedule' ? (
-      <DonePanel
-        title="Thanks, we have your details"
-        body={
-          <>
-            The calendar emails you a confirmation once you pick a slot. Haven&apos;t picked one yet?{' '}
-            <a href={DEMO_CALENDAR_URL} target="_blank" rel="noopener noreferrer">Open the calendar</a>.
-          </>
-        }
-      />
-    ) : (
-      <DonePanel
-        title="Got it, we'll be in touch"
-        body="A partner will email you within one business day. Tell anyone else who should be on the call."
-      />
-    );
-  }
-
-  const onSubmit = async (e: FormEvent) => {
-    e.preventDefault();
-    if (isSubmitting || phoneProblem) return;
-    setIsSubmitting(true);
-    try {
-      await demo.mutateAsync({
-        name: name.trim(),
-        email: email.trim(),
-        firmName: firmName.trim() || undefined,
-        phone: phone ? toE164India(phone) : undefined,
-        message: message.trim() || undefined,
-        demoType: props.demoType,
-      });
-      setSubmitted(true);
-    } catch (err) {
-      showToast({ type: 'vermillion', text: (err as Error)?.message ?? 'Could not submit the form.' });
-      setIsSubmitting(false);
-    }
-  };
-
-  return (
-    <div>
-      <BackLink onClick={props.onBack} />
-      <h1 className="heading-xl" style={{ marginBottom: 8 }}>
-        {props.demoType === 'schedule' ? 'Book your demo' : 'Talk to our team'}
-      </h1>
+      <h1 className="heading-xl" style={{ marginBottom: 8 }}>Book a guided demo</h1>
       <p className="lede" style={{ color: 'var(--text-secondary)', marginBottom: 24 }}>
-        {props.demoType === 'schedule'
-          ? popupBlocked
-            ? <>Your browser blocked the calendar. {calendarLink} to pick a slot, then leave your details here so we can prepare.</>
-            : <>The calendar opened in a new tab: pick a slot there (or {calendarLink}). Then leave your details here so we can prepare.</>
-          : 'A few details and a partner will be in touch within a business day.'}
+        Pick a slot that works for you. We&apos;ll walk you through the parts of DifAi that matter for your
+        practice, live on Google Meet. The Meet link reaches your email as soon as you book.
       </p>
-      <form onSubmit={onSubmit} className="card" style={{ padding: 24, display: 'flex', flexDirection: 'column', gap: 14 }}>
-        <Labelled label="Your name *">
-          <input className="input" value={name} onChange={(e) => setName(e.target.value)} required autoComplete="name" />
-        </Labelled>
-        <Labelled label="Work email *">
-          <input className="input" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" />
-        </Labelled>
-        <Labelled label="Firm or practice name">
-          <input className="input" value={firmName} onChange={(e) => setFirmName(e.target.value)} autoComplete="organization" />
-        </Labelled>
-        <Labelled label="Phone (optional)">
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <span className="mono" aria-hidden="true">+91</span>
-            <input
-              className="input"
-              type="tel"
-              inputMode="numeric"
-              placeholder="98765 43210"
-              value={phone}
-              onChange={(e) => {
-                const r = readIndianMobile(e.target.value);
-                setPhone(r.digits);
-                setPhoneForeign(r.foreign);
-              }}
-              autoComplete="tel"
-              aria-invalid={!!phoneProblem}
-            />
-          </div>
-          {phoneProblem && <span role="alert" className="auth-field-error" style={{ marginTop: 6 }}>{phoneProblem}</span>}
-        </Labelled>
-        <Labelled label="Anything we should prepare?">
-          <textarea
-            className="input"
-            rows={3}
-            value={message}
-            onChange={(e) => setMessage(e.target.value)}
-            style={{ resize: 'vertical', fontFamily: 'inherit' }}
-          />
-        </Labelled>
-        <div style={{ marginTop: 8 }}>
-          <button type="submit" className="btn btn-primary btn-lg" disabled={isSubmitting || demo.isPending}>
-            {isSubmitting || demo.isPending ? 'Sending…' : 'Send'}
-          </button>
-        </div>
-      </form>
+      <div className="card" style={{ padding: 0, overflow: 'hidden', background: '#fff' }}>
+        <iframe
+          src={DEMO_CALENDAR_EMBED_URL}
+          title="Book a DifAi demo"
+          loading="lazy"
+          style={{ display: 'block', width: '100%', height: narrow ? 1180 : 820, border: 0 }}
+        />
+      </div>
+      <p className="body-sm muted" style={{ marginTop: 14, textAlign: 'center' }}>
+        Calendar not loading?{' '}
+        <a href={DEMO_CALENDAR_URL} target="_blank" rel="noopener noreferrer">Open it in a new tab</a>.
+      </p>
     </div>
   );
 }
 
-/** The Google account already has a DifAi account: useGoogleSignIn has
- *  set the session, so go straight in. MFA-enrolled users finish on /auth. */
 function useExistingAccountHandler(): (resp: SignInResult) => void {
   const navigate = useNavigate();
   const showToast = useUIStore((s) => s.showToast);
@@ -461,51 +291,6 @@ function Labelled(props: { label: string; children: React.ReactNode }): JSX.Elem
       <span className="label">{props.label}</span>
       {props.children}
     </label>
-  );
-}
-
-function BackLink(props: { onClick: () => void }): JSX.Element {
-  return (
-    <button
-      type="button"
-      onClick={props.onClick}
-      style={{
-        all: 'unset',
-        cursor: 'pointer',
-        color: 'var(--text-secondary)',
-        fontSize: 13,
-        marginBottom: 16,
-        display: 'inline-flex',
-        alignItems: 'center',
-        gap: 6,
-      }}
-    >
-      ← Back
-    </button>
-  );
-}
-
-function DonePanel(props: { title: string; body: ReactNode }): JSX.Element {
-  const navigate = useNavigate();
-  return (
-    <div className="card" style={{ padding: 28, textAlign: 'center' }}>
-      <div
-        style={{
-          width: 44, height: 44, borderRadius: '50%',
-          background: 'var(--success, #2f7a3b)', color: 'var(--bg-base)',
-          display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-          fontSize: 20, fontWeight: 700, marginBottom: 16,
-        }}
-        aria-hidden
-      >
-        ✓
-      </div>
-      <h2 className="heading-md" style={{ marginBottom: 8 }}>{props.title}</h2>
-      <p className="body-sm muted" style={{ marginBottom: 24, maxWidth: 380, marginLeft: 'auto', marginRight: 'auto' }}>{props.body}</p>
-      <button type="button" className="btn" onClick={() => navigate('/')}>
-        Back to home
-      </button>
-    </div>
   );
 }
 

@@ -1,32 +1,22 @@
-// demo page fixes (2026-12-24): "Book a guided demo" opened cal.com/lexdraft/demo
-// (a 404) and always claimed the pop-up was blocked, because window.open with
-// 'noopener' returns null even when the tab opens.
-import { afterEach, describe, expect, it, vi } from 'vitest';
-import { DEMO_CALENDAR_URL, openDemoCalendar } from '../demo-calendar';
+// demo page (2026-12-24): "Book a guided demo" opened cal.com/lexdraft/demo, a
+// 404. The demo page now embeds the owner's Google Calendar booking page.
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { DEMO_CALENDAR_EMBED_URL, DEMO_CALENDAR_URL } from '../demo-calendar';
 
-const stubOpen = (ret: unknown) => {
-  const open = vi.fn().mockReturnValue(ret);
-  vi.stubGlobal('window', { open });
-  return open;
-};
-afterEach(() => vi.unstubAllGlobals());
+const signupView = readFileSync(resolve(__dirname, '../../views/SignupView.tsx'), 'utf8');
 
 describe('demo booking calendar', () => {
-  it('points at a real https booking page, not the old dead slug', () => {
-    expect(DEMO_CALENDAR_URL).toMatch(/^https:\/\/[^/]+\.[a-z]{2,}\//);
-    expect(DEMO_CALENDAR_URL).not.toContain('cal.com/lexdraft/demo');
+  it('uses the Google booking page, not the old dead cal.com slug', () => {
+    expect(DEMO_CALENDAR_URL).toMatch(/^https:\/\/calendar\.app\.google\/\w+$/);
+    expect(DEMO_CALENDAR_EMBED_URL).toMatch(/^https:\/\/calendar\.google\.com\/calendar\/appointments\/schedules\/[\w-]+\?gv=true$/);
+    expect(signupView).not.toContain('cal.com');
   });
 
-  it('reports opened when the tab opens, and cuts the opener link', () => {
-    const tab = { opener: {} as unknown };
-    const open = stubOpen(tab);
-    expect(openDemoCalendar()).toBe(true);
-    expect(open).toHaveBeenCalledWith(DEMO_CALENDAR_URL, '_blank');
-    expect(tab.opener).toBeNull();
-  });
-
-  it('reports blocked only when the browser really blocks it', () => {
-    stubOpen(null);
-    expect(openDemoCalendar()).toBe(false);
+  it('the demo page is calendar booking only, embedded, with a new-tab fallback', () => {
+    expect(signupView).toMatch(/<iframe\s+src=\{DEMO_CALENDAR_EMBED_URL\}/);
+    expect(signupView).toContain('href={DEMO_CALENDAR_URL}');
+    expect(signupView).not.toContain('Talk to our team');
   });
 });
