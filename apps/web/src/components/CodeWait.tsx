@@ -6,6 +6,9 @@ import { useEffect, useState } from 'react';
 // code" once the server allows it (resendAfterSeconds). An expired code gets
 // a Resend button, not only a message. Any unexpired code of the same sign-up
 // still works after a resend (phone-otp.service), so a slow first code is fine.
+// No countdown on the page (owner 2026-12-23: "whatsapp code count mismatching",
+// "follow the original time which meta gives"): the WhatsApp message states
+// the code's time; the page only says when this code no longer works.
 // =============================================================================
 
 export interface CodeWaitProps {
@@ -20,8 +23,6 @@ export interface CodeWaitProps {
 }
 
 export const CODE_DELAY_NOTE = 'WhatsApp codes can take 2–3 minutes to arrive.';
-
-const clock = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 
 export function CodeWait({ expiresAt, resendAfterSeconds, sentAt, onResend, resending }: CodeWaitProps) {
   const [now, setNow] = useState(() => Date.now());
@@ -40,7 +41,7 @@ export function CodeWait({ expiresAt, resendAfterSeconds, sentAt, onResend, rese
         <p role="alert" className="body-sm" style={{ margin: 0, fontWeight: 600 }}>This code has expired. Send a new one.</p>
       ) : (
         <p className="body-sm" role="status" style={{ margin: 0, color: 'var(--text-secondary)', lineHeight: 1.5 }}>
-          {CODE_DELAY_NOTE} This code works for <span className="mono">{clock(expiresIn)}</span>.
+          {CODE_DELAY_NOTE} Use it within the time given in the WhatsApp message.
         </p>
       )}
       <div>

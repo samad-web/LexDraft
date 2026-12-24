@@ -83,8 +83,10 @@ const SignupOtpVerify = z.object({
 const GoogleSignUp = z.object({
   acceptTerms: z.literal(true, { errorMap: () => ({ message: 'Agree to the Terms of Service and Privacy Policy to continue.' }) }),
   signupToken: z.string().min(20).max(4096),
-  /** Every account has a password (sign in with email + password). */
-  password: strongPassword,
+  /** Optional (owner 2026-12-23: "continue with Google should not ask a
+   *  password"). Without one the account signs in with Google; a password can
+   *  be set later with Forgot password (WhatsApp code). */
+  password: strongPassword.optional(),
   name: z.string().min(1).max(200).optional(),
   role: z.enum(['solo', 'student', 'group', 'firm']),
   firm: z.string().max(200).optional(),

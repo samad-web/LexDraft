@@ -284,7 +284,7 @@ export function AuthView() {
     e.preventDefault();
     setSuTouched({ name: true, email: true, phone: true, password: true });
     if (!agreedTerms) { setTermsHint(true); document.getElementById('su-terms')?.focus(); }
-    if (suProblems.name || suProblems.email || (!googleSignup && suProblems.emailTypo) || suProblems.phone || suProblems.password || !agreedTerms) return;
+    if (suProblems.name || suProblems.email || (!googleSignup && suProblems.emailTypo) || suProblems.phone || (!googleSignup && suProblems.password) || !agreedTerms) return;
     if (googleSignup) {
       const { signupToken } = googleSignup;
       googleOtpSend.mutate(
@@ -318,7 +318,8 @@ export function AuthView() {
         { signupToken: suChallenge.signupToken, challengeId: suChallenge.challengeId, code: suCode },
         {
           onSuccess: (v) => signUp.mutate(
-            { signupToken: v.signupToken, password: newPassword, name: suName.trim(), role: 'solo', acceptTerms: true, whatsappUpdates: wantsWhatsapp },
+            // No password for Google accounts (owner 2026-12-23).
+            { signupToken: v.signupToken, name: suName.trim(), role: 'solo', acceptTerms: true, whatsappUpdates: wantsWhatsapp },
             { onSuccess: () => navigate('/onboarding', { replace: true }) },
           ),
         },
@@ -614,7 +615,7 @@ export function AuthView() {
               <h1 className="auth-title auth-title--long">Create your account</h1>
               {googleSignup && !suChallenge && (
                 <p className="auth-signin-sub">
-                  Name and email are from Google. Add your WhatsApp number and a password.{' '}
+                  Name and email are from Google. Add your WhatsApp number.{' '}
                   <button type="button" className="auth-link" onClick={dropGoogleSignup}>Use a different account</button>
                 </p>
               )}
@@ -664,6 +665,7 @@ export function AuthView() {
                   />
                 </label>
                 {suShow('phone') && <span role="alert" className="auth-field-error">{suShow('phone')}</span>}
+                {!googleSignup && (<>
                 <label className="auth-field">
                   <Icon name="key" size={16} />
                   <input
@@ -683,21 +685,45 @@ export function AuthView() {
                   </button>
                 </label>
                 {suShow('password') && <span role="alert" className="auth-field-error">{suShow('password')}</span>}
+                </>)}
                 {suStartError && <div role="alert" style={noticeStyle}>{suStartError.message}</div>}
                 <TermsAgree id="su-terms" checked={agreedTerms} onChange={setAgreedTerms} />
                 <WhatsAppUpdatesOptIn checked={wantsWhatsapp} onChange={setWantsWhatsapp} />
+                {/* Terms first (owner 2026-12-23): Start and Google stay off until the box is ticked. */}
                 <div className="auth-actions" style={{ justifyContent: 'flex-end', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
-                  {termsHint && !agreedTerms && (
-                    <span role="alert" className="body-sm" style={{ fontWeight: 600 }}>Tick the Terms box to continue</span>
+                  {!agreedTerms && (
+                    <span role={termsHint ? 'alert' : undefined} className="auth-actions-note">Tick the Terms box to continue</span>
                   )}
                   <button
                     type="submit"
                     className="btn btn-primary btn-lg btn-pill auth-submit"
-                    disabled={suSending}
+                    disabled={suSending || !agreedTerms}
                   >
                     {suSending ? 'Sending…' : 'Start'}
                   </button>
                 </div>
+                {!googleSignup && (
+                  <div className="auth-su-google">
+                    <div className="auth-or" aria-hidden><span>or</span></div>
+                    {googleSignInAvailable() ? (
+                      agreedTerms ? (
+                        <div className="auth-google"><GoogleButton onCredential={handleGoogleCredential} text="signup_with" shape="pill" theme="filled_black" logoAlignment="center" /></div>
+                      ) : (
+                        // Stand-in until Terms is ticked: Google's own button can't be disabled.
+                        <button
+                          type="button"
+                          className="auth-google-off"
+                          aria-disabled="true"
+                          onClick={() => { setTermsHint(true); document.getElementById('su-terms')?.focus(); }}
+                        >
+                          <GoogleG /> Sign up with Google
+                        </button>
+                      )
+                    ) : (
+                      <span className="auth-foot-g"><GoogleG /> Google (not configured)</span>
+                    )}
+                  </div>
+                )}
               </form>
             ) : (
               <form onSubmit={handleSignupComplete} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
@@ -976,16 +1002,6 @@ export function AuthView() {
         )}
 
         </div>
-        {tab === 'signup' && step === 0 && !googleSignup && !suChallenge && (
-          <div className="auth-foot">
-            <span>Or sign up with</span>
-            {googleSignInAvailable() ? (
-              <GoogleButton onCredential={handleGoogleCredential} text="signup_with" shape="pill" width={210} />
-            ) : (
-              <span className="auth-foot-g"><GoogleG /> Google (not configured)</span>
-            )}
-          </div>
-        )}
         </div>
       </div>
       <p className="body-xs muted auth-page-terms" style={{ textAlign: 'center', margin: 0 }}>

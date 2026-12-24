@@ -167,7 +167,7 @@ function signupProfile(input: Pick<SignUpRequest, 'role' | 'city' | 'state' | 'c
  * NOT NULL, so we always need a non-empty string. The user-supplied firm
  * field wins; otherwise we synthesise something readable from their name.
  */
-function deriveFirmName(input: SignUpRequest): string {
+function deriveFirmName(input: Pick<SignUpRequest, 'firm' | 'role' | 'name'>): string {
   const provided = input.firm?.trim();
   if (provided) return provided;
   switch (input.role) {
@@ -511,8 +511,8 @@ export interface GoogleSignupRequired {
 
 export interface GoogleSignUpInput {
   signupToken: string;
-  /** The account's password - email + password sign-in from then on. */
-  password: string;
+  /** Optional: Google accounts may skip it (see GoogleSignUp in auth.routes). */
+  password?: string;
   name?: string;
   role: SignUpRequest['role'];
   firm?: string;
@@ -878,7 +878,7 @@ export const authService = {
     const name = input.name?.trim() || google.name;
     const role: User['role'] =
       signUpRoleText(input.role);
-    const signUpShape: SignUpRequest = { ...input, name, email: google.email };
+    const signUpShape = { ...input, name, email: google.email };
     const user = await insertUserWithNewFirm(
       {
         id: '',
@@ -887,7 +887,9 @@ export const authService = {
         role,
         firm: input.firm ?? '',
         isSuperadmin: false,
-        passwordHash: await bcrypt.hash(input.password, 10),
+        // No password chosen: a random one nobody knows (password_hash is
+        // not null). Google sign-in works; Forgot password sets a real one.
+        passwordHash: await bcrypt.hash(input.password ?? crypto.randomBytes(32).toString('base64url'), 10),
         enrolment: input.enrolment,
         primaryCourt: input.primaryCourt,
         practiceAreas: input.practiceAreas,

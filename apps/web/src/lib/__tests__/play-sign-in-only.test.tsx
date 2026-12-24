@@ -293,7 +293,7 @@ describe('one sign-in card, plan chosen on the plan page', () => {
     expect(code_has_google_signin()).toBe(true);
   });
 
-  it('website sign-up screen (NUSI-style form restored 2026-11-17): name, email, WhatsApp, password, Start; Google in the bottom strip', () => {
+  it('website sign-up screen (NUSI-style form restored 2026-11-17): name, email, WhatsApp, password, Start; Google under Start (owner 2026-12-23)', () => {
     env.native = false;
     const web = render(<AuthView />, '/auth?signup=1');
     expect(web).toContain('Create your account');
@@ -304,7 +304,9 @@ describe('one sign-in card, plan chosen on the plan page', () => {
     expect(src('views/AuthView.tsx')).toContain("{suShow('password') && <span role=\"alert\" className=\"auth-field-error\">");
     for (const ph of ['Your name', 'Work email', 'WhatsApp number (10 digits)', 'Password']) expect(web, ph).toContain(`placeholder="${ph}"`);
     expect(web).toMatch(/>Start</);
-    expect(web).toContain('Or sign up with');
+    // Google sits under START inside the card (fits one screen), not in a bottom strip.
+    expect(web).not.toContain('Or sign up with');
+    expect(web).toContain('class="auth-su-google"');
     // The form is the main path now: Create account no longer opens Google by itself.
     expect(src('views/AuthView.tsx')).not.toMatch(/promptGoogle\(/);
   });

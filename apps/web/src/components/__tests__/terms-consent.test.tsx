@@ -29,10 +29,12 @@ describe('terms consent (web)', () => {
       expect(s.match(/<TermsAgree /g)?.length, file).toBe(boxes);
     }
     for (const file of ['views/SignupView.tsx', 'views/AuthView.tsx']) expect(src(file), file).toMatch(/!agreedTerms/);
-    // AuthView: Start stays enabled (signup-code-ux 2026-12-22); an unticked box is explained + focused, and nothing is sent.
-    expect(src('views/AuthView.tsx')).toContain('disabled={suSending}');
+    // AuthView: Start and Google stay off until the box is ticked (owner 2026-12-23); nothing is sent without it.
+    expect(src('views/AuthView.tsx')).toContain('disabled={suSending || !agreedTerms}');
     expect(src('views/AuthView.tsx')).toContain("if (!agreedTerms) { setTermsHint(true); document.getElementById('su-terms')?.focus(); }");
-    expect(src('views/SignupView.tsx').match(/disabled=\{isSubmitting \|\| signUp\.isPending \|\| !password\.ok \|\| !agreedTerms\}/g)?.length).toBe(1);
+    expect(src('views/SignupView.tsx').match(/disabled=\{isSubmitting \|\| signUp\.isPending \|\| !agreedTerms\}/g)?.length).toBe(1);
+    // SignupView: Google appears only once the box is ticked.
+    expect(src('views/SignupView.tsx')).toMatch(/\{agreedTerms \? \(\s*<GoogleWhatsAppVerify/);
   });
 
   it('AC5: the app shows the consent screen first, never to superadmin or act-as', () => {

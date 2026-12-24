@@ -4625,6 +4625,13 @@ a:hover .adv-alert-btn, button:hover .adv-alert-btn, .adv-alert-btn:hover { filt
 .auth-or::before, .auth-or::after { content: ''; flex: 1; height: 1px; background: var(--border-subtle); }
 .auth-google { display: block; height: 44px; overflow: hidden; }
 .auth-google > div { justify-content: stretch !important; }
+/* Create account: Google under START, greyed until the Terms box is ticked. */
+.auth-su-google { display: flex; flex-direction: column; gap: 12px; }
+.auth-google-off {
+  display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; height: 40px;
+  border: 0; border-radius: 999px; background: #202124; color: #fff; font: inherit; font-size: 14px; font-weight: 500;
+  opacity: 0.4; cursor: not-allowed;
+}
 .auth-email-toggle { align-self: flex-start; font-size: 14px; }
 .auth-more { display: flex; flex-direction: column; gap: 10px; margin-top: 6px; padding-top: 18px; border-top: 1px solid var(--border-subtle); font-size: 14px; color: var(--text-secondary); }
 .auth-more-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
@@ -4685,11 +4692,12 @@ a:hover .adv-alert-btn, button:hover .adv-alert-btn, .adv-alert-btn:hover { filt
   font: inherit; font-size: 15px; font-weight: 500; color: var(--text-primary);
 }
 .auth-field input::placeholder { color: var(--text-tertiary); }
-/* Sign-up field problems. Monochrome on purpose (red is reserved for
-   buttons that name a mandatory issue): bold ink text under the field and
-   a heavier underline on the field itself. */
-.auth-field:has(input[aria-invalid="true"]) { border-bottom: 2px solid var(--text-primary); }
-.auth-field-error { display: block; margin-top: -8px; font-size: 12.5px; font-weight: 600; color: var(--text-primary); }
+/* Sign-up field problems in red (owner 2026-12-23: "passwords should be
+   highlighted with error msg"): red underline on the field, red text under it. */
+.auth-field:has(input[aria-invalid="true"]),
+.auth-field:has(input[aria-invalid="true"]):focus-within { border-bottom: 2px solid var(--danger); }
+.auth-field:has(input[aria-invalid="true"]) > svg { color: var(--danger); }
+.auth-field-error { display: block; margin-top: -8px; font-size: 12.5px; font-weight: 600; color: var(--danger); }
 .auth-field-error::before { content: '! '; font-weight: 700; }
 .auth-actions { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-top: 4px; }
 .auth-actions-note { font-size: 12.5px; font-weight: 600; line-height: 1.45; color: var(--text-secondary); }
@@ -5282,6 +5290,16 @@ html.kb-open .fab { display: none !important; }
   .auth-submit { min-width: 140px; min-height: 46px; font-size: 15px; }
   .auth-signin-foot { margin-top: 12px; font-size: 15px; }
   .auth-foot { min-height: 77px; box-sizing: border-box; padding: 16px 64px; font-size: 14px; }
+}
+/* Create account fits one screen (owner 2026-12-23: "it should not unfold"):
+   no big round mark, tighter fields, Google inside the card under START. */
+@media (min-width: 861px) {
+  .auth-compact .auth-signin-mark { display: none; }
+  .auth-compact .auth-signin-head { margin-bottom: 2px; }
+  .auth-compact .auth-field { padding-top: 12px; padding-bottom: 12px; }
+  .auth-compact form { gap: 8px !important; }
+  .auth-compact .auth-signin-foot { margin-top: 4px; }
+  .auth-shell:has(.auth-compact) .auth-main-inner { padding-top: 30px; padding-bottom: 22px; }
 }
 /* Short windows: the longer Create-account card tightens so it still fits. */
 @media (min-width: 861px) and (max-height: 800px) {

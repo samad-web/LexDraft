@@ -6,8 +6,10 @@ import { describe, expect, it } from 'vitest';
 import { CODE_DELAY_NOTE, CodeWait } from '../CodeWait';
 import { TermsAgree } from '../TermsConsent';
 
-// Sign-up code screen (owner 2026-12-22): slow WhatsApp codes, resend, expiry,
-// and a Start button that explains an unticked Terms box.
+// Sign-up code screen (owner 2026-12-22): slow WhatsApp codes, resend, expiry.
+// Owner 2026-12-23: no countdown on the page (the WhatsApp message gives the
+// time), Start and Google stay off until Terms is ticked, Google sign-ups
+// have no password.
 
 const src = (p: string) => readFileSync(resolve(__dirname, '../..', p), 'utf8');
 const render = (expiresInSec: number, sentSecAgo: number, resending = false) => renderToStaticMarkup(createElement(CodeWait, {
@@ -16,11 +18,12 @@ const render = (expiresInSec: number, sentSecAgo: number, resending = false) => 
 }));
 
 describe('CodeWait', () => {
-  it('waiting: says codes can take 2–3 minutes, counts down to expiry, Resend waits for the server’s seconds', () => {
+  it('waiting: says codes can take 2–3 minutes, defers to the WhatsApp message’s time, Resend waits for the server’s seconds', () => {
     const html = render(600, 0);
     expect(html).toContain(CODE_DELAY_NOTE);
     expect(CODE_DELAY_NOTE).toBe('WhatsApp codes can take 2–3 minutes to arrive.');
-    expect(html).toMatch(/This code works for <span class="mono">(10:00|9:59)<\/span>/);
+    expect(html).toContain('Use it within the time given in the WhatsApp message.');
+    expect(html).not.toMatch(/\d+:\d\d/);
     expect(html).toMatch(/disabled="">Resend code in (30|29)s</);
   });
 
@@ -55,13 +58,27 @@ describe('every sign-up code screen uses it', () => {
   });
 });
 
-describe('Start with the Terms box unticked', () => {
-  it('Start is not disabled by the box; the hint shows next to it and the box can be focused', () => {
+describe('Create account with the Terms box unticked', () => {
+  it('Start and Sign up with Google stay off until the box is ticked; the hint shows and the box can be focused', () => {
     const auth = src('views/AuthView.tsx');
-    expect(auth).toContain('disabled={suSending}');
-    expect(auth).not.toContain('disabled={suSending || !agreedTerms}');
+    expect(auth).toContain('disabled={suSending || !agreedTerms}');
+    expect(auth).toContain('className="auth-google-off"');
+    expect(auth).toMatch(/agreedTerms \? \(\s*<div className="auth-google"><GoogleButton onCredential=\{handleGoogleCredential\} text="signup_with"/);
+    expect(auth).not.toContain('<div className="auth-foot">');
     expect(auth).toContain('Tick the Terms box to continue');
     expect(auth).toContain('<TermsAgree id="su-terms"');
     expect(renderToStaticMarkup(createElement(TermsAgree, { checked: false, onChange: () => undefined, id: 'su-terms' }))).toContain('id="su-terms"');
+  });
+});
+
+describe('Google sign-up asks no password', () => {
+  it('the password field is hidden for a Google sign-up and none is sent', () => {
+    const auth = src('views/AuthView.tsx');
+    expect(auth).toContain('{!googleSignup && (<>');
+    expect(auth).toContain("(!googleSignup && suProblems.password)");
+    expect(auth).toContain("{ signupToken: v.signupToken, name: suName.trim(), role: 'solo'");
+    const signup = src('views/SignupView.tsx');
+    expect(signup).not.toContain('NewPasswordFields');
+    expect(signup).not.toContain('password:');
   });
 });

@@ -6,7 +6,6 @@ import { Wordmark } from '@/components/brand/Logo';
 import { useUIStore } from '@/store/ui';
 import { isMfaChallenge, type SignInResult } from '@/lib/auth-types';
 import { GoogleWhatsAppVerify, type VerifiedGoogleSignup } from '@/components/GoogleWhatsAppVerify';
-import { passwordProblem, PASSWORD_RULE } from '@/lib/password';
 import { DEMO_CALENDAR_EMBED_URL, DEMO_CALENDAR_URL } from '@/lib/demo-calendar';
 
 /**
@@ -149,7 +148,6 @@ function SignupFormCard(props: { intent: 'trial' | 'paid' }): JSX.Element {
   const [name, setName] = useState('');
   const [role, setRole] = useState<'solo' | 'student' | 'group'>('solo');
   const [firm, setFirm] = useState('');
-  const [password, setPassword] = useState({ value: '', ok: false });
   const [agreedTerms, setAgreedTerms] = useState(false);
   const [wantsWhatsapp, setWantsWhatsapp] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -166,12 +164,11 @@ function SignupFormCard(props: { intent: 'trial' | 'paid' }): JSX.Element {
 
   const onSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    if (isSubmitting || !verified || !password.ok || !agreedTerms) return;
+    if (isSubmitting || !verified || !agreedTerms) return;
     setIsSubmitting(true);
     try {
       await signUp.mutateAsync({
         signupToken: verified.signupToken,
-        password: password.value,
         name: name.trim() || undefined,
         acceptTerms: true,
         whatsappUpdates: wantsWhatsapp,
@@ -196,13 +193,19 @@ function SignupFormCard(props: { intent: 'trial' | 'paid' }): JSX.Element {
       {!verified ? (
         <div className="card" style={{ padding: 24, display: 'flex', flexDirection: 'column', gap: 14 }}>
           <p className="body-sm" style={{ color: 'var(--text-secondary)' }}>
-            Continue with your Google account, then verify your WhatsApp number.
+            Agree to the Terms, continue with your Google account, then verify your WhatsApp number.
           </p>
-          <GoogleWhatsAppVerify
-            buttonText="signup_with"
-            onSignedIn={onSignedIn}
-            onVerified={(v) => { setVerified(v); setName(v.profile.name); }}
-          />
+          {/* Terms first (owner 2026-12-23): Google only appears once it is ticked. */}
+          <TermsAgree checked={agreedTerms} onChange={setAgreedTerms} />
+          {agreedTerms ? (
+            <GoogleWhatsAppVerify
+              buttonText="signup_with"
+              onSignedIn={onSignedIn}
+              onVerified={(v) => { setVerified(v); setName(v.profile.name); }}
+            />
+          ) : (
+            <p className="body-sm" style={{ margin: 0, fontWeight: 600 }}>Tick the Terms box to continue.</p>
+          )}
         </div>
       ) : (
         <form onSubmit={onSubmit} className="card" style={{ padding: 24, display: 'flex', flexDirection: 'column', gap: 14 }}>
@@ -229,11 +232,9 @@ function SignupFormCard(props: { intent: 'trial' | 'paid' }): JSX.Element {
               <input className="input" value={firm} onChange={(e) => setFirm(e.target.value)} placeholder="e.g. Mehta & Co." autoComplete="organization" />
             </Labelled>
           )}
-          <NewPasswordFields onChange={setPassword} />
-          <TermsAgree checked={agreedTerms} onChange={setAgreedTerms} />
           <WhatsAppUpdatesOptIn checked={wantsWhatsapp} onChange={setWantsWhatsapp} />
           <div style={{ marginTop: 8 }}>
-            <button type="submit" className="btn btn-primary btn-lg" disabled={isSubmitting || signUp.isPending || !password.ok || !agreedTerms}>
+            <button type="submit" className="btn btn-primary btn-lg" disabled={isSubmitting || signUp.isPending || !agreedTerms}>
               {isSubmitting || signUp.isPending ? 'Creating…' : ctaLabel}
             </button>
           </div>
@@ -259,31 +260,6 @@ function VerifiedLine(props: { verified: VerifiedGoogleSignup }): JSX.Element {
 // ---------------------------------------------------------------------------
 // Shared bits
 // ---------------------------------------------------------------------------
-
-/** Password + confirm for a new account; reports { value, ok } upward. */
-function NewPasswordFields(props: { onChange: (p: { value: string; ok: boolean }) => void }): JSX.Element {
-  const [pw, setPw] = useState('');
-  const [again, setAgain] = useState('');
-  const problem = pw && passwordProblem(pw)
-    ? `${PASSWORD_RULE}.`
-    : again && again !== pw ? 'The passwords do not match.' : null;
-  const update = (nextPw: string, nextAgain: string) => {
-    setPw(nextPw);
-    setAgain(nextAgain);
-    props.onChange({ value: nextPw, ok: !passwordProblem(nextPw) && nextPw === nextAgain });
-  };
-  return (
-    <>
-      <Labelled label={`Password * (${PASSWORD_RULE.replace(/^Use /, "")})`}>
-        <input className="input" type="password" autoComplete="new-password" minLength={8} required value={pw} onChange={(e) => update(e.target.value, again)} />
-      </Labelled>
-      <Labelled label="Confirm password *">
-        <input className="input" type="password" autoComplete="new-password" required value={again} onChange={(e) => update(pw, e.target.value)} />
-      </Labelled>
-      {problem && <span className="body-xs" role="alert" style={{ color: 'var(--danger)' }}>{problem}</span>}
-    </>
-  );
-}
 
 function Labelled(props: { label: string; children: React.ReactNode }): JSX.Element {
   return (

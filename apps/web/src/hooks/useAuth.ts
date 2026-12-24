@@ -163,10 +163,12 @@ export function useResetPassword() {
   });
 }
 
-export interface GoogleSignUpRequest extends Omit<SignUpRequest, 'email' | 'name'> {
+export interface GoogleSignUpRequest extends Omit<SignUpRequest, 'email' | 'name' | 'password'> {
   /** Must be the token returned by useVerifySignupOtp. */
   signupToken: string;
   name?: string;
+  /** Google accounts need no password (Forgot password sets one later). */
+  password?: string;
 }
 
 export function useGoogleSignUp() {

@@ -70,6 +70,12 @@ describe('sign-up requires the Terms + Privacy agreement', () => {
     expect(r.status).toBe(401);
   });
 
+  it('Google sign-up without a password passes the schema (owner 2026-12-23); the bad token is what fails', async () => {
+    const { password: _p, ...noPassword } = googleSignUp;
+    const r = await post('/auth/google/sign-up', { ...noPassword, acceptTerms: true });
+    expect(r.status).toBe(401);
+  });
+
   it('strong password: a weak password is refused on both sign-up routes with the rule text', async () => {
     for (const pw of ['longenough1', 'Longenough1', 'short1!A'.slice(0, 7)]) {
       const e = await post('/auth/signup/email/complete', { ...emailComplete, password: pw });
