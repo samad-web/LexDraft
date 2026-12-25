@@ -59,14 +59,15 @@ describe('every sign-up code screen uses it', () => {
 });
 
 describe('Create account with the Terms box unticked', () => {
-  it('Start and Sign up with Google stay off until the box is ticked; the hint shows and the box can be focused', () => {
+  it('Start stays off until the box is ticked; the hint shows and the box can be focused', () => {
     const auth = src('views/AuthView.tsx');
     expect(auth).toContain('disabled={suSending || !agreedTerms}');
-    expect(auth).toContain('className="auth-google-off"');
-    expect(auth).toMatch(/agreedTerms \? \(\s*<div className="auth-google"><GoogleButton onCredential=\{handleGoogleCredential\} text="signup_with"/);
     expect(auth).not.toContain('<div className="auth-foot">');
     expect(auth).toContain('Tick the Terms box to continue');
     expect(auth).toContain('<TermsAgree id="su-terms"');
+    expect(auth).toContain("termsHint && !agreedTerms ? 'auth-terms-hint'");
+    // Google's form still needs Terms before the account is made.
+    expect(auth).toContain('|| !agreedTerms) return;');
     expect(renderToStaticMarkup(createElement(TermsAgree, { checked: false, onChange: () => undefined, id: 'su-terms' }))).toContain('id="su-terms"');
   });
 });
@@ -83,17 +84,14 @@ describe('Google sign-up asks no password', () => {
   });
 });
 
-describe('Sign up with Google is visible on both cards (owner 2026-12-25)', () => {
-  it('sign-in footer offers it and it opens Create account pointing at the Terms box', () => {
+describe('Sign up with Google opens Google on both cards (owner 2026-12-25)', () => {
+  it('both cards render the real Google button, no stand-in or redirect link', () => {
     const auth = src('views/AuthView.tsx');
-    expect(auth).toContain('onClick={startGoogleSignup}><GoogleG /> Sign up with Google</button>');
-    expect(auth).toContain('const startGoogleSignup = () => { if (native) return; startTrial(); askTermsFirst(); };');
-  });
-  it('the Create account stand-in looks like a normal button and explains Terms when pressed', () => {
-    const auth = src('views/AuthView.tsx');
-    expect(auth).toContain('<button type="button" className="auth-google-off" onClick={askTermsFirst}>');
-    expect(auth).not.toContain('aria-disabled="true"');
-    expect(auth).toContain('Tick the Terms box above first, then press Sign up with Google.');
-    expect(auth).toContain("termsHint && !agreedTerms ? 'auth-terms-hint'");
+    const real = auth.match(/<GoogleButton onCredential=\{handleGoogleCredential\} text="signup_with"/g) ?? [];
+    expect(real.length).toBe(2);
+    expect(auth).not.toContain('auth-google-off');
+    expect(auth).not.toContain('startGoogleSignup');
+    expect(auth).not.toContain('agreedTerms ? (');
+    expect(auth).toContain('Add your WhatsApp number and tick the Terms box.');
   });
 });
