@@ -82,3 +82,18 @@ describe('Google sign-up asks no password', () => {
     expect(signup).not.toContain('password:');
   });
 });
+
+describe('Sign up with Google is visible on both cards (owner 2026-12-25)', () => {
+  it('sign-in footer offers it and it opens Create account pointing at the Terms box', () => {
+    const auth = src('views/AuthView.tsx');
+    expect(auth).toContain('onClick={startGoogleSignup}><GoogleG /> Sign up with Google</button>');
+    expect(auth).toContain('const startGoogleSignup = () => { if (native) return; startTrial(); askTermsFirst(); };');
+  });
+  it('the Create account stand-in looks like a normal button and explains Terms when pressed', () => {
+    const auth = src('views/AuthView.tsx');
+    expect(auth).toContain('<button type="button" className="auth-google-off" onClick={askTermsFirst}>');
+    expect(auth).not.toContain('aria-disabled="true"');
+    expect(auth).toContain('Tick the Terms box above first, then press Sign up with Google.');
+    expect(auth).toContain("termsHint && !agreedTerms ? 'auth-terms-hint'");
+  });
+});

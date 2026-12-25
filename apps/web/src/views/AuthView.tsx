@@ -199,6 +199,17 @@ export function AuthView() {
     setMfaChallenge(null); setGoogleSignup(null); 
     setRole(preset); setStep(0); setTab('signup');
   };
+  /** Sign up with Google from anywhere: Terms must be ticked first (owner
+   *  2026-12-23), so open Create account and point at the Terms box. */
+  const askTermsFirst = () => {
+    setTermsHint(true);
+    window.setTimeout(() => {
+      const box = document.getElementById('su-terms');
+      box?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      box?.focus();
+    }, 0);
+  };
+  const startGoogleSignup = () => { if (native) return; startTrial(); askTermsFirst(); };
   const bookDemo = () => { if (native) return; setMfaChallenge(null); setTab('signup'); setRole('firm'); setStep(1); };
   // Superadmins land on the platform admin tree; everyone else on the app
   // dashboard - or back on the invite they came from (?next=/invite/<token>,
@@ -597,6 +608,8 @@ export function AuthView() {
             {!native && (<>
             <p className="auth-signin-foot">
               New to DifAi?{' '}<button type="button" className="auth-link" onClick={() => startTrial()}>Create your account</button>
+              {' '}or{' '}
+              <button type="button" className="auth-link auth-link-google" onClick={startGoogleSignup}><GoogleG /> Sign up with Google</button>
             </p>
             </>)}
           </div>
@@ -687,7 +700,9 @@ export function AuthView() {
                 {suShow('password') && <span role="alert" className="auth-field-error">{suShow('password')}</span>}
                 </>)}
                 {suStartError && <div role="alert" style={noticeStyle}>{suStartError.message}</div>}
-                <TermsAgree id="su-terms" checked={agreedTerms} onChange={setAgreedTerms} />
+                <div className={termsHint && !agreedTerms ? 'auth-terms-hint' : undefined}>
+                  <TermsAgree id="su-terms" checked={agreedTerms} onChange={setAgreedTerms} />
+                </div>
                 <WhatsAppUpdatesOptIn checked={wantsWhatsapp} onChange={setWantsWhatsapp} />
                 {/* Terms first (owner 2026-12-23): Start and Google stay off until the box is ticked. */}
                 <div className="auth-actions" style={{ justifyContent: 'flex-end', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
@@ -709,15 +724,16 @@ export function AuthView() {
                       agreedTerms ? (
                         <div className="auth-google"><GoogleButton onCredential={handleGoogleCredential} text="signup_with" shape="pill" theme="filled_black" logoAlignment="center" /></div>
                       ) : (
-                        // Stand-in until Terms is ticked: Google's own button can't be disabled.
-                        <button
-                          type="button"
-                          className="auth-google-off"
-                          aria-disabled="true"
-                          onClick={() => { setTermsHint(true); document.getElementById('su-terms')?.focus(); }}
-                        >
-                          <GoogleG /> Sign up with Google
-                        </button>
+                        // Stand-in until Terms is ticked (Google's own button can't be held
+                        // back). Looks like the real one; pressing it points at the box.
+                        <>
+                          <button type="button" className="auth-google-off" onClick={askTermsFirst}>
+                            <span className="auth-google-off-g"><GoogleG /></span> Sign up with Google
+                          </button>
+                          {termsHint && (
+                            <span role="alert" className="auth-field-error" style={{ marginTop: -4, textAlign: 'center' }}>Tick the Terms box above first, then press Sign up with Google.</span>
+                          )}
+                        </>
                       )
                     ) : (
                       <span className="auth-foot-g"><GoogleG /> Google (not configured)</span>
