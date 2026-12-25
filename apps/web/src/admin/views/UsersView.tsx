@@ -56,6 +56,17 @@ const BAR_STATUS_LABEL: Record<string, string> = {
   unavailable: 'Council site did not answer',
   unsupported: 'Council has no automatic check',
 };
+const ID_DOC_LABEL: Record<string, string> = {
+  bar_council_id: 'Bar Council ID card',
+  enrolment_certificate: 'Enrolment certificate',
+  student_id: 'Student ID card',
+  aadhaar: 'Aadhaar',
+  pan: 'PAN card',
+};
+/** Profile step after payment (owner 2026-12-25): finished once the ID is in. */
+const profileStatus = (u: AdminUserSummary): string =>
+  !u.accountType ? '' : u.idDocumentNumber ? 'Finished' : 'Not finished yet';
+
 const barStatus = (u: AdminUserSummary): string =>
   u.barVerificationStatus ? BAR_STATUS_LABEL[u.barVerificationStatus] ?? u.barVerificationStatus : u.barCouncil ? 'Not checked yet' : '';
 
@@ -79,6 +90,15 @@ function detailRows(u: AdminUserSummary): [string, string][] {
     ['Team size', u.teamSize ?? ''],
     ['City', u.city ?? ''],
     ['State', u.state ?? ''],
+    // Verification step of the profile (owner 2026-12-25: everything the
+    // user fills in after payment shows here and in the CSV).
+    ['Profile', profileStatus(u)],
+    ['ID document', u.idDocumentType ? ID_DOC_LABEL[u.idDocumentType] ?? u.idDocumentType : ''],
+    ['ID number', u.idDocumentNumber ?? ''],
+    ['ID file', u.hasIdDocument ? 'Uploaded' : ''],
+    ['GSTIN', u.gstin ?? ''],
+    ['Address', u.addressLine ?? ''],
+    ['PIN code', u.pincode ?? ''],
     ['Plan', planLabel(u)],
     ['Plan chosen at sign-up', u.selectedPlan ? u.selectedPlan.charAt(0).toUpperCase() + u.selectedPlan.slice(1) : ''],
     ['Billing cycle', u.billingCycle === 'annual' ? 'Yearly' : u.billingCycle === 'monthly' ? 'Monthly' : ''],
@@ -109,6 +129,19 @@ function downloadCsv(users: AdminUserSummary[]) {
   a.download = `lexdraft-users-${new Date().toISOString().slice(0, 10)}.csv`;
   a.click();
   URL.revokeObjectURL(a.href);
+}
+
+/** Opens the uploaded ID in a new tab (a 5-minute link). The tab opens first
+ *  so the browser does not block it as a pop-up. */
+async function openIdDocument(userId: string): Promise<void> {
+  const tab = window.open('', '_blank');
+  try {
+    const url = await adminApi.idDocumentLink(userId);
+    if (tab) tab.location.href = url; else window.location.href = url;
+  } catch {
+    tab?.close();
+    window.alert('The ID file could not be opened. Try again.');
+  }
 }
 
 export function UsersView() {
@@ -481,7 +514,9 @@ export function UsersView() {
                     <td style={{ fontSize: 13 }}>
                       {k === 'WhatsApp' && v
                         ? <a className="mono" href={`https://wa.me/${v.replace(/^\+/, '')}`} target="_blank" rel="noreferrer">{v}</a>
-                        : (v || '-')}
+                        : k === 'ID file' && v
+                          ? <button type="button" className="auth-link" style={{ background: 'none', border: 0, padding: 0, cursor: 'pointer', fontSize: 13 }} onClick={() => { void openIdDocument(detail.id); }}>Uploaded · open</button>
+                          : (v || '-')}
                     </td>
                   </tr>
                 ))}

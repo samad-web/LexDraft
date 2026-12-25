@@ -71,6 +71,8 @@ export const adminApi = {
     api.get<{ items: AdminUserSummary[] }>('/admin/users', filter as Record<string, unknown>).then((r) => r.items),
   updateUser: (id: string, patch: AdminUpdateUserRequest) => api.patch<AdminUserSummary>(`/admin/users/${id}`, patch),
   deleteUser: (id: string) => api.delete<void>(`/admin/users/${id}`),
+  /** Short-lived link to the ID document uploaded on the profile step. */
+  idDocumentLink: (id: string) => api.get<{ url: string }>(`/admin/users/${id}/id-document`).then((r) => r.url),
   resetUserPassword: (id: string) => api.post<{ tempPassword: string }>(`/admin/users/${id}/reset-password`),
 
   // ---- team: who can open /admin (admin-v3-team.md) ----------------------

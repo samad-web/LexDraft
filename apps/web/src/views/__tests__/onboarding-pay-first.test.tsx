@@ -98,3 +98,14 @@ describe('Back button on every setup page (owner 2026-12-25)', () => {
     expect(v).toContain('<BackButton onClick={() => setStep(1)} disabled={busy} />');
   });
 });
+
+describe('superadmin sees everything from the profile step (owner 2026-12-25)', () => {
+  it('Users page detail + CSV list the verification fields and can open the ID file', () => {
+    const v = src('admin/views/UsersView.tsx');
+    for (const row of ["['Profile', profileStatus(u)]", "['ID document',", "['ID number', u.idDocumentNumber ?? '']", "['ID file', u.hasIdDocument ? 'Uploaded' : '']", "['GSTIN', u.gstin ?? '']", "['Address', u.addressLine ?? '']", "['PIN code', u.pincode ?? '']", "['Primary court', u.primaryCourt ?? '']", "['Practice areas', u.practiceAreas ?? '']", "['Firm', u.firmName ?? '']"]) {
+      expect(v).toContain(row);
+    }
+    expect(v).toContain('openIdDocument(detail.id)');
+    expect(src('admin/api.ts')).toContain('/admin/users/${id}/id-document');
+  });
+});
