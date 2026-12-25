@@ -8,6 +8,7 @@ import { gstLine, MunshiPicker, planTotal, SIGNUP_PLANS, withGst } from '@/compo
 import { useBilling, useCompleteOnboarding, useOnboardingProfile, useSaveOnboardingProfile, useStartCheckout } from '@/hooks/useBilling';
 import { useGuestCases } from '@/hooks/useCoCounsel';
 import { useAuthStore } from '@/store/auth';
+import { useSignOut } from '@/hooks/useAuth';
 import { api } from '@/lib/api';
 import { indiaStateOptions } from '@/lib/india-states';
 import { clearPlanPick, readIntro, readPlanPick } from '@/lib/intro';
@@ -231,6 +232,7 @@ export function OnboardingView({ mode = 'signup' }: { mode?: 'signup' | 'profile
   const paymentPending = !!current && !current.freePlan && !current.subscribed
     && (current.selectedPlan === 'advocate' || current.selectedPlan === 'chambers' || current.selectedPlan === 'law_firm');
   const [editing, setEditing] = useState(false);
+  const signOut = useSignOut();
   const stateOptions = useMemo(() => indiaStateOptions(), []);
   const intro = useMemo(() => readIntro(), []);
 
@@ -373,6 +375,7 @@ export function OnboardingView({ mode = 'signup' }: { mode?: 'signup' | 'profile
   const stepIndex = profileMode ? step - 1 : step;
 
   const finishLabel = !payOn ? 'Start free'
+    : billing.data?.noPayment ? 'Continue · test account, no payment'
     : chosen ? `Continue to payment · ₹${withGst(planTotal(chosen, cycle, munshi)).total.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : 'Continue to payment';
 
   return (
@@ -425,7 +428,7 @@ export function OnboardingView({ mode = 'signup' }: { mode?: 'signup' | 'profile
 
       <main className="onb-main">
         {!profileMode && (returned === 'done' || returned === 'paid') && !editing ? <ConfirmingPayment />
-          : !profileMode && paymentPending && !editing ? <FinishPayment current={current!} cancelled={returned === 'cancelled'} onEdit={() => setEditing(true)} />
+          : !profileMode && paymentPending && !editing ? <FinishPayment current={current!} cancelled={returned === 'cancelled'} onEdit={() => setEditing(true)} noPayment={!!billing.data?.noPayment} />
           : profileMode && profile.isLoading ? <div className="onb-body" role="status">Loading…</div>
           : <>
         <div className="onb-body">
@@ -661,9 +664,19 @@ export function OnboardingView({ mode = 'signup' }: { mode?: 'signup' | 'profile
 
         <div className="onb-foot">
           {profileMode && step === 2 ? (
-            <button type="button" className="btn btn-lg btn-pill" onClick={() => setStep(1)} disabled={busy}>
-              <span style={{ display: 'inline-flex', transform: 'rotate(180deg)' }}><Icon name="arrow" size={14} /></span> Back
-            </button>
+            <BackButton onClick={() => setStep(1)} disabled={busy} />
+          ) : !profileMode && step === 0 ? (
+            // Back on every page (owner 2026-12-25): plan grid -> chosen plan;
+            // from "Finish your payment" -> back there; else out to sign-in.
+            <BackButton
+              disabled={busy}
+              label={changingPlan && prePicked ? 'Back' : editing && paymentPending ? 'Back to payment' : 'Back to sign-in'}
+              onClick={() => {
+                if (changingPlan && prePicked) { setChangingPlan(false); return; }
+                if (editing && paymentPending) { setEditing(false); window.scrollTo({ top: 0 }); return; }
+                void signOut().then(() => navigate('/auth', { replace: true }));
+              }}
+            />
           ) : profileMode ? (
             <button type="button" className="btn btn-ghost btn-lg" onClick={() => navigate('/app/dashboard', { replace: true })} disabled={busy}>
               Skip for now
@@ -712,10 +725,12 @@ function ConfirmingPayment() {
 }
 
 /** Details saved, payment not made: pay, or go back and edit. */
-function FinishPayment({ current, cancelled, onEdit }: {
+function FinishPayment({ current, cancelled, onEdit, noPayment = false }: {
   current: NonNullable<ReturnType<typeof useBilling>['data']>['current'];
   cancelled: boolean;
   onEdit: () => void;
+  /** Owner's test number: no Razorpay, the plan just applies. */
+  noPayment?: boolean;
 }) {
   const checkout = useStartCheckout();
   const [coupon, setCoupon] = useState('');
@@ -744,13 +759,22 @@ function FinishPayment({ current, cancelled, onEdit }: {
           disabled={checkout.isPending || !plan}
           onClick={() => plan && checkout.mutate({ plan: plan.id as 'advocate' | 'chambers' | 'law_firm', cycle, munshi, ...(coupon.trim() ? { coupon: coupon.trim() } : {}) })}
         >
-          {checkout.isPending ? 'Opening payment…' : total !== null ? `Pay ₹${total.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : 'Pay now'}
-        </button>
-        <button type="button" className="btn btn-ghost" style={{ alignSelf: 'flex-start' }} onClick={onEdit}>
-          Change plan
+          {checkout.isPending ? 'Opening payment…' : noPayment ? 'Continue · test account, no payment' : total !== null ? `Pay ₹${total.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : 'Pay now'}
         </button>
       </div>
+      {/* Back to the plan page (owner 2026-12-25: a Back button on every page). */}
+      <div style={{ marginTop: 20 }}>
+        <BackButton onClick={onEdit} label="Back to plan" />
+      </div>
     </div>
+  );
+}
+
+function BackButton({ onClick, disabled, label = 'Back' }: { onClick: () => void; disabled?: boolean; label?: string }) {
+  return (
+    <button type="button" className="btn btn-lg btn-pill" onClick={onClick} disabled={disabled}>
+      <span style={{ display: 'inline-flex', transform: 'rotate(180deg)' }}><Icon name="arrow" size={14} /></span> {label}
+    </button>
   );
 }
 

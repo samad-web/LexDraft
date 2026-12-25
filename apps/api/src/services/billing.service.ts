@@ -165,6 +165,11 @@ export function testCouponFor(email: string | null, coupon: string | undefined):
   if (!ok) throw new BadRequestError('This code is not valid.', { code: 'invalid_coupon' });
   return true;
 }
+/** An account on the owner's test WhatsApp number (SIGNUP_TEST_PHONES):
+ *  plans apply without payment, like the test code. */
+export function isTestPhoneAccount(u: { phone: string | null }): boolean {
+  return !!u.phone && env.signupTestPhones.includes(u.phone);
+}
 const ORDER_ID = /^order_[A-Za-z0-9]{6,40}$/;
 
 export function briefPacks(): BriefPack[] {
@@ -355,6 +360,7 @@ export const billingService = {
       },
       paymentsEnabled: paymentsEnabled(),
       canManage: OWNER_ROLES.has(u.role),
+      ...(isTestPhoneAccount(u) ? { noPayment: true } : {}),
     };
   },
 
@@ -397,7 +403,9 @@ export const billingService = {
     // One payment buys one month or one year; nothing renews automatically
     // (owner, 2026-11-14). The plan is applied only by the signed
     // payment.captured webhook (applyPlanPayment).
-    const test = testCouponFor(u.email, coupon);
+    // The owner's test number never pays (owner 2026-12-25): same simulated
+    // payment as the test code, no code needed.
+    const test = isTestPhoneAccount(u) || testCouponFor(u.email, coupon);
     if (test) {
       // Simulated test payment (owner, 2026-11-18): no Razorpay, no money, no
       // invoice. The plan is applied after TEST_PAYMENT_DELAY_MS by the same

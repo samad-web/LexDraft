@@ -84,3 +84,17 @@ describe('after payment: /finish-profile', () => {
     expect(src('../nginx.conf')).toMatch(/\|finish-profile\|/);
   });
 });
+
+describe('Back button on every setup page (owner 2026-12-25)', () => {
+  it('the plan page has Back to sign-in', () => {
+    const html = render(<OnboardingView />);
+    expect(html).toContain('Back to sign-in');
+  });
+  it('the payment page goes back to the plan; plan grid and payment edit go back where they came from', () => {
+    const v = src('views/OnboardingView.tsx');
+    expect(v).toContain('<BackButton onClick={onEdit} label="Back to plan" />');
+    expect(v).toContain("label={changingPlan && prePicked ? 'Back' : editing && paymentPending ? 'Back to payment' : 'Back to sign-in'}");
+    expect(v).toContain("void signOut().then(() => navigate('/auth', { replace: true }));");
+    expect(v).toContain('<BackButton onClick={() => setStep(1)} disabled={busy} />');
+  });
+});

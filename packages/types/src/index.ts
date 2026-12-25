@@ -1279,6 +1279,9 @@ export interface BillingStateResponse {
   paymentsEnabled: boolean;
   /** Only the firm owner can buy or change the plan. */
   canManage: boolean;
+  /** The owner's test WhatsApp number (SIGNUP_TEST_PHONES): plans apply
+   *  without any payment (owner 2026-12-25). */
+  noPayment?: boolean;
 }
 
 export interface BillingCheckoutRequest {

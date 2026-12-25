@@ -297,8 +297,9 @@ describe('owner test email + number sign up again and again (owner 2026-12-25)',
     return call('POST', '/auth/google/sign-up', { signupToken: ver.json.signupToken, role: 'solo', acceptTerms: true });
   }
   it('a paid test account is replaced by a fresh sign-up; other emails and numbers keep the one-account rule', async () => {
-    // First test account, paid (so it has an invoice).
-    const first = await googleSignupVia('g-test-1', testEmail, '9876577777');
+    // First test account, paid through Razorpay (so it has an invoice): an
+    // ordinary number, since the test number never pays.
+    const first = await googleSignupVia('g-test-1', testEmail, `98763${String(Date.now()).slice(-5)}`);
     expect(first.status).toBe(201);
     const ob = await call('POST', '/onboarding/complete', { plan: 'advocate', cycle: 'monthly' }, first.json.token);
     expect((await capture(orderIdOf(ob.json.checkoutUrl))).status).toBe(200);
@@ -335,6 +336,32 @@ describe('owner test email + number sign up again and again (owner 2026-12-25)',
     expect(plain.status).toBe(201);
     const clash = await googleSignupVia('g-test-6', `plain.user2.${run}@signupflow.test`, phone10);
     expect(clash.status).toBe(409);
+  });
+  it('an account on the test number never pays: no Razorpay, the plan applies by itself, no invoice', async () => {
+    const timers = vi.spyOn(globalThis, 'setTimeout');
+    try {
+      const su = await googleSignupVia('g-test-7', `nopay.${run}@signupflow.test`, '9876577777');
+      expect(su.status).toBe(201);
+      const tok = su.json.token as string;
+      expect((await call('GET', '/billing', undefined, tok)).json.noPayment).toBe(true);
+      const ob = await call('POST', '/onboarding/complete', { plan: 'advocate', cycle: 'annual' }, tok);
+      expect(ob.status).toBe(200);
+      expect(ob.json.checkoutUrl).toMatch(/\/app\/billing\?checkout=paid$/);
+      const due = timers.mock.calls.find((c) => c[1] === 10_000 && String(c[0]).includes('applyPlanPayment'));
+      expect(due).toBeDefined();
+      (due![0] as () => void)();
+      for (let i = 0; i < 100 && (await firmOf(su.json.user.id)).plan_status !== 'active'; i++) await new Promise((res) => setTimeout(res, 50));
+      expect(await firmOf(su.json.user.id)).toMatchObject({ plan_status: 'active', selected_plan: 'advocate' });
+      const inv = await sql()`select count(*)::int as n from subscription_invoices i join users u on u.firm_id = i.firm_id where u.id = ${su.json.user.id}::uuid`;
+      expect(inv[0]!.n).toBe(0);
+      // An ordinary number still goes to Razorpay.
+      const plain = await googleSignupVia('g-test-8', `paying.${run}@signupflow.test`, `98764${String(Date.now()).slice(-5)}`);
+      expect((await call('GET', '/billing', undefined, plain.json.token)).json.noPayment).toBeUndefined();
+      const ob2 = await call('POST', '/onboarding/complete', { plan: 'advocate', cycle: 'monthly' }, plain.json.token);
+      expect(ob2.json.checkoutUrl).toMatch(/\/api\/billing\/pay\/order_/);
+    } finally {
+      timers.mockRestore();
+    }
   });
 });
 
