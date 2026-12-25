@@ -200,6 +200,14 @@ const Schema = z.object({
    *  account emails in BILLING_TEST_EMAILS (comma list). Blank = off. */
   BILLING_TEST_COUPON: z.string().optional().default(''),
   BILLING_TEST_EMAILS: z.string().optional().default(''),
+  /** Owner's test WhatsApp numbers (comma list, 10 digits or +91...): these may
+   *  sign up again and again although an account already has them (owner
+   *  2026-12-25). Kept in the server env, never in this public repo. Blank = off. */
+  SIGNUP_TEST_PHONES: z.string().optional().default(''),
+  /** Owner's test emails (comma list): signing up again with one replaces its
+   *  old account (deleted once Google/email and the WhatsApp code are verified).
+   *  Server env only, never in this public repo. Blank = off. */
+  SIGNUP_TEST_EMAILS: z.string().optional().default(''),
   /** Seller printed on DifAi's GST tax invoices (Sirah Digital). Blank GSTIN =
    *  invoices are not issued (logged); payments still work. */
   INVOICE_SELLER_LEGAL_NAME: z.string().optional().default(''),
@@ -398,6 +406,9 @@ export const env = {
     parsed.data.NODE_ENV !== 'production'
     && parsed.data.DEV_AUTH_AUTO_PROVISION === 'true',
   googleClientIds: parsed.data.GOOGLE_CLIENT_IDS.split(',').map((s) => s.trim()).filter(Boolean),
+  signupTestPhones: parsed.data.SIGNUP_TEST_PHONES.split(',')
+    .map((s) => s.replace(/\D/g, '').slice(-10)).filter((d) => d.length === 10).map((d) => `+91${d}`),
+  signupTestEmails: parsed.data.SIGNUP_TEST_EMAILS.split(',').map((e) => e.trim().toLowerCase()).filter((e) => e.includes('@')),
   razorpay: (() => {
     const testKeyInProd = parsed.data.NODE_ENV === 'production' && parsed.data.RAZORPAY_KEY_ID.startsWith('rzp_test_');
     const on = !testKeyInProd && !!parsed.data.RAZORPAY_KEY_ID && !!parsed.data.RAZORPAY_KEY_SECRET;

@@ -87,8 +87,9 @@ describe('Google sign-up asks no password', () => {
 describe('Sign up with Google opens Google on both cards (owner 2026-12-25)', () => {
   it('both cards render the real Google button, no stand-in or redirect link', () => {
     const auth = src('views/AuthView.tsx');
-    const real = auth.match(/<GoogleButton onCredential=\{handleGoogleCredential\} text="signup_with"/g) ?? [];
-    expect(real.length).toBe(2);
+    expect(auth).toContain('<GoogleButton onCredential={handleGoogleCredential} text="signup_with"');
+    expect(auth).toContain('<GoogleButton onCredential={(c) => handleGoogleCredential(c, true)} text="signup_with"');
+    expect(auth).toContain("const fromSignup = asSignup || tab === 'signup';");
     expect(auth).not.toContain('auth-google-off');
     expect(auth).not.toContain('startGoogleSignup');
     expect(auth).not.toContain('agreedTerms ? (');

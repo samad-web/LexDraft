@@ -13,6 +13,7 @@ import { FREE_PLAN_ENDS_AT } from '../lib/free-plan';
 import { verifyGoogleIdToken, type GoogleIdentity } from '../lib/google-id-token';
 import { normalizePhone, phoneOtpService } from './phone-otp.service';
 import { billingService } from './billing.service';
+import { auditService } from './audit.service';
 import { TERMS_CONSENT_TYPE, TERMS_VERSION } from '../lib/legal';
 
 /**
@@ -493,8 +494,58 @@ export function verifyRenewToken(token: string): string {
   }
 }
 
-/** One WhatsApp number per account, so the number identifies the user. */
+/** The owner's test emails (SIGNUP_TEST_EMAILS, owner 2026-12-25): sign-up
+ *  with one works again and again; the old account is replaced. */
+export const isTestSignupEmail = (email: string) => env.signupTestEmails.includes(email.trim().toLowerCase());
+
+/** Deletes the old account(s) of a test email so it can sign up afresh. Runs
+ *  only after the new sign-up proved the email (Google, or the form's
+ *  WhatsApp code) and the WhatsApp number. A firm whose only member this was
+ *  goes too, with its test invoices. Never touches a superadmin. */
+async function replaceTestAccount(email: string): Promise<void> {
+  if (!isTestSignupEmail(email)) return;
+  const sql = db();
+  if (!sql) return;
+  const removed: Array<{ id: string; firmId: string | null; firmDeleted: boolean }> = [];
+  try {
+    await sql.begin(async (tx) => {
+      const users = await tx<Array<{ id: string; firm_id: string | null; is_superadmin: boolean; others: number }>>`
+        select u.id, u.firm_id, u.is_superadmin,
+               (select count(*)::int from users o where o.firm_id = u.firm_id and o.id <> u.id) as others
+        from users u where lower(u.email) = ${email.trim().toLowerCase()}
+      `;
+      for (const u of users) {
+        if (u.is_superadmin) throw new ConflictError('This email belongs to a DifAi admin and cannot be reset.');
+        const sole = !!u.firm_id && u.others === 0;
+        if (sole) await tx`delete from subscription_invoices where firm_id = ${u.firm_id}::uuid`;
+        await tx`delete from users where id = ${u.id}::uuid`;
+        if (sole) await tx`delete from firms where id = ${u.firm_id}::uuid`;
+        removed.push({ id: u.id, firmId: u.firm_id, firmDeleted: sole });
+      }
+    });
+  } catch (err) {
+    if (err instanceof ConflictError) throw err;
+    const code = (err as { code?: string }).code;
+    throw new ConflictError(
+      `The old test account could not be removed${code ? ` (${code})` : ''}. Delete it on the admin Users page, then sign up again.`,
+      { code: 'test_reset_failed' },
+    );
+  }
+  for (const r of removed) {
+    await auditService.write({
+      actorUserId: null, actorEmail: 'system:test-signup',
+      action: 'user.delete', targetType: 'user', targetId: r.id,
+      payload: { testSignupReset: true, firmDeleted: r.firmDeleted ? r.firmId : null },
+    }).catch(() => undefined);
+  }
+}
+
+/** One WhatsApp number per account, so the number identifies the user.
+ *  The owner's test numbers (SIGNUP_TEST_PHONES) are exempt, so sign-up can
+ *  be tried again with them. Sign-in and password reset go by email, so a
+ *  shared number never picks the wrong account. */
 async function assertPhoneUnused(phone: string): Promise<void> {
+  if (env.signupTestPhones.includes(phone)) return;
   const sql = db();
   if (!sql) return;
   const rows = await sql<{ id: string }[]>`select id from users where phone = ${phone} limit 1`;
@@ -681,6 +732,15 @@ export const authService = {
     // the user is told to sign in instead.
     const alreadyExists = () =>
       new ConflictError('An account with this email already exists. Sign in instead.', { code: 'account_exists' });
+    // A test email on the sign-up page always starts a fresh sign-up; the old
+    // account is replaced once the WhatsApp code is verified (googleSignUp).
+    if (intent === 'signup' && isTestSignupEmail(google.email)) {
+      return {
+        signupRequired: true,
+        signupToken: issueSignupToken({ google }),
+        profile: { email: google.email, name: google.name, picture: google.picture },
+      };
+    }
 
     const bySub = await sql<UserRow[]>`
       ${sql.unsafe(USER_SELECT_WITH_FIRM)}
@@ -746,7 +806,7 @@ export const authService = {
     if (phone.startsWith('+91') && !/^\+91[6-9]\d{9}$/.test(phone)) {
       throw new BadRequestError('Enter a valid 10-digit Indian mobile number that uses WhatsApp.');
     }
-    if (await findByEmail(email)) {
+    if (!isTestSignupEmail(email) && await findByEmail(email)) {
       throw new ConflictError('An account with this email already exists. Sign in instead.');
     }
     await assertPhoneUnused(phone);
@@ -776,6 +836,7 @@ export const authService = {
       code: input.code,
       googleSub: `email:${claims.email}`,
     });
+    await replaceTestAccount(claims.email);
     if (await findByEmail(claims.email)) {
       throw new ConflictError('An account with this email already exists. Sign in instead.');
     }
@@ -921,6 +982,7 @@ export const authService = {
   async verifiedSignup(signupToken: string): Promise<{ google: GoogleIdentity; phone: string }> {
     const claims = verifySignupToken(signupToken);
     if (!claims.phone) throw new UnauthorizedError('Verify your WhatsApp number first.');
+    await replaceTestAccount(claims.google.email);
     if (await findByEmail(claims.google.email)) {
       throw new ConflictError('An account with this Google email already exists. Sign in with Google instead.');
     }

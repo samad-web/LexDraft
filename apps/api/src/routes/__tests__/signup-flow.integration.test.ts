@@ -20,6 +20,7 @@ vi.hoisted(() => {
     INVOICE_SELLER_ADDRESS: 'Chennai, Tamil Nadu 600044', INVOICE_SAC: '998315', INVOICE_PREFIX: 'DIF',
     WEB_PUBLIC_BASE_URL: 'https://difai.example', GOOGLE_CLIENT_IDS: 'test-client',
     BILLING_TEST_COUPON: 'difaitest', BILLING_TEST_EMAILS: 'owner91@signupflow.test',
+    SIGNUP_TEST_EMAILS: 'tester@signupflow.test', SIGNUP_TEST_PHONES: '9876577777',
   });
 });
 const otp = vi.hoisted(() => ({ last: new Map<string, string>() }));
@@ -277,6 +278,63 @@ describe('plan -> payment straight away, profile after payment (owner 2026-12-25
       gstin: '33ABCDE1234F1Z5', addressLine: 'Chamber 12, High Court Buildings', city: 'Chennai', state: 'Tamil Nadu', pincode: '600104',
     });
     expect((await firmOf(r.user.id)).name).toBe('Rao Law Chambers');
+  });
+});
+
+describe('owner test email + number sign up again and again (owner 2026-12-25)', () => {
+  const testEmail = 'tester@signupflow.test';
+  const testPhone = '+919876577777';
+  const run = Date.now().toString(36);
+  async function googleSignupVia(sub: string, email: string, phone10: string) {
+    // Same number again within the resend wait: age the earlier codes.
+    await sql()`update phone_otp_challenges set created_at = created_at - interval '2 hours' where phone = ${`+91${phone10}`}`;
+    const g = await call('POST', '/auth/google', { credential: `cred:${sub}:${email}`, intent: 'signup' });
+    if (g.status !== 200) return g;
+    const sent = await call('POST', '/auth/signup/otp/send', { signupToken: g.json.signupToken, phone: phone10 });
+    if (sent.status !== 200) return sent;
+    const ver = await call('POST', '/auth/signup/otp/verify', { signupToken: g.json.signupToken, challengeId: sent.json.challengeId, code: otp.last.get(`+91${phone10}`) });
+    if (ver.status !== 200) return ver;
+    return call('POST', '/auth/google/sign-up', { signupToken: ver.json.signupToken, role: 'solo', acceptTerms: true });
+  }
+  it('a paid test account is replaced by a fresh sign-up; other emails and numbers keep the one-account rule', async () => {
+    // First test account, paid (so it has an invoice).
+    const first = await googleSignupVia('g-test-1', testEmail, '9876577777');
+    expect(first.status).toBe(201);
+    const ob = await call('POST', '/onboarding/complete', { plan: 'advocate', cycle: 'monthly' }, first.json.token);
+    expect((await capture(orderIdOf(ob.json.checkoutUrl))).status).toBe(200);
+    const oldId = first.json.user.id as string;
+    const oldFirm = (await firmOf(oldId)).id as string;
+    expect((await sql()<any[]>`select count(*)::int as n from subscription_invoices where firm_id = ${oldFirm}::uuid`)[0].n).toBe(1);
+
+    // Sign-in page "Continue with Google" still signs the existing test account in.
+    const signin = await call('POST', '/auth/google', { credential: `cred:g-test-1:${testEmail}`, intent: 'signin' });
+    expect(signin.status).toBe(200);
+    expect(signin.json.user?.id).toBe(oldId);
+
+    // Sign up again with the same email (even another Google sub) and number.
+    const again = await googleSignupVia('g-test-2', testEmail, '9876577777');
+    expect(again.status).toBe(201);
+    expect(again.json.user.id).not.toBe(oldId);
+    expect(again.json.user.needsOnboarding).toBe(true);
+    expect((await sql()<any[]>`select count(*)::int as n from users where id = ${oldId}::uuid`)[0].n).toBe(0);
+    expect((await sql()<any[]>`select count(*)::int as n from firms where id = ${oldFirm}::uuid`)[0].n).toBe(0);
+    expect((await sql()<any[]>`select count(*)::int as n from subscription_invoices where firm_id = ${oldFirm}::uuid`)[0].n).toBe(0);
+    expect((await sql()<any[]>`select count(*)::int as n from users where lower(email) = ${testEmail}`)[0].n).toBe(1);
+    const [audit] = await sql()<any[]>`select actor_email, payload from audit_log where target_id = ${oldId}::uuid and action = 'user.delete'`;
+    expect(audit).toMatchObject({ actor_email: 'system:test-signup' });
+
+    // The test number may also sit on a different account at the same time.
+    const other = await googleSignupVia('g-test-3', `someone.else.${run}@signupflow.test`, '9876577777');
+    expect(other.status).toBe(201);
+    expect((await sql()<any[]>`select count(*)::int as n from users where phone = ${testPhone}`)[0].n).toBeGreaterThanOrEqual(2);
+
+    // Not on the lists: one account per email and per number, as before.
+    expect((await call('POST', '/auth/google', { credential: `cred:g-test-4:someone.else.${run}@signupflow.test`, intent: 'signup' })).status).toBe(409);
+    const phone10 = `98765${String(Date.now()).slice(-5)}`;
+    const plain = await googleSignupVia('g-test-5', `plain.user.${run}@signupflow.test`, phone10);
+    expect(plain.status).toBe(201);
+    const clash = await googleSignupVia('g-test-6', `plain.user2.${run}@signupflow.test`, phone10);
+    expect(clash.status).toBe(409);
   });
 });
 

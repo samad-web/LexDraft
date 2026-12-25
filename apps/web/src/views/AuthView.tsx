@@ -220,8 +220,10 @@ export function AuthView() {
   };
 
   // startTrial (declared above) calls the latest handler through this ref.
-  const handleGoogleCredential = (credential: string) => {
-    const fromSignup = tab === 'signup';
+  // asSignup: the sign-in page's "Sign up with Google" button asks for a new
+  // account too (so an owner test email starts afresh, owner 2026-12-25).
+  const handleGoogleCredential = (credential: string, asSignup = false) => {
+    const fromSignup = asSignup || tab === 'signup';
     setNoGoogleAccount(false);
     googleSignIn.mutate(
       { credential, intent: fromSignup ? 'signup' : 'signin' },
@@ -602,7 +604,7 @@ export function AuthView() {
                 Create account with name + email filled; Terms is ticked there
                 before the account is made. */}
             {googleSignInAvailable() && (
-              <div className="auth-google auth-google-signup"><GoogleButton onCredential={handleGoogleCredential} text="signup_with" shape="pill" theme="outline" logoAlignment="center" /></div>
+              <div className="auth-google auth-google-signup"><GoogleButton onCredential={(c) => handleGoogleCredential(c, true)} text="signup_with" shape="pill" theme="outline" logoAlignment="center" /></div>
             )}
             </>)}
           </div>
