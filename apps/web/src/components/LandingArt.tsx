@@ -1,112 +1,144 @@
 // =============================================================================
-// LandingArt - the landing hero's background illustration.
+// LandingArt - the landing hero's 3D animation, to the right of the headline.
 //
-// Monochrome line art in theme tokens (inverts with dark mode): a courthouse
-// with the scales of justice hung between its pillars, and the app's own
-// pieces floating in front of it - an eCourts sync chip, a drafted document
-// with its seal, the next-hearing card and a paid invoice - joined by dotted
-// threads. Sits behind the hero copy on the right and fades out to the left
-// (CSS mask) so the headline always reads cleanly.
+// "Frozen second": a clock bursts apart, time stops with a finished draft at
+// its centre, then it all rewinds (lib/frozen-second.ts, three.js). This file
+// decides when it runs and where it sits:
+//   - loaded only after the page itself has loaded, in its own chunk, so the
+//     headline and buttons never wait for it;
+//   - wide screens only (as before), never with data saver on;
+//   - measured against the headline, so it never sits under the words;
+//   - stops while it is off screen; draws one still picture under reduced
+//     motion; the space simply stays empty where WebGL is not available.
 // =============================================================================
 
+import { useEffect, useRef } from 'react';
+import type { FrozenSecond, StageLayout } from '@/lib/frozen-second';
+import { FROZEN_AT } from '@/lib/frozen-second-timeline';
+import { useReducedMotion } from '@/hooks/useReducedMotion';
+
+const WIDE = '(min-width: 901px)';
+const isDark = () => document.documentElement.dataset.theme === 'dark';
+
 export function LandingArt() {
-  return (
-    <div className="lx-art" aria-hidden>
-      <svg viewBox="0 0 760 640" preserveAspectRatio="xMaxYMid meet" focusable="false">
-        <defs>
-          <pattern id="lx-dots" width="18" height="18" patternUnits="userSpaceOnUse">
-            <circle cx="1.3" cy="1.3" r="1.3" className="lx-dot" />
-          </pattern>
-          <filter id="lx-shadow" x="-20%" y="-20%" width="140%" height="160%">
-            <feDropShadow dx="0" dy="10" stdDeviation="12" className="lx-shadow" />
-          </filter>
-        </defs>
+  const host = useRef<HTMLDivElement>(null);
+  const still = useReducedMotion();
 
-        <rect width="760" height="640" fill="url(#lx-dots)" />
+  useEffect(() => {
+    const box = host.current;
+    const hero = box?.parentElement;
+    if (!box || !hero || !window.matchMedia) return;
+    const wide = window.matchMedia(WIDE);
+    const saveData = (navigator as { connection?: { saveData?: boolean } }).connection?.saveData;
+    if (saveData) return;
 
-        {/* Courthouse */}
-        <g className="lx-faint" transform="translate(300 92)">
-          <path d="M0 96 L210 8 L420 96 Z" />
-          <path d="M26 96 H394 M14 108 H406" />
-          <circle cx="210" cy="66" r="14" />
-          <path d="M210 52 V80 M196 66 H224" />
-          {[40, 112, 266, 338].map((x) => (
-            <g key={x}>
-              <path d={`M${x - 6} 118 H${x + 30}`} />
-              <path d={`M${x} 118 V358 M${x + 8} 122 V354 M${x + 16} 122 V354 M${x + 24} 118 V358`} />
-              <path d={`M${x - 6} 358 H${x + 30}`} />
-            </g>
-          ))}
-          <path d="M-6 372 H426 M-22 388 H442 M-38 404 H458" />
-        </g>
+    let gone = false, loading = false, visible = true, raf = 0, idle = 0;
+    let stage: FrozenSecond | null = null;
+    let place: (StageLayout & { left: number; top: number }) | null = null;
+    // At least 1.5 so the shards' edges are smooth on ordinary screens too.
+    let ratio = Math.min(Math.max(window.devicePixelRatio || 1, 1.5), 2);
+    let start = 0, last = 0, slow = 0, px = 0, py = 0;
+    const cleanups: (() => void)[] = [];
 
-        {/* Scales of justice, hung between the inner pillars */}
-        <g className="lx-mid" transform="translate(510 214)">
-          <path d="M0 -4 V128" />
-          <path d="M-22 140 H22 M-34 150 H34" />
-          <path d="M-70 10 H70" />
-          <circle cx="0" cy="-8" r="5" />
-          <path d="M-70 10 L-96 72 M-70 10 L-44 72 M70 10 L44 72 M70 10 L96 72" />
-          <path d="M-102 72 Q-70 98 -38 72 Z" />
-          <path d="M38 72 Q70 98 102 72 Z" />
-        </g>
+    /** From mid-page to the window's right edge; the clock centred in the room beside the headline. */
+    const layout = () => {
+      if (!stage || !wide.matches) return;
+      const h = hero.getBoundingClientRect(), page = document.documentElement.clientWidth;
+      const left = page * 0.5, up = Math.min(90, h.top + window.scrollY), height = h.height + up + 90;
+      const words = document.createRange();
+      words.selectNodeContents(hero.querySelector('h1') ?? hero);
+      const from = Math.max(words.getBoundingClientRect().right + 20, page * 0.55), room = page - from - 10;
+      place = {
+        left: left - h.left, top: -up, width: page - left, height,
+        cx: from + room / 2 - left, cy: up + h.height / 2, radius: Math.max(90, Math.min(room / 2, (h.height + 120) * 0.44)),
+      };
+      Object.assign(box.style, { left: `${place.left}px`, top: `${place.top}px`, width: `${place.width}px`, height: `${height}px` });
+      stage.layout(place, ratio);
+      if (still) stage.render(FROZEN_AT);
+    };
 
-        {/* eCourts sync chip (top right) */}
-        <g filter="url(#lx-shadow)" transform="translate(500 34) rotate(2)">
-          <rect className="lx-card" width="232" height="58" rx="29" />
-          <circle className="lx-ink" cx="30" cy="29" r="15" />
-          <path className="lx-on-ink" d="M23 29 l5 5 l9 -10" />
-          <text className="lx-v" x="56" y="26">CNR synced</text>
-          <text className="lx-s" x="56" y="43">eCourts · 2 new orders</text>
-        </g>
+    const frame = (now: number) => {
+      raf = 0;
+      if (!stage || !visible || !wide.matches) return;
+      start ||= now;
+      // Weak graphics: draw fewer pixels rather than fewer frames.
+      if (last && now - last < 250) {
+        slow = slow * 0.95 + (now - last) * 0.05;
+        if (slow > 26 && ratio > 1 && now - start > 2500) { ratio = Math.max(1, ratio - 0.5); slow = 0; stage.layout(place!, ratio); }
+      }
+      last = now;
+      stage.render((now - start) / 1000, px, py);
+      raf = requestAnimationFrame(frame);
+    };
+    const play = () => {
+      if (!stage || still || raf || !visible) return;
+      last = 0;
+      raf = requestAnimationFrame(frame);
+    };
 
-        {/* Paid invoice chip (right, mid) */}
-        <g filter="url(#lx-shadow)" transform="translate(586 298) rotate(-3)">
-          <rect className="lx-card" width="156" height="62" rx="14" />
-          <text className="lx-k" x="16" y="24">INVOICE</text>
-          <text className="lx-v" x="16" y="46">₹ 45,000</text>
-          <rect className="lx-pill" x="98" y="32" width="44" height="20" rx="10" />
-          <text className="lx-pill-t" x="120" y="46" textAnchor="middle">PAID</text>
-        </g>
+    const load = async () => {
+      if (loading || !wide.matches) return;
+      loading = true;
+      try {
+        const [{ createFrozenSecond }] = await Promise.all([
+          import('@/lib/frozen-second'),
+          // The dial is painted with the page's serif; do not wait for ever.
+          Promise.race([document.fonts?.load('600 40px "Source Serif 4"'), new Promise((r) => setTimeout(r, 2500))]).catch(() => undefined),
+        ]);
+        if (gone) return;
+        const canvas = document.createElement('canvas');
+        stage = createFrozenSecond(canvas);
+        box.append(canvas);
+        cleanups.push(() => canvas.remove());
+      } catch {
+        return; // no WebGL, or the chunk did not arrive: the hero stands on its own
+      }
+      stage.setTheme(isDark());
+      layout();
 
-        {/* Drafted document (left of the courthouse, low) */}
-        <g filter="url(#lx-shadow)" transform="translate(316 360) rotate(-8 80 110)">
-          <path className="lx-card" d="M0 0 H128 L160 32 V226 H0 Z" />
-          <path className="lx-line" d="M128 0 V32 H160" />
-          <path className="lx-strong" d="M44 30 H116" />
-          <path className="lx-line" d="M58 44 H102" />
-          {[70, 86, 102, 118, 134, 150].map((y, i) => (
-            <path key={y} className="lx-line" d={`M18 ${y} H${i % 3 === 2 ? 100 : 142}`} />
-          ))}
-          <circle className="lx-seal" cx="42" cy="190" r="20" />
-          <circle className="lx-line" cx="42" cy="190" r="14" />
-          <path className="lx-strong" d="M35 190 l5 5 l9 -11" />
-          <path className="lx-line" d="M84 198 c8 -14 14 -14 16 -2 c2 10 8 10 14 -4 c3 -6 8 -6 12 0" />
-          <path className="lx-line" d="M82 208 H140" />
-        </g>
+      const sized = new ResizeObserver(layout);
+      sized.observe(hero);
+      sized.observe(document.documentElement);
+      const seen = new IntersectionObserver(([e]) => { visible = !!e?.isIntersecting; play(); });
+      seen.observe(box);
+      // Repaint inside the same task, so the theme switch's snapshot is right.
+      let dark = isDark();
+      const themed = new MutationObserver(() => {
+        if (dark === isDark()) return;
+        dark = isDark();
+        stage?.setTheme(dark);
+        stage?.render(still ? FROZEN_AT : start ? (performance.now() - start) / 1000 : 0, px, py);
+      });
+      themed.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+      const point = (e: PointerEvent) => {
+        if (!place || e.pointerType === 'touch') return;
+        const b = box.getBoundingClientRect();
+        px = (e.clientX - b.left - place.cx) / place.radius;
+        py = -(e.clientY - b.top - place.cy) / place.radius;
+      };
+      if (!still) window.addEventListener('pointermove', point, { passive: true });
+      cleanups.push(() => { sized.disconnect(); seen.disconnect(); themed.disconnect(); window.removeEventListener('pointermove', point); });
+      box.classList.add('on');
+      play();
+    };
 
-        {/* Next-hearing card (bottom right) */}
-        <g filter="url(#lx-shadow)" transform="translate(512 486) rotate(1.5)">
-          <rect className="lx-card" width="226" height="90" rx="16" />
-          <rect className="lx-ink" x="16" y="18" width="44" height="54" rx="10" />
-          <text className="lx-chip-m" x="38" y="38" textAnchor="middle">OCT</text>
-          <text className="lx-chip-d" x="38" y="61" textAnchor="middle">27</text>
-          <text className="lx-k" x="76" y="34">NEXT HEARING</text>
-          <text className="lx-v" x="76" y="53">10:30 · Court 4</text>
-          <text className="lx-s" x="76" y="70">High Court of Madras</text>
-        </g>
+    const soon = () => { idle = window.setTimeout(() => void load(), 300); };
+    if (document.readyState === 'complete') soon();
+    else window.addEventListener('load', soon, { once: true });
+    const widened = () => { void load(); play(); };
+    wide.addEventListener('change', widened);
 
-        {/* Threads */}
-        <path className="lx-thread" d="M470 470 C 500 520, 500 530, 512 530" />
-        <path className="lx-thread" d="M616 92 C 640 160, 680 230, 664 298" />
-        <circle className="lx-node" cx="470" cy="470" r="4" />
-        <circle className="lx-node" cx="616" cy="92" r="4" />
+    return () => {
+      gone = true;
+      window.removeEventListener('load', soon);
+      wide.removeEventListener('change', widened);
+      clearTimeout(idle);
+      cancelAnimationFrame(raf);
+      box.classList.remove('on');
+      stage?.dispose();
+      cleanups.forEach((f) => f());
+    };
+  }, [still]);
 
-        {/* Sparkles */}
-        <path className="lx-spark" d="M452 64 v14 M445 71 h14" />
-        <path className="lx-spark" d="M740 420 v10 M735 425 h10" />
-        <path className="lx-spark" d="M290 300 v10 M285 305 h10" />
-      </svg>
-    </div>
-  );
+  return <div className="lx-art" ref={host} aria-hidden />;
 }

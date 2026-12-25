@@ -4707,34 +4707,10 @@ a:hover .adv-alert-btn, button:hover .adv-alert-btn, .adv-alert-btn:hover { filt
 /* ---------- LANDING hero background art (components/LandingArt.tsx) ---------- */
 .lx-hero { position: relative; isolation: isolate; }
 .lx-hero-copy { position: relative; z-index: 1; }
-.lx-art {
-  position: absolute; z-index: 0; pointer-events: none;
-  top: -48px; bottom: -48px; right: calc(-1 * clamp(16px, 4vw, 48px)); width: min(66%, 820px);
-  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 34%, #000 100%);
-          mask-image: linear-gradient(90deg, transparent 0%, #000 34%, #000 100%);
-}
-.lx-art svg { width: 100%; height: 100%; display: block; }
-.lx-art svg * { vector-effect: non-scaling-stroke; }
-.lx-dot { fill: var(--text-primary); opacity: 0.08; }
-.lx-shadow { flood-color: var(--text-primary); flood-opacity: 0.10; }
-.lx-faint { fill: none; stroke: var(--text-primary); stroke-width: 1.4; opacity: 0.16; stroke-linecap: round; stroke-linejoin: round; }
-.lx-mid { fill: none; stroke: var(--text-primary); stroke-width: 1.6; opacity: 0.34; stroke-linecap: round; stroke-linejoin: round; }
-.lx-card { fill: var(--bg-surface); stroke: var(--border-default); stroke-width: 1.2; }
-.lx-ink { fill: var(--text-primary); }
-.lx-on-ink { fill: none; stroke: var(--bg-surface); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
-.lx-line { fill: none; stroke: var(--text-primary); stroke-width: 1.5; opacity: 0.32; stroke-linecap: round; }
-.lx-strong { fill: none; stroke: var(--text-primary); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
-.lx-seal { fill: none; stroke: var(--text-primary); stroke-width: 2; }
-.lx-pill { fill: var(--text-primary); }
-.lx-pill-t { font: 700 9.5px var(--font-sans); letter-spacing: 0.08em; fill: var(--bg-surface); }
-.lx-k { font: 600 9.5px var(--font-mono); letter-spacing: 0.14em; fill: var(--text-tertiary); }
-.lx-v { font: 600 15px var(--font-sans); fill: var(--text-primary); }
-.lx-s { font: 500 11.5px var(--font-sans); fill: var(--text-secondary); }
-.lx-chip-m { font: 700 9.5px var(--font-sans); letter-spacing: 0.08em; fill: var(--bg-surface); }
-.lx-chip-d { font: 700 20px var(--font-display); fill: var(--bg-surface); }
-.lx-thread { fill: none; stroke: var(--text-primary); stroke-width: 1.4; stroke-dasharray: 2 7; stroke-linecap: round; opacity: 0.45; }
-.lx-node { fill: var(--text-primary); opacity: 0.7; }
-.lx-spark { stroke: var(--text-primary); stroke-width: 1.6; stroke-linecap: round; opacity: 0.35; }
+/* Position and size are set by the component, beside the measured headline. */
+.lx-art { position: absolute; z-index: 0; pointer-events: none; opacity: 0; transition: opacity 0.9s ease; }
+.lx-art.on { opacity: 1; }
+.lx-art canvas { width: 100%; height: 100%; display: block; }
 @media (max-width: 900px) { .lx-art { display: none; } }
 
 /* ---------- THEME SWITCH ANIMATION (lib/theme-transition.ts) ---------- */
