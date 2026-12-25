@@ -1,0 +1,71 @@
+# Builds the api and web images on GitHub, so the small shared VPS only
+# downloads and restarts them (owner 2026-12-25; the VPS is CPU-limited and
+# took 45 min to build the api). The server side is scripts/server/difai-ship.block.sh.
+#
+# Runs on every push to a deploy/ branch. Images are tagged with the full
+# commit id, and the server only accepts the exact commit it was asked for.
+name: images
+
+on:
+  push:
+    branches: ['deploy/**']
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: images-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # 'false' = build only, publish nothing. Set to 'true' once the owner has
+  # settled who may download the images.
+  PUBLISH: 'false'
+  REGISTRY: ghcr.io/samad-web
+
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [api, web]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - if: env.PUBLISH == 'true'
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Build
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: apps/${{ matrix.app }}/Dockerfile
+          platforms: linux/amd64
+          provenance: false
+          load: true
+          tags: ${{ env.REGISTRY }}/lexdraft-${{ matrix.app }}:${{ github.sha }}
+          # Public id (it ships in the site's JavaScript); same one as the live site.
+          build-args: |
+            VITE_API_URL=
+            VITE_GOOGLE_CLIENT_ID=252921963536-lukil8l013rukogoaeqe20uq83vvcjgv.apps.googleusercontent.com
+          cache-from: type=gha,scope=${{ matrix.app }}
+          cache-to: type=gha,scope=${{ matrix.app }},mode=max
+      - name: Check the image
+        env:
+          IMG: ${{ env.REGISTRY }}/lexdraft-${{ matrix.app }}:${{ github.sha }}
+        run: |
+          docker image inspect -f 'size {{.Size}}' "$IMG"
+          if [ '${{ matrix.app }}' = web ]; then
+            docker run --rm --entrypoint sh "$IMG" -c 'test -f /usr/share/nginx/html/index.html && grep -rlq apps.googleusercontent.com /usr/share/nginx/html/assets'
+          else
+            docker run --rm --entrypoint sh "$IMG" -c 'test -f dist/index.js && test -f dist/scripts/migrate.js && ls migrations | tail -1 && soffice --version && lexdraft-chromium --version'
+          fi
+      - name: Publish
+        if: env.PUBLISH == 'true'
+        run: docker push "${{ env.REGISTRY }}/lexdraft-${{ matrix.app }}:${{ github.sha }}"

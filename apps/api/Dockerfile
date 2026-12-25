@@ -66,7 +66,9 @@ RUN pnpm --filter @lexdraft/api build
 # carries only what `node dist/index.js` actually requires. `pnpm deploy`
 # emits a self-contained directory with a flat (non-symlinked) node_modules,
 # so the runner stage doesn't need pnpm or the rest of the workspace.
-RUN pnpm --filter @lexdraft/api deploy --prod /deploy
+# Same store cache as the deps stage, so packages aren't downloaded a second time.
+RUN --mount=type=cache,id=pnpm-store,target=/root/.local/share/pnpm/store \
+    pnpm --filter @lexdraft/api deploy --prod /deploy
 
 # ─── Stage 3: runner ──────────────────────────────────────────────────
 # Slim production image. No pnpm, no TypeScript, no source - just the
