@@ -38,6 +38,9 @@ export function LandingArt() {
     // At least 1.5 so the shards' edges are smooth on ordinary screens too.
     let ratio = Math.min(Math.max(window.devicePixelRatio || 1, 1.5), 2);
     let start = 0, last = 0, slow = 0, px = 0, py = 0;
+    /** When the scene was put on hold for a theme switch, 0 while it runs. */
+    let held = 0;
+    const seconds = () => (start ? ((held || performance.now()) - start) / 1000 : 0);
     const cleanups: (() => void)[] = [];
 
     /** From mid-page to the window's right edge; the clock centred in the room beside the headline. */
@@ -55,12 +58,21 @@ export function LandingArt() {
       Object.assign(box.style, { left: `${place.left}px`, top: `${place.top}px`, width: `${place.width}px`, height: `${height}px` });
       stage.layout(place, ratio);
       if (still) stage.render(FROZEN_AT);
+      else if (held) stage.render(seconds(), px, py);
     };
 
     const frame = (now: number) => {
       raf = 0;
       if (!stage || !visible || !wide.matches) return;
       start ||= now;
+      // The page-turn between themes needs the whole graphics chip: hold the
+      // scene still under it (lib/theme-transition.ts sets the class).
+      if (document.documentElement.classList.contains('theme-vt')) {
+        held ||= now;
+        raf = requestAnimationFrame(frame);
+        return;
+      }
+      if (held) { start += now - held; held = last = 0; }
       // Weak graphics: draw fewer pixels rather than fewer frames.
       if (last && now - last < 250) {
         slow = slow * 0.95 + (now - last) * 0.05;
@@ -107,7 +119,7 @@ export function LandingArt() {
         if (dark === isDark()) return;
         dark = isDark();
         stage?.setTheme(dark);
-        stage?.render(still ? FROZEN_AT : start ? (performance.now() - start) / 1000 : 0, px, py);
+        stage?.render(still ? FROZEN_AT : seconds(), px, py);
       });
       themed.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
       const point = (e: PointerEvent) => {

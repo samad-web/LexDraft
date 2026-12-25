@@ -17,7 +17,7 @@ import {
   ShaderMaterial, Shape, SRGBColorSpace, TetrahedronGeometry, Vector2, Vector3, WebGLRenderer,
   type Material, type Texture,
 } from 'three';
-import { ICON } from '@/components/brand/Logo';
+import { ICON, IFAI, IFAI_DX } from '@/components/brand/Logo';
 import { burstAt, clamp, LOOP, seg } from './frozen-second-timeline';
 
 const { sin, cos, PI, max, min, hypot, floor, pow } = Math;
@@ -29,7 +29,9 @@ const R = 1.78; // porcelain dial radius
 const HIT: [number, number] = [0.42, 0.5]; // where the crack starts
 const DIAL_PX = 1536;
 const ROMAN = ['XII', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'];
-const LINE_WIDTHS = [1, 0.95, 1, 0.6, 1, 0.97, 0.9, 1, 0.5];
+const LINE_WIDTHS = [1, 0.95, 0.6];
+/** Written on the draft, under the DifAi logo. */
+const PROMISE = ['Drafting', 'that defies', 'the clock.'];
 
 type Look = { color?: number; metalness: number; roughness: number; clearcoat?: number; emissive?: number };
 type P2 = [number, number];
@@ -157,9 +159,25 @@ function drawDraft(c: CanvasRenderingContext2D, w: number, h: number) {
   c.fillStyle = '#ffffff';
   c.fillRect(0, 0, w, h);
   c.fillStyle = '#0a0a0a';
-  c.fillRect(w * 0.28, h * 0.09, w * 0.44, h * 0.022);
-  c.globalAlpha = 0.75;
-  for (let i = 0; i < 14; i++) c.fillRect(w * 0.12, h * (0.18 + i * 0.044), w * 0.76 * LINE_WIDTHS[i % 9]!, h * 0.011);
+  c.save();
+  const k = (w * 0.44) / 272.32; // the wordmark is 272.32 units wide
+  c.translate(w * 0.1, h * 0.08);
+  c.scale(k, k);
+  c.fill(new Path2D(ICON.frame), 'evenodd');
+  for (const d of [...ICON.lines, ICON.cursor]) c.fill(new Path2D(d));
+  c.translate(IFAI_DX, 0);
+  for (const d of IFAI) c.fill(new Path2D(d));
+  c.restore();
+  // The widest line fills the text column, whichever font the browser has.
+  const font = (px: number) => `700 ${px}px "Source Serif 4", Georgia, serif`;
+  c.font = font(100);
+  const size = (w * 0.8 * 100) / max(...PROMISE.map((l) => c.measureText(l).width));
+  c.font = font(size);
+  c.textAlign = 'left';
+  c.textBaseline = 'alphabetic';
+  PROMISE.forEach((l, i) => c.fillText(l, w * 0.1, h * 0.375 + i * size * 1.04));
+  c.globalAlpha = 0.6;
+  LINE_WIDTHS.forEach((l, i) => c.fillRect(w * 0.1, h * (0.73 + i * 0.042), w * 0.8 * l, h * 0.011));
   c.globalAlpha = 1;
   c.beginPath();
   c.arc(w * 0.76, h * 0.87, w * 0.075, 0, TAU);
@@ -243,12 +261,20 @@ export function createFrozenSecond(canvas: HTMLCanvasElement): FrozenSecond {
     tex.anisotropy = 8;
     return { tex, ctx: el.getContext('2d')! };
   };
-  const dial = paint(DIAL_PX, DIAL_PX), draft = paint(768, 1024);
+  // Both dials are painted and uploaded now, so a theme switch only swaps them.
+  const face = (dark: boolean) => {
+    const d = paint(DIAL_PX, DIAL_PX);
+    drawDial(d.ctx, dark);
+    renderer.initTexture(d.tex);
+    return d.tex;
+  };
+  const dialLight = face(false), dialDark = face(true);
+  const draft = paint(768, 1024);
   drawDraft(draft.ctx, 768, 1024);
   const chrome = material({ color: 0x4a4a4d, metalness: 1, roughness: 0.14 }, { color: 0xffffff, metalness: 1, roughness: 0.1 });
   const steel = material({ color: 0xd2d2d4, metalness: 1, roughness: 0.24 }, { color: 0x8d8d92, metalness: 1, roughness: 0.26 });
   const ink = material({ color: 0x070707, metalness: 0.1, roughness: 0.28, clearcoat: 1 }, { color: 0xffffff, metalness: 0, roughness: 0.35, clearcoat: 0.6, emissive: 0x3a3a3a });
-  const glaze = material({ metalness: 0, roughness: 0.3, clearcoat: 1 }, { metalness: 0.1, roughness: 0.3, clearcoat: 1 }, dial.tex);
+  const glaze = material({ metalness: 0, roughness: 0.3, clearcoat: 1 }, { metalness: 0.1, roughness: 0.3, clearcoat: 1 }, dialLight);
   const broken = material({ color: 0x8e8e92, metalness: 0.9, roughness: 0.22 }, { color: 0xffffff, metalness: 0.9, roughness: 0.2 });
   const paper = material({ metalness: 0, roughness: 0.55, clearcoat: 0.2 }, { metalness: 0, roughness: 0.5, clearcoat: 0.3 }, draft.tex);
 
@@ -300,8 +326,8 @@ export function createFrozenSecond(canvas: HTMLCanvasElement): FrozenSecond {
   const specks = Array.from({ length: DUST }, () => {
     const g = rnd() * TAU, r = 1 + pow(rnd(), 0.8) * 1.25;
     const x = HIT[0] * 0.4 + cos(g) * r, y = HIT[1] * 0.4 + sin(g) * r, z = (rnd() - 0.4) * 2.4;
-    // Nothing floats in front of the draft.
-    return { x, y, z: Math.abs(x) < 1.15 && Math.abs(y) < 1.3 ? -Math.abs(z) : z, size: 0.3 + rnd() * 1.1, turn: rnd() * 6 };
+    // Nothing floats in front of the draft, also when the scene is turned.
+    return { x, y, z: Math.abs(x) < 1.9 && Math.abs(y) < 1.7 ? -Math.abs(z) : z, size: 0.3 + rnd() * 1.1, turn: rnd() * 6 };
   });
 
   // Soft floor shadow (light theme) or back light (dark theme), with a little
@@ -336,9 +362,7 @@ export function createFrozenSecond(canvas: HTMLCanvasElement): FrozenSecond {
         m.roughness = k.roughness;
         m.clearcoat = k.clearcoat ?? 0;
       }
-      dial.ctx.setTransform(1, 0, 0, 1, 0, 0);
-      drawDial(dial.ctx, dark);
-      dial.tex.needsUpdate = true;
+      glaze.map = dark ? dialDark : dialLight;
       scene.environment = env[dark ? 1 : 0]!.texture;
       scene.environmentIntensity = dark ? 1.35 : 1;
       key.intensity = dark ? 1.8 : 2.1;
@@ -400,7 +424,8 @@ export function createFrozenSecond(canvas: HTMLCanvasElement): FrozenSecond {
     dispose() {
       disposeTree(scene);
       env.forEach((e) => e.dispose());
-      dial.tex.dispose();
+      dialLight.dispose();
+      dialDark.dispose();
       draft.tex.dispose();
       renderer.dispose();
       renderer.forceContextLoss();
