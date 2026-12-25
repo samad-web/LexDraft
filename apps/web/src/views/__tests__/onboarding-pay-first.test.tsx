@@ -1,0 +1,86 @@
+/**
+ * Owner 2026-12-25: "after plan choosing straightly it should go to the
+ * payment". The plan screen's button goes to payment; practice + ID details
+ * are asked after payment on /finish-profile, saved to the same columns the
+ * superadmin user details show.
+ */
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import type { ReactNode } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { MemoryRouter } from 'react-router-dom';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { OnboardingProfile } from '@lexdraft/types';
+import { OnboardingView } from '../OnboardingView';
+
+const store = new Map<string, string>();
+beforeEach(() => {
+  vi.stubGlobal('localStorage', {
+    getItem: (k: string) => store.get(k) ?? null,
+    setItem: (k: string, v: string) => void store.set(k, v),
+    removeItem: (k: string) => void store.delete(k),
+  });
+});
+afterEach(() => { store.clear(); vi.unstubAllGlobals(); });
+
+const src = (p: string) => readFileSync(resolve(__dirname, '../..', p), 'utf8');
+
+function render(el: ReactNode, path = '/onboarding', profile?: OnboardingProfile) {
+  const qc = new QueryClient({ defaultOptions: { queries: { retry: false, enabled: false } } });
+  if (profile) qc.setQueryData(['onboarding-profile'], profile);
+  return renderToStaticMarkup(<QueryClientProvider client={qc}><MemoryRouter initialEntries={[path]}>{el}</MemoryRouter></QueryClientProvider>);
+}
+
+describe('sign-up: plan -> payment', () => {
+  it('the plan screen button goes to payment, with no practice or ID step before it', () => {
+    store.set('difai-plan-pick', JSON.stringify({ plan: 'advocate', at: Date.now() }));
+    const html = render(<OnboardingView />);
+    expect(html).toContain('Continue to payment');
+    expect(html).toContain('Step 1 of 3');
+    expect(html).toContain('>Payment<');
+    expect(html).toContain('Practice and ID details, after payment');
+    expect(html).not.toContain('Upload your');
+    expect(html).not.toContain('Primary court');
+  });
+
+  it('Chambers / Firm ask the firm name on the plan screen (the server needs it before payment)', () => {
+    store.set('difai-plan-pick', JSON.stringify({ plan: 'chambers', at: Date.now() }));
+    const html = render(<OnboardingView />);
+    expect(html).toContain('id="onb-firm0"');
+    expect(html).toContain('Enter your firm name');
+  });
+
+  it('the plan call sends only plan, cycle, kind and firm / college', () => {
+    const view = src('views/OnboardingView.tsx');
+    const finish = view.slice(view.indexOf('const finish = () => {'), view.indexOf('const saveDetails'));
+    expect(finish).not.toMatch(/idDocument|gstin|addressLine|primaryCourt|practiceAreas/);
+    expect(view).toContain("if (step === 0) { finish(); return; } // plan -> payment (owner 2026-12-25)");
+  });
+});
+
+describe('after payment: /finish-profile', () => {
+  const base: OnboardingProfile = { accountType: 'advocate', hasIdDocument: false, complete: false, firm: 'Asha Rao (Solo)', city: 'Chennai' };
+
+  it('shows the practice step first, with Skip for now', () => {
+    const html = render(<OnboardingView mode="profile" />, '/finish-profile', base);
+    expect(html).toContain('Finish your profile');
+    expect(html).toContain('Step 1 of 2');
+    expect(html).toContain('Tell us about your practice');
+    // Prefill runs in an effect (checked in the browser run); the code is wired:
+    expect(src('views/OnboardingView.tsx')).toContain("setFirm(p.firm ?? '');");
+    expect(html).toContain('Skip for now');
+    expect(html).not.toContain('Continue to payment');
+  });
+
+  it('saves through POST /onboarding/profile and every route reaches it', () => {
+    expect(src('hooks/useBilling.ts')).toContain("api.post<OnboardingProfile>('/onboarding/profile', body)");
+    const app = src('App.tsx');
+    expect(app).toContain("if (location.pathname === '/finish-profile') {");
+    expect(app).toContain('<OnboardingView mode="profile" />');
+    expect(app).toContain("'/finish-profile?from=payment'");
+    expect(app).toContain('<FinishProfileBanner enabled={!actAs && !isAdminRoute} />');
+    expect(src('views/BillingView.tsx')).toContain("navigate('/finish-profile', { replace: true })");
+    expect(src('../nginx.conf')).toMatch(/\|finish-profile\|/);
+  });
+});

@@ -50,6 +50,43 @@ onboardingRouter.post('/upload', async (req, res, next) => {
   }
 });
 
+// After payment (owner 2026-12-25): practice + verification details on
+// /finish-profile. Same fields as the onboarding steps; all optional.
+const Profile = z.object({
+  firm: z.string().max(200).optional(),
+  enrolment: z.string().max(80).optional(),
+  primaryCourt: z.string().max(160).optional(),
+  practiceAreas: z.string().max(280).optional(),
+  city: z.string().max(120).optional(),
+  state: z.string().max(80).optional(),
+  college: z.string().max(200).optional(),
+  studyYear: z.string().max(40).optional(),
+  teamSize: z.string().max(40).optional(),
+  idDocumentType: z.enum(['bar_council_id', 'enrolment_certificate', 'student_id', 'aadhaar', 'pan']).optional(),
+  idDocumentNumber: z.string().max(60).optional(),
+  idDocumentKey: z.string().max(300).optional(),
+  gstin: z.string().max(20).optional(),
+  addressLine: z.string().max(300).optional(),
+  pincode: z.string().max(12).optional(),
+}).strict();
+
+onboardingRouter.get('/profile', async (req, res, next) => {
+  try {
+    res.json(await onboardingService.getProfile(req.user!.id));
+  } catch (err) {
+    next(err);
+  }
+});
+
+onboardingRouter.post('/profile', async (req, res, next) => {
+  try {
+    const body = Profile.parse(req.body);
+    res.json(await onboardingService.saveProfile(req.user!.id, body));
+  } catch (err) {
+    next(err);
+  }
+});
+
 onboardingRouter.post('/complete', async (req, res, next) => {
   try {
     const body = Complete.parse(req.body);

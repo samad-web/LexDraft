@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type {
-  AiQuotaStatus, BillingCheckoutRequest, BillingStateResponse, OnboardingCompleteRequest, OnboardingCompleteResponse,
+  AiQuotaStatus, BillingCheckoutRequest, BillingStateResponse, OnboardingCompleteRequest, OnboardingCompleteResponse, OnboardingProfile, OnboardingProfileRequest,
   SubscriptionInvoice,
 } from '@lexdraft/types';
 import { api } from '@/lib/api';
@@ -78,5 +78,23 @@ export function useCompleteOnboarding() {
       if (token) setSession(r.user, token);
       void qc.invalidateQueries();
     },
+  });
+}
+
+/** Practice + ID details asked after payment on /finish-profile (owner 2026-12-25). */
+export function useOnboardingProfile(enabled = true) {
+  return useQuery({
+    queryKey: ['onboarding-profile'],
+    queryFn: () => api.get<OnboardingProfile>('/onboarding/profile'),
+    enabled,
+    staleTime: 60_000,
+  });
+}
+
+export function useSaveOnboardingProfile() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (body: OnboardingProfileRequest) => api.post<OnboardingProfile>('/onboarding/profile', body),
+    onSuccess: (p) => qc.setQueryData(['onboarding-profile'], p),
   });
 }

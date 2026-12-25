@@ -8,7 +8,7 @@ import { CreditMeter } from '@/components/DraftMeter';
 import { BriefPacks } from '@/components/BriefPacks';
 import { MunshiPanel } from '@/components/MunshiPanel';
 import { GetTheApp } from '@/components/GetTheApp';
-import { downloadSubscriptionInvoice, useBilling, useStartCheckout, useSubscriptionInvoices } from '@/hooks/useBilling';
+import { downloadSubscriptionInvoice, useBilling, useStartCheckout, useSubscriptionInvoices, useOnboardingProfile } from '@/hooks/useBilling';
 import { isNativeApp } from '@/lib/google';
 import { NATIVE_COPY } from '@/lib/play-policy';
 
@@ -128,6 +128,12 @@ export function BillingView() {
 
   const current = data ? currentPlanId(data.current) : null;
   const paid = !!data?.current.subscribed && data.current.planStatus === 'active';
+  // First payment done: practice + ID details next (owner 2026-12-25).
+  const backFromPay = returned === 'done' || returned === 'paid';
+  const profile = useOnboardingProfile(backFromPay && !native);
+  useEffect(() => {
+    if (backFromPay && paid && profile.data && !profile.data.complete) navigate('/finish-profile', { replace: true });
+  }, [backFromPay, paid, profile.data, navigate]);
 
   useEffect(() => {
     if (!waiting) return;

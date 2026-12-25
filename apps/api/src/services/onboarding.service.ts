@@ -1,4 +1,4 @@
-import type { OnboardingCompleteRequest, OnboardingCompleteResponse } from '@lexdraft/types';
+import type { OnboardingCompleteRequest, OnboardingCompleteResponse, OnboardingProfile, OnboardingProfileRequest } from '@lexdraft/types';
 import { db } from '../db/client';
 import { FREE_PLAN_ENDS_AT } from '../lib/free-plan';
 import { isPaidPlan, PLANS } from '../lib/plans';
@@ -38,7 +38,88 @@ function ownKey(firmId: string, key: string | undefined): string | null {
   return key && key.startsWith(`onboarding/${firmId}/`) ? key : null;
 }
 
+const GSTIN_RE = /^\d{2}[A-Z]{5}\d{4}[A-Z][A-Z\d]Z[A-Z\d]$/;
+
+type ProfileRow = {
+  firm_id: string | null; account_type: OnboardingProfile['accountType']; firm_name: string | null;
+  enrolment: string | null; primary_court: string | null; practice_areas: string | null; city: string | null; state: string | null;
+  college: string | null; study_year: string | null; team_size: string | null; id_document_type: string | null;
+  id_document_number: string | null; has_id_document: boolean; gstin: string | null; address_line: string | null; pincode: string | null;
+};
+
+async function profileRow(userId: string): Promise<ProfileRow> {
+  const sql = db();
+  if (!sql) throw new HttpError(503, 'Profile needs the database.');
+  const [r] = await sql<ProfileRow[]>`
+    select u.firm_id, u.account_type, f.name as firm_name, u.enrolment, u.primary_court, u.practice_areas, u.city, u.state,
+           u.college, u.study_year, u.team_size, u.id_document_type, u.id_document_number,
+           (u.id_document_key is not null) as has_id_document, u.gstin, u.address_line, u.pincode
+    from users u left join firms f on f.id = u.firm_id where u.id = ${userId}::uuid
+  `;
+  if (!r) throw new NotFoundError('User not found');
+  return r;
+}
+
+const n = (v: string | null) => v ?? undefined;
+
 export const onboardingService = {
+  /** Details for /finish-profile, prefilled from what is already saved. */
+  async getProfile(userId: string): Promise<OnboardingProfile> {
+    const r = await profileRow(userId);
+    return {
+      accountType: r.account_type,
+      firm: n(r.firm_name), enrolment: n(r.enrolment), primaryCourt: n(r.primary_court), practiceAreas: n(r.practice_areas),
+      city: n(r.city), state: n(r.state), college: n(r.college), studyYear: n(r.study_year), teamSize: n(r.team_size),
+      idDocumentType: n(r.id_document_type) as OnboardingProfile['idDocumentType'], idDocumentNumber: n(r.id_document_number),
+      hasIdDocument: r.has_id_document, gstin: n(r.gstin), addressLine: n(r.address_line), pincode: n(r.pincode),
+      // Invited members and older accounts (no account_type) are never asked.
+      complete: !r.account_type || !!r.id_document_number,
+    };
+  },
+
+  /**
+   * Saves practice + verification details after payment (same columns as
+   * complete(), read by the superadmin user details). Only fields sent are
+   * changed; a blank field never wipes a saved value.
+   */
+  async saveProfile(userId: string, input: OnboardingProfileRequest): Promise<OnboardingProfile> {
+    const sql = db();
+    if (!sql) throw new HttpError(503, 'Profile needs the database.');
+    const r = await profileRow(userId);
+    if (!r.firm_id) throw new BadRequestError('Your account is not attached to a practice.');
+    if (!r.account_type) throw new BadRequestError('Your practice owner keeps these details.');
+    const student = r.account_type === 'student';
+    const gstin = clean(input.gstin)?.toUpperCase() ?? null;
+    if (gstin && !GSTIN_RE.test(gstin)) throw new BadRequestError('Enter a valid GSTIN or leave it empty.');
+    const pincode = clean(input.pincode);
+    if (pincode && !/^\d{6}$/.test(pincode)) throw new BadRequestError('Enter a valid 6-digit pincode.');
+    const docNumber = clean(input.idDocumentNumber)?.replace(/\s/g, '').toUpperCase() ?? null;
+    const firmName = clean(input.firm);
+    await sql.begin(async (tx) => {
+      if (firmName && !student) await tx`update firms set name = ${firmName} where id = ${r.firm_id}::uuid`;
+      await tx`
+        update users set
+          enrolment = coalesce(${student ? null : clean(input.enrolment)?.replace(/\s/g, '').toUpperCase() ?? null}, enrolment),
+          primary_court = coalesce(${student ? null : clean(input.primaryCourt)}, primary_court),
+          practice_areas = coalesce(${clean(input.practiceAreas)}, practice_areas),
+          city = coalesce(${clean(input.city)}, city),
+          state = coalesce(${clean(input.state)}, state),
+          college = coalesce(${student ? clean(input.college) : null}, college),
+          study_year = coalesce(${student ? clean(input.studyYear) : null}, study_year),
+          team_size = coalesce(${r.account_type === 'firm' ? clean(input.teamSize) : null}, team_size),
+          id_document_type = coalesce(${input.idDocumentType ?? null}, id_document_type),
+          id_document_number = coalesce(${docNumber}, id_document_number),
+          id_document_key = coalesce(${ownKey(r.firm_id!, input.idDocumentKey)}, id_document_key),
+          gstin = coalesce(${student ? null : gstin}, gstin),
+          address_line = coalesce(${clean(input.addressLine)}, address_line),
+          pincode = coalesce(${pincode}, pincode)
+        where id = ${userId}::uuid
+      `;
+    });
+    invalidatePermissionsCache(userId);
+    return onboardingService.getProfile(userId);
+  },
+
   /** Practice logo (step 2) or ID document (step 3), sent as base64. */
   async upload(userId: string, input: { kind: 'logo' | 'id'; contentType: string; dataBase64: string }): Promise<{ key: string }> {
     const sql = db();

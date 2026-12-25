@@ -1406,6 +1406,20 @@ export interface OnboardingCompleteResponse {
   checkoutError?: string;
 }
 
+/** Practice + verification details, asked after payment on /finish-profile
+ *  (owner 2026-12-25: plan -> payment straight away). Same columns as the
+ *  onboarding steps, shown in the superadmin user details. */
+export type OnboardingProfileRequest = Pick<OnboardingCompleteRequest,
+  'firm' | 'enrolment' | 'primaryCourt' | 'practiceAreas' | 'city' | 'state' | 'college' | 'studyYear' | 'teamSize'
+  | 'idDocumentType' | 'idDocumentNumber' | 'idDocumentKey' | 'gstin' | 'addressLine' | 'pincode'>;
+
+export interface OnboardingProfile extends Omit<OnboardingProfileRequest, 'idDocumentKey'> {
+  accountType: 'advocate' | 'student' | 'firm' | null;
+  hasIdDocument: boolean;
+  /** False for a self sign-up owner who has not given an ID document number yet. */
+  complete: boolean;
+}
+
 /** One superadmin switch for the free launch plan. */
 export interface FreePlanSwitchState {
   key: 'team_chat' | 'analytics' | 'limitation' | 'co_counsel';

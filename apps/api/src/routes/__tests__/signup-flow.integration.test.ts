@@ -64,6 +64,7 @@ import { requireAuth } from '../../middleware/auth';
 import { requireActivePlan } from '../../middleware/requireActivePlan';
 import { errorHandler } from '../../middleware/error';
 import { authService } from '../../services/auth.service';
+import { adminService } from '../../services/admin.service';
 import { creditService } from '../../services/credit.service';
 import { paymentsEnabled } from '../../services/billing.service';
 import { invalidatePlanStatusCache } from '../../services/plan-status.service';
@@ -239,6 +240,43 @@ describe('sign-up -> onboarding -> payment -> app (Advocate)', () => {
     orders.get(orderId)!.amount = 100; // tampered
     expect((await capture(orderId)).status).toBe(200);
     expect((await firmOf(r.user.id)).plan_status).toBe('trial');
+  });
+});
+
+describe('plan -> payment straight away, profile after payment (owner 2026-12-25)', () => {
+  it('pays with only the plan, then /onboarding/profile saves practice + ID details the superadmin sees', async () => {
+    const r = await serviceSignup(61, 'solo');
+    // Unpaid accounts see an empty, incomplete profile.
+    const p0 = await call('GET', '/onboarding/profile', undefined, r.token);
+    expect(p0.status).toBe(200);
+    // Plan only -> checkout (no practice or ID step before payment).
+    const ob = await call('POST', '/onboarding/complete', { plan: 'advocate', cycle: 'monthly' }, r.token);
+    expect(ob.status).toBe(200);
+    expect((await capture(orderIdOf(ob.json.checkoutUrl))).status).toBe(200);
+    expect((await probe(r.token)).status).toBe(200);
+    // After payment complete() refuses, profile is the way in.
+    const before = await call('GET', '/onboarding/profile', undefined, r.token);
+    expect(before.json).toMatchObject({ accountType: 'advocate', complete: false, hasIdDocument: false });
+    expect((await call('POST', '/onboarding/profile', { gstin: 'NOTAGSTIN' }, r.token)).status).toBe(400);
+    expect((await call('POST', '/onboarding/profile', { sneaky: 1 }, r.token)).status).toBe(400);
+    const saved = await call('POST', '/onboarding/profile', {
+      firm: 'Rao Law Chambers', primaryCourt: 'Madras High Court', practiceAreas: 'Civil, Property',
+      idDocumentType: 'bar_council_id', idDocumentNumber: 'ms / 1234 / 2018', enrolment: 'ms/1234/2018',
+      idDocumentKey: 'onboarding/someone-elses-firm/id-1.pdf',
+      gstin: '33abcde1234f1z5', addressLine: 'Chamber 12, High Court Buildings', city: 'Chennai', state: 'Tamil Nadu', pincode: '600104',
+    }, r.token);
+    expect(saved.status).toBe(200);
+    expect(saved.json).toMatchObject({ complete: true, firm: 'Rao Law Chambers', idDocumentNumber: 'MS/1234/2018', gstin: '33ABCDE1234F1Z5', hasIdDocument: false });
+    // A blank field never wipes a saved one.
+    expect((await call('POST', '/onboarding/profile', { city: '  ', primaryCourt: '' }, r.token)).json).toMatchObject({ city: 'Chennai', primaryCourt: 'Madras High Court' });
+    // The superadmin user list reads the same columns.
+    const [row] = await adminService.listUsers({ q: r.email });
+    expect(row).toMatchObject({
+      accountType: 'advocate', primaryCourt: 'Madras High Court', practiceAreas: 'Civil, Property', enrolment: 'MS/1234/2018',
+      idDocumentType: 'bar_council_id', idDocumentNumber: 'MS/1234/2018', hasIdDocument: false,
+      gstin: '33ABCDE1234F1Z5', addressLine: 'Chamber 12, High Court Buildings', city: 'Chennai', state: 'Tamil Nadu', pincode: '600104',
+    });
+    expect((await firmOf(r.user.id)).name).toBe('Rao Law Chambers');
   });
 });
 

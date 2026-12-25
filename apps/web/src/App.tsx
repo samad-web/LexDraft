@@ -97,6 +97,7 @@ const GuestCaseDetailView = lazy(() => import('@/views/GuestCaseDetailView').the
 const PracticeAnalyticsView = lazy(() => import('@/views/PracticeAnalyticsView').then((m) => ({ default: m.PracticeAnalyticsView })));
 const EngagementTemplatesView = lazy(() => import('@/views/EngagementTemplatesView').then((m) => ({ default: m.EngagementTemplatesView })));
 import { MfaPromptBanner } from '@/components/MfaPromptBanner';
+import { FinishProfileBanner } from '@/components/FinishProfileBanner';
 import { DeletionScheduledBanner } from '@/components/DeletionScheduledBanner';
 import { TrialBanner } from '@/components/TrialBanner';
 import { NotifyPrompt } from '@/components/NotifyPrompt';
@@ -272,7 +273,8 @@ export function App() {
   // New self-serve accounts pick a plan and set up the practice first.
   const onboarding = !!user.needsOnboarding && !user.isSuperadmin && !actAs;
   if (location.pathname.startsWith('/onboarding')) {
-    if (!onboarding) return <Navigate to="/app/dashboard" replace />;
+    // Back from paying (?checkout=…): practice + ID details next (owner 2026-12-25).
+    if (!onboarding) return <Navigate to={/[?&]checkout=(paid|done)/.test(location.search) ? '/finish-profile?from=payment' : '/app/dashboard'} replace />;
     // Android app: no plan picker or payment, only a neutral notice.
     return <><Suspense fallback={pageFallback}>{Capacitor.isNativePlatform() ? <NativeSetupIncompleteView /> : <OnboardingView />}</Suspense><Toast /></>;
   }
@@ -296,6 +298,11 @@ export function App() {
   }
   // Keep ?checkout=… so a return from Razorpay shows the right onboarding screen.
   if (onboarding) return <Navigate to={`/onboarding${location.search}`} replace />;
+  // After payment: practice + ID details (owner 2026-12-25). Full page, skippable.
+  if (location.pathname === '/finish-profile') {
+    if (user.isSuperadmin || actAs) return <Navigate to="/app/dashboard" replace />;
+    return <><Suspense fallback={pageFallback}><OnboardingView mode="profile" /></Suspense><Toast /></>;
+  }
 
   if (isAdminRoute) {
     if (!user.isSuperadmin) {
@@ -346,6 +353,7 @@ export function App() {
           <NotifyPrompt variant="banner" />
           <CreditsLowBanner />
           <MfaPromptBanner />
+          <FinishProfileBanner enabled={!actAs && !isAdminRoute} />
           <Topbar />
           <main className="content" id="main-content" tabIndex={-1} key={location.pathname}>
             <SectionTabs />

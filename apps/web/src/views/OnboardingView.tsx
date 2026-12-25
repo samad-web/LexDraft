@@ -5,7 +5,7 @@ import { Icon } from '@lexdraft/ui';
 import type { BillingCycle, BillingPlan, BillingPlanId, OnboardingCompleteRequest } from '@lexdraft/types';
 import { Wordmark } from '@/components/brand/Logo';
 import { gstLine, MunshiPicker, planTotal, SIGNUP_PLANS, withGst } from '@/components/PlanCards';
-import { useBilling, useCompleteOnboarding, useStartCheckout } from '@/hooks/useBilling';
+import { useBilling, useCompleteOnboarding, useOnboardingProfile, useSaveOnboardingProfile, useStartCheckout } from '@/hooks/useBilling';
 import { useGuestCases } from '@/hooks/useCoCounsel';
 import { useAuthStore } from '@/store/auth';
 import { api } from '@/lib/api';
@@ -13,11 +13,14 @@ import { indiaStateOptions } from '@/lib/india-states';
 import { clearPlanPick, readIntro, readPlanPick } from '@/lib/intro';
 
 // =============================================================================
-// /onboarding - shown once, right after a new account is created. Three steps
-// on one full page (left: steps, right: content, bottom: Back / Continue):
-//   1. Choose a plan   2. Your practice (name, practice areas)
-//   3. Verification (ID document, GSTIN, business address)
-// api: POST /onboarding/upload, POST /onboarding/complete.
+// /onboarding - shown once, right after a new account is created: choose a
+// plan, then straight to payment (owner 2026-12-25). Chambers / Firm give the
+// firm name and students their college on the same screen (the server needs
+// them before payment).
+// /finish-profile (mode="profile") - after payment: 1. Your practice (name,
+// practice areas)  2. Verification (ID document, GSTIN, business address).
+// Skippable; FinishProfileBanner reminds until the ID number is given.
+// api: POST /onboarding/complete, GET+POST /onboarding/profile, POST /onboarding/upload.
 // =============================================================================
 
 type Step = 0 | 1 | 2;
@@ -26,6 +29,10 @@ type DocType = NonNullable<OnboardingCompleteRequest['idDocumentType']>;
 
 const STEPS: Array<{ title: string; sub: string }> = [
   { title: 'Choose a plan', sub: 'From ₹699 + GST a month' },
+  { title: 'Payment', sub: 'UPI, card or net banking on Razorpay' },
+  { title: 'Your profile', sub: 'Practice and ID details, after payment' },
+];
+const PROFILE_STEPS: Array<{ title: string; sub: string }> = [
   { title: 'Your practice', sub: 'Name and practice areas' },
   { title: 'Verification', sub: 'ID document, GST and address' },
 ];
@@ -205,8 +212,11 @@ function SharedWithYou() {
   );
 }
 
-export function OnboardingView() {
+export function OnboardingView({ mode = 'signup' }: { mode?: 'signup' | 'profile' } = {}) {
   const navigate = useNavigate();
+  const profileMode = mode === 'profile';
+  const profile = useOnboardingProfile(profileMode);
+  const saveProfile = useSaveOnboardingProfile();
   const user = useAuthStore((s) => s.user);
   const complete = useCompleteOnboarding();
   // Until live payments are switched on, a new account starts on the free
@@ -224,7 +234,8 @@ export function OnboardingView() {
   const stateOptions = useMemo(() => indiaStateOptions(), []);
   const intro = useMemo(() => readIntro(), []);
 
-  const [step, setStep] = useState<Step>(0);
+  // Profile mode shows the practice (1) and verification (2) steps only.
+  const [step, setStep] = useState<Step>(profileMode ? 1 : 0);
   // Pre-selected only by a fresh "Start with …" on pricing (2 h); otherwise the
   // three-plan choice. An old size answer never picks a new account's plan.
   const pick = useMemo(() => readPlanPick(), []);
@@ -259,8 +270,28 @@ export function OnboardingView() {
   const [stateName, setStateName] = useState('');
   const [pincode, setPincode] = useState('');
 
-  const practice = plan === 'chambers' || plan === 'law_firm';
-  const student = !practice && kind === 'student';
+  // After payment the account type comes from the server, not the plan grid.
+  const accountType = profile.data?.accountType;
+  const practice = profileMode ? accountType === 'firm' : plan === 'chambers' || plan === 'law_firm';
+  const student = profileMode ? accountType === 'student' : !practice && kind === 'student';
+  // Sent here after paying but nothing is missing: straight into the app.
+  useEffect(() => {
+    if (profileMode && profile.data?.complete && params.get('from') === 'payment') navigate('/app/dashboard', { replace: true });
+  }, [profileMode, profile.data, params, navigate]);
+  // Prefill /finish-profile once from what is already saved.
+  const prefilled = useRef(false);
+  useEffect(() => {
+    const p = profile.data;
+    if (!profileMode || !p || prefilled.current) return;
+    prefilled.current = true;
+    setFirm(p.firm ?? ''); setPrimaryCourt(p.primaryCourt ?? ''); setTeamSize(p.teamSize ?? '');
+    setAreas(p.practiceAreas ? p.practiceAreas.split(',').map((a) => a.trim()).filter(Boolean) : []);
+    setCollege(p.college ?? ''); setStudyYear(p.studyYear ?? '');
+    setDocType((p.idDocumentType as DocType | undefined) ?? (p.accountType === 'student' ? 'student_id' : 'bar_council_id'));
+    setDocNumber(p.idDocumentNumber ?? ''); setGstin(p.gstin ?? ''); setAddressLine(p.addressLine ?? '');
+    setCity(p.city ?? ''); setStateName(p.state ?? ''); setPincode(p.pincode ?? '');
+    if (p.enrolment && p.idDocumentType && p.idDocumentType !== 'bar_council_id' && p.idDocumentType !== 'enrolment_certificate') setEnrolmentNo(p.enrolment);
+  }, [profileMode, profile.data]);
   const chosen = SIGNUP_PLANS.find((p) => p.id === plan);
   const docOptions = DOC_TYPES[student ? 'student' : 'advocate'];
   const doc = docOptions.find((d) => d.value === docType) ?? docOptions[0]!;
@@ -269,7 +300,9 @@ export function OnboardingView() {
   const enrolment = (barDoc ? docNumber : enrolmentNo).replace(/\s/g, '').toUpperCase();
 
   const problem =
-    step === 1 ? (practice && !firm.trim() ? 'Enter your firm name'
+    step === 0 ? (practice && !firm.trim() ? 'Enter your firm name'
+      : student && !college.trim() ? 'Enter your college or university' : null)
+    : step === 1 ? (practice && !firm.trim() ? 'Enter your firm name'
       : student && !college.trim() ? 'Enter your college or university' : null)
     : step === 2 ? (docNumberProblem(doc.value, docNumber)
       ?? (gstin.trim() && !/^\d{2}[A-Z]{5}\d{4}[A-Z][A-Z\d]Z[A-Z\d]$/.test(gstin.trim().toUpperCase()) ? 'Enter a valid GSTIN or leave it empty' : null)
@@ -289,6 +322,25 @@ export function OnboardingView() {
         munshi: munshi || undefined,
         coupon: coupon.trim() || undefined,
         kind: practice ? undefined : kind,
+        // Plan -> payment straight away: practice and ID details come after
+        // payment on /finish-profile. Only what the server needs now.
+        firm: practice ? firm.trim() || undefined : undefined,
+        college: student ? college.trim() || undefined : undefined,
+      },
+      {
+        onSuccess: (r) => {
+          clearPlanPick(); // used: the next sign-up on this browser chooses afresh
+          if (r.checkoutUrl) { window.location.assign(r.checkoutUrl); return; }
+          navigate(r.checkoutError ? '/app/billing' : '/app/dashboard', { replace: true });
+        },
+      },
+    );
+  };
+
+  /** After payment: save practice + ID details (same columns the superadmin sees). */
+  const saveDetails = () => {
+    saveProfile.mutate(
+      {
         firm: student ? undefined : firm.trim() || undefined,
         primaryCourt: student ? undefined : primaryCourt.trim() || undefined,
         enrolment: student ? undefined : enrolment || undefined,
@@ -305,23 +357,20 @@ export function OnboardingView() {
         state: stateName || undefined,
         pincode: pincode.trim() || undefined,
       },
-      {
-        onSuccess: (r) => {
-          clearPlanPick(); // used: the next sign-up on this browser chooses afresh
-          if (r.checkoutUrl) { window.location.assign(r.checkoutUrl); return; }
-          navigate(r.checkoutError ? '/app/billing' : '/app/dashboard', { replace: true });
-        },
-      },
+      { onSuccess: () => navigate('/app/dashboard', { replace: true }) },
     );
   };
 
   const next = () => {
     if (problem) return;
     if (step === 0 && plan === 'enterprise') { navigate('/signup?intent=demo'); return; }
-    if (step === 0) setDocType(student ? 'student_id' : 'bar_council_id');
-    if (step < 2) { setStep((step + 1) as Step); window.scrollTo({ top: 0 }); }
-    else finish();
+    if (step === 0) { finish(); return; } // plan -> payment (owner 2026-12-25)
+    if (step === 1) { setStep(2); window.scrollTo({ top: 0 }); return; }
+    saveDetails();
   };
+  const busy = complete.isPending || saveProfile.isPending;
+  const steps = profileMode ? PROFILE_STEPS : STEPS;
+  const stepIndex = profileMode ? step - 1 : step;
 
   const finishLabel = !payOn ? 'Start free'
     : chosen ? `Continue to payment · ₹${withGst(planTotal(chosen, cycle, munshi)).total.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : 'Continue to payment';
@@ -334,15 +383,17 @@ export function OnboardingView() {
           <Wordmark height={30} />
         </div>
         <div className="onb-side-extra" style={{ marginTop: 28 }}>
-          <h2 style={{ fontFamily: 'var(--font-display)', fontSize: 30, fontWeight: 700, margin: 0, lineHeight: 1.15 }}>Set up your practice</h2>
+          <h2 style={{ fontFamily: 'var(--font-display)', fontSize: 30, fontWeight: 700, margin: 0, lineHeight: 1.15 }}>{profileMode ? 'Finish your profile' : 'Set up your practice'}</h2>
           <p style={{ fontSize: 15, opacity: 0.75, marginTop: 12, lineHeight: 1.55 }}>
-            Three quick steps, about 3 minutes. You can change everything later in Settings.
+            {profileMode
+              ? 'Your plan is active. Two short steps for your drafts, invoices and verification; you can skip and finish later.'
+              : 'Choose a plan and pay. Your practice details come right after, about 3 minutes in all.'}
           </p>
         </div>
         <ol style={{ listStyle: 'none', margin: 0, padding: 0 }}>
-          {STEPS.map((s, i) => {
-            const done = i < step;
-            const active = i === step;
+          {steps.map((s, i) => {
+            const done = i < stepIndex;
+            const active = i === stepIndex;
             return (
               <li key={s.title} className="onb-step" style={{ opacity: active || done ? 1 : 0.6 }}>
                 <span
@@ -353,7 +404,7 @@ export function OnboardingView() {
                 </span>
                 <span>
                   <span style={{ display: 'block', fontWeight: 600, fontSize: 16 }}>{s.title}</span>
-                  <span style={{ display: 'block', fontSize: 13, opacity: 0.7, marginTop: 3 }}>{i === 0 && chosen?.monthlyInr ? `${chosen.name}: ${inr(chosen.monthlyInr)} + GST a month` : s.sub}</span>
+                  <span style={{ display: 'block', fontSize: 13, opacity: 0.7, marginTop: 3 }}>{!profileMode && i === 0 && chosen?.monthlyInr ? `${chosen.name}: ${inr(chosen.monthlyInr)} + GST a month` : s.sub}</span>
                 </span>
               </li>
             );
@@ -373,12 +424,13 @@ export function OnboardingView() {
       </aside>
 
       <main className="onb-main">
-        {(returned === 'done' || returned === 'paid') && !editing ? <ConfirmingPayment />
-          : paymentPending && !editing ? <FinishPayment current={current!} cancelled={returned === 'cancelled'} onEdit={() => setEditing(true)} />
+        {!profileMode && (returned === 'done' || returned === 'paid') && !editing ? <ConfirmingPayment />
+          : !profileMode && paymentPending && !editing ? <FinishPayment current={current!} cancelled={returned === 'cancelled'} onEdit={() => setEditing(true)} />
+          : profileMode && profile.isLoading ? <div className="onb-body" role="status">Loading…</div>
           : <>
         <div className="onb-body">
           <div className="eyebrow" style={{ marginBottom: 10 }}>
-            Step {step + 1} of 3 · {STEPS[step]!.title}
+            {profileMode ? `Step ${step} of 2` : 'Step 1 of 3'} · {steps[stepIndex]!.title}
           </div>
 
           {step === 0 && (
@@ -444,6 +496,22 @@ export function OnboardingView() {
                     </button>
                   ))}
                 </div>
+              )}
+              {(practice || student) && (
+                <div style={{ maxWidth: 420, marginTop: 16 }}>
+                  {practice ? (
+                    <Field label="Firm name" required htmlFor="onb-firm0" hint="Shown on your drafts, letterhead and invoices.">
+                      <input id="onb-firm0" className="input" value={firm} onChange={(e) => setFirm(e.target.value)} placeholder="Sharma & Associates" autoComplete="organization" />
+                    </Field>
+                  ) : (
+                    <Field label="College / university" required htmlFor="onb-college0">
+                      <input id="onb-college0" className="input" value={college} onChange={(e) => setCollege(e.target.value)} placeholder="Government Law College, Chennai" />
+                    </Field>
+                  )}
+                </div>
+              )}
+              {complete.isError && (
+                <div role="alert" className="body-sm" style={{ marginTop: 16, color: 'var(--danger)' }}>{complete.error.message}</div>
               )}
             </>
           )}
@@ -584,28 +652,34 @@ export function OnboardingView() {
                   </div>
                 </div>
               </div>
-              {complete.isError && (
-                <div role="alert" className="body-sm" style={{ marginTop: 16, color: 'var(--danger)' }}>{complete.error.message}</div>
+              {saveProfile.isError && (
+                <div role="alert" className="body-sm" style={{ marginTop: 16, color: 'var(--danger)' }}>{saveProfile.error.message}</div>
               )}
             </>
           )}
         </div>
 
         <div className="onb-foot">
-          {step > 0 ? (
-            <button type="button" className="btn btn-lg btn-pill" onClick={() => setStep((step - 1) as Step)} disabled={complete.isPending}>
+          {profileMode && step === 2 ? (
+            <button type="button" className="btn btn-lg btn-pill" onClick={() => setStep(1)} disabled={busy}>
               <span style={{ display: 'inline-flex', transform: 'rotate(180deg)' }}><Icon name="arrow" size={14} /></span> Back
+            </button>
+          ) : profileMode ? (
+            <button type="button" className="btn btn-ghost btn-lg" onClick={() => navigate('/app/dashboard', { replace: true })} disabled={busy}>
+              Skip for now
             </button>
           ) : <span />}
           <span className="body-sm" style={{ marginLeft: 'auto', color: 'var(--text-secondary)', fontWeight: 500 }}>{problem}</span>
           <button
             type="button"
             className="btn btn-primary btn-lg btn-pill"
-            disabled={!!problem || complete.isPending}
+            disabled={!!problem || busy}
             style={{ opacity: problem ? 0.4 : 1, minWidth: 180 }}
             onClick={next}
           >
-            {complete.isPending ? 'Setting up…' : step === 2 ? finishLabel : step === 0 && plan === 'partners' ? 'Book a demo' : 'Continue'}
+            {complete.isPending ? 'Opening payment…' : saveProfile.isPending ? 'Saving…'
+              : step === 0 ? (plan === 'partners' ? 'Book a demo' : finishLabel)
+              : step === 2 ? 'Save and open DifAi' : 'Continue'}
             <Icon name="arrow" size={14} />
           </button>
         </div>
@@ -655,7 +729,7 @@ function FinishPayment({ current, cancelled, onEdit }: {
       <h1 className="display-md" style={{ margin: 0 }}>Finish your payment</h1>
       <p className="body" style={{ color: 'var(--text-secondary)', marginTop: 10, maxWidth: 620 }}>
         {cancelled ? 'The payment was not completed. ' : ''}
-        Your practice details are saved. DifAi opens as soon as your plan is paid.
+        Your plan is saved. DifAi opens as soon as it is paid; your practice details come right after.
       </p>
       <div className="card" style={{ padding: 28, marginTop: 28, display: 'flex', flexDirection: 'column', gap: 16, maxWidth: 620 }}>
         <div style={{ fontWeight: 600, fontSize: 18 }}>
@@ -673,7 +747,7 @@ function FinishPayment({ current, cancelled, onEdit }: {
           {checkout.isPending ? 'Opening payment…' : total !== null ? `Pay ₹${total.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : 'Pay now'}
         </button>
         <button type="button" className="btn btn-ghost" style={{ alignSelf: 'flex-start' }} onClick={onEdit}>
-          Change plan or edit details
+          Change plan
         </button>
       </div>
     </div>
