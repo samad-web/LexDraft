@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { TermsAgree, WhatsAppUpdatesOptIn } from '@/components/TermsConsent';
+import { TermsAgree } from '@/components/TermsConsent';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useGoogleSignUp } from '@/hooks/useAuth';
 import { Wordmark } from '@/components/brand/Logo';
@@ -149,7 +149,6 @@ function SignupFormCard(props: { intent: 'trial' | 'paid' }): JSX.Element {
   const [role, setRole] = useState<'solo' | 'student' | 'group'>('solo');
   const [firm, setFirm] = useState('');
   const [agreedTerms, setAgreedTerms] = useState(false);
-  const [wantsWhatsapp, setWantsWhatsapp] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const isTrial = props.intent === 'trial';
@@ -171,7 +170,6 @@ function SignupFormCard(props: { intent: 'trial' | 'paid' }): JSX.Element {
         signupToken: verified.signupToken,
         name: name.trim() || undefined,
         acceptTerms: true,
-        whatsappUpdates: wantsWhatsapp,
         role,
         firm: firm.trim() || undefined,
         intent: props.intent,
@@ -232,7 +230,6 @@ function SignupFormCard(props: { intent: 'trial' | 'paid' }): JSX.Element {
               <input className="input" value={firm} onChange={(e) => setFirm(e.target.value)} placeholder="e.g. Mehta & Co." autoComplete="organization" />
             </Labelled>
           )}
-          <WhatsAppUpdatesOptIn checked={wantsWhatsapp} onChange={setWantsWhatsapp} />
           <div style={{ marginTop: 8 }}>
             <button type="submit" className="btn btn-primary btn-lg" disabled={isSubmitting || signUp.isPending || !agreedTerms}>
               {isSubmitting || signUp.isPending ? 'Creating…' : ctaLabel}

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent } from 'react';
-import { TermsAgree, WhatsAppUpdatesOptIn } from '@/components/TermsConsent';
+import { TermsAgree } from '@/components/TermsConsent';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Icon, FieldError, validators } from '@lexdraft/ui';
 import {
@@ -127,7 +127,6 @@ export function AuthView() {
   /** Terms + Privacy box on the Google sign-up form. Unticked by default. */
   const [agreedTerms, setAgreedTerms] = useState(false);
   /** Optional WhatsApp setup-tips box (whatsapp-nurture.md). Unticked by default. */
-  const [wantsWhatsapp, setWantsWhatsapp] = useState(false);
 
   // MFA challenge sub-step. Populated when the sign-in POST returns
   // { mfaRequired: true, challengeId, expiresAt } instead of a session.
@@ -319,7 +318,7 @@ export function AuthView() {
         {
           onSuccess: (v) => signUp.mutate(
             // No password for Google accounts (owner 2026-12-23).
-            { signupToken: v.signupToken, name: suName.trim(), role: 'solo', acceptTerms: true, whatsappUpdates: wantsWhatsapp },
+            { signupToken: v.signupToken, name: suName.trim(), role: 'solo', acceptTerms: true },
             { onSuccess: () => navigate('/onboarding', { replace: true }) },
           ),
         },
@@ -327,7 +326,7 @@ export function AuthView() {
       return;
     }
     signupComplete.mutate(
-      { signupToken: suChallenge.signupToken, challengeId: suChallenge.challengeId, code: suCode, password: newPassword, acceptTerms: true, whatsappUpdates: wantsWhatsapp },
+      { signupToken: suChallenge.signupToken, challengeId: suChallenge.challengeId, code: suCode, password: newPassword, acceptTerms: true },
       { onSuccess: () => navigate('/onboarding', { replace: true }) },
     );
   };
@@ -697,7 +696,6 @@ export function AuthView() {
                 <div className={termsHint && !agreedTerms ? 'auth-terms-hint' : undefined}>
                   <TermsAgree id="su-terms" checked={agreedTerms} onChange={setAgreedTerms} />
                 </div>
-                <WhatsAppUpdatesOptIn checked={wantsWhatsapp} onChange={setWantsWhatsapp} />
                 {/* Terms first (owner 2026-12-23): Start stays off until the box is ticked. */}
                 <div className="auth-actions" style={{ justifyContent: 'flex-end', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
                   {!agreedTerms && (

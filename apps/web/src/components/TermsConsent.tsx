@@ -35,22 +35,6 @@ export function TermsAgree({ checked, onChange, id }: { checked: boolean; onChan
   );
 }
 
-/** Optional, unticked by default (whatsapp-nurture.md): consent for setup
- *  tips during the first week. Sign-up works the same either way. */
-export function WhatsAppUpdatesOptIn({ checked, onChange }: { checked: boolean; onChange: (v: boolean) => void }) {
-  return (
-    <label className="body-sm" style={{ display: 'flex', gap: 10, alignItems: 'flex-start', color: 'var(--text-secondary)', lineHeight: 1.5, cursor: 'pointer', textAlign: 'left' }}>
-      <input
-        type="checkbox"
-        checked={checked}
-        onChange={(e) => onChange(e.target.checked)}
-        style={{ marginTop: 3, width: 16, height: 16, flex: 'none', accentColor: 'var(--text-primary)' }}
-      />
-      <span>Send me setup tips on WhatsApp during my first week (optional, reply STOP any time).</span>
-    </label>
-  );
-}
-
 /** Shown instead of the app until the user agrees to the current Terms version. */
 export function TermsConsentView() {
   const refreshUser = useAuthStore((s) => s.refreshUser);

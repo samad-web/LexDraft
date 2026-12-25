@@ -705,7 +705,7 @@ type SwitchKey = 'autoEnroll' | 'autoSend' | 'autoSendNeedsOptIn';
 const SETTING_ROWS: Array<{ key: SwitchKey; label: string; on: string; off: string }> = [
   { key: 'autoEnroll', label: 'Add new sign-ups on their own', on: 'Every new account owner with a verified WhatsApp number starts the 7 days when they sign up.', off: 'Nobody is added on their own. Add leads from the Leads tab.' },
   { key: 'autoSend', label: 'Send steps with a template on their own', on: 'Steps with an approved Wasi template go out between 10:00 and 19:00 IST. Others wait in “Send today”.', off: 'Every step waits in “Send today” for you to send from WhatsApp.' },
-  { key: 'autoSendNeedsOptIn', label: 'Only send on their own to people who opted in', on: 'Automatic messages go only to people who ticked “Send me setup tips on WhatsApp” at sign-up, or told you yes. Everyone else is sent by hand.', off: 'Automatic messages go to every lead. Meta can limit or block the number if people report them, and sign-up codes go out from the same number.' },
+  { key: 'autoSendNeedsOptIn', label: 'Only send on their own to people who opted in', on: 'Automatic messages go only to people who told you yes (the sign-up tick box was removed 2026-12-25). Everyone else is sent by hand.', off: 'Automatic messages go to every lead. Meta can limit or block the number if people report them, and sign-up codes go out from the same number.' },
 ];
 
 function SettingsTab() {
