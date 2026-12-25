@@ -8,7 +8,7 @@ import { otpSendLimiter, signInLimiter, signUpLimiter } from '../middleware/rate
 import { env } from '../env';
 import { ForbiddenError } from '../lib/errors';
 import { strongPassword } from '../lib/password';
-import { normalizePhone } from '../services/phone-otp.service';
+import { normalizePhone, phoneOtpService } from '../services/phone-otp.service';
 import { cleanCameFrom } from '../lib/came-from';
 
 /** IP + user agent stored with the sign-up consent record. */
@@ -190,6 +190,17 @@ authRouter.post('/signup/otp/send', otpSendLimiter, async (req, res, next) => {
   } catch (err) {
     next(err);
   }
+});
+
+/** Has the WhatsApp code reached the phone? The code screen asks every few
+ *  seconds and says so when WhatsApp could not deliver it (owner 2026-12-25).
+ *  The challenge id is a random uuid only its own screen knows. */
+authRouter.get('/phone-code/:challengeId/delivery', async (req, res, next) => {
+  try {
+    const id = z.string().uuid().safeParse(req.params.challengeId);
+    if (!id.success) { res.json({ status: 'pending' }); return; }
+    res.json({ status: await phoneOtpService.delivery(id.data) });
+  } catch (err) { next(err); }
 });
 
 authRouter.post('/signup/otp/verify', signInLimiter, async (req, res, next) => {

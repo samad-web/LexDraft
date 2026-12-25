@@ -746,6 +746,7 @@ export function AuthView() {
                   sentAt={suSentAt}
                   onResend={resendSignupCode}
                   resending={suSending}
+                  challengeId={suChallenge.challengeId}
                 />
                 {suStartError && <div role="alert" style={noticeStyle}>{suStartError.message}</div>}
                 <div className="auth-actions">

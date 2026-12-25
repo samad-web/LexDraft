@@ -95,3 +95,14 @@ describe('Sign up with Google opens Google on both cards (owner 2026-12-25)', ()
     expect(auth).toContain('Add your WhatsApp number and tick the Terms box.');
   });
 });
+
+describe('Code screen says when WhatsApp could not deliver (owner 2026-12-25)', () => {
+  it('both code screens pass the challenge id, and CodeWait shows the note on failed', () => {
+    expect(src('views/AuthView.tsx')).toContain('challengeId={suChallenge.challengeId}');
+    expect(src('components/GoogleWhatsAppVerify.tsx')).toContain('challengeId={challenge.id}');
+    const cw = src('components/CodeWait.tsx');
+    expect(cw).toContain('/auth/phone-code/${challengeId}/delivery');
+    expect(cw).toContain("delivery === 'failed' ?");
+    expect(cw).toContain('WhatsApp could not deliver the code to this number.');
+  });
+});

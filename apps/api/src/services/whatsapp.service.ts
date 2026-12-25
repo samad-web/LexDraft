@@ -18,7 +18,47 @@ import { env } from '../env';
 import { logger } from '../logger';
 import { HttpError } from '../lib/errors';
 
-async function sendViaWasi(phone: string, code: string): Promise<void> {
+/** Delivery state of a sent code, from Wasi's message status. */
+export type OtpDelivery = 'pending' | 'delivered' | 'failed';
+
+export const NOT_ON_WHATSAPP =
+  'WhatsApp could not deliver a code to this number. Check that it is a WhatsApp number, or use a different one.';
+
+/** Wasi status -> our three states (pending -> sent -> delivered -> read, or failed). */
+async function wasiDelivery(messageId: string): Promise<{ state: OtpDelivery; metaErrorCode: number | null }> {
+  const res = await fetch(`${env.WASI_API_BASE_URL.replace(/\/$/, '')}/api/v1/messages/${encodeURIComponent(messageId)}/status`, {
+    headers: { Authorization: `Bearer ${env.WASI_API_KEY}` },
+    signal: AbortSignal.timeout(5_000),
+  });
+  if (!res.ok) return { state: 'pending', metaErrorCode: null };
+  const j = (await res.json().catch(() => ({}))) as { status?: string; meta_error_code?: number | null };
+  const state: OtpDelivery = j.status === 'failed' ? 'failed' : j.status === 'delivered' || j.status === 'read' ? 'delivered' : 'pending';
+  return { state, metaErrorCode: j.meta_error_code ?? null };
+}
+
+/** How long a send waits for WhatsApp to say delivered/failed (owner 2026-12-25:
+ *  a number that is not on WhatsApp must not reach the code screen). Meta
+ *  usually fails such a number within a few seconds; a real phone that is
+ *  offline stays "sent", so after this we let the user through and the code
+ *  screen keeps asking (GET /auth/phone-code/:id/delivery). */
+const DELIVERY_WAIT_MS = Number(process.env['OTP_DELIVERY_WAIT_MS'] ?? 6000);
+const DELIVERY_POLL_MS = 1000;
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+async function waitForDelivery(messageId: string, phone: string): Promise<void> {
+  const until = Date.now() + DELIVERY_WAIT_MS;
+  while (Date.now() < until) {
+    await sleep(DELIVERY_POLL_MS);
+    const d = await wasiDelivery(messageId).catch(() => ({ state: 'pending' as const, metaErrorCode: null }));
+    if (d.state === 'delivered') return;
+    if (d.state === 'failed') {
+      logger.warn({ metaErrorCode: d.metaErrorCode, last4: phone.slice(-4) }, 'whatsapp: OTP not delivered');
+      throw new HttpError(400, NOT_ON_WHATSAPP, { code: 'not_on_whatsapp' });
+    }
+  }
+}
+
+async function sendViaWasi(phone: string, code: string): Promise<string | null> {
   if (!env.WASI_API_KEY || !env.WASI_CLIENT_ID) {
     throw new HttpError(503, 'WhatsApp verification is not configured.');
   }
@@ -42,6 +82,10 @@ async function sendViaWasi(phone: string, code: string): Promise<void> {
     logger.error({ status: res.status, detail: detail.slice(0, 500) }, 'whatsapp: wasi send failed');
     throw new HttpError(502, 'Could not send the WhatsApp code. Check the number and try again.');
   }
+  const sent = (await res.json().catch(() => ({}))) as { id?: string };
+  if (!sent.id) return null;
+  await waitForDelivery(sent.id, phone);
+  return sent.id;
 }
 
 async function sendViaMeta(phone: string, code: string): Promise<void> {
@@ -92,17 +136,27 @@ async function templateViaWasi(phone: string, template: string, params: Record<s
 }
 
 export const whatsappService = {
-  async sendOtp(phone: string, code: string): Promise<void> {
+  /** Sends the code. Returns the provider's message id when it can be
+   *  checked later (Wasi), else null. Throws not_on_whatsapp when WhatsApp
+   *  reports the number undeliverable within a few seconds. */
+  async sendOtp(phone: string, code: string): Promise<string | null> {
     switch (env.WHATSAPP_PROVIDER) {
       case 'wasi':
         return sendViaWasi(phone, code);
       case 'meta':
-        return sendViaMeta(phone, code);
+        await sendViaMeta(phone, code);
+        return null;
       case 'console':
         if (env.isProd) throw new HttpError(503, 'WhatsApp verification is not configured.');
         logger.info({ phone, code }, 'whatsapp(console): OTP - not actually sent');
-        return;
+        return null;
     }
+  },
+
+  /** Delivery state of a code sent earlier (message id from sendOtp). */
+  async otpDelivery(messageId: string): Promise<OtpDelivery> {
+    if (env.WHATSAPP_PROVIDER !== 'wasi') return 'pending';
+    return (await wasiDelivery(messageId).catch(() => ({ state: 'pending' as const }))).state;
   },
 
   /** Send an approved template (invoice etc.). Throws with the provider's reason. */

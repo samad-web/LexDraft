@@ -313,6 +313,7 @@ export function GoogleWhatsAppVerify({ onSignedIn, onVerified, startWith, button
         sentAt={challenge.sentAt}
         onResend={() => handleSend()}
         resending={sendOtp.isPending}
+        challengeId={challenge.id}
       />
       {sendOtp.isError && <div role="alert" style={noticeStyle}>{sendOtp.error.message}</div>}
       <button type="submit" className="btn btn-primary btn-block btn-lg" disabled={verifyOtp.isPending || code.length !== 6}>

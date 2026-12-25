@@ -7,7 +7,7 @@
 import { createHash, randomInt } from 'node:crypto';
 import { db } from '../db/client';
 import { BadRequestError, TooManyRequestsError, UnauthorizedError } from '../lib/errors';
-import { whatsappService } from './whatsapp.service';
+import { whatsappService, type OtpDelivery } from './whatsapp.service';
 
 const OTP_TTL_MINUTES = 10;
 const OTP_MAX_ATTEMPTS = 5;
@@ -98,6 +98,15 @@ async function consume(challengeId: string, code: string, owns: (c: Challenge) =
 const istTime = (d: Date) =>
   new Intl.DateTimeFormat('en-IN', { hour: 'numeric', minute: '2-digit', hour12: true, timeZone: 'Asia/Kolkata' }).format(d).toLowerCase();
 
+/** challengeId -> provider message id, kept in memory for the code's life
+ *  (one API process; after a restart the screen just stops asking). */
+const sentMessages = new Map<string, { messageId: string; until: number; final?: OtpDelivery }>();
+function rememberMessage(challengeId: string, messageId: string): void {
+  const now = Date.now();
+  for (const [k, v] of sentMessages) if (v.until < now) sentMessages.delete(k);
+  sentMessages.set(challengeId, { messageId, until: now + (OTP_TTL_MINUTES + 5) * 60_000 });
+}
+
 export const phoneOtpService = {
   /** googleSub = sign-up code; userId = password-reset code for that account. */
   async start(input: { phone: string; ip: string | null } & ({ googleSub: string; userId?: never } | { userId: string; googleSub?: never })): Promise<{
@@ -135,14 +144,26 @@ export const phoneOtpService = {
     const expiresAt = new Date(Date.now() + OTP_TTL_MINUTES * 60_000);
     // Send first: if the provider rejects the number we don't burn the
     // caller's hourly budget on a code that never arrived.
-    await whatsappService.sendOtp(input.phone, code);
+    const messageId = await whatsappService.sendOtp(input.phone, code);
     const [row] = await sql<{ id: string }[]>`
       insert into phone_otp_challenges (phone, purpose, google_sub, user_id, code_hash, expires_at, ip_address)
       values (${input.phone}, ${input.userId ? 'password_reset' : 'signup'}, ${input.googleSub ?? null},
               ${input.userId ?? null}, ${hashOtp(code)}, ${expiresAt}, ${input.ip})
       returning id
     `;
+    if (messageId) rememberMessage(row!.id, messageId);
     return { challengeId: row!.id, expiresAt: expiresAt.toISOString(), resendAfterSeconds: RESEND_AFTER_SECONDS };
+  },
+
+  /** Was this code delivered on WhatsApp? 'pending' when unknown (other
+   *  provider, API restarted, or WhatsApp has not said yet). */
+  async delivery(challengeId: string): Promise<OtpDelivery> {
+    const m = sentMessages.get(challengeId);
+    if (!m || m.until < Date.now()) return 'pending';
+    if (m.final) return m.final;
+    const state = await whatsappService.otpDelivery(m.messageId);
+    if (state !== 'pending') m.final = state;
+    return state;
   },
 
   /** Sign-up: returns the verified phone number, or throws. */

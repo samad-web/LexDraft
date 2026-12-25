@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { api } from '@/lib/api';
 
 // =============================================================================
 // While a WhatsApp sign-up code is on its way (owner 2026-12-22): say it can
@@ -20,11 +21,43 @@ export interface CodeWaitProps {
   sentAt: number;
   onResend: () => void;
   resending: boolean;
+  /** The code's challenge id: the screen asks the server whether WhatsApp
+   *  delivered it, and says so when it could not (owner 2026-12-25). */
+  challengeId?: string;
+}
+
+export const NOT_DELIVERED_NOTE =
+  'WhatsApp could not deliver the code to this number. Check that it is a WhatsApp number, then change it.';
+const DELIVERY_POLL_MS = 6000;
+const DELIVERY_POLL_FOR_MS = 4 * 60_000;
+
+/** 'failed' once WhatsApp says the code could not be delivered. */
+export function useCodeDelivery(challengeId: string | undefined): 'pending' | 'delivered' | 'failed' {
+  const [state, setState] = useState<'pending' | 'delivered' | 'failed'>('pending');
+  useEffect(() => {
+    setState('pending');
+    if (!challengeId) return;
+    let stopped = false;
+    const startedAt = Date.now();
+    let timer: number | undefined;
+    const ask = async () => {
+      try {
+        const r = await api.get<{ status: 'pending' | 'delivered' | 'failed' }>(`/auth/phone-code/${challengeId}/delivery`);
+        if (stopped) return;
+        if (r.status !== 'pending') { setState(r.status); return; }
+      } catch { /* keep asking */ }
+      if (!stopped && Date.now() - startedAt < DELIVERY_POLL_FOR_MS) timer = window.setTimeout(ask, DELIVERY_POLL_MS);
+    };
+    timer = window.setTimeout(ask, DELIVERY_POLL_MS);
+    return () => { stopped = true; window.clearTimeout(timer); };
+  }, [challengeId]);
+  return state;
 }
 
 export const CODE_DELAY_NOTE = 'WhatsApp codes can take 2–3 minutes to arrive.';
 
-export function CodeWait({ expiresAt, resendAfterSeconds, sentAt, onResend, resending }: CodeWaitProps) {
+export function CodeWait({ expiresAt, resendAfterSeconds, sentAt, onResend, resending, challengeId }: CodeWaitProps) {
+  const delivery = useCodeDelivery(challengeId);
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     const t = window.setInterval(() => setNow(Date.now()), 1000);
@@ -37,7 +70,9 @@ export function CodeWait({ expiresAt, resendAfterSeconds, sentAt, onResend, rese
 
   return (
     <div className="code-wait" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-      {expired ? (
+      {delivery === 'failed' ? (
+        <p role="alert" className="body-sm auth-field-error" style={{ margin: 0, fontWeight: 600, lineHeight: 1.5 }}>{NOT_DELIVERED_NOTE}</p>
+      ) : expired ? (
         <p role="alert" className="body-sm" style={{ margin: 0, fontWeight: 600 }}>This code has expired. Send a new one.</p>
       ) : (
         <p className="body-sm" role="status" style={{ margin: 0, color: 'var(--text-secondary)', lineHeight: 1.5 }}>
