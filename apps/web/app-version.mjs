@@ -5,11 +5,15 @@ import { createHash } from 'node:crypto';
 import { readdirSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
-/** Files to ship, sorted, without source maps or text files. The version is a
+/** The landing hero's 3D scene: decoration for wide screens, fetched from the
+ *  network when it is needed. Not worth 150 KB of every phone's offline copy. */
+const ONLINE_ONLY = /(^|\/)frozen-second-[\w-]+\.js$/;
+
+/** Files to ship, sorted, without source maps, text files or online-only extras. The version is a
  *  hash of the file names (hashed names change with content); builtAt orders
  *  versions so the app never "updates" to an older one. */
 export function appVersionManifest(fileNames, builtAt = new Date().toISOString()) {
-  const files = [...new Set(fileNames)].filter((f) => !/\.(map|txt)$/.test(f)).sort();
+  const files = [...new Set(fileNames)].filter((f) => !/\.(map|txt)$/.test(f) && !ONLINE_ONLY.test(f)).sort();
   const version = createHash('sha256').update(files.join('\n')).digest('hex').slice(0, 12);
   return { version, builtAt, files };
 }

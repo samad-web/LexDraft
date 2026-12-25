@@ -9,6 +9,11 @@ describe('court-mode-app-install: app-version.json', () => {
     expect(m.builtAt).toBe('2026-12-02T00:00:00Z');
   });
 
+  it('leaves the landing page 3D scene out of the offline copy', () => {
+    const m = appVersionManifest(['index.html', 'assets/frozen-second-DV_E-u1.js', 'assets/LandingView-x1.js']);
+    expect(m.files).toEqual(['assets/LandingView-x1.js', 'index.html']);
+  });
+
   it('same files give the same version; a changed file name gives a new one', () => {
     const a = appVersionManifest(['index.html', 'assets/x-111.js']);
     const b = appVersionManifest(['assets/x-111.js', 'index.html']);
