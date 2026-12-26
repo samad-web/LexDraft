@@ -126,10 +126,11 @@ export const draftsService = {
     }
     const rows = await sql<Row[]>`
       insert into drafts
-        (user_id, title, doc_type, language, tone, fields_json, edited_html, body_text, draft_date, matter,
+        (user_id, firm_id, title, doc_type, language, tone, fields_json, edited_html, body_text, draft_date, matter,
          source_document_id)
       values
-        (${ctx.userId}, ${title}, ${req.docType}, ${req.language}, ${req.tone},
+        -- firm_id is NOT NULL since 0043_tenant_invariants; the user's own firm.
+        (${ctx.userId}, (select firm_id from users where id = ${ctx.userId}::uuid), ${title}, ${req.docType}, ${req.language}, ${req.tone},
          ${sql.json(req.fields)}, ${req.editedHtml}, ${req.bodyText},
          ${req.draftDate ?? null}, ${req.matter ?? ''}, ${req.sourceDocumentId ?? null})
       returning id, title, doc_type, language, tone, fields_json, edited_html,
