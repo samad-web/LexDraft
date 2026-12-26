@@ -383,6 +383,16 @@ function resolveProvider(): 'anthropic' | 'xai' | 'none' {
 /** OPENAI_API_KEY points the OpenAI-compatible ("xai") slot at OpenAI. */
 const usesOpenAI = Boolean(parsed.data.OPENAI_API_KEY);
 
+
+/** The Android app's WebView origin (https://localhost) and the iPhone app's
+ *  (capacitor://localhost) are always allowed, so a server's CORS_ORIGINS
+ *  never has to list them (build-docs/features/ios-app.md). '*' stays '*'. */
+export const NATIVE_APP_ORIGINS = ['https://localhost', 'capacitor://localhost'] as const;
+export function withNativeAppOrigins(origins: string[]): string[] {
+  if (origins.length === 1 && origins[0] === '*') return origins;
+  return [...origins, ...NATIVE_APP_ORIGINS.filter((o) => !origins.includes(o))];
+}
+
 export const env = {
   ...parsed.data,
   ...(usesOpenAI ? { XAI_API_KEY: parsed.data.OPENAI_API_KEY, XAI_MODEL: parsed.data.OPENAI_MODEL } : {}),
@@ -390,7 +400,7 @@ export const env = {
   openaiCompat: usesOpenAI
     ? { vendor: 'openai' as const, baseURL: 'https://api.openai.com/v1' }
     : { vendor: 'xai' as const, baseURL: 'https://api.x.ai/v1' },
-  corsOrigins: parsed.data.CORS_ORIGINS.split(',').map((s) => s.trim()).filter(Boolean),
+  corsOrigins: withNativeAppOrigins(parsed.data.CORS_ORIGINS.split(',').map((s) => s.trim()).filter(Boolean)),
   isProd: parsed.data.NODE_ENV === 'production',
   hasDatabase: parsed.data.DATABASE_URL.length > 0,
   databaseSsl: parsed.data.DATABASE_SSL === 'true',
