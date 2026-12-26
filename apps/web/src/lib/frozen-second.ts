@@ -27,7 +27,6 @@ const easeOut = (k: number) => 1 - pow(1 - k, 3);
 
 const R = 1.78; // porcelain dial radius
 const HIT: [number, number] = [0.42, 0.5]; // where the crack starts
-const DIAL_PX = 1536;
 const ROMAN = ['XII', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'];
 const LINE_WIDTHS = [1, 0.95, 0.6];
 /** Written on the draft, under the DifAi logo. */
@@ -37,7 +36,11 @@ type Look = { color?: number; metalness: number; roughness: number; clearcoat?: 
 type P2 = [number, number];
 
 /** Where the canvas sits and where the clock goes inside it, in CSS pixels. */
-export interface StageLayout { width: number; height: number; cx: number; cy: number; radius: number }
+export interface StageLayout {
+  width: number; height: number; cx: number; cy: number; radius: number;
+  /** Size of the draft against the clock; above 1 keeps its words readable on a phone. */
+  draft?: number;
+}
 
 export interface FrozenSecond {
   setTheme(dark: boolean): void;
@@ -123,10 +126,10 @@ function shatter(rnd: () => number): P2[][] {
   }).filter((cell) => cell.length > 2);
 }
 
-function drawDial(c: CanvasRenderingContext2D, dark: boolean) {
-  const r = DIAL_PX / 2;
+function drawDial(c: CanvasRenderingContext2D, dark: boolean, size: number) {
+  const r = size / 2;
   c.fillStyle = dark ? '#0e0e10' : '#fbfbfb';
-  c.fillRect(0, 0, DIAL_PX, DIAL_PX);
+  c.fillRect(0, 0, size, size);
   c.translate(r, r);
   c.fillStyle = c.strokeStyle = dark ? '#fafafa' : '#0a0a0a';
   for (let i = 0; i < 60; i++) {
@@ -218,8 +221,9 @@ function disposeTree(root: Scene | Group) {
   });
 }
 
-/** Throws when the browser has no WebGL 2. */
-export function createFrozenSecond(canvas: HTMLCanvasElement): FrozenSecond {
+/** Throws when the browser has no WebGL 2. `light` paints smaller textures, for phones. */
+export function createFrozenSecond(canvas: HTMLCanvasElement, light = false): FrozenSecond {
+  const dialPx = light ? 768 : 1536, shadowPx = light ? 1024 : 2048;
   const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true });
   renderer.toneMapping = ACESFilmicToneMapping;
   renderer.shadowMap.enabled = true;
@@ -237,7 +241,7 @@ export function createFrozenSecond(canvas: HTMLCanvasElement): FrozenSecond {
   const key = new DirectionalLight(0xffffff, 1), rim = new DirectionalLight(0xffffff, 0);
   key.position.set(-3.2, 5, 6.5);
   key.castShadow = true;
-  key.shadow.mapSize.set(2048, 2048);
+  key.shadow.mapSize.set(shadowPx, shadowPx);
   Object.assign(key.shadow.camera, { left: -3, right: 3, top: 3, bottom: -3, near: 1, far: 18 });
   key.shadow.bias = -0.0004;
   key.shadow.normalBias = 0.018;
@@ -263,8 +267,8 @@ export function createFrozenSecond(canvas: HTMLCanvasElement): FrozenSecond {
   };
   // Both dials are painted and uploaded now, so a theme switch only swaps them.
   const face = (dark: boolean) => {
-    const d = paint(DIAL_PX, DIAL_PX);
-    drawDial(d.ctx, dark);
+    const d = paint(dialPx, dialPx);
+    drawDial(d.ctx, dark, dialPx);
     renderer.initTexture(d.tex);
     return d.tex;
   };
@@ -350,7 +354,7 @@ export function createFrozenSecond(canvas: HTMLCanvasElement): FrozenSecond {
   scene.add(aura);
 
   const m4 = new Matrix4(), quat = new Quaternion(), euler = new Euler(), scale = new Vector3(), at = new Vector3();
-  let tiltX = 0, tiltY = 0;
+  let tiltX = 0, tiltY = 0, draftSize = 1;
 
   return {
     setTheme(dark) {
@@ -371,7 +375,8 @@ export function createFrozenSecond(canvas: HTMLCanvasElement): FrozenSecond {
       aura.material.uniforms.dark!.value = dark ? 1 : 0;
     },
 
-    layout({ width, height, cx, cy, radius }, pixelRatio) {
+    layout({ width, height, cx, cy, radius, draft: size = 1 }, pixelRatio) {
+      draftSize = size;
       renderer.setPixelRatio(pixelRatio);
       renderer.setSize(width, height, false);
       camera.aspect = width / height;
@@ -398,7 +403,7 @@ export function createFrozenSecond(canvas: HTMLCanvasElement): FrozenSecond {
 
       const shown = easeOut(seg(k, 0.25, 0.95));
       page.visible = shown > 0.01;
-      page.scale.setScalar(max(0.001, shown));
+      page.scale.setScalar(max(0.001, shown * draftSize));
       page.rotation.set(0.04, sin(t * 0.5) * 0.22, -0.05);
       page.position.set(-0.12 * shown, 0.04 * shown, 0.6 * shown);
 

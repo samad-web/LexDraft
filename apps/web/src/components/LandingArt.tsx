@@ -1,15 +1,17 @@
 // =============================================================================
-// LandingArt - the landing hero's 3D animation, to the right of the headline.
+// LandingArt - the landing hero's 3D animation: to the right of the headline on
+// wide screens, in a gap under the headline on phones and tablets.
 //
 // "Frozen second": a clock bursts apart, time stops with a finished draft at
 // its centre, then it all rewinds (lib/frozen-second.ts, three.js). This file
 // decides when it runs and where it sits:
 //   - loaded only after the page itself has loaded, in its own chunk, so the
 //     headline and buttons never wait for it;
-//   - wide screens only (as before), never with data saver on;
+//   - never with data saver on; on narrow screens with smaller textures, and a
+//     phone too weak to move it gets the still picture;
 //   - measured against the headline, so it never sits under the words;
 //   - stops while it is off screen; draws one still picture under reduced
-//     motion; the space simply stays empty where WebGL is not available.
+//     motion; without WebGL there is no picture and the narrow gap closes.
 // =============================================================================
 
 import { useEffect, useRef } from 'react';
@@ -18,6 +20,8 @@ import { FROZEN_AT } from '@/lib/frozen-second-timeline';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 
 const WIDE = '(min-width: 901px)';
+/** On the hero when there is no picture: closes the gap under the headline (globals.css). */
+const NO_ART = 'lx-no-art';
 const isDark = () => document.documentElement.dataset.theme === 'dark';
 
 export function LandingArt() {
@@ -30,13 +34,19 @@ export function LandingArt() {
     if (!box || !hero || !window.matchMedia) return;
     const wide = window.matchMedia(WIDE);
     const saveData = (navigator as { connection?: { saveData?: boolean } }).connection?.saveData;
-    if (saveData) return;
+    if (saveData) {
+      hero.classList.add(NO_ART);
+      return () => hero.classList.remove(NO_ART);
+    }
 
     let gone = false, loading = false, visible = true, raf = 0, idle = 0;
     let stage: FrozenSecond | null = null;
     let place: (StageLayout & { left: number; top: number }) | null = null;
-    // At least 1.5 so the shards' edges are smooth on ordinary screens too.
-    let ratio = Math.min(Math.max(window.devicePixelRatio || 1, 1.5), 2);
+    // At least 1.5 so the shards' edges are smooth on ordinary screens too; the
+    // narrow canvas is small, so it can afford a phone's sharper screen.
+    let ratio = Math.min(Math.max(window.devicePixelRatio || 1, 1.5), wide.matches ? 2 : 2.5);
+    /** Show the still picture: reduced motion, or a phone that cannot keep up. */
+    let rest = still;
     let start = 0, last = 0, slow = 0, px = 0, py = 0;
     /** When the scene was put on hold for a theme switch, 0 while it runs. */
     let held = 0;
@@ -44,26 +54,38 @@ export function LandingArt() {
     const cleanups: (() => void)[] = [];
 
     /** From mid-page to the window's right edge; the clock centred in the room beside the headline. */
-    const layout = () => {
-      if (!stage || !wide.matches) return;
-      const h = hero.getBoundingClientRect(), page = document.documentElement.clientWidth;
+    const beside = (h: DOMRect, page: number) => {
       const left = page * 0.5, up = Math.min(90, h.top + window.scrollY), height = h.height + up + 90;
       const words = document.createRange();
       words.selectNodeContents(hero.querySelector('h1') ?? hero);
       const from = Math.max(words.getBoundingClientRect().right + 20, page * 0.55), room = page - from - 10;
-      place = {
+      return {
         left: left - h.left, top: -up, width: page - left, height,
         cx: from + room / 2 - left, cy: up + h.height / 2, radius: Math.max(90, Math.min(room / 2, (h.height + 120) * 0.44)),
       };
-      Object.assign(box.style, { left: `${place.left}px`, top: `${place.top}px`, width: `${place.width}px`, height: `${height}px` });
+    };
+    /** Page wide, centred in the gap the stylesheet leaves under the headline. */
+    const below = (h: DOMRect, page: number) => {
+      const title = hero.querySelector('h1');
+      const gap = title ? parseFloat(getComputedStyle(title).marginBottom) : 0, bleed = 40;
+      // offsetTop, not the rect: the headline may still be sliding in.
+      return {
+        left: -h.left, top: (title ? title.offsetTop + title.offsetHeight : 0) - bleed, width: page, height: gap + bleed * 2,
+        cx: page / 2, cy: bleed + gap / 2, radius: Math.min(gap * 0.46, page * 0.4), draft: 1.4,
+      };
+    };
+    const layout = () => {
+      if (!stage) return;
+      place = (wide.matches ? beside : below)(hero.getBoundingClientRect(), document.documentElement.clientWidth);
+      Object.assign(box.style, { left: `${place.left}px`, top: `${place.top}px`, width: `${place.width}px`, height: `${place.height}px` });
       stage.layout(place, ratio);
-      if (still) stage.render(FROZEN_AT);
+      if (rest) stage.render(FROZEN_AT);
       else if (held) stage.render(seconds(), px, py);
     };
 
     const frame = (now: number) => {
       raf = 0;
-      if (!stage || !visible || !wide.matches) return;
+      if (!stage || !visible) return;
       start ||= now;
       // The page-turn between themes needs the whole graphics chip: hold the
       // scene still under it (lib/theme-transition.ts sets the class).
@@ -76,20 +98,24 @@ export function LandingArt() {
       // Weak graphics: draw fewer pixels rather than fewer frames.
       if (last && now - last < 250) {
         slow = slow * 0.95 + (now - last) * 0.05;
-        if (slow > 26 && ratio > 1 && now - start > 2500) { ratio = Math.max(1, ratio - 0.5); slow = 0; stage.layout(place!, ratio); }
+        // Phones in battery saver run at 30 frames a second by choice: not weak.
+        if (slow > (wide.matches ? 26 : 40) && now - start > 2500) {
+          if (ratio > 1) { ratio = Math.max(1, ratio - 0.5); slow = 0; stage.layout(place!, ratio); }
+          else if (!wide.matches) { rest = true; stage.render(FROZEN_AT); return; }
+        }
       }
       last = now;
       stage.render((now - start) / 1000, px, py);
       raf = requestAnimationFrame(frame);
     };
     const play = () => {
-      if (!stage || still || raf || !visible) return;
+      if (!stage || rest || raf || !visible) return;
       last = 0;
       raf = requestAnimationFrame(frame);
     };
 
     const load = async () => {
-      if (loading || !wide.matches) return;
+      if (loading) return;
       loading = true;
       try {
         const [{ createFrozenSecond }] = await Promise.all([
@@ -99,11 +125,12 @@ export function LandingArt() {
         ]);
         if (gone) return;
         const canvas = document.createElement('canvas');
-        stage = createFrozenSecond(canvas);
+        stage = createFrozenSecond(canvas, !wide.matches);
         box.append(canvas);
         cleanups.push(() => canvas.remove());
       } catch {
-        return; // no WebGL, or the chunk did not arrive: the hero stands on its own
+        if (!gone) hero.classList.add(NO_ART); // no WebGL, or the chunk did not arrive
+        return;
       }
       stage.setTheme(isDark());
       layout();
@@ -119,7 +146,7 @@ export function LandingArt() {
         if (dark === isDark()) return;
         dark = isDark();
         stage?.setTheme(dark);
-        stage?.render(still ? FROZEN_AT : seconds(), px, py);
+        stage?.render(rest ? FROZEN_AT : seconds(), px, py);
       });
       themed.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
       const point = (e: PointerEvent) => {
@@ -137,16 +164,14 @@ export function LandingArt() {
     const soon = () => { idle = window.setTimeout(() => void load(), 300); };
     if (document.readyState === 'complete') soon();
     else window.addEventListener('load', soon, { once: true });
-    const widened = () => { void load(); play(); };
-    wide.addEventListener('change', widened);
 
     return () => {
       gone = true;
       window.removeEventListener('load', soon);
-      wide.removeEventListener('change', widened);
       clearTimeout(idle);
       cancelAnimationFrame(raf);
       box.classList.remove('on');
+      hero.classList.remove(NO_ART);
       stage?.dispose();
       cleanups.forEach((f) => f());
     };

@@ -4705,11 +4705,16 @@ a:hover .adv-alert-btn, button:hover .adv-alert-btn, .adv-alert-btn:hover { filt
 /* ---------- LANDING hero background art (components/LandingArt.tsx) ---------- */
 .lx-hero { position: relative; isolation: isolate; }
 .lx-hero-copy { position: relative; z-index: 1; }
-/* Position and size are set by the component, beside the measured headline. */
+/* Position and size are set by the component: beside the measured headline, or
+   on narrow screens in the gap left under it. */
 .lx-art { position: absolute; z-index: 0; pointer-events: none; opacity: 0; transition: opacity 0.9s ease; }
 .lx-art.on { opacity: 1; }
 .lx-art canvas { width: 100%; height: 100%; display: block; }
-@media (max-width: 900px) { .lx-art { display: none; } }
+@media (max-width: 900px) {
+  .lx-hero { margin-top: -28px; }
+  .lx-hero:not(.lx-no-art) h1 { margin-bottom: 260px !important; }
+}
+@media (min-width: 600px) and (max-width: 900px) { .lx-hero:not(.lx-no-art) h1 { margin-bottom: 340px !important; } }
 
 /* ---------- THEME SWITCH ANIMATION (lib/theme-transition.ts) ---------- */
 /* View Transitions: the JS drives the paper sheet; turn off the default cross-fade. */
