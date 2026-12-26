@@ -555,7 +555,6 @@ export function LandingView() {
         style={{ padding: 'clamp(56px, 8vw, 96px) clamp(16px, 4vw, 48px)', maxWidth: 1320, margin: '0 auto', scrollMarginTop: 90 }}
       >
         <div className="lx-hero">
-        <LandingArt />
         <div className="reveal-stagger lx-hero-copy" style={{ maxWidth: 880 }}>
           <h1
             className="display"
@@ -569,6 +568,7 @@ export function LandingView() {
           >
             Practice management built for Indian advocates, not adapted for them.
           </h1>
+          <LandingArt />
           <p className="lede" style={{ fontSize: 19, color: 'var(--text-secondary)', maxWidth: 640, marginBottom: 36 }}>
             Cases, drafting, billing, and research - unified under one calm, document-first interface. Indian-format templates with verified citations from central and state statutes.
           </p>

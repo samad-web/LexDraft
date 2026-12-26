@@ -9,8 +9,8 @@ describe('court-mode-app-install: app-version.json', () => {
     expect(m.builtAt).toBe('2026-12-02T00:00:00Z');
   });
 
-  it('leaves the landing page 3D scene out of the offline copy', () => {
-    const m = appVersionManifest(['index.html', 'assets/frozen-second-DV_E-u1.js', 'assets/LandingView-x1.js']);
+  it('leaves the landing page clips and pictures out of the offline copy', () => {
+    const m = appVersionManifest(['index.html', 'assets/hero-clock-phone-dark-DV_E-u1.mp4', 'assets/hero-clock-phone-dark-start-B1.webp', 'assets/LandingView-x1.js']);
     expect(m.files).toEqual(['assets/LandingView-x1.js', 'index.html']);
   });
 

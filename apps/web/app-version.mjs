@@ -5,9 +5,9 @@ import { createHash } from 'node:crypto';
 import { readdirSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
-/** The landing hero's 3D scene: decoration for wide screens, fetched from the
- *  network when it is needed. Not worth 150 KB of every phone's offline copy. */
-const ONLINE_ONLY = /(^|\/)frozen-second-[\w-]+\.js$/;
+/** The landing hero's clips and pictures: decoration, fetched from the network
+ *  when needed. Not worth a place in every phone's offline copy. */
+const ONLINE_ONLY = /(^|\/)hero-clock-[\w-]+\.(mp4|webp)$/;
 
 /** Files to ship, sorted, without source maps, text files or online-only extras. The version is a
  *  hash of the file names (hashed names change with content); builtAt orders

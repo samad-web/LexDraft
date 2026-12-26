@@ -6,7 +6,10 @@
 // again. One loop is LOOP seconds. Black and white only; light and dark theme
 // have their own materials and studio lighting (setTheme).
 //
-// This file pulls in three.js, so only ever import() it (LandingArt does).
+// Visitors never run this: building it live froze phones for up to a second
+// (2026-12-26). scripts/render-hero-clip.mjs records it into the clips and
+// pictures in src/assets/hero, which LandingArt plays. Changed something here?
+// Run that script again. Do not import this file from the app.
 // World units: the scene fits a radius of about 2 around the origin.
 // =============================================================================
 
@@ -25,6 +28,8 @@ const TAU = PI * 2;
 const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
 const easeOut = (k: number) => 1 - pow(1 - k, 3);
 
+/** The slow sway comes round once a loop, so the recorded clip repeats without a jump. */
+const SWAY = TAU / LOOP;
 const R = 1.78; // porcelain dial radius
 const HIT: [number, number] = [0.42, 0.5]; // where the crack starts
 const ROMAN = ['XII', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'];
@@ -404,7 +409,7 @@ export function createFrozenSecond(canvas: HTMLCanvasElement, light = false): Fr
       const shown = easeOut(seg(k, 0.25, 0.95));
       page.visible = shown > 0.01;
       page.scale.setScalar(max(0.001, shown * draftSize));
-      page.rotation.set(0.04, sin(t * 0.5) * 0.22, -0.05);
+      page.rotation.set(0.04, sin(t * SWAY) * 0.22, -0.05);
       page.position.set(-0.12 * shown, 0.04 * shown, 0.6 * shown);
 
       dust.visible = k > 0.003;
@@ -418,7 +423,7 @@ export function createFrozenSecond(canvas: HTMLCanvasElement, light = false): Fr
         dust.instanceMatrix.needsUpdate = true;
       }
 
-      root.rotation.set(-0.16 + sin(t * 40) * shake, 0.3 + sin(t * 0.25) * 0.16 + k * 0.12, 0);
+      root.rotation.set(-0.16 + sin(t * 40) * shake, 0.3 + sin(t * SWAY) * 0.11 + k * 0.12, 0);
       root.position.x = sin(t * 57) * shake;
       tiltX += (clamp(px, -1.5, 1.5) - tiltX) * 0.06;
       tiltY += (clamp(py, -1.5, 1.5) - tiltY) * 0.06;

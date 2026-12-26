@@ -4702,19 +4702,55 @@ a:hover .adv-alert-btn, button:hover .adv-alert-btn, .adv-alert-btn:hover { filt
 .btn-pill { border-radius: 999px; }
 @media (max-width: 480px) { .auth-actions { flex-direction: column; align-items: stretch; text-align: center; } }
 
-/* ---------- LANDING hero background art (components/LandingArt.tsx) ---------- */
+/* ---------- LANDING hero art (components/LandingArt.tsx) ---------- */
+/* The clock may reach past the window's right edge: cut it, never scroll. */
+.lex-landing { overflow-x: clip; }
 .lx-hero { position: relative; isolation: isolate; }
 .lx-hero-copy { position: relative; z-index: 1; }
-/* Position and size are set by the component: beside the measured headline, or
-   on narrow screens in the gap left under it. */
-.lx-art { position: absolute; z-index: 0; pointer-events: none; opacity: 0; transition: opacity 0.9s ease; }
-.lx-art.on { opacity: 1; }
-.lx-art canvas { width: 100%; height: 100%; display: block; }
+/* Recorded clips of a 3D clock (scripts/render-hero-clip.mjs), with pictures of
+   their first and frozen moment behind them. A clip spans 3 x 2.5 clock radii
+   (--r). Wide screens: --x, --y and --r are measured beside the headline. */
+.lx-art { position: absolute; left: 0; top: 0; z-index: -1; pointer-events: none; }
+.lx-clip {
+  position: absolute; left: var(--x, 50%); top: var(--y, 50%); width: calc(var(--r) * 3); aspect-ratio: 6 / 5;
+  transform: translate(-50%, -50%);
+  background: var(--start) center / 100% 100% no-repeat;
+  /* The clip's own background fades out, so its edge never shows on the page. */
+  -webkit-mask: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent), linear-gradient(transparent, #000 5%, #000 95%, transparent);
+  -webkit-mask-composite: source-in;
+  mask: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent) intersect, linear-gradient(transparent, #000 5%, #000 95%, transparent);
+}
+.lx-clip video { width: 100%; height: 100%; display: block; object-fit: fill; opacity: 0; }
+.lx-art.on .lx-clip video { opacity: 1; }
+.lx-art.rest .lx-clip { background-image: var(--frozen); }
+.lx-art.rest .lx-clip video { display: none; }
+@media (min-width: 901px) {
+  .lx-art {
+    --start: url('../assets/hero/hero-clock-wide-light-start.webp');
+    --frozen: url('../assets/hero/hero-clock-wide-light-frozen.webp');
+  }
+  html[data-theme='dark'] .lx-art {
+    --start: url('../assets/hero/hero-clock-wide-dark-start.webp');
+    --frozen: url('../assets/hero/hero-clock-wide-dark-frozen.webp');
+  }
+  .lx-art:not(.placed) { visibility: hidden; }
+}
 @media (max-width: 900px) {
   .lx-hero { margin-top: -28px; }
-  .lx-hero:not(.lx-no-art) h1 { margin-bottom: 260px !important; }
+  .lx-hero h1 { margin-bottom: 0 !important; }
+  .lx-art {
+    position: relative; height: 260px;
+    --x: 50% !important; --y: 50% !important;
+    --start: url('../assets/hero/hero-clock-phone-light-start.webp');
+    --frozen: url('../assets/hero/hero-clock-phone-light-frozen.webp');
+  }
+  html[data-theme='dark'] .lx-art {
+    --start: url('../assets/hero/hero-clock-phone-dark-start.webp');
+    --frozen: url('../assets/hero/hero-clock-phone-dark-frozen.webp');
+  }
 }
-@media (min-width: 600px) and (max-width: 900px) { .lx-hero:not(.lx-no-art) h1 { margin-bottom: 340px !important; } }
+@media (max-width: 599px) { .lx-art { --r: 120px !important; } }
+@media (min-width: 600px) and (max-width: 900px) { .lx-art { --r: 156px !important; height: 340px; } }
 
 /* ---------- THEME SWITCH ANIMATION (lib/theme-transition.ts) ---------- */
 /* View Transitions: the JS drives the paper sheet; turn off the default cross-fade. */
