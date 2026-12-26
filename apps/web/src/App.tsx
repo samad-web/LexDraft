@@ -22,6 +22,7 @@ import { AiRequestsBar } from '@/components/court/AiRequests';
 import { SuperadminBanner } from '@/components/shell/SuperadminBanner';
 import { CapExceededModal } from '@/components/CapExceededModal';
 import { useAuthStore } from '@/store/auth';
+import { AiConsentView, useAiConsentState } from '@/components/AiConsent';
 import { useUIStore } from '@/store/ui';
 import { uiFor, watchStackedTables } from '@/lib/chambers';
 // Route-level views are code-split so heavy deps (pdf.js, mammoth, framer-motion)
@@ -197,6 +198,9 @@ export function App() {
     if (meQuery.data) refreshUser(meQuery.data);
   }, [meQuery.data, refreshUser]);
 
+  // iPhone app: agree to the AI providers before anything else (App Store 5.1.2(i)).
+  const aiConsent = useAiConsentState(user?.id, !user || !!user.isSuperadmin || !!actAs);
+
   const isPublic =
     location.pathname === '/' ||
     location.pathname.startsWith('/auth') ||
@@ -269,6 +273,9 @@ export function App() {
   if (user.needsTermsAcceptance && !user.isSuperadmin && !actAs) {
     return <><Suspense fallback={pageFallback}><TermsConsentView /></Suspense><Toast /></>;
   }
+
+  if (aiConsent === 'loading') return pageFallback;
+  if (aiConsent === 'needed') return <><AiConsentView userId={user.id} /><Toast /></>;
 
   // New self-serve accounts pick a plan and set up the practice first.
   const onboarding = !!user.needsOnboarding && !user.isSuperadmin && !actAs;

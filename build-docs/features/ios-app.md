@@ -27,3 +27,19 @@ The iOS WebView runs at `capacitor://localhost` (WKWebView can't serve https), s
 - Push: add a Firebase messaging plugin (FCM token on iOS) + `GoogleService-Info.plist` + APNs key in Firebase, then drop the iOS skip in `useNativePush`.
 - App Store Connect: encryption question (SQLCipher = standard encryption), privacy labels, demo account for review, screenshots (6.9" iPhone).
 - Test on TestFlight: `crypto.subtle` under `capacitor://` (Court Mode file encryption), Face ID lock, dictation, offline start, self-update.
+
+## AI consent screen (App Store 5.1.2(i))
+
+The iPhone app asks once per account, after the Terms screen, before any AI
+feature can send data to Anthropic or OpenAI (components/AiConsent.tsx).
+"Agree and continue" saves a DPDP consent record (`ai_processing`, version 1)
+through `POST /me/dpdp/consent`, so a reinstall does not ask again; "Sign out"
+is the other choice. Web and Android are unchanged. If the AI providers change,
+update the list on the screen and Privacy Policy section 4 together, and raise
+`AI_CONSENT_VERSION` so everyone is asked again.
+
+## Export compliance
+
+`ITSAppUsesNonExemptEncryption = false` in Info.plist: the app's encryption
+(HTTPS, SQLCipher for Court Mode files, WebCrypto) only protects the user's own
+data and is not its primary function (exempt under Category 5 Part 2 Note 4).

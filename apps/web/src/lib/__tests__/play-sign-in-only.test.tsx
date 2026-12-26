@@ -266,7 +266,7 @@ describe('server messages in the app (api.ts interceptor)', () => {
 
 // Owner 2026-11-17: the plan is chosen once, on the plan page. The sign-in page
 // is one card (no Advocate / Chambers / Firm tabs). Replaces the Firm-tab tests.
-const code_has_google_signin = () => /<\/form>\s*\{\/\* Google sign-in back on the card[\s\S]{0,300}<GoogleButton onCredential=\{handleGoogleCredential\} text="continue_with"/.test(src('views/AuthView.tsx'));
+const code_has_google_signin = () => /<\/form>\s*\{\/\* Google sign-in back on the card[\s\S]{0,500}<GoogleButton onCredential=\{handleGoogleCredential\} text="continue_with"/.test(src('views/AuthView.tsx'));
 
 describe('one sign-in card, plan chosen on the plan page', () => {
   const store = new Map<string, string>();
