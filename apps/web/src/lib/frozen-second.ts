@@ -23,7 +23,7 @@ import {
 import { ICON, IFAI, IFAI_DX } from '@/components/brand/Logo';
 import { burstAt, clamp, LOOP, seg } from './frozen-second-timeline';
 
-const { sin, cos, PI, max, min, hypot, floor, pow } = Math;
+const { sin, cos, PI, max, min, hypot, pow } = Math;
 const TAU = PI * 2;
 const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
 const easeOut = (k: number) => 1 - pow(1 - k, 3);
@@ -310,6 +310,7 @@ export function createFrozenSecond(canvas: HTMLCanvasElement, light = false): Fr
       z: (rnd() - 0.35) * 1.5 - 0.25,
       axis: new Vector3(rnd() - 0.5, rnd() - 0.5, (rnd() - 0.5) * 0.6).normalize(),
       spin: (rnd() - 0.5) * 3.7,
+      phase: (cx * 5 + cy * 9) % TAU,
     };
   });
   const bezel = add(bevelledRing(1.8, 1.98, 0.26, 0.05, 160), chrome);
@@ -349,7 +350,7 @@ export function createFrozenSecond(canvas: HTMLCanvasElement, light = false): Fr
     fragmentShader: `varying vec2 v; uniform float dark;
       float noise(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
       void main(){
-        vec2 f = v * vec2(.62, 5.2) + vec2(0., 11.6);
+        vec2 f = v * vec2(.76, 5.2) + vec2(0., 11.6);
         float a = mix(exp(-dot(f, f) * .95) * .24, exp(-dot(v, v) * .3) * .17 * smoothstep(2.7, .9, abs(v.y)), dark);
         gl_FragColor = vec4(vec3(dark), max(0., a + (noise(gl_FragCoord.xy) - .5) / 255.));
       }`,
@@ -392,25 +393,26 @@ export function createFrozenSecond(canvas: HTMLCanvasElement, light = false): Fr
     },
 
     render(t, px = 0, py = 0) {
-      const { k, p, drift, shake } = burstAt(t);
+      const { k, ticks, shake } = burstAt(t);
       for (const s of shards) {
         const r = lerp(s.from, s.to, min(1, k)) / s.from;
-        s.mesh.position.set(s.cx * r, s.cy * lerp(1, r * 1.04, min(1, k)), s.z * k);
-        s.mesh.quaternion.setFromAxisAngle(s.axis, s.spin * k);
+        // Each piece floats on its own small path while the clock is open.
+        const bob = sin(t * SWAY * 3 + s.phase) * k;
+        s.mesh.position.set(s.cx * r, s.cy * lerp(1, r * 1.04, min(1, k)) + bob * 0.06, s.z * k);
+        s.mesh.quaternion.setFromAxisAngle(s.axis, s.spin * k + bob * 0.45);
       }
       bezel.position.z = -k * 0.5;
       bezel.scale.setScalar(1 + k * 0.1);
       bezel.rotation.set(k * 0.25, -k * 0.2, 0);
       hands.position.set(k * 1.25, k * -1.2, k * 0.5);
-      hands.rotation.set(k * 0.7, k * 0.5, k * 2.2);
-      // Two ticks, then it breaks; the rewind takes them back.
-      second.rotation.z = 0.7 - (p > 0.85 ? 0 : drift ? 2 : floor(min(p * LOOP, 2) + 0.4)) * (TAU / 60);
+      hands.rotation.set(k * 0.7, k * 0.5, k * 2.2 + sin(t * SWAY * 2) * k * 0.25);
+      second.rotation.z = 0.7 - ticks * (TAU / 60);
 
       const shown = easeOut(seg(k, 0.25, 0.95));
       page.visible = shown > 0.01;
       page.scale.setScalar(max(0.001, shown * draftSize));
-      page.rotation.set(0.04, sin(t * SWAY) * 0.22, -0.05);
-      page.position.set(-0.12 * shown, 0.04 * shown, 0.6 * shown);
+      page.rotation.set(0.04 + sin(t * SWAY * 2) * 0.05, sin(t * SWAY * 2) * 0.2, -0.05);
+      page.position.set(-0.12 * shown, (0.04 + sin(t * SWAY * 2 + 1) * 0.035) * shown, 0.6 * shown);
 
       dust.visible = k > 0.003;
       if (dust.visible) {
@@ -423,7 +425,7 @@ export function createFrozenSecond(canvas: HTMLCanvasElement, light = false): Fr
         dust.instanceMatrix.needsUpdate = true;
       }
 
-      root.rotation.set(-0.16 + sin(t * 40) * shake, 0.3 + sin(t * SWAY) * 0.11 + k * 0.12, 0);
+      root.rotation.set(-0.16 + sin(t * 40) * shake, 0.3 + (1 - cos(t * SWAY)) * 0.1 + k * 0.12, 0);
       root.position.x = sin(t * 57) * shake;
       tiltX += (clamp(px, -1.5, 1.5) - tiltX) * 0.06;
       tiltY += (clamp(py, -1.5, 1.5) - tiltY) * 0.06;

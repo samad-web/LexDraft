@@ -10,7 +10,7 @@ describe('court-mode-app-install: app-version.json', () => {
   });
 
   it('leaves the landing page clips and pictures out of the offline copy', () => {
-    const m = appVersionManifest(['index.html', 'assets/hero-clock-phone-dark-DV_E-u1.mp4', 'assets/hero-clock-phone-dark-start-B1.webp', 'assets/LandingView-x1.js']);
+    const m = appVersionManifest(['index.html', 'media/hero-clock-phone-dark-DV_E-u1.mp4', 'assets/hero-clock-phone-dark-start-B1.webp', 'assets/LandingView-x1.js']);
     expect(m.files).toEqual(['assets/LandingView-x1.js', 'index.html']);
   });
 

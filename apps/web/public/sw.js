@@ -92,7 +92,7 @@ async function savedFirst(request) {
   const saved = await caches.match(request, { cacheName: CACHE });
   if (saved) return saved;
   const res = await fetch(request);
-  if (res.ok) {
+  if (res.status === 200) { // a part of a file (206) cannot be saved
     const cache = await caches.open(CACHE);
     await cache.put(request, res.clone());
   }

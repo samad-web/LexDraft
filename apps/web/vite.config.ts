@@ -33,5 +33,8 @@ export default defineConfig(() => ({
     // front-end source (/assets/*.js.map); in the APK they only add weight.
     sourcemap: false,
     target: 'es2022',
+    // Clips live outside /assets: the service worker handles that folder, and
+    // copies of it already on visitors' devices break video (partial content).
+    rollupOptions: { output: { assetFileNames: (f) => `${/\.mp4$/.test(f.name ?? '') ? 'media' : 'assets'}/[name]-[hash][extname]` } },
   },
 }));

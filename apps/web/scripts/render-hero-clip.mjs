@@ -12,7 +12,7 @@ import { createServer } from 'vite';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const out = `${root}src/assets/hero/`;
-const FPS = 60, SECONDS = 12, FROZEN_AT = 6;
+const FPS = 60, SECONDS = 16, FROZEN_AT = 7.5; // as in lib/frozen-second-timeline.ts
 const GROUND = { light: '#fafafa', dark: '#0a0a0a' }; // the page's --bg-base
 // `draft`: size of the paper; bigger on phones so its words stay readable.
 const SIZES = { phone: { width: 840, height: 700, draft: 1.4, crf: 30 }, wide: { width: 1260, height: 1050, draft: 1, crf: 29 } };
@@ -69,7 +69,7 @@ async function record(size, theme) {
   await save([...still, `${name}-frozen.webp`], [FROZEN_AT]);
   // u and v at 128: pure greys, whatever colour matrix a phone decodes with.
   await save([
-    '-vf', 'scale=out_range=tv:out_color_matrix=bt709,format=yuv420p,lutyuv=u=128:v=128', '-c:v', 'libx264', '-preset', 'veryslow', '-crf', String(crf),
+    '-vf', 'scale=out_range=tv:out_color_matrix=bt709,format=yuv420p,lutyuv=u=128:v=128', '-c:v', 'libx264', '-preset', 'veryslow', '-aq-mode', '3', '-crf', String(crf),
     '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv', '-movflags', '+faststart', '-an', `${name}.mp4`,
   ], Array.from({ length: FPS * SECONDS }, (_, i) => i / FPS));
   await page.close();

@@ -170,6 +170,13 @@ describe('court-mode-app-install: website offline copy (sw.js)', () => {
     expect(await (await h.get('/assets/a.js'))!.text()).toBe('A');
   });
 
+  it('leaves the landing clips alone and never saves a part of a file', async () => {
+    const h = harness({ '/assets/x.bin': new Response('part', { status: 206 }) });
+    expect(await h.get('/media/hero-clock-phone-light-A1.mp4')).toBeUndefined();
+    expect((await h.get('/assets/x.bin'))!.status).toBe(206);
+    expect(await h.cached('/assets/x.bin')).toBeUndefined();
+  });
+
   it('never touches /api, the landing page or SEO pages', async () => {
     const h = harness({});
     expect(await h.get('/api/cases')).toBeUndefined();
