@@ -49,7 +49,10 @@ describe('sign-up: plan -> payment', () => {
     store.set('difai-plan-pick', JSON.stringify({ plan: 'chambers', at: Date.now() }));
     const html = render(<OnboardingView />);
     expect(html).toContain('id="onb-firm0"');
-    expect(html).toContain('Enter your firm name');
+    // Chambers is called chambers, never "firm" (owner 2026-12-26).
+    expect(html).toContain('Enter your chambers name');
+    expect(html).toContain('Chambers name');
+    expect(html).not.toContain('Firm name');
   });
 
   it('the plan call sends only plan, cycle, kind and firm / college', () => {
@@ -119,9 +122,9 @@ describe('team plans open on Firm Overview after setup (owner 2026-12-26)', () =
     expect(v.match(/navigate\(home, \{ replace: true \}\)/g)?.length).toBe(5);
     expect(v).toContain("navigate(r.checkoutError ? '/app/billing' : home, { replace: true });");
   });
-  it('"Enter your firm name" jumps to the box under the plans', () => {
+  it('"Enter your chambers / firm name" jumps to the box under the plans', () => {
     const v = src('views/OnboardingView.tsx');
-    expect(v).toContain("problem === 'Enter your firm name' && step === 0 ?");
+    expect(v).toContain("problem === nameProblem && step === 0 ?");
     expect(v).toContain("document.getElementById('onb-firm0')");
   });
 });
@@ -133,7 +136,11 @@ describe('finish-profile follows the plan bought (owner 2026-12-26)', () => {
   it('Chambers: plan named, team size fixed at 3, firm wording, 3 steps ending with Your team', () => {
     const html = render(<OnboardingView mode="profile" />, '/finish-profile', firmProfile, billingFor('chambers'));
     expect(html).toContain('Your Chambers plan is active, for up to 3 advocates.');
-    expect(html).toContain('Tell us about your firm');
+    expect(html).toContain('Tell us about your chambers');
+    expect(html).toContain('Your chambers');
+    expect(html).toContain('Chambers name');
+    expect(html).toContain('your chambers, verification');
+    expect(html).not.toMatch(/[Ff]irm name|about your firm|Your firm/);
     expect(html).toContain('Step 1 of 3');
     expect(html).toContain('Your team');
     expect(html).toContain('Invite up to 2 advocates');
@@ -147,6 +154,8 @@ describe('finish-profile follows the plan bought (owner 2026-12-26)', () => {
     expect(html).toContain('Your Firm plan is active, for up to 8 advocates.');
     expect(html).toContain('value="Up to 8 advocates"');
     expect(html).toContain('Invite up to 7 advocates');
+    expect(html).toContain('Tell us about your firm');
+    expect(html).toContain('Firm name');
   });
 
   it('Advocate: practice wording, two steps, no team size, no team step', () => {
@@ -166,5 +175,17 @@ describe('finish-profile follows the plan bought (owner 2026-12-26)', () => {
     expect(v).toContain("{step === 3 && teamPlan && <InviteTeam plan={teamPlan} firm={firm.trim()} />}");
     expect(v).toContain("await create.mutateAsync({ email: r.email.trim(), role: r.role });");
     expect(v).toContain('Invite later');
+  });
+});
+
+describe('Chambers is named chambers in the app too (owner 2026-12-26)', () => {
+  it('the overview page is Chambers Overview on the Practice tier, Firm Overview on Firm', async () => {
+    const { overviewLabel, visibleNavGroups } = await import('@/components/shell/nav-config');
+    expect(overviewLabel('Practice')).toBe('Chambers Overview');
+    expect(overviewLabel('Firm')).toBe('Firm Overview');
+    const item = (plan: 'Practice' | 'Firm') => visibleNavGroups(['firm.dashboard.view'], plan).flatMap((g) => g.items).find((i) => i.id === 'firm');
+    expect(item('Practice')?.label).toBe('Chambers Overview');
+    expect(item('Firm')?.label).toBe('Firm Overview');
+    expect(src('views/FirmDashboardView.tsx')).not.toContain('>Firm overview<');
   });
 });

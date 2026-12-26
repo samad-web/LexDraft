@@ -4,6 +4,8 @@ import { Icon, Skeleton } from '@lexdraft/ui';
 import { useFirmDashboard } from '@/hooks/useFirmDashboard';
 import { useCan, useFirmPracticeGroups } from '@/hooks/useFirmAdmin';
 import { useUIStore } from '@/store/ui';
+import { useAuthStore } from '@/store/auth';
+import { overviewLabel } from '@/components/shell/nav-config';
 import { InviteMemberModal } from '@/components/InviteMemberModal';
 import { MonthCalendarModal } from '@/components/MonthCalendarModal';
 import { DashboardEmptyState, type DashboardEmptyStateStep } from '@/components/DashboardEmptyState';
@@ -102,7 +104,7 @@ export function FirmDashboardView() {
       {/* Page header */}
       <div className="fm-firm-head">
         <div>
-          <div className="fm-eyebrow">Firm overview · {data.firm.period}</div>
+          <div className="fm-eyebrow"><OverviewWord /> · {data.firm.period}</div>
           <h1 className="fm-firm-title">{data.firm.name}</h1>
           <div className="fm-firm-meta">
             <span className="fm-seats">
@@ -438,11 +440,18 @@ export function FirmDashboardView() {
 
 // ---- Helpers ----------------------------------------------------------------
 
+/** "Chambers overview" on the Chambers plan (owner 2026-12-26). */
+function OverviewWord() {
+  const plan = useAuthStore((s) => s.user?.plan);
+  const label = overviewLabel(plan);
+  return <>{label.charAt(0) + label.slice(1).toLowerCase()}</>;
+}
+
 function Loading() {
   return (
     <div className="col stagger fm-view fm-firm" aria-busy="true" aria-label="Loading firm dashboard">
       <div>
-        <div className="fm-eyebrow" style={{ marginBottom: 12 }}>Firm overview</div>
+        <div className="fm-eyebrow" style={{ marginBottom: 12 }}><OverviewWord /></div>
         <Skeleton width="55%" height={40} />
       </div>
       <div className="fm-kpis">
@@ -475,7 +484,7 @@ function ErrorState({ message }: { message: string }) {
   return (
     <div className="col stagger fm-view fm-firm">
       <div>
-        <div className="fm-eyebrow">Firm overview</div>
+        <div className="fm-eyebrow"><OverviewWord /></div>
         <h1 className="fm-firm-title">Couldn't load the dashboard</h1>
       </div>
       <div className="fm-error" role="alert">

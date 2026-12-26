@@ -228,6 +228,11 @@ export function orgSectionTitle(plan?: UserPlan | null): string {
   return plan === 'Solo' ? 'Practice' : plan === 'Practice' ? 'Chambers' : 'Firm';
 }
 
+/** "Chambers Overview" on the Chambers plan, "Firm Overview" on Firm (owner 2026-12-26). */
+export function overviewLabel(plan?: UserPlan | null): string {
+  return `${orgSectionTitle(plan)} Overview`;
+}
+
 /** `hasTeam`: a Solo account has someone to message only with a Munshi seat;
  *  without one Team Chat is hidden (owner, 2026-11-18). Ignored on other plans. */
 /** `comingSoon`: this account still sees the parked features as SOON
@@ -241,6 +246,7 @@ export function visibleNavGroups(granted: readonly string[], plan?: UserPlan | n
     title: g.title === 'Firm' ? orgSectionTitle(plan) : g.title,
     items: g.items.flatMap((item): NavItem[] => {
       if (!can(item.requiresFeature)) return [];
+      if (item.id === 'firm') return [{ ...item, label: overviewLabel(plan) }];
       if (noTeam && item.id === 'team-chat') return [];
       if (item.comingSoon && opts.comingSoon) return [{ ...item, badge: 'SOON' }];
       if (!item.tabs) return [item];

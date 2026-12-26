@@ -43,10 +43,14 @@ function profileSteps(team: BillingPlan | undefined): Array<{ title: string; sub
     { title: 'Verification', sub: 'ID document, GST and address' },
   ];
   return [
-    { title: 'Your firm', sub: 'Firm name and practice areas' },
+    { title: `Your ${teamWord(team.id)}`, sub: `${team.id === 'chambers' ? 'Chambers' : 'Firm'} name and practice areas` },
     { title: 'Verification', sub: 'ID document, GST and address' },
     { title: 'Your team', sub: `Invite up to ${(team.advocates ?? 2) - 1} advocates` },
   ];
+}
+/** Chambers is called chambers on screen, never "firm" (owner 2026-12-26). */
+function teamWord(plan: BillingPlanId | undefined): 'chambers' | 'firm' {
+  return plan === 'chambers' ? 'chambers' : 'firm';
 }
 /** "up to 3 advocates" / "one advocate", from the plan's seats. */
 function seatsText(p: BillingPlan): string {
@@ -301,6 +305,9 @@ export function OnboardingView({ mode = 'signup' }: { mode?: 'signup' | 'profile
   const accountType = profile.data?.accountType;
   const practice = profileMode ? accountType === 'firm' || !!teamPlan : plan === 'chambers' || plan === 'law_firm';
   const student = profileMode ? accountType === 'student' : !practice && kind === 'student';
+  // "chambers" or "firm" in labels, from the plan bought (or being picked).
+  const unit = teamWord(profileMode ? teamPlan?.id : plan);
+  const nameProblem = `Enter your ${unit} name`;
   // Sent here after paying but nothing is missing: straight into the app.
   useEffect(() => {
     // Waits for the plan (billing) so a team plan opens on Firm Overview.
@@ -328,9 +335,9 @@ export function OnboardingView({ mode = 'signup' }: { mode?: 'signup' | 'profile
   const enrolment = (barDoc ? docNumber : enrolmentNo).replace(/\s/g, '').toUpperCase();
 
   const problem =
-    step === 0 ? (practice && !firm.trim() ? 'Enter your firm name'
+    step === 0 ? (practice && !firm.trim() ? nameProblem
       : student && !college.trim() ? 'Enter your college or university' : null)
-    : step === 1 ? (practice && !firm.trim() ? 'Enter your firm name'
+    : step === 1 ? (practice && !firm.trim() ? nameProblem
       : student && !college.trim() ? 'Enter your college or university' : null)
     : step === 2 ? (docNumberProblem(doc.value, docNumber)
       ?? (gstin.trim() && !/^\d{2}[A-Z]{5}\d{4}[A-Z][A-Z\d]Z[A-Z\d]$/.test(gstin.trim().toUpperCase()) ? 'Enter a valid GSTIN or leave it empty' : null)
@@ -422,7 +429,7 @@ export function OnboardingView({ mode = 'signup' }: { mode?: 'signup' | 'profile
           <h2 style={{ fontFamily: 'var(--font-display)', fontSize: 30, fontWeight: 700, margin: 0, lineHeight: 1.15 }}>{profileMode ? 'Finish your profile' : 'Set up your practice'}</h2>
           <p style={{ fontSize: 15, opacity: 0.75, marginTop: 12, lineHeight: 1.55 }}>
             {profileMode
-              ? `${boughtPlan ? `Your ${boughtPlan.name} plan is active, for ${seatsText(boughtPlan)}.` : 'Your plan is active.'} ${teamPlan ? 'Three short steps: your firm, verification, then invite your team' : 'Two short steps for your drafts, invoices and verification'}; you can skip and finish later.`
+              ? `${boughtPlan ? `Your ${boughtPlan.name} plan is active, for ${seatsText(boughtPlan)}.` : 'Your plan is active.'} ${teamPlan ? `Three short steps: your ${unit}, verification, then invite your team` : 'Two short steps for your drafts, invoices and verification'}; you can skip and finish later.`
               : 'Choose a plan and pay. Your practice details come right after, about 3 minutes in all.'}
           </p>
         </div>
@@ -536,8 +543,8 @@ export function OnboardingView({ mode = 'signup' }: { mode?: 'signup' | 'profile
               {(practice || student) && (
                 <div style={{ maxWidth: 420, marginTop: 16 }}>
                   {practice ? (
-                    <Field label="Firm name" required htmlFor="onb-firm0" hint="Shown on your drafts, letterhead and invoices.">
-                      <input id="onb-firm0" className="input" value={firm} onChange={(e) => setFirm(e.target.value)} placeholder="Sharma & Associates" autoComplete="organization" />
+                    <Field label={unit === 'chambers' ? 'Chambers name' : 'Firm name'} required htmlFor="onb-firm0" hint="Shown on your drafts, letterhead and invoices.">
+                      <input id="onb-firm0" className="input" value={firm} onChange={(e) => setFirm(e.target.value)} placeholder={unit === 'chambers' ? 'Sharma Chambers' : 'Sharma & Associates'} autoComplete="organization" />
                     </Field>
                   ) : (
                     <Field label="College / university" required htmlFor="onb-college0">
@@ -554,7 +561,7 @@ export function OnboardingView({ mode = 'signup' }: { mode?: 'signup' | 'profile
 
           {step === 1 && (
             <>
-              <h1 className="display-md" style={{ margin: 0 }}>{student ? 'Tell us about your studies' : teamPlan ? 'Tell us about your firm' : 'Tell us about your practice'}</h1>
+              <h1 className="display-md" style={{ margin: 0 }}>{student ? 'Tell us about your studies' : teamPlan ? `Tell us about your ${unit}` : 'Tell us about your practice'}</h1>
               <p className="body" style={{ color: 'var(--text-secondary)', marginTop: 10, maxWidth: 680 }}>
                 {student ? 'We use this to suggest the right material for you.' : 'This is how clients and courts see you: on your drafts, letterhead and invoices.'}
               </p>
@@ -580,8 +587,8 @@ export function OnboardingView({ mode = 'signup' }: { mode?: 'signup' | 'profile
                     </div>
                   ) : (
                     <>
-                      <Field label={practice ? 'Firm name' : 'Practice name'} required={practice} htmlFor="onb-firm" hint="Shown on your drafts and letterhead. You can change this later.">
-                        <input id="onb-firm" className="input" value={firm} onChange={(e) => setFirm(e.target.value)} placeholder={practice ? 'Sharma & Associates' : `${user?.name ?? 'Your name'}, Advocate`} autoComplete="organization" />
+                      <Field label={practice ? (unit === 'chambers' ? 'Chambers name' : 'Firm name') : 'Practice name'} required={practice} htmlFor="onb-firm" hint="Shown on your drafts and letterhead. You can change this later.">
+                        <input id="onb-firm" className="input" value={firm} onChange={(e) => setFirm(e.target.value)} placeholder={practice ? (unit === 'chambers' ? 'Sharma Chambers' : 'Sharma & Associates') : `${user?.name ?? 'Your name'}, Advocate`} autoComplete="organization" />
                       </Field>
                       <div className={practice ? 'onb-grid-2' : undefined}>
                         <Field label="Primary court" htmlFor="onb-court">
@@ -732,11 +739,11 @@ export function OnboardingView({ mode = 'signup' }: { mode?: 'signup' | 'profile
               Skip for now
             </button>
           ) : <span />}
-          {problem === 'Enter your firm name' && step === 0 ? (
+          {problem === nameProblem && step === 0 ? (
             // The box sits under the plans, often below the fold: jump to it.
             <button type="button" className="auth-link body-sm" style={{ marginLeft: 'auto', fontWeight: 600, background: 'none', border: 0, padding: 0, cursor: 'pointer' }}
               onClick={() => { const el = document.getElementById('onb-firm0'); el?.scrollIntoView({ block: 'center', behavior: 'smooth' }); el?.focus(); }}>
-              Enter your firm name
+              {nameProblem}
             </button>
           ) : (
             <span className="body-sm" style={{ marginLeft: 'auto', color: 'var(--text-secondary)', fontWeight: 500 }}>{problem}</span>
@@ -750,7 +757,7 @@ export function OnboardingView({ mode = 'signup' }: { mode?: 'signup' | 'profile
           >
             {complete.isPending ? 'Opening payment…' : saveProfile.isPending ? 'Saving…'
               : step === 0 ? (plan === 'partners' ? 'Book a demo' : finishLabel)
-              : step === 3 ? (teamPlan ? `Open ${teamPlan.name === 'Firm' ? 'your firm' : 'your chambers'}` : 'Open DifAi')
+              : step === 3 ? (teamPlan ? `Open your ${unit}` : 'Open DifAi')
               : step === 2 ? (teamPlan ? 'Save and continue' : 'Save and open DifAi') : 'Continue'}
             <Icon name="arrow" size={14} />
           </button>
@@ -848,7 +855,8 @@ function InviteTeam({ plan, firm }: { plan: BillingPlan; firm: string }) {
   const [copied, setCopied] = useState<string | null>(null);
   const valid = rows.filter((r) => /^\S+@\S+\.\S+$/.test(r.email.trim()));
   const linkFor = (token: string) => `${publicOrigin()}/invite/${token}`;
-  const waText = (token: string) => `Join ${firm || 'our firm'} on DifAi: ${linkFor(token)}`;
+  const word = teamWord(plan.id);
+  const waText = (token: string) => `Join ${firm || `our ${word}`} on DifAi: ${linkFor(token)}`;
 
   const send = async () => {
     setError(null);
@@ -867,7 +875,7 @@ function InviteTeam({ plan, firm }: { plan: BillingPlan; firm: string }) {
     <>
       <h1 className="display-md" style={{ margin: 0 }}>Invite your team</h1>
       <p className="body" style={{ color: 'var(--text-secondary)', marginTop: 10, maxWidth: 680, lineHeight: 1.55 }}>
-        Your {plan.name} plan is for {seatsText(plan)}: you and {others} more. Add their email; each person gets a link to join {firm || 'your firm'}. You can also do this later from Firm Overview.
+        Your {plan.name} plan is for {seatsText(plan)}: you and {others} more. Add their email; each person gets a link to join {firm || `your ${word}`}. You can also do this later from People &amp; Roles.
       </p>
       <div className="card" style={{ padding: 28, marginTop: 28, display: 'flex', flexDirection: 'column', gap: 16 }}>
         {left > 0 ? (
