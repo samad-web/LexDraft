@@ -22,7 +22,7 @@ import { clearPlanPick, readIntro, readPlanPick } from '@/lib/intro';
 // them before payment).
 // /finish-profile (mode="profile") - after payment: 1. Your practice (name,
 // practice areas)  2. Verification (ID document, GSTIN, business address).
-// Skippable; FinishProfileBanner reminds until the ID number is given.
+// Step 1 can be skipped, but only on to Verification, which is required.
 // api: POST /onboarding/complete, GET+POST /onboarding/profile, POST /onboarding/upload.
 // =============================================================================
 
@@ -435,7 +435,7 @@ export function OnboardingView({ mode = 'signup' }: { mode?: 'signup' | 'profile
           <h2 style={{ fontFamily: 'var(--font-display)', fontSize: 30, fontWeight: 700, margin: 0, lineHeight: 1.15 }}>{profileMode ? 'Finish your profile' : 'Set up your practice'}</h2>
           <p style={{ fontSize: 15, opacity: 0.75, marginTop: 12, lineHeight: 1.55 }}>
             {profileMode
-              ? `${boughtPlan ? `Your ${boughtPlan.name} plan is active, for ${seatsText(boughtPlan)}.` : 'Your plan is active.'} ${teamPlan ? `Three short steps: your ${unit}, verification, then invite your team` : 'Two short steps for your drafts, invoices and verification'}; you can skip and finish later.`
+              ? `${boughtPlan ? `Your ${boughtPlan.name} plan is active, for ${seatsText(boughtPlan)}.` : 'Your plan is active.'} ${teamPlan ? `Three short steps: your ${unit}, verification, then invite your team` : 'Two short steps for your drafts, invoices and verification'}. Verification is required.`
               : 'Choose a plan and pay. Your practice details come right after, about 3 minutes in all.'}
           </p>
         </div>
@@ -741,8 +741,10 @@ export function OnboardingView({ mode = 'signup' }: { mode?: 'signup' | 'profile
               }}
             />
           ) : profileMode ? (
-            <button type="button" className="btn btn-ghost btn-lg" onClick={() => navigate(home, { replace: true })} disabled={busy}>
-              Skip for now
+            // Skip goes on to Verification, never into the app (owner 2026-12-26):
+            // the ID and address details must be given.
+            <button type="button" className="btn btn-ghost btn-lg" onClick={() => { setStep(2); window.scrollTo({ top: 0 }); }} disabled={busy}>
+              Skip to verification
             </button>
           ) : <span />}
           {problem === nameProblem && step === 0 ? (

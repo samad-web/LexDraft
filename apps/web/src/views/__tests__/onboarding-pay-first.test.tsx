@@ -66,14 +66,18 @@ describe('sign-up: plan -> payment', () => {
 describe('after payment: /finish-profile', () => {
   const base: OnboardingProfile = { accountType: 'advocate', hasIdDocument: false, complete: false, firm: 'Asha Rao (Solo)', city: 'Chennai' };
 
-  it('shows the practice step first, with Skip for now', () => {
+  it('shows the practice step first, with Skip to verification', () => {
     const html = render(<OnboardingView mode="profile" />, '/finish-profile', base);
     expect(html).toContain('Finish your profile');
     expect(html).toContain('Step 1 of 2');
     expect(html).toContain('Tell us about your practice');
     // Prefill runs in an effect (checked in the browser run); the code is wired:
     expect(src('views/OnboardingView.tsx')).toContain("setFirm(p.firm ?? '');");
-    expect(html).toContain('Skip for now');
+    expect(html).toContain('Skip to verification');
+    expect(html).not.toContain('Skip for now');
+    expect(html).not.toContain('skip and finish later');
+    // Skip never opens the app: it goes on to Verification (owner 2026-12-26).
+    expect(src('views/OnboardingView.tsx')).toContain("onClick={() => { setStep(2); window.scrollTo({ top: 0 }); }} disabled={busy}>");
     expect(html).not.toContain('Continue to payment');
   });
 
@@ -119,7 +123,7 @@ describe('team plans open on Firm Overview after setup (owner 2026-12-26)', () =
     const v = src('views/OnboardingView.tsx');
     expect(v).toContain("const home = current?.selectedPlan === 'chambers' || current?.selectedPlan === 'law_firm' ? '/app/firm' : '/app/dashboard';");
     expect(v).not.toContain("navigate('/app/dashboard'");
-    expect(v.match(/navigate\(home, \{ replace: true \}\)/g)?.length).toBe(5);
+    expect(v.match(/navigate\(home, \{ replace: true \}\)/g)?.length).toBe(4);
     expect(v).toContain("navigate(r.checkoutError ? '/app/billing' : home, { replace: true });");
   });
   it('"Enter your chambers / firm name" jumps to the box under the plans', () => {
