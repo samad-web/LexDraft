@@ -511,6 +511,13 @@ jobs.register<{ invoiceId: string }>('invoice.whatsapp', async (data) => {
   if (failed.length) throw failed[0];
 });
 
+// GST invoice by email, PDF attached (owner 2026-12-26). Throws when the mail
+// server refuses it so pg-boss retries; no SMTP configured = skipped quietly.
+jobs.register<{ invoiceId: string }>('invoice.email', async (data) => {
+  const { invoiceEmailService } = await import('./invoice-email.service');
+  await invoiceEmailService.send(data.invoiceId);
+});
+
 // Renewal reminders on WhatsApp: 7 days, 1 day and the day the paid period ends.
 jobs.register('plan.renewal.reminders', async () => {
   const { planWhatsappService } = await import('./plan-whatsapp.service');

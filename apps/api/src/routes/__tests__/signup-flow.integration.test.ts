@@ -217,6 +217,7 @@ describe('sign-up -> onboarding -> payment -> app (Advocate)', () => {
     const [inv] = await sql()<any[]>`select count(*)::int as n, max(total_paise) as total, max(taxable_paise) as taxable from subscription_invoices where firm_id = ${f.id}::uuid`;
     expect(inv).toMatchObject({ n: 1, total: 82482, taxable: 69900 });
     expect(queued.jobs.filter((j) => j.name === 'invoice.whatsapp')).toHaveLength(1);
+    expect(queued.jobs.filter((j) => j.name === 'invoice.email')).toHaveLength(1);
     // 7. Credits appear on first use; app open.
     expect((await creditService.balance(f.id))).toMatchObject({ balance: 150, allowance: 150 });
     expect((await probe(tok)).status).toBe(200);

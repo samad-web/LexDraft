@@ -110,7 +110,7 @@ function seller(): Seller | null {
 
 interface Buyer { name: string; practice: string | null; gstin: string | null; address: string | null; state: string | null; email: string | null; phone: string | null }
 
-interface InvoiceRow {
+export interface InvoiceRow {
   id: string; invoice_no: string; firm_id: string; razorpay_payment_id: string; plan: string; cycle: string; seats: number; munshi_seats: number | null;
   period_start: Date | null; period_end: Date | null; buyer: Buyer; seller: Seller; place_of_supply: string; sac: string;
   taxable_paise: number; cgst_paise: number; sgst_paise: number; igst_paise: number; total_paise: number; issued_at: Date;
@@ -205,6 +205,11 @@ export const subscriptionInvoiceService = {
     await import('./jobs.service')
       .then(({ jobs }) => jobs.enqueue('invoice.whatsapp', { invoiceId }, { singletonKey: `invoice-wa:${invoiceId}`, retryLimit: 3, retryDelay: 120, retryBackoff: true }))
       .catch((e: unknown) => logger.error({ err: e, invoiceId }, 'invoice WhatsApp job not queued'));
+    // And by email with the PDF attached (owner 2026-12-26), as its own job so
+    // a WhatsApp retry never sends the email twice.
+    await import('./jobs.service')
+      .then(({ jobs }) => jobs.enqueue('invoice.email', { invoiceId }, { singletonKey: `invoice-mail:${invoiceId}`, retryLimit: 3, retryDelay: 120, retryBackoff: true }))
+      .catch((e: unknown) => logger.error({ err: e, invoiceId }, 'invoice email job not queued'));
     return invoiceId;
   },
 

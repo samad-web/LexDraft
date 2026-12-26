@@ -32,6 +32,8 @@ export interface EmailMessage {
   /** Reply-To header. Useful for notifications that should route replies
    *  back to a human (e.g. "advocate@firm.com"). */
   replyTo?: string;
+  /** Files to attach (e.g. the GST invoice PDF). */
+  attachments?: Array<{ filename: string; content: Buffer; contentType?: string }>;
 }
 
 let transporter: Transporter | null = null;
@@ -106,6 +108,7 @@ export const emailService = {
         text: msg.body,
         html: msg.html ?? plainToHtml(msg.body),
         replyTo: msg.replyTo,
+        ...(msg.attachments?.length ? { attachments: msg.attachments } : {}),
       });
       return true;
     } catch (err) {
