@@ -7,7 +7,7 @@
 // (lib/frozen-second.ts, recorded by scripts/render-hero-clip.mjs), so nothing
 // is built on the visitor's device:
 //   - a picture of the clip's first frame shows with the page (globals.css
-//     .lx-art); the clip loads after the page and takes over from it;
+//     .lx-art); the clip starts loading right after it and takes over;
 //   - reduced motion, data saver, or a browser that will not play it: the
 //     still picture of the frozen moment;
 //   - paused while off screen and during the light/dark page-turn.
@@ -88,12 +88,12 @@ export function LandingArt() {
     const themed = new MutationObserver(update);
     themed.observe(root, { attributes: true, attributeFilter: ['data-theme', 'class'] });
     wide.addEventListener('change', update);
-    const begin = () => { ready = true; update(); };
-    if (document.readyState === 'complete') begin();
-    else window.addEventListener('load', begin, { once: true });
+    // Just after the first paint. Not the window's load event: the analytics
+    // tags hold that back for seconds on a phone.
+    const begin = window.setTimeout(() => { ready = true; update(); }, 150);
 
     return () => {
-      window.removeEventListener('load', begin);
+      clearTimeout(begin);
       wide.removeEventListener('change', update);
       video.removeEventListener('playing', playing);
       seen.disconnect();
