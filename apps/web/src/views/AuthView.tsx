@@ -18,7 +18,7 @@ import {
 } from '@/hooks/useAuth';
 import { useMfaVerifyChallenge } from '@/hooks/useMfa';
 import { isMfaChallenge, type SignInResult } from '@/lib/auth-types';
-import { googleSignInAvailable, isNativeApp } from '@/lib/google';
+import { googleSignInAvailable, isIOSApp, isNativeApp } from '@/lib/google';
 import { NATIVE_COPY } from '@/lib/play-policy';
 import { GoogleButton } from '@/components/GoogleWhatsAppVerify';
 import { ForgotPassword } from '@/components/ForgotPassword';
@@ -580,12 +580,15 @@ export function AuthView() {
               </div>
             </form>
             {/* Google sign-in back on the card (owner 2026-11-17), under SIGN IN. */}
+            {/* No Google in the iPhone app (google.ts isIOSApp). */}
+            {!isIOSApp() && (<>
             <div className="auth-or" aria-hidden><span>or</span></div>
             {googleSignInAvailable() ? (
               <div className="auth-google"><GoogleButton onCredential={handleGoogleCredential} text="continue_with" shape="pill" theme="filled_black" logoAlignment="center" /></div>
             ) : (
               <span className="auth-foot-g"><GoogleG /> Google (not configured)</span>
             )}
+            </>)}
             {googleSignIn.isPending && (
               <p className="body-sm muted">Checking your Google account…</p>
             )}

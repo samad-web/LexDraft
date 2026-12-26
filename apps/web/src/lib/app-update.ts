@@ -2,7 +2,7 @@
 // opens with no signal) and updates itself from the live site when online.
 //
 // 1. checkForUpdate(): newer /app-version.json on the site → download every file
-//    into Data/web/<version>/ → remember it as "ready".
+//    into Data/web/<version>/ (Library/web on iOS) → remember it as "ready".
 // 2. applyReadyUpdate() on the next start: switch the WebView to that folder
 //    (once; a version that never reports OK is not tried again).
 // 3. markBootOk() after the new version has run cleanly: keep it for later
@@ -15,6 +15,10 @@ import { LIVE_ORIGIN } from './origin';
 
 export interface AppManifest { version: string; builtAt: string; files: string[] }
 interface UpdateState { ready?: string; readyBuiltAt?: string; tried?: string[] }
+
+/** Android: Data (the app's private files). iOS: Library, not Data, which is
+ *  the user-facing Documents folder there (2026-12-26). */
+const appDir = (): Directory => (Capacitor.getPlatform?.() === 'ios' ? Directory.Library : Directory.Data);
 
 const KEY = 'difai-app-update';
 const ROOT = 'web';
@@ -73,7 +77,7 @@ async function remoteManifest(): Promise<AppManifest | null> {
 }
 
 async function removeDir(path: string): Promise<void> {
-  await Filesystem.rmdir({ path, directory: Directory.Data, recursive: true }).catch(() => undefined);
+  await Filesystem.rmdir({ path, directory: appDir(), recursive: true }).catch(() => undefined);
 }
 
 /** Every folder the files go into, parents first (web/<v>, web/<v>/assets, …). */
@@ -94,15 +98,15 @@ async function fetchVersion(m: AppManifest): Promise<void> {
     // The phone's downloader does not create folders (found on a device,
     // 2026-12-02): make web/<version>/, assets/, brand/ … first.
     for (const d of foldersFor(dir, queue)) {
-      await Filesystem.mkdir({ path: d, directory: Directory.Data, recursive: true }).catch(() => undefined); // already there
+      await Filesystem.mkdir({ path: d, directory: appDir(), recursive: true }).catch(() => undefined); // already there
     }
     // index.html and app-version.json come last, so a folder without them is never used.
     const head = queue.slice(0, -2);
     for (let i = 0; i < head.length; i += PARALLEL) {
-      await Promise.all(head.slice(i, i + PARALLEL).map((f) => download(`${LIVE_ORIGIN}/${f}`, `${dir}/${f}`, Directory.Data)));
+      await Promise.all(head.slice(i, i + PARALLEL).map((f) => download(`${LIVE_ORIGIN}/${f}`, `${dir}/${f}`, appDir())));
     }
-    await download(`${LIVE_ORIGIN}/app-version.json?t=${Date.now()}`, `${dir}/app-version.json`, Directory.Data);
-    await download(`${LIVE_ORIGIN}/index.html`, `${dir}/index.html`, Directory.Data);
+    await download(`${LIVE_ORIGIN}/app-version.json?t=${Date.now()}`, `${dir}/app-version.json`, appDir());
+    await download(`${LIVE_ORIGIN}/index.html`, `${dir}/index.html`, appDir());
   } catch (err) {
     await removeDir(dir);
     throw err;
@@ -141,7 +145,7 @@ export async function applyReadyUpdate(): Promise<void> {
   const running = await runningManifest();
   if (!running || !shouldApply(running, state)) return;
   writeState({ ...state, tried: [...(state.tried ?? []), state.ready!].slice(-10) });
-  const { uri } = await Filesystem.getUri({ path: `${ROOT}/${state.ready}`, directory: Directory.Data });
+  const { uri } = await Filesystem.getUri({ path: `${ROOT}/${state.ready}`, directory: appDir() });
   await WebView.setServerBasePath({ path: uri.replace(/^file:\/\//, '') });
 }
 
@@ -157,7 +161,7 @@ export async function markBootOk(): Promise<void> {
   if (!running || state.ready !== running.version) return;
   await WebView.persistServerBasePath();
   writeState({ tried: state.tried });
-  const { files } = await Filesystem.readdir({ path: ROOT, directory: Directory.Data }).catch(() => ({ files: [] }));
+  const { files } = await Filesystem.readdir({ path: ROOT, directory: appDir() }).catch(() => ({ files: [] }));
   for (const f of files) if (f.name !== running.version) await removeDir(`${ROOT}/${f.name}`);
 }
 
