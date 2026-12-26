@@ -200,6 +200,10 @@ const Schema = z.object({
    *  account emails in BILLING_TEST_EMAILS (comma list). Blank = off. */
   BILLING_TEST_COUPON: z.string().optional().default(''),
   BILLING_TEST_EMAILS: z.string().optional().default(''),
+  /** Owner 2026-12-26: emails (also on BILLING_TEST_EMAILS) whose test code
+   *  makes a real ₹1 Razorpay payment for a plan instead of the simulated one,
+   *  to try the real payment page. Set for one test, then blank again. */
+  BILLING_TEST_REAL_EMAILS: z.string().optional().default(''),
   /** Owner's test WhatsApp numbers (comma list, 10 digits or +91...): these may
    *  sign up again and again although an account already has them (owner
    *  2026-12-25). Kept in the server env, never in this public repo. Blank = off. */
@@ -418,6 +422,7 @@ export const env = {
       webhookSecret: parsed.data.RAZORPAY_WEBHOOK_SECRET,
       testCoupon: parsed.data.BILLING_TEST_COUPON.trim().toUpperCase(),
       testEmails: parsed.data.BILLING_TEST_EMAILS.split(',').map((e) => e.trim().toLowerCase()).filter(Boolean),
+      testRealEmails: parsed.data.BILLING_TEST_REAL_EMAILS.split(',').map((e) => e.trim().toLowerCase()).filter(Boolean),
       testKeyInProd,
       baseUrl: 'https://api.razorpay.com/v1',
     };

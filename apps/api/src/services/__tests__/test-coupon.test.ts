@@ -89,6 +89,36 @@ describe('checkout with the test code', () => {
     expect(order().notes.coupon).toBeUndefined();
   });
 
+  it('owner 2026-12-26: an email on BILLING_TEST_REAL_EMAILS pays a real ₹1 Razorpay order for a plan; others stay simulated', async () => {
+    vi.resetModules();
+    process.env['BILLING_TEST_REAL_EMAILS'] = 'second@example.in';
+    try {
+      const fresh = await import('../billing.service');
+      asUser('second@example.in');
+      const { order } = stub();
+      const r = await fresh.billingService.startCheckout('u1', 'law_firm', 'monthly', 0, 'DIFAITEST');
+      expect(r.checkoutUrl).toBe('https://app.example.in/api/billing/pay/order_TestCoupon01');
+      expect(order()).toMatchObject({ amount: 100, notes: { plan: 'law_firm', coupon: 'test' } });
+      vi.unstubAllGlobals();
+      asUser('owner@example.in');
+      const other = stub();
+      expect((await fresh.billingService.startCheckout('u1', 'advocate', 'monthly', 0, 'DIFAITEST')).checkoutUrl).toBe('https://app.example.in/app/billing?checkout=paid');
+      expect(other.fetchMock).not.toHaveBeenCalled();
+      // On the real list but no code: the normal price, nothing marked as a test.
+      vi.unstubAllGlobals();
+      asUser('second@example.in');
+      const plain = stub();
+      await fresh.billingService.startCheckout('u1', 'advocate', 'monthly');
+      expect(plain.order().amount).toBe(82482);
+      expect(plain.order().notes.coupon).toBeUndefined();
+      // A wrong code is still refused.
+      await expect(fresh.billingService.startCheckout('u1', 'advocate', 'monthly', 0, 'FREE100')).rejects.toMatchObject({ code: 'invalid_coupon' });
+    } finally {
+      delete process.env['BILLING_TEST_REAL_EMAILS'];
+      vi.resetModules();
+    }
+  });
+
   it('with no code configured on the server, every code is refused', async () => {
     vi.resetModules();
     const saved = process.env['BILLING_TEST_COUPON'];

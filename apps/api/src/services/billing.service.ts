@@ -405,7 +405,11 @@ export const billingService = {
     // payment.captured webhook (applyPlanPayment).
     // The owner's test number never pays (owner 2026-12-25): same simulated
     // payment as the test code, no code needed.
-    const test = isTestPhoneAccount(u) || testCouponFor(u.email, coupon);
+    // Owner 2026-12-26: an email on BILLING_TEST_REAL_EMAILS with the test
+    // code pays a real ₹1 through Razorpay instead (applied by the webhook).
+    const realTest = !!coupon && !!u.email && env.razorpay.testRealEmails.includes(u.email.toLowerCase())
+      && testCouponFor(u.email, coupon);
+    const test = !realTest && (isTestPhoneAccount(u) || testCouponFor(u.email, coupon));
     if (test) {
       // Simulated test payment (owner, 2026-11-18): no Razorpay, no money, no
       // invoice. The plan is applied after TEST_PAYMENT_DELAY_MS by the same
@@ -419,17 +423,19 @@ export const billingService = {
       }, TEST_PAYMENT_DELAY_MS).unref();
       return { checkoutUrl: `${env.webPublicBaseUrl.replace(/\/$/, '')}/app/billing?checkout=paid` };
     }
+    const amount = realTest ? TEST_PRICE_PAISE : chargePaise(plan, cycle, munshi);
     const order = await razorpay<{ id: string }>('POST', '/orders', {
-      amount: chargePaise(plan, cycle, munshi),
+      amount,
       currency: 'INR',
       receipt: `plan-${crypto.randomUUID().slice(0, 30)}`,
       notes: {
         kind: 'plan', pricing: 'v5', firm_id: u.firm_id, user_id: u.user_id, plan, cycle, seats: String(wanted), munshi: String(munshi),
+        ...(realTest ? { coupon: 'test' } : {}),
       },
     });
     await logEvent({
       firmId: u.firm_id, userId: u.user_id, kind: 'checkout_started', plan, cycle,
-      amountPaise: chargePaise(plan, cycle, munshi), providerRef: order.id,
+      amountPaise: amount, providerRef: order.id,
     });
     return { checkoutUrl: `${env.webPublicBaseUrl.replace(/\/$/, '')}/api/billing/pay/${order.id}` };
   },
