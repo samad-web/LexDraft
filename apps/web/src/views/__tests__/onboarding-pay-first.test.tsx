@@ -189,3 +189,20 @@ describe('Chambers is named chambers in the app too (owner 2026-12-26)', () => {
     expect(src('views/FirmDashboardView.tsx')).not.toContain('>Firm overview<');
   });
 });
+
+describe('verification: only GSTIN is optional (owner 2026-12-26)', () => {
+  it('ID number, enrolment, ID upload, street, city, state and pincode block Save; GSTIN only when invalid', () => {
+    const v = src('views/OnboardingView.tsx');
+    const block = v.slice(v.indexOf('// Verification: everything is required except GSTIN'), v.indexOf('const toggleArea'));
+    for (const msg of ["'Enter your enrolment number'", '`Upload your ${doc.label}`', "'Enter your street address'", "'Enter your city'", "'Choose your state'", "'Enter your 6-digit pincode'", "'Enter a valid GSTIN or leave it empty'"]) {
+      expect(block).toContain(msg);
+    }
+    expect(block).toContain('docNumberProblem(doc.value, docNumber)');
+    expect(block).toContain('gstin.trim() &&'); // empty GSTIN passes
+    for (const label of ['"Enrolment number" required', '"Street address" required', '"City" required', '"State" required', '"Pincode" required', 'className="label required">Upload your']) {
+      expect(v).toContain(label);
+    }
+    expect(v).not.toContain('Enrolment number (optional)');
+    expect(v).toContain('label="GSTIN (optional)"');
+  });
+});

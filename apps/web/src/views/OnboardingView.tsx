@@ -339,10 +339,16 @@ export function OnboardingView({ mode = 'signup' }: { mode?: 'signup' | 'profile
       : student && !college.trim() ? 'Enter your college or university' : null)
     : step === 1 ? (practice && !firm.trim() ? nameProblem
       : student && !college.trim() ? 'Enter your college or university' : null)
-    : step === 2 ? (docNumberProblem(doc.value, docNumber)
+    // Verification: everything is required except GSTIN (owner 2026-12-26).
+    : step === 2 ? (idDoc.busy ? 'Uploading…' : null)
+      ?? docNumberProblem(doc.value, docNumber)
+      ?? (!student && !barDoc && !enrolmentNo.trim() ? 'Enter your enrolment number' : null)
+      ?? (!idDoc.key && !profile.data?.hasIdDocument ? `Upload your ${doc.label}` : null)
       ?? (gstin.trim() && !/^\d{2}[A-Z]{5}\d{4}[A-Z][A-Z\d]Z[A-Z\d]$/.test(gstin.trim().toUpperCase()) ? 'Enter a valid GSTIN or leave it empty' : null)
-      ?? (pincode.trim() && !/^\d{6}$/.test(pincode.trim()) ? 'Enter a valid 6-digit pincode' : null)
-      ?? (idDoc.busy ? 'Uploading…' : null))
+      ?? (!addressLine.trim() ? 'Enter your street address' : null)
+      ?? (!city.trim() ? 'Enter your city' : null)
+      ?? (!stateName ? 'Choose your state' : null)
+      ?? (!/^\d{6}$/.test(pincode.trim()) ? 'Enter your 6-digit pincode' : null)
     : null;
 
   const toggleArea = (a: string) => setAreas((cur) => (cur.includes(a) ? cur.filter((x) => x !== a) : [...cur, a]));
@@ -648,8 +654,8 @@ export function OnboardingView({ mode = 'signup' }: { mode?: 'signup' | 'profile
               <div className="card" style={{ padding: 28, marginTop: 28, display: 'flex', flexDirection: 'column', gap: 20 }}>
                 {!student && !barDoc && (
                   <div className="onb-grid-2">
-                    {/* Optional with a non-Bar ID (owner 2026-11-18); drafts and eFiling use it when given. */}
-                    <Field label="Enrolment number (optional)" htmlFor="onb-enrol">
+                    {/* Required with every ID (owner 2026-12-26: only GSTIN is optional). */}
+                    <Field label="Enrolment number" required htmlFor="onb-enrol">
                       <input id="onb-enrol" className="input mono" value={enrolmentNo} onChange={(e) => setEnrolmentNo(e.target.value)} placeholder="MS/1234/2018" />
                     </Field>
                   </div>
@@ -665,12 +671,12 @@ export function OnboardingView({ mode = 'signup' }: { mode?: 'signup' | 'profile
                   </Field>
                 </div>
                 <div>
-                  <span className="label">Upload your {doc.label}</span>
+                  <span className="label required">Upload your {doc.label}</span>
                   <input ref={idInput} type="file" accept="image/png,image/jpeg,application/pdf" hidden onChange={(e) => void idDoc.pick(e.target.files?.[0])} />
                   <button type="button" className="onb-drop" onClick={() => idInput.current?.click()}>
                     <Icon name={idDoc.key ? 'check' : 'upload'} size={20} />
                     <strong style={{ fontSize: 15 }}>
-                      {idDoc.busy ? 'Uploading…' : idDoc.key ? idDoc.name : `Click to upload your ${doc.label}`}
+                      {idDoc.busy ? 'Uploading…' : idDoc.key ? idDoc.name : profile.data?.hasIdDocument ? 'Uploaded earlier · click to replace' : `Click to upload your ${doc.label}`}
                     </strong>
                     <span className="body-xs" style={{ color: 'var(--text-tertiary)' }}>
                       {idDoc.key ? 'Uploaded · click to replace' : 'JPG, PNG or PDF · up to 5 MB'}
@@ -686,20 +692,20 @@ export function OnboardingView({ mode = 'signup' }: { mode?: 'signup' | 'profile
                 <div style={{ borderTop: '1px solid var(--border-subtle)', paddingTop: 20 }}>
                   <div className="eyebrow" style={{ marginBottom: 14 }}>{student ? 'Address' : 'Business address'}</div>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-                    <Field label="Street address" htmlFor="onb-address">
+                    <Field label="Street address" required htmlFor="onb-address">
                       <input id="onb-address" className="input" value={addressLine} onChange={(e) => setAddressLine(e.target.value)} placeholder={student ? 'House / flat no., street, area' : 'Chamber No. 12, High Court Buildings'} autoComplete="street-address" />
                     </Field>
                     <div className="onb-grid-3">
-                      <Field label="City" htmlFor="onb-city">
+                      <Field label="City" required htmlFor="onb-city">
                         <input id="onb-city" className="input" value={city} onChange={(e) => setCity(e.target.value)} placeholder="Chennai" autoComplete="address-level2" />
                       </Field>
-                      <Field label="State" htmlFor="onb-state">
+                      <Field label="State" required htmlFor="onb-state">
                         <select id="onb-state" className="input" value={stateName} onChange={(e) => setStateName(e.target.value)}>
                           <option value="">Select…</option>
                           {stateOptions.map((o) => <option key={o.value} value={o.label}>{o.label}</option>)}
                         </select>
                       </Field>
-                      <Field label="Pincode" htmlFor="onb-pin">
+                      <Field label="Pincode" required htmlFor="onb-pin">
                         <input id="onb-pin" className="input mono" value={pincode} onChange={(e) => setPincode(e.target.value.replace(/\D/g, '').slice(0, 6))} placeholder="600104" inputMode="numeric" autoComplete="postal-code" />
                       </Field>
                     </div>
