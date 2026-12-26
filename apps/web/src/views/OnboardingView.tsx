@@ -233,6 +233,9 @@ export function OnboardingView({ mode = 'signup' }: { mode?: 'signup' | 'profile
     && (current.selectedPlan === 'advocate' || current.selectedPlan === 'chambers' || current.selectedPlan === 'law_firm');
   const [editing, setEditing] = useState(false);
   const signOut = useSignOut();
+  // Where the app opens after setup (owner 2026-12-26): team plans (Chambers,
+  // Firm) on Firm Overview, Advocate on the main dashboard.
+  const home = current?.selectedPlan === 'chambers' || current?.selectedPlan === 'law_firm' ? '/app/firm' : '/app/dashboard';
   const stateOptions = useMemo(() => indiaStateOptions(), []);
   const intro = useMemo(() => readIntro(), []);
 
@@ -278,8 +281,9 @@ export function OnboardingView({ mode = 'signup' }: { mode?: 'signup' | 'profile
   const student = profileMode ? accountType === 'student' : !practice && kind === 'student';
   // Sent here after paying but nothing is missing: straight into the app.
   useEffect(() => {
-    if (profileMode && profile.data?.complete && params.get('from') === 'payment') navigate('/app/dashboard', { replace: true });
-  }, [profileMode, profile.data, params, navigate]);
+    // Waits for the plan (billing) so a team plan opens on Firm Overview.
+    if (profileMode && billing.data && profile.data?.complete && params.get('from') === 'payment') navigate(home, { replace: true });
+  }, [profileMode, profile.data, billing.data, home, params, navigate]);
   // Prefill /finish-profile once from what is already saved.
   const prefilled = useRef(false);
   useEffect(() => {
@@ -333,7 +337,7 @@ export function OnboardingView({ mode = 'signup' }: { mode?: 'signup' | 'profile
         onSuccess: (r) => {
           clearPlanPick(); // used: the next sign-up on this browser chooses afresh
           if (r.checkoutUrl) { window.location.assign(r.checkoutUrl); return; }
-          navigate(r.checkoutError ? '/app/billing' : '/app/dashboard', { replace: true });
+          navigate(r.checkoutError ? '/app/billing' : home, { replace: true });
         },
       },
     );
@@ -359,7 +363,7 @@ export function OnboardingView({ mode = 'signup' }: { mode?: 'signup' | 'profile
         state: stateName || undefined,
         pincode: pincode.trim() || undefined,
       },
-      { onSuccess: () => navigate('/app/dashboard', { replace: true }) },
+      { onSuccess: () => navigate(home, { replace: true }) },
     );
   };
 
@@ -678,11 +682,19 @@ export function OnboardingView({ mode = 'signup' }: { mode?: 'signup' | 'profile
               }}
             />
           ) : profileMode ? (
-            <button type="button" className="btn btn-ghost btn-lg" onClick={() => navigate('/app/dashboard', { replace: true })} disabled={busy}>
+            <button type="button" className="btn btn-ghost btn-lg" onClick={() => navigate(home, { replace: true })} disabled={busy}>
               Skip for now
             </button>
           ) : <span />}
-          <span className="body-sm" style={{ marginLeft: 'auto', color: 'var(--text-secondary)', fontWeight: 500 }}>{problem}</span>
+          {problem === 'Enter your firm name' && step === 0 ? (
+            // The box sits under the plans, often below the fold: jump to it.
+            <button type="button" className="auth-link body-sm" style={{ marginLeft: 'auto', fontWeight: 600, background: 'none', border: 0, padding: 0, cursor: 'pointer' }}
+              onClick={() => { const el = document.getElementById('onb-firm0'); el?.scrollIntoView({ block: 'center', behavior: 'smooth' }); el?.focus(); }}>
+              Enter your firm name
+            </button>
+          ) : (
+            <span className="body-sm" style={{ marginLeft: 'auto', color: 'var(--text-secondary)', fontWeight: 500 }}>{problem}</span>
+          )}
           <button
             type="button"
             className="btn btn-primary btn-lg btn-pill"

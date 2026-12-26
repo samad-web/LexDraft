@@ -109,3 +109,18 @@ describe('superadmin sees everything from the profile step (owner 2026-12-25)', 
     expect(src('admin/api.ts')).toContain('/admin/users/${id}/id-document');
   });
 });
+
+describe('team plans open on Firm Overview after setup (owner 2026-12-26)', () => {
+  it('Chambers / Firm go to /app/firm, Advocate to /app/dashboard, from every exit of setup', () => {
+    const v = src('views/OnboardingView.tsx');
+    expect(v).toContain("const home = current?.selectedPlan === 'chambers' || current?.selectedPlan === 'law_firm' ? '/app/firm' : '/app/dashboard';");
+    expect(v).not.toContain("navigate('/app/dashboard'");
+    expect(v.match(/navigate\(home, \{ replace: true \}\)/g)?.length).toBe(3);
+    expect(v).toContain("navigate(r.checkoutError ? '/app/billing' : home, { replace: true });");
+  });
+  it('"Enter your firm name" jumps to the box under the plans', () => {
+    const v = src('views/OnboardingView.tsx');
+    expect(v).toContain("problem === 'Enter your firm name' && step === 0 ?");
+    expect(v).toContain("document.getElementById('onb-firm0')");
+  });
+});
