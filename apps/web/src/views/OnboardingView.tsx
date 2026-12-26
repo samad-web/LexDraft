@@ -5,6 +5,8 @@ import { Icon } from '@lexdraft/ui';
 import type { BillingCycle, BillingPlan, BillingPlanId, OnboardingCompleteRequest } from '@lexdraft/types';
 import { Wordmark } from '@/components/brand/Logo';
 import { gstLine, MunshiPicker, planTotal, SIGNUP_PLANS, withGst } from '@/components/PlanCards';
+import { useCreateInvitation, useInvitations } from '@/hooks/useInvitations';
+import { publicOrigin } from '@/lib/origin';
 import { useBilling, useCompleteOnboarding, useOnboardingProfile, useSaveOnboardingProfile, useStartCheckout } from '@/hooks/useBilling';
 import { useGuestCases } from '@/hooks/useCoCounsel';
 import { useAuthStore } from '@/store/auth';
@@ -24,7 +26,7 @@ import { clearPlanPick, readIntro, readPlanPick } from '@/lib/intro';
 // api: POST /onboarding/complete, GET+POST /onboarding/profile, POST /onboarding/upload.
 // =============================================================================
 
-type Step = 0 | 1 | 2;
+type Step = 0 | 1 | 2 | 3;
 type Kind = 'advocate' | 'student';
 type DocType = NonNullable<OnboardingCompleteRequest['idDocumentType']>;
 
@@ -33,10 +35,25 @@ const STEPS: Array<{ title: string; sub: string }> = [
   { title: 'Payment', sub: 'UPI, card or net banking on Razorpay' },
   { title: 'Your profile', sub: 'Practice and ID details, after payment' },
 ];
-const PROFILE_STEPS: Array<{ title: string; sub: string }> = [
-  { title: 'Your practice', sub: 'Name and practice areas' },
-  { title: 'Verification', sub: 'ID document, GST and address' },
-];
+// After payment, the steps follow the plan bought (owner 2026-12-26): team
+// plans (Chambers, Firm) set up the firm and then invite their advocates.
+function profileSteps(team: BillingPlan | undefined): Array<{ title: string; sub: string }> {
+  if (!team) return [
+    { title: 'Your practice', sub: 'Name and practice areas' },
+    { title: 'Verification', sub: 'ID document, GST and address' },
+  ];
+  return [
+    { title: 'Your firm', sub: 'Firm name and practice areas' },
+    { title: 'Verification', sub: 'ID document, GST and address' },
+    { title: 'Your team', sub: `Invite up to ${(team.advocates ?? 2) - 1} advocates` },
+  ];
+}
+/** "up to 3 advocates" / "one advocate", from the plan's seats. */
+function seatsText(p: BillingPlan): string {
+  return p.advocates && p.advocates > 1 ? `up to ${p.advocates} advocates` : 'one advocate';
+}
+/** Saved team size (same values the superadmin sees) for a team plan. */
+const PLAN_TEAM_SIZE: Partial<Record<BillingPlanId, string>> = { chambers: '2-3', law_firm: '4-8' };
 
 const PLAN_ICON: Record<BillingPlanId, Parameters<typeof Icon>[0]['name']> = {
   advocate: 'clients', chambers: 'members', law_firm: 'building', enterprise: 'building',
@@ -83,6 +100,8 @@ const PAGE_CSS = `
 .onb { min-height: 100vh; display: grid; grid-template-columns: minmax(300px, 420px) 1fr; background: var(--bg-base); }
 .onb-side { background: var(--text-primary); color: var(--bg-base); padding: 40px 44px; display: flex; flex-direction: column; gap: 32px; position: sticky; top: 0; height: 100vh; }
 .onb-main { display: flex; flex-direction: column; min-height: 100vh; }
+.onb-plan-note { display: inline-flex; align-items: center; gap: 10px; margin-top: 16px; padding: 8px 14px; border: 1px solid var(--border-default); border-radius: var(--radius-full); font-size: 14px; color: var(--text-secondary); }
+.onb-plan-note strong { color: var(--text-primary); }
 .onb-body { flex: 1; padding: 56px clamp(16px, 5vw, 72px) 40px; max-width: 1120px; width: 100%; }
 .onb-foot { position: sticky; bottom: 0; background: var(--bg-base); border-top: 1px solid var(--border-subtle); padding: 16px clamp(16px, 5vw, 72px); display: flex; align-items: center; gap: 16px; }
 .onb-step { display: flex; gap: 14px; align-items: flex-start; position: relative; }
@@ -236,6 +255,9 @@ export function OnboardingView({ mode = 'signup' }: { mode?: 'signup' | 'profile
   // Where the app opens after setup (owner 2026-12-26): team plans (Chambers,
   // Firm) on Firm Overview, Advocate on the main dashboard.
   const home = current?.selectedPlan === 'chambers' || current?.selectedPlan === 'law_firm' ? '/app/firm' : '/app/dashboard';
+  // The plan bought (finish-profile): named on the page, seats fix team size.
+  const boughtPlan = SIGNUP_PLANS.find((p) => p.id === current?.selectedPlan);
+  const teamPlan = boughtPlan && (boughtPlan.id === 'chambers' || boughtPlan.id === 'law_firm') ? boughtPlan : undefined;
   const stateOptions = useMemo(() => indiaStateOptions(), []);
   const intro = useMemo(() => readIntro(), []);
 
@@ -277,7 +299,7 @@ export function OnboardingView({ mode = 'signup' }: { mode?: 'signup' | 'profile
 
   // After payment the account type comes from the server, not the plan grid.
   const accountType = profile.data?.accountType;
-  const practice = profileMode ? accountType === 'firm' : plan === 'chambers' || plan === 'law_firm';
+  const practice = profileMode ? accountType === 'firm' || !!teamPlan : plan === 'chambers' || plan === 'law_firm';
   const student = profileMode ? accountType === 'student' : !practice && kind === 'student';
   // Sent here after paying but nothing is missing: straight into the app.
   useEffect(() => {
@@ -351,7 +373,7 @@ export function OnboardingView({ mode = 'signup' }: { mode?: 'signup' | 'profile
         primaryCourt: student ? undefined : primaryCourt.trim() || undefined,
         enrolment: student ? undefined : enrolment || undefined,
         practiceAreas: areas.length ? areas.join(', ') : undefined,
-        teamSize: practice ? teamSize || undefined : undefined,
+        teamSize: practice ? (teamPlan ? PLAN_TEAM_SIZE[teamPlan.id] : undefined) ?? (teamSize || undefined) : undefined,
         college: student ? college.trim() || undefined : undefined,
         studyYear: student ? studyYear || undefined : undefined,
         idDocumentType: doc.value,
@@ -363,7 +385,13 @@ export function OnboardingView({ mode = 'signup' }: { mode?: 'signup' | 'profile
         state: stateName || undefined,
         pincode: pincode.trim() || undefined,
       },
-      { onSuccess: () => navigate(home, { replace: true }) },
+      {
+        onSuccess: () => {
+          // Team plans go on to invite their advocates; others open the app.
+          if (teamPlan) { setStep(3); window.scrollTo({ top: 0 }); return; }
+          navigate(home, { replace: true });
+        },
+      },
     );
   };
 
@@ -372,10 +400,11 @@ export function OnboardingView({ mode = 'signup' }: { mode?: 'signup' | 'profile
     if (step === 0 && plan === 'enterprise') { navigate('/signup?intent=demo'); return; }
     if (step === 0) { finish(); return; } // plan -> payment (owner 2026-12-25)
     if (step === 1) { setStep(2); window.scrollTo({ top: 0 }); return; }
+    if (step === 3) { navigate(home, { replace: true }); return; }
     saveDetails();
   };
   const busy = complete.isPending || saveProfile.isPending;
-  const steps = profileMode ? PROFILE_STEPS : STEPS;
+  const steps = profileMode ? profileSteps(teamPlan) : STEPS;
   const stepIndex = profileMode ? step - 1 : step;
 
   const finishLabel = !payOn ? 'Start free'
@@ -393,7 +422,7 @@ export function OnboardingView({ mode = 'signup' }: { mode?: 'signup' | 'profile
           <h2 style={{ fontFamily: 'var(--font-display)', fontSize: 30, fontWeight: 700, margin: 0, lineHeight: 1.15 }}>{profileMode ? 'Finish your profile' : 'Set up your practice'}</h2>
           <p style={{ fontSize: 15, opacity: 0.75, marginTop: 12, lineHeight: 1.55 }}>
             {profileMode
-              ? 'Your plan is active. Two short steps for your drafts, invoices and verification; you can skip and finish later.'
+              ? `${boughtPlan ? `Your ${boughtPlan.name} plan is active, for ${seatsText(boughtPlan)}.` : 'Your plan is active.'} ${teamPlan ? 'Three short steps: your firm, verification, then invite your team' : 'Two short steps for your drafts, invoices and verification'}; you can skip and finish later.`
               : 'Choose a plan and pay. Your practice details come right after, about 3 minutes in all.'}
           </p>
         </div>
@@ -437,7 +466,7 @@ export function OnboardingView({ mode = 'signup' }: { mode?: 'signup' | 'profile
           : <>
         <div className="onb-body">
           <div className="eyebrow" style={{ marginBottom: 10 }}>
-            {profileMode ? `Step ${step} of 2` : 'Step 1 of 3'} · {steps[stepIndex]!.title}
+            {profileMode ? `Step ${step} of ${steps.length}` : 'Step 1 of 3'} · {steps[stepIndex]!.title}
           </div>
 
           {step === 0 && (
@@ -525,10 +554,16 @@ export function OnboardingView({ mode = 'signup' }: { mode?: 'signup' | 'profile
 
           {step === 1 && (
             <>
-              <h1 className="display-md" style={{ margin: 0 }}>{student ? 'Tell us about your studies' : 'Tell us about your practice'}</h1>
+              <h1 className="display-md" style={{ margin: 0 }}>{student ? 'Tell us about your studies' : teamPlan ? 'Tell us about your firm' : 'Tell us about your practice'}</h1>
               <p className="body" style={{ color: 'var(--text-secondary)', marginTop: 10, maxWidth: 680 }}>
                 {student ? 'We use this to suggest the right material for you.' : 'This is how clients and courts see you: on your drafts, letterhead and invoices.'}
               </p>
+              {teamPlan && (
+                <div className="onb-plan-note" role="note">
+                  <Icon name={PLAN_ICON[teamPlan.id]} size={16} />
+                  <span><strong>{teamPlan.name} plan</strong> · {seatsText(teamPlan)} · {teamPlan.pagesPerMonth} AI credits a month, shared</span>
+                </div>
+              )}
               <div className="card" style={{ padding: 28, marginTop: 28, display: 'flex', gap: 28, flexWrap: 'wrap' }}>
                 <div style={{ flex: 1, minWidth: 260, display: 'flex', flexDirection: 'column', gap: 16 }}>
                   {student ? (
@@ -552,14 +587,19 @@ export function OnboardingView({ mode = 'signup' }: { mode?: 'signup' | 'profile
                         <Field label="Primary court" htmlFor="onb-court">
                           <input id="onb-court" className="input" value={primaryCourt} onChange={(e) => setPrimaryCourt(e.target.value)} placeholder="Madras High Court" />
                         </Field>
-                        {practice && (
+                        {practice && (teamPlan ? (
+                          // Set by the plan bought, not asked (owner 2026-12-26).
+                          <Field label="Team size" htmlFor="onb-team" hint={`From your ${teamPlan.name} plan. Change the plan in Plan & Billing.`}>
+                            <input id="onb-team" className="input" value={`Up to ${teamPlan.advocates} advocates`} readOnly aria-readonly="true" />
+                          </Field>
+                        ) : (
                           <Field label="Team size" htmlFor="onb-team">
                             <select id="onb-team" className="input" value={teamSize} onChange={(e) => setTeamSize(e.target.value)}>
                               <option value="">Select…</option>
                               {TEAM_SIZES.map((t) => <option key={t} value={t}>{t} people</option>)}
                             </select>
                           </Field>
-                        )}
+                        ))}
                       </div>
                     </>
                   )}
@@ -664,11 +704,17 @@ export function OnboardingView({ mode = 'signup' }: { mode?: 'signup' | 'profile
               )}
             </>
           )}
+
+          {step === 3 && teamPlan && <InviteTeam plan={teamPlan} firm={firm.trim()} />}
         </div>
 
         <div className="onb-foot">
           {profileMode && step === 2 ? (
             <BackButton onClick={() => setStep(1)} disabled={busy} />
+          ) : profileMode && step === 3 ? (
+            <button type="button" className="btn btn-ghost btn-lg" onClick={() => navigate(home, { replace: true })}>
+              Invite later
+            </button>
           ) : !profileMode && step === 0 ? (
             // Back on every page (owner 2026-12-25): plan grid -> chosen plan;
             // from "Finish your payment" -> back there; else out to sign-in.
@@ -704,7 +750,8 @@ export function OnboardingView({ mode = 'signup' }: { mode?: 'signup' | 'profile
           >
             {complete.isPending ? 'Opening payment…' : saveProfile.isPending ? 'Saving…'
               : step === 0 ? (plan === 'partners' ? 'Book a demo' : finishLabel)
-              : step === 2 ? 'Save and open DifAi' : 'Continue'}
+              : step === 3 ? (teamPlan ? `Open ${teamPlan.name === 'Firm' ? 'your firm' : 'your chambers'}` : 'Open DifAi')
+              : step === 2 ? (teamPlan ? 'Save and continue' : 'Save and open DifAi') : 'Continue'}
             <Icon name="arrow" size={14} />
           </button>
         </div>
@@ -779,6 +826,103 @@ function FinishPayment({ current, cancelled, onEdit, noPayment = false }: {
         <BackButton onClick={onEdit} label="Back to plan" />
       </div>
     </div>
+  );
+}
+
+const INVITE_ROLES = ['Senior Associate', 'Associate', 'Junior Associate', 'Paralegal'] as const;
+
+/**
+ * Step 3 for team plans (owner 2026-12-26): invite the advocates the plan pays
+ * for. Uses the same invitations as Settings > Members (seat cap is checked
+ * on the server); each invite gives a link to send on WhatsApp or by email.
+ */
+function InviteTeam({ plan, firm }: { plan: BillingPlan; firm: string }) {
+  const others = Math.max(1, (plan.advocates ?? 2) - 1);
+  const invitations = useInvitations();
+  const create = useCreateInvitation();
+  // Pending and joined both hold a seat.
+  const sent = (invitations.data ?? []).filter((i) => i.status === 'pending' || i.status === 'accepted');
+  const left = Math.max(0, others - sent.length);
+  const [rows, setRows] = useState<Array<{ email: string; role: (typeof INVITE_ROLES)[number] }>>([{ email: '', role: 'Associate' }]);
+  const [error, setError] = useState<string | null>(null);
+  const [copied, setCopied] = useState<string | null>(null);
+  const valid = rows.filter((r) => /^\S+@\S+\.\S+$/.test(r.email.trim()));
+  const linkFor = (token: string) => `${publicOrigin()}/invite/${token}`;
+  const waText = (token: string) => `Join ${firm || 'our firm'} on DifAi: ${linkFor(token)}`;
+
+  const send = async () => {
+    setError(null);
+    for (const r of valid) {
+      try {
+        await create.mutateAsync({ email: r.email.trim(), role: r.role });
+      } catch (e) {
+        setError((e as Error).message || 'Could not send the invitation');
+        return;
+      }
+    }
+    setRows([{ email: '', role: 'Associate' }]);
+  };
+
+  return (
+    <>
+      <h1 className="display-md" style={{ margin: 0 }}>Invite your team</h1>
+      <p className="body" style={{ color: 'var(--text-secondary)', marginTop: 10, maxWidth: 680, lineHeight: 1.55 }}>
+        Your {plan.name} plan is for {seatsText(plan)}: you and {others} more. Add their email; each person gets a link to join {firm || 'your firm'}. You can also do this later from Firm Overview.
+      </p>
+      <div className="card" style={{ padding: 28, marginTop: 28, display: 'flex', flexDirection: 'column', gap: 16 }}>
+        {left > 0 ? (
+          <>
+            {rows.map((r, i) => (
+              <div key={i} className="onb-grid-2">
+                <Field label={`Advocate ${sent.length + i + 1} email`} htmlFor={`onb-inv-${i}`}>
+                  <input id={`onb-inv-${i}`} type="email" className="input" value={r.email} placeholder="name@example.com" autoComplete="off"
+                    onChange={(e) => setRows((cur) => cur.map((x, j) => (j === i ? { ...x, email: e.target.value } : x)))} />
+                </Field>
+                <Field label="Role" htmlFor={`onb-inv-role-${i}`}>
+                  <select id={`onb-inv-role-${i}`} className="input" value={r.role}
+                    onChange={(e) => setRows((cur) => cur.map((x, j) => (j === i ? { ...x, role: e.target.value as (typeof INVITE_ROLES)[number] } : x)))}>
+                    {INVITE_ROLES.map((role) => <option key={role} value={role}>{role}</option>)}
+                  </select>
+                </Field>
+              </div>
+            ))}
+            <div style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
+              {rows.length < left && (
+                <button type="button" className="btn btn-ghost" onClick={() => setRows((cur) => [...cur, { email: '', role: 'Associate' }])}>
+                  <Icon name="plus" size={14} /> Add another
+                </button>
+              )}
+              <button type="button" className="btn btn-primary" disabled={!valid.length || create.isPending} onClick={() => void send()} style={{ marginLeft: 'auto' }}>
+                {create.isPending ? 'Sending…' : valid.length > 1 ? `Send ${valid.length} invitations` : 'Send invitation'}
+              </button>
+            </div>
+          </>
+        ) : (
+          <p className="body-sm" style={{ margin: 0 }}>All {others} seats have an invitation. Upgrade in Plan &amp; Billing to add more advocates.</p>
+        )}
+        {error && <div role="alert" className="auth-field-error body-sm">{error}</div>}
+        {sent.length > 0 && (
+          <div style={{ borderTop: '1px solid var(--border-subtle)', paddingTop: 16 }}>
+            <div className="eyebrow" style={{ marginBottom: 10 }}>Invited · {sent.length} of {others}</div>
+            <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: 10 }}>
+              {sent.map((inv) => (
+                <li key={inv.id} style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
+                  <span style={{ fontWeight: 600 }}>{inv.email}</span>
+                  <span className="body-sm" style={{ color: 'var(--text-secondary)' }}>{inv.role}{inv.status === 'accepted' ? ' · joined' : inv.emailSent ? ' · email sent' : ''}</span>
+                  {inv.status === 'pending' && <span style={{ marginLeft: 'auto', display: 'inline-flex', gap: 8 }}>
+                    <a className="btn btn-ghost btn-sm" href={`https://wa.me/?text=${encodeURIComponent(waText(inv.token))}`} target="_blank" rel="noopener noreferrer">Send on WhatsApp</a>
+                    <button type="button" className="btn btn-ghost btn-sm"
+                      onClick={() => void navigator.clipboard?.writeText(linkFor(inv.token)).then(() => setCopied(inv.id)).catch(() => undefined)}>
+                      {copied === inv.id ? 'Link copied' : 'Copy link'}
+                    </button>
+                  </span>}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </div>
+    </>
   );
 }
 

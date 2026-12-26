@@ -26,9 +26,10 @@ afterEach(() => { store.clear(); vi.unstubAllGlobals(); });
 
 const src = (p: string) => readFileSync(resolve(__dirname, '../..', p), 'utf8');
 
-function render(el: ReactNode, path = '/onboarding', profile?: OnboardingProfile) {
+function render(el: ReactNode, path = '/onboarding', profile?: OnboardingProfile, billing?: unknown) {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false, enabled: false } } });
   if (profile) qc.setQueryData(['onboarding-profile'], profile);
+  if (billing) qc.setQueryData(['billing'], billing);
   return renderToStaticMarkup(<QueryClientProvider client={qc}><MemoryRouter initialEntries={[path]}>{el}</MemoryRouter></QueryClientProvider>);
 }
 
@@ -115,12 +116,55 @@ describe('team plans open on Firm Overview after setup (owner 2026-12-26)', () =
     const v = src('views/OnboardingView.tsx');
     expect(v).toContain("const home = current?.selectedPlan === 'chambers' || current?.selectedPlan === 'law_firm' ? '/app/firm' : '/app/dashboard';");
     expect(v).not.toContain("navigate('/app/dashboard'");
-    expect(v.match(/navigate\(home, \{ replace: true \}\)/g)?.length).toBe(3);
+    expect(v.match(/navigate\(home, \{ replace: true \}\)/g)?.length).toBe(5);
     expect(v).toContain("navigate(r.checkoutError ? '/app/billing' : home, { replace: true });");
   });
   it('"Enter your firm name" jumps to the box under the plans', () => {
     const v = src('views/OnboardingView.tsx');
     expect(v).toContain("problem === 'Enter your firm name' && step === 0 ?");
     expect(v).toContain("document.getElementById('onb-firm0')");
+  });
+});
+
+describe('finish-profile follows the plan bought (owner 2026-12-26)', () => {
+  const firmProfile: OnboardingProfile = { accountType: 'firm', hasIdDocument: false, complete: false, firm: 'Sayed & Co' };
+  const billingFor = (selectedPlan: string) => ({ paymentsEnabled: true, current: { selectedPlan, subscribed: true, freePlan: false } });
+
+  it('Chambers: plan named, team size fixed at 3, firm wording, 3 steps ending with Your team', () => {
+    const html = render(<OnboardingView mode="profile" />, '/finish-profile', firmProfile, billingFor('chambers'));
+    expect(html).toContain('Your Chambers plan is active, for up to 3 advocates.');
+    expect(html).toContain('Tell us about your firm');
+    expect(html).toContain('Step 1 of 3');
+    expect(html).toContain('Your team');
+    expect(html).toContain('Invite up to 2 advocates');
+    expect(html).toContain('value="Up to 3 advocates"');
+    expect(html).not.toContain('people</option>');
+    expect(html).toContain('<strong>Chambers plan</strong>');
+  });
+
+  it('Firm: up to 8 advocates, invite up to 7', () => {
+    const html = render(<OnboardingView mode="profile" />, '/finish-profile', firmProfile, billingFor('law_firm'));
+    expect(html).toContain('Your Firm plan is active, for up to 8 advocates.');
+    expect(html).toContain('value="Up to 8 advocates"');
+    expect(html).toContain('Invite up to 7 advocates');
+  });
+
+  it('Advocate: practice wording, two steps, no team size, no team step', () => {
+    const base: OnboardingProfile = { accountType: 'advocate', hasIdDocument: false, complete: false };
+    const html = render(<OnboardingView mode="profile" />, '/finish-profile', base, billingFor('advocate'));
+    expect(html).toContain('Your Advocate plan is active, for one advocate.');
+    expect(html).toContain('Tell us about your practice');
+    expect(html).toContain('Step 1 of 2');
+    expect(html).not.toContain('Team size');
+    expect(html).not.toContain('Your team');
+  });
+
+  it('team plans save the team size from the plan, then go on to invite; the invite step uses the members invitations', () => {
+    const v = src('views/OnboardingView.tsx');
+    expect(v).toContain("const PLAN_TEAM_SIZE: Partial<Record<BillingPlanId, string>> = { chambers: '2-3', law_firm: '4-8' };");
+    expect(v).toContain('if (teamPlan) { setStep(3); window.scrollTo({ top: 0 }); return; }');
+    expect(v).toContain("{step === 3 && teamPlan && <InviteTeam plan={teamPlan} firm={firm.trim()} />}");
+    expect(v).toContain("await create.mutateAsync({ email: r.email.trim(), role: r.role });");
+    expect(v).toContain('Invite later');
   });
 });

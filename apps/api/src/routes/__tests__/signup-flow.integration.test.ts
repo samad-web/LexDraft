@@ -382,6 +382,10 @@ describe('plan -> seats / credits / tier / role (pricing v5 table 1)', () => {
     const f = await firmOf(r.user.id);
     expect(f).toMatchObject({ plan_status: 'active', plan_tier: tier, seats, munshi_seats: munshi, selected_plan: plan, role, name: `Rao ${plan}` });
     expect((await creditService.balance(f.id)).allowance).toBe(credits);
+    // Finish-profile step 3 (owner 2026-12-26): the owner invites their advocates.
+    const inv = await call('POST', '/invitations', { email: `invitee.${plan}.${Date.now()}@signupflow.test`, role: 'Associate' }, r.token);
+    expect([200, 201]).toContain(inv.status);
+    expect(inv.json.token).toEqual(expect.any(String));
   });
 });
 
