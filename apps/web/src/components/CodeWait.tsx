@@ -24,6 +24,25 @@ export interface CodeWaitProps {
   /** The code's challenge id: the screen asks the server whether WhatsApp
    *  delivered it, and says so when it could not (owner 2026-12-25). */
   challengeId?: string;
+  /** Masked email a second code also went to (owner 2026-12-26), or null. */
+  emailedTo?: string | null;
+  /** False when WhatsApp refused the number; only the email code was sent. */
+  whatsappSent?: boolean;
+}
+
+/** "Enter the code we sent on WhatsApp to X (and by email to Y)". */
+export function CodeSentTo({ phone, emailedTo, whatsappSent = true, strongStyle }: {
+  phone: string; emailedTo?: string | null; whatsappSent?: boolean; strongStyle?: React.CSSProperties;
+}) {
+  if (!whatsappSent && emailedTo) {
+    return <>WhatsApp could not take this number, so we emailed a 6-digit code to <strong className="mono" style={strongStyle}>{emailedTo}</strong>.</>;
+  }
+  return (
+    <>
+      Enter the 6-digit code we sent on WhatsApp to <strong className="mono" style={strongStyle}>{phone}</strong>
+      {emailedTo ? <> and by email to <strong className="mono" style={strongStyle}>{emailedTo}</strong>. Either code works.</> : '.'}
+    </>
+  );
 }
 
 export const NOT_DELIVERED_NOTE =
@@ -56,8 +75,8 @@ export function useCodeDelivery(challengeId: string | undefined): 'pending' | 'd
 
 export const CODE_DELAY_NOTE = 'WhatsApp codes can take 2–3 minutes to arrive.';
 
-export function CodeWait({ expiresAt, resendAfterSeconds, sentAt, onResend, resending, challengeId }: CodeWaitProps) {
-  const delivery = useCodeDelivery(challengeId);
+export function CodeWait({ expiresAt, resendAfterSeconds, sentAt, onResend, resending, challengeId, emailedTo = null, whatsappSent = true }: CodeWaitProps) {
+  const delivery = useCodeDelivery(whatsappSent ? challengeId : undefined);
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     const t = window.setInterval(() => setNow(Date.now()), 1000);
@@ -71,12 +90,19 @@ export function CodeWait({ expiresAt, resendAfterSeconds, sentAt, onResend, rese
   return (
     <div className="code-wait" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
       {delivery === 'failed' ? (
-        <p role="alert" className="body-sm auth-field-error" style={{ margin: 0, fontWeight: 600, lineHeight: 1.5 }}>{NOT_DELIVERED_NOTE}</p>
+        <p role="alert" className="body-sm auth-field-error" style={{ margin: 0, fontWeight: 600, lineHeight: 1.5 }}>
+          {emailedTo ? `WhatsApp could not deliver the code to this number. Use the code we emailed to ${emailedTo} (check Spam too).` : NOT_DELIVERED_NOTE}
+        </p>
       ) : expired ? (
         <p role="alert" className="body-sm" style={{ margin: 0, fontWeight: 600 }}>This code has expired. Send a new one.</p>
+      ) : !whatsappSent ? (
+        <p className="body-sm" role="status" style={{ margin: 0, color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+          The email can take a minute to arrive. Check your Spam folder too.
+        </p>
       ) : (
         <p className="body-sm" role="status" style={{ margin: 0, color: 'var(--text-secondary)', lineHeight: 1.5 }}>
           {CODE_DELAY_NOTE} Use it within the time given in the WhatsApp message.
+          {emailedTo ? ' The email code usually arrives sooner (check Spam too).' : ''}
         </p>
       )}
       <div>

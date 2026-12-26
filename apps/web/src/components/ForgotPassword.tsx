@@ -55,7 +55,7 @@ export function ForgotPassword({ email: startEmail, onBack }: { email: string; o
   if (!challengeId) {
     return (
       <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-        {head('Enter your work email. We send a 6-digit code to the WhatsApp number on your account.')}
+        {head('Enter your work email. We send a 6-digit code to the WhatsApp number on your account, and another to this email. Either code works.')}
         <form onSubmit={send} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
           <label className="auth-field">
             <Icon name="mail" size={16} />
@@ -80,7 +80,7 @@ export function ForgotPassword({ email: startEmail, onBack }: { email: string; o
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-      {head(`If ${email.trim()} has a DifAi account, we sent a 6-digit code to its WhatsApp number.`)}
+      {head(`If ${email.trim()} has a DifAi account, we sent a 6-digit code to its WhatsApp number and to this email (check Spam too). Either code works.`)}
       <form onSubmit={submit} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
         <label className="auth-field">
           <Icon name="shield" size={16} />

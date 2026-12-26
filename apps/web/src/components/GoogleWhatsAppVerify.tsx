@@ -12,7 +12,7 @@ import {
 import type { SignInResult } from '@/lib/auth-types';
 import { googleSignInAvailable, GOOGLE_CLIENT_ID, isNativeApp, loadGoogleIdentity, nativeGoogleCredential } from '@/lib/google';
 import { FOREIGN_NUMBER_MESSAGE, isIndianMobile, readIndianMobile, toE164India } from '@/lib/indian-phone';
-import { CodeWait } from '@/components/CodeWait';
+import { CodeSentTo, CodeWait } from '@/components/CodeWait';
 
 /** WhatsApp number field: fixed +91 prefix, 10 national digits only. */
 function IndianMobileField({ id, value, foreign, onChange, autoFocus, required }: {
@@ -114,7 +114,7 @@ export function GoogleWhatsAppVerify({ onSignedIn, onVerified, startWith, button
   const [phone, setPhone] = useState('');
   const [phoneForeign, setPhoneForeign] = useState(false);
   const onPhone = (r: { digits: string; foreign: boolean }) => { setPhone(r.digits); setPhoneForeign(r.foreign); };
-  const [challenge, setChallenge] = useState<{ id: string; phone: string; expiresAt: string; resendAfterSeconds: number; sentAt: number } | null>(null);
+  const [challenge, setChallenge] = useState<{ id: string; phone: string; expiresAt: string; resendAfterSeconds: number; sentAt: number; emailedTo?: string | null; whatsappSent?: boolean } | null>(null);
   const [code, setCode] = useState('');
   const [wrongAccount, setWrongAccount] = useState<string | null>(null);
 
@@ -157,7 +157,7 @@ export function GoogleWhatsAppVerify({ onSignedIn, onVerified, startWith, button
       {
         onSuccess: (r) => {
           // A resend keeps what was typed: the first code still works if it arrives late.
-          setChallenge({ id: r.challengeId, phone: r.phone, expiresAt: r.expiresAt, resendAfterSeconds: r.resendAfterSeconds, sentAt: Date.now() });
+          setChallenge({ id: r.challengeId, phone: r.phone, expiresAt: r.expiresAt, resendAfterSeconds: r.resendAfterSeconds, sentAt: Date.now(), emailedTo: r.emailedTo, whatsappSent: r.whatsappSent });
         },
       },
     );
@@ -288,7 +288,7 @@ export function GoogleWhatsAppVerify({ onSignedIn, onVerified, startWith, button
     <form onSubmit={handleVerify} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
       {who}
       <p className="body-sm" style={{ color: 'var(--text-secondary)', lineHeight: 1.55 }}>
-        Enter the code we sent on WhatsApp to <strong className="mono" style={{ color: 'var(--text-primary)' }}>{challenge.phone}</strong>.
+        <CodeSentTo phone={challenge.phone} emailedTo={challenge.emailedTo} whatsappSent={challenge.whatsappSent} strongStyle={{ color: 'var(--text-primary)' }} />
       </p>
       <div>
         <label className="label required" htmlFor="wa-code">Verification code</label>
@@ -314,6 +314,8 @@ export function GoogleWhatsAppVerify({ onSignedIn, onVerified, startWith, button
         onResend={() => handleSend()}
         resending={sendOtp.isPending}
         challengeId={challenge.id}
+        emailedTo={challenge.emailedTo}
+        whatsappSent={challenge.whatsappSent}
       />
       {sendOtp.isError && <div role="alert" style={noticeStyle}>{sendOtp.error.message}</div>}
       <button type="submit" className="btn btn-primary btn-block btn-lg" disabled={verifyOtp.isPending || code.length !== 6}>

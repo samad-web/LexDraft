@@ -7,6 +7,8 @@
 import { createHash, randomInt } from 'node:crypto';
 import { db } from '../db/client';
 import { BadRequestError, TooManyRequestsError, UnauthorizedError } from '../lib/errors';
+import { logger } from '../logger';
+import { emailService } from './email.service';
 import { whatsappService, type OtpDelivery } from './whatsapp.service';
 
 const OTP_TTL_MINUTES = 10;
@@ -38,7 +40,34 @@ export function normalizePhone(raw: string): string {
 type Challenge = {
   id: string; phone: string; purpose: string; google_sub: string | null; user_id: string | null;
   code_hash: string; attempts: number; expires_at: Date; verified_at: Date | null;
+  /** The code sent by email (owner 2026-12-26), if one was. */
+  email_code_hash: string | null;
 };
+
+/** "sayed98.cse@gmail.com" -> "s*****@gmail.com", for "we emailed it to ...". */
+export function maskEmail(email: string): string {
+  const [user = '', domain = ''] = email.split('@');
+  return `${user.slice(0, 1)}${'*'.repeat(Math.max(3, Math.min(8, user.length - 1)))}@${domain}`;
+}
+
+/** The email copy of a code. Never throws; true when the mail server took it. */
+async function emailCode(to: string, code: string, purpose: 'signup' | 'password_reset', alsoWhatsapp: boolean): Promise<boolean> {
+  const why = purpose === 'password_reset' ? 'reset your DifAi password' : 'finish creating your DifAi account';
+  return emailService.send({
+    to,
+    subject: `${code} is your DifAi code`,
+    body: [
+      `Your DifAi code is: ${code}`,
+      '',
+      `Enter it to ${why}. It works for ${OTP_TTL_MINUTES} minutes.`,
+      ...(alsoWhatsapp ? ['We also sent a code on WhatsApp. Either code works.'] : []),
+      '',
+      'If you did not ask for this, ignore this email. Never share this code with anyone.',
+      '',
+      'Team DifAi',
+    ].join('\n'),
+  }).catch((err: unknown) => { logger.warn({ err }, 'otp email not sent'); return false; });
+}
 
 /**
  * Checks the code for a challenge `owns` accepts. WhatsApp codes can arrive
@@ -53,11 +82,11 @@ type Challenge = {
  * guesses = the same odds). A fresh code starts at 0, so typos are fixed by
  * resending. A right code uses up all codes of that sign-up / reset.
  */
-async function consume(challengeId: string, code: string, owns: (c: Challenge) => boolean): Promise<Challenge> {
+async function consume(challengeId: string, code: string, owns: (c: Challenge) => boolean): Promise<Challenge & { via: 'whatsapp' | 'email' }> {
   const sql = db();
   if (!sql) throw new Error('DATABASE_URL not configured');
   const [c] = await sql<Challenge[]>`
-    select id, phone, purpose, google_sub, user_id, code_hash, attempts, expires_at, verified_at
+    select id, phone, purpose, google_sub, user_id, code_hash, attempts, expires_at, verified_at, email_code_hash
     from phone_otp_challenges where id = ${challengeId}::uuid
   `;
   if (!c || !owns(c) || c.verified_at) {
@@ -71,13 +100,13 @@ async function consume(challengeId: string, code: string, owns: (c: Challenge) =
     update phone_otp_challenges set attempts = attempts + 1
     where phone = ${c.phone} and purpose = ${c.purpose} and ${sameOwner}
       and verified_at is null and expires_at > now() and attempts < ${OTP_MAX_ATTEMPTS}
-    returning id, phone, purpose, google_sub, user_id, code_hash, attempts, expires_at, verified_at
+    returning id, phone, purpose, google_sub, user_id, code_hash, attempts, expires_at, verified_at, email_code_hash
   `;
   if (!live.length) {
     throw new UnauthorizedError('That code has expired. Request a new one.', { code: 'otp_expired' });
   }
   const hash = hashOtp(code);
-  const match = live.find((l) => l.code_hash === hash && owns(l));
+  const match = live.find((l) => (l.code_hash === hash || l.email_code_hash === hash) && owns(l));
   if (!match) {
     // Guesses left = the best any live code still has.
     const left = OTP_MAX_ATTEMPTS - Math.min(...live.map((l) => l.attempts));
@@ -91,7 +120,8 @@ async function consume(challengeId: string, code: string, owns: (c: Challenge) =
   if (!won) throw new UnauthorizedError('That code is no longer valid. Request a new one.');
   await sql`update phone_otp_challenges set verified_at = now()
     where id = any(${live.map((l) => l.id)}::uuid[]) and verified_at is null`;
-  return match;
+  // Only the WhatsApp code proves the number; the email code proves the email.
+  return { ...match, via: match.code_hash === hash ? 'whatsapp' : 'email' };
 }
 
 /** IST clock time, e.g. "4:05 pm", for "try again after". */
@@ -108,11 +138,18 @@ function rememberMessage(challengeId: string, messageId: string): void {
 }
 
 export const phoneOtpService = {
-  /** googleSub = sign-up code; userId = password-reset code for that account. */
-  async start(input: { phone: string; ip: string | null } & ({ googleSub: string; userId?: never } | { userId: string; googleSub?: never })): Promise<{
+  /** googleSub = sign-up code; userId = password-reset code for that account.
+   *  `email`: a second code also goes there (owner 2026-12-26), so a WhatsApp
+   *  failure never leaves the person without a code. `whatsapp: false` sends
+   *  the email code only (a reset for an account whose number is unproved). */
+  async start(input: { phone: string; ip: string | null; email?: string | null; whatsapp?: boolean } & ({ googleSub: string; userId?: never } | { userId: string; googleSub?: never })): Promise<{
     challengeId: string;
     expiresAt: string;
     resendAfterSeconds: number;
+    /** Masked address the email code went to, or null. */
+    emailedTo: string | null;
+    /** False when WhatsApp refused the number (the email code still works). */
+    whatsappSent: boolean;
   }> {
     const sql = db();
     if (!sql) throw new Error('DATABASE_URL not configured');
@@ -141,18 +178,35 @@ export const phoneOtpService = {
     }
 
     const code = String(randomInt(0, 1_000_000)).padStart(6, '0');
+    let mailCode = String(randomInt(0, 1_000_000)).padStart(6, '0');
+    while (mailCode === code) mailCode = String(randomInt(0, 1_000_000)).padStart(6, '0');
     const expiresAt = new Date(Date.now() + OTP_TTL_MINUTES * 60_000);
-    // Send first: if the provider rejects the number we don't burn the
-    // caller's hourly budget on a code that never arrived.
-    const messageId = await whatsappService.sendOtp(input.phone, code);
+    const purpose = input.userId ? 'password_reset' : 'signup';
+    // Send first: if nothing could be sent we don't burn the caller's hourly
+    // budget on a code that never arrived.
+    const useWhatsapp = input.whatsapp !== false;
+    let messageId: string | null = null;
+    let whatsappError: unknown = null;
+    if (useWhatsapp) {
+      try { messageId = await whatsappService.sendOtp(input.phone, code); } catch (err) { whatsappError = err; }
+    }
+    const to = input.email?.trim().toLowerCase() || null;
+    const emailed = to ? await emailCode(to, mailCode, purpose, useWhatsapp && !whatsappError) : false;
+    if (!emailed && (whatsappError || !useWhatsapp)) {
+      throw whatsappError ?? new BadRequestError('We could not send a code just now. Try again in a minute.');
+    }
     const [row] = await sql<{ id: string }[]>`
-      insert into phone_otp_challenges (phone, purpose, google_sub, user_id, code_hash, expires_at, ip_address)
-      values (${input.phone}, ${input.userId ? 'password_reset' : 'signup'}, ${input.googleSub ?? null},
-              ${input.userId ?? null}, ${hashOtp(code)}, ${expiresAt}, ${input.ip})
+      insert into phone_otp_challenges (phone, purpose, google_sub, user_id, code_hash, email_code_hash, email_to, expires_at, ip_address)
+      values (${input.phone}, ${purpose}, ${input.googleSub ?? null},
+              ${input.userId ?? null}, ${hashOtp(code)}, ${emailed ? hashOtp(mailCode) : null}, ${emailed ? to : null}, ${expiresAt}, ${input.ip})
       returning id
     `;
     if (messageId) rememberMessage(row!.id, messageId);
-    return { challengeId: row!.id, expiresAt: expiresAt.toISOString(), resendAfterSeconds: RESEND_AFTER_SECONDS };
+    return {
+      challengeId: row!.id, expiresAt: expiresAt.toISOString(), resendAfterSeconds: RESEND_AFTER_SECONDS,
+      emailedTo: emailed && to ? maskEmail(to) : null,
+      whatsappSent: useWhatsapp && !whatsappError,
+    };
   },
 
   /** Was this code delivered on WhatsApp? 'pending' when unknown (other
@@ -166,10 +220,11 @@ export const phoneOtpService = {
     return state;
   },
 
-  /** Sign-up: returns the verified phone number, or throws. */
-  async verify(input: { challengeId: string; code: string; googleSub: string }): Promise<string> {
+  /** Sign-up: returns the number, and whether the WhatsApp code (not the
+   *  email one) was used, i.e. whether the number is proved. Throws if wrong. */
+  async verify(input: { challengeId: string; code: string; googleSub: string }): Promise<{ phone: string; phoneVerified: boolean }> {
     const c = await consume(input.challengeId, input.code, (c) => c.purpose === 'signup' && c.google_sub === input.googleSub);
-    return c.phone;
+    return { phone: c.phone, phoneVerified: c.via === 'whatsapp' };
   },
 
   /** Password reset: returns the account the code was sent for, or throws. */

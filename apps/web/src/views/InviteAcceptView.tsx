@@ -12,6 +12,7 @@ import {
 } from '@/hooks/useInvitations';
 import { useExportMyData } from '@/hooks/useDpdp';
 import { GoogleWhatsAppVerify, type VerifiedGoogleSignup } from '@/components/GoogleWhatsAppVerify';
+import { CodeSentTo } from '@/components/CodeWait';
 import { NewPasswordField } from '@/components/NewPasswordField';
 import { passwordProblem } from '@/lib/password';
 import { FOREIGN_NUMBER_MESSAGE, isIndianMobile, readIndianMobile } from '@/lib/indian-phone';
@@ -213,7 +214,7 @@ function EmailJoin({ token, invite, onJoined }: JoinProps) {
   const [phoneForeign, setPhoneForeign] = useState(false);
   const [password, setPassword] = useState('');
   const [code, setCode] = useState('');
-  const [challenge, setChallenge] = useState<{ signupToken: string; challengeId: string; phone: string } | null>(null);
+  const [challenge, setChallenge] = useState<{ signupToken: string; challengeId: string; phone: string; emailedTo?: string | null; whatsappSent?: boolean } | null>(null);
   const phoneProblem = phoneForeign ? FOREIGN_NUMBER_MESSAGE : phone && !isIndianMobile(phone) ? 'Enter a 10-digit Indian WhatsApp number' : null;
 
   const send = (e?: FormEvent) => {
@@ -231,7 +232,7 @@ function EmailJoin({ token, invite, onJoined }: JoinProps) {
     return (
       <form onSubmit={finish} className="col" style={{ gap: 14 }}>
         <p className="body-sm" style={{ margin: 0, color: 'var(--text-secondary)' }}>
-          Enter the 6-digit code we sent on WhatsApp to <strong className="mono">{challenge.phone}</strong>.
+          <CodeSentTo phone={challenge.phone} emailedTo={challenge.emailedTo} whatsappSent={challenge.whatsappSent} />
         </p>
         <div>
           <label className="label" htmlFor="invite-code">Verification code</label>

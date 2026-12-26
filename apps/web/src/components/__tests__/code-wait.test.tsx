@@ -3,7 +3,7 @@ import { resolve } from 'node:path';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { CODE_DELAY_NOTE, CodeWait } from '../CodeWait';
+import { CODE_DELAY_NOTE, CodeSentTo, CodeWait } from '../CodeWait';
 import { TermsAgree } from '../TermsConsent';
 
 // Sign-up code screen (owner 2026-12-22): slow WhatsApp codes, resend, expiry.
@@ -105,5 +105,30 @@ describe('Code screen says when WhatsApp could not deliver (owner 2026-12-25)', 
     expect(cw).toContain('/auth/phone-code/${challengeId}/delivery');
     expect(cw).toContain("delivery === 'failed' ?");
     expect(cw).toContain('WhatsApp could not deliver the code to this number.');
+  });
+});
+
+describe('the code also goes by email (owner 2026-12-26)', () => {
+  const wait = (extra: Record<string, unknown>) => renderToStaticMarkup(createElement(CodeWait, {
+    expiresAt: new Date(Date.now() + 600_000).toISOString(), resendAfterSeconds: 30, sentAt: Date.now(),
+    onResend: () => undefined, resending: false, ...extra,
+  }));
+  const sent = (extra: Record<string, unknown>) => renderToStaticMarkup(createElement(CodeSentTo, { phone: '+919876543210', ...extra }));
+
+  it('both sent: names the number and the email, either code works', () => {
+    expect(sent({ emailedTo: 's****@gmail.com' })).toContain('and by email to <strong class="mono">s****@gmail.com</strong>. Either code works.');
+    expect(wait({ emailedTo: 's****@gmail.com' })).toContain('The email code usually arrives sooner (check Spam too).');
+  });
+
+  it('WhatsApp refused the number: says the code went by email only', () => {
+    expect(sent({ emailedTo: 's****@gmail.com', whatsappSent: false })).toContain('WhatsApp could not take this number, so we emailed a 6-digit code to');
+    const html = wait({ emailedTo: 's****@gmail.com', whatsappSent: false });
+    expect(html).toContain('The email can take a minute to arrive. Check your Spam folder too.');
+    expect(html).not.toContain(CODE_DELAY_NOTE);
+  });
+
+  it('no email sent: the old WhatsApp-only text', () => {
+    expect(sent({})).toBe('Enter the 6-digit code we sent on WhatsApp to <strong class="mono">+919876543210</strong>.');
+    expect(wait({})).not.toContain('email');
   });
 });

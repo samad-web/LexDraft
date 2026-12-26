@@ -134,7 +134,7 @@ export function useApplySignIn() {
 export function useSendSignupOtp() {
   return useMutation({
     mutationFn: (body: { signupToken: string; phone: string }) =>
-      api.post<{ challengeId: string; expiresAt: string; resendAfterSeconds: number; phone: string }>(
+      api.post<{ challengeId: string; expiresAt: string; resendAfterSeconds: number; phone: string; emailedTo?: string | null; whatsappSent?: boolean }>(
         '/auth/signup/otp/send', body,
       ),
   });
@@ -268,6 +268,9 @@ export interface EmailSignupChallenge {
   expiresAt: string;
   resendAfterSeconds: number;
   phone: string;
+  /** Masked email a second code went to (owner 2026-12-26). */
+  emailedTo?: string | null;
+  whatsappSent?: boolean;
 }
 
 /** Checks the email and number are free and sends the WhatsApp code. */

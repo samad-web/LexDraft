@@ -22,7 +22,7 @@ import { googleSignInAvailable, isNativeApp } from '@/lib/google';
 import { NATIVE_COPY } from '@/lib/play-policy';
 import { GoogleButton } from '@/components/GoogleWhatsAppVerify';
 import { ForgotPassword } from '@/components/ForgotPassword';
-import { CodeWait } from '@/components/CodeWait';
+import { CodeSentTo, CodeWait } from '@/components/CodeWait';
 import { LogoMark, Wordmark } from '@/components/brand/Logo';
 import { CycleToggle, gstLine, inr, MunshiPicker, PlanCards, planTotal, SIGNUP_PLANS } from '@/components/PlanCards';
 import { useRenewCheckout } from '@/hooks/useBilling';
@@ -629,7 +629,7 @@ export function AuthView() {
               )}
               {suChallenge && (
                 <p className="auth-signin-sub">
-                  Enter the 6-digit code we sent on WhatsApp to <strong className="mono" style={{ color: 'var(--text-primary)' }}>{suChallenge.phone}</strong>.
+                  <CodeSentTo phone={suChallenge.phone} emailedTo={suChallenge.emailedTo} whatsappSent={suChallenge.whatsappSent} strongStyle={{ color: 'var(--text-primary)' }} />
                 </p>
               )}
             </div>
@@ -749,6 +749,8 @@ export function AuthView() {
                   onResend={resendSignupCode}
                   resending={suSending}
                   challengeId={suChallenge.challengeId}
+                  emailedTo={suChallenge.emailedTo}
+                  whatsappSent={suChallenge.whatsappSent}
                 />
                 {suStartError && <div role="alert" style={noticeStyle}>{suStartError.message}</div>}
                 <div className="auth-actions">

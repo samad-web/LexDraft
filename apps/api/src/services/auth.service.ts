@@ -46,6 +46,9 @@ interface StoredUser extends User {
   /** Google + WhatsApp sign-up only (migration 0094). */
   googleSub?: string;
   phone?: string;
+  /** False when the number was not proved (the email code was used instead of
+   *  the WhatsApp one, owner 2026-12-26): phone_verified_at stays empty. */
+  phoneVerified?: boolean;
   /** Sign-up profile (migration 0095). */
   profile?: SignupProfile;
   /** First visit's source (migration 0131). */
@@ -352,7 +355,7 @@ async function insertUser(record: StoredUser, firmId: string | null): Promise<Us
           ${firmId}, ${record.name}, ${record.email.toLowerCase()},
           ${record.role}, ${roleId}::uuid, ${!!record.isSuperadmin}, ${record.passwordHash},
           ${record.enrolment ?? null}, ${record.primaryCourt ?? null}, ${record.practiceAreas ?? null},
-          ${record.googleSub ?? null}, ${record.phone ?? null}, ${record.phone ? new Date() : null}
+          ${record.googleSub ?? null}, ${record.phone ?? null}, ${record.phone && record.phoneVerified !== false ? new Date() : null}
         )
         returning id, name, email, role, is_superadmin, password_hash, firm_id,
                   enrolment, primary_court, practice_areas
@@ -429,7 +432,7 @@ async function insertUserWithNewFirm(
           ${newFirmId}::uuid, ${record.name}, ${record.email.toLowerCase()},
           ${record.role}, ${roleId}::uuid, ${!!record.isSuperadmin}, ${record.passwordHash},
           ${record.enrolment ?? null}, ${record.primaryCourt ?? null}, ${record.practiceAreas ?? null},
-          ${record.googleSub ?? null}, ${record.phone ?? null}, ${record.phone ? new Date() : null},
+          ${record.googleSub ?? null}, ${record.phone ?? null}, ${record.phone && record.phoneVerified !== false ? new Date() : null},
           ${profile.accountType ?? null}, ${profile.city ?? null}, ${profile.state ?? null},
           ${profile.college ?? null}, ${profile.studyYear ?? null}, ${profile.teamSize ?? null},
           ${unpaid ? null : new Date()},
@@ -460,6 +463,8 @@ interface SignupTokenClaims {
   google: GoogleIdentity;
   /** Present once the WhatsApp OTP has been verified. */
   phone?: string;
+  /** Set when the email code was used, so the number is not proved. */
+  phoneByEmail?: true;
 }
 
 function issueSignupToken(claims: SignupTokenClaims): string {
@@ -470,7 +475,7 @@ function verifySignupToken(token: string): SignupTokenClaims {
   try {
     const c = jwt.verify(token, SIGNUP_TOKEN_SECRET) as SignupTokenClaims & { purpose?: string };
     if (c.purpose !== 'google-signup' || !c.google?.sub) throw new Error('wrong purpose');
-    return { google: c.google, phone: c.phone };
+    return { google: c.google, phone: c.phone, ...(c.phoneByEmail ? { phoneByEmail: true as const } : {}) };
   } catch {
     throw new UnauthorizedError('Your sign-up session expired. Continue with Google again.');
   }
@@ -548,7 +553,9 @@ async function assertPhoneUnused(phone: string): Promise<void> {
   if (env.signupTestPhones.includes(phone)) return;
   const sql = db();
   if (!sql) return;
-  const rows = await sql<{ id: string }[]>`select id from users where phone = ${phone} limit 1`;
+  // Only a proved number blocks (owner 2026-12-26): an account made with the
+  // email code can't hold someone else's number hostage.
+  const rows = await sql<{ id: string }[]>`select id from users where phone = ${phone} and phone_verified_at is not null limit 1`;
   if (rows[0]) {
     throw new ConflictError('This WhatsApp number is already linked to a DifAi account. Sign in with that account instead.');
   }
@@ -810,7 +817,7 @@ export const authService = {
       throw new ConflictError('An account with this email already exists. Sign in instead.');
     }
     await assertPhoneUnused(phone);
-    const challenge = await phoneOtpService.start({ phone, googleSub: `email:${email}`, ip: input.ip });
+    const challenge = await phoneOtpService.start({ phone, googleSub: `email:${email}`, email, ip: input.ip });
     const signupToken = jwt.sign(
       { purpose: 'email-signup', name: input.name.trim(), email, phone },
       EMAIL_SIGNUP_TOKEN_SECRET,
@@ -823,7 +830,7 @@ export const authService = {
    *  is chosen and paid on /onboarding (signup-hardening.md). */
   /** Email sign-up token + WhatsApp code -> the verified name, email and
    *  phone. Shared by the sign-up form and invite join (team-join.md). */
-  async verifyEmailSignup(input: { signupToken: string; challengeId: string; code: string }): Promise<{ name: string; email: string; phone: string }> {
+  async verifyEmailSignup(input: { signupToken: string; challengeId: string; code: string }): Promise<{ name: string; email: string; phone: string; phoneVerified: boolean }> {
     let claims: { purpose?: string; name?: string; email?: string; phone?: string };
     try {
       claims = jwt.verify(input.signupToken, EMAIL_SIGNUP_TOKEN_SECRET) as typeof claims;
@@ -831,7 +838,7 @@ export const authService = {
     } catch {
       throw new UnauthorizedError('Your sign-up session expired. Start again.');
     }
-    const phone = await phoneOtpService.verify({
+    const { phone, phoneVerified } = await phoneOtpService.verify({
       challengeId: input.challengeId,
       code: input.code,
       googleSub: `email:${claims.email}`,
@@ -840,8 +847,8 @@ export const authService = {
     if (await findByEmail(claims.email)) {
       throw new ConflictError('An account with this email already exists. Sign in instead.');
     }
-    await assertPhoneUnused(phone);
-    return { name: claims.name, email: claims.email, phone };
+    if (phoneVerified) await assertPhoneUnused(phone);
+    return { name: claims.name, email: claims.email, phone, phoneVerified };
   },
 
   /** A fresh session for a signed-in user whose firm or role just changed
@@ -868,6 +875,7 @@ export const authService = {
         isSuperadmin: false,
         passwordHash: await bcrypt.hash(input.password, 10),
         phone,
+        phoneVerified: claims.phoneVerified,
         profile: {},
         cameFrom: input.cameFrom,
       },
@@ -883,7 +891,7 @@ export const authService = {
     const claims = verifySignupToken(input.signupToken);
     const phone = normalizePhone(input.phone);
     await assertPhoneUnused(phone);
-    const challenge = await phoneOtpService.start({ phone, googleSub: claims.google.sub, ip: input.ip });
+    const challenge = await phoneOtpService.start({ phone, googleSub: claims.google.sub, email: claims.google.email, ip: input.ip });
     return { ...challenge, phone };
   },
 
@@ -891,30 +899,33 @@ export const authService = {
    *  phone, which googleSignUp requires. */
   async verifySignupOtp(input: { signupToken: string; challengeId: string; code: string }) {
     const claims = verifySignupToken(input.signupToken);
-    const phone = await phoneOtpService.verify({
+    const { phone, phoneVerified } = await phoneOtpService.verify({
       challengeId: input.challengeId,
       code: input.code,
       googleSub: claims.google.sub,
     });
-    return { signupToken: issueSignupToken({ google: claims.google, phone }), phone };
+    return { signupToken: issueSignupToken({ google: claims.google, phone, ...(phoneVerified ? {} : { phoneByEmail: true as const }) }), phone };
   },
 
   /** Forgot password (forgot-password-whatsapp.md): a code goes to the
-   *  account's verified WhatsApp number. The reply is the same whether or not
-   *  the email has such an account, so it can't be used to find accounts.
-   *  Superadmins and suspended users are never sent a code. */
+   *  account's verified WhatsApp number, and another to the account's email
+   *  (owner 2026-12-26); email only when the number was never proved. The
+   *  reply is the same whether or not the email has such an account, so it
+   *  can't be used to find accounts. Superadmins and suspended users are never
+   *  sent a code. */
   async startPasswordReset(input: { email: string; ip: string | null }) {
     const sql = db();
     if (!sql) throw new Error('DATABASE_URL not configured');
-    const [u] = await sql<{ id: string; phone: string }[]>`
-      select id, phone from users
+    const [u] = await sql<{ id: string; email: string; phone: string | null; verified: boolean }[]>`
+      select id, email, phone, (phone is not null and phone_verified_at is not null) as verified from users
       where lower(email) = ${input.email.trim().toLowerCase()}
-        and phone is not null and phone_verified_at is not null
         and not is_superadmin and status = 'active'
       limit 1
     `;
-    if (!u) return { challengeId: crypto.randomUUID(), resendAfterSeconds: 30 };
-    const { challengeId, resendAfterSeconds } = await phoneOtpService.start({ phone: u.phone, userId: u.id, ip: input.ip });
+    if (!u || (!u.verified && !env.hasSmtp)) return { challengeId: crypto.randomUUID(), resendAfterSeconds: 30 };
+    const { challengeId, resendAfterSeconds } = await phoneOtpService.start({
+      phone: u.phone ?? `email:${u.email.toLowerCase()}`, userId: u.id, email: u.email, whatsapp: u.verified, ip: input.ip,
+    });
     return { challengeId, resendAfterSeconds };
   },
 
@@ -934,7 +945,7 @@ export const authService = {
     if (input.intent === 'demo') {
       throw new ForbiddenError('Book a demo and we will call you.', { code: 'demo_disabled' });
     }
-    const { google, phone } = await authService.verifiedSignup(input.signupToken);
+    const { google, phone, phoneVerified } = await authService.verifiedSignup(input.signupToken);
 
     const name = input.name?.trim() || google.name;
     const role: User['role'] =
@@ -956,6 +967,7 @@ export const authService = {
         practiceAreas: input.practiceAreas,
         googleSub: google.sub,
         phone,
+        phoneVerified,
         profile: signupProfile(input),
         cameFrom: input.cameFrom,
       },
@@ -979,15 +991,16 @@ export const authService = {
    * proved by OTP. Self sign-up, invitation acceptance and co-counsel
    * acceptance all call this to unwrap the verified sign-up token.
    */
-  async verifiedSignup(signupToken: string): Promise<{ google: GoogleIdentity; phone: string }> {
+  async verifiedSignup(signupToken: string): Promise<{ google: GoogleIdentity; phone: string; phoneVerified: boolean }> {
     const claims = verifySignupToken(signupToken);
     if (!claims.phone) throw new UnauthorizedError('Verify your WhatsApp number first.');
     await replaceTestAccount(claims.google.email);
     if (await findByEmail(claims.google.email)) {
       throw new ConflictError('An account with this Google email already exists. Sign in with Google instead.');
     }
-    await assertPhoneUnused(claims.phone);
-    return { google: claims.google, phone: claims.phone };
+    const phoneVerified = !claims.phoneByEmail;
+    if (phoneVerified) await assertPhoneUnused(claims.phone);
+    return { google: claims.google, phone: claims.phone, phoneVerified };
   },
 
   async signUp(input: SignUpRequest, meta?: ConsentMeta): Promise<AuthResponse> {
@@ -1115,7 +1128,7 @@ export const authService = {
    * the self-serve default.
    */
   async registerExternalUser(
-    record: User & { passwordHash: string; googleSub?: string; phone?: string },
+    record: User & { passwordHash: string; googleSub?: string; phone?: string; phoneVerified?: boolean },
     firmId: string | null,
   ): Promise<void> {
     const existing = await findByEmail(record.email);
@@ -1139,6 +1152,7 @@ export const authService = {
     email: string;
     googleSub: string;
     phone: string;
+    phoneVerified?: boolean;
     password: string;
   }): Promise<AuthResponse> {
     const existing = await findByEmail(record.email);
@@ -1154,6 +1168,7 @@ export const authService = {
         passwordHash: await bcrypt.hash(record.password, 10),
         googleSub: record.googleSub,
         phone: record.phone,
+        phoneVerified: record.phoneVerified,
       },
       `${record.name} (Solo)`,
       // Unpaid (owner 2026-11-19): the guest sees only the matters shared with

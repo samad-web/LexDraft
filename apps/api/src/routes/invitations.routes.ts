@@ -79,10 +79,10 @@ invitationsRouter.post(
   async (req, res, next) => {
     try {
       const body = req.body as z.infer<typeof Accept>;
-      const { google, phone } = await authService.verifiedSignup(body.signupToken);
+      const { google, phone, phoneVerified } = await authService.verifiedSignup(body.signupToken);
       const auth = await invitationsService.accept(
         (req.params as { token: string }).token,
-        { name: body.name, email: google.email, googleSub: google.sub, phone, password: body.password },
+        { name: body.name, email: google.email, googleSub: google.sub, phone, phoneVerified, password: body.password },
         (record, firmId) => authService.registerExternalUser(record, firmId),
       );
       res.status(201).json(auth);
@@ -130,7 +130,7 @@ invitationsRouter.post(
       const v = await authService.verifyEmailSignup(body);
       const auth = await invitationsService.accept(
         (req.params as { token: string }).token,
-        { name: v.name, email: v.email, phone: v.phone, password: body.password },
+        { name: v.name, email: v.email, phone: v.phone, phoneVerified: v.phoneVerified, password: body.password },
         (record, firmId) => authService.registerExternalUser(record, firmId),
       );
       res.status(201).json(auth);

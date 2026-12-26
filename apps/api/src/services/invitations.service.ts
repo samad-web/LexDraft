@@ -459,9 +459,9 @@ export const invitationsService = {
    *  invitee signed in with Google and proved a WhatsApp number. */
   async accept(
     token: string,
-    body: { name: string; email: string; googleSub?: string; phone: string; password: string },
+    body: { name: string; email: string; googleSub?: string; phone: string; phoneVerified?: boolean; password: string },
     registerUser: (
-      u: User & { passwordHash: string; googleSub?: string; phone?: string },
+      u: User & { passwordHash: string; googleSub?: string; phone?: string; phoneVerified?: boolean },
       firmId: string | null,
     ) => Promise<void>,
   ): Promise<AuthResponse> {
@@ -516,7 +516,7 @@ export const invitationsService = {
       isSuperadmin: false,
     };
 
-    await registerUser({ ...user, passwordHash, ...(body.googleSub ? { googleSub: body.googleSub } : {}), phone: body.phone }, firmId);
+    await registerUser({ ...user, passwordHash, ...(body.googleSub ? { googleSub: body.googleSub } : {}), phone: body.phone, phoneVerified: body.phoneVerified }, firmId);
 
     if (sql) {
       const rows = await sql<{ id: string }[]>`

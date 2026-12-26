@@ -387,14 +387,16 @@ export const coCounselService = {
 
     // Every check happens BEFORE the account exists, so a refused link never
     // leaves a stray account behind.
-    const { google, phone } = await authService.verifiedSignup(body.signupToken);
-    assertClaimant(invRow, { phone, email: google.email });
+    const { google, phone, phoneVerified } = await authService.verifiedSignup(body.signupToken);
+    // Only a proved number can claim an invite sent to that number.
+    assertClaimant(invRow, { phone: phoneVerified ? phone : null, email: google.email });
 
     const auth = await authService.registerCoCounselGuest({
       name: body.name.trim(),
       email: google.email,
       googleSub: google.sub,
       phone,
+      phoneVerified,
       password: body.password,
     });
     const grant = await claimInvite(sql, invRow.id, auth.user.id, true);

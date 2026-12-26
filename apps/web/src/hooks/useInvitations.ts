@@ -56,7 +56,7 @@ export function useInvitationByToken(token: string | undefined) {
 export function useInviteEmailStart() {
   return useMutation({
     mutationFn: ({ token, body }: { token: string; body: { name: string; phone: string } }) =>
-      api.post<{ signupToken: string; challengeId: string; phone: string; resendAfterSeconds: number }>(
+      api.post<{ signupToken: string; challengeId: string; phone: string; resendAfterSeconds: number; emailedTo?: string | null; whatsappSent?: boolean }>(
         `/invitations/by-token/${token}/email/start`, body,
       ),
   });

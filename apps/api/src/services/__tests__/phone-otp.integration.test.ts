@@ -6,12 +6,22 @@
  */
 import { vi } from 'vitest';
 
-const otp = vi.hoisted(() => ({ sent: [] as Array<{ phone: string; code: string }> }));
+const otp = vi.hoisted(() => ({
+  sent: [] as Array<{ phone: string; code: string }>,
+  mail: [] as Array<{ to: string; subject: string; body: string }>,
+  whatsappFails: false,
+}));
 vi.mock('../whatsapp.service', () => ({
   whatsappService: {
-    sendOtp: async (phone: string, code: string) => { otp.sent.push({ phone, code }); },
+    sendOtp: async (phone: string, code: string) => {
+      if (otp.whatsappFails) throw Object.assign(new Error('This number is not on WhatsApp.'), { status: 400 });
+      otp.sent.push({ phone, code });
+    },
     sendTemplate: async () => undefined,
   },
+}));
+vi.mock('../email.service', () => ({
+  emailService: { send: async (m: { to: string; subject: string; body: string }) => { otp.mail.push(m); return true; } },
 }));
 
 import { beforeEach, describe, expect, it } from 'vitest';
@@ -32,10 +42,13 @@ async function signupCode(phone: string, googleSub = 'google-sub-1') {
   const r = await phoneOtpService.start({ phone, googleSub, ip: null });
   return { id: r.challengeId, code: lastCode(), r };
 }
-const verify = (challengeId: string, code: string, googleSub = 'google-sub-1') => phoneOtpService.verify({ challengeId, code, googleSub });
+const verify = (challengeId: string, code: string, googleSub = 'google-sub-1') => phoneOtpService.verify({ challengeId, code, googleSub }).then((r) => r.phone);
+const mailCode = () => /^(\d{6}) is your DifAi code$/.exec(otp.mail[otp.mail.length - 1]!.subject)![1]!;
 
 beforeEach(async () => {
   otp.sent.length = 0;
+  otp.mail.length = 0;
+  otp.whatsappFails = false;
   await sql()`delete from phone_otp_challenges`;
 });
 
@@ -138,5 +151,58 @@ describe('send limits say when to try again', () => {
     expect(err).toMatchObject({ status: 429, code: 'otp_limit' });
     expect(err.message).toMatch(/^5 codes have been sent to this number in the last hour\. Try again in 1[01] minutes \(after \d{1,2}:\d{2} (am|pm)\)\. Any code already sent still works until it expires\.$/);
     expect(err.details.retryAfterSeconds).toBeGreaterThan(540);
+  });
+});
+
+describe('the code also goes by email (owner 2026-12-26)', () => {
+  it('a different code goes to the email; either works, but only the WhatsApp code proves the number', async () => {
+    const phone = nextPhone();
+    const r = await phoneOtpService.start({ phone, googleSub: 'google-sub-1', email: 'Sayed.Test@Example.in', ip: null });
+    expect(r).toMatchObject({ emailedTo: 's********@example.in', whatsappSent: true });
+    expect(otp.mail[0]).toMatchObject({ to: 'sayed.test@example.in' });
+    expect(otp.mail[0]!.body).toContain('We also sent a code on WhatsApp');
+    expect(mailCode()).not.toBe(lastCode());
+    await expect(phoneOtpService.verify({ challengeId: r.challengeId, code: mailCode(), googleSub: 'google-sub-1' }))
+      .resolves.toEqual({ phone, phoneVerified: false });
+    // One use: the WhatsApp code of the same send no longer works.
+    await expect(verify(r.challengeId, lastCode())).rejects.toThrow(/no longer valid/);
+
+    await age(phone);
+    const again = await phoneOtpService.start({ phone, googleSub: 'google-sub-1', email: 'sayed.test@example.in', ip: null });
+    await expect(phoneOtpService.verify({ challengeId: again.challengeId, code: lastCode(), googleSub: 'google-sub-1' }))
+      .resolves.toEqual({ phone, phoneVerified: true });
+  });
+
+  it('WhatsApp refuses the number: the email code still goes out and works; with no email the error stands', async () => {
+    otp.whatsappFails = true;
+    const phone = nextPhone();
+    const r = await phoneOtpService.start({ phone, googleSub: 'google-sub-1', email: 'a@example.in', ip: null });
+    expect(r).toMatchObject({ whatsappSent: false, emailedTo: 'a***@example.in' });
+    expect(otp.mail[0]!.body).not.toContain('WhatsApp');
+    await expect(phoneOtpService.verify({ challengeId: r.challengeId, code: mailCode(), googleSub: 'google-sub-1' }))
+      .resolves.toEqual({ phone, phoneVerified: false });
+    await expect(phoneOtpService.start({ phone: nextPhone(), googleSub: 'google-sub-1', ip: null })).rejects.toThrow(/not on WhatsApp/);
+  });
+
+  it('an email code never counts for another sign-up', async () => {
+    const phone = nextPhone();
+    const other = await phoneOtpService.start({ phone, googleSub: 'email:someone-else@example.in', email: 'x@example.in', ip: null });
+    const otherMail = mailCode();
+    await age(phone);
+    const mine = await phoneOtpService.start({ phone, googleSub: 'google-sub-1', email: 'me@example.in', ip: null });
+    expect(other.challengeId).not.toBe(mine.challengeId);
+    await expect(verify(mine.challengeId, otherMail)).rejects.toThrow(/Incorrect code/);
+  });
+});
+
+describe('password reset by email (owner 2026-12-26)', () => {
+  it('an account whose number was never proved gets the email code only, and it resets', async () => {
+    const f = await seedFirm('Reset by email firm', 'Solo');
+    const u = await seedUser(f.id);
+    const r = await phoneOtpService.start({ phone: 'email:reset@example.in', userId: u.id, email: 'reset@example.in', whatsapp: false, ip: null });
+    expect(otp.sent).toEqual([]);
+    expect(r).toMatchObject({ whatsappSent: false, emailedTo: 'r****@example.in' });
+    expect(otp.mail[0]!.body).toContain('reset your DifAi password');
+    await expect(phoneOtpService.verifyReset({ challengeId: r.challengeId, code: mailCode() })).resolves.toBe(u.id);
   });
 });
