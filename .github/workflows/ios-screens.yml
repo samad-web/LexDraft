@@ -82,10 +82,20 @@ jobs:
           mkdir -p "$RUNNER_TEMP/shots"
           python3 .github/ios-screens/drive.py "$UDID" "$RUNNER_TEMP/shots"
 
-      - name: Upload the screenshots
+      # The repo is public, so its downloads are too: upload only an encrypted
+      # copy (key in the IOS_SHOTS_KEY secret, kept by the owner's PC).
+      - name: Encrypt the screenshots
+        if: always()
+        env:
+          SHOTS_KEY: ${{ secrets.IOS_SHOTS_KEY }}
+        run: |
+          tar czf - -C "$RUNNER_TEMP/shots" . | openssl enc -aes-256-cbc -pbkdf2 -salt -pass env:SHOTS_KEY -out "$RUNNER_TEMP/ios-screens.tgz.enc"
+          rm -rf "$RUNNER_TEMP/shots"
+
+      - name: Upload the encrypted screenshots
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: ios-screens
-          path: ${{ runner.temp }}/shots
+          path: ${{ runner.temp }}/ios-screens.tgz.enc
           retention-days: 3

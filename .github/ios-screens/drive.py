@@ -102,12 +102,13 @@ tap_xy(201, 750, 4)            # Sign in
 shot("sign-in")
 tap_xy(216, 380, 1.5)          # Email
 idb("ui", "text", os.environ.get("DEMO_EMAIL", ""))
-tap_xy(187, 459, 1.5)          # Password
-idb("ui", "text", os.environ.get("DEMO_PASSWORD", ""))
+# The keyboard moves the page, so never tap again here: Tab to the password
+# field and Return to sign in. No screenshot while the password is typed.
+idb("ui", "key", "43")         # Tab
 time.sleep(1)
-shot("sign-in-filled")
-tap_xy(201, 597, 1)            # Sign in (may be under the keyboard: also press Return)
-idb("ui", "key", "40")
+idb("ui", "text", os.environ.get("DEMO_PASSWORD", ""))
+time.sleep(0.5)
+idb("ui", "key", "40")         # Return
 time.sleep(14)
 shot("after-sign-in")
 tap_xy(88, 535, 3)             # Skip tour
