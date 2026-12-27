@@ -18,7 +18,10 @@ export function useNativePush(userId: string | undefined): void {
   const navigate = useNavigate();
 
   useEffect(() => {
-    if (!userId || !Capacitor.isNativePlatform()) return;
+    // Not on iOS yet (2026-12-26): @capacitor/push-notifications hands back an
+    // APNs token there, and the server sends through FCM. iOS push needs a
+    // Firebase messaging plugin + GoogleService-Info.plist first.
+    if (!userId || !Capacitor.isNativePlatform() || Capacitor.getPlatform() === 'ios') return;
     let cancelled = false;
     const cleanups: Array<() => void> = [];
 

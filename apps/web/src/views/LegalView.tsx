@@ -481,7 +481,7 @@ export function DeleteAccountView() {
 
       <H3>Delete it in the app</H3>
       <ol>
-        <li>Sign in to DifAi in the Android app or at difai.in.</li>
+        <li>Sign in to DifAi in the Android or iPhone app, or at difai.in.</li>
         <li>Open <strong>Settings</strong> and choose the <strong>Privacy &amp; Data</strong> tab.</li>
         <li>Under <strong>Delete my account permanently</strong>, tap <strong>Request deletion</strong>.</li>
         <li>Confirm by typing your email address.</li>
