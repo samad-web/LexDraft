@@ -1,10 +1,12 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 
-// The Android app carries its own copy of DifAi (dist/, built with --mode
-// mobile) so it opens with no signal in court, and updates itself from the
-// live site when online (lib/app-update.ts; owner 2026-12-02, replacing the
-// 2026-11-04 live-site shell). It runs at https://localhost: prod CORS allows
-// it, and API calls go to the live site (lib/origin.ts).
+// The Android and iPhone apps carry their own copy of DifAi (dist/, built
+// with --mode mobile) so they open with no signal in court, and update
+// themselves from the live site when online (lib/app-update.ts; owner
+// 2026-12-02, replacing the 2026-11-04 live-site shell). API calls go to the
+// live site (lib/origin.ts). Android runs at https://localhost, iOS at
+// capacitor://localhost (WKWebView can't serve https): prod CORS must allow
+// both.
 const config: CapacitorConfig = {
   appId: 'in.sirahdigital.difai',
   appName: 'DifAi',
@@ -26,9 +28,14 @@ const config: CapacitorConfig = {
     // Court Mode saved cases (court-mode-store): SQLite encrypted with
     // SQLCipher; the passphrase is kept by the plugin (Keystore-backed). No
     // fingerprint prompt from the plugin: the app lock already covers that.
+    // iOS (2026-12-26): same SQLCipher database; the passphrase sits in the
+    // Keychain under this prefix.
     CapacitorSQLite: {
       androidIsEncryption: true,
       androidBiometric: { biometricAuth: false },
+      iosIsEncryption: true,
+      iosKeychainPrefix: 'difai',
+      iosBiometric: { biometricAuth: false },
     },
   },
 };

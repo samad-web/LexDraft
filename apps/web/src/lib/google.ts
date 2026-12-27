@@ -11,9 +11,16 @@ import type { SocialLogin as SocialLoginPlugin } from '@capgo/capacitor-social-l
 
 export const GOOGLE_CLIENT_ID: string = import.meta.env.VITE_GOOGLE_CLIENT_ID ?? '';
 
-export const googleSignInAvailable = (): boolean => !!GOOGLE_CLIENT_ID;
-
 export const isNativeApp = (): boolean => Capacitor.isNativePlatform();
+
+/**
+ * The iPhone app signs in with email + password only (owner 2026-12-26): App
+ * Store guideline 4.8 asks for Sign in with Apple next to Google, and every
+ * DifAi account has a password, so iOS shows no Google at all.
+ */
+export const isIOSApp = (): boolean => Capacitor.getPlatform() === 'ios';
+
+export const googleSignInAvailable = (): boolean => !!GOOGLE_CLIENT_ID && !isIOSApp();
 
 let nativeReady: Promise<typeof SocialLoginPlugin> | null = null;
 
