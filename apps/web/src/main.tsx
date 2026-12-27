@@ -23,6 +23,8 @@ import './styles/chambers/court.css';
 import './styles/chambers/clients.css';
 import './styles/chambers/ai.css';
 import './styles/chambers/firm.css';
+// iPhone app only (html.ios-app, lib/native.ts); loaded last.
+import './styles/ios-app.css';
 import { registerPushWorker } from './hooks/usePush';
 import { initAppUpdate } from './lib/app-update';
 import { initConnectivity } from './lib/connectivity';

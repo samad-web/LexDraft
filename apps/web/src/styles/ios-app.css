@@ -1,0 +1,60 @@
+/* =================================================================
+   iPhone app only (html.ios-app, set by lib/native.ts on iOS).
+   The website and the Android app never get this class.
+   Owner 2026-12-27: "it should not be like a website ... user friendly and
+   easy to use in iOS". The layout stays the Android one; this file gives it
+   the iPhone feel: system font, no web tap flashes or long-press menus on
+   controls, and buttons that dim while pressed.
+   ================================================================= */
+
+html.ios-app {
+  /* San Francisco, the iPhone's own font (also works with no signal, unlike
+     the web font). */
+  --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', sans-serif;
+  --font-display: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Helvetica Neue', sans-serif;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  /* No double-tap zoom delay. */
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html.ios-app body { -webkit-tap-highlight-color: transparent; }
+
+/* Controls behave like controls: no text selection and no "Copy / Look up"
+   menu when held. Text in cards, drafts and fields stays selectable. */
+html.ios-app button,
+html.ios-app a,
+html.ios-app [role='button'],
+html.ios-app [role='tab'],
+html.ios-app [role='menuitem'],
+html.ios-app label,
+html.ios-app .mobile-nav,
+html.ios-app .topbar,
+html.ios-app .sidebar,
+html.ios-app img,
+html.ios-app svg {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+html.ios-app input,
+html.ios-app textarea,
+html.ios-app [contenteditable='true'] {
+  -webkit-user-select: text;
+  user-select: text;
+  -webkit-touch-callout: default;
+}
+
+/* iOS press feedback: a button dims while the finger is on it. */
+html.ios-app button:not(:disabled),
+html.ios-app a,
+html.ios-app .mobile-nav-item {
+  transition: opacity 180ms ease;
+}
+html.ios-app button:not(:disabled):active,
+html.ios-app a:active,
+html.ios-app .mobile-nav-item:active {
+  opacity: 0.5;
+  transition: opacity 0s;
+}

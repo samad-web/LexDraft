@@ -123,10 +123,26 @@ function nameFor(a: HTMLAnchorElement): string {
   }
 }
 
+/** Viewport for the iPhone app only; the website and Android keep index.html's. */
+export const IOS_VIEWPORT = 'width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover';
+
+/** iPhone app only: mark <html> with ios-app and switch to IOS_VIEWPORT. */
+export function applyIosLook(doc: Pick<Document, 'documentElement' | 'querySelector'>, platform: string): void {
+  if (platform !== 'ios') return;
+  doc.documentElement.classList.add('ios-app');
+  doc.querySelector('meta[name="viewport"]')?.setAttribute('content', IOS_VIEWPORT);
+}
+
 export function initNative(): void {
   if (!Capacitor.isNativePlatform()) return;
 
   document.documentElement.classList.add('native-app');
+
+  // iPhone app (owner 2026-12-27: "it should not be like a website"): draw
+  // under the status bar and home bar like a native app (the topbar, dock and
+  // welcome screen already pad themselves with env(safe-area-inset-*)), no
+  // pinch or double-tap zoom, and the iOS look in styles/ios-app.css.
+  applyIosLook(document, Capacitor.getPlatform());
 
   // Callers revoke the object URL right after click(); keep it alive long
   // enough for the async fetch above to read it.
