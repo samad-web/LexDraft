@@ -41,7 +41,7 @@ import { draftErrorMessage } from '../../lib/draft-error';
 import { QuestionAnswerNote } from './QuestionAnswerNote';
 import { CreditMeter } from '../DraftMeter';
 import { CREDIT_COSTS, creditLabel } from '../../lib/credit-costs';
-import { DRAFT_LANGUAGES, draftLanguageLabel, type DraftLang } from '../../lib/draftLanguages';
+import { DRAFT_LANGUAGES, draftLanguageLabel, speechLangFor, type DraftLang } from '../../lib/draftLanguages';
 
 // Focus the composer on open only with a mouse; on phones that pops the
 // keyboard over half the screen before the advocate has read anything.
@@ -689,6 +689,7 @@ export function DraftBotModal({ open, onClose, inline, docLabel, preset, selecte
               setPrompt((prev) => (prev.trim() ? `${prev.trimEnd()} ${text}` : text))
             }
             label="Voice note"
+            {...speechLangFor(language)}
           />
         </div>
         <textarea
@@ -923,6 +924,7 @@ export function DraftBotModal({ open, onClose, inline, docLabel, preset, selecte
             <DictateButton
               onTranscript={(text) => setPrompt((prev) => (prev.trim() ? `${prev.trimEnd()} ${text}` : text))}
               label="Dictate"
+              {...speechLangFor(language)}
             />
             <span className="spacer" />
             <div className="dc-checks-wrap">

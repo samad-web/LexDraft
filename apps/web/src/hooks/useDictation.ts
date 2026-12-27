@@ -55,9 +55,99 @@ export async function listenNative(
   }
 }
 
+/** What the advocate should do when the browser's recogniser fails. Shown under
+ *  the mic button (2026-12-27: dictation "not working" gave no sign of why). */
+export function dictationErrorMessage(code: string | undefined, lang: string): string | null {
+  switch (code) {
+    case 'not-allowed':
+    case 'service-not-allowed':
+      return 'The microphone is blocked for this site. Click the icon left of the address bar, allow Microphone, then try again.';
+    case 'audio-capture':
+      return 'No microphone was found. Check that one is connected and that Windows allows your browser to use it (Settings → Privacy → Microphone).';
+    case 'network':
+      return 'Voice typing could not reach the browser\'s speech service. Check your internet connection and try again, in Chrome or Edge.';
+    case 'language-not-supported':
+      return `This browser cannot listen in this language (${lang}). Please type instead.`;
+    default:
+      return null; // no-speech, aborted: nothing to fix, keep listening
+  }
+}
+
+/** Ends in a row with no phrase heard before dictation gives up, so a failing
+ *  recogniser cannot restart for ever behind a "Listening…" button. */
+const MAX_EMPTY_RESTARTS = 5;
+
+/**
+ * Browser (Web Speech API) session: continuous; restarted when the browser ends
+ * it on its own, until the advocate stops (wantRef cleared), an error that a
+ * restart cannot fix, or MAX_EMPTY_RESTARTS ends in a row with nothing heard.
+ * Exported for tests.
+ */
+export function listenWeb(
+  Ctor: new () => SpeechRecognitionLike,
+  lang: string,
+  wantRef: { current: boolean },
+  recRef: { current: SpeechRecognitionLike | null },
+  cb: { onResult: (text: string) => void; onError: (message: string) => void; onIdle: () => void },
+): void {
+  let emptyEnds = 0; // sessions in a row that ended with nothing heard
+  let heard = false;
+  const launch = () => {
+    heard = false;
+    const rec = new Ctor();
+    rec.lang = lang;
+    rec.interimResults = false;
+    rec.continuous = true;
+    rec.onresult = (ev) => {
+      for (let i = ev.resultIndex ?? 0; i < ev.results.length; i += 1) {
+        const r = ev.results[i];
+        if (!r || r.isFinal === false) continue;
+        const transcript = (r[0]?.transcript ?? '').trim();
+        if (transcript) { heard = true; cb.onResult(transcript); }
+      }
+    };
+    rec.onerror = (e) => {
+      // Mic refused, no mic, no speech service, language not available:
+      // restarting cannot help, so stop and say what to do.
+      const message = dictationErrorMessage(e?.error, lang);
+      if (message) {
+        wantRef.current = false;
+        cb.onError(message);
+      }
+    };
+    rec.onend = () => {
+      if (recRef.current !== rec) return; // superseded or stopped
+      emptyEnds = heard ? 0 : emptyEnds + 1;
+      if (wantRef.current && emptyEnds >= MAX_EMPTY_RESTARTS) {
+        wantRef.current = false;
+        cb.onError('Nothing was heard. Check the microphone, then tap Dictate and speak again.');
+      }
+      if (wantRef.current) {
+        // The browser ended the session on its own (silence, timeout) -
+        // pick straight back up so only the advocate's tap stops it.
+        try { launch(); return; } catch { wantRef.current = false; }
+      }
+      recRef.current = null;
+      cb.onIdle();
+    };
+    recRef.current = rec;
+    rec.start();
+  };
+  try {
+    launch();
+  } catch {
+    wantRef.current = false;
+    recRef.current = null;
+    cb.onIdle();
+    cb.onError('Voice typing could not start in this browser. Please type instead, or try Chrome or Edge.');
+  }
+}
+
 export interface Dictation {
   supported: boolean;
   listening: boolean;
+  /** Why the last attempt stopped, in plain words; null when all is well. */
+  error: string | null;
   /** Start dictating; `onResult` fires with each finished phrase until `stop()`. */
   start: (onResult: (text: string) => void) => void;
   stop: () => void;
@@ -77,6 +167,7 @@ export interface Dictation {
  */
 export function useDictation(lang = 'en-IN'): Dictation {
   const [listening, setListening] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const recRef = useRef<SpeechRecognitionLike | null>(null);
   // True while the advocate wants to keep listening; cleared only by stop().
   const wantRef = useRef(false);
@@ -117,47 +208,13 @@ export function useDictation(lang = 'en-IN'): Dictation {
       // Only one session at a time - end any previous one first.
       stop();
       wantRef.current = true;
-
-      const launch = () => {
-        const rec = new Ctor();
-        rec.lang = lang;
-        rec.interimResults = false;
-        rec.continuous = true;
-        rec.onresult = (ev) => {
-          for (let i = ev.resultIndex ?? 0; i < ev.results.length; i += 1) {
-            const r = ev.results[i];
-            if (!r || r.isFinal === false) continue;
-            const transcript = (r[0]?.transcript ?? '').trim();
-            if (transcript) onResult(transcript);
-          }
-        };
-        rec.onerror = (e) => {
-          // Mic permission refused / no mic: restarting would loop forever.
-          if (e?.error === 'not-allowed' || e?.error === 'service-not-allowed' || e?.error === 'audio-capture') {
-            wantRef.current = false;
-          }
-        };
-        rec.onend = () => {
-          if (recRef.current !== rec) return; // superseded or stopped
-          if (wantRef.current) {
-            // The browser ended the session on its own (silence, timeout) -
-            // pick straight back up so only the advocate's tap stops it.
-            try { launch(); } catch { stop(); }
-            return;
-          }
-          recRef.current = null;
-          setListening(false);
-        };
-        recRef.current = rec;
-        rec.start();
-      };
-
+      setError(null);
       setListening(true);
-      try {
-        launch();
-      } catch {
-        stop();
-      }
+      listenWeb(Ctor, lang, wantRef, recRef, {
+        onResult,
+        onError: setError,
+        onIdle: () => setListening(false),
+      });
     },
     [lang, native, stop],
   );
@@ -173,5 +230,5 @@ export function useDictation(lang = 'en-IN'): Dictation {
     [listening, start, stop],
   );
 
-  return { supported, listening, start, stop, toggle };
+  return { supported, listening, error, start, stop, toggle };
 }
