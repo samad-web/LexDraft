@@ -2,12 +2,12 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 // Browser dictation (Web Speech API), 2026-12-27: Dictate "not working" gave no
 // sign of why, could restart for ever behind "Listening…", and always listened in
-// English. The recogniser is faked: each instance records its language and the
+// English (the speaking language is now picked beside the button). The recogniser is faked: each instance records its language and the
 // test drives its events.
 vi.mock('@capacitor/core', () => ({ Capacitor: { isNativePlatform: () => false } }));
 
 const { listenWeb, dictationErrorMessage } = await import('@/hooks/useDictation');
-const { speechLangFor } = await import('@/lib/draftLanguages');
+const { DRAFT_LANGUAGES } = await import('@/lib/draftLanguages');
 
 type Ev = { resultIndex?: number; results: Array<Array<{ transcript: string }> & { isFinal?: boolean }> };
 class FakeRec {
@@ -101,9 +101,8 @@ describe('browser dictation', () => {
     expect(dictationErrorMessage('language-not-supported', 'as-IN')).toMatch(/as-IN/);
   });
 
-  it('the Draft box listens in the draft language', () => {
-    expect(speechLangFor('TA')).toEqual({ lang: 'ta-IN', langName: 'தமிழ்' });
-    expect(speechLangFor('EN')).toEqual({ lang: 'en-IN', langName: 'English' });
-    expect(speechLangFor('HI').lang).toBe('hi-IN');
+  it('every draft language has a speech code for the speaking-language picker', () => {
+    expect(DRAFT_LANGUAGES.map((l) => l.speech)).toEqual(
+      ['en-IN', 'hi-IN', 'ta-IN', 'te-IN', 'kn-IN', 'ml-IN', 'mr-IN', 'gu-IN', 'bn-IN', 'pa-IN', 'or-IN', 'as-IN']);
   });
 });

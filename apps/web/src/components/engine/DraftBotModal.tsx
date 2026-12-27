@@ -41,7 +41,8 @@ import { draftErrorMessage } from '../../lib/draft-error';
 import { QuestionAnswerNote } from './QuestionAnswerNote';
 import { CreditMeter } from '../DraftMeter';
 import { CREDIT_COSTS, creditLabel } from '../../lib/credit-costs';
-import { DRAFT_LANGUAGES, draftLanguageLabel, speechLangFor, type DraftLang } from '../../lib/draftLanguages';
+import { DRAFT_LANGUAGES, draftLanguageLabel, type DraftLang } from '../../lib/draftLanguages';
+import { requestedDraftLanguage } from '../../lib/requestedLanguage';
 
 // Focus the composer on open only with a mouse; on phones that pops the
 // keyboard over half the screen before the advocate has read anything.
@@ -233,6 +234,11 @@ export function DraftBotModal({ open, onClose, inline, docLabel, preset, selecte
   const [saveFormat, setSaveFormat] = useState(true);
   const showToast = useUIStore((st) => st.showToast);
   const [language, setLanguage] = useState<DraftLang>('EN');
+  // "Draft in English" / "தமிழில் டிராஃப்ட் செய்" in the advocate's own words sets
+  // the Language menu (owner 2026-12-27). Acts only when what was asked changes,
+  // so a choice made by hand in the menu afterwards stays.
+  const [langNote, setLangNote] = useState<string | null>(null);
+  const lastAskedRef = useRef<DraftLang | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [answer, setAnswer] = useState<DraftBoxAnswer | null>(null);
   const errorRef = useRef<HTMLParagraphElement>(null);
@@ -240,6 +246,16 @@ export function DraftBotModal({ open, onClose, inline, docLabel, preset, selecte
   useEffect(() => {
     if (error) errorRef.current?.scrollIntoView({ block: 'center', behavior: 'smooth' });
   }, [error]);
+  useEffect(() => {
+    const asked = requestedDraftLanguage(prompt);
+    if (asked === lastAskedRef.current) return;
+    lastAskedRef.current = asked;
+    if (!asked) { setLangNote(null); return; }
+    const l = DRAFT_LANGUAGES.find((x) => x.code === asked)!;
+    setLanguage(asked);
+    setLangNote(`Draft language set to ${draftLanguageLabel(l)} from your words.`);
+  }, [prompt]);
+  const pickLanguage = (code: DraftLang) => { setLanguage(code); setLangNote(null); };
   // The state behind an "I still need X" — its fields are offered as inputs.
   const [needs, setNeeds] = useState<IntakeState | null>(null);
   const [needsLang, setNeedsLang] = useState<DraftLang>('EN');
@@ -689,7 +705,7 @@ export function DraftBotModal({ open, onClose, inline, docLabel, preset, selecte
               setPrompt((prev) => (prev.trim() ? `${prev.trimEnd()} ${text}` : text))
             }
             label="Voice note"
-            {...speechLangFor(language)}
+            chooseLanguage
           />
         </div>
         <textarea
@@ -774,12 +790,13 @@ export function DraftBotModal({ open, onClose, inline, docLabel, preset, selecte
             <select
               className="input"
               value={language}
-              onChange={(e) => setLanguage(e.target.value as DraftLang)}
+              onChange={(e) => pickLanguage(e.target.value as DraftLang)}
               disabled={busy}
             >
               {DRAFT_LANGUAGES.map((l) => <option key={l.code} value={l.code}>{draftLanguageLabel(l)}</option>)}
             </select>
           </label>
+          {langNote && <span className="muted" role="status" style={{ fontSize: 12 }}>{langNote}</span>}
         </div>
 
         {error && <p ref={errorRef} className="draftbot-modal__error" role="alert">{error}</p>}
@@ -924,7 +941,7 @@ export function DraftBotModal({ open, onClose, inline, docLabel, preset, selecte
             <DictateButton
               onTranscript={(text) => setPrompt((prev) => (prev.trim() ? `${prev.trimEnd()} ${text}` : text))}
               label="Dictate"
-              {...speechLangFor(language)}
+              chooseLanguage
             />
             <span className="spacer" />
             <div className="dc-checks-wrap">
@@ -984,9 +1001,10 @@ export function DraftBotModal({ open, onClose, inline, docLabel, preset, selecte
             <span className="dc-option-label">Language</span>
             {/* 12 languages: a select, not segmented buttons */}
             <select className="input dc-lang" aria-label="Draft in" value={language}
-              onChange={(e) => setLanguage(e.target.value as DraftLang)} disabled={busy}>
+              onChange={(e) => pickLanguage(e.target.value as DraftLang)} disabled={busy}>
               {DRAFT_LANGUAGES.map((l) => <option key={l.code} value={l.code}>{draftLanguageLabel(l)}</option>)}
             </select>
+            {langNote && <span className="muted" role="status" style={{ fontSize: 12 }}>{langNote}</span>}
           </div>
           {/* Credits sit where the BNS switch was; drafts always follow BNS/BNSS/BSA. */}
           <CreditMeter compact />

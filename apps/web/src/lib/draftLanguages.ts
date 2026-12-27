@@ -1,4 +1,5 @@
-/** Languages a draft can be written in (features/regional-languages.md). Mirrors
+/** Languages a draft can be written in (features/regional-languages.md), with the
+ *  browser speech code Dictate uses for each. Mirrors
  *  DRAFT_LANGUAGES in apps/api/src/services/draft-translate.service.ts. */
 export const DRAFT_LANGUAGES = [
   { code: 'EN', name: 'English', native: 'English', speech: 'en-IN' },
@@ -16,13 +17,6 @@ export const DRAFT_LANGUAGES = [
 ] as const;
 
 export type DraftLang = (typeof DRAFT_LANGUAGES)[number]['code'];
-
-/** Dictate listens in the language the draft is being written in (2026-12-27:
- *  it always listened in English, so Tamil speech gave nothing). */
-export const speechLangFor = (code: DraftLang): { lang: string; langName: string } => {
-  const l = DRAFT_LANGUAGES.find((x) => x.code === code) ?? DRAFT_LANGUAGES[0];
-  return { lang: l.speech, langName: l.native };
-};
 
 /** "தமிழ் (Tamil)"; English as is. */
 export const draftLanguageLabel = (l: (typeof DRAFT_LANGUAGES)[number]): string =>
