@@ -12,7 +12,14 @@ n = 0
 
 
 def idb(*args):
-    return subprocess.run(["idb", *args, "--udid", UDID], capture_output=True, text=True, timeout=60)
+    try:
+        r = subprocess.run(["idb", *args, "--udid", UDID], capture_output=True, text=True, timeout=60)
+    except Exception as e:  # idb missing or hung: carry on with what we have
+        print("idb failed:", args[:2], e, flush=True)
+        return subprocess.CompletedProcess(args, 1, "", str(e))
+    if r.returncode:
+        print("idb", args[:2], "exit", r.returncode, r.stderr[-300:], flush=True)
+    return r
 
 
 def shot(name):
