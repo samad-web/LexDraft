@@ -3,7 +3,7 @@ the app's copied web files so the app walks itself through the main screens.
 
 Usage: inject.py <ios public dir>. Reads DEMO_EMAIL / DEMO_PASSWORD.
 Timeline (seconds after the page starts): 14 tap Sign in, 26 sign in,
-46 skip the tour, 58 Hearings, 70 Draft, 82 Cases, 94 More.
+46 skip the tour, 62 Hearings, 80 Draft, 98 Cases, 116 More.
 """
 import json, os, sys
 
@@ -33,7 +33,7 @@ js = r"""
     }, 400);
   });
   at(46, function () { var b = byText('button', /^(skip tour|skip)$/i)[0]; if (b) b.click(); });
-  [['Hearings', 58], ['Draft', 70], ['Cases', 82], ['More', 94]].forEach(function (t) {
+  [['Hearings', 62], ['Draft', 80], ['Cases', 98], ['More', 116]].forEach(function (t) {
     at(t[1], function () { var b = byText('.mobile-nav-item, .mobile-nav a, .mobile-nav button', new RegExp('^' + t[0] + '$', 'i'))[0]; if (b) b.click(); });
   });
 })();
