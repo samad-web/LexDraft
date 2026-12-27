@@ -45,4 +45,11 @@ html = open(idx).read()
 assert "</body>" in html
 html = html.replace("</body>", '<script src="/sim-drive.js" defer></script></body>', 1)
 open(idx, "w").write(html)
+# The app would download the live site's newer copy mid-run and reload into it
+# (no sim-drive.js there). A far-future build date makes the updater skip it.
+ver = os.path.join(pub, "app-version.json")
+if os.path.exists(ver):
+    v = json.load(open(ver))
+    v["builtAt"] = "2099-01-01T00:00:00.000Z"
+    json.dump(v, open(ver, "w"))
 print("sim-drive.js added")
