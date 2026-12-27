@@ -8,12 +8,16 @@ const h = vi.hoisted(() => ({
   busy: [] as Array<{ start: Date; end: Date }>,
   inserted: [] as Array<Record<string, unknown>>,
   requests: [] as Array<Record<string, unknown>>,
+  booked: [] as Array<{ scheduled_at: Date }>,
+  mails: [] as Array<Record<string, unknown>>,
+  connected: true,
 }));
 
 vi.mock('../../db/client', () => {
   const sql = (strings: TemplateStringsArray, ...vals: unknown[]) => {
     const q = strings.join('?');
     if (q.includes('select value')) return Promise.resolve(h.stored ? [{ value: h.stored }] : []);
+    if (q.includes('select scheduled_at')) return Promise.resolve(h.booked);
     if (q.includes('insert into platform_settings')) { h.stored = vals[1] as Record<string, unknown>; return Promise.resolve([]); }
     return Promise.resolve([]);
   };
@@ -26,7 +30,7 @@ vi.mock('../../lib/field-crypto', () => ({
 }));
 vi.mock('../../lib/google-calendar', () => ({
   GoogleCalendarError: class extends Error { reconnect = false; },
-  calendarConfigured: () => true,
+  calendarConfigured: () => h.connected,
   calendarAuthUrl: (s: string) => `https://accounts.google.com/o/oauth2/v2/auth?state=${s}`,
   exchangeCalendarCode: vi.fn(),
   calendarAccessToken: vi.fn(async () => 'access'),
@@ -37,10 +41,15 @@ vi.mock('../../lib/google-calendar', () => ({
   }),
 }));
 vi.mock('../demo-requests.service', () => ({
-  demoRequestsService: { create: vi.fn(async (input: Record<string, unknown>) => { h.requests.push(input); return {}; }) },
+  demoRequestsService: { create: vi.fn(async (input: Record<string, unknown>) => { h.requests.push(input); return { id: 'req-1' }; }) },
+}));
+vi.mock('../email.service', () => ({
+  emailService: { send: vi.fn(async (m: Record<string, unknown>) => { h.mails.push(m); return true; }) },
 }));
 
-import { candidateSlots, DEFAULT_HOURS, demoBookingService, validHours } from '../demo-booking.service';
+import jwt from 'jsonwebtoken';
+import { env } from '../../env';
+import { candidateSlots, DEFAULT_HOURS, demoBookingService, demoIcs, validHours } from '../demo-booking.service';
 
 const MON_9AM_IST = new Date('2026-12-28T03:30:00Z'); // Monday 28 Dec 2026, 09:00 IST
 
@@ -78,44 +87,84 @@ describe('validHours', () => {
 });
 
 describe('booking', () => {
-  beforeEach(() => {
+  const pass = (wa = true) => jwt.sign({ purpose: 'demo-phone', phone: '+919876543210', wa }, env.JWT_SECRET, { expiresIn: '30m' });
+  const meta = { ipAddress: null, userAgent: null };
+  const who = (over: { start: string } & Record<string, unknown>) => ({
+    verifyToken: pass(), name: 'Asha Rao', email: 'asha@example.in', city: 'Chennai',
+    practiceSize: 'small' as const, isAdvocate: true,
+    purpose: 'I want to draft bail applications faster and track my district court cases.',
+    ...over,
+  });
+  beforeEach(async () => {
     h.stored = { refreshToken: 'enc:rt', email: 'cal@example.in', hours: DEFAULT_HOURS, minutes: 45 };
-    h.busy = []; h.inserted = []; h.requests = [];
+    h.busy = []; h.inserted = []; h.requests = []; h.booked = []; h.mails = []; h.connected = true;
+    (env as { DEMO_NOTIFY_EMAIL: string }).DEMO_NOTIFY_EMAIL = 'owner@example.in';
     vi.useFakeTimers({ now: MON_9AM_IST, toFake: ['Date'] });
+    await demoBookingService.updateSettings({ hours: DEFAULT_HOURS, minutes: 45 }, '00000000-0000-0000-0000-000000000001'); // clears the slot cache
   });
 
-  it('is off for visitors until a calendar is connected', async () => {
-    h.stored = null;
-    expect(await demoBookingService.publicStatus()).toEqual({ enabled: false, minutes: 45 });
-    await expect(demoBookingService.slots()).rejects.toMatchObject({ status: 503 });
+  it('works without Google Calendar: free times are the demo hours minus calls already booked', async () => {
+    h.connected = false;
+    h.booked = [{ scheduled_at: new Date('2026-12-28T09:15:00Z') }];
+    expect(await demoBookingService.publicStatus()).toEqual({ enabled: true, minutes: 45, meet: false });
+    const monday = (await demoBookingService.slots()).days.find((d) => d.date === '2026-12-28')!.slots;
+    expect(monday).not.toContain('2026-12-28T09:15:00.000Z');
+    expect(monday).toContain('2026-12-28T10:00:00.000Z');
+
+    h.booked = [];
+    const r = await demoBookingService.book(who({ start: '2026-12-28T10:00:00.000Z' }), meta);
+    expect(r).toMatchObject({ end: '2026-12-28T10:45:00.000Z', meetUrl: null });
+    expect(h.inserted).toEqual([]);
+    expect(h.requests[0]).toMatchObject({
+      demoType: 'schedule', phone: '+919876543210', city: 'Chennai', practiceSize: '2-5 people', isAdvocate: true, phoneVerified: true,
+      scheduledAt: new Date('2026-12-28T10:00:00.000Z'),
+    });
+    await vi.waitFor(() => expect(h.mails).toHaveLength(2));
+    const [visitor, owner] = h.mails as Array<{ to: string; subject: string; body: string; attachments?: Array<{ filename: string }> }>;
+    expect(visitor!.to).toBe('asha@example.in');
+    expect(visitor!.body).toContain('We will call you on WhatsApp at +919876543210');
+    expect(visitor!.attachments?.[0]?.filename).toBe('difai-demo.ics');
+    expect(owner!.subject).toMatch(/^New DifAi demo booked: Asha Rao/);
+    expect(owner!.body).toContain('Purpose of the call: I want to draft');
   });
 
-  it('hides busy times and books a free one with a Meet link', async () => {
+  it('with Google Calendar: hides busy times and books with a Meet link', async () => {
     h.busy = [{ start: new Date('2026-12-28T08:00:00Z'), end: new Date('2026-12-28T09:00:00Z') }]; // 13:30-14:30 IST
-    await demoBookingService.updateSettings({ hours: DEFAULT_HOURS, minutes: 45 }, '00000000-0000-0000-0000-000000000001');
-    const slots = await demoBookingService.slots();
-    const monday = slots.days.find((d) => d.date === '2026-12-28')!.slots;
-    expect(monday).not.toContain('2026-12-28T08:30:00.000Z'); // 14:00 overlaps
+    expect((await demoBookingService.publicStatus()).meet).toBe(true);
+    const monday = (await demoBookingService.slots()).days.find((d) => d.date === '2026-12-28')!.slots;
+    expect(monday).not.toContain('2026-12-28T08:30:00.000Z');
     expect(monday).toContain('2026-12-28T09:15:00.000Z');
 
     h.busy = [];
-    const r = await demoBookingService.book(
-      { start: '2026-12-28T09:15:00.000Z', name: 'Asha Rao', email: 'asha@example.in', phone: '+919876543210', firmName: 'Rao Chambers' },
-      { ipAddress: null, userAgent: null },
-    );
-    expect(r).toMatchObject({ end: '2026-12-28T10:00:00.000Z', minutes: 45, meetUrl: 'https://meet.google.com/abc-defg-hij' });
+    const r = await demoBookingService.book(who({ start: '2026-12-28T09:15:00.000Z' }), meta);
+    expect(r).toMatchObject({ minutes: 45, meetUrl: 'https://meet.google.com/abc-defg-hij' });
     expect(h.inserted[0]).toMatchObject({ summary: 'DifAi demo (Asha Rao)', guest: { email: 'asha@example.in', name: 'Asha Rao' } });
-    expect(String(h.inserted[0]!.description)).toContain('Firm or chambers: Rao Chambers');
-    expect(h.requests[0]).toMatchObject({ demoType: 'schedule', email: 'asha@example.in' });
+    expect(String(h.inserted[0]!.description)).toContain('City: Chennai');
     expect(String(h.requests[0]!.preferredTime)).toMatch(/28 Dec,? 2026.*2:45 pm IST/i);
+    await vi.waitFor(() => expect(h.mails).toHaveLength(1)); // Google sends the visitor's invite; owner still told
+    expect((h.mails[0] as { body: string }).body).toContain('Meet: https://meet.google.com/abc-defg-hij');
   });
 
-  it('refuses a time outside the demo hours or already taken', async () => {
-    const meta = { ipAddress: null, userAgent: null };
-    const who = { name: 'A', email: 'a@example.in' };
-    await expect(demoBookingService.book({ start: '2026-12-28T07:00:00.000Z', ...who }, meta)).rejects.toMatchObject({ status: 409 });
+  it('refuses without a number pass, outside the hours, or a taken time', async () => {
+    await expect(demoBookingService.book(who({ start: '2026-12-28T09:15:00.000Z', verifyToken: 'nope-nope-nope' }), meta)).rejects.toMatchObject({ status: 401 });
+    await expect(demoBookingService.book(who({ start: '2026-12-28T07:00:00.000Z' }), meta)).rejects.toMatchObject({ status: 409 });
+    h.booked = [{ scheduled_at: new Date('2026-12-28T09:15:00Z') }];
+    await expect(demoBookingService.book(who({ start: '2026-12-28T09:15:00.000Z' }), meta)).rejects.toMatchObject({ status: 409 });
+    h.booked = [];
     h.busy = [{ start: new Date('2026-12-28T09:00:00Z'), end: new Date('2026-12-28T09:30:00Z') }];
-    await expect(demoBookingService.book({ start: '2026-12-28T09:15:00.000Z', ...who }, meta)).rejects.toMatchObject({ status: 409 });
+    await expect(demoBookingService.book(who({ start: '2026-12-28T09:15:00.000Z' }), meta)).rejects.toMatchObject({ status: 409 });
     expect(h.inserted).toEqual([]);
+    expect(h.requests).toEqual([]);
+  });
+});
+
+describe('demoIcs', () => {
+  it('writes a calendar file with UTC times and escaped text', () => {
+    const ics = demoIcs({ uid: 'x1', start: new Date('2026-12-28T09:15:00Z'), end: new Date('2026-12-28T10:00:00Z'), summary: 'DifAi demo (A, B)', description: 'line 1\nline; 2' });
+    expect(ics).toContain('DTSTART:20261228T091500Z');
+    expect(ics).toContain('DTEND:20261228T100000Z');
+    expect(ics).toContain('SUMMARY:DifAi demo (A\\, B)');
+    expect(ics).toContain('DESCRIPTION:line 1\\nline\\; 2');
+    expect(ics.split('\r\n')[0]).toBe('BEGIN:VCALENDAR');
   });
 });

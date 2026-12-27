@@ -25,6 +25,12 @@ export interface DemoRequestRow {
   message: string | null;
   demoType: 'contact' | 'schedule';
   status: DemoStatus;
+  scheduledAt?: string | null;
+  city?: string | null;
+  practiceSize?: string | null;
+  isAdvocate?: boolean | null;
+  phoneVerified?: boolean;
+  meetUrl?: string | null;
 }
 
 const STATUS_LABEL: Record<DemoStatus, string> = {
@@ -98,14 +104,22 @@ export function DemoRequestsView() {
                   <td style={{ padding: '12px 14px' }}>
                     <div style={{ fontWeight: 600 }}>{r.name}</div>
                     {r.firmName && <div className="muted">{r.firmName}</div>}
+                    {(r.city || r.practiceSize) && <div className="muted">{[r.city, r.practiceSize].filter(Boolean).join(' · ')}</div>}
+                    {r.isAdvocate && <div className="muted">Enrolled advocate</div>}
                   </td>
                   <td style={{ padding: '12px 14px' }}>
                     <div><a href={`mailto:${r.email}`}>{r.email}</a></div>
-                    {r.phone && <div><a href={whatsAppLink(r.phone)} target="_blank" rel="noopener noreferrer">{r.phone}</a></div>}
+                    {r.phone && (
+                      <div>
+                        <a href={whatsAppLink(r.phone)} target="_blank" rel="noopener noreferrer">{r.phone}</a>
+                        {r.phoneVerified && <span className="muted" title="Proved with the WhatsApp code"> ✓</span>}
+                      </div>
+                    )}
                   </td>
                   <td style={{ padding: '12px 14px', whiteSpace: 'nowrap' }}>{TYPE_LABEL[r.demoType]}</td>
                   <td style={{ padding: '12px 14px', maxWidth: 320 }}>
-                    {r.preferredTime && <div>Time: {r.preferredTime}</div>}
+                    {r.preferredTime && <div style={{ fontWeight: r.scheduledAt ? 600 : undefined }}>{r.scheduledAt ? 'Call: ' : 'Time: '}{r.preferredTime}</div>}
+                    {r.meetUrl && <div><a href={r.meetUrl} target="_blank" rel="noopener noreferrer">Meet link</a></div>}
                     {r.message ? <div style={{ whiteSpace: 'pre-wrap' }}>{r.message}</div> : !r.preferredTime && <span className="muted">-</span>}
                   </td>
                   <td style={{ padding: '12px 14px' }}>

@@ -82,7 +82,7 @@ export function SignupView(): JSX.Element {
           padding: '48px 20px 96px',
         }}
       >
-        <div className="signup-shell" style={{ width: '100%', maxWidth: intent === 'demo' ? 1080 : 520 }}>
+        <div className="signup-shell" style={{ width: '100%', maxWidth: intent === 'demo' ? 780 : 520 }}>
           {intent === 'demo'  && <DemoBookingScreen />}
           {intent === 'trial' && <SignupFormCard intent="trial" />}
           {intent === 'paid'  && <SignupFormCard intent="paid" />}
@@ -93,23 +93,36 @@ export function SignupView(): JSX.Element {
 }
 
 // ---------------------------------------------------------------------------
-// Demo booking (intent=demo). Since 2026-12-27 DifAi's own booker (free times
-// from the owner's Google Calendar, Meet link emailed by Google). Until the
-// calendar is connected in the admin, or if Google stops answering, the
-// owner's Google booking page is embedded instead.
+// Demo booking (intent=demo). Since 2026-12-27 DifAi's own booking form,
+// laid out like NUSI's (owner: "this is how it should be"): number verified
+// on WhatsApp, day strip and times from the demo hours (plus the owner's
+// Google Calendar when connected). If the API can't serve it, the owner's
+// Google booking page is embedded instead.
 // ---------------------------------------------------------------------------
 
 function DemoBookingScreen(): JSX.Element {
   const status = useQuery({
     queryKey: ['demo', 'status'],
-    queryFn: () => api.get<{ enabled: boolean; minutes: number }>('/demo/status'),
+    queryFn: () => api.get<{ enabled: boolean; minutes: number; meet?: boolean }>('/demo/status'),
     staleTime: 60_000,
     retry: 1,
   });
   const [failed, setFailed] = useState(false);
   const onUnavailable = useCallback(() => setFailed(true), []);
-  if (status.isLoading) return <div className="db-shell" aria-busy="true" style={{ opacity: 0.4 }} />;
-  if (status.data?.enabled && !failed) return <DemoBooker minutes={status.data.minutes} onUnavailable={onUnavailable} />;
+  if (status.isLoading) return <div aria-busy="true" style={{ minHeight: 600 }} />;
+  if (status.data?.enabled && !failed) {
+    return (
+      <div>
+        <div className="eyebrow" style={{ marginBottom: 8 }}>See DifAi</div>
+        <h1 className="heading-xl" style={{ marginBottom: 8 }}>Book a guided demo</h1>
+        <p className="lede" style={{ color: 'var(--text-secondary)', marginBottom: 24 }}>
+          Tell us a little about your practice and pick a time. We&apos;ll walk you through drafting, your case diary and
+          eCourts tracking, using a matter like yours.
+        </p>
+        <DemoBooker minutes={status.data.minutes} meet={!!status.data.meet} onUnavailable={onUnavailable} />
+      </div>
+    );
+  }
   return <GoogleDemoBooking />;
 }
 

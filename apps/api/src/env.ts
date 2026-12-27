@@ -195,6 +195,8 @@ const Schema = z.object({
    *  GOOGLE_CALENDAR_CLIENT_ID is set). Blank = the Google embed stays. */
   GOOGLE_CALENDAR_CLIENT_ID: z.string().optional().default(''),
   GOOGLE_CALENDAR_CLIENT_SECRET: z.string().optional().default(''),
+  /** Who gets the "new demo booked" email. Empty = SMTP_USER. */
+  DEMO_NOTIFY_EMAIL: z.string().optional().default(''),
   /** Razorpay (self-serve plan upgrades). Blank key = online payment off; the
    *  plan page says so instead of offering checkout. rzp_test_ keys are ignored
    *  in production so a test card can never unlock a paid plan there. */

@@ -5,9 +5,10 @@ import { api } from '@/lib/api';
 import { useUIStore } from '@/store/ui';
 
 // =============================================================================
-// DifAi's own demo booking page (owner 2026-12-27): connect the Google
-// Calendar it books into, and set the demo hours and length. Free times =
-// these hours minus anything already on that calendar.
+// DifAi's own demo booking form (owner 2026-12-27): set the demo hours and
+// length, and optionally connect Google Calendar. Free times = these hours
+// minus calls already booked (minus busy times on that calendar when
+// connected, which also adds each call to it with a Meet link).
 // =============================================================================
 
 const DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] as const;
@@ -39,7 +40,7 @@ export function DemoCalendarPanel() {
   useEffect(() => {
     const r = params.get('calendar');
     if (!r) return;
-    if (r === 'connected') showToast({ type: 'sage', text: 'Google Calendar connected. The demo page now uses DifAi’s booker.' });
+    if (r === 'connected') showToast({ type: 'sage', text: 'Google Calendar connected. New demo calls go on it with a Meet link.' });
     else showToast({ type: 'vermillion', text: `Couldn’t connect: ${params.get('reason') || 'please try again.'}` });
     params.delete('calendar'); params.delete('reason');
     setParams(params, { replace: true });
@@ -52,7 +53,7 @@ export function DemoCalendarPanel() {
   });
   const disconnect = useMutation({
     mutationFn: () => api.delete('/admin/demo-calendar'),
-    onSuccess: () => { void qc.invalidateQueries({ queryKey: KEY }); showToast({ type: 'cobalt', text: 'Disconnected. The demo page shows Google’s booking page again.' }); },
+    onSuccess: () => { void qc.invalidateQueries({ queryKey: KEY }); showToast({ type: 'cobalt', text: 'Disconnected. Bookings still come in here and by email.' }); },
   });
   const save = useMutation({
     mutationFn: () => api.put<CalendarStatus>('/admin/demo-calendar/settings', { hours, minutes }),
@@ -72,11 +73,13 @@ export function DemoCalendarPanel() {
         <div style={{ maxWidth: 620 }}>
           <h2 style={{ fontSize: 16, fontWeight: 600, margin: 0 }}>Demo booking page</h2>
           <p className="muted" style={{ fontSize: 13, marginTop: 6, lineHeight: 1.55 }}>
+            Visitors verify their WhatsApp number and pick a free time on difai.in. Each booking appears in the list below,
+            and both you and the visitor get an email with a calendar file.{' '}
             {data.connected
-              ? <>Connected to <strong>{data.email ?? 'Google Calendar'}</strong>. Visitors pick a free time on difai.in; the demo goes on this calendar with a Meet link, Google emails the invite, and the booking also appears in the list below.</>
+              ? <>Google Calendar <strong>{data.email ?? ''}</strong> is connected: busy times there are hidden, and each call goes on it with a Meet link (Google emails the invite).</>
               : data.configured
-                ? <>Not connected: the demo page shows Google’s booking page. Connect the Google account whose calendar should take the demos.</>
-                : <>The Google key for the calendar is not on the server yet, so the demo page shows Google’s booking page.</>}
+                ? <>Optional: connect Google Calendar to hide your busy times and add each call to it with a Meet link.</>
+                : <>Optional: connecting Google Calendar (hides busy times, adds Meet links) needs the Google key on the server first.</>}
           </p>
         </div>
         {data.connected ? (

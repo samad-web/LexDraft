@@ -1,6 +1,6 @@
 import { db } from '../db/client';
 import { logger } from '../logger';
-import { NotFoundError } from '../lib/errors';
+import { ConflictError, NotFoundError } from '../lib/errors';
 
 /**
  * demo-requests.service — public capture of "show me the product" submissions
@@ -24,6 +24,12 @@ export interface DemoRequestAdminRow {
   message: string | null;
   demoType: DemoType;
   status: DemoStatus;
+  scheduledAt: string | null;
+  city: string | null;
+  practiceSize: string | null;
+  isAdvocate: boolean | null;
+  phoneVerified: boolean;
+  meetUrl: string | null;
 }
 
 interface AdminRow {
@@ -37,7 +43,15 @@ interface AdminRow {
   message: string | null;
   demo_type: DemoType;
   status: DemoStatus;
+  scheduled_at: string | Date | null;
+  city: string | null;
+  practice_size: string | null;
+  is_advocate: boolean | null;
+  phone_verified: boolean;
+  meet_url: string | null;
 }
+
+const iso = (d: string | Date | null) => (d instanceof Date ? d.toISOString() : d);
 
 function fromAdminRow(r: AdminRow): DemoRequestAdminRow {
   return {
@@ -51,6 +65,12 @@ function fromAdminRow(r: AdminRow): DemoRequestAdminRow {
     message: r.message,
     demoType: r.demo_type,
     status: r.status,
+    scheduledAt: iso(r.scheduled_at),
+    city: r.city,
+    practiceSize: r.practice_size,
+    isAdvocate: r.is_advocate,
+    phoneVerified: r.phone_verified,
+    meetUrl: r.meet_url,
   };
 }
 
@@ -62,6 +82,13 @@ export interface DemoRequestInput {
   preferredTime?: string;
   message?: string;
   demoType: DemoType;
+  /** Booked call (DifAi's own demo form, 2026-12-27). */
+  scheduledAt?: Date;
+  city?: string;
+  practiceSize?: string;
+  isAdvocate?: boolean;
+  phoneVerified?: boolean;
+  meetUrl?: string | null;
 }
 
 export interface DemoRequestRecord {
@@ -108,13 +135,16 @@ export const demoRequestsService = {
       insert into demo_requests (
         ip_address, user_agent,
         name, email, firm_name, phone,
-        preferred_time, message, demo_type
+        preferred_time, message, demo_type,
+        scheduled_at, city, practice_size, is_advocate, phone_verified, meet_url
       ) values (
         ${meta.ipAddress ?? null}::inet, ${meta.userAgent ?? null},
         ${input.name}, ${input.email.toLowerCase()},
         ${input.firmName ?? null}, ${input.phone ?? null},
         ${input.preferredTime ?? null}, ${input.message ?? null},
-        ${input.demoType}
+        ${input.demoType},
+        ${input.scheduledAt ?? null}, ${input.city ?? null}, ${input.practiceSize ?? null},
+        ${input.isAdvocate ?? null}, ${input.phoneVerified ?? false}, ${input.meetUrl ?? null}
       )
       returning id, submitted_at, name, email, demo_type
     `;
@@ -132,7 +162,8 @@ export const demoRequestsService = {
     if (!sql) return [];
     const rows = await sql<AdminRow[]>`
       select id, submitted_at, name, email, firm_name, phone,
-             preferred_time, message, demo_type, status
+             preferred_time, message, demo_type, status,
+             scheduled_at, city, practice_size, is_advocate, phone_verified, meet_url
         from demo_requests
        order by submitted_at desc
        limit ${limit}
@@ -148,8 +179,13 @@ export const demoRequestsService = {
       update demo_requests set status = ${status}
        where id = ${id}::uuid
       returning id, submitted_at, name, email, firm_name, phone,
-                preferred_time, message, demo_type, status
-    `;
+                preferred_time, message, demo_type, status,
+                scheduled_at, city, practice_size, is_advocate, phone_verified, meet_url
+    `.catch((err: { code?: string }) => {
+      // Re-opening a 'lost' booking whose time someone else has since taken.
+      if (err?.code === '23505') throw new ConflictError('Someone else has booked that time since. Leave this one as Lost.');
+      throw err;
+    });
     if (!rows[0]) throw new NotFoundError('Demo request not found');
     return fromAdminRow(rows[0]);
   },

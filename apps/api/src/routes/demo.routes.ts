@@ -2,27 +2,39 @@ import { Router } from 'express';
 import { z } from 'zod';
 import { env } from '../env';
 import { logger } from '../logger';
-import { shareOpenLimiter, signUpLimiter } from '../middleware/rateLimit';
+import { otpSendLimiter, shareOpenLimiter, signInLimiter, signUpLimiter } from '../middleware/rateLimit';
 import { demoBookingService } from '../services/demo-booking.service';
 import { normalizePhone } from '../services/phone-otp.service';
 
-// DifAi's own demo booking page (owner 2026-12-27). Public: status, free
-// slots and booking; the Google consent screen returns to /google-callback.
+// DifAi's own demo booking form (owner 2026-12-27, modelled on NUSI's).
+// Public: status, free times, verify the WhatsApp number, book. The Google
+// consent screen (admin connecting the calendar) returns to /google-callback.
 export const demoRouter: Router = Router();
 
+const phoneField = z.string().max(40).transform((v, ctx) => {
+  try { return normalizePhone(v); } catch {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'Enter a 10-digit Indian mobile number.' });
+    return z.NEVER;
+  }
+});
+const VerifyStart = z.object({
+  phone: phoneField,
+  email: z.string().trim().email().max(254).optional(),
+}).strict();
+const VerifyCheck = z.object({
+  challengeId: z.string().uuid(),
+  code: z.string().trim().regex(/^\d{6}$/, 'Enter the 6-digit code.'),
+}).strict();
+const words = (t: string) => t.trim().split(/\s+/).filter(Boolean).length;
 const Book = z.object({
   start: z.string().datetime(),
+  verifyToken: z.string().min(10).max(2000),
   name: z.string().trim().min(1, 'Enter your name').max(120),
   email: z.string().trim().email('Enter a valid email').max(254),
-  phone: z.string().max(40).optional().transform((v, ctx) => {
-    if (!v || !v.trim()) return undefined;
-    try { return normalizePhone(v); } catch {
-      ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'Enter a 10-digit Indian mobile number.' });
-      return z.NEVER;
-    }
-  }),
-  firmName: z.string().trim().max(160).optional(),
-  notes: z.string().trim().max(1000).optional(),
+  city: z.string().trim().max(80).optional(),
+  practiceSize: z.enum(['solo', 'small', 'large']).optional(),
+  isAdvocate: z.boolean().optional(),
+  purpose: z.string().trim().max(1000).refine((t) => words(t) >= 10, 'Tell us a little more: at least 10 words.'),
 }).strict();
 
 demoRouter.get('/status', async (_req, res, next) => {
@@ -31,6 +43,17 @@ demoRouter.get('/status', async (_req, res, next) => {
 
 demoRouter.get('/slots', shareOpenLimiter, async (_req, res, next) => {
   try { res.json(await demoBookingService.slots()); } catch (err) { next(err); }
+});
+
+demoRouter.post('/verify/start', otpSendLimiter, async (req, res, next) => {
+  try {
+    const body = VerifyStart.parse(req.body);
+    res.json(await demoBookingService.startVerify({ ...body, ip: req.ip ?? null }));
+  } catch (err) { next(err); }
+});
+
+demoRouter.post('/verify/check', signInLimiter, async (req, res, next) => {
+  try { res.json(await demoBookingService.checkVerify(VerifyCheck.parse(req.body))); } catch (err) { next(err); }
 });
 
 demoRouter.post('/book', signUpLimiter, async (req, res, next) => {

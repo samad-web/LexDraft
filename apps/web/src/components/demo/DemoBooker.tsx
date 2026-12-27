@@ -1,29 +1,27 @@
-import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { api } from '@/lib/api';
 import {
-  longDate, monthGrid, monthLabel, partOfDay, shiftMonth, slotTime, todayIst,
-  type DemoBooked, type DemoSlots,
+  dayCard, longDate, MIN_PURPOSE_WORDS, slotTime, todayIst, wordCount,
+  type DemoBooked, type DemoSlots, type DemoVerified, type DemoVerifyStart,
 } from '@/lib/demo-booking';
 import { FOREIGN_NUMBER_MESSAGE, isIndianMobile, readIndianMobile, toE164India } from '@/lib/indian-phone';
 import './demo-booker.css';
 
 // =============================================================================
-// DifAi's own demo booker (owner 2026-12-27: "should show according to our
-// application UI ... trendy, modern and impressive"). Free times come from the
-// owner's Google Calendar (api: demo-booking.service); booking puts the demo
-// on that calendar with a Meet link and Google emails the invite.
+// DifAi's own demo booking form (owner 2026-12-27: "should show according to
+// our application UI", then NUSI's form as "how it should be"). One card:
+// details, WhatsApp number proved with a code, purpose, and a day strip with
+// times. Free times come from the demo hours (and the owner's Google Calendar
+// when connected) via api demo-booking.service.
 // =============================================================================
 
-type Step = 'when' | 'details' | 'done';
-const WEEK = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-const SEE = [
-  { t: 'AI drafting', d: 'Complaints, affidavits, notices and bail applications, in the format Indian courts expect.' },
-  { t: 'Case diary', d: 'Hearings, deadlines and matters in one place.' },
-  { t: 'eCourts tracking', d: 'Case status and next dates, updated for you.' },
-];
+type Size = 'solo' | 'small' | 'large';
+const SIZES: Array<[Size, string]> = [['solo', 'Just me'], ['small', '2–5 people'], ['large', '6 or more']];
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const errCode = (err: unknown) => (err as { response?: { data?: { code?: string } } }).response?.data?.code;
 
-export function DemoBooker(props: { minutes: number; onUnavailable: () => void }): JSX.Element {
+export function DemoBooker(props: { minutes: number; meet: boolean; onUnavailable: () => void }): JSX.Element {
   const slots = useQuery({
     queryKey: ['demo', 'slots'],
     queryFn: () => api.get<DemoSlots>('/demo/slots'),
@@ -33,309 +31,318 @@ export function DemoBooker(props: { minutes: number; onUnavailable: () => void }
   const { onUnavailable } = props;
   useEffect(() => { if (slots.isError) onUnavailable(); }, [slots.isError, onUnavailable]);
 
-  const days = slots.data?.days ?? [];
-  const byDate = useMemo(() => new Map(days.map((d) => [d.date, d.slots])), [days]);
+  const days = useMemo(() => slots.data?.days ?? [], [slots.data]);
   const minutes = slots.data?.minutes ?? props.minutes;
-  const today = todayIst();
-  const [month, setMonth] = useState(today.slice(0, 7));
-  const [date, setDate] = useState<string | null>(null);
-  const [start, setStart] = useState<string | null>(null);
-  const [step, setStep] = useState<Step>('when');
-  const [booked, setBooked] = useState<DemoBooked | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
-  const mainRef = useRef<HTMLElement>(null);
 
-  // On a phone the booking pane sits below the brand panel: bring each new
-  // step into view.
-  const firstStep = useRef(true);
-  useEffect(() => {
-    if (firstStep.current) { firstStep.current = false; return; }
-    if (window.innerWidth <= 900) mainRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }, [step]);
-
-  // Open on the first day that has a free time.
-  useEffect(() => {
-    if (date || !days.length) return;
-    setDate(days[0]!.date);
-    setMonth(days[0]!.date.slice(0, 7));
-  }, [days, date]);
-
-  const firstMonth = today.slice(0, 7);
-  const lastMonth = days.length ? days[days.length - 1]!.date.slice(0, 7) : firstMonth;
-  const daySlots = date ? byDate.get(date) ?? [] : [];
-  const groups = useMemo(() => {
-    const g = new Map<string, string[]>();
-    for (const s of daySlots) g.set(partOfDay(s), [...(g.get(partOfDay(s)) ?? []), s]);
-    return [...g];
-  }, [daySlots]);
-
-  return (
-    <div className="db-shell">
-      <aside className="db-brand" aria-label="About the demo">
-        <div className="db-aurora" aria-hidden="true" />
-        <div className="db-brand-inner">
-          <div className="db-kicker"><span className="db-live" aria-hidden="true" />Live walkthrough</div>
-          <h1 className="db-title">See DifAi draft your next matter.</h1>
-          <div className="db-meta">
-            <span><ClockIcon />{minutes} min</span>
-            <span><VideoIcon />Google Meet</span>
-            <span><GlobeIcon />India time (IST)</span>
-          </div>
-          <ul className="db-see">
-            {SEE.map((s, i) => (
-              <li key={s.t} style={{ animationDelay: `${120 + i * 90}ms` }}>
-                <span className="db-see-n">{String(i + 1).padStart(2, '0')}</span>
-                <span><strong>{s.t}</strong><br />{s.d}</span>
-              </li>
-            ))}
-          </ul>
-          <p className="db-bring">Bring a matter you&apos;re working on (no client details needed) and we&apos;ll draft it with you on the call.</p>
-          <ol className="db-steps" aria-label="Booking steps">
-            {(['when', 'details', 'done'] as Step[]).map((s, i) => (
-              <li key={s} data-on={step === s || (s === 'when' && step !== 'when') || (s === 'details' && step === 'done') ? '' : undefined}>
-                <span>{i + 1}</span>{s === 'when' ? 'Pick a time' : s === 'details' ? 'Your details' : 'Confirmed'}
-              </li>
-            ))}
-          </ol>
-        </div>
-      </aside>
-
-      <section className="db-main" ref={mainRef}>
-        {step === 'when' && (
-          <div className="db-when db-in" key="when">
-            <div className="db-cal">
-              <div className="db-cal-head">
-                <h2>{monthLabel(month)}</h2>
-                <div className="db-cal-nav">
-                  <button type="button" aria-label="Previous month" disabled={month <= firstMonth} onClick={() => setMonth(shiftMonth(month, -1))}><Chevron dir="left" /></button>
-                  <button type="button" aria-label="Next month" disabled={month >= lastMonth} onClick={() => setMonth(shiftMonth(month, 1))}><Chevron dir="right" /></button>
-                </div>
-              </div>
-              <div className="db-grid" role="grid" aria-label={`Days in ${monthLabel(month)}`}>
-                {WEEK.map((w) => <div key={w} className="db-wd" role="columnheader">{w.slice(0, 2)}</div>)}
-                {monthGrid(month).flat().map((d, i) => {
-                  if (!d) return <div key={`pad-${i}`} />;
-                  const open = byDate.has(d);
-                  return (
-                    <button
-                      key={d}
-                      type="button"
-                      role="gridcell"
-                      className="db-day"
-                      data-open={open ? '' : undefined}
-                      data-today={d === today ? '' : undefined}
-                      aria-selected={d === date}
-                      aria-label={`${longDate(d)}${open ? `, ${byDate.get(d)!.length} times free` : ', no times'}`}
-                      disabled={!open}
-                      onClick={() => { setDate(d); setStart(null); setNotice(null); }}
-                    >
-                      {Number(d.slice(8))}
-                    </button>
-                  );
-                })}
-              </div>
-              {slots.isLoading && <p className="db-hint">Checking the calendar…</p>}
-              {slots.isSuccess && !days.length && <p className="db-hint">No free times in the next 30 days. Please check back soon.</p>}
-            </div>
-
-            <div className="db-times" aria-live="polite">
-              {date ? (
-                <>
-                  <h3>{longDate(date)}</h3>
-                  {notice && <p className="db-notice" role="alert">{notice}</p>}
-                  {groups.map(([label, list]) => (
-                    <div key={label} className="db-group">
-                      <div className="db-group-label">{label}</div>
-                      <div className="db-chips">
-                        {list.map((s, i) => (
-                          <button
-                            key={`${date}-${s}`}
-                            type="button"
-                            className="db-chip"
-                            aria-pressed={s === start}
-                            style={{ animationDelay: `${i * 35}ms` }}
-                            onClick={() => setStart(s)}
-                          >
-                            {slotTime(s)}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                  ))}
-                </>
-              ) : (
-                <div className="db-times-empty">{slots.isLoading ? <span className="db-shimmer" /> : 'Pick a day to see the free times.'}</div>
-              )}
-              <button
-                type="button"
-                className="btn btn-primary db-next"
-                disabled={!start}
-                onClick={() => setStep('details')}
-              >
-                {start ? `Continue with ${slotTime(start)}` : 'Choose a time'}
-                <Chevron dir="right" />
-              </button>
-            </div>
-          </div>
-        )}
-
-        {step === 'details' && start && (
-          <DetailsStep
-            start={start}
-            minutes={minutes}
-            onBack={() => setStep('when')}
-            onBooked={(b) => { setBooked(b); setStep('done'); }}
-            onSlotGone={(msg) => { setNotice(msg); setStart(null); setStep('when'); void slots.refetch(); }}
-          />
-        )}
-
-        {step === 'done' && booked && <DoneStep booked={booked} />}
-      </section>
-    </div>
-  );
-}
-
-function DetailsStep(props: {
-  start: string; minutes: number; onBack: () => void;
-  onBooked: (b: DemoBooked) => void; onSlotGone: (msg: string) => void;
-}): JSX.Element {
   const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
+  const [city, setCity] = useState('');
   const [phone, setPhone] = useState('');
   const [phoneError, setPhoneError] = useState<string | null>(null);
-  const [firm, setFirm] = useState('');
-  const [notes, setNotes] = useState('');
-  const [error, setError] = useState<string | null>(null);
+  const [email, setEmail] = useState('');
+  const [size, setSize] = useState<Size>('solo');
+  const [advocate, setAdvocate] = useState(false);
+  const [purpose, setPurpose] = useState('');
+  const [date, setDate] = useState<string | null>(null);
+  const [start, setStart] = useState<string | null>(null);
+  const [verified, setVerified] = useState<DemoVerified | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [booked, setBooked] = useState<DemoBooked | null>(null);
+
+  // Open on the first day that has a free time.
+  useEffect(() => { if (!date && days.length) setDate(days[0]!.date); }, [days, date]);
+  // A day that filled up meanwhile: move on to the next free one.
+  useEffect(() => {
+    if (date && days.length && !days.some((d) => d.date === date)) { setDate(days[0]!.date); setStart(null); }
+  }, [days, date]);
+
+  const daySlots = days.find((d) => d.date === date)?.slots ?? [];
+  const words = wordCount(purpose);
+  const emailOk = EMAIL_RE.test(email.trim());
+  const missing = !verified ? 'Verify your number to book'
+    : !name.trim() ? 'Enter your name'
+      : !emailOk ? 'Enter your email'
+        : words < MIN_PURPOSE_WORDS ? `Tell us the purpose in ${MIN_PURPOSE_WORDS} words or more`
+          : !start ? 'Pick a time' : null;
+
   const book = useMutation({
     mutationFn: () => api.post<DemoBooked>('/demo/book', {
-      start: props.start,
-      name: name.trim(),
-      email: email.trim(),
-      phone: toE164India(phone),
-      firmName: firm.trim() || undefined,
-      notes: notes.trim() || undefined,
+      start, verifyToken: verified!.verifyToken,
+      name: name.trim(), email: email.trim(), city: city.trim() || undefined,
+      practiceSize: size, isAdvocate: advocate, purpose: purpose.trim(),
     }),
   });
-  const date = todayIst(new Date(props.start));
-  const end = new Date(new Date(props.start).getTime() + props.minutes * 60_000).toISOString();
 
   const onSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    setError(null);
-    if (!isIndianMobile(phone)) { setPhoneError('Enter your 10-digit WhatsApp number.'); return; }
+    if (missing || book.isPending) return;
+    setNotice(null);
     try {
-      props.onBooked(await book.mutateAsync());
+      setBooked(await book.mutateAsync());
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (err) {
-      const code = (err as { response?: { data?: { code?: string } } }).response?.data?.code;
-      if (code === 'slot_gone') props.onSlotGone((err as Error).message);
-      else setError((err as Error).message || 'Could not book that. Please try again.');
+      const code = errCode(err);
+      if (code === 'slot_gone') { setStart(null); void slots.refetch(); }
+      if (code === 'demo_verify_expired') setVerified(null);
+      setNotice((err as Error).message || 'Could not book that. Please try again.');
     }
   };
 
+  if (booked) return <Done booked={booked} phone={verified?.phone ?? ''} />;
+
   return (
-    <form className="db-details db-in" key="details" onSubmit={onSubmit} noValidate={false}>
-      <button type="button" className="db-back" onClick={props.onBack}><Chevron dir="left" />Change time</button>
-      <div className="db-pick">
-        <div className="db-pick-date">
-          <span>{new Intl.DateTimeFormat('en-IN', { month: 'short', timeZone: 'Asia/Kolkata' }).format(new Date(props.start))}</span>
-          <strong>{Number(date.slice(8))}</strong>
-        </div>
-        <div>
-          <div className="db-pick-day">{longDate(date)}</div>
-          <div className="db-pick-time">{slotTime(props.start)} – {slotTime(end)} IST · {props.minutes} min on Google Meet</div>
+    <form className="db-card db-rise" onSubmit={onSubmit} noValidate>
+      <div className="db-row">
+        <label className="db-field">
+          <span className="db-label">Your name <i>*</i></span>
+          <input className="db-input" autoComplete="name" maxLength={120} value={name} onChange={(e) => setName(e.target.value)} placeholder="Adv. Priya Sharma" />
+        </label>
+        <label className="db-field">
+          <span className="db-label">City</span>
+          <input className="db-input" autoComplete="address-level2" maxLength={80} value={city} onChange={(e) => setCity(e.target.value)} placeholder="Chennai" />
+        </label>
+      </div>
+
+      <PhoneVerify
+        phone={phone}
+        phoneError={phoneError}
+        email={emailOk ? email.trim() : undefined}
+        verified={verified}
+        onPhone={(raw) => {
+          const r = readIndianMobile(raw);
+          setPhone(r.digits);
+          setPhoneError(r.foreign ? FOREIGN_NUMBER_MESSAGE : null);
+        }}
+        onVerified={setVerified}
+        onChange={() => setVerified(null)}
+      />
+
+      <label className="db-field">
+        <span className="db-label">Email <i>*</i></span>
+        <input className="db-input" type="email" autoComplete="email" maxLength={254} value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@chambers.in" />
+      </label>
+
+      <div className="db-field">
+        <span className="db-label" id="db-size">How many people in your practice?</span>
+        <div className="db-pills" role="radiogroup" aria-labelledby="db-size">
+          {SIZES.map(([k, label]) => (
+            <button key={k} type="button" role="radio" aria-checked={size === k} className="db-pill" onClick={() => setSize(k)}>
+              {size === k && <Tick />}{label}
+            </button>
+          ))}
         </div>
       </div>
 
-      <div className="db-fields">
-        <label className="db-field">
-          <span>Your name</span>
-          <input className="input" required autoComplete="name" maxLength={120} value={name} onChange={(e) => setName(e.target.value)} placeholder="Adv. Priya Sharma" />
-        </label>
-        <label className="db-field">
-          <span>Email</span>
-          <input className="input" required type="email" autoComplete="email" maxLength={254} value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" />
-          <small>The Meet invite goes here.</small>
-        </label>
-        <label className="db-field">
-          <span>WhatsApp number</span>
-          <div className="db-phone">
-            <span aria-hidden="true">+91</span>
-            <input
-              className="input"
-              required
-              inputMode="numeric"
-              autoComplete="tel-national"
-              value={phone}
-              aria-invalid={phoneError ? true : undefined}
-              onChange={(e) => {
-                const r = readIndianMobile(e.target.value);
-                setPhone(r.digits);
-                setPhoneError(r.foreign ? FOREIGN_NUMBER_MESSAGE : null);
-              }}
-              placeholder="98765 43210"
-            />
-          </div>
-          {phoneError && <small className="db-err">{phoneError}</small>}
-        </label>
-        <label className="db-field">
-          <span>Firm or chambers <em>optional</em></span>
-          <input className="input" autoComplete="organization" maxLength={160} value={firm} onChange={(e) => setFirm(e.target.value)} />
-        </label>
-        <label className="db-field db-wide">
-          <span>What would you like to see? <em>optional</em></span>
-          <textarea className="input" rows={3} maxLength={1000} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="For example: bail applications, or tracking my cases in the district court" />
-        </label>
+      <label className="db-check-row">
+        <input type="checkbox" checked={advocate} onChange={(e) => setAdvocate(e.target.checked)} />
+        <span>I am an advocate enrolled with a Bar Council</span>
+      </label>
+
+      <label className="db-field">
+        <span className="db-label">What is the purpose of the call? <i>*</i></span>
+        <textarea
+          className="db-input"
+          rows={3}
+          maxLength={1000}
+          value={purpose}
+          onChange={(e) => setPurpose(e.target.value)}
+          placeholder="E.g. I want to draft bail applications faster and see how DifAi tracks my 40 cases in the district court."
+        />
+        <small className={words >= MIN_PURPOSE_WORDS ? 'db-ok' : undefined}>{words} / {MIN_PURPOSE_WORDS} words minimum</small>
+      </label>
+
+      <div className="db-field">
+        <span className="db-label" id="db-when">When should we call you? <i>*</i></span>
+        {slots.isLoading ? (
+          <div className="db-days"><span className="db-shimmer" /></div>
+        ) : days.length === 0 ? (
+          <p className="db-note">No free times in the next 30 days. Please check back soon.</p>
+        ) : (
+          <>
+            <div className="db-days" role="radiogroup" aria-labelledby="db-when">
+              {days.map((d) => {
+                const c = dayCard(d.date);
+                return (
+                  <button
+                    key={d.date}
+                    type="button"
+                    role="radio"
+                    aria-checked={d.date === date}
+                    aria-label={longDate(d.date)}
+                    className="db-daycard"
+                    onClick={() => { setDate(d.date); setStart(null); }}
+                  >
+                    <span>{d.date === todayIst() ? 'TODAY' : c.day}</span>
+                    <strong>{c.date}</strong>
+                  </button>
+                );
+              })}
+            </div>
+            <div className="db-times" role="radiogroup" aria-label={date ? `Times on ${longDate(date)}` : 'Times'}>
+              {daySlots.map((s, i) => (
+                <button
+                  key={`${date}-${s}`}
+                  type="button"
+                  role="radio"
+                  aria-checked={s === start}
+                  className="db-pill db-time"
+                  style={{ animationDelay: `${i * 30}ms` }}
+                  onClick={() => setStart(s)}
+                >
+                  {slotTime(s)}
+                </button>
+              ))}
+            </div>
+          </>
+        )}
+        <small className="db-tz"><CalIcon />All times are IST · {minutes}-minute {props.meet ? 'Google Meet call' : 'call'}</small>
       </div>
-      {error && <p className="db-notice" role="alert">{error}</p>}
-      <button type="submit" className="btn btn-primary db-confirm" disabled={book.isPending}>
-        {book.isPending ? <><span className="db-spin" aria-hidden="true" />Booking…</> : 'Confirm booking'}
-      </button>
-      <p className="db-fine">By booking you agree we may contact you about DifAi on email and WhatsApp.</p>
+
+      {notice && <p className="db-notice" role="alert">{notice}</p>}
+
+      <div className="db-submit">
+        <button type="submit" className="db-cta" disabled={!!missing || book.isPending}>
+          {book.isPending ? <><span className="db-spin" aria-hidden="true" />Booking…</> : <>Book a call with us <Arrow /></>}
+        </button>
+        {missing && <span className="db-hint">{missing}</span>}
+      </div>
     </form>
   );
 }
 
-function DoneStep({ booked }: { booked: DemoBooked }): JSX.Element {
+function PhoneVerify(props: {
+  phone: string; phoneError: string | null; email?: string; verified: DemoVerified | null;
+  onPhone: (raw: string) => void; onVerified: (v: DemoVerified) => void; onChange: () => void;
+}): JSX.Element {
+  const [challenge, setChallenge] = useState<(DemoVerifyStart & { sentAt: number }) | null>(null);
+  const [code, setCode] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const [now, setNow] = useState(Date.now());
+  useEffect(() => {
+    if (!challenge) return;
+    const t = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(t);
+  }, [challenge]);
+
+  const send = useMutation({
+    mutationFn: () => api.post<DemoVerifyStart>('/demo/verify/start', { phone: toE164India(props.phone), email: props.email }),
+    onSuccess: (r) => { setChallenge({ ...r, sentAt: Date.now() }); setCode(''); setError(null); },
+    onError: (err) => setError((err as Error).message || 'Could not send the code. Try again.'),
+  });
+  const check = useMutation({
+    mutationFn: (c: string) => api.post<DemoVerified>('/demo/verify/check', { challengeId: challenge!.challengeId, code: c }),
+    onSuccess: (v) => { props.onVerified(v); setChallenge(null); setError(null); },
+    onError: (err) => { setError((err as Error).message || 'That code did not work.'); setCode(''); },
+  });
+
+  const wait = challenge ? Math.max(0, Math.ceil((challenge.sentAt + challenge.resendAfterSeconds * 1000 - now) / 1000)) : 0;
+  const canSend = isIndianMobile(props.phone) && !props.phoneError;
+
+  return (
+    <div className="db-field">
+      <span className="db-label">Phone / WhatsApp <i>*</i></span>
+      <div className="db-phone" data-verified={props.verified ? '' : undefined}>
+        <span className="db-cc" aria-hidden="true">+91</span>
+        <input
+          className="db-input"
+          inputMode="numeric"
+          autoComplete="tel-national"
+          aria-label="WhatsApp number"
+          aria-invalid={props.phoneError ? true : undefined}
+          value={props.phone}
+          readOnly={!!props.verified || !!challenge}
+          onChange={(e) => props.onPhone(e.target.value)}
+          placeholder="98765 43210"
+        />
+        {props.verified ? (
+          <span className="db-verified"><Tick />Verified
+            <button type="button" className="db-link" onClick={() => { props.onChange(); setChallenge(null); }}>Change</button>
+          </span>
+        ) : challenge ? (
+          <button type="button" className="db-link db-inline" onClick={() => { setChallenge(null); setError(null); }}>Change</button>
+        ) : (
+          <button type="button" className="db-verify" disabled={!canSend || send.isPending} onClick={() => send.mutate()}>
+            {send.isPending ? 'Sending…' : 'Verify'}
+          </button>
+        )}
+      </div>
+      {props.phoneError ? <small className="db-err">{props.phoneError}</small>
+        : !challenge && !props.verified && <small>We&apos;ll only use this to contact you about your DifAi demo.</small>}
+
+      {challenge && !props.verified && (
+        <div className="db-otp db-rise">
+          <p>
+            {challenge.whatsappSent ? 'We sent a 6-digit code on WhatsApp' : 'WhatsApp could not take this number, so we emailed a code'}
+            {challenge.whatsappSent && challenge.emailedTo ? <> and another to {challenge.emailedTo}. Either works.</> : challenge.emailedTo && !challenge.whatsappSent ? <> to {challenge.emailedTo}.</> : '.'}
+            {' '}WhatsApp codes can take a minute.
+          </p>
+          <div className="db-otp-row">
+            <input
+              className="db-input db-code"
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              aria-label="6-digit code"
+              maxLength={6}
+              value={code}
+              autoFocus
+              onChange={(e) => {
+                const v = e.target.value.replace(/\D/g, '').slice(0, 6);
+                setCode(v);
+                if (v.length === 6 && !check.isPending) check.mutate(v);
+              }}
+              placeholder="••••••"
+            />
+            <button type="button" className="db-verify" disabled={code.length !== 6 || check.isPending} onClick={() => check.mutate(code)}>
+              {check.isPending ? 'Checking…' : 'Confirm'}
+            </button>
+            <button type="button" className="db-link" disabled={wait > 0 || send.isPending} onClick={() => send.mutate()}>
+              {wait > 0 ? `Resend in ${wait}s` : 'Resend code'}
+            </button>
+          </div>
+        </div>
+      )}
+      {error && <small className="db-err" role="alert">{error}</small>}
+    </div>
+  );
+}
+
+function Done({ booked, phone }: { booked: DemoBooked; phone: string }): JSX.Element {
   const date = todayIst(new Date(booked.start));
   const [copied, setCopied] = useState(false);
   return (
-    <div className="db-done db-in" key="done">
-      <svg className="db-check" viewBox="0 0 64 64" aria-hidden="true">
+    <div className="db-card db-done db-rise">
+      <svg className="db-tickmark" viewBox="0 0 64 64" aria-hidden="true">
         <circle cx="32" cy="32" r="29" />
         <path d="M20 33.5l8 8 16-18" />
       </svg>
       <h2>You&apos;re booked.</h2>
       <p className="db-done-when">{longDate(date)} · {slotTime(booked.start)} – {slotTime(booked.end)} IST</p>
-      <p className="db-done-sub">We&apos;ve emailed you a calendar invite with the Google Meet link. See you there.</p>
-      {booked.meetUrl && (
-        <div className="db-meet">
-          <VideoIcon />
-          <a href={booked.meetUrl} target="_blank" rel="noopener noreferrer">{booked.meetUrl.replace(/^https:\/\//, '')}</a>
-          <button
-            type="button"
-            className="btn btn-ghost"
-            onClick={() => { void navigator.clipboard?.writeText(booked.meetUrl!).then(() => setCopied(true)); }}
-          >
-            {copied ? 'Copied' : 'Copy'}
-          </button>
-        </div>
+      {booked.meetUrl ? (
+        <>
+          <p className="db-done-sub">We&apos;ve emailed you a calendar invite with the Google Meet link. See you there.</p>
+          <div className="db-meet">
+            <a href={booked.meetUrl} target="_blank" rel="noopener noreferrer">{booked.meetUrl.replace(/^https:\/\//, '')}</a>
+            <button type="button" className="db-link" onClick={() => { void navigator.clipboard?.writeText(booked.meetUrl!).then(() => setCopied(true)); }}>
+              {copied ? 'Copied' : 'Copy'}
+            </button>
+          </div>
+        </>
+      ) : (
+        <p className="db-done-sub">
+          We&apos;ll call you on WhatsApp{phone ? ` at ${phone.replace(/^\+91(\d{5})(\d{5})$/, '+91 $1 $2')}` : ''} at this time.
+          A confirmation with a calendar file is on its way to your email.
+        </p>
       )}
-      <a className="btn btn-primary" href="/signup?intent=trial">Or start using DifAi now</a>
+      <a className="db-cta" href="/signup?intent=trial">Or start using DifAi now <Arrow /></a>
     </div>
   );
 }
 
-const Chevron = ({ dir }: { dir: 'left' | 'right' }) => (
-  <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-    <path d={dir === 'left' ? 'M10 3.5L5.5 8 10 12.5' : 'M6 3.5L10.5 8 6 12.5'} />
-  </svg>
+const Tick = () => (
+  <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3.5 8.5l3 3 6-7" /></svg>
 );
-const ClockIcon = () => (
-  <svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.5"><circle cx="8" cy="8" r="6.25" /><path d="M8 4.5V8l2.5 1.5" strokeLinecap="round" /></svg>
+const Arrow = () => (
+  <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M3 8h10M9 4l4 4-4 4" /></svg>
 );
-const VideoIcon = () => (
-  <svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round"><rect x="1.75" y="4" width="8.5" height="8" rx="1.75" /><path d="M10.25 7l4-2.25v6.5l-4-2.25" /></svg>
-);
-const GlobeIcon = () => (
-  <svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.5"><circle cx="8" cy="8" r="6.25" /><path d="M1.75 8h12.5M8 1.75c1.8 2 2.6 4 2.6 6.25S9.8 12.25 8 14.25C6.2 12.25 5.4 10.25 5.4 8S6.2 3.75 8 1.75z" /></svg>
+const CalIcon = () => (
+  <svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.5"><rect x="2" y="3" width="12" height="11" rx="2" /><path d="M2 6.5h12M5.5 1.5v3M10.5 1.5v3" strokeLinecap="round" /></svg>
 );

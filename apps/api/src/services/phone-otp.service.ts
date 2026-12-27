@@ -51,8 +51,9 @@ export function maskEmail(email: string): string {
 }
 
 /** The email copy of a code. Never throws; true when the mail server took it. */
-async function emailCode(to: string, code: string, purpose: 'signup' | 'password_reset', alsoWhatsapp: boolean): Promise<boolean> {
-  const why = purpose === 'password_reset' ? 'reset your DifAi password' : 'finish creating your DifAi account';
+async function emailCode(to: string, code: string, purpose: 'signup' | 'password_reset' | 'demo', alsoWhatsapp: boolean): Promise<boolean> {
+  const why = purpose === 'password_reset' ? 'reset your DifAi password'
+    : purpose === 'demo' ? 'book your DifAi demo call' : 'finish creating your DifAi account';
   return emailService.send({
     to,
     subject: `${code} is your DifAi code`,
@@ -92,9 +93,10 @@ async function consume(challengeId: string, code: string, owns: (c: Challenge) =
   if (!c || !owns(c) || c.verified_at) {
     throw new UnauthorizedError('That code is no longer valid. Request a new one.');
   }
+  // Demo-booking codes belong to the number alone (no account yet).
   const sameOwner = c.purpose === 'password_reset'
     ? sql`user_id = ${c.user_id}::uuid`
-    : sql`google_sub = ${c.google_sub}`;
+    : c.purpose === 'demo' ? sql`true` : sql`google_sub = ${c.google_sub}`;
   // Claim one guess on every live code of this sign-up / reset at once.
   const live = await sql<Challenge[]>`
     update phone_otp_challenges set attempts = attempts + 1
@@ -142,7 +144,10 @@ export const phoneOtpService = {
    *  `email`: a second code also goes there (owner 2026-12-26), so a WhatsApp
    *  failure never leaves the person without a code. `whatsapp: false` sends
    *  the email code only (a reset for an account whose number is unproved). */
-  async start(input: { phone: string; ip: string | null; email?: string | null; whatsapp?: boolean } & ({ googleSub: string; userId?: never } | { userId: string; googleSub?: never })): Promise<{
+  async start(input: { phone: string; ip: string | null; email?: string | null; whatsapp?: boolean } & (
+    | { googleSub: string; userId?: never; demo?: never }
+    | { userId: string; googleSub?: never; demo?: never }
+    | { demo: true; googleSub?: never; userId?: never })): Promise<{
     challengeId: string;
     expiresAt: string;
     resendAfterSeconds: number;
@@ -181,7 +186,7 @@ export const phoneOtpService = {
     let mailCode = String(randomInt(0, 1_000_000)).padStart(6, '0');
     while (mailCode === code) mailCode = String(randomInt(0, 1_000_000)).padStart(6, '0');
     const expiresAt = new Date(Date.now() + OTP_TTL_MINUTES * 60_000);
-    const purpose = input.userId ? 'password_reset' : 'signup';
+    const purpose = input.demo ? 'demo' : input.userId ? 'password_reset' : 'signup';
     // Send first: if nothing could be sent we don't burn the caller's hourly
     // budget on a code that never arrived.
     const useWhatsapp = input.whatsapp !== false;
@@ -224,6 +229,13 @@ export const phoneOtpService = {
    *  email one) was used, i.e. whether the number is proved. Throws if wrong. */
   async verify(input: { challengeId: string; code: string; googleSub: string }): Promise<{ phone: string; phoneVerified: boolean }> {
     const c = await consume(input.challengeId, input.code, (c) => c.purpose === 'signup' && c.google_sub === input.googleSub);
+    return { phone: c.phone, phoneVerified: c.via === 'whatsapp' };
+  },
+
+  /** Demo booking (owner 2026-12-27): returns the number and whether the
+   *  WhatsApp code (which proves it) was used rather than the email one. */
+  async verifyDemo(input: { challengeId: string; code: string }): Promise<{ phone: string; phoneVerified: boolean }> {
+    const c = await consume(input.challengeId, input.code, (c) => c.purpose === 'demo');
     return { phone: c.phone, phoneVerified: c.via === 'whatsapp' };
   },
 

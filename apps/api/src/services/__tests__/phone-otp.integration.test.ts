@@ -206,3 +206,24 @@ describe('password reset by email (owner 2026-12-26)', () => {
     await expect(phoneOtpService.verifyReset({ challengeId: r.challengeId, code: mailCode() })).resolves.toBe(u.id);
   });
 });
+
+describe('demo booking codes (owner 2026-12-27)', () => {
+  it('a demo code proves the number for booking; email code works too; never crosses with sign-up codes', async () => {
+    const phone = nextPhone();
+    const d = await phoneOtpService.start({ phone, demo: true, email: 'asha@example.in', ip: null });
+    const waCode = lastCode();
+    expect(otp.mail[otp.mail.length - 1]!.body).toContain('book your DifAi demo call');
+    // A demo code is not a sign-up code.
+    await expect(verify(d.challengeId, waCode)).rejects.toThrow();
+    expect(await phoneOtpService.verifyDemo({ challengeId: d.challengeId, code: waCode })).toEqual({ phone, phoneVerified: true });
+    await expect(phoneOtpService.verifyDemo({ challengeId: d.challengeId, code: waCode })).rejects.toThrow(/no longer valid/);
+
+    await age(phone);
+    const e = await phoneOtpService.start({ phone, demo: true, email: 'asha@example.in', ip: null });
+    expect(await phoneOtpService.verifyDemo({ challengeId: e.challengeId, code: mailCode() })).toEqual({ phone, phoneVerified: false });
+
+    await age(phone);
+    const s = await signupCode(phone);
+    await expect(phoneOtpService.verifyDemo({ challengeId: s.id, code: s.code })).rejects.toThrow();
+  });
+});
