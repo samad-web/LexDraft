@@ -8,7 +8,12 @@
 // translation is written back into the court .docx line for line (engine
 // apply-edits), so layout and tables are unchanged.
 //
-//   - A line that fails the check stays English, with a note.
+//   - A second model pass reviews each translated line against its English and
+//     corrects a line that adds, drops or changes meaning or uses a wrong legal
+//     term (2026-12-26: a Tamil heading gained "not the Madras High Court" and
+//     "custody" became "copyright", which the no-AI check cannot see).
+//   - The translator uses the State's legal word list (lib/legal-glossary.ts).
+//   - A line that fails the checks stays English, with a note.
 //   - High Court / Supreme Court filings are English only (Art. 348): such a
 //     document is not translated and says so.
 //   - Translated lines are cached per document, so a re-render (a live edit,
@@ -20,6 +25,7 @@ import type { IntakeDraft, IntakeState } from '@lexdraft/types';
 import { env } from '../env';
 import { claudeComplete } from '../lib/anthropic-client';
 import { countWords, translateCredits } from '../lib/credit-costs';
+import { glossaryPrompt } from '../lib/legal-glossary';
 import { logger } from '../logger';
 import { aiUsageService } from './ai-usage.service';
 import { CreditsExhaustedError, creditService } from './credit.service';
@@ -58,16 +64,36 @@ const PLACEHOLDER = /\[[^\]\n]+\]/g;
 const isRow = (l: string) => /^\s*\|.*\|.*\|\s*$/.test(l);
 const cellCount = (l: string) => l.trim().slice(1, -1).split('|').length;
 
+/** "No. 128 of 2026" is commonly written "128/2026" in the translation: the same
+ *  case number (2026-12-26 test: core paragraphs stayed English over this). */
+const ofYear = (s: string) => s.replace(/(\d+)\s+of\s+(\d{4})\b/gi, '$1/$2');
+
 /** No AI: the translation keeps every figure and [placeholder] of the English line,
  *  writes no new figure, and a table row stays a row with the same cells. */
 export function keepsInvariants(src: string, out: string): boolean {
   if (!out.trim()) return false;
   const nums = (s: string) => (s.match(NUMBER) ?? []).sort().join(' ');
-  if (nums(src) !== nums(out)) return false;
+  if (nums(src) !== nums(out) && nums(ofYear(src)) !== nums(out)) return false;
   for (const ph of src.match(PLACEHOLDER) ?? []) if (!out.includes(ph)) return false;
   if (isRow(src) !== isRow(out)) return false;
   return !isRow(src) || cellCount(src) === cellCount(out);
 }
+
+// A High Court / Supreme Court in the translation that the English line never
+// names is an addition (2026-12-26: "IN THE FAMILY COURT, COIMBATORE" came back
+// as "not the Madras High Court; Family Court, Coimbatore").
+const HIGHER_COURT: Partial<Record<DraftLang, RegExp>> = {
+  TA: /உயர்\s?நீதிமன்ற|உச்ச\s?நீதிமன்ற/,
+  HI: /उच्च\s?न्यायालय|उच्चतम\s?न्यायालय|सर्वोच्च\s?न्यायालय/,
+};
+export function addsHigherCourt(src: string, out: string, lang: DraftLang): boolean {
+  const re = HIGHER_COURT[lang];
+  return !!re && re.test(out) && !/\b(HIGH|SUPREME)\s+COURT\b/i.test(src);
+}
+
+/** Every no-AI check a translated line must pass. */
+export const acceptable = (src: string, out: string, lang: DraftLang): boolean =>
+  keepsInvariants(src, out) && !addsHigherCourt(src, out, lang);
 
 /** A line with no words outside brackets has nothing to translate. */
 const needsTranslation = (l: string) => /\p{L}{2,}/u.test(l.replace(PLACEHOLDER, ''));
@@ -97,10 +123,32 @@ Keep EXACTLY as written in the English line:
 - every text in square brackets, e.g. [name of child to be provided];
 - names of Acts, Codes and Sanhitas, and section / article / order / rule references (Section 138 of the Negotiable Instruments Act, 1881; Article 226);
 - case names and citations;
-- names of persons, firms, banks, places and courts as written;
-- paragraph numbers and labels at the start of a line ("1.", "(a)", "A.").
+- names of persons, firms, banks and places as written;
+- paragraph numbers and labels at the start of a line ("1.", "(a)", "A.");
+- the digit of an ordinal: "1st respondent" keeps the 1.
 A line of the form "| a | b |" is a table row: return it as a row with the same number of cells, translating only the words in each cell.
-Translate everything else fully: headings, averments, the prayer, the verification. Use standard legal ${name} terms. Add nothing, drop nothing, no notes.`;
+Translate everything else fully: headings (including the court's designation), averments, the prayer, the verification. Use standard legal ${name} terms, the same term every time.
+Translate ONLY what the line says. Never add a word, clause, explanation or clarification that is not in the English line: for example never say which court a document is or is not for. Drop nothing, no notes.
+Keep the meaning exact: an attempt stays an attempt, a shop or office is not a residence, a negation stays a negation, who did what to whom stays the same.${glossaryPrompt(lang)}`;
+}
+
+function reviewPrompt(lang: DraftLang): string {
+  const { name, native } = DRAFT_LANGUAGES[lang];
+  return `You check a translation of an Indian legal document from English into ${name} (${native}), line by line.
+
+Input: a JSON array of objects {"i": number, "en": the English line, "tr": its ${name} translation}.
+
+Flag a line ONLY if its translation:
+- adds anything that is not in the English line (a word, a clause, an explanation, which court it is or is not for);
+- drops anything that is in the English line;
+- changes the meaning (who did what to whom, an attempt shown as done, a shop or office shown as a residence, a lost or added negation, a changed relief);
+- uses a wrong legal term (for example a word meaning copyright where custody of a child is meant, or a word meaning "in support of" where a deed is executed "in favour of" a person);
+- leaves an English word untranslated that has a ${name} term in the list below.
+Do not flag style, word order, or a choice between two correct terms, and never narrow a term the English leaves open (father's or husband's name stays both).
+
+For each flagged line give a corrected ${name} translation that keeps every number, date, amount, text in square brackets, Act and section name, and person or place name exactly as in the English line.
+
+Return ONLY a JSON array: [{"i": number, "fix": "corrected translation"}], or [] when every line is correct.${glossaryPrompt(lang)}`;
 }
 
 function parseArray(text: string, n: number): string[] | null {
@@ -128,6 +176,69 @@ async function translateBatch(lines: string[], lang: DraftLang, ctx: Ctx): Promi
   return parseArray(r.text, lines.length);
 }
 
+function parseFixes(text: string, n: number): Map<number, string> | null {
+  const a = text.indexOf('[');
+  const b = text.lastIndexOf(']');
+  if (a < 0 || b <= a) return null;
+  const raw = text.slice(a, b + 1);
+  // The model sometimes answers with two arrays ("[...]\n[...]"): if the answer
+  // does not read as one, try joining them (only then, as "] [" can sit in a fix).
+  const read = (): unknown => {
+    try { return JSON.parse(raw); } catch {
+      return JSON.parse(raw.replace(/\]\s*\[/g, ',').replace(/\[\s*,/g, '[').replace(/,\s*\]/g, ']'));
+    }
+  };
+  try {
+    const arr = read();
+    if (!Array.isArray(arr)) return null;
+    const fixes = new Map<number, string>();
+    for (const f of arr as Array<{ i?: unknown; fix?: unknown }>) {
+      if (typeof f?.i === 'number' && f.i >= 0 && f.i < n) fixes.set(f.i, typeof f.fix === 'string' ? f.fix : '');
+    }
+    return fixes;
+  } catch {
+    return null;
+  }
+}
+
+/** Second pass: line index -> corrected translation for the lines found wrong. */
+async function reviewBatch(pairs: Array<[string, string]>, lang: DraftLang, ctx: Ctx): Promise<Map<number, string> | null> {
+  const r = await claudeComplete({
+    system: reviewPrompt(lang),
+    user: JSON.stringify(pairs.map(([en, tr], i) => ({ i, en, tr }))),
+    maxTokens: 16_000,
+  });
+  aiUsageService.recordAsync({
+    firmId: ctx.firmId, userId: ctx.userId, feature: 'drafting',
+    provider: 'anthropic', model: env.ANTHROPIC_MODEL, tokensIn: r.tokensIn, tokensOut: r.tokensOut,
+  });
+  const fixes = parseFixes(r.text, pairs.length);
+  if (!fixes) logger.warn({ lang, lines: pairs.length }, 'draft-translate: review answer unreadable; checked lines kept');
+  return fixes;
+}
+
+/** Review translated lines; returns the ones accepted (a flagged line only with a
+ *  corrected translation that passes the no-AI checks). If the review itself
+ *  fails, the lines that passed the no-AI checks are accepted, as before it. */
+async function reviewLines(
+  pairs: Array<[string, string]>, lang: DraftLang, ctx: Ctx,
+): Promise<Array<[string, string]>> {
+  const batches: Array<Array<[string, string]>> = [];
+  for (let i = 0; i < pairs.length; i += BATCH) batches.push(pairs.slice(i, i + BATCH));
+  const fixes = await inParallel(batches.map((b) => () => reviewBatch(b, lang, ctx).catch((err) => {
+    logger.warn({ err, lang }, 'draft-translate: review failed; checked lines kept');
+    return null;
+  })), PARALLEL);
+  const out: Array<[string, string]> = [];
+  batches.forEach((b, k) => b.forEach(([src, tr], j) => {
+    const f = fixes[k];
+    if (!f || !f.has(j)) { out.push([src, tr]); return; }
+    const fix = f.get(j)!.trim();
+    if (fix && acceptable(src, fix, lang)) out.push([src, fix]);
+  }));
+  return out;
+}
+
 async function inParallel<T>(jobs: Array<() => Promise<T>>, limit: number): Promise<T[]> {
   const out: T[] = new Array(jobs.length);
   let next = 0;
@@ -140,7 +251,8 @@ async function inParallel<T>(jobs: Array<() => Promise<T>>, limit: number): Prom
   return out;
 }
 
-/** Translate `lines` (cache first); a line that fails the check twice stays English. */
+/** Translate `lines` (cache first); each attempt is checked (no AI) then reviewed;
+ *  a line that fails twice stays English. */
 export async function translateLines(
   key: string, lines: string[], lang: DraftLang, ctx: Ctx,
 ): Promise<{ lines: string[]; keptEnglish: number }> {
@@ -153,10 +265,12 @@ export async function translateLines(
       logger.warn({ err, lang }, 'draft-translate: batch failed');
       return null;
     })), PARALLEL);
+    const checked: Array<[string, string]> = [];
     batches.forEach((b, i) => b.forEach((src, j) => {
       const out = results[i]?.[j];
-      if (out !== undefined && keepsInvariants(src, out)) known.set(src, out.trim());
+      if (out !== undefined && acceptable(src, out, lang)) checked.push([src, out.trim()]);
     }));
+    for (const [src, tr] of await reviewLines(checked, lang, ctx)) known.set(src, tr);
     todo = todo.filter((l) => !known.has(l));
   }
   return {
@@ -222,7 +336,7 @@ export const draftTranslateService = {
         }
       }
       return kept
-        ? note(out, `${kept} line${kept === 1 ? '' : 's'} stayed in English because the ${name} version changed a figure or a [placeholder]. Please translate ${kept === 1 ? 'it' : 'them'} by hand.`)
+        ? note(out, `${kept} line${kept === 1 ? '' : 's'} stayed in English because the ${name} version changed a figure, a [placeholder] or the meaning. Please translate ${kept === 1 ? 'it' : 'them'} by hand.`)
         : out;
     } catch (err) {
       logger.warn({ err, lang }, 'draft-translate: failed; English kept');

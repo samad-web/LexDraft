@@ -5,8 +5,21 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 // are checked (no AI); HC/SC drafts stay English; charged once per document.
 const calls: string[][] = [];
 let reply: (lines: string[]) => string[] = (lines) => lines.map((l) => `TA:${l}`);
+// The review pass (second model call): pairs in, [{i, fix}] out; [] = all correct.
+type Pair = { i: number; en: string; tr: string };
+const reviews: Pair[][] = [];
+const systems: string[] = [];
+let review: (pairs: Pair[]) => unknown = () => [];
 vi.mock('../../lib/anthropic-client', () => ({
-  claudeComplete: async ({ user }: { user: string }) => {
+  claudeComplete: async ({ system, user }: { system: string; user: string }) => {
+    systems.push(system);
+    if (system.startsWith('You check a translation')) {
+      const pairs = JSON.parse(user) as Pair[];
+      reviews.push(pairs);
+      const r = review(pairs);
+      if (r instanceof Error) throw r;
+      return { text: typeof r === 'string' ? r : JSON.stringify(r), tokensIn: 0, tokensOut: 0 };
+    }
     const lines = JSON.parse(user) as string[];
     calls.push(lines);
     return { text: JSON.stringify(reply(lines)), tokensIn: 0, tokensOut: 0 };
@@ -25,7 +38,8 @@ vi.mock('../engine-client.service', () => ({
 vi.mock('../ai-usage.service', () => ({ aiUsageService: { recordAsync: () => {} } }));
 
 import type { IntakeState } from '@lexdraft/types';
-import { draftTranslateService, englishOnlyForum, keepsInvariants, translateLines } from '../draft-translate.service';
+import { addsHigherCourt, draftTranslateService, englishOnlyForum, keepsInvariants, translateLines } from '../draft-translate.service';
+import { FILING_WORDS } from '../intake.service';
 import { translateCredits } from '../../lib/credit-costs';
 
 const ctx = { firmId: 'f1', userId: 'u1' };
@@ -36,7 +50,9 @@ const state = (lines: string[], matterId = 'm1'): IntakeState => ({
 
 beforeEach(() => {
   calls.length = 0; charges.length = 0; amounts.length = 0; written.length = 0;
+  reviews.length = 0; systems.length = 0;
   reply = (lines) => lines.map((l) => `TA:${l}`);
+  review = () => [];
 });
 
 describe('regional languages', () => {
@@ -96,5 +112,79 @@ describe('regional languages', () => {
     expect(await draftTranslateService.intake(ctx, s, 'EN')).toBe(s);
     expect(await draftTranslateService.intake(ctx, { ...s, status: 'gathering' } as IntakeState, 'TA')).toEqual({ ...s, status: 'gathering' });
     expect(calls).toEqual([]);
+  });
+
+  // ─── 2026-12-26: fixes from the 84-format Tamil test ───────────────────────
+  it('"No. 128 of 2026" may be written 128/2026; a swapped date is still caught', () => {
+    expect(keepsInvariants('I.A. No. 128 of 2026 filed by the 1st respondent', 'இடைமனு எண் 128/2026, 1-வது எதிர்மனுதாரர்')).toBe(true);
+    expect(keepsInvariants('notice dated 05.01.2026', '01.05.2026 தேதியிட்ட அறிவிப்பு')).toBe(false);
+    expect(keepsInvariants('No. 128 of 2026', 'எண் 129/2026')).toBe(false);
+  });
+
+  it('a High Court the English never names is an addition: retried, then English', async () => {
+    expect(addsHigherCourt('IN THE FAMILY COURT, COIMBATORE', 'சென்னை உயர் நீதிமன்றம் அல்ல; குடும்ப நல நீதிமன்றம், Coimbatore', 'TA')).toBe(true);
+    expect(addsHigherCourt('IN THE HIGH COURT OF JUDICATURE AT MADRAS', 'சென்னை உயர் நீதிமன்றம்', 'TA')).toBe(false);
+    expect(addsHigherCourt('IN THE FAMILY COURT, COIMBATORE', 'குடும்ப நல நீதிமன்றம், Coimbatore', 'TA')).toBe(false);
+    reply = (lines) => lines.map((l) => (l.includes('FAMILY COURT') ? `சென்னை உயர் நீதிமன்றம் அல்ல; ${l}` : `TA:${l}`));
+    const out = await draftTranslateService.intake(ctx, state(['IN THE FAMILY COURT, COIMBATORE', '1. The facts.'], 'm-hc'), 'TA');
+    expect(out.draft!.blocks[0]!.text).toBe('IN THE FAMILY COURT, COIMBATORE');
+    expect(out.draft!.blocks[1]!.text).toBe('TA:1. The facts.');
+    expect(out.draftNotes!.join(' ')).toMatch(/1 line stayed in English/);
+  });
+
+  it('the review corrects a line whose meaning changed', async () => {
+    review = (pairs) => pairs.filter((p) => p.en.includes('Custody')).map((p) => ({ i: p.i, fix: '(b) குழந்தையின் பாதுகாவல்: Divya.' }));
+    const out = await translateLines('k-rev', ['(b) Custody: Divya.', '1. Facts.'], 'TA', ctx);
+    expect(out.lines).toEqual(['(b) குழந்தையின் பாதுகாவல்: Divya.', 'TA:1. Facts.']);
+    expect(out.keptEnglish).toBe(0);
+    expect(reviews[0]!.map((p) => p.tr)).toEqual(['TA:(b) Custody: Divya.', 'TA:1. Facts.']);
+  });
+
+  it('a flagged line whose fix breaks a figure is retried, then kept English', async () => {
+    review = (pairs) => pairs.filter((p) => p.en.includes('50,000')).map((p) => ({ i: p.i, fix: 'ரூ. 5,000/-' }));
+    const out = await translateLines('k-rev2', ['2. Rs. 50,000/- was lent.', '3. Facts.'], 'TA', ctx);
+    expect(out.lines).toEqual(['2. Rs. 50,000/- was lent.', 'TA:3. Facts.']);
+    expect(out.keptEnglish).toBe(1);
+    expect(calls.filter((c) => c.includes('2. Rs. 50,000/- was lent.'))).toHaveLength(2);
+  });
+
+  it('a review answered as two arrays is still read; "] [" inside a fix is left alone', async () => {
+    review = () => '[]\n[{"i": 0, "fix": "(b) குழந்தையின் பாதுகாவல்: Divya."}]';
+    const a = await translateLines('k-two', ['(b) Custody: Divya.'], 'TA', ctx);
+    expect(a.lines).toEqual(['(b) குழந்தையின் பாதுகாவல்: Divya.']);
+    review = (pairs) => [{ i: pairs[0]!.i, fix: '[name to be provided] [address to be provided] வசிப்பவர்' }];
+    const b = await translateLines('k-ph', ['[name to be provided] [address to be provided] residing'], 'TA', ctx);
+    expect(b.lines).toEqual(['[name to be provided] [address to be provided] வசிப்பவர்']);
+  });
+
+  it('the word list carries "in favour of" and service of notice', async () => {
+    await translateLines('k-gl3', ['SALE DEED IN FAVOUR OF X'], 'TA', ctx);
+    expect(systems[0]).toMatch(/never ஆதரவாக/);
+    expect(systems[0]).toMatch(/சார்வு/);
+  });
+
+  it('if the review call fails, lines that passed the no-AI checks are kept', async () => {
+    review = () => new Error('model down');
+    const out = await translateLines('k-rev3', ['1. Facts.'], 'TA', ctx);
+    expect(out.lines).toEqual(['TA:1. Facts.']);
+  });
+
+  it('Tamil gets the legal word list in both prompts; a language without one gets none', async () => {
+    await translateLines('k-gl', ['1. Custody of the child.'], 'TA', ctx);
+    expect(systems).toHaveLength(2);
+    for (const sys of systems) expect(sys).toMatch(/வரம்புரை/);
+    systems.length = 0;
+    await translateLines('k-gl2', ['1. Custody of the child.'], 'TE', ctx);
+    expect(systems.some((x) => /வரம்புரை/.test(x))).toBe(false);
+  });
+
+  it('a filing date written in Tamil (or Hindi / Telugu) counts as a filing sentence', () => {
+    expect(FILING_WORDS.test('தாக்கல் 22.12.2026, இடம் சென்னை')).toBe(true);
+    expect(FILING_WORDS.test('தாக்கல் செய்யப்பட்ட நாள் 21.12.2026')).toBe(true);
+    expect(FILING_WORDS.test('दाखिल 21.12.2026')).toBe(true);
+    expect(FILING_WORDS.test('దాఖలు తేదీ 21.12.2026')).toBe(true);
+    expect(FILING_WORDS.test('Filing date 21.12.2026')).toBe(true);
+    expect(FILING_WORDS.test('காசோலை தேதி 10.03.2026')).toBe(false);
+    expect(FILING_WORDS.test('Cheque dated 10.03.2026')).toBe(false);
   });
 });
