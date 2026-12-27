@@ -87,8 +87,14 @@ def tap_label(label, types=("Button", "Link"), last=False, wait=3.0):
 
 
 # 1. First open: the welcome screen.
-subprocess.run(["xcrun", "simctl", "launch", UDID, "in.sirahdigital.difai"], check=False)
+# The app's stdout/stderr carry Capacitor's "[log]/[error]" lines from the page.
+subprocess.run(["xcrun", "simctl", "launch", "--terminate-running-process",
+                f"--stdout={OUT}/app-stdout.txt", f"--stderr={OUT}/app-stderr.txt",
+                UDID, "in.sirahdigital.difai"], check=False)
 time.sleep(25)
+with open(os.path.join(OUT, "system-log.txt"), "w") as f:
+    subprocess.run(["xcrun", "simctl", "spawn", UDID, "log", "show", "--last", "2m", "--style", "compact",
+                    "--predicate", 'process == "App" OR subsystem CONTAINS "WebKit"'], stdout=f, stderr=subprocess.STDOUT, check=False)
 shot("welcome")
 dump("welcome")
 
