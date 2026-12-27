@@ -1,3 +1,4 @@
+import { Capacitor } from '@capacitor/core';
 import { isIosDevice, isStandalone } from '@/lib/ios';
 import { useCallback, useEffect, useState } from 'react';
 import { api } from '@/lib/api';
@@ -8,6 +9,10 @@ import { api } from '@/lib/api';
 
 export type PushState = 'unsupported' | 'ios-install' | 'off' | 'on' | 'blocked' | 'unavailable';
 
+// The Android and iPhone apps never offer web push: the WebView has none, and on
+// the iPhone app the fallback would tell the user to "Add to Home Screen" (a
+// website step) inside the app (owner 2026-12-27: not like a website).
+const nativeApp = () => Capacitor.isNativePlatform();
 const supported = () => typeof window !== 'undefined' && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
 // iPadOS reports itself as a Mac: lib/ios tells them apart (ios-web-app).
 const isIos = () => isIosDevice();
@@ -65,10 +70,11 @@ export async function enablePush(): Promise<PushState> {
 }
 
 export function usePushNotifications() {
-  const [state, setState] = useState<PushState>('off');
+  const [state, setState] = useState<PushState>(() => (nativeApp() ? 'unsupported' : 'off'));
   const [busy, setBusy] = useState(false);
 
   const refresh = useCallback(async () => {
+    if (nativeApp()) { setState('unsupported'); return; }
     if (!supported()) { setState(isIos() && !standalone() ? 'ios-install' : 'unsupported'); return; }
     if (Notification.permission === 'denied') { setState('blocked'); return; }
     const reg = await navigator.serviceWorker.getRegistration('/sw.js');
