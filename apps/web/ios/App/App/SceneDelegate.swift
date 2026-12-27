@@ -24,14 +24,24 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     }
 }
 
-/// Keeps the launch logo on screen until the page has loaded, instead of the
-/// blank white WebView that showed between the launch screen and the app's
-/// own launch animation (owner 2026-12-27: the animation should open the app
-/// on iPhone as on Android). Removed after the first load, or after 8 s.
+/// Keeps the launch logo on screen until the app has drawn its first screen,
+/// instead of the blank white WebView that showed between the launch screen
+/// and the app's own launch animation (owner 2026-12-27: the animation should
+/// open the app on iPhone as on Android). "Drawn" = index.html's boot loader
+/// has been replaced by the app and two frames have been painted since.
+/// The page reporting "loaded" is not enough: on a slow phone WebKit paints
+/// nothing for seconds after that. Removed after at most 10 s whatever happens.
 class DifAiBridgeViewController: CAPBridgeViewController {
     private var cover: UIView?
-    private var loadingObserver: NSKeyValueObservation?
-    private var sawLoading = false
+    private var polling = false
+    private let started = Date()
+
+    private static let readyCheck = """
+        const root = document.getElementById('root');
+        if (!root || !root.firstElementChild || document.getElementById('boot-loader')) return false;
+        await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+        return true;
+        """
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -45,25 +55,31 @@ class DifAiBridgeViewController: CAPBridgeViewController {
         cover.addSubview(logo)
         view.addSubview(cover)
         self.cover = cover
+        poll()
+    }
 
-        loadingObserver = webView?.observe(\.isLoading, options: [.initial, .new]) { [weak self] webView, _ in
-            DispatchQueue.main.async {
-                guard let self = self else { return }
-                if webView.isLoading {
-                    self.sawLoading = true
-                } else if self.sawLoading {
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { self.removeCover() }
-                }
+    private func poll() {
+        guard cover != nil else { return }
+        if Date().timeIntervalSince(started) > 10 { removeCover(); return }
+        guard let webView = webView, !polling else {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) { [weak self] in self?.poll() }
+            return
+        }
+        polling = true
+        webView.callAsyncJavaScript(Self.readyCheck, arguments: [:], in: nil, in: .page) { [weak self] result in
+            guard let self = self else { return }
+            self.polling = false
+            if case .success(let value) = result, (value as? Bool) == true {
+                self.removeCover()
+            } else {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) { [weak self] in self?.poll() }
             }
         }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 8) { [weak self] in self?.removeCover() }
     }
 
     private func removeCover() {
         guard let cover = cover else { return }
         self.cover = nil
-        loadingObserver?.invalidate()
-        loadingObserver = nil
         UIView.animate(withDuration: 0.25, animations: { cover.alpha = 0 }, completion: { _ in cover.removeFromSuperview() })
     }
 }
