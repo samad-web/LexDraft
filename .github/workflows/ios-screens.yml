@@ -62,6 +62,12 @@ jobs:
           xcrun simctl bootstatus "$UDID" -b
           xcrun simctl status_bar "$UDID" override --time "9:41" --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3 || true
 
+      - name: Simulator-only helper that walks through the app (never shipped)
+        env:
+          DEMO_EMAIL: ${{ secrets.DIFAI_DEMO_EMAIL }}
+          DEMO_PASSWORD: ${{ secrets.DIFAI_DEMO_PASSWORD }}
+        run: python3 .github/ios-screens/inject.py apps/web/ios/App/App/public
+
       - name: Build for the simulator
         working-directory: apps/web/ios/App
         run: |
@@ -70,19 +76,7 @@ jobs:
             CODE_SIGNING_ALLOWED=NO -quiet
           xcrun simctl install "$UDID" "$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator/App.app"
 
-      - name: Install idb (taps and typing in the simulator)
-        continue-on-error: true
-        run: |
-          brew tap facebook/fb
-          brew trust facebook/fb || true
-          brew install idb-companion
-          pipx install --python python3.11 fb-idb || pipx install fb-idb
-          idb list-targets | head -5
-
-      - name: Open the app, sign in and take screenshots
-        env:
-          DEMO_EMAIL: ${{ secrets.DIFAI_DEMO_EMAIL }}
-          DEMO_PASSWORD: ${{ secrets.DIFAI_DEMO_PASSWORD }}
+      - name: Open the app and take screenshots
         run: |
           mkdir -p "$RUNNER_TEMP/shots"
           python3 .github/ios-screens/drive.py "$UDID" "$RUNNER_TEMP/shots"
