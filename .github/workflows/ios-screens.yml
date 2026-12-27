@@ -66,8 +66,10 @@ jobs:
           xcrun simctl install "$UDID" "$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator/App.app"
 
       - name: Install idb (taps and typing in the simulator)
+        continue-on-error: true
         run: |
           brew tap facebook/fb
+          brew trust facebook/fb || true
           brew install idb-companion
           pipx install --python python3.11 fb-idb || pipx install fb-idb
           idb list-targets | head -5
