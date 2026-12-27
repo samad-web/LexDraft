@@ -32,9 +32,12 @@ t0 = time.time()
 subprocess.run(["xcrun", "simctl", "launch", "--terminate-running-process",
                 f"--stdout={OUT}/app-stdout.txt", f"--stderr={OUT}/app-stderr.txt",
                 UDID, "in.sirahdigital.difai"], check=False)
+print(f"{time.time() - t0:6.1f}s app launched", flush=True)
 # One video of the whole walk-through (screenshots during recording lag badly
-# on the Intel runners); frames are picked from it afterwards.
-until(140)
+# on the Intel runners); frames are picked from it afterwards. The launch can
+# itself take a minute on a cold runner, so count from when it returned.
+t0 = time.time()
+until(145)
 rec.send_signal(signal.SIGINT)
 try:
     rec.wait(timeout=30)
