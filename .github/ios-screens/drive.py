@@ -86,42 +86,36 @@ def tap_label(label, types=("Button", "Link"), last=False, wait=3.0):
     return True
 
 
-# 1. First open: the welcome screen.
-subprocess.run(["xcrun", "simctl", "launch", UDID, "in.sirahdigital.difai"], check=False)
+def tap_xy(x, y, wait=3.0):
+    idb("ui", "tap", str(x), str(y))
+    time.sleep(wait)
+
+
+# Web content is not in the accessibility tree, so taps go by position
+# (points on a 402x874 iPhone 17 Pro, measured from the same build in WebKit).
+subprocess.run(["xcrun", "simctl", "launch", "--terminate-running-process",
+                f"--stdout={OUT}/app-stdout.txt", f"--stderr={OUT}/app-stderr.txt",
+                UDID, "in.sirahdigital.difai"], check=False)
 time.sleep(25)
 shot("welcome")
-dump("welcome")
-
-# 2. Sign in.
-tap_label(r"^\s*sign in\s*$|sign in")
+tap_xy(201, 750, 4)            # Sign in
 shot("sign-in")
-dump("sign-in")
-email = find(r"email", ("TextField",)) or find(None, ("TextField",))
-if email:
-    tap(email); time.sleep(1)
-    idb("ui", "text", os.environ.get("DEMO_EMAIL", ""))
-pw = find(r"password", ("SecureTextField", "TextField")) or find(None, ("SecureTextField",))
-if pw:
-    tap(pw); time.sleep(1)
-    idb("ui", "text", os.environ.get("DEMO_PASSWORD", ""))
+tap_xy(216, 380, 1.5)          # Email
+idb("ui", "text", os.environ.get("DEMO_EMAIL", ""))
+tap_xy(187, 459, 1.5)          # Password
+idb("ui", "text", os.environ.get("DEMO_PASSWORD", ""))
 time.sleep(1)
 shot("sign-in-filled")
-tap_label(r"^\s*sign in\s*$", last=True, wait=12)
+tap_xy(201, 597, 1)            # Sign in (may be under the keyboard: also press Return)
+idb("ui", "key", "40")
+time.sleep(14)
 shot("after-sign-in")
-
-# 3. AI consent (first time on iOS), then any tour.
-if find(r"agree and continue", ("Button",)):
-    shot("ai-consent")
-    tap_label(r"agree and continue", wait=8)
-for _ in range(3):
-    if not (tap_label(r"^\s*(skip|skip tour|not now|close|got it|later)\s*$", wait=2)):
-        break
+tap_xy(88, 535, 3)             # Skip tour
 shot("home")
-dump("home")
-
-# 4. Each tab.
-for tab in ("Hearings", "Draft", "Cases", "More"):
-    if tap_label(rf"^\s*{tab}\s*$", last=True, wait=5):
-        shot(tab.lower())
-dump("more")
+for name, x in (("hearings", 124), ("draft", 196), ("cases", 268), ("more", 339)):
+    tap_xy(x, 797, 6)
+    shot(name)
+with open(os.path.join(OUT, "system-log.txt"), "w") as f:
+    subprocess.run(["xcrun", "simctl", "spawn", UDID, "log", "show", "--last", "5m", "--style", "compact",
+                    "--predicate", 'process == "App"'], stdout=f, stderr=subprocess.STDOUT, check=False)
 print("done", flush=True)
