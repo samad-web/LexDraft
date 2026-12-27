@@ -42,7 +42,7 @@ describe('iPhone app look', () => {
   });
   it('every rule in ios-app.css is scoped to html.ios-app', () => {
     const css = readFileSync(resolve(__dirname, '../../styles/ios-app.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
-    const selectors = [...css.matchAll(/([^{}]+)\{/g)].flatMap((m) => (m[1] ?? '').split(',').map((s) => s.trim())).filter(Boolean);
+    const selectors = [...css.matchAll(/([^{}]+)\{/g)].flatMap((m) => (m[1] ?? '').split(',').map((s) => s.trim())).filter((s) => s && !s.startsWith('@'));
     expect(selectors.length).toBeGreaterThan(5);
     for (const s of selectors) expect(s.startsWith('html.ios-app')).toBe(true);
   });

@@ -58,3 +58,31 @@ html.ios-app .mobile-nav-item:active {
   opacity: 0.5;
   transition: opacity 0s;
 }
+
+/* Status bar (viewport-fit=cover). The padding for the clock and camera goes
+   on the whole column, not on the topbar, so banners above the topbar (2FA,
+   trial, offline...) start below the clock too. A solid strip stays behind
+   the status bar while the page scrolls under it, and the sticky topbar
+   stops just below it. */
+html.ios-app body::before {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: env(safe-area-inset-top, 0px);
+  background: var(--bg-base);
+  z-index: 40;
+  pointer-events: none;
+}
+html.ios-app .main { padding-top: env(safe-area-inset-top, 0px); }
+html.ios-app .main > .topbar {
+  top: env(safe-area-inset-top, 0px);
+  padding-top: 0;
+  height: 60px;
+}
+@media (max-width: 767px) {
+  html.ios-app .main > .topbar { height: 56px; }
+}
+/* The menu drawer runs full height: its logo starts below the clock. */
+html.ios-app .sidebar { padding-top: env(safe-area-inset-top, 0px); }
