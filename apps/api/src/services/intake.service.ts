@@ -105,6 +105,10 @@ const K_OPEN = '__openDraft';
 const K_LANG = '__draftLanguage';
 const RESERVED = new Set([K_LANG, K_OPEN, K_META, K_LABEL, K_TRANSCRIPT, K_ASKS, K_PENDING, K_SOURCE, K_LAST_EXTRACT_FAILED, K_BNS_CONCORDANCE, K_FORMAT]);
 
+/** A sentence is about FILING (keeps an extracted filing_date): English, or the
+ *  word for filing in Tamil / Hindi / Marathi / Telugu. Indic scripts have no \b. */
+export const FILING_WORDS = /\bfil(?:e|ed|ing)\b|தாக்கல்|दाखिल|दायर|దాఖలు/i;
+
 /** Label suffix for a document with no format here, drafted by open-draft.service. */
 export const OPEN_DRAFT_SUFFIX = ' (open draft)';
 export const isOpenDraftLabel = (label: string): boolean => label.endsWith(OPEN_DRAFT_SUFFIX);
@@ -1484,8 +1488,10 @@ export const intakeService = {
     // extractor otherwise picks up the cheque / notice date ("Date: 10.03.2026" on a
     // complaint filed in April). Keep it only when the sentence it came from is about
     // filing; else date the document today (editable in the panel like any field).
+    // The brief may be typed in an Indian language (regional-languages): Tamil
+    // "தாக்கல்", Hindi/Marathi "दाखिल"/"दायर", Telugu "దాఖలు" also mean filing.
     patch.fields = patch.fields.filter((f) =>
-      f.key !== 'filing_date' || /\bfil(?:e|ed|ing)\b/i.test(f.source ?? ''));
+      f.key !== 'filing_date' || FILING_WORDS.test(f.source ?? ''));
     if (specs.some((f) => f.key === 'filing_date') && !String(state.form.filing_date ?? '').trim()
       && !patch.fields.some((f) => f.key === 'filing_date')) {
       state.form.filing_date = todayIso();
