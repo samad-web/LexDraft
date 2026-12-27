@@ -1,0 +1,89 @@
+# DifAi iPhone app: real iOS Simulator screenshots (2026-12-27).
+#
+# Builds the app for the simulator (no signing), opens it on an iPhone,
+# signs in with the App Review demo account and saves a screenshot of each
+# main screen as the run's "ios-screens" download. Push to screens/ios-*.
+# Secrets: DIFAI_DEMO_EMAIL, DIFAI_DEMO_PASSWORD (never printed).
+
+name: ios-screens
+
+on:
+  push:
+    branches: ['screens/ios-*']
+  workflow_dispatch:
+
+concurrency:
+  group: ios-screens-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  screens:
+    runs-on: macos-15
+    timeout-minutes: 45
+    env:
+      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Use the newest Xcode
+        run: |
+          XC=$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)
+          sudo xcode-select -s "$XC"
+          xcodebuild -version
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Setup pnpm via Corepack
+        run: |
+          corepack enable
+          corepack prepare pnpm@9.12.0 --activate
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Build the app's web files (mobile mode) and copy them into iOS
+        working-directory: apps/web
+        run: |
+          pnpm run build:mobile
+          pnpm exec cap sync ios
+
+      - name: Pick and boot an iPhone simulator
+        run: |
+          UDID=$(xcrun simctl list devices available -j | python3 .github/ios-screens/pick.py)
+          echo "UDID=$UDID" >> "$GITHUB_ENV"
+          xcrun simctl boot "$UDID" || true
+          xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl status_bar "$UDID" override --time "9:41" --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3 || true
+
+      - name: Build for the simulator
+        working-directory: apps/web/ios/App
+        run: |
+          xcodebuild build -project App.xcodeproj -scheme App -configuration Debug \
+            -sdk iphonesimulator -destination "id=$UDID" -derivedDataPath "$RUNNER_TEMP/dd" \
+            CODE_SIGNING_ALLOWED=NO -quiet
+          xcrun simctl install "$UDID" "$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator/App.app"
+
+      - name: Install idb (taps and typing in the simulator)
+        run: |
+          brew tap facebook/fb
+          brew install idb-companion
+          pipx install --python python3.11 fb-idb || pipx install fb-idb
+          idb list-targets | head -5
+
+      - name: Open the app, sign in and take screenshots
+        env:
+          DEMO_EMAIL: ${{ secrets.DIFAI_DEMO_EMAIL }}
+          DEMO_PASSWORD: ${{ secrets.DIFAI_DEMO_PASSWORD }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/shots"
+          python3 .github/ios-screens/drive.py "$UDID" "$RUNNER_TEMP/shots"
+
+      - name: Upload the screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-screens
+          path: ${{ runner.temp }}/shots
+          retention-days: 3
