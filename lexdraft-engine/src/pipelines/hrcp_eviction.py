@@ -133,6 +133,28 @@ _PHRASES = (
                              r"section 4\(2\)|not registered"),
 )
 
+# The same grounds as typed in Tamil (regional-languages, 2026-12-26: a Tamil brief
+# was refused "unknown eviction ground(s)"). Same keys, same order as _PHRASES, so
+# a Tamil ground is classified exactly as its English phrasing would be.
+_PHRASES_TA = (
+    ("tenant_notice_to_quit", r"(காலி\s?செய்வதாக|வெளியேறுவதாக)\s?(அறிவிப்பு|நோட்டீஸ்)"),
+    ("refuses_rent_under_s8", r"பிரிவு\s?8(?![\d(])|நியாய\s?வாடகை|திருத்தப்பட்ட\s?வாடகை"),
+    ("arrears_of_rent", r"வாடகை\S*\s?(பாக்கி|நிலுவை)|"
+                        r"வாடகை\S*\s+(செலுத்த|கொடுக்க|தர)\S*\s?(வில்லை|தவறி)|"
+                        r"வாடகை\S*\s+(செலுத்த|கொடுக்க|தர)(வில்லை|ாமல்|த்\s?தவறி)"),
+    ("parted_with_possession", r"உள்\s?(வாடகை|குத்தகை)|"
+                               r"(வேறொருவர|மூன்றாம்\s?நபர)\S*\s+(ஒப்படை|கொடுத்|விட்)"),
+    ("structural_change", r"கட்டமைப்பு\s?மாற்ற|நிரந்தர(க்)?\s?(கட்டுமான|கட்டட|அமைப்பு)"),
+    ("misuse", r"தவறாக(ப்)?\s?பயன்படுத்|தவறான\s?பயன்பா|தொல்லை"),
+    ("change_of_land_use", r"நில(ப்)?\s?பயன்பா"),
+    ("repairs_rebuilding", r"பழுது|இடித்து|மறு\s?கட்டு|மீண்டும்\s?கட்ட|புதிதாக(க்)?\s?கட்ட"),
+    ("own_occupation", r"சொந்த(த்)?\s?(உபயோக|பயன்|தேவை|வியாபார|தொழில்|குடியிருப்பு)|"
+                       r"(உண்மையான|நேர்மையான)\s?தேவை|"
+                       r"(மகன்|மகள்|மனைவி|கணவர்|குடும்ப)\S*[^.;]*(தேவை|வேண்டும்)"),
+    ("no_written_agreement", r"(எழுத்துப்பூர்வ|எழுத்து\s?மூல)\S*\s?(வாடகை\s?|குத்தகை\s?)?ஒப்பந்தம்\s?(எதுவும்\s?)?இல்லை|"
+                             r"ஒப்பந்தம்\s?பதிவு\s?செய்யப்படவில்லை"),
+)
+
 
 def classify_ground(text: str) -> Optional[str]:
     """The s.21(2) ground key for a known key or a common free-text phrasing
@@ -140,8 +162,9 @@ def classify_ground(text: str) -> Optional[str]:
     t = text.strip()
     if t in GROUNDS:
         return t
+    ta = dict(_PHRASES_TA)
     for key, pat in _PHRASES:
-        if re.search(pat, t, re.I):
+        if re.search(pat, t, re.I) or re.search(ta[key], t):
             return key
     return None
 
