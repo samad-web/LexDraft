@@ -24,6 +24,7 @@ import { auditService } from '../services/audit.service';
 import { creditService } from '../services/credit.service';
 import { analyticsRefreshService } from '../services/analytics-refresh.service';
 import { demoRequestsService, DEMO_STATUSES } from '../services/demo-requests.service';
+import { demoBookingService, WEEKDAYS } from '../services/demo-booking.service';
 
 export const adminRouter: Router = Router();
 rejectNonUuidParams(adminRouter, 'id', 'userId');
@@ -477,6 +478,29 @@ const GrantSuperadmin = z.union([
 ]);
 
 // ---- demo requests (landing "Get a demo" form) ----------------------------
+
+// DifAi's own demo booking (owner 2026-12-27): connect the Google Calendar,
+// set the demo hours and length.
+const HourRange = z.tuple([z.string().regex(/^\d\d:\d\d$/), z.string().regex(/^\d\d:\d\d$/)]);
+const DemoCalendarSettings = z.object({
+  hours: z.object(Object.fromEntries(WEEKDAYS.map((w) => [w, z.array(HourRange).max(6)])) as Record<(typeof WEEKDAYS)[number], z.ZodArray<typeof HourRange>>).strict(),
+  minutes: z.number().int(),
+}).strict();
+adminRouter.get('/demo-calendar', async (_req, res, next) => {
+  try { res.json(await demoBookingService.status()); } catch (err) { next(err); }
+});
+adminRouter.post('/demo-calendar/connect', async (req, res, next) => {
+  try { res.json({ url: demoBookingService.connectUrl(actor(req).id) }); } catch (err) { next(err); }
+});
+adminRouter.put('/demo-calendar/settings', async (req, res, next) => {
+  try {
+    const body = DemoCalendarSettings.parse(req.body);
+    res.json(await demoBookingService.updateSettings(body as never, actor(req).id));
+  } catch (err) { next(err); }
+});
+adminRouter.delete('/demo-calendar', async (req, res, next) => {
+  try { await demoBookingService.disconnect(actor(req).id); res.json({ ok: true }); } catch (err) { next(err); }
+});
 
 adminRouter.get('/demo-requests', async (_req, res, next) => {
   try { res.json({ items: await demoRequestsService.list() }); } catch (err) { next(err); }

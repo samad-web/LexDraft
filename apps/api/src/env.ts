@@ -190,6 +190,11 @@ const Schema = z.object({
    *  separated (web client first; add the Android client id when the native
    *  app gets Google sign-in). Blank disables Google sign-in. */
   GOOGLE_CLIENT_IDS: z.string().optional().default(''),
+  /** Demo booking on the owner's Google Calendar (owner 2026-12-27): the web
+   *  OAuth client's secret (same client as GOOGLE_CLIENT_IDS' first id unless
+   *  GOOGLE_CALENDAR_CLIENT_ID is set). Blank = the Google embed stays. */
+  GOOGLE_CALENDAR_CLIENT_ID: z.string().optional().default(''),
+  GOOGLE_CALENDAR_CLIENT_SECRET: z.string().optional().default(''),
   /** Razorpay (self-serve plan upgrades). Blank key = online payment off; the
    *  plan page says so instead of offering checkout. rzp_test_ keys are ignored
    *  in production so a test card can never unlock a paid plan there. */

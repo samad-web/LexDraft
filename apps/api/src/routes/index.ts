@@ -43,6 +43,7 @@ import { firmRouter } from './firm.routes';
 import { invitationsRouter } from './invitations.routes';
 import { webhooksRouter } from './webhooks.routes';
 import { adminRouter } from './admin.routes';
+import { demoRouter } from './demo.routes';
 import { clausesRouter } from './clauses.routes';
 import { clientsRouter } from './clients.routes';
 import { leadsRouter } from './leads.routes';
@@ -128,6 +129,8 @@ apiRouter.get('/ready', async (_req, res) => {
 
 // Public.
 apiRouter.use('/auth', authRouter);
+// DifAi's own demo booking page (public; owner 2026-12-27).
+apiRouter.use('/demo', demoRouter);
 apiRouter.use('/webhooks', webhooksRouter);
 
 // Public market-research questionnaire (Legal_AI_Survey.md + lexdraft-survey.md).

@@ -1,4 +1,7 @@
-import { useState, type FormEvent } from 'react';
+import { useCallback, useState, type FormEvent } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { api } from '@/lib/api';
+import { DemoBooker } from '@/components/demo/DemoBooker';
 import { TermsAgree } from '@/components/TermsConsent';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useGoogleSignUp } from '@/hooks/useAuth';
@@ -11,7 +14,8 @@ import { DEMO_CALENDAR_EMBED_URL, DEMO_CALENDAR_URL } from '@/lib/demo-calendar'
 /**
  * SignupView — the new landing-funnel destination at `/signup?intent=…`.
  *
- *   intent=demo  → DemoBookingScreen  (the Google Calendar booking page, embedded)
+ *   intent=demo  → DemoBookingScreen  (DifAi's own booker on the owner's Google
+ *                                      Calendar; Google's booking page if not connected)
  *   intent=trial → SignupFormCard     (plan + payment at /onboarding, pricing v4)
  *   intent=paid  → AccountSignupForm  (same fields; lands on plan_status='active'
  *                                      so billing/checkout can flow later)
@@ -78,7 +82,7 @@ export function SignupView(): JSX.Element {
           padding: '48px 20px 96px',
         }}
       >
-        <div className="signup-shell" style={{ width: '100%', maxWidth: intent === 'demo' ? 760 : 520 }}>
+        <div className="signup-shell" style={{ width: '100%', maxWidth: intent === 'demo' ? 1080 : 520 }}>
           {intent === 'demo'  && <DemoBookingScreen />}
           {intent === 'trial' && <SignupFormCard intent="trial" />}
           {intent === 'paid'  && <SignupFormCard intent="paid" />}
@@ -89,17 +93,32 @@ export function SignupView(): JSX.Element {
 }
 
 // ---------------------------------------------------------------------------
-// Demo booking (intent=demo): the owner's Google Calendar booking page,
-// embedded. Google collects the visitor's details, books the slot and emails
-// the Meet link; the booking lands on the owner's calendar.
+// Demo booking (intent=demo). Since 2026-12-27 DifAi's own booker (free times
+// from the owner's Google Calendar, Meet link emailed by Google). Until the
+// calendar is connected in the admin, or if Google stops answering, the
+// owner's Google booking page is embedded instead.
 // ---------------------------------------------------------------------------
 
 function DemoBookingScreen(): JSX.Element {
+  const status = useQuery({
+    queryKey: ['demo', 'status'],
+    queryFn: () => api.get<{ enabled: boolean; minutes: number }>('/demo/status'),
+    staleTime: 60_000,
+    retry: 1,
+  });
+  const [failed, setFailed] = useState(false);
+  const onUnavailable = useCallback(() => setFailed(true), []);
+  if (status.isLoading) return <div className="db-shell" aria-busy="true" style={{ opacity: 0.4 }} />;
+  if (status.data?.enabled && !failed) return <DemoBooker minutes={status.data.minutes} onUnavailable={onUnavailable} />;
+  return <GoogleDemoBooking />;
+}
+
+function GoogleDemoBooking(): JSX.Element {
   // On a phone Google stacks the month above the time slots: give the frame
   // room for both so visitors don't scroll inside it.
   const narrow = typeof window !== 'undefined' && window.innerWidth < 700;
   return (
-    <div>
+    <div style={{ maxWidth: 760, margin: '0 auto' }}>
       <div className="eyebrow" style={{ marginBottom: 8 }}>See DifAi</div>
       <h1 className="heading-xl" style={{ marginBottom: 8 }}>Book a guided demo</h1>
       <p className="lede" style={{ color: 'var(--text-secondary)', marginBottom: 24 }}>

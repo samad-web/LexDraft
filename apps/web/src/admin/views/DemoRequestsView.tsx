@@ -2,12 +2,13 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Skeleton } from '@lexdraft/ui';
 import { api } from '@/lib/api';
 import { useUIStore } from '@/store/ui';
+import { DemoCalendarPanel } from './DemoCalendarPanel';
 
 // =============================================================================
-// Demo requests sent through the old "Get a demo" form (api:
-// demo-requests.service). Since 2026-12-24 /signup?intent=demo embeds the
-// owner's Google Calendar booking page instead, so new bookings land in
-// Google Calendar. Sales moves each request along: new -> contacted ->
+// Demo requests (api: demo-requests.service): the old "Get a demo" form,
+// and since 2026-12-27 bookings made on DifAi's own booking page (type
+// 'schedule', with the time and Meet link). The panel above connects that
+// page to Google Calendar. Sales moves each request along: new -> contacted ->
 // demoed -> won | lost.
 // =============================================================================
 
@@ -30,7 +31,7 @@ const STATUS_LABEL: Record<DemoStatus, string> = {
   new: 'New', contacted: 'Contacted', demoed: 'Demo done', won: 'Won', lost: 'Lost',
 };
 const TYPE_LABEL: Record<DemoRequestRow['demoType'], string> = {
-  contact: 'Call back', schedule: 'Booked via calendar',
+  contact: 'Call back', schedule: 'Booked a demo',
 };
 const KEY = ['admin', 'demo-requests'];
 const dateTimeFmt = new Intl.DateTimeFormat('en-IN', {
@@ -64,11 +65,13 @@ export function DemoRequestsView() {
         <div className="eyebrow" style={{ marginBottom: 8 }}>Clients &amp; users · Demo requests</div>
         <h1 className="display-md">Demo requests</h1>
         <p className="muted" style={{ fontSize: 13, marginTop: 8, maxWidth: 680, lineHeight: 1.55 }}>
-          New demo bookings now go straight to your Google Calendar (the “DifAi demo” booking page), with
-          the Meet link. This list keeps the requests sent through the old form, newest first.
+          Demo bookings go on your Google Calendar with a Meet link. Bookings made on DifAi’s own booking page
+          also appear here, with the old form’s requests, newest first.
           {!isLoading && !isError && <> {fresh === 0 ? 'Nothing new.' : `${fresh} new, not contacted yet.`}</>}
         </p>
       </header>
+
+      <DemoCalendarPanel />
 
       <section className="card" style={{ padding: 0, overflowX: 'auto' }}>
         {isLoading ? (
