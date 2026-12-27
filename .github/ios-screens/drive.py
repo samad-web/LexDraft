@@ -5,7 +5,7 @@ environment. Every step is best effort: a step that can't find its button
 saves the accessibility tree and carries on, so one miss still leaves the
 other screenshots.
 """
-import json, os, re, subprocess, sys, time
+import json, os, re, signal, subprocess, sys, time
 
 UDID, OUT = sys.argv[1], sys.argv[2]
 n = 0
@@ -93,10 +93,22 @@ def tap_xy(x, y, wait=3.0):
 
 # Web content is not in the accessibility tree, so taps go by position
 # (points on a 402x874 iPhone 17 Pro, measured from the same build in WebKit).
+# Record the launch: the DifAi launch animation (components/Splash.tsx).
+rec = subprocess.Popen(["xcrun", "simctl", "io", UDID, "recordVideo", "--codec=h264", "--force",
+                        os.path.join(OUT, "launch.mp4")])
+time.sleep(2)
 subprocess.run(["xcrun", "simctl", "launch", "--terminate-running-process",
                 f"--stdout={OUT}/app-stdout.txt", f"--stderr={OUT}/app-stderr.txt",
                 UDID, "in.sirahdigital.difai"], check=False)
-time.sleep(25)
+time.sleep(2.2)
+shot("launch-animation")
+time.sleep(8)
+rec.send_signal(signal.SIGINT)
+try:
+    rec.wait(timeout=20)
+except Exception:
+    rec.kill()
+time.sleep(13)
 shot("welcome")
 tap_xy(201, 750, 4)            # Sign in
 shot("sign-in")
