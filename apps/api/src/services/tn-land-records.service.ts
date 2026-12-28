@@ -661,7 +661,9 @@ export async function loadSubdivisions(sessionId: string, userId: string, survey
   const cfg = LAND_SERVICES[s.service];
   if (cfg.form !== 'rural') throw new LandRecordsError(400, 'This service takes the sub division as text.');
   const from = s.dialogs.length;
-  if (landType) await applyLandType(s, landType);
+  // The site's loadsubdvnno() reads landtype radio — ensure one is selected.
+  // Default to Rural when the caller didn't specify.
+  await applyLandType(s, landType ?? 'R');
   if (s.service === 'patta') {
     await s.page.evaluate(() => {
       const r = document.querySelector('input[name="viewOpt"][value="sur"]');
@@ -669,25 +671,30 @@ export async function loadSubdivisions(sessionId: string, userId: string, survey
     });
   }
   // Set the value and call the site's own loadsubdvnno() directly.
-  const apiError = await s.page.evaluate(async (surveyNo: string) => {
+  const result = await s.page.evaluate(async (surveyNo: string) => {
     const el = document.getElementById('surveyno') as any;
     if (el) el.value = surveyNo;
     const sub = document.getElementById('subdvnno') as any;
     if (sub) { sub.innerHTML = ''; sub.append(Object.assign(document.createElement('option'), { value: '', textContent: 'Select' })); }
     if (typeof (window as any).loadsubdvnno === 'function') {
-      try { await (window as any).loadsubdvnno(); return null; }
-      catch (e: any) { return e?.message ?? 'loadsubdvnno failed'; }
+      try {
+        await (window as any).loadsubdvnno();
+        const opts = [...(document.querySelectorAll('#subdvnno option') as Iterable<{ value: string; textContent: string }>)]
+          .filter((o: any) => o.value && o.value !== '00')
+          .map((o: any) => ({ value: o.value, label: (o.textContent ?? '').replace(/\s+/g, ' ').trim() }));
+        return { error: null, count: opts.length };
+      } catch (e: any) { return { error: e?.message ?? 'loadsubdvnno failed', count: 0 }; }
     }
-    return 'loadsubdvnno not found';
+    return { error: 'loadsubdvnno not found', count: 0 };
   }, surveyNo.trim());
-  if (apiError === 'loadsubdvnno not found') {
-    // Fallback: trigger change event and wait for options the old way.
+  logger.info({ service: s.service, surveyNo, landType: landType ?? 'R(default)', optionCount: result.count, err: result.error }, 'tn-land: loadsubdvnno result');
+  if (result.error === 'loadsubdvnno not found') {
     await setField(s.page, RURAL_SURVEY_ID, surveyNo.trim());
     const options = await waitForOptions(s.page, RURAL_SUBDIV_ID, 'subdiv');
     const msg = lastDialog(s, from);
     return { next: null, options, ...(msg ? { message: msg } : {}) };
   }
-  if (apiError) logger.warn({ err: apiError }, 'tn-land: loadsubdvnno error');
+  if (result.error) logger.warn({ err: result.error }, 'tn-land: loadsubdvnno error');
   const options = await readOptions(s.page, RURAL_SUBDIV_ID);
   const msg = lastDialog(s, from);
   return { next: null, options, ...(msg ? { message: msg } : {}) };
