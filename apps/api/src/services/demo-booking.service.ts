@@ -11,6 +11,7 @@
  * emails the invite). Settings: platform_settings['demo_booking']; the
  * refresh token is encrypted with FIELD_ENCRYPTION_KEY.
  */
+import { salesHooks } from './sales/pipeline.service';
 import crypto from 'node:crypto';
 import jwt from 'jsonwebtoken';
 import { db } from '../db/client';
@@ -359,6 +360,7 @@ export const demoBookingService = {
         throw err;
       });
       slotCache = null;
+      salesHooks.demoBooked(saved.id); // the lead moves to Demo booked (sales-pipeline.md)
 
       let meetUrl: string | null = null;
       if (token) {

@@ -1,6 +1,6 @@
 # Feature: WhatsApp nurture for new sign-ups (1 week)
 
-Status: built 2026-12-16 on branch feat/whatsapp-nurture. Migration 0132 (0131 is taken by deploy/came-from-20261216).
+Status: **REPLACED 2026-12-28 by sales-pipeline.md** (migration 0135 drops its tables; it never sent a message). Was: built 2026-12-16 on branch feat/whatsapp-nurture. Migration 0132 (0131 is taken by deploy/came-from-20261216).
 
 ## Purpose
 - Owner 2026-12-16: "to follow up the organic leads, we need to do the WhatsApp nurturing ... set that flow in my super admin dashboard ... nurture them for 1 week for each client."

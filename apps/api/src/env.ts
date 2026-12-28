@@ -280,6 +280,10 @@ const Schema = z.object({
    *  reminders (app-handoff-and-renewal-reminders.md). Empty = not sent. */
   WHATSAPP_PLAN_ACTIVE_TEMPLATE: z.string().optional().default(''),
   WHATSAPP_RENEWAL_TEMPLATE: z.string().optional().default(''),
+  /** Signing secret of the Wasi webhook (message.received, message.status) at
+   *  /api/webhooks/wasi (sales-pipeline.md). Blank = the webhook is refused,
+   *  so replies and STOP are not read. A secret: /etc/lexdraft/secrets.env. */
+  WASI_WEBHOOK_SECRET: z.string().optional().default(''),
 
   /** Per-provider HMAC-SHA256 webhook secrets. Each provider stamps a
    *  hex digest of the raw body in the `x-signature` header (or a

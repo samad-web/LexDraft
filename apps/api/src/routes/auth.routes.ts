@@ -12,10 +12,11 @@ import { normalizePhone, phoneOtpService } from '../services/phone-otp.service';
 import { cleanCameFrom } from '../lib/came-from';
 
 /** IP + user agent stored with the sign-up consent record. */
-const consentMeta = (req: Request, whatsappUpdates?: boolean) => ({
-  ip: req.ip ?? null, userAgent: req.get('user-agent')?.slice(0, 512) ?? null, whatsappUpdates: whatsappUpdates === true,
+const consentMeta = (req: Request) => ({
+  ip: req.ip ?? null, userAgent: req.get('user-agent')?.slice(0, 512) ?? null,
 });
-/** The optional, unticked "setup tips on WhatsApp" box (whatsapp-nurture.md). */
+/** The old "setup tips on WhatsApp" box (removed with the nurture flow,
+ *  sales-pipeline.md). Older app builds still send it: accepted and ignored. */
 const whatsappUpdates = z.boolean().optional();
 
 /** First visit's source from the browser; malformed parts are dropped, never refused. */
@@ -150,7 +151,7 @@ authRouter.post('/sign-up', signUpLimiter, async (req, res, next) => {
       throw new ForbiddenError('Create your account with Google.', { code: 'password_signup_disabled' });
     }
     const body = SignUp.parse(req.body);
-    res.status(201).json(await authService.signUp(body, consentMeta(req, body.whatsappUpdates)));
+    res.status(201).json(await authService.signUp(body, consentMeta(req)));
   } catch (err) {
     next(err);
   }
@@ -246,7 +247,7 @@ authRouter.post('/signup/email/start', otpSendLimiter, async (req, res, next) =>
 authRouter.post('/signup/email/complete', signUpLimiter, async (req, res, next) => {
   try {
     const body = EmailSignupComplete.parse(req.body);
-    res.status(201).json(await authService.completeEmailSignup(body, consentMeta(req, body.whatsappUpdates)));
+    res.status(201).json(await authService.completeEmailSignup(body, consentMeta(req)));
   } catch (err) {
     next(err);
   }
@@ -264,7 +265,7 @@ authRouter.post('/google/connect', requireAuth, signInLimiter, async (req, res, 
 authRouter.post('/google/sign-up', signUpLimiter, async (req, res, next) => {
   try {
     const body = GoogleSignUp.parse(req.body);
-    res.status(201).json(await authService.googleSignUp(body, consentMeta(req, body.whatsappUpdates)));
+    res.status(201).json(await authService.googleSignUp(body, consentMeta(req)));
   } catch (err) {
     next(err);
   }

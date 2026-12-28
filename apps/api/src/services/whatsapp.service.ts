@@ -135,7 +135,72 @@ async function templateViaWasi(phone: string, template: string, params: Record<s
   }
 }
 
+/** A sales message (sales-pipeline.md): free text or reply buttons inside the
+ *  24-hour window, a named-param template outside it. */
+export type SalesWhatsApp =
+  | { type: 'text'; body: string }
+  | { type: 'buttons'; body: string; buttons: string[] }
+  | { type: 'template'; template: string; params: Record<string, string> };
+
+/** Wasi refused a free-form message: more than 24 hours since the customer wrote. */
+export class WindowClosedError extends Error {}
+
+async function salesViaWasi(phone: string, msg: SalesWhatsApp, idempotencyKey: string): Promise<{ id: string | null; wamid: string | null }> {
+  if (!env.WASI_API_KEY || !env.WASI_CLIENT_ID) throw new Error('WhatsApp (Wasi) is not configured');
+  const to = phone.replace(/^\+/, '');
+  const payload = msg.type === 'text' ? { type: 'text', body: msg.body }
+    : msg.type === 'buttons' ? { type: 'interactive', body: msg.body, buttons: msg.buttons.map((title, i) => ({ id: `b${i}`, title })) }
+    : { type: 'template', template: msg.template, params: msg.params };
+  const res = await fetch(`${env.WASI_API_BASE_URL.replace(/\/$/, '')}/api/v1/messages`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${env.WASI_API_KEY}`, 'Content-Type': 'application/json', 'Idempotency-Key': idempotencyKey },
+    body: JSON.stringify({ client_id: env.WASI_CLIENT_ID, to, ...payload }),
+    signal: AbortSignal.timeout(20_000),
+  });
+  if (!res.ok) {
+    const detail = (await res.text().catch(() => '')).slice(0, 300);
+    if (res.status === 409 && detail.includes('session_window_closed')) throw new WindowClosedError('More than 24 hours since the customer last wrote: only an approved template can be sent.');
+    throw new Error(`Wasi ${res.status}: ${detail}`);
+  }
+  // 201 sent, or 202 queued (Wasi retries it itself: never resend).
+  const j = (await res.json().catch(() => ({}))) as { id?: string; meta_message_id?: string };
+  return { id: j.id ?? null, wamid: j.meta_message_id ?? null };
+}
+
 export const whatsappService = {
+  /** Sends a sales message. Returns Wasi's ids; throws with the reason. */
+  async sendSales(phone: string, msg: SalesWhatsApp, idempotencyKey: string): Promise<{ id: string | null; wamid: string | null }> {
+    if (env.WHATSAPP_PROVIDER === 'wasi') return salesViaWasi(phone, msg, idempotencyKey);
+    if (env.WHATSAPP_PROVIDER === 'console' && !env.isProd) {
+      logger.info({ last4: phone.slice(-4), type: msg.type }, 'whatsapp(console): sales message - not actually sent');
+      return { id: null, wamid: null };
+    }
+    throw new Error(`Sales messages are not supported for provider ${env.WHATSAPP_PROVIDER}`);
+  },
+
+  /** Templates on the Wasi account, with the named params each one takes. */
+  async listTemplates(): Promise<Array<{ name: string; status: string; category: string | null; language: string | null; body: string | null; params: string[] }>> {
+    if (env.WHATSAPP_PROVIDER !== 'wasi' || !env.WASI_API_KEY) return [];
+    const res = await fetch(`${env.WASI_API_BASE_URL.replace(/\/$/, '')}/api/v1/templates`, {
+      headers: { Authorization: `Bearer ${env.WASI_API_KEY}` },
+      signal: AbortSignal.timeout(10_000),
+    });
+    if (!res.ok) throw new Error(`Wasi ${res.status}: could not list templates`);
+    const j = (await res.json().catch(() => ({}))) as unknown;
+    const list = (Array.isArray(j) ? j : ((j as { data?: unknown[]; templates?: unknown[] }).data ?? (j as { templates?: unknown[] }).templates ?? [])) as Array<Record<string, unknown>>;
+    return list.map((t) => {
+      const body = typeof t.body === 'string' ? t.body : null;
+      const examples = t.bodyParamExamples && typeof t.bodyParamExamples === 'object' ? Object.keys(t.bodyParamExamples as object) : [];
+      const inBody = body ? [...body.matchAll(/\{\{\s*([\w]+)\s*\}\}/g)].map((m) => m[1]!) : [];
+      return {
+        name: String(t.name ?? ''), status: String(t.status ?? ''),
+        category: typeof t.category === 'string' ? t.category : null,
+        language: typeof t.language === 'string' ? t.language : null,
+        body, params: [...new Set([...examples, ...inBody])],
+      };
+    }).filter((t) => t.name);
+  },
+
   /** Sends the code. Returns the provider's message id when it can be
    *  checked later (Wasi), else null. Throws not_on_whatsapp when WhatsApp
    *  reports the number undeliverable within a few seconds. */

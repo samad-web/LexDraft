@@ -1,0 +1,218 @@
+import { Router, type Request } from 'express';
+import { z } from 'zod';
+import { rejectNonUuidParams } from '../middleware/validate';
+import { auditService } from '../services/audit.service';
+import { STAGE_KEYS } from '../lib/sales/stages';
+import { ACCOUNT_TYPES, SOURCES, TEMPERATURES } from '../lib/sales/rules';
+import * as pipeline from '../services/sales/pipeline.service';
+import * as admin from '../services/sales/admin.service';
+import { readSettings } from '../services/sales/messaging';
+import { stopRun } from '../services/sales/flows.engine';
+import { ensureDefaults } from '../services/sales/defaults';
+
+/**
+ * Sales pipeline, automations and WhatsApp flows, superadmin only
+ * (build-docs/features/sales-pipeline.md). Mounted at /admin/sales behind
+ * requireAuth + requireSuperadmin in routes/index.ts; no auth of its own.
+ */
+export const adminSalesRouter: Router = Router();
+rejectNonUuidParams(adminSalesRouter, 'id');
+
+type Handler = (req: Request) => Promise<unknown>;
+/** The :id path param (a uuid: rejectNonUuidParams checks it first). */
+const idOf = (req: Request) => String(req.params.id);
+const actor = (req: Request) => ({ id: req.user!.id, email: req.user!.email });
+const audit = (req: Request, action: Parameters<typeof auditService.write>[0]['action'], targetId?: string, payload?: object) =>
+  auditService.write({ actorUserId: req.user!.id, actorEmail: req.user!.email, action, targetType: 'platform', targetId, payload });
+
+function on(method: 'get' | 'post' | 'patch' | 'delete', path: string, handler: Handler) {
+  adminSalesRouter[method](path, async (req, res, next) => {
+    try {
+      const out = await handler(req);
+      if (out === undefined) res.status(204).end(); else res.json(out);
+    } catch (err) { next(err); }
+  });
+}
+
+const Phone = z.string().trim().min(8).max(24);
+const Money = z.number().min(0).max(10_000_000).nullable();
+const LeadInput = z.object({
+  name: z.string().trim().min(2).max(120),
+  phone: Phone,
+  email: z.string().trim().email().max(200).nullish(),
+  city: z.string().trim().max(80).nullish(),
+  source: z.enum(SOURCES as [string, ...string[]]).optional(),
+  accountType: z.enum(ACCOUNT_TYPES as [string, ...string[]]).nullish(),
+  temperature: z.enum(TEMPERATURES as [string, ...string[]]).optional(),
+  value: Money.optional(),
+  assignedToId: z.string().uuid().nullish(),
+  note: z.string().max(2000).nullish(),
+}).strict();
+const LeadPatch = LeadInput.omit({ phone: true }).partial().extend({
+  nextFollowUpAt: z.string().datetime().nullish(),
+  messageOptIn: z.boolean().optional(),
+}).strict();
+
+// ---- meta + settings ----------------------------------------------------------
+
+on('get', '/meta', async () => { await ensureDefaults(); return admin.meta(); });
+on('get', '/settings', () => readSettings());
+on('patch', '/settings', async (req) => {
+  const patch = z.object({ sendMode: z.enum(['simulated', 'live']) }).strict().parse(req.body);
+  const out = await admin.updateSettings(patch, actor(req));
+  await audit(req, 'sales.settings.update', undefined, patch);
+  return out;
+});
+
+// ---- board + leads ------------------------------------------------------------
+
+on('get', '/board', (req) => pipeline.getBoard({ assignedToId: req.query.mine === '1' ? req.user!.id : null }));
+on('get', '/leads', (req) => pipeline.searchLeads(z.string().max(100).catch('').parse(req.query.q), Number(req.query.limit) || 50));
+on('post', '/leads', async (req) => {
+  const lead = await pipeline.createLead(LeadInput.parse(req.body) as never, req.user!.id);
+  await audit(req, 'sales.lead.create', lead.id);
+  return lead;
+});
+on('get', '/leads/:id', (req) => pipeline.leadDetail(idOf(req)));
+on('patch', '/leads/:id', async (req) => {
+  const patch = LeadPatch.parse(req.body);
+  const lead = await pipeline.updateLead(idOf(req), patch as never, req.user!.id);
+  await audit(req, 'sales.lead.update', lead.id, { fields: Object.keys(patch) });
+  return lead;
+});
+on('delete', '/leads/:id', async (req) => {
+  await pipeline.deleteLead(idOf(req));
+  await audit(req, 'sales.lead.delete', idOf(req));
+});
+on('post', '/leads/:id/stage', async (req) => {
+  const b = z.object({ stage: z.enum(STAGE_KEYS), lostReason: z.string().max(500).nullish(), dealValue: z.number().positive().nullish() }).strict().parse(req.body);
+  const lead = await pipeline.moveStage({ leadId: idOf(req), to: b.stage, actorId: req.user!.id, lostReason: b.lostReason, dealValue: b.dealValue });
+  await audit(req, 'sales.stage', lead.id, { stage: b.stage });
+  return lead;
+});
+on('post', '/leads/:id/contact', (req) =>
+  pipeline.logContact(idOf(req), z.object({ note: z.string().max(2000).default('') }).parse(req.body ?? {}).note, req.user!.id));
+on('post', '/leads/:id/notes', async (req) => {
+  await pipeline.addNote(idOf(req), z.object({ note: z.string().trim().min(1).max(2000) }).parse(req.body).note, req.user!.id);
+});
+on('post', '/leads/:id/messages', async (req) => {
+  const b = z.object({ templateKey: z.string().max(60).nullish(), text: z.string().trim().max(1024).nullish() })
+    .refine((v) => !!v.templateKey || !!v.text, 'Choose a template or write a message').parse(req.body);
+  const out = await pipeline.sendManual(idOf(req), b, req.user!.id);
+  await audit(req, 'sales.message.send', idOf(req), { template: b.templateKey ?? null });
+  return out;
+});
+on('post', '/leads/:id/flows', async (req) => {
+  const { flowId } = z.object({ flowId: z.string().uuid() }).parse(req.body);
+  const out = await admin.startFlowFor(flowId, [idOf(req)], actor(req));
+  await audit(req, 'sales.flow.start', flowId, { leads: 1, started: out.started });
+  return out;
+});
+
+// ---- tasks, notifications, runs -------------------------------------------------
+
+on('get', '/tasks', (req) => pipeline.listTasks({ assignedToId: req.query.mine === '1' ? req.user!.id : null, includeDone: req.query.done === '1' }));
+on('patch', '/tasks/:id', async (req) => {
+  await pipeline.setTaskDone(idOf(req), z.object({ done: z.boolean() }).strict().parse(req.body).done);
+});
+on('get', '/notifications', (req) => admin.listNotifications(req.user!.id));
+on('post', '/notifications/read', async (req) => {
+  const b = z.object({ ids: z.union([z.array(z.string().uuid()).max(200), z.literal('all')]) }).parse(req.body);
+  await admin.markNotificationsRead(req.user!.id, b.ids);
+});
+on('get', '/runs', (req) => pipeline.listRuns({ flowId: z.string().uuid().optional().catch(undefined).parse(req.query.flowId), limit: 200 }));
+on('get', '/runs/:id/steps', (req) => admin.runSteps(idOf(req)));
+on('post', '/runs/:id/stop', async (req) => {
+  const ok = await stopRun(idOf(req), `Stopped by ${req.user!.email}`);
+  await audit(req, 'sales.flow.stop', idOf(req));
+  return { stopped: ok };
+});
+
+// ---- automations ------------------------------------------------------------------
+
+on('get', '/automations', async () => { await ensureDefaults(); return admin.listRules(); });
+on('post', '/automations', async (req) => {
+  const rule = await admin.createRule(z.record(z.unknown()).parse(req.body));
+  await audit(req, 'sales.rule.create', rule.id, { name: rule.name });
+  return rule;
+});
+on('get', '/automations/:id/reach', async (req) => ({ leads: await admin.ruleReach(idOf(req)) }));
+on('patch', '/automations/:id', async (req) => {
+  const patch = z.record(z.unknown()).parse(req.body);
+  const rule = await admin.updateRule(idOf(req), patch);
+  await audit(req, 'sales.rule.update', rule.id, { fields: Object.keys(patch), active: rule.active });
+  return rule;
+});
+on('delete', '/automations/:id', async (req) => {
+  await admin.deleteRule(idOf(req));
+  await audit(req, 'sales.rule.delete', idOf(req));
+});
+
+// ---- templates --------------------------------------------------------------------
+
+const TemplateInput = z.object({
+  key: z.string().trim().min(1).max(60),
+  name: z.string().trim().min(2).max(120),
+  body: z.string().max(1024),
+  wasiTemplate: z.string().trim().max(100).nullish(),
+  active: z.boolean().optional(),
+}).strict();
+
+on('get', '/templates', async () => { await ensureDefaults(); return admin.listTemplates(); });
+on('get', '/wasi-templates', () => admin.wasiTemplates());
+on('post', '/templates', async (req) => {
+  const t = await admin.createTemplate(TemplateInput.parse(req.body));
+  await audit(req, 'sales.template.create', t.id, { key: t.key });
+  return t;
+});
+on('patch', '/templates/:id', async (req) => {
+  const patch = TemplateInput.omit({ key: true }).partial().strict().parse(req.body);
+  const t = await admin.updateTemplate(idOf(req), patch);
+  await audit(req, 'sales.template.update', t.id, { fields: Object.keys(patch) });
+  return t;
+});
+on('delete', '/templates/:id', async (req) => {
+  await admin.deleteTemplate(idOf(req));
+  await audit(req, 'sales.template.delete', idOf(req));
+});
+on('post', '/templates/:id/test', async (req) => {
+  const b = z.object({ phone: Phone, asWasiTemplate: z.boolean().default(false) }).strict().parse(req.body);
+  const out = await admin.testTemplate(idOf(req), b.phone, b.asWasiTemplate, actor(req));
+  await audit(req, 'sales.template.test', idOf(req), { asWasiTemplate: b.asWasiTemplate });
+  return out;
+});
+
+// ---- flows ------------------------------------------------------------------------
+
+const FlowInput = z.object({
+  name: z.string().trim().min(3).max(100),
+  description: z.string().trim().max(300).nullish(),
+  graph: z.unknown().optional(),
+  settings: z.object({ stopStages: z.array(z.enum(STAGE_KEYS)) }).partial().optional(),
+  active: z.boolean().optional(),
+}).strict();
+
+on('get', '/flows', async () => { await ensureDefaults(); return admin.listFlows(); });
+on('post', '/flows', async (req) => {
+  const f = await admin.createFlow(FlowInput.parse(req.body) as never);
+  await audit(req, 'sales.flow.create', f.id, { name: f.name });
+  return f;
+});
+on('get', '/flows/:id', (req) => admin.getFlow(idOf(req)));
+on('get', '/flows/:id/problems', async (req) => ({ problems: await admin.flowProblemsFor(idOf(req)) }));
+on('patch', '/flows/:id', async (req) => {
+  const patch = FlowInput.partial().parse(req.body);
+  const f = await admin.updateFlow(idOf(req), patch as never);
+  await audit(req, 'sales.flow.update', f.id, { fields: Object.keys(patch), active: f.active });
+  return f;
+});
+on('delete', '/flows/:id', async (req) => {
+  await admin.deleteFlow(idOf(req));
+  await audit(req, 'sales.flow.delete', idOf(req));
+});
+on('post', '/flows/:id/start', async (req) => {
+  const { leadIds } = z.object({ leadIds: z.array(z.string().uuid()).min(1).max(500) }).parse(req.body);
+  const out = await admin.startFlowFor(idOf(req), leadIds, actor(req));
+  await audit(req, 'sales.flow.start', idOf(req), { leads: leadIds.length, started: out.started });
+  return out;
+});

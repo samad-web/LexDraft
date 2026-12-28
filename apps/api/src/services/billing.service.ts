@@ -1,3 +1,4 @@
+import { salesHooks } from './sales/pipeline.service';
 import crypto from 'node:crypto';
 import type {
   AdminBillingEvent, AdminBillingSummary, BillingCycle, BillingEventKind, BillingPlan,
@@ -304,6 +305,8 @@ async function applyPlanPayment(eventId: string, payment: { id: string; amount?:
   if (applied) {
     invalidatePlanStatusCache();
     invalidatePermissionsCache();
+    // The lead moves to Paid (sales-pipeline.md). Never blocks the webhook.
+    void salesHooks.firmChanged(firmId);
   }
 }
 
@@ -481,6 +484,7 @@ export const billingService = {
     if (!u?.firm_id) return;
     await sql`update firms set selected_plan = ${plan}, billing_cycle = ${cycle} where id = ${u.firm_id}::uuid`;
     await logEvent({ firmId: u.firm_id, userId, kind: 'signup', plan, cycle });
+    salesHooks.accountChanged(userId); // lead moves to Plan chosen (sales-pipeline.md)
   },
 
   /** The small page that opens Razorpay Checkout for a subscription (sub_…)
@@ -678,6 +682,7 @@ else { document.getElementById('m').textContent = 'The payment page could not lo
             razorpay_customer_id = coalesce(${sub.customer_id ?? null}, razorpay_customer_id)
           where id = ${firmId}::uuid
         `;
+        void salesHooks.firmChanged(firmId); // lead moves to Paid (sales-pipeline.md)
         // GST tax invoice for every successful charge (first and renewals). If it
         // throws, the webhook answers 500 and Razorpay redelivers: the plan update
         // above is safe to repeat and the invoice is idempotent on the payment id.

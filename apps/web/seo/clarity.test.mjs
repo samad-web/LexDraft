@@ -33,7 +33,7 @@ describe('Clarity snippet', () => {
   });
 
   it('never loads on a private screen of the app', () => {
-    for (const path of ['/app/dashboard', '/app/cases/1', '/app/draft', '/admin', '/admin/nurture', '/onboarding',
+    for (const path of ['/app/dashboard', '/app/cases/1', '/app/draft', '/admin', '/admin/sales', '/onboarding',
       '/invite/abc', '/sign/abc', '/co-counsel/accept/abc', '/s', '/survey', '/delete-account', '/authx', '/legalese']) {
       const f = fakeWindow(`https://difai.in${path}`);
       startClarity(f.w, CLARITY_PROJECT_ID, true);

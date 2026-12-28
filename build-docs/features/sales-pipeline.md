@@ -1,0 +1,74 @@
+# Feature: Sales pipeline, automations and WhatsApp flows
+
+Status: built 2026-12-28 on branch feat/pipeline-automations. Migration 0135. Replaces the 7-day WhatsApp nurture (whatsapp-nurture.md, migration 0132), which was live but never approved: 0 enrolments, 0 sends.
+Source: the owner's PIPELINE-AUTOMATION-BUILD-GUIDE.md (sections 1–9), adapted to DifAi. Section 10 (delivery pipeline) is skipped because DifAi has no delivery stage. The guide's orgId scoping is dropped because DifAi sells as one company.
+
+## Purpose
+- One board for every person who might pay: sign-ups, demo bookings, WhatsApp enquiries and leads added by hand, each moved through stages up to Paid.
+- Rules (WHEN, IF, THEN) do routine work: confirm and remind demos, alert the team, create call tasks, send WhatsApp messages.
+- WhatsApp flows (a visual builder) run multi-day conversations with waits, buttons and branches. The owner-approved 7-day copy from the 12-20 wireflow (not paid / paid / student) is now four flows.
+
+## Rules the code keeps (the guide's "Must" list)
+1. `moveStage` (services/sales/pipeline.service.ts) is the only code that writes `crm_leads.stage`. Each move takes an optimistic `where stage = old`, so two movers can't both win (409). It writes the activity in the same transaction, then stops flows that end at that stage and fires STAGE_CHANGED.
+2. Every rule run claims a unique `(rule_id, ref_key)` row in `automation_runs` before it does anything. Every flow run claims `(flow_id, ref_key)` in `wa_flow_runs`. A lead can have only one live run per flow (partial unique index). Repeated webhooks, job retries and double clicks therefore do nothing.
+3. An automation failure never fails the user's action. Sign-up, payment, demo booking and the webhook call `salesHooks` without waiting for them, and errors are only logged. `fireTrigger` never throws, and a failed action is recorded on the run as ERROR.
+4. Messages respect opt-out (STOP / START from WhatsApp, or the switch on the lead). `renderTemplate` refuses to send when any `{{variable}}` has no value. The run fails and the assignee is told.
+5. Automations can trigger other automations to a depth of 3 at most. A flow loop must contain a wait, or the flow can't be switched on.
+
+## Data (migration 0135)
+- Drops nurture_sends, nurture_enrollments and nurture_messages, and the `nurture` platform setting.
+- `crm_leads`: code LD-00001…, E.164 phone (unique), source SIGNUP/DEMO/WHATSAPP/WEBSITE/REFERRAL/MANUAL/OTHER, account_type advocate/chambers/firm/student, stage, temperature, value / deal_value, lost_reason, won_at, message_opt_in, assigned_to_id, user_id (unique), firm_id, demo_request_id, next_follow_up_at, last_contact_at, last_inbound_at, note.
+- `crm_activities`, `crm_tasks`, `crm_notifications`, `crm_message_templates` (key `^[a-z0-9_]{1,60}$`, body ≤ 1024, optional Wasi template name), `automation_rules`, `automation_runs`, `wa_flows` (graph and settings as jsonb, off by default), `wa_flow_runs` (status, current node, next_run_at, locked_until), `wa_flow_steps`, `crm_messages` (IN/OUT, status QUEUED → SENT → DELIVERED → READ, FAILED, SIMULATED, RECEIVED; wamid unique).
+- Backfill without firing anything: account owners with a valid phone (not superadmin, not the demo firm) become leads. Paying ones go to Paid, those with a chosen plan to Plan chosen, the rest to New. Demo requests become leads too, at Demo booked, Demo done, Lost or Paid as their status says, and are linked when the phone matches an owner.
+
+## Stages
+New → Contacted → Qualified → Demo booked → Demo done → Plan chosen → Paid (won) | Lost (needs a reason). Disqualified is hidden from the board. The board shows every open lead and closed leads from the last 30 days, top 50 per column, with counts and value totals.
+
+## Where leads come from (salesHooks)
+- Sign-up (`auth.service` insertUserWithNewFirm, `billing.recordSignup`): the owner becomes a SIGNUP lead (LEAD_CREATED, once). If the number was already a lead (for example a demo booking), that lead is linked to the account and gets an activity.
+- Plan chosen → PLAN_CHOSEN. Real payment or subscription activation (`billing.service`) → Paid. These moves only go forward.
+- Demo booked (`demo-booking.service`) → DEMO lead at Demo booked, APPOINTMENT_BOOKED with date and time. Admin marks a demo done or contacted (`demo-requests.service`) → Demo done / Contacted.
+- WhatsApp message from an unknown number (Wasi webhook) → WHATSAPP lead.
+- Added by hand on the board.
+- Backstop: the `sales.run` job re-syncs accounts from the last 2 days in case a hook was lost.
+
+## Automations (rules)
+- Triggers: LEAD_CREATED, STAGE_CHANGED, TEMPERATURE_CHANGED, MESSAGE_RECEIVED, APPOINTMENT_BOOKED (events); APPOINTMENT_REMINDER (N minutes before a booked demo) and NO_RESPONSE (no contact for N minutes, at least 5) (scheduled).
+- Conditions on stage, previousStage, temperature, source, accountType and value (eq, neq, in, gte, lte), all of which must pass.
+- Actions: SEND_MESSAGE (template), CREATE_TASK, NOTIFY (assignee or managers: in-app bell and email), ASSIGN, SET_TEMPERATURE, MOVE_STAGE (forward only), ADD_NOTE.
+- When a flow starts on the same event, the rule's SEND_MESSAGE yields so the person doesn't get two messages.
+- Eight default rules are seeded switched off: confirm demo, 24 h and 2 h reminders, call a new sign-up, hot lead alert, re-engage after 3 silent days, new paying customer, customer wrote. NO_RESPONSE shows how many leads it would reach before you switch it on.
+
+## WhatsApp flows
+- Steps: start (trigger, or keyword for MESSAGE_RECEIVED, plus conditions), message (template or text, up to 3 buttons of ≤ 20 characters), wait (minutes, hours or days), wait for reply (options, any reply, timeout), condition (yes / no), action (task, notify, temperature, stage, note), end.
+- Settings: the stages that stop a run (default Paid, Lost, Disqualified).
+- Switching a flow on runs `flowProblems`: one start, no dangling or duplicate exits, missing templates, unreachable steps, a loop without a wait, a wait for reply with no exits. Problems come back as a list and the flow stays off.
+- Engine (services/sales/flows.engine.ts): each run is locked for 2 minutes while it advances, at most 25 steps per pass. Messages hold for quiet hours (21:00–09:00 IST) unless the person just wrote to us. A failed send marks the run FAILED and notifies. Any other error retries in 10 minutes. Replies are matched by button title, number, or the longest option contained in the text. An unexpected reply stops the run and notifies the team.
+- Four default flows, seeded off: "Sign-up: first week (not paid yet)" (chambers and firm branches; day 5 asks what is holding them back and each answer creates a task), "Paid: first week", "Law student: first week", "WhatsApp enquiry: menu" (Book a demo / See plans / Talk to us).
+
+## Sending (Wasi)
+- Settings: Simulated (default; messages are stored as SIMULATED and nothing leaves) or Live. Going live needs a test message sent to a saved test number first.
+- Live: inside the 24-hour window, text or buttons. Outside it, only a template with a Meta-approved Wasi template name, with parameters mapped from our variables (approved templates are cached for 10 minutes). Without one, the send fails with a clear reason.
+- Inbound: `POST /api/webhooks/wasi`, signed with `x-wasi-signature-256` (HMAC-SHA256 of the raw body using `WASI_WEBHOOK_SECRET`). It answers 503 when no secret is set and 401 on a bad signature. It answers 200 first, then processes. message.received is deduplicated on wamid; message.status never moves a status backwards.
+
+## API (superadmin, audited as sales.*) — /api/admin/sales
+meta, settings, board (?mine=1), leads CRUD, leads/:id/stage|contact|notes|messages|flows, tasks, notifications (+ read), runs (+ steps, stop), automations CRUD (+ reach), templates CRUD (+ test, wasi-templates), flows CRUD (+ problems, start for selected leads, up to 500).
+
+## Jobs
+`sales.run` every 5 minutes: seed defaults once, re-sync recent accounts, scheduled rules (reminders always; NO_RESPONSE not in quiet hours), due flow runs and timeouts, clean-up of runs older than 365 days. `nurture.run` is retired.
+
+## Web
+/admin/sales (board with a lead drawer, ?lead=<id>), automations, flows list and the flow editor (/admin/sales/flows/:id, loaded lazily), templates and settings, tasks and notifications. The Nurture screen is removed.
+
+## Turning it on (owner, after deploy)
+1. Set `WASI_WEBHOOK_SECRET` in the server env and register `https://difai.in/api/webhooks/wasi` in Wasi (message.received and message.status).
+2. Get the Wasi templates approved by Meta for messages outside the 24-hour window, and put each name on its DifAi template.
+3. Send a test message, then switch Simulated → Live.
+4. Switch on rules and flows one at a time. Check the reach count before switching on the no-contact rule.
+
+## Edge cases
+- Same number from a demo and a sign-up → one lead, linked to the account.
+- Invited team members never become leads (owners only).
+- STOP from WhatsApp → opted out, all runs stop, nothing is sent until START.
+- A step that live runs are on can't be deleted. A template used by a rule or flow can't be deleted, or switched off while an active rule uses it.
+- Two simultaneous moves of the same lead → one wins, the other gets 409.

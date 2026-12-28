@@ -126,7 +126,6 @@ export function AuthView() {
   const renewToken = renewTokenFrom(signIn.error) ?? renewTokenFrom(googleSignIn.error);
   /** Terms + Privacy box on the Google sign-up form. Unticked by default. */
   const [agreedTerms, setAgreedTerms] = useState(false);
-  /** Optional WhatsApp setup-tips box (whatsapp-nurture.md). Unticked by default. */
 
   // MFA challenge sub-step. Populated when the sign-in POST returns
   // { mfaRequired: true, challengeId, expiresAt } instead of a session.

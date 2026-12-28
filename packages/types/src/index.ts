@@ -307,8 +307,6 @@ export interface SignUpRequest {
    *  trial gets a 14-day clock; paid lands directly active; demo is a
    *  trial with the is_demo flag set so the UI can badge / convert it. */
   intent?: 'trial' | 'paid' | 'demo';
-  /** Optional, unticked box: setup tips on WhatsApp (whatsapp-nurture.md). */
-  whatsappUpdates?: boolean;
   /** First visit's source, saved in the browser (migration 0131). */
   cameFrom?: CameFrom;
 }
@@ -1432,117 +1430,6 @@ export interface FreePlanSwitchState {
   updatedAt: string | null;
 }
 
-// ---- WhatsApp nurture (build-docs/features/whatsapp-nurture.md) ------------
-
-export type NurtureTrack = 'unpaid' | 'paid' | 'student';
-export type NurtureSegment = 'all' | 'solo' | 'chambers' | 'firm';
-export type NurtureStatus = 'active' | 'paused' | 'stopped' | 'opted_out' | 'completed';
-/** Why a due step is in the hand-send list instead of going out on its own. */
-export type NurtureManualReason = 'auto_off' | 'no_template' | 'no_opt_in' | 'auto_pending' | 'auto_failed';
-
-export interface NurtureSettings {
-  /** New sign-ups join the flow on their own. */
-  autoEnroll: boolean;
-  /** Steps with an approved Wasi template go out on their own (10:00-19:00 IST). */
-  autoSend: boolean;
-  /** Auto-send only to leads who ticked the WhatsApp box at sign-up (or said yes on chat). */
-  autoSendNeedsOptIn: boolean;
-  /** Owner gate: nothing goes to clients until a test was sent and this is on. */
-  approvedForClients: boolean;
-  approvedAt: string | null;
-  approvedBy: string | null;
-  /** Number the "Send test" buttons use (the owner's own). */
-  testPhone: string | null;
-  lastTestAt: string | null;
-}
-
-export interface NurtureMessage {
-  id: ID;
-  track: NurtureTrack;
-  segment: NurtureSegment;
-  day: number;
-  body: string;
-  wasiTemplate: string | null;
-  active: boolean;
-  updatedAt: string;
-}
-
-export interface NurtureSendRecord {
-  id: ID;
-  round: number;
-  day: number;
-  channel: 'auto' | 'manual';
-  status: 'sending' | 'sent' | 'failed' | 'skipped';
-  error: string | null;
-  body: string | null;
-  sentByEmail: string | null;
-  createdAt: string;
-}
-
-export interface NurtureLead {
-  enrollmentId: ID;
-  userId: ID;
-  firmId: ID;
-  name: string;
-  email: string;
-  phone: string | null;
-  firm: string;
-  segment: NurtureSegment;
-  /** 'unknown' = signed up but never picked advocate / student / a plan. */
-  profile: 'solo' | 'chambers' | 'firm' | 'student' | 'unknown';
-  track: NurtureTrack;
-  paid: boolean;
-  optedIn: boolean | null;
-  status: NurtureStatus;
-  round: number;
-  startedAt: string;
-  signedUpAt: string;
-  convertedAt: string | null;
-  /** Days of this round already sent or skipped. */
-  doneDays: number[];
-  /** Days that have a message for this lead's track. */
-  plannedDays: number[];
-  /** The step waiting to be sent now, if any. */
-  dueDay: number | null;
-  note: string | null;
-}
-
-export interface NurtureQueueItem {
-  lead: NurtureLead;
-  day: number;
-  messageId: ID;
-  /** Rendered text, ready for wa.me. */
-  body: string;
-  reason: NurtureManualReason;
-  lastError: string | null;
-}
-
-export interface NurtureOverview {
-  settings: NurtureSettings;
-  stats: { active: number; dueManual: number; sentToday: number; sentWeek: number; convertedMonth: number; optedOut: number };
-  queue: NurtureQueueItem[];
-}
-
-export interface NurtureCandidate {
-  userId: ID;
-  name: string;
-  email: string;
-  phone: string | null;
-  firm: string;
-  profile: NurtureLead['profile'];
-  paid: boolean;
-  signedUpAt: string;
-  /** Previous enrolment that ended (stopped / completed / opted out), if any. */
-  pastStatus: NurtureStatus | null;
-}
-
-export interface NurtureLeadDetail {
-  lead: NurtureLead;
-  sends: NurtureSendRecord[];
-  /** Every step of the lead's track, rendered for this lead. */
-  steps: Array<{ day: number; messageId: ID; body: string; hasTemplate: boolean }>;
-}
-
 export type AuditAction =
   | 'firm.create'
   | 'firm.update'
@@ -1571,10 +1458,12 @@ export type AuditAction =
   | 'firm.plan.extend'
   | 'firm.land_records.set'
   | 'invoice.whatsapp.resend'
-  // WhatsApp nurture (whatsapp-nurture.md).
-  | 'nurture.enroll' | 'nurture.status' | 'nurture.send' | 'nurture.skip' | 'nurture.consent'
-  | 'nurture.message.create' | 'nurture.message.update' | 'nurture.message.delete'
-  | 'nurture.settings.update' | 'nurture.test' | 'nurture.approve'
+  // Sales pipeline (sales-pipeline.md).
+  | 'sales.lead.create' | 'sales.lead.update' | 'sales.lead.delete' | 'sales.stage' | 'sales.message.send'
+  | 'sales.rule.create' | 'sales.rule.update' | 'sales.rule.delete'
+  | 'sales.template.create' | 'sales.template.update' | 'sales.template.delete' | 'sales.template.test'
+  | 'sales.flow.create' | 'sales.flow.update' | 'sales.flow.delete' | 'sales.flow.start' | 'sales.flow.stop'
+  | 'sales.settings.update'
   | 'platform.land_records.set'
   | 'user.credit_cap.set'
   | 'firm.ai.resumed'
@@ -3365,3 +3254,5 @@ export interface DraftLock {
   /** Credits needed to unlock the rest. */
   lockedCredits: number;
 }
+
+export * from './sales';

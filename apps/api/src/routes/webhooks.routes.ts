@@ -4,6 +4,7 @@ import { db } from '../db/client';
 import { syncCaseFromEcourts } from '../services/case-sync.service';
 import { applyPlanStatusUpdate, type PlanStatus } from '../services/plan-status.service';
 import { notify } from '../services/notifications.service';
+import { handleWasiEvent, verifyWasiSignature } from '../services/sales/inbound.service';
 
 export const webhooksRouter: Router = Router();
 
@@ -21,6 +22,20 @@ export const webhooksRouter: Router = Router();
 // honestly without pretending to persist anything. `ecourts` and `payment`
 // do real work. See dispatchWebhook() for the payload shape each expects.
 // =============================================================================
+// Wasi (WhatsApp): customer replies, STOP and delivery status for the sales
+// pipeline (sales-pipeline.md). Its own signature header, so its own route.
+// Answers first: Wasi wants a 2xx within 10 s and redelivers on failure.
+webhooksRouter.post('/wasi', (req, res) => {
+  const verified = verifyWasiSignature(req.rawBody, req.header('x-wasi-signature-256'));
+  if (!verified.ok) {
+    req.log.warn({ status: verified.status, reason: verified.reason }, 'wasi webhook rejected');
+    res.status(verified.status).json({ error: verified.reason });
+    return;
+  }
+  res.status(200).json({ received: true });
+  handleWasiEvent(req.body).catch((err) => req.log.error({ err }, 'wasi webhook dispatch failed'));
+});
+
 webhooksRouter.post('/:source', (req, res) => {
   const source = req.params.source ?? '';
 

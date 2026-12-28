@@ -30,8 +30,17 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
       { id: 'firms',   label: 'Firms',   icon: 'cases',    to: '/admin/firms' },
       { id: 'users',   label: 'Users',   icon: 'clients',  to: '/admin/users' },
       { id: 'billing', label: 'Billing', icon: 'invoices', to: '/admin/billing' },
-      { id: 'nurture', label: 'WhatsApp nurture', icon: 'leads', to: '/admin/nurture' },
       { id: 'demo-requests', label: 'Demo requests', icon: 'calendar', to: '/admin/demo-requests' },
+    ],
+  },
+  {
+    title: 'Sales',
+    items: [
+      { id: 'sales',            label: 'Pipeline',          icon: 'leads',    to: '/admin/sales' },
+      { id: 'sales-tasks',      label: 'Tasks',             icon: 'tasks',    to: '/admin/sales/tasks' },
+      { id: 'sales-automations', label: 'Automations',      icon: 'sparkle',  to: '/admin/sales/automations' },
+      { id: 'sales-flows',      label: 'WhatsApp flows',    icon: 'chat',     to: '/admin/sales/flows' },
+      { id: 'sales-templates',  label: 'Message templates', icon: 'mail',     to: '/admin/sales/templates' },
     ],
   },
   {
@@ -51,14 +60,21 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
   },
 ];
 
-/** "Group · Page" for the top bar, e.g. "Clients & users · Firm detail". */
+/**
+ * "Group · Page" for the top bar, e.g. "Clients & users · Firm detail".
+ * The longest matching path wins, so /admin/sales/flows/:id is a flow detail,
+ * not a Pipeline detail.
+ */
 export function adminLabelFor(pathname: string): string {
   const path = pathname.replace(/\/+$/, '') || '/admin';
+  let best: { group: string; item: AdminNavItem; exact: boolean } | null = null;
   for (const group of ADMIN_NAV_GROUPS) {
     for (const item of group.items) {
-      if (item.to === path) return `${group.title} · ${item.label}`;
-      if (item.to !== '/admin' && path.startsWith(item.to + '/')) return `${group.title} · ${item.label.replace(/s$/, '')} detail`;
+      const exact = item.to === path;
+      const under = item.to !== '/admin' && path.startsWith(item.to + '/');
+      if ((exact || under) && (!best || item.to.length > best.item.to.length)) best = { group: group.title, item, exact };
     }
   }
-  return 'Platform admin';
+  if (!best) return 'Platform admin';
+  return best.exact ? `${best.group} · ${best.item.label}` : `${best.group} · ${best.item.label.replace(/s$/, '')} detail`;
 }

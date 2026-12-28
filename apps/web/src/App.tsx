@@ -115,7 +115,13 @@ const FreePlanView = lazy(() => import('@/admin/views/FreePlanView').then((m) =>
 const AdminBillingView = lazy(() => import('@/admin/views/BillingView').then((m) => ({ default: m.BillingView })));
 const ErrorLogView = lazy(() => import('@/admin/views/ErrorLogView').then((m) => ({ default: m.ErrorLogView })));
 const TeamView = lazy(() => import('@/admin/views/TeamView').then((m) => ({ default: m.TeamView })));
-const NurtureView = lazy(() => import('@/admin/views/NurtureView').then((m) => ({ default: m.NurtureView })));
+const SalesBoardView = lazy(() => import('@/admin/views/sales/SalesBoardView').then((m) => ({ default: m.SalesBoardView })));
+const SalesTasksView = lazy(() => import('@/admin/views/sales/SalesTasksView'));
+const AutomationsView = lazy(() => import('@/admin/views/sales/AutomationsView'));
+const FlowsView = lazy(() => import('@/admin/views/sales/FlowsView'));
+// @xyflow/react loads only with this page.
+const FlowEditorView = lazy(() => import('@/admin/views/sales/FlowEditorView'));
+const SalesTemplatesView = lazy(() => import('@/admin/views/sales/SalesTemplatesView'));
 const DemoRequestsView = lazy(() => import('@/admin/views/DemoRequestsView').then((m) => ({ default: m.DemoRequestsView })));
 import { ImpersonationBanner } from '@/admin/ImpersonationBanner';
 import { ProductTour } from '@/components/tour/ProductTour';
@@ -324,7 +330,12 @@ export function App() {
               <Route path="templates" element={<TemplatesView />} />
               <Route path="errors" element={<ErrorLogView />} />
               <Route path="team" element={<TeamView />} />
-              <Route path="nurture" element={<NurtureView />} />
+              <Route path="sales" element={<SalesBoardView />} />
+              <Route path="sales/tasks" element={<SalesTasksView />} />
+              <Route path="sales/automations" element={<AutomationsView />} />
+              <Route path="sales/flows" element={<FlowsView />} />
+              <Route path="sales/flows/:id" element={<FlowEditorView />} />
+              <Route path="sales/templates" element={<SalesTemplatesView />} />
               <Route path="demo-requests" element={<DemoRequestsView />} />
             </Route>
             <Route path="*" element={<Navigate to="/admin" replace />} />

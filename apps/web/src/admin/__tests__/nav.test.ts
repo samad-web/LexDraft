@@ -7,8 +7,8 @@ import { ADMIN_NAV_GROUPS, adminLabelFor } from '../nav';
 const appSource = readFileSync(resolve(__dirname, '../../App.tsx'), 'utf8');
 
 describe('admin-v3 A1: admin menu', () => {
-  it('groups items under Insights, Clients & users, Operations, Configuration', () => {
-    expect(ADMIN_NAV_GROUPS.map((g) => g.title)).toEqual(['Insights', 'Clients & users', 'Operations', 'Configuration']);
+  it('groups items under Insights, Clients & users, Sales, Operations, Configuration', () => {
+    expect(ADMIN_NAV_GROUPS.map((g) => g.title)).toEqual(['Insights', 'Clients & users', 'Sales', 'Operations', 'Configuration']);
   });
 
   it('never links to a page without a route', () => {
@@ -31,6 +31,13 @@ describe('admin-v3 A1: admin menu', () => {
     ['/admin/firms', 'Clients & users · Firms'],
     ['/admin/firms/0b6a6c1e-0000-4000-8000-000000000000', 'Clients & users · Firm detail'],
     ['/admin/errors', 'Operations · Error log'],
+    ['/admin/sales', 'Sales · Pipeline'],
+    ['/admin/sales/tasks', 'Sales · Tasks'],
+    ['/admin/sales/flows', 'Sales · WhatsApp flows'],
+    ['/admin/sales/flows/0b6a6c1e-0000-4000-8000-000000000000', 'Sales · WhatsApp flow detail'],
+    ['/admin/sales/templates', 'Sales · Message templates'],
+    ['/admin/templates', 'Configuration · Templates'],
+    ['/admin/demo-requests', 'Clients & users · Demo requests'],
     ['/admin/unknown', 'Platform admin'],
   ])('%s → %s', (path, label) => {
     expect(adminLabelFor(path)).toBe(label);

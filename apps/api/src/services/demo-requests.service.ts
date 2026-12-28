@@ -1,3 +1,4 @@
+import { salesHooks } from './sales/pipeline.service';
 import { db } from '../db/client';
 import { logger } from '../logger';
 import { ConflictError, NotFoundError } from '../lib/errors';
@@ -187,6 +188,7 @@ export const demoRequestsService = {
       throw err;
     });
     if (!rows[0]) throw new NotFoundError('Demo request not found');
+    salesHooks.demoStatus(id, status); // Demo done / Contacted on the lead (sales-pipeline.md)
     return fromAdminRow(rows[0]);
   },
 };

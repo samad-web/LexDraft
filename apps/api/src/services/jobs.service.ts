@@ -53,7 +53,7 @@ const registry: RegisteredJob[] = [];
  *  - ecourts.sync.daily (02:00) -> replaced by ecourts.sync.morning/evening
  *  - hearings.reminders.daily (02:30) -> now runs after the 09:00 sync
  *  - tn-land.reminders.morning/evening -> Land Records reminders dropped (user, 2026-10-24) */
-const RETIRED_SCHEDULES = ['ecourts.sync.daily', 'hearings.reminders.daily', 'tn-land.reminders.morning', 'tn-land.reminders.evening', 'bar.rolls.import'];
+const RETIRED_SCHEDULES = ['ecourts.sync.daily', 'hearings.reminders.daily', 'tn-land.reminders.morning', 'tn-land.reminders.evening', 'bar.rolls.import', 'nurture.run'];
 let boss: PgBoss | null = null;
 let starting: Promise<PgBoss | null> | null = null;
 
@@ -524,13 +524,21 @@ jobs.register('plan.renewal.reminders', async () => {
   logger.info(await planWhatsappService.sendRenewalReminders(), 'plan.renewal.reminders complete');
 }, { cron: '0 10 * * *', tz: 'Asia/Kolkata' });
 
-// WhatsApp nurture (whatsapp-nurture.md): enrol new sign-ups and send the
-// due steps that have an approved template. Every 15 min; sends only
-// 10:00-19:00 IST (checked inside), claims make reruns harmless.
-jobs.register('nurture.run', async () => {
-  const { nurtureService } = await import('./nurture.service');
-  logger.info(await nurtureService.run(), 'nurture.run complete');
-}, { cron: '*/15 * * * *', tz: 'Asia/Kolkata' });
+// Sales pipeline (sales-pipeline.md): scheduled automation rules (demo
+// reminders, no-contact nudges), WhatsApp flow waits and reply timeouts, and a
+// backstop sync of new sign-ups / payments into leads. Every 5 min; claims and
+// run locks make overlapping runs harmless.
+jobs.register('sales.run', async () => {
+  const { ensureDefaults } = await import('./sales/defaults');
+  const { syncRecentAccounts } = await import('./sales/pipeline.service');
+  const { runScheduledAutomations } = await import('./sales/engine');
+  const { continueDueRuns } = await import('./sales/flows.engine');
+  await ensureDefaults();
+  const synced = await syncRecentAccounts();
+  const rules = await runScheduledAutomations();
+  const flows = await continueDueRuns();
+  logger.info({ synced, ...rules, ...flows }, 'sales.run complete');
+}, { cron: '*/5 * * * *', tz: 'Asia/Kolkata' });
 
 // AI budget alerts to superadmins (admin-ai-spend-guard). Hourly; each threshold
 // is sent once per month (state in platform_settings), so reruns are harmless.
