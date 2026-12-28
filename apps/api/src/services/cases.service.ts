@@ -269,6 +269,18 @@ export const casesService = {
         // Surface a clear, actionable 409 instead of a raw 500 "Internal
         // Server Error" with no explanation.
         if (input.cnr && (err as { code?: string }).code === '23505') {
+          // phase4: a deleted case still holds its CNR for 30 days - say where
+          // it is instead of "already in your matters" (which it isn't, visibly).
+          const [gone] = await sql<Array<{ title: string }>>`
+            select title from cases
+            where firm_id = ${firmId}::uuid and upper(trim(cnr)) = upper(trim(${input.cnr})) and deleted_at is not null
+            limit 1`;
+          if (gone) {
+            throw new ConflictError(
+              `This CNR belongs to "${gone.title}", which was deleted. Restore it from Cases → Recently deleted.`,
+              { code: 'duplicate_cnr_deleted' },
+            );
+          }
           throw new ConflictError(`A case with CNR ${input.cnr} is already in your matters.`, { code: 'duplicate_cnr' });
         }
         throw err;

@@ -113,3 +113,13 @@ describe('changing the next date', () => {
     ]);
   });
 });
+
+describe('a deleted case still holding its CNR', () => {
+  it('says where it is instead of "already in your matters"', async () => {
+    const sql = getIntegrationSql();
+    const c = await casesService.create(matter('Binned Matter', { cnr: 'TNCH010099992026' }), firm.id);
+    await sql`update cases set deleted_at = now() where id = ${c.id}::uuid`;
+    await expect(casesService.create(matter('Re-added', { cnr: 'TNCH010099992026' }), firm.id))
+      .rejects.toMatchObject({ code: 'duplicate_cnr_deleted' });
+  });
+});
