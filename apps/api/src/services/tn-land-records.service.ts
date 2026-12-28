@@ -644,7 +644,8 @@ export async function selectLandField(sessionId: string, userId: string, field: 
   s.picks[field] = value;
   const options = next ? await waitForOptions(s.page, SELECT_ID[next], next) : [];
   const out: LandSelectResult = { next, options };
-  if (cfg.form === 'rural' && field === 'taluk') out.askLandType = value.split('/')[1] === 'Y';
+  // 2026-12-28: the new site always shows Rural/Natham for all rural services.
+  if (cfg.form === 'rural' && field === 'taluk') out.askLandType = true;
   const msg = lastDialog(s, from);
   if (msg) out.message = msg;
   return out;
@@ -671,62 +672,24 @@ export async function loadSubdivisions(sessionId: string, userId: string, survey
     });
   }
   // Set the value and call the site's own loadsubdvnno() directly.
-  // Intercept the fetch to api/data to see what's being sent and received.
-  const result = await s.page.evaluate(async (surveyNo: string) => {
+  const apiError = await s.page.evaluate(async (surveyNo: string) => {
     const el = document.getElementById('surveyno') as any;
     if (el) el.value = surveyNo;
     const sub = document.getElementById('subdvnno') as any;
     if (sub) { sub.innerHTML = ''; sub.append(Object.assign(document.createElement('option'), { value: '', textContent: 'Select' })); }
-    // Gather state the site's loadsubdvnno will read.
-    const state = {
-      district: (document.getElementById('district') as any)?.value ?? '',
-      taluk: (document.getElementById('taluk') as any)?.value ?? '',
-      village: (document.getElementById('village') as any)?.value ?? '',
-      surveyno: (document.getElementById('surveyno') as any)?.value ?? '',
-      formType: (document.getElementById('formType') as any)?.value ?? '',
-      areaflag: (document.getElementById('areaflag') as any)?.value ?? '',
-      landtype: ((document.querySelector('input[name="landtype"]:checked') as any)?.value ?? 'NONE'),
-      viewOpt: ((document.querySelector('input[name="viewOpt"]:checked') as any)?.value ?? 'NONE'),
-    };
     if (typeof (window as any).loadsubdvnno === 'function') {
-      // Monkey-patch fetch to capture the api/data call.
-      const origFetch = window.fetch;
-      let apiReq = ''; let apiRes = '';
-      window.fetch = async function(...args: any[]) {
-        const url = typeof args[0] === 'string' ? args[0] : args[0]?.url ?? '';
-        if (url.includes('api/data')) {
-          const body = args[1]?.body;
-          if (body instanceof FormData) {
-            const entries: string[] = [];
-            body.forEach((v: any, k: string) => entries.push(`${k}=${v}`));
-            apiReq = entries.join('&');
-          }
-          const res = await origFetch.apply(window, args);
-          const clone = res.clone();
-          apiRes = (await clone.text()).slice(0, 500);
-          return res;
-        }
-        return origFetch.apply(window, args);
-      };
-      try {
-        await (window as any).loadsubdvnno();
-        const opts = [...(document.querySelectorAll('#subdvnno option') as Iterable<{ value: string; textContent: string }>)]
-          .filter((o: any) => o.value && o.value !== '00')
-          .map((o: any) => ({ value: o.value, label: (o.textContent ?? '').replace(/\s+/g, ' ').trim() }));
-        return { error: null, count: opts.length, state, apiReq, apiRes };
-      } catch (e: any) { return { error: e?.message ?? 'loadsubdvnno failed', count: 0, state, apiReq, apiRes }; }
-      finally { window.fetch = origFetch; }
+      try { await (window as any).loadsubdvnno(); return null; }
+      catch (e: any) { return e?.message ?? 'loadsubdvnno failed'; }
     }
-    return { error: 'loadsubdvnno not found', count: 0, state, apiReq: '', apiRes: '' };
+    return 'loadsubdvnno not found';
   }, surveyNo.trim());
-  logger.info({ service: s.service, surveyNo, landType: landType ?? 'R(default)', optionCount: result.count, err: result.error, state: result.state, apiReq: result.apiReq, apiRes: result.apiRes }, 'tn-land: loadsubdvnno result');
-  if (result.error === 'loadsubdvnno not found') {
+  if (apiError === 'loadsubdvnno not found') {
     await setField(s.page, RURAL_SURVEY_ID, surveyNo.trim());
     const options = await waitForOptions(s.page, RURAL_SUBDIV_ID, 'subdiv');
     const msg = lastDialog(s, from);
     return { next: null, options, ...(msg ? { message: msg } : {}) };
   }
-  if (result.error) logger.warn({ err: result.error }, 'tn-land: loadsubdvnno error');
+  if (apiError) logger.warn({ err: apiError }, 'tn-land: loadsubdvnno error');
   const options = await readOptions(s.page, RURAL_SUBDIV_ID);
   const msg = lastDialog(s, from);
   return { next: null, options, ...(msg ? { message: msg } : {}) };
