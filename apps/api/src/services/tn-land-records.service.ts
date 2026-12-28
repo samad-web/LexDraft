@@ -46,11 +46,17 @@ declare const window: any;
 // third-party page is injected into DifAi's UI. The PDF can be filed into
 // a matter's documents or a title report's search trail.
 //
-// Field ids and functions come from the site's land/*.html, js/common.js,
-// js/landform.js and js/captcha.js (2026-10-24).
+// 2026-12-28 redesign: the site moved from per-service HTML pages under
+// /eservicesnew/land/ to a single /eservices/login/ViewChitta.html SPA backed
+// by REST APIs (/api/menu/open, /api/data, /api/getotp, /api/VerifyOtp,
+// /api/getLandDetails). Session is opened via api/menu/open?id=N (menu number),
+// and the unified page reads api/menu/current to decide which fields to show.
+// Field ids and functions come from the site's ViewChitta.html, dropdown.js,
+// cap-otp.js and cap-widget.js (2026-12-28). The site now blocks headless
+// Chrome via nginx (403 on "HeadlessChrome" in User-Agent).
 // =============================================================================
 
-const BASE = 'https://eservices.tn.gov.in/eservicesnew';
+const BASE = 'https://eservices.tn.gov.in';
 const IDLE_TIMEOUT_MS = 8 * 60 * 1000;
 const STEP_TIMEOUT_MS = 20_000;
 
@@ -67,43 +73,52 @@ type FormShape =
   | 'refno';       // Reference Number
 
 interface ServiceConfig {
-  /** The home-page menu link (path before `?`). */
-  href: string;
+  /** The menu id the site's openMenu(n) / api/menu/open?id=n expects. */
+  menuId: number;
   /** The site's menu label. */
   title: string;
   gate: 'otp' | 'captcha';
-  /** otpgenerate / verify_otp action id. */
+  /** The site's #actionid value for OTP services (AC01, AC02, ...). */
   action?: string;
+  /** The site's #formType value that dropdown.js uses to decide the form shape. */
+  formType: string;
   form: FormShape;
-  /** Captcha input id, for CAPTCHA services. */
+  /** Captcha input id, for CAPTCHA-only services (poramboke, app-status, fline). */
   captchaInput?: string;
   /** The result opens in a new window (FMB / TSLR sketch via Collabland). */
   popup?: boolean;
-  /** OTP services whose Submit block, revealed after the OTP is confirmed,
-   *  also holds a captcha (Order Copy: #captEntr, Verify Patta: #captcha). */
-  captchaAfterOtp?: string;
+  /** OTP services whose form also holds a captcha after the OTP is confirmed
+   *  (the captcha widget's token is included in the final submit). */
+  captchaAfterOtp?: boolean;
 }
 
 export const LAND_SERVICES: Record<LandService, ServiceConfig> = {
-  'patta':        { href: 'land/chittaCheckNewRural_en.html', title: 'View Patta / Chitta / FMB - (Rural / Natham)', gate: 'otp', action: 'AC01', form: 'rural' },
-  'a-register':   { href: 'land/areg.html', title: 'View A-Register Extract - (Rural / Natham)', gate: 'otp', action: 'AC02', form: 'rural' },
-  'verify-patta': { href: 'land/verify_chitta.html', title: 'Verify Patta / Chitta - (Rural / Natham)', gate: 'otp', action: 'AC07', form: 'refno', captchaAfterOtp: '#captcha' },
-  'poramboke':    { href: 'land/poramboke.html', title: 'Verify Government / Private (Poramboke) Land', gate: 'captcha', form: 'rural-plain', captchaInput: '#captcha' },
-  'fmb':          { href: 'land/chittaCheckNewRuralFMB_en.html', title: 'FMB Sketch - (Rural / Natham)', gate: 'otp', action: 'AC03', form: 'rural', popup: true },
-  'order-copy':   { href: 'land/orderCopy.html', title: 'View Patta Order Copy', gate: 'otp', action: 'AC06', form: 'appid', captchaAfterOtp: '#captEntr' },
-  'tslr-extract': { href: 'land/chittaCheckNewUrban_en.html', title: 'TSLR Extract', gate: 'otp', action: 'AC04', form: 'urban' },
-  'tslr-sketch':  { href: 'land/chittaCheckNewUrbanFMB_en.html', title: 'TSLR Sketch - Urban', gate: 'otp', action: 'AC05', form: 'urban', popup: true },
-  'app-status':   { href: 'login/Appstatus.html', title: 'Application Status', gate: 'captcha', form: 'appid', captchaInput: '#captEntr' },
-  'fline':        { href: 'land/fline_en.html', title: 'F-Line Sketch / Statement', gate: 'captcha', form: 'appid', captchaInput: '#captEntr' },
+  'patta':        { menuId: 1, title: 'View Patta / Chitta / FMB - (Rural / Natham)', gate: 'otp', action: 'AC01', formType: 'Chitta', form: 'rural' },
+  'a-register':   { menuId: 2, title: 'View A-Register Extract - (Rural / Natham)', gate: 'otp', action: 'AC02', formType: 'Areg', form: 'rural' },
+  'verify-patta': { menuId: 3, title: 'Verify Patta / Chitta - (Rural / Natham)', gate: 'otp', action: 'AC07', formType: 'V_Chitta', form: 'refno', captchaAfterOtp: true },
+  'poramboke':    { menuId: 4, title: 'Verify Government / Private (Poramboke) Land', gate: 'captcha', formType: 'Poramboke', form: 'rural-plain', captchaInput: '#captEntr' },
+  'fmb':          { menuId: 5, title: 'FMB Sketch - (Rural / Natham)', gate: 'otp', action: 'AC03', formType: 'fmb', form: 'rural', popup: true },
+  'order-copy':   { menuId: 10, title: 'View Patta Order Copy', gate: 'otp', action: 'AC06', formType: 'p_copy', form: 'appid', captchaAfterOtp: true },
+  'tslr-extract': { menuId: 6, title: 'TSLR Extract', gate: 'otp', action: 'AC04', formType: 'TSLR', form: 'urban' },
+  'tslr-sketch':  { menuId: 7, title: 'TSLR Sketch - Urban', gate: 'otp', action: 'AC05', formType: 'TSLR_map', form: 'urban', popup: true },
+  'app-status':   { menuId: 9, title: 'Application Status', gate: 'captcha', formType: 'application_status', form: 'appid', captchaInput: '#captEntr' },
+  'fline':        { menuId: 11, title: 'F-Line Sketch / Statement', gate: 'captcha', formType: 'fline', form: 'appid', captchaInput: '#captEntr' },
 };
 
 /** A dropdown the advocate picks from; options come live from the site. */
 export type LandListField = 'district' | 'taluk' | 'village' | 'ward' | 'block' | 'survey' | 'subdiv';
 
 const SELECT_ID: Record<LandListField, string> = {
-  district: '#districtCode', taluk: '#talukCode', village: '#villageCode',
-  ward: '#wardNo', block: '#blockCode', survey: '#surveyNo', subdiv: '#subdivNo',
+  // 2026-12-28 redesign: ids dropped the "Code" suffix.
+  district: '#district', taluk: '#taluk', village: '#village',
+  ward: '#wardno', block: '#blockno', survey: '#surveyno_urb', subdiv: '#subdvnno',
 };
+/** Rural survey/subdiv text ids (different from the urban select ids). */
+const RURAL_SURVEY_ID = '#surveyno';
+const RURAL_SUBDIV_ID = '#subdvnno';
+const RURAL_SUBDIV_TEXT_ID = '#subdvnnotxt';  // poramboke: text instead of select
+const URBAN_SURVEY_ID = '#surveyno_urb';
+const URBAN_SUBDIV_ID = '#subdvnno_urb';
 
 export interface LandOption { value: string; label: string }
 
@@ -344,6 +359,10 @@ export interface LandSessionStart {
 const WARM_MAX_AGE_MS = 4 * 60 * 1000;     // a ready home page older than this is reloaded
 const ACTIVE_WINDOW_MS = 20 * 60 * 1000;   // keep a page ready this long after the last use
 const HOME_SKIP = new Set(['image', 'font', 'media', 'stylesheet']);
+/** The site blocks headless Chrome (nginx 403); present as a normal browser. */
+const CHROME_UA = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
+const HOME_URL = `${BASE}/login/CitizenServices.html`;
+const SERVICE_URL = `${BASE}/eservices/login/ViewChitta.html`;
 
 let browserPromise: Promise<Browser> | null = null;
 
@@ -382,17 +401,19 @@ let warm: Promise<HomePage | null> | null = null;
 let lastUse = 0;
 let warmTimer: ReturnType<typeof setTimeout> | null = null;
 
-/** A fresh context on the site's home page, menu links present. */
+/** A fresh context on the site's home page (CitizenServices.html), ready to
+ *  open a service via api/menu/open. */
 async function openHome(): Promise<HomePage> {
   const browser = await getBrowser();
-  const context = await browser.newContext({ acceptDownloads: true });
+  const context = await browser.newContext({ acceptDownloads: true, userAgent: CHROME_UA });
   try {
-    // See ecourts-web-search: tsx can wrap page callbacks in `__name`.
     await context.addInitScript('window.__name = window.__name || function (f) { return f; };');
+    // Set English as the preferred language so the page starts in English.
+    await context.addInitScript("try { localStorage.setItem('siteLang', 'en'); } catch (e) {}");
     await context.route('**/*', (route) => {
       const req = route.request();
       let onHome = false;
-      try { onHome = /\/eservicesnew\/(index\.html)?(\?|$)/.test(req.frame().url()); } catch { /* no frame */ }
+      try { onHome = /\/login\/CitizenServices\.html(\?|$)/.test(req.frame().url()); } catch { /* no frame */ }
       if (onHome && req.resourceType() !== 'document'
           && (HOME_SKIP.has(req.resourceType()) || !new URL(req.url()).hostname.endsWith('tn.gov.in'))) {
         return route.abort();
@@ -402,13 +423,13 @@ async function openHome(): Promise<HomePage> {
     const page = await context.newPage();
     page.setDefaultTimeout(30_000);
     const home: HomePage = { browser, context, page, dialogs: [], loadedAt: 0 };
-    // The site talks through alert(); keep the text for the advocate.
     page.on('dialog', (d) => {
       home.dialogs.push(d.message());
       void d.accept().catch(() => {});
     });
-    await page.goto(`${BASE}/index.html`, { waitUntil: 'domcontentloaded', timeout: 45_000 });
-    await page.locator('a[href^="land/"]').first().waitFor({ state: 'attached', timeout: STEP_TIMEOUT_MS });
+    await page.goto(HOME_URL, { waitUntil: 'domcontentloaded', timeout: 45_000 });
+    // Wait until the home page has loaded its openMenu function.
+    await page.waitForFunction(() => typeof window.openMenu === 'function', undefined, { timeout: STEP_TIMEOUT_MS });
     home.loadedAt = Date.now();
     return home;
   } catch (err) {
@@ -549,31 +570,35 @@ const OPEN_ATTEMPTS = 3;
 const PAGE_READY_MS = 10_000;
 
 /**
- * From the site's home page, click the service's menu link and wait until
- * the page is usable (its scripts ran, district list filled). Throws
- * PAGE_BROKEN for a page that loaded with its scripts cut off.
+ * Open the service on the site's unified ViewChitta page via api/menu/open.
+ * The site sets a session cookie when api/menu/open succeeds, and the page's
+ * document.ready fetches api/menu/current to know which service to show.
+ * Throws PAGE_BROKEN for a page whose scripts didn't set up properly.
  */
 async function followMenuLink(page: Page, cfg: ServiceConfig, again: boolean): Promise<LandOption[]> {
-  if (again) await page.goto(`${BASE}/index.html`, { waitUntil: 'domcontentloaded', timeout: 45_000 });
-  const link = page.locator(`a[href^="${cfg.href}"]`).first();
-  try {
-    await link.waitFor({ state: 'attached', timeout: STEP_TIMEOUT_MS });
-  } catch {
-    throw new LandRecordsError(502, 'The Land Records home page no longer lists this service.');
+  if (again) await page.goto(HOME_URL, { waitUntil: 'domcontentloaded', timeout: 45_000 });
+  // Call the site's API to open the menu and get a redirect URL.
+  const menuRes = await page.evaluate(async (menuId: number) => {
+    const res = await fetch(`${window.location.origin}/api/menu/open?id=${menuId}`, { credentials: 'include' });
+    const data = await res.json().catch(() => ({}) as any);
+    return { ok: res.ok, status: res.status, data } as { ok: boolean; status: number; data: any };
+  }, cfg.menuId);
+  const redirectUrl = menuRes.data?.data?.redirectUrl as string | undefined;
+  if (!redirectUrl) {
+    logger.warn({ menuId: cfg.menuId, response: JSON.stringify(menuRes).slice(0, 300) }, 'tn-land: api/menu/open gave no redirect');
+    throw new LandRecordsError(502, 'Land Records did not open the service - try again in a minute.', 'PAGE_BROKEN');
   }
-  // Menu links open in the same tab; drop any target so the session keeps one page.
-  await link.evaluate((a: { removeAttribute: (n: string) => void }) => a.removeAttribute('target'));
-  await Promise.all([
-    page.waitForURL((u) => u.pathname.endsWith(cfg.href.split('/').pop()!), { timeout: 45_000, waitUntil: 'domcontentloaded' }),
-    link.evaluate((a: { click: () => void }) => a.click()),
-  ]);
-  const invalid = await page.evaluate(() => /INVALID ACCESS TO THE SITE/i.test(document.body?.innerText ?? ''));
+  // Navigate to the unified service page.
+  await page.goto(redirectUrl, { waitUntil: 'domcontentloaded', timeout: 45_000 });
+  const invalid = await page.evaluate(() => /INVALID ACCESS TO THE SITE|error\.jsp/i.test(document.body?.innerText ?? '') || /error\.jsp/.test(document.location.href));
   if (invalid) throw new LandRecordsError(502, 'Land Records refused the visit. Try again in a minute.', 'PAGE_BROKEN');
-  // The site's handlers come from scripts that may still be loading.
-  if (cfg.gate === 'otp') {
-    const ok = await page.waitForFunction(() => typeof window.otpgenerate === 'function', undefined, { timeout: PAGE_READY_MS }).then(() => true, () => false);
-    if (!ok) throw new LandRecordsError(502, 'Land Records is not responding properly right now - try again in a few minutes.', 'PAGE_BROKEN');
-  }
+  // Wait until the page's document.ready has run and set up the form for this service.
+  // It calls api/menu/current and shows/hides fields based on the menu id.
+  const ready = await page.waitForFunction((formType: string) => {
+    const ft = document.getElementById('formType') as any;
+    return ft && ft.value === formType;
+  }, cfg.formType, { timeout: PAGE_READY_MS }).then(() => true, () => false);
+  if (!ready) throw new LandRecordsError(502, 'Land Records is not responding properly right now - try again in a few minutes.', 'PAGE_BROKEN');
   if (cfg.form === 'appid' || cfg.form === 'refno') return [];
   const districts = await waitForOptions(page, SELECT_ID.district, 'district', PAGE_READY_MS);
   if (districts.length === 0) throw new LandRecordsError(502, 'Land Records did not load its district list - try again in a few minutes.', 'PAGE_BROKEN');
@@ -633,8 +658,8 @@ export async function loadSubdivisions(sessionId: string, userId: string, survey
   const from = s.dialogs.length;
   if (landType) await applyLandType(s, landType);
   await s.page.evaluate(() => {
-    const el = document.getElementById('subdivNo');
-    if (el) el.innerHTML = '<option value="">Please Select ...</option>';
+    const el = document.getElementById('subdvnno');
+    if (el) el.innerHTML = '<option value="">Select</option>';
   });
   // Patta shows the survey box only after 'View Patta/Chitta using: Survey Number'.
   if (s.service === 'patta') {
@@ -643,8 +668,8 @@ export async function loadSubdivisions(sessionId: string, userId: string, survey
       if (r && !r.checked) r.click();
     });
   }
-  await setField(s.page, '#surveyNo', surveyNo.trim());
-  const options = await waitForOptions(s.page, SELECT_ID.subdiv, 'subdiv');
+  await setField(s.page, RURAL_SURVEY_ID, surveyNo.trim());
+  const options = await waitForOptions(s.page, RURAL_SUBDIV_ID, 'subdiv');
   const msg = lastDialog(s, from);
   return { next: null, options, ...(msg ? { message: msg } : {}) };
 }
@@ -665,7 +690,7 @@ async function applyLandType(s: Session, landType: 'R' | 'N'): Promise<void> {
  *  the advocate's values again, waiting for each list the site reloads. */
 async function reapplyPicks(s: Session): Promise<void> {
   if (!s.picks.district) return;
-  const current = await s.page.evaluate(() => document.getElementById('districtCode')?.value ?? '').catch(() => '');
+  const current = await s.page.evaluate(() => document.getElementById('district')?.value ?? '').catch(() => '');
   if (current === s.picks.district) return;
   await waitForOptions(s.page, SELECT_ID.district, 'district');
   for (const field of ['district', 'taluk', 'village', 'ward', 'block', 'survey', 'subdiv'] as LandListField[]) {
@@ -701,8 +726,8 @@ async function fillForm(s: Session, f: LandFormFields): Promise<void> {
   }
   if (cfg.form === 'rural-plain') {
     if (!f.surveyNo || !f.subdivNo) throw new LandRecordsError(400, 'Enter the Survey Number and Sub Division Number.');
-    await setField(page, '#surveyNo', f.surveyNo.trim());
-    await setField(page, '#subdivNo', f.subdivNo.trim());
+    await setField(page, RURAL_SURVEY_ID, f.surveyNo.trim());
+    await setField(page, RURAL_SUBDIV_TEXT_ID, f.subdivNo.trim());
     s.summary['Survey Number'] = `${f.surveyNo.trim()}/${f.subdivNo.trim()}`;
     return;
   }
@@ -716,7 +741,7 @@ async function fillForm(s: Session, f: LandFormFields): Promise<void> {
       }, by);
       if (by === 'pt') {
         if (!f.pattaNo) throw new LandRecordsError(400, 'Enter the Patta Number.');
-        await setField(page, '#pattaNo', f.pattaNo.trim());
+        await setField(page, '#pattano', f.pattaNo.trim());
         s.summary['Patta Number'] = f.pattaNo.trim();
         return;
       }
@@ -724,21 +749,19 @@ async function fillForm(s: Session, f: LandFormFields): Promise<void> {
     // Survey + sub division were picked through loadSubdivisions; set the
     // sub division last in case the survey change reset it.
     if (f.subdivNo) {
-      // A posted-back form (after a rejected OTP) lost its sub division list:
-      // type the survey number again so the site reloads it.
-      const listed = await page.evaluate((v) => [...(document.querySelectorAll('#subdivNo option') as Iterable<{ value: string }>)].some((o) => o.value === v), f.subdivNo);
+      const listed = await page.evaluate((v) => [...(document.querySelectorAll('#subdvnno option') as Iterable<{ value: string }>)].some((o) => o.value === v), f.subdivNo);
       if (!listed && f.surveyNo) {
-        await setField(page, '#surveyNo', f.surveyNo.trim());
-        await waitForValue(page, SELECT_ID.subdiv, f.subdivNo);
+        await setField(page, RURAL_SURVEY_ID, f.surveyNo.trim());
+        await waitForValue(page, RURAL_SUBDIV_ID, f.subdivNo);
       }
-      await setField(page, '#subdivNo', f.subdivNo);
+      await setField(page, RURAL_SUBDIV_ID, f.subdivNo);
     }
     if (f.surveyNo) s.summary['Survey Number'] = `${f.surveyNo.trim()}${f.subdivNo && f.subdivNo !== '-' ? `/${f.subdivNo}` : ''}`;
     return;
   }
   // urban: every value was picked from the site's lists.
-  const surveyPicked = await page.evaluate(() => document.getElementById('subdivNo')?.value ?? '');
-  if (!surveyPicked && f.subdivNo) await setField(page, '#subdivNo', f.subdivNo);
+  const surveyPicked = await page.evaluate(() => document.getElementById('subdvnno_urb')?.value ?? '');
+  if (!surveyPicked && f.subdivNo) await setField(page, URBAN_SUBDIV_ID, f.subdivNo);
 }
 
 /**
@@ -757,10 +780,10 @@ async function reassertForm(s: Session): Promise<void> {
     const want = s.picks.subdiv ?? f.subdivNo;
     if (!want) return;
     await s.page.waitForLoadState('networkidle', { timeout: 4_000 }).catch(() => {});
-    const now = await s.page.evaluate(() => document.getElementById('subdivNo')?.value ?? '');
+    const now = await s.page.evaluate(() => document.getElementById('subdvnno_urb')?.value ?? '');
     if (now !== want) {
-      await waitForValue(s.page, SELECT_ID.subdiv, want);
-      await setField(s.page, SELECT_ID.subdiv, want);
+      await waitForValue(s.page, URBAN_SUBDIV_ID, want);
+      await setField(s.page, URBAN_SUBDIV_ID, want);
       logger.info({ service: s.service }, 'tn-land: sub division restored before send');
     }
     return;
@@ -769,16 +792,15 @@ async function reassertForm(s: Session): Promise<void> {
   if (s.service === 'patta' && f.viewBy === 'pt') return;
   await s.page.waitForLoadState('networkidle', { timeout: 4_000 }).catch(() => {});
   const now = await s.page.evaluate(() => ({
-    survey: document.getElementById('surveyNo')?.value ?? '',
-    subdiv: document.getElementById('subdivNo')?.value ?? '',
+    survey: document.getElementById('surveyno')?.value ?? '',
+    subdiv: document.getElementById('subdvnno')?.value ?? '',
   }));
   if (f.surveyNo && now.survey.trim().toUpperCase() !== f.surveyNo.trim().toUpperCase()) {
-    await setField(s.page, '#surveyNo', f.surveyNo.trim());
-    if (cfg.form === 'rural' && f.subdivNo) await waitForValue(s.page, SELECT_ID.subdiv, f.subdivNo);
+    await setField(s.page, RURAL_SURVEY_ID, f.surveyNo.trim());
+    if (cfg.form === 'rural' && f.subdivNo) await waitForValue(s.page, RURAL_SUBDIV_ID, f.subdivNo);
   }
   if (f.subdivNo && now.subdiv !== f.subdivNo) {
-    // Selecting a sub division fires nothing on the site - safe to set.
-    await setField(s.page, cfg.form === 'rural' ? SELECT_ID.subdiv : '#subdivNo', f.subdivNo);
+    await setField(s.page, cfg.form === 'rural' ? RURAL_SUBDIV_ID : RURAL_SUBDIV_TEXT_ID, f.subdivNo);
     logger.info({ service: s.service }, 'tn-land: sub division restored before send');
   }
 }
@@ -791,7 +813,7 @@ async function readLocation(s: Session): Promise<void> {
       if (!el || el.tagName !== 'SELECT' || el.selectedIndex < 0) return '';
       return (el.options[el.selectedIndex]?.textContent ?? '').replace(/\s+/g, ' ').trim();
     };
-    return { District: pick('districtCode'), Taluk: pick('talukCode'), Village: pick('villageCode'), Ward: pick('wardNo'), Block: pick('blockCode') };
+    return { District: pick('district'), Taluk: pick('taluk'), Village: pick('village'), Ward: pick('wardno'), Block: pick('blockno') };
   });
   for (const [k, v] of Object.entries(loc)) if (v && !/select/i.test(v)) s.summary[k] = v;
 }
@@ -817,20 +839,31 @@ export async function sendLandOtp(sessionId: string, userId: string, mobile: str
     await reassertForm(s);
     // The site disables these after a confirmed OTP; a resend starts afresh.
     await s.page.evaluate(() => {
-      for (const id of ['mobileno', 'otpno', 'sendtpid']) { const el = document.getElementById(id); if (el) el.disabled = false; }
+      for (const id of ['mobileno', 'otp', 'getotp', 'verifyotp']) {
+        const el = document.getElementById(id) as any;
+        if (el) { el.disabled = false; el.readOnly = false; }
+      }
     });
     await setField(s.page, '#mobileno', mobile);
     s.mobile = mobile;
     s.otpVerified = false;
+    // The new site has a Cap proof-of-work widget that must be solved before
+    // the "Get OTP" button works.  Solve it, then wait for the page's
+    // capOtpToken variable to be set by the widget's 'solve' event handler.
+    const hasCap = await s.page.evaluate(() => !!document.getElementById('cap'));
+    if (hasCap) {
+      await s.page.evaluate(() => {
+        const w = document.getElementById('cap') as any;
+        if (w?.solve) return w.solve();
+      });
+      await s.page.waitForFunction(() => !!(window as any).capOtpToken, undefined, { timeout: STEP_TIMEOUT_MS });
+    }
     const from = s.dialogs.length;
-    const response = s.page.waitForResponse((r) => /ajax\.html\?page=otp/i.test(r.url()), { timeout: 25_000 }).catch(() => null);
-    // Click the site's own "Get OTP" (its onclick runs otpgenerate with the
-    // form's values); fall back to the same call if the button is hidden.
-    await s.page.evaluate(({ mobile, action }) => {
-      const b = document.getElementById('sendtpid');
-      if (b && b.offsetParent !== null) setTimeout(() => b.click(), 0);
-      else if (typeof window.otpgenerate === 'function') setTimeout(() => window.otpgenerate(mobile, action, 'en'), 0);
-    }, { mobile, action: cfg.action });
+    const response = s.page.waitForResponse((r) => /api\/getotp/i.test(r.url()), { timeout: 25_000 }).catch(() => null);
+    await s.page.evaluate(() => {
+      const b = document.getElementById('getotp');
+      if (b) setTimeout(() => b.click(), 0);
+    });
     const res = await response;
     await s.page.waitForTimeout(800);
     const shown = await isVisible(s.page, '#otpcodeview');
@@ -851,14 +884,11 @@ export type LandOtpVerify =
    *  for its captcha too - finish with submitLandCaptcha. */
   | { status: 'captcha'; captchaImage: string };
 
-/** The site's state after its own verify_otp succeeded: Submit block shown
- *  and the hidden otpno_ver / mobileno_ver filled (what the server reads). */
+/** The site's state after its own verifyotp succeeded: Submit block shown. */
 async function otpConfirmed(page: Page): Promise<boolean> {
   return page.evaluate(() => {
-    const sub = document.getElementById('sub_id');
-    const shown = Boolean(sub && window.getComputedStyle(sub).display !== 'none');
-    const ver = document.getElementById('otpno_ver')?.value ?? '';
-    return shown && /^\d{6}$/.test(ver);
+    const sub = document.getElementById('fin_sub');
+    return Boolean(sub && window.getComputedStyle(sub).display !== 'none');
   });
 }
 
@@ -877,28 +907,31 @@ export async function verifyLandOtp(sessionId: string, userId: string, otp: stri
     // Never confirm twice: a second verify_otp spends the token/OTP the
     // first one already used, and the site then answers "Invalid otp".
     if (!(s.otpVerified && await otpConfirmed(s.page))) {
-      await setField(s.page, '#otpno', otp.trim());
+      await setField(s.page, '#otp', otp.trim());
       const from = s.dialogs.length;
+      // Click the site's "Confirm OTP" button (#verifyotp).
+      const response = s.page.waitForResponse((r) => /api\/VerifyOtp/i.test(r.url()), { timeout: STEP_TIMEOUT_MS }).catch(() => null);
       const clicked = await s.page.evaluate(() => {
-        const b = document.getElementById('otpval');
+        const b = document.getElementById('verifyotp') as any;
         if (b && window.getComputedStyle(b).display !== 'none' && !b.disabled) { b.click(); return true; }
         return false;
       });
       if (!clicked) {
-        // Button hidden (site variant): call the same handler it would.
-        await s.page.evaluate(({ mobile, otp, action }) => window.verify_otp?.(mobile, otp, 'en', action), { mobile: s.mobile, otp: otp.trim(), action: cfg.action });
+        // Button hidden: call the page's verifyotp function directly.
+        await s.page.evaluate(() => { if (typeof window.verifyotp === 'function') window.verifyotp(); });
       }
-      // Done when the site shows its Submit block with otpno_ver filled; or
-      // stop at once when it alerts anything but "verified" (wrong OTP, ...).
+      // Wait for the API response and the submit block to appear.
+      const res = await response;
+      await s.page.waitForTimeout(800);
+      // The new site shows #fin_sub (the submit block) on successful OTP verify.
       const confirmed = s.page.waitForFunction(() => {
-        const sub = document.getElementById('sub_id');
-        return Boolean(sub && window.getComputedStyle(sub).display !== 'none')
-          && /^\d{6}$/.test(document.getElementById('otpno_ver')?.value ?? '');
+        const sub = document.getElementById('fin_sub');
+        return Boolean(sub && window.getComputedStyle(sub).display !== 'none');
       }, undefined, { timeout: STEP_TIMEOUT_MS }).then(() => true, () => false);
       const refused = (async () => {
         for (let i = 0; i < STEP_TIMEOUT_MS / 100; i++) {
           const msg = lastDialog(s, from);
-          if (msg && !/verified/i.test(msg)) return true;
+          if (msg && !/verified|success/i.test(msg)) return true;
           await new Promise((r) => setTimeout(r, 100));
         }
         return false;
@@ -925,7 +958,9 @@ export async function refreshLandCaptcha(sessionId: string, userId: string): Pro
   await s.page.evaluate(() => {
     const img = document.getElementById('captcha_name');
     if (img) img.setAttribute('src', '');
-    if (typeof window.loadcpatcha === 'function') window.loadcpatcha();
+    // The new site uses loadApplicationStatusCaptcha for image captcha refresh.
+    if (typeof window.loadApplicationStatusCaptcha === 'function') window.loadApplicationStatusCaptcha();
+    else if (typeof window.loadcpatcha === 'function') window.loadcpatcha();
   });
   return { captchaImage: await captchaImage(s.page) };
 }
@@ -938,7 +973,7 @@ export async function submitLandCaptcha(sessionId: string, userId: string, captc
   const s = getSession(sessionId, userId);
   const cfg = LAND_SERVICES[s.service];
   // Captcha-only services, or the captcha the site shows after the OTP.
-  const input = cfg.gate === 'captcha' ? cfg.captchaInput : cfg.captchaAfterOtp;
+  const input = cfg.gate === 'captcha' ? cfg.captchaInput : cfg.captchaAfterOtp ? '#captEntr' : undefined;
   if (!input) throw new LandRecordsError(400, 'This service uses an OTP, not a captcha.');
   if (cfg.gate === 'otp' && !(s.otpVerified && await otpConfirmed(s.page))) throw new LandRecordsError(400, 'Confirm the OTP first.', 'OTP_REJECTED');
   return exclusive(s, async () => {
@@ -1013,16 +1048,15 @@ async function submitAndRead(s: Session): Promise<LandResult> {
       }, () => false);
 
     await reassertForm(s);
-    // Click what a person clicks: the visible control in the site's Submit
-    // block - a real submit button, or FMB / TSLR sketch's
-    // `onclick="return validate_fmb('en')"` / validate_tslr button (AJAX, then
-    // the sketch opens in a new window; there is no form post on those pages).
+    // The new unified page has a single #fin_sub_btn for all services.
     const clicked = await page.evaluate(() => {
+      const btn = document.getElementById('fin_sub_btn');
+      if (btn && (btn as any).offsetParent !== null) { btn.click(); return true; }
+      // Fallback: any visible submit in a form.
       const visible = (el: { offsetParent: unknown } | null) => Boolean(el && el.offsetParent !== null);
-      const inSub = [...(document.querySelectorAll('#sub_id input[type="submit"], #sub_id input[type="button"], #sub_id button') as Iterable<{ offsetParent: unknown; click: () => void }>)].find(visible);
-      const btn = inSub ?? [...(document.querySelectorAll('form input[type="submit"], form button[type="submit"]') as Iterable<{ offsetParent: unknown; click: () => void }>)].find(visible);
-      if (!btn) return false;
-      btn.click();
+      const alt = [...(document.querySelectorAll('form button[type="submit"], form input[type="submit"]') as Iterable<{ offsetParent: unknown; click: () => void }>)].find(visible);
+      if (!alt) return false;
+      alt.click();
       return true;
     });
     if (!clicked) throw new LandRecordsError(502, 'The Land Records page has no Submit button where expected - start again.');
@@ -1067,11 +1101,13 @@ async function submitAndRead(s: Session): Promise<LandResult> {
     // "Incorrect Value(enter the same as shown)", ... That page is never a
     // result - report its message instead (seen live 2026-10-24: "Invalid otp"
     // was shown to an advocate as if it were the chitta).
+    // The new SPA returns results as HTML via the api/getLandDetails response.
+    // If the page is still the form, the submit failed.
     const postedBack = await page.evaluate(() => {
-      const isForm = Boolean(document.querySelector('#sendtpid, #otpno, #captEntr, #captcha, #applicationid'))
-        && Boolean(document.querySelector('form input[type="submit"], #sub_id'));
+      const isForm = Boolean(document.querySelector('#getotp, #otp, #captEntr, #applicationid, #fin_sub_btn'))
+        && Boolean(document.querySelector('form, #fin_sub'));
       if (!isForm) return null;
-      const slot = [...(document.querySelectorAll('.fadeout, font[color="red"], .normal_text_red, .errormsg') as Iterable<{ innerText?: string }>)]
+      const slot = [...(document.querySelectorAll('.fadeout, font[color="red"], .normal_text_red, .errormsg, .swal2-html-container') as Iterable<{ innerText?: string }>)]
         .map((e) => (e.innerText ?? '').replace(/\s+/g, ' ').trim())
         .filter((t) => t && t.length < 200 && !/fields are mandatory/i.test(t));
       const body = (document.body?.innerText ?? '').replace(/\s+/g, ' ');

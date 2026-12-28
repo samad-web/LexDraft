@@ -90,8 +90,8 @@ export function LandApplicationsPanel({ onCheck, prefill }: {
             <input className="input" maxLength={500} value={note} onChange={(e) => setNote(e.target.value)} />
           </LField>
         </LRow>
-        <div>
-          <button type="submit" className="btn btn-primary" disabled={!APP_ID_RE.test(applicationId.trim().toUpperCase()) || add.isPending}>
+        <div className="row" style={{ gap: 10 }}>
+          <button type="submit" className="btn btn-primary btn-lg" style={{ minWidth: 120 }} disabled={!APP_ID_RE.test(applicationId.trim().toUpperCase()) || add.isPending}>
             {add.isPending ? <><Spinner size={12} /> Saving…</> : 'Follow'}
           </button>
         </div>

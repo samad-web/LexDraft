@@ -68,7 +68,12 @@ export function LandSavedPanel({ onSearchLive }: { onSearchLive: (c: LandSavedCo
       {copies.isLoading ? (
         <p className="body-md muted" role="status" style={{ margin: 0 }}><Spinner size={12} /> Loading saved copies…</p>
       ) : copies.isError ? (
-        <p className="ct-notice is-danger" role="alert" style={{ margin: 0 }}>{errorText(copies.error, 'Could not load saved copies.')}</p>
+        <div className="card" role="alert" style={{ borderColor: 'var(--vermillion)', padding: '12px 14px', margin: 0 }}>
+          <div className="row" style={{ gap: 12 }}>
+            <span className="dot dot-vermillion" />
+            <p className="body-sm" style={{ margin: 0, fontWeight: 600 }}>{errorText(copies.error, 'Could not load saved copies.')}</p>
+          </div>
+        </div>
       ) : items.length === 0 ? (
         <p className="body-md muted" style={{ margin: 0 }}>
           {q ? 'No saved copy matches this search.' : 'No saved copies yet. Records your firm fetches will appear here.'}

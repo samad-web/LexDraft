@@ -24,14 +24,6 @@ import { prepareLandRecords, useAddLandApplication, type LandService } from '@/h
 
 const SERVICE_IDS = new Set<string>(LAND_MENU.map((m) => m.id));
 
-// Home groups the site's services by the kind of land / task, so an advocate
-// finds "urban" or "application" services without reading every tile. The
-// site's verbatim menu label stays on each tile's tooltip.
-const SERVICE_GROUPS: ReadonlyArray<{ title: string; note: string; ids: LandService[] }> = [
-  { title: 'Rural / Natham land', note: 'By district, taluk, village and survey number - including the poramboke check', ids: ['patta', 'a-register', 'fmb', 'verify-patta', 'poramboke'] },
-  { title: 'Urban land', note: 'Town survey: town, ward and block', ids: ['tslr-extract', 'tslr-sketch'] },
-  { title: 'Applications', note: 'Patta transfer and F-Line, by Application Id', ids: ['app-status', 'order-copy', 'fline'] },
-];
 
 const TILE: Record<LandService, { title: string; icon: IconName }> = {
   'patta':        { title: 'Patta / Chitta / FMB', icon: 'documents' },
@@ -121,36 +113,44 @@ function LandRecordsScreen() {
         />
       ) : (
         <div className="col" style={{ gap: 22 }}>
-          <ol className="lr-how-strip" aria-label="How it works">
-            <li><b>Pick a service</b><span>District, taluk, village or Application Id</span></li>
-            <li><b>Verify</b><span>OTP to your mobile, or a small captcha sum</span></li>
-            <li><b>Read the record</b><span>Fetched live from the Revenue Department</span></li>
-            <li><b>Save it</b><span>To a matter or a title report</span></li>
-          </ol>
-          <section aria-label="Land Records services" className="col" style={{ gap: 22, minWidth: 0 }}>
-            {SERVICE_GROUPS.map((g) => (
-              <div key={g.title} className="col" style={{ gap: 10 }}>
-                <div className="lr-group-head">
-                  <span className="lr-group-title">{g.title}</span>
-                  <span className="lr-group-note">{g.note}</span>
-                </div>
-                <div className="lr-grid">
-                  {g.ids.map((id) => {
-                    const m = LAND_MENU.find((x) => x.id === id);
-                    if (!m) return null;
-                    const tile = TILE[id];
-                    return (
-                      <button key={id} type="button" className="lr-tile" title={m.label} onClick={() => go({ service: id })}>
-                        <span className="lr-tile-icon"><Icon name={tile.icon} size={17} /></span>
-                        <span className="lr-tile-title">{tile.title}</span>
-                        <span className="lr-tile-blurb">{m.blurb}</span>
-                        <span className="lr-tile-gate"><Icon name={m.gate === 'otp' ? 'key' : 'shield'} size={12} />{m.gate === 'otp' ? 'OTP to mobile' : 'Captcha'}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            ))}
+          <div className="card col" style={{ gap: 12 }}>
+            <div className="heading-sm">How it works</div>
+            <div className="body-sm col" style={{ gap: 6 }}>
+              <div>a. Pick a service below and fill the form.</div>
+              <div>b. Verify with an OTP to your mobile or a small captcha sum.</div>
+              <div>c. The record is fetched live from the Revenue Department&apos;s eServices site.</div>
+              <div>d. Save it to a matter&apos;s documents or a title report&apos;s revenue search.</div>
+            </div>
+          </div>
+          <section
+            aria-label="Land Records services"
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fill, minmax(max(140px, calc((100% - 36px) / 4)), 1fr))',
+              gap: 12,
+            }}
+          >
+            {LAND_MENU.map((m) => {
+              const tile = TILE[m.id];
+              return (
+                <button
+                  key={m.id}
+                  type="button"
+                  className="card"
+                  title={m.label}
+                  onClick={() => go({ service: m.id })}
+                  style={{
+                    display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
+                    gap: 8, padding: '18px 10px', cursor: 'pointer', textAlign: 'center', color: 'inherit',
+                    minHeight: 112,
+                  }}
+                >
+                  <Icon name={tile.icon} size={28} />
+                  <span className="body-md" style={{ fontWeight: 600 }}>{tile.title}</span>
+                  <span className="badge badge-amber" style={{ fontSize: 10 }}>{m.gate === 'otp' ? 'OTP' : 'Captcha'}</span>
+                </button>
+              );
+            })}
           </section>
         </div>
       )}

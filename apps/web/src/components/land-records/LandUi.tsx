@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react';
-import { Icon } from '@lexdraft/ui';
 import type { LandService } from '@/hooks/useLandRecords';
+
+// Re-export eCourts building blocks that Land Records shares.
+export { ScreenTitle, FormGrid as LRow, KvTable } from '@/components/ecourts/app/AppUi';
 
 // =============================================================================
 // Tamil Nadu Land Records eServices (eservices.tn.gov.in) building blocks, in
@@ -45,40 +47,43 @@ export const LAND_MENU: ReadonlyArray<LandServiceMeta> = [
 
 export const landMeta = (id: LandService): LandServiceMeta => LAND_MENU.find((m) => m.id === id)!;
 
-/** Service screen heading: back to all services, the site's page title, source. */
+/** Service screen heading: round back arrow + section label, matching the
+ *  eCourts BackArrow pattern (without the eCourts i18n dependency). */
 export function LandTitleBar({ title, onHome, backLabel = 'All services' }: { title: string; onHome: () => void; backLabel?: string }) {
   return (
-    <div className="lr-titlebar">
-      <button type="button" className="btn btn-sm" onClick={onHome}>
-        <Icon name="chevron" size={14} style={{ transform: 'rotate(180deg)' }} /> {backLabel}
+    <div className="row" style={{ gap: 10, alignItems: 'center' }}>
+      <button
+        type="button"
+        onClick={onHome}
+        aria-label={backLabel}
+        title={backLabel}
+        style={{
+          width: 40, height: 40, borderRadius: 999, display: 'inline-grid', placeItems: 'center',
+          background: 'var(--bg-inverse)', color: 'var(--text-inverse)', border: 0, cursor: 'pointer', fontSize: 18,
+        }}
+      >
+        ←
       </button>
-      <span className="lr-titlebar-name">{title}</span>
-      <span className="lr-titlebar-src">Land Records · eservices.tn.gov.in</span>
+      <span className="body-md muted">{title}</span>
     </div>
   );
 }
 
-/** Bold label + control, the site's red "*" after required labels. */
+/** Bold label + control, the site's red "*" after required labels.
+ *  Styled identically to eCourts' AppField (body-md, danger star). */
 export function LField({ label, required, children, wide }: { label: string; required?: boolean; children: ReactNode; wide?: boolean }) {
   return (
-    <label className="col" style={{ gap: 5, minWidth: 0, gridColumn: wide ? '1 / -1' : undefined }}>
-      <span className="body-sm" style={{ fontWeight: 600 }}>
+    <label className="col" style={{ gap: 6, gridColumn: wide ? '1 / -1' : undefined, minWidth: 0 }}>
+      <span className="body-md" style={{ fontWeight: 600 }}>
         {label}
-        {required ? <span aria-hidden style={{ color: 'var(--text-primary)', marginLeft: 2 }}>*</span> : null}
+        {required ? <span aria-hidden style={{ color: 'var(--danger)', marginLeft: 2 }}>*</span> : null}
       </span>
       {children}
     </label>
   );
 }
 
-/** Three across on wide screens (District | Taluk | Village), one on phones. */
-export function LRow({ children, min = 220 }: { children: ReactNode; min?: number }) {
-  return (
-    <div style={{ display: 'grid', gridTemplateColumns: `repeat(auto-fit, minmax(min(100%, ${min}px), 1fr))`, gap: '12px 20px' }}>
-      {children}
-    </div>
-  );
-}
+// LRow is now re-exported from eCourts' FormGrid (same responsive grid).
 
 /** The site's numbered hints above Survey Number. */
 export function SurveyHints() {
@@ -110,43 +115,30 @@ export function Loadable({ loading, children }: { loading: boolean; children: Re
   );
 }
 
-/** Shown while the service's page is being opened on the Land Records site. */
+/** Shown while the service's page is being opened on the Land Records site.
+ *  Follows the eCourts LoadingCard pattern: dot indicator + heading + detail. */
 export function LandOpening({ title }: { title: string }) {
   return (
-    <div className="card col lr-opening" role="status" aria-live="polite">
-      <div className="row" style={{ gap: 12, alignItems: 'center' }}>
-        <Spinner size={18} />
-        <div className="col" style={{ gap: 2 }}>
-          <span style={{ fontWeight: 600 }}>Opening {title}…</span>
-          <span className="body-sm muted">Connecting to Tamil Nadu Land Records and loading the district list. This usually takes a few seconds.</span>
+    <div className="card" role="status" aria-live="polite">
+      <div className="row" style={{ gap: 12 }}>
+        <span className="dot dot-amber" />
+        <div>
+          <div className="heading-sm" style={{ marginBottom: 4 }}>Opening {title}…</div>
+          <p className="body-sm muted" style={{ margin: 0 }}>
+            Connecting to Tamil Nadu Land Records and loading the district list. This usually takes a few seconds.
+          </p>
         </div>
       </div>
-      <div className="lr-skel-row">
-        {[0, 1, 2].map((i) => (
-          <div key={i} className="col" style={{ gap: 6 }}>
-            <span className="lr-skel" style={{ width: 70, height: 12 }} />
-            <span className="lr-skel" style={{ width: '100%', height: 40 }} />
-          </div>
-        ))}
-      </div>
-      <div className="lr-skel-row">
-        {[0, 1].map((i) => (
-          <div key={i} className="col" style={{ gap: 6 }}>
-            <span className="lr-skel" style={{ width: 110, height: 12 }} />
-            <span className="lr-skel" style={{ width: '100%', height: 40 }} />
-          </div>
-        ))}
-      </div>
-      <span className="lr-skel" style={{ width: 220, height: 40 }} />
     </div>
   );
 }
 
-/** Covers the form while the record is fetched after OTP / captcha. */
+/** Covers the form while the record is fetched after OTP / captcha.
+ *  Uses the eCourts dot-indicator pattern. */
 export function LandFetching({ text }: { text: string }) {
   return (
     <div className="lr-fetching" role="status" aria-live="polite">
-      <Spinner size={22} />
+      <span className="dot dot-amber" />
       <span style={{ fontWeight: 600 }}>{text}</span>
       <span className="body-sm muted">Land Records can take up to a minute. Please keep this page open.</span>
     </div>
