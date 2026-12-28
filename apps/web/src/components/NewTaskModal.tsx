@@ -112,7 +112,7 @@ export function NewTaskModal({ open, onClose, defaultCase, lockCase, assigneeId 
         />
       </Field>
       <div className="form-row">
-        <Field label="MATTER" required>
+        <Field label="CASE" required>
           <input
             className="input"
             value={caseLabel}

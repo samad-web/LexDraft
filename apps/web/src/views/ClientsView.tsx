@@ -225,7 +225,7 @@ export function ClientsView() {
             <tr>
               <th>Client</th>
               <th className="col-hide-tablet">Type</th>
-              <th className="col-hide-mobile">Matters</th>
+              <th className="col-hide-mobile">Cases</th>
               <th className="col-hide-tablet">Last contact</th>
               <th>Status</th>
               <th aria-label="Row actions" />

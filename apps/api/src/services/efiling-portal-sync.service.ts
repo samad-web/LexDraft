@@ -648,7 +648,7 @@ async function saveDocument(ctx: ApplyCtx, f: FilingRow, name: string, open: () 
     if (!file.body.length || !/pdf/i.test(file.contentType)) throw new EcourtsHttpError(502, 'The portal did not send a PDF.');
     const { documentsService } = await import('./documents.service');
     const created = await documentsService.create({
-      name, type: 'eFiling', case: f.case_title, updated: 'just now',
+      name, type: 'eFiling', case: f.case_title, caseId: f.case_id, updated: 'just now',
       fileName: `${name.replace(/[^\w.-]+/g, '_')}.pdf`, fileMime: 'application/pdf', fileSize: file.body.length, fileBase64: file.body.toString('base64'),
     }, firmId);
     await sql`update documents set case_id = ${f.case_id}::uuid where id::text = ${created.id!}`;

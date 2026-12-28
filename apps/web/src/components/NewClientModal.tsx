@@ -181,6 +181,7 @@ export function NewClientModal({ open, onClose, existing }: Props) {
                   name: doc.name,
                   type: inferDocType(doc.name),
                   case: newCase.title,
+                  caseId: newCase.id,
                   updated: 'just now',
                   fileName: doc.name,
                   fileMime: doc.mime,
@@ -347,7 +348,7 @@ export function NewClientModal({ open, onClose, existing }: Props) {
                 </button>
               </div>
 
-              <Field label="MATTER TITLE" wide>
+              <Field label="CASE TITLE" wide>
                 <input
                   className="input"
                   value={caseTitle}

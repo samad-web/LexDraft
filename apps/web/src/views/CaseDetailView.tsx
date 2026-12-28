@@ -140,7 +140,7 @@ export function CaseDetailView() {
   if (isError || !data) {
     return (
       <div className="col cs">
-        <PageHeader back={back} title="Matter" />
+        <PageHeader back={back} title="Case" />
         <ErrorState
           title="Couldn’t load matter"
           description={error instanceof Error ? error.message : 'The matter could not be found.'}
@@ -221,7 +221,7 @@ export function CaseDetailView() {
       {/* HERO - who, where, what stage, and when it is next in court. */}
       <section className="cs-hero" aria-labelledby="case-hero-title">
         <div className="cs-hero-main">
-          <div className="adv-eyebrow">{String(c.type)} matter · {c.status}</div>
+          <div className="adv-eyebrow">{String(c.type)} case · {c.status}</div>
           <h1 id="case-hero-title" className="cs-hero-title"><em className="case-name">{c.title}</em></h1>
           <p className="cs-hero-sub">
             {c.client ? <>Client: <strong>{c.client}</strong></> : <span className="cs-missing">No client added</span>}
@@ -406,11 +406,11 @@ export function CaseDetailView() {
           {/* Notes - the case facts and working notes; AI drafting pulls these in. */}
           <CaseNotesPanel caseId={c.id} matterTitle={c.title} />
 
-          {/* Matter diary - newest first, the latest five unless expanded. */}
+          {/* Activity (not the Diary feature) - newest first, the latest five unless expanded. */}
           <div className="card">
             <div className="cs-card-head">
               <div className="cs-card-titles">
-                <h2 className="cs-card-title">Case history</h2>
+                <h2 className="cs-card-title">Activity</h2>
                 <p className="cs-card-sub">Every hearing, stage change, filing and note, newest first.</p>
               </div>
               <span className="cs-count">
@@ -418,9 +418,9 @@ export function CaseDetailView() {
               </span>
             </div>
             {timeline.isLoading ? (
-              <p className="cs-muted">Loading diary…</p>
+              <p className="cs-muted">Loading activity…</p>
             ) : timeline.isError ? (
-              <p className="cs-muted">Could not load diary. {(timeline.error as Error)?.message ?? ''}</p>
+              <p className="cs-muted">Could not load activity. {(timeline.error as Error)?.message ?? ''}</p>
             ) : (timeline.data?.length ?? 0) === 0 ? (
               <p className="cs-muted">Nothing yet. Every hearing, stage change, filing and note is recorded here automatically.</p>
             ) : (

@@ -73,8 +73,8 @@ export async function teamWorkload(firmId: string): Promise<TeamMemberWorkload[]
     select u.id, u.name, coalesce(r.name, u.role) as role,
       (select count(*)::int from case_assignments ca join cases c on c.id = ca.case_id
          where ca.user_id = u.id and ca.role_on_case = 'lead' and c.firm_id = ${firmId}::uuid
-           and c.status in ('Active', 'Pending')) as lead,
-      (select count(*)::int from hearings h
+           and c.deleted_at is null and c.status in ('Active', 'Pending')) as lead,
+      (select count(*)::int from hearings h join cases hc on hc.id = h.case_id and hc.deleted_at is null
          where h.firm_id = ${firmId}::uuid and h.assigned_to_user_id = u.id
            and h.hearing_date between (now() at time zone 'Asia/Kolkata')::date
                                   and (now() at time zone 'Asia/Kolkata')::date + 6) as hearings,

@@ -80,7 +80,7 @@ export function LandApplicationsPanel({ onCheck, prefill }: {
               {Object.entries(KIND_LABEL).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
             </select>
           </LField>
-          <LField label="Matter">
+          <LField label="Case">
             <select className="input" value={caseId} onChange={(e) => setCaseId(e.target.value)}>
               <option value="">Not linked</option>
               {(cases.data ?? []).map((c) => <option key={c.id} value={c.id}>{c.title}</option>)}
@@ -113,7 +113,7 @@ export function LandApplicationsPanel({ onCheck, prefill }: {
           <div style={{ overflowX: 'auto' }}>
             <table className="tbl">
               <thead>
-                <tr><th>Application Id</th><th>Type</th><th>Matter</th><th>Last status</th><th>Last checked</th><th aria-label="Actions" /></tr>
+                <tr><th>Application Id</th><th>Type</th><th>Case</th><th>Last status</th><th>Last checked</th><th aria-label="Actions" /></tr>
               </thead>
               <tbody>
                 {open.map((a) => (

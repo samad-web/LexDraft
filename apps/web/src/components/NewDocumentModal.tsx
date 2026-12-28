@@ -359,7 +359,7 @@ export function NewDocumentModal({ open, onClose, defaultCase, defaultCaseId }: 
             required
           />
         </Field>
-        <Field label="MATTER" hint="Optional">
+        <Field label="CASE" hint="Optional">
           <MatterSelect value={matter} onChange={setMatter} enabled={open} />
         </Field>
       </div>

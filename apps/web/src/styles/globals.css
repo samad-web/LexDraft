@@ -143,6 +143,9 @@ a:focus-visible,
 .lede { font-size: 17px; line-height: 1.6; color: var(--text-secondary); }
 em { font-style: normal; }
 em.case-name, .case-name { font-style: italic; }
+/* quick-win: a matter's name opens the matter (components/MatterLink.tsx). */
+a.matter-link { color: inherit; text-decoration: none; }
+a.matter-link:hover, a.matter-link:focus-visible { text-decoration: underline; text-underline-offset: 2px; }
 strong, b { font-weight: 600; }
 
 /* ---------- LANGUAGE FONT FALLBACKS ----------

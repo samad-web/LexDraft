@@ -438,6 +438,7 @@ export const esignService = {
         name: `${row.title} (signed).pdf`,
         type: 'Signed Document',
         case: sourceDoc.case,
+        caseId: sourceDoc.caseId ?? null,
         updated: 'just now',
         fileName: `${row.title}-signed.pdf`,
         fileMime: 'application/pdf',

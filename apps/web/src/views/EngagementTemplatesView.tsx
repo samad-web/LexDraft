@@ -390,7 +390,7 @@ function TemplateModal({
         </>
       }
     >
-      <Field label="MATTER TYPE *">
+      <Field label="CASE TYPE *">
         <input
           className="input"
           list="engagement-matter-types"

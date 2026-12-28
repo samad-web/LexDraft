@@ -1,4 +1,6 @@
 import { useFirmWorking, workingLine } from '@/hooks/usePresence';
+import { MatterLink } from '@/components/MatterLink';
+import { docWhen } from '@/lib/time-ago';
 import { makerLine, nestDocuments } from '@/lib/doc-tree';
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -254,7 +256,7 @@ export function DocumentsView() {
                   <thead>
                     <tr>
                       <th>Document</th>
-                      <th>Matter</th>
+                      <th>Case</th>
                       <th>Type</th>
                       <th>Status</th>
                       <th>Updated</th>
@@ -301,7 +303,7 @@ export function DocumentsView() {
                             </div>
                           </td>
                           <td title={d.case}>
-                            <div className="fm-ellip">{d.case}</div>
+                            <div className="fm-ellip"><MatterLink caseId={d.caseId} label={d.case} /></div>
                           </td>
                           <td title={d.type}>
                             <div className="fm-ellip">{d.type}</div>
@@ -309,7 +311,7 @@ export function DocumentsView() {
                           <td>
                             <span className={`fm-pill ${status.cls}`}>{status.label}</span>
                           </td>
-                          <td><span className="fm-date">{d.updated}</span></td>
+                          <td><span className="fm-date">{docWhen(d)}</span></td>
                           <td onClick={(e) => e.stopPropagation()}>
                             <div className="fm-doc-actions">
                               {d.hasFile && docId && (

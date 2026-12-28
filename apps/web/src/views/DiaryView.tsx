@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { MatterLink } from '@/components/MatterLink';
 import { Icon, EmptyState, ErrorState } from '@lexdraft/ui';
 import { FAB } from '@/components/FAB';
 import type { DiaryEntry, DiaryKind } from '@lexdraft/types';
@@ -182,7 +183,7 @@ export function DiaryView() {
                 </tr>`,
               )
               .join('');
-            const html = `<table><thead><tr><th>Date</th><th>Time</th><th>Kind</th><th>Matter</th><th>Forum</th><th>Detail</th></tr></thead><tbody>${rows}</tbody></table>`;
+            const html = `<table><thead><tr><th>Date</th><th>Time</th><th>Kind</th><th>Case</th><th>Forum</th><th>Detail</th></tr></thead><tbody>${rows}</tbody></table>`;
             try {
               await exportPdf({
                 title: 'Court Diary',
@@ -256,7 +257,7 @@ export function DiaryView() {
                 <span className="ct-icon-tile"><Icon name="bell" size={15} /></span>
                 <div className="col" style={{ gap: 4, minWidth: 0 }}>
                   <div className="row" style={{ gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
-                    <span className="ct-title">{entry.caseLabel}</span>
+                    <MatterLink className="ct-title" label={entry.caseLabel} />
                     {due && <span className="ct-pill is-ink">Due</span>}
                   </div>
                   <div className="ct-meta">
@@ -305,7 +306,7 @@ export function DiaryView() {
                     <span className="ct-icon-tile" aria-hidden><Icon name={meta.icon} size={15} /></span>
                     <div className="ct-erow-body">
                       <div className="ct-erow-head">
-                        <span className="ct-title">{e.caseLabel}</span>
+                        <MatterLink className="ct-title" label={e.caseLabel} />
                         <span className={`ct-pill${e.kind === 'judgment' ? ' is-strong' : ''}`}>{meta.label}</span>
                       </div>
                       {e.detail && <div className="ct-erow-detail">{e.detail}</div>}

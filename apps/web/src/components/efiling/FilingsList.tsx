@@ -110,7 +110,7 @@ function NewFilingForm({ defaultCaseId, onCreated, onCancel }: { defaultCaseId: 
     <div className="card col" style={{ gap: 12 }}>
       <div className="row" style={{ gap: 12, flexWrap: 'wrap', alignItems: 'flex-end' }}>
         <label className="col" style={{ gap: 4, minWidth: 260, flex: 1 }}>
-          <span className="body-sm muted">Matter</span>
+          <span className="body-sm muted">Case</span>
           <select className="input" value={caseId} onChange={(e) => setCaseId(e.target.value)} disabled={isLoading}>
             <option value="">{isLoading ? 'Loading matters…' : 'Select matter'}</option>
             {(cases ?? []).map((c) => <option key={c.id} value={c.id}>{c.title}</option>)}

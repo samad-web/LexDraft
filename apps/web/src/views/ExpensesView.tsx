@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { MatterLink } from '@/components/MatterLink';
 import { Icon, EmptyState, ErrorState, Skeleton } from '@lexdraft/ui';
 import { FAB } from '@/components/FAB';
 import type { Expense, ExpenseStatus } from '@lexdraft/types';
@@ -159,7 +160,7 @@ export function ExpensesView() {
                     <th>Ref</th>
                     <th>Description</th>
                     <th>Category</th>
-                    <th>Matter</th>
+                    <th>Case</th>
                     <th class="num">Amount</th>
                     <th>Status</th>
                   </tr>
@@ -282,7 +283,7 @@ export function ExpensesView() {
                 <th>Description</th>
                 <th>Date</th>
                 <th>Category</th>
-                <th>Matter</th>
+                <th>Case</th>
                 <th style={{ textAlign: 'right' }}>Amount</th>
                 <th>Status</th>
               </tr>
@@ -305,7 +306,7 @@ export function ExpensesView() {
                     <td className="cm-date-cell">{formatDay(row.date)}</td>
                     <td className="cm-muted-cell">{row.category}</td>
                     <td className="cm-muted-cell">
-                      {row.caseLabel ? <em className="case-name">{row.caseLabel}</em> : '—'}
+                      {row.caseLabel ? <em className="case-name"><MatterLink caseId={row.caseId} label={row.caseLabel} /></em> : '—'}
                     </td>
                     <td className="cm-num cm-amount">{formatINR(row.amountInr)}</td>
                     <td><span className={badge.cls}>{badge.label}</span></td>

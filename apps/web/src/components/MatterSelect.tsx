@@ -39,7 +39,7 @@ export function MatterSelect({ value, onChange, enabled = true, id }: Props) {
     <select
       id={id}
       className="input"
-      aria-label="Matter"
+      aria-label="Case"
       value={selectedId ?? (oldLabel ? OLD : '')}
       onChange={(e) => {
         const v = e.target.value;
@@ -49,7 +49,7 @@ export function MatterSelect({ value, onChange, enabled = true, id }: Props) {
         if (c) onChange({ caseId: c.id, label: c.title });
       }}
     >
-      <option value="">{isLoading ? 'Loading matters…' : 'Not filed to a matter'}</option>
+      <option value="">{isLoading ? 'Loading cases…' : 'Not filed to a case'}</option>
       {oldLabel && <option value={OLD}>{oldLabel} (no matching matter)</option>}
       {matters.map((c) => (
         <option key={c.id} value={c.id}>

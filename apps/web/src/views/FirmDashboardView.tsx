@@ -288,7 +288,7 @@ export function FirmDashboardView() {
               <thead>
                 <tr>
                   <th>Advocate</th>
-                  <th className="num">Matters</th>
+                  <th className="num">Cases</th>
                   <th className="num">Hrs · mo</th>
                   <th className="num">Win %</th>
                   <th>Status</th>
@@ -342,7 +342,7 @@ export function FirmDashboardView() {
             <thead>
               <tr>
                 <th>Client</th>
-                <th className="num">Matters</th>
+                <th className="num">Cases</th>
                 <th className="num">Billed</th>
                 <th className="num">Last activity</th>
               </tr>

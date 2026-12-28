@@ -43,7 +43,7 @@ export const clientsService = {
       left join (
         select client, count(*) as open_count
         from cases
-        where firm_id = ${firmId}::uuid and status = 'Active' and kind = 'matter'
+        where firm_id = ${firmId}::uuid and status = 'Active' and kind = 'matter' and deleted_at is null
         group by client
       ) m on m.client = c.name
       where c.firm_id = ${firmId}::uuid
@@ -63,7 +63,7 @@ export const clientsService = {
       left join (
         select client, count(*) as open_count
         from cases
-        where firm_id = ${firmId}::uuid and status = 'Active' and kind = 'matter'
+        where firm_id = ${firmId}::uuid and status = 'Active' and kind = 'matter' and deleted_at is null
         group by client
       ) m on m.client = c.name
       where c.id = ${id}::uuid and c.firm_id = ${firmId}::uuid
@@ -160,6 +160,7 @@ export const clientsService = {
           where firm_id = ${firmId}::uuid
             and kind = 'matter'
             and status = 'Active'
+            and deleted_at is null
             and client = clients.name
         ), 0) as matters_open
     `;

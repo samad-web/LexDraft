@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { MatterLink } from '@/components/MatterLink';
 import { Modal } from './Modal';
 import { useCalendarMonth } from '@/hooks/useCalendar';
 import type { CalendarHearing, CalendarMonth } from '@lexdraft/types';
@@ -199,7 +200,7 @@ function DayHearingsPanel({
             <div key={h.id ?? `${h.date}-${i}`} className="ct-agenda-row" style={{ gridTemplateColumns: '64px minmax(0, 1fr)', cursor: 'default' }}>
               <span className={`ct-time${h.time ? '' : ' is-empty'}`}>{h.time || '--:--'}</span>
               <span className="col" style={{ gap: 3, minWidth: 0 }}>
-                <span className="ct-title">{h.case}</span>
+                <MatterLink className="ct-title" caseId={h.caseId} label={h.case} />
                 <span className="ct-meta">{h.purpose}{h.purpose && h.court ? <span className="ct-meta-dot" /> : null}{h.court}</span>
               </span>
             </div>

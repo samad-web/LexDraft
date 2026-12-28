@@ -315,7 +315,7 @@ export function NewDiaryEntryModal({ open, onClose, defaultKind = 'hearing', ent
             placeholder="e.g. KAHC0100012345/2024"
           />
         </Field>
-        <Field label="MATTER" required wide>
+        <Field label="CASE" required wide>
           <Combobox
             value={caseLabel}
             onChange={handleMatterChange}

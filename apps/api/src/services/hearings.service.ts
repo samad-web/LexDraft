@@ -174,18 +174,27 @@ async function ensureCaseId(
   if (input.caseId) {
     const [byId] = await sql<Array<{ id: string }>>`
       select id from cases
-      where id = ${input.caseId}::uuid and firm_id = ${firmId}::uuid limit 1
+      where id::text = ${input.caseId} and firm_id = ${firmId}::uuid and deleted_at is null limit 1
     `;
     if (!byId) {
-      throw Object.assign(new Error('Case not found in this firm'), { status: 404 });
+      throw Object.assign(new Error('That matter was not found or has been deleted'), { status: 404 });
     }
     return byId.id;
   }
 
+  // phase1: match a typed name the way people type it (case and spaces
+  // ignored, or the matter's CNR), live matters only. An exact-title-only
+  // match used to miss "abc vs xyz" for "ABC vs XYZ" and quietly create a
+  // TEMP- duplicate matter, or attach the hearing to a deleted one.
   const [byTitle] = await sql<Array<{ id: string }>>`
     select id from cases
-    where firm_id = ${firmId}::uuid and title = ${input.case}
-    order by created_at desc limit 1
+    where firm_id = ${firmId}::uuid and deleted_at is null
+      and nullif(trim(${input.case}), '') is not null
+      and (lower(trim(title)) = lower(trim(${input.case}))
+           or upper(trim(cnr)) = upper(trim(${input.case})))
+    order by (lower(trim(title)) = lower(trim(${input.case}))) desc,
+             (kind = 'matter') desc, created_at desc
+    limit 1
   `;
   if (byTitle) return byTitle.id;
 
@@ -236,7 +245,7 @@ export const hearingsService = {
                  limit 1
                )) as assigned_to_user_id
         from hearings h
-        join cases c on c.id = h.case_id
+        join cases c on c.id = h.case_id and c.deleted_at is null
         where c.firm_id = ${firmId}::uuid
           and (h.hearing_date = ${todayIso}::date
                or (h.hearing_date is null and h.status = 'today'))
@@ -260,7 +269,7 @@ export const hearingsService = {
       const rows = await sql<HearingRow[]>`
         select h.id, h.case_label, h.hearing_time, h.court, h.purpose, h.status, h.judge
         from hearings h
-        join cases c on c.id = h.case_id
+        join cases c on c.id = h.case_id and c.deleted_at is null
         where c.firm_id = ${firmId}::uuid
         order by h.status desc, h.hearing_time
       `;
@@ -302,7 +311,7 @@ export const hearingsService = {
       select h.id, h.case_label, h.hearing_time, h.court, h.purpose, h.status,
              h.hearing_date, h.judge
       from hearings h
-      join cases c on c.id = h.case_id
+      join cases c on c.id = h.case_id and c.deleted_at is null
       where h.hearing_date between ${startStr}::date and ${endStr}::date
         and c.firm_id = ${firmId}::uuid
       order by h.hearing_date asc, h.hearing_time asc
@@ -345,7 +354,7 @@ export const hearingsService = {
       select h.id, h.case_label, h.hearing_time, h.court, h.purpose, h.status,
              h.hearing_date, h.judge
       from hearings h
-      join cases c on c.id = h.case_id
+      join cases c on c.id = h.case_id and c.deleted_at is null
       where h.hearing_date between ${startStr}::date and ${endStr}::date
         and c.firm_id = ${firmId}::uuid
       order by h.hearing_date asc, h.hearing_time asc
@@ -367,7 +376,7 @@ export const hearingsService = {
       select h.id, h.case_label, h.hearing_time, h.court, h.purpose, h.status,
              h.hearing_date, h.judge
       from hearings h
-      join cases c on c.id = h.case_id
+      join cases c on c.id = h.case_id and c.deleted_at is null
       where h.hearing_date = ${iso}::date and c.firm_id = ${firmId}::uuid
       order by h.hearing_time asc
     `;
@@ -482,14 +491,18 @@ export const hearingsService = {
     // Capture the hearing's CURRENT case before any change, so a moved or
     // retimed hearing recomputes next_hearing on both the old case (which
     // may have lost its soonest hearing) and the new one.
-    const [before] = await sql<Array<{ case_id: string }>>`
-      select h.case_id from hearings h join cases c on c.id = h.case_id
+    const [before] = await sql<Array<{ case_id: string; case_label: string }>>`
+      select h.case_id, h.case_label from hearings h join cases c on c.id = h.case_id
       where h.id = ${id}::uuid and c.firm_id = ${firmId}::uuid
     `;
 
     // If the matter label changed, re-resolve (or auto-create) the case so we
     // never reattach a hearing to a case belonging to a different firm.
-    const caseId = await ensureCaseId(sql, firmId, input);
+    // phase1: an edit that keeps the same matter name stays on the same
+    // matter instead of being re-matched by title (which could move it).
+    const sameMatter = !input.caseId && before
+      && before.case_label.trim().toLowerCase() === input.case.trim().toLowerCase();
+    const caseId = sameMatter ? before.case_id : await ensureCaseId(sql, firmId, input);
     const rows = await sql<HearingDateRow[]>`
       update hearings h
       set case_id      = ${caseId}::uuid,

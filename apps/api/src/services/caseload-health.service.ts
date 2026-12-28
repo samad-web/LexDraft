@@ -160,7 +160,7 @@ export const caseloadHealthService = {
       select
         (
           select count(*) from cases
-          where firm_id = ${firmId}::uuid and status = 'Active' and kind = 'matter'
+          where firm_id = ${firmId}::uuid and status = 'Active' and kind = 'matter' and deleted_at is null
         )::int as open_matters,
         (
           select count(*) from limitations
@@ -181,7 +181,7 @@ export const caseloadHealthService = {
         )::int as invoice_overdue,
         (
           select count(*) from hearings h
-          join cases c on c.id = h.case_id
+          join cases c on c.id = h.case_id and c.deleted_at is null
           where c.firm_id = ${firmId}::uuid
             and h.hearing_date is not null
             and h.hearing_date >= current_date

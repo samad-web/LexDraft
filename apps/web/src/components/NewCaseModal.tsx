@@ -284,6 +284,7 @@ export function NewCaseModal({ open, onClose, defaultType, prefill }: NewCaseMod
             name: doc.name,
             type: inferDocType(doc.name),
             case: created.title,
+            caseId: created.id,
             updated: 'just now',
             fileName: doc.name,
             fileMime: doc.mime,
@@ -347,7 +348,7 @@ export function NewCaseModal({ open, onClose, defaultType, prefill }: NewCaseMod
           </p>
         </div>
 
-        <Field label="MATTER TITLE" wide>
+        <Field label="CASE TITLE" wide>
           <input
             className="input"
             value={title}

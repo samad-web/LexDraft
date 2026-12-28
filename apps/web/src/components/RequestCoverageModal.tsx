@@ -95,7 +95,7 @@ export function RequestCoverageModal({ open, onClose, defaults }: Props) {
         </>
       }
     >
-      <Field label="MATTER" required wide>
+      <Field label="CASE" required wide>
         <input
           className="input"
           value={caseLabel}

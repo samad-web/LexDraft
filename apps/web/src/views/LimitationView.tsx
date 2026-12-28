@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { MatterLink } from '@/components/MatterLink';
 import { Icon, EmptyState, ErrorState, Skeleton } from '@lexdraft/ui';
 import { useUIStore } from '@/store/ui';
 import { useLimitations, type LimitationRow as LimitationRowType } from '@/hooks/useLimitations';
@@ -86,7 +87,7 @@ export function LimitationView() {
             }
             downloadCsv(
               `limitations-${new Date().toISOString().slice(0, 10)}.csv`,
-              ['Matter', 'CNR', 'Filing type', 'Basis statute', 'Basis section', 'Forum', 'Deadline', 'Days remaining', 'Urgency'],
+              ['Case', 'CNR', 'Filing type', 'Basis statute', 'Basis section', 'Forum', 'Deadline', 'Days remaining', 'Urgency'],
               sorted.map((r) => [
                 r.caseLabel,
                 r.cnr,
@@ -162,7 +163,7 @@ export function LimitationView() {
       <div className="ct-card" style={{ overflow: 'hidden' }}>
         <div className="ct-lrow is-head" role="row">
           <span>Days left</span>
-          <span>Matter</span>
+          <span>Case</span>
           <span>Filing type · Basis</span>
           <span>Forum</span>
           <span>Deadline</span>
@@ -203,7 +204,7 @@ export function LimitationView() {
                 <span>{overdue ? 'over' : r.daysRemaining === 1 ? 'day' : 'days'}</span>
               </span>
               <span className="ct-lrow-main">
-                <span className="ct-title">{r.caseLabel}</span>
+                <MatterLink className="ct-title" caseId={r.caseId} label={r.caseLabel} />
                 {r.cnr && <span className="ct-code">{r.cnr}</span>}
                 <span className="ct-meta ct-lrow-forum-inline">{r.forum}</span>
               </span>

@@ -163,7 +163,7 @@ export function LandResultPanel({ source, service, result, applicationId, onFoll
             <h3 className="lr-card-title">File this record</h3>
             <span className="lr-note">Save the PDF to a matter&apos;s documents, a title report&apos;s revenue search, or both.</span>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 260px), 1fr))', gap: 10 }}>
-              <select className="input" value={caseId} onChange={(e) => setCaseId(e.target.value)} aria-label="Matter">
+              <select className="input" value={caseId} onChange={(e) => setCaseId(e.target.value)} aria-label="Case">
                 <option value="">Matter (documents)…</option>
                 {(cases.data ?? []).map((c) => <option key={c.id} value={c.id}>{c.title}</option>)}
               </select>

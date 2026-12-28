@@ -124,7 +124,7 @@ export function NewExpenseModal({ open, onClose }: Props) {
             options={CATEGORIES.map((c) => ({ value: c, label: c }))}
           />
         </Field>
-        <Field label="MATTER" hint="Optional">
+        <Field label="CASE" hint="Optional">
           <input
             className="input"
             value={caseLabel}

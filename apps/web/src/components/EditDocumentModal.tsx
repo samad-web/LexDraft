@@ -104,7 +104,7 @@ export function EditDocumentModal({ doc, onClose }: Props) {
             required
           />
         </Field>
-        <Field label="MATTER" hint="Optional">
+        <Field label="CASE" hint="Optional">
           <MatterSelect value={matter} onChange={setMatter} />
         </Field>
       </div>

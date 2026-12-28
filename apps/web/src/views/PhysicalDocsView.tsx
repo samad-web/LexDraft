@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { MatterLink } from '@/components/MatterLink';
 import { Icon, EmptyState, ErrorState, Skeleton } from '@lexdraft/ui';
 import type { PhysicalDocStatus } from '@lexdraft/types';
 import {
@@ -123,7 +124,7 @@ export function PhysicalDocsView() {
             <tr>
               <th style={{ width: 120 }}>File no.</th>
               <th>Title</th>
-              <th>Matter</th>
+              <th>Case</th>
               <th>Location</th>
               <th>Custodian</th>
               <th style={{ width: 130 }}>Status</th>
@@ -176,7 +177,7 @@ export function PhysicalDocsView() {
                     </div>
                   </td>
                   <td>
-                    {d.caseLabel ? <span className="fm-matter" style={{ fontSize: 14.5 }}>{d.caseLabel}</span> : <span className="muted">-</span>}
+                    {d.caseLabel ? <MatterLink className="fm-matter" caseId={d.caseId} label={d.caseLabel} /> : <span className="muted">-</span>}
                   </td>
                   <td>
                     <div className="fm-loc"><Icon name="map" size={13} /><span>{d.location}</span></div>

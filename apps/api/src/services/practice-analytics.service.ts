@@ -135,11 +135,12 @@ export const practiceAnalyticsService = {
           where firm_id = ${firmId}::uuid
             and status = 'Active'
             and kind = 'matter'
+            and deleted_at is null
         `,
         sql<Array<{ n: number | string }>>`
           select count(*)::int as n
           from hearings h
-          join cases c on c.id = h.case_id
+          join cases c on c.id = h.case_id and c.deleted_at is null
           where c.firm_id = ${firmId}::uuid
             and h.hearing_date >= ${thisStart}::date
             and h.hearing_date <  ${nextStart}::date
@@ -147,7 +148,7 @@ export const practiceAnalyticsService = {
         sql<Array<{ n: number | string }>>`
           select count(*)::int as n
           from hearings h
-          join cases c on c.id = h.case_id
+          join cases c on c.id = h.case_id and c.deleted_at is null
           where c.firm_id = ${firmId}::uuid
             and h.hearing_date >= ${nextStart}::date
             and h.hearing_date <  ${afterStart}::date
@@ -263,6 +264,7 @@ export const practiceAnalyticsService = {
          and i.client  = c.client
         where c.firm_id = ${firmId}::uuid
           and c.kind = 'matter'
+          and c.deleted_at is null
           and (${sinceIso}::timestamptz is null or c.created_at >= ${sinceIso}::timestamptz)
         group by c.id, c.title, c.client
       `,

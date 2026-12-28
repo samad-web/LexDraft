@@ -70,7 +70,10 @@ export function useCreateDocument() {
     // fromDraftId (doc-sync): the saved draft this is the Word file of.
     mutationFn: (input: Omit<DocumentRecord, 'id'> & { fromDraftId?: string }) =>
       api.post<DocumentRecord>('/documents', input),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['documents'] }),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['documents'] });
+      void qc.invalidateQueries({ queryKey: ['dashboard'] });
+    },
   });
 }
 

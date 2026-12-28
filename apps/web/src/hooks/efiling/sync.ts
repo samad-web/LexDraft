@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '@/lib/api';
 import type { FilingStatus } from '@/hooks/useEfiling';
+import { refreshMatterData } from '@/lib/refresh';
 
 // =============================================================================
 // eFiling portal -> DifAi (apps/api/src/services/efiling-portal-sync.service.ts):
@@ -58,8 +59,7 @@ function useAfterSync(sessionId: string | null) {
     void qc.invalidateQueries({ queryKey: key(sessionId) });
     void qc.invalidateQueries({ queryKey: ['efiling', 'filings'] });
     void qc.invalidateQueries({ queryKey: ['efiling', 'filing'] });
-    void qc.invalidateQueries({ queryKey: ['cases'] });
-    void qc.invalidateQueries({ queryKey: ['documents'] });
+    refreshMatterData(qc);
   };
 }
 

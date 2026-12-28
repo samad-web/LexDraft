@@ -1,4 +1,6 @@
 import { useMemo, useState } from 'react';
+import { MatterLink } from '@/components/MatterLink';
+import { docWhen } from '@/lib/time-ago';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Icon, EmptyState, ErrorState, Skeleton } from '@lexdraft/ui';
 import type { Case, Client, ClientStatus, DocumentRecord } from '@lexdraft/types';
@@ -12,6 +14,7 @@ import { Gate } from '@/components/Gate';
 import { useConfirm } from '@/components/ConfirmDialog';
 import { useUIStore } from '@/store/ui';
 import { PageHeader } from '@/components/PageHeader';
+import { belongsToMatter } from '@/lib/matter-match';
 
 // =============================================================================
 // ClientDetailView - /app/clients/:id
@@ -104,13 +107,12 @@ export function ClientDetailView(): JSX.Element {
     });
   };
 
+  // phase1: same rule as the case page - by matter id first, else the title.
   const clientDocs = useMemo<DocumentRecord[]>(() => {
-    const titleKeys = new Set(matters.map((m) => normalizeClientName(m.title)));
-    if (titleKeys.size === 0) return [];
-    return (documents.data ?? []).filter((d) => {
-      const label = normalizeClientName(d.case);
-      return label !== '' && titleKeys.has(label);
-    });
+    if (matters.length === 0) return [];
+    return (documents.data ?? []).filter((d) =>
+      matters.some((m) => belongsToMatter({ caseId: d.caseId, label: d.case ?? '' }, { id: m.id, title: m.title })),
+    );
   }, [documents.data, matters]);
 
   // The upload modal files a document against a case label. Default to the
@@ -329,8 +331,8 @@ export function ClientDetailView(): JSX.Element {
                     </div>
                   </td>
                   <td className="col-hide-tablet"><span className="cm-pill cm-pill--soft">{d.type}</span></td>
-                  <td className="cm-muted-cell col-hide-mobile"><em className="case-name">{d.case}</em></td>
-                  <td className="cm-date-cell col-hide-tablet">{formatDay(d.updated)}</td>
+                  <td className="cm-muted-cell col-hide-mobile"><em className="case-name"><MatterLink caseId={d.caseId} label={d.case} /></em></td>
+                  <td className="cm-date-cell col-hide-tablet">{docWhen(d)}</td>
                   <td style={{ textAlign: 'right' }}>
                     {/* Drafts are deleted from the drafting surface, not here —
                         this row's delete only targets uploaded documents. */}
@@ -360,6 +362,7 @@ export function ClientDetailView(): JSX.Element {
           open={uploadOpen}
           onClose={() => setUploadOpen(false)}
           defaultCase={defaultCaseLabel}
+          defaultCaseId={matters[0]?.id}
         />
       )}
 

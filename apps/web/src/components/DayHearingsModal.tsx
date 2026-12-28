@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { MatterLink } from '@/components/MatterLink';
 import { Icon } from '@lexdraft/ui';
 import type { CalendarHearing } from '@lexdraft/types';
 import { useCalendarDay, useDeleteHearing } from '@/hooks/useCalendar';
@@ -97,7 +98,7 @@ export function DayHearingsModal({ open, onClose, iso, onAdd, onEdit }: Props) {
               >
                 <span className={`ct-time${h.time ? '' : ' is-empty'}`}>{h.time || '--:--'}</span>
                 <div className="col" style={{ gap: 3, minWidth: 0 }}>
-                  <span className="ct-title">{h.case}</span>
+                  <MatterLink className="ct-title" caseId={h.caseId} label={h.case} />
                   <span className="ct-meta">
                     {h.purpose}{h.purpose && h.court ? <span className="ct-meta-dot" /> : null}{h.court}
                     {h.judge ? <><span className="ct-meta-dot" />{h.judge}</> : null}

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { docWhen } from '@/lib/time-ago';
 import type { ChangeEvent, DragEvent, KeyboardEvent } from 'react';
 import type {
   MatterBrief,
@@ -444,7 +445,7 @@ function PullFromMatterModal({ open, onClose, caseId, ingestedDocumentIds }: Pul
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ fontWeight: 500 }}>{d.name}</div>
                 <div className="ai-field-meta">
-                  {d.case} · {d.type} · {d.updated}
+                  {d.case} · {d.type} · {docWhen(d)}
                 </div>
               </div>
               {already && <span className="ai-pill ai-pill--dashed">Already ingested</span>}

@@ -125,6 +125,7 @@ async function fileRecord(
       name: rec.label,
       type: 'Land Record',
       case: caseLabel,
+      caseId: body.caseId || null,
       updated: 'just now',
       fileName: rec.filename,
       fileMime: 'application/pdf',

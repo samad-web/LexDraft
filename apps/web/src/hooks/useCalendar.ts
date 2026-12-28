@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { refreshMatterData } from '@/lib/refresh';
 import type { CalendarHearing, CalendarMonth, CalendarWeek } from '@lexdraft/types';
 import { api } from '@/lib/api';
 
@@ -29,8 +30,15 @@ export function useHearingsRange(from: string, to: string) {
 /** "Sync from eCourts": refresh the firm's matters (hearings, next dates,
  *  orders) in the background. */
 export function useSyncFirmFromEcourts() {
+  const qc = useQueryClient();
   return useMutation({
     mutationFn: () => api.post<{ queued: number; total: number; closed?: number }>('/ecourts/sync/firm'),
+    // The sync runs in the background; refresh now and again shortly after
+    // so the first results show without a reload.
+    onSuccess: () => {
+      refreshMatterData(qc);
+      setTimeout(() => refreshMatterData(qc), 20_000);
+    },
   });
 }
 
@@ -62,9 +70,7 @@ export function useCreateHearing() {
   return useMutation({
     mutationFn: (input: CreateHearingInput) => api.post<CalendarHearing>('/hearings', input),
     onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ['calendar'] });
-      qc.invalidateQueries({ queryKey: ['hearings'] });
-      qc.invalidateQueries({ queryKey: ['dashboard'] });
+      refreshMatterData(qc);
     },
   });
 }
@@ -79,9 +85,7 @@ export function useUpdateHearing() {
     mutationFn: ({ id, ...patch }: UpdateHearingInput) =>
       api.patch<CalendarHearing>(`/hearings/${id}`, patch),
     onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ['calendar'] });
-      qc.invalidateQueries({ queryKey: ['hearings'] });
-      qc.invalidateQueries({ queryKey: ['dashboard'] });
+      refreshMatterData(qc);
     },
   });
 }
@@ -91,9 +95,7 @@ export function useDeleteHearing() {
   return useMutation({
     mutationFn: (id: string) => api.delete<void>(`/hearings/${id}`),
     onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ['calendar'] });
-      qc.invalidateQueries({ queryKey: ['hearings'] });
-      qc.invalidateQueries({ queryKey: ['dashboard'] });
+      refreshMatterData(qc);
     },
   });
 }

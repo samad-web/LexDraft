@@ -75,7 +75,7 @@ export function NewLimitationModal({ open, onClose }: Props) {
         </>
       }
     >
-      <Field label="MATTER" required wide>
+      <Field label="CASE" required wide>
         <input
           className="input"
           value={caseLabel}

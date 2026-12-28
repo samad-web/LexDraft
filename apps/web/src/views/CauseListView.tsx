@@ -157,7 +157,7 @@ export function CauseListView() {
         </tr>`,
       )
       .join('');
-    const html = `<table><thead><tr><th>№</th><th>Date</th><th>Time</th><th>Matter</th><th>Court / Room</th><th>Purpose</th></tr></thead><tbody>${rows}</tbody></table>`;
+    const html = `<table><thead><tr><th>№</th><th>Date</th><th>Time</th><th>Case</th><th>Court / Room</th><th>Purpose</th></tr></thead><tbody>${rows}</tbody></table>`;
     try {
       await exportPdf({
         title: `Cause List · ${filter === 'all' ? todayLabel : FILTERS.find((f) => f.id === filter)?.label}`,

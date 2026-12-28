@@ -171,8 +171,8 @@ export const firmService = {
     ] = await Promise.all([
       sql<FirmRow[]>`select id, name, seats from firms where id = ${firmId} limit 1`,
       sql<IntRow[]>`select count(*)::int as n from users where firm_id = ${firmId}`,
-      sql<IntRow[]>`select count(*)::int as n from cases where firm_id = ${firmId} and kind = 'matter'`,
-      sql<IntRow[]>`select count(*)::int as n from cases where firm_id = ${firmId} and kind = 'matter' and status = 'Active'`,
+      sql<IntRow[]>`select count(*)::int as n from cases where firm_id = ${firmId} and kind = 'matter' and deleted_at is null`,
+      sql<IntRow[]>`select count(*)::int as n from cases where firm_id = ${firmId} and kind = 'matter' and deleted_at is null and status = 'Active'`,
       sql<IntRow[]>`select count(*)::int as n from clients where firm_id = ${firmId} and status = 'active'`,
       sql<SumRow[]>`
         select coalesce(sum(amount_inr), 0)::bigint as total
@@ -189,14 +189,14 @@ export const firmService = {
       sql<CaseStageRow[]>`
         select stage, count(*)::int as n
         from cases
-        where firm_id = ${firmId} and kind = 'matter'
+        where firm_id = ${firmId} and kind = 'matter' and deleted_at is null
         group by stage
         order by n desc
       `,
       sql<CaseTypeRow[]>`
         select type, count(*)::int as n
         from cases
-        where firm_id = ${firmId} and kind = 'matter'
+        where firm_id = ${firmId} and kind = 'matter' and deleted_at is null
         group by type
         order by n desc
       `,
@@ -215,6 +215,7 @@ export const firmService = {
         join cases c on c.id = ca.case_id
         where c.firm_id = ${firmId}
           and c.kind = 'matter'
+          and c.deleted_at is null
           and c.status in ('Active', 'Pending')
         group by ca.user_id
       `,
@@ -224,7 +225,7 @@ export const firmService = {
         select c.practice_area as area,
                coalesce(sum(i.amount_inr), 0)::bigint as total
         from invoices i
-        join cases c on c.firm_id = i.firm_id and c.client = i.client
+        join cases c on c.firm_id = i.firm_id and c.client = i.client and c.deleted_at is null
         where i.firm_id = ${firmId}
           and i.issued_date between ${fy.startCurrent} and ${fy.endCurrent}
         group by c.practice_area
@@ -233,7 +234,7 @@ export const firmService = {
         select i.client,
                coalesce(sum(i.amount_inr), 0)::bigint as total,
                (select count(*)::int from cases c
-                  where c.firm_id = ${firmId} and c.client = i.client) as matters,
+                  where c.firm_id = ${firmId} and c.client = i.client and c.deleted_at is null) as matters,
                max(i.issued_date)::text as last_issued
         from invoices i
         where i.firm_id = ${firmId}

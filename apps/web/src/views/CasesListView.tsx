@@ -394,14 +394,14 @@ export function CasesListView({ onOpen }: CasesListViewProps) {
           ) : (
             <>
               <div className="cs-head" aria-hidden="true">
-                <span>Matter</span>
+                <span>Case</span>
                 <span>Stage</span>
                 <span>eCourts</span>
                 <span>Next date</span>
                 <span />
               </div>
               {sections.map((s) => (
-                <section key={s.id} className="cs-section" aria-label={s.label || 'Matters'}>
+                <section key={s.id} className="cs-section" aria-label={s.label || 'Cases'}>
                   {s.label && (
                     <div className="cs-section-head">
                       <span>{s.label}</span>

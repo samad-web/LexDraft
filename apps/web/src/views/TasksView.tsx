@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { MatterLink } from '@/components/MatterLink';
 import { useSearchParams } from 'react-router-dom';
 import { Select } from '@lexdraft/ui';
 import { useCurrentUserId, useTeammates } from '@/hooks/useAssignments';
@@ -220,7 +221,7 @@ export function TasksView() {
                       onKeyDown={(e) => { if (e.key === 'Enter') setOpenTask(task); }}
                     >
                       <div className="row" style={{ gap: 8, alignItems: 'flex-start' }}>
-                        <span className="ct-tcard-matter" style={{ flex: 1 }}>{task.case}</span>
+                        <span className="ct-tcard-matter" style={{ flex: 1 }}><MatterLink caseId={task.caseId} label={task.case} /></span>
                         <PriorityMark priority={task.priority} />
                       </div>
                       <div className="ct-tcard-title">{task.title}</div>

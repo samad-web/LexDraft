@@ -1,4 +1,5 @@
 import { useFirmWorking, workingLine } from '@/hooks/usePresence';
+import { docWhen } from '@/lib/time-ago';
 import { makerLine, nestDocuments } from '@/lib/doc-tree';
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -14,7 +15,7 @@ import { NewDocumentModal } from './NewDocumentModal';
 import { Gate } from './Gate';
 import { MultiShareDialog } from './MultiShareDialog';
 import { MAX_SHARE_FILES, type ShareItem } from '@/lib/multi-share';
-import { belongsToMatter } from './case/CaseTabs';
+import { belongsToMatter } from '@/lib/matter-match';
 
 interface Props {
   /** The matter whose documents to show. */
@@ -266,7 +267,7 @@ export function CaseDocumentsPanel({ matterTitle, matterId }: Props) {
                 File missing
               </span>
             )}
-            <span className="cs-doc-date">{doc.updated}</span>
+            <span className="cs-doc-date">{docWhen(doc)}</span>
             {doc.id && (doc.reviewId || canReview(doc)) && (
               <Gate feature="drafting.basic">
                 <button

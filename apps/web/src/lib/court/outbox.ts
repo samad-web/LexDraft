@@ -108,7 +108,7 @@ async function send(item: OutboxItem, client: AxiosInstance, store: CourtStore):
     case 'file': {
       const blob = await store.getBlob(op.blobId);
       if (!blob) throw Object.assign(new Error('The photo is no longer on the phone'), { response: { status: 410 } });
-      const doc = await post<{ id: string }>('d', '/documents', { name: op.name, type: op.mime.startsWith('audio/') ? 'Voice note' : 'Photo', updated: '', case: op.caseTitle });
+      const doc = await post<{ id: string }>('d', '/documents', { name: op.name, type: op.mime.startsWith('audio/') ? 'Voice note' : 'Photo', updated: '', case: op.caseTitle, caseId: op.caseId });
       // No key here: upload links expire in 15 min, so a retry needs a fresh one
       // (asking for a link creates nothing on the server).
       const up = (await client.post<{ uploadUrl: string; storageKey: string; requiredContentType?: string }>('/api/documents/upload-url', { fileName: op.name, fileMime: op.mime, fileSize: op.size })).data;

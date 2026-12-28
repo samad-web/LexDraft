@@ -63,7 +63,7 @@ export function DraftCasePicker({ selected, onSelect, onOpenCase, readSummary }:
       <div className="dc-card-head">
         <span className="dc-card-icon"><Icon name="cases" size={16} /></span>
         <div>
-          <div className="dc-eyebrow">Matter</div>
+          <div className="dc-eyebrow">Case</div>
           <div className="dc-card-title">{selected ? 'Drafting for' : 'Draft for a matter'}</div>
         </div>
       </div>

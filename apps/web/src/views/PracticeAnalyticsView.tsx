@@ -284,7 +284,7 @@ function ProfitabilityTab() {
             <table className="tbl fm-tbl">
               <thead>
                 <tr>
-                  <th>Matter</th>
+                  <th>Case</th>
                   <th>Client</th>
                   <th className="num">Paid</th>
                   <th className="num">Expenses</th>

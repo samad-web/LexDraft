@@ -12,6 +12,7 @@ import { useNet } from '@/lib/connectivity';
 import { getStore, localDay, type CaseMeta } from '@/lib/court/store';
 import { usePrep, runPrepare, prepApi } from '@/lib/court/auto-prepare';
 import { groupBoard, readyLine, searchCases, type BoardCase } from '@/lib/court/board';
+import { refreshMatterData } from '@/lib/refresh';
 import {
   ALWAYS_KEEP_DOCS_KEY, KEPT_CASES_KEY, saveFileNow, saveOrderNow, toggleAlwaysKeepDoc, toggleKeepCase, type SavedCase,
 } from '@/lib/court/prepare';
@@ -156,7 +157,9 @@ export function CourtCaseView() {
   const outbox = useCaseOutbox(id);
   const doneWaiting = new Set((outbox.data ?? []).flatMap((i) => (i.op.kind === 'task-done' ? [i.op.taskId] : [])));
 
-  const refresh = () => qc.invalidateQueries({ queryKey: ['court'] });
+  // phase1: a note, task or photo saved here also shows on the case page,
+  // Documents and the task list.
+  const refresh = () => { refreshMatterData(qc); return qc.invalidateQueries({ queryKey: ['court'] }); };
   const act = async (key: string, fn: () => Promise<unknown>) => {
     setBusy(key);
     setProblem(null);

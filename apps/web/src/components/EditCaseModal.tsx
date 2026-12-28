@@ -84,7 +84,7 @@ export function EditCaseModal({ open, onClose, c }: EditCaseModalProps) {
         </>
       }
     >
-      <Field label="MATTER TITLE" wide>
+      <Field label="CASE TITLE" wide>
         <input className="input" value={title} onChange={(e) => setTitle(e.target.value)} />
       </Field>
       <div className="form-row">

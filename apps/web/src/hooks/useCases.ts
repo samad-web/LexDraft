@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { refreshMatterData } from '@/lib/refresh';
 import type { Case, CaseAct, CaseParty, CasePipeline, MatterTimelineEvent } from '@lexdraft/types';
 import { api } from '@/lib/api';
 
@@ -80,10 +81,8 @@ export function useTransitionCase() {
         `/cases/${id}/transition`,
         { toStage, note, visibleToPortal },
       ),
-    onSuccess: (_data, variables) => {
-      qc.invalidateQueries({ queryKey: ['cases'] });
-      qc.invalidateQueries({ queryKey: ['cases', variables.id, 'timeline'] });
-    },
+    // A stage change shows on the case list, the case page and the Dashboard.
+    onSuccess: () => refreshMatterData(qc),
   });
 }
 
@@ -91,7 +90,7 @@ export function useCreateCase() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (input: Omit<Case, 'id'>) => api.post<Case>('/cases', input),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['cases'] }),
+    onSuccess: () => refreshMatterData(qc),
   });
 }
 
@@ -100,7 +99,9 @@ export function useUpdateCase() {
   return useMutation({
     mutationFn: ({ id, patch }: { id: string; patch: Partial<Case> }) =>
       api.patch<Case>(`/cases/${id}`, patch),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['cases'] }),
+    // A rename or a new next date reaches documents, hearings, the calendar
+    // and the client page too.
+    onSuccess: () => refreshMatterData(qc),
   });
 }
 
@@ -110,8 +111,7 @@ export function useDeleteCase() {
   return useMutation({
     mutationFn: (id: string) => api.delete<void>(`/cases/${id}`),
     onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ['cases'] });
-      qc.invalidateQueries({ queryKey: ['cases', 'trash'] });
+      refreshMatterData(qc);
     },
   });
 }
@@ -122,8 +122,7 @@ export function useRestoreCase() {
   return useMutation({
     mutationFn: (id: string) => api.post<void>(`/cases/${id}/restore`, {}),
     onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ['cases'] });
-      qc.invalidateQueries({ queryKey: ['cases', 'trash'] });
+      refreshMatterData(qc);
     },
   });
 }
@@ -175,17 +174,10 @@ export function useSyncCaseFromEcourts() {
       court?: 'DC' | 'HC';
     }) =>
       api.post<EcourtsSyncResult>(`/cases/${id}/sync-from-ecourts`, body),
-    onSuccess: (_data, variables) => {
-      qc.invalidateQueries({ queryKey: ['cases'] });
-      qc.invalidateQueries({ queryKey: ['cases', variables.id, 'timeline'] });
-      qc.invalidateQueries({ queryKey: ['cases', variables.id, 'acts'] });
-      qc.invalidateQueries({ queryKey: ['cases', variables.id, 'parties'] });
-      // Hearings come back from a separate query — refetch them too.
-      qc.invalidateQueries({ queryKey: ['hearings'] });
-      qc.invalidateQueries({ queryKey: ['calendar'] });
-      // The sync's live lookup also refreshed the stored eCourts copy that
-      // the case page's eCourts snapshot and tab read.
-      qc.invalidateQueries({ queryKey: ['ecourts', 'cnr'] });
+    onSuccess: () => {
+      // Hearings, next date, timeline, acts, parties and the stored eCourts
+      // copy all change (every key under 'cases' and 'ecourts' included).
+      refreshMatterData(qc);
     },
   });
 }
@@ -242,8 +234,9 @@ export function useImportEcourtsCases() {
   return useMutation({
     mutationFn: (items: EcourtsImportItem[]) => api.post<EcourtsImportResult>('/cases/import/ecourts', { items }),
     onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ['cases'] });
-      qc.invalidateQueries({ queryKey: ['ecourts', 'sync-status'] });
+      refreshMatterData(qc);
+      // eCourts fills the new matters in the background.
+      setTimeout(() => refreshMatterData(qc), 20_000);
     },
   });
 }
@@ -253,14 +246,7 @@ export function useLinkCaseToEcourts() {
   return useMutation({
     mutationFn: ({ id, ...body }: LinkCaseInput) =>
       api.post<LinkCaseResult>(`/cases/${id}/ecourts/link`, body),
-    onSuccess: (_data, variables) => {
-      qc.invalidateQueries({ queryKey: ['cases'] });
-      qc.invalidateQueries({ queryKey: ['cases', variables.id, 'acts'] });
-      qc.invalidateQueries({ queryKey: ['cases', variables.id, 'parties'] });
-      qc.invalidateQueries({ queryKey: ['hearings'] });
-      qc.invalidateQueries({ queryKey: ['calendar'] });
-      qc.invalidateQueries({ queryKey: ['ecourts', 'sync-status'] });
-    },
+    onSuccess: () => refreshMatterData(qc),
   });
 }
 

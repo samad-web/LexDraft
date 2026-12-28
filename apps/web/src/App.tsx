@@ -17,6 +17,7 @@ import { Toast } from '@/components/shell/Toast';
 import { SectionTabs } from '@/components/shell/SectionTabs';
 import { KeyboardShortcuts } from '@/components/KeyboardShortcuts';
 import { OfflineBanner } from '@/components/OfflineBanner';
+import { UpdateReadyBanner } from '@/components/UpdateReadyBanner';
 import { OfflineGate } from '@/components/OfflineGate';
 import { AiRequestsBar } from '@/components/court/AiRequests';
 import { SuperadminBanner } from '@/components/shell/SuperadminBanner';
@@ -356,6 +357,7 @@ export function App() {
         <div className="main">
           {/* Banners sit over the content column, so the sidebar runs full height. */}
           <OfflineBanner />
+          <UpdateReadyBanner />
           <AiRequestsBar />
           <ImpersonationBanner />
           {user.isSuperadmin && !actAs && <SuperadminBanner />}

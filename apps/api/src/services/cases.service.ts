@@ -1,4 +1,5 @@
 import type { Case } from '@lexdraft/types';
+import type { TransactionSql } from 'postgres';
 import { db } from '../db/client';
 import { SEED_CASES } from '../data/seed';
 import { clientsService } from './clients.service';
@@ -132,6 +133,58 @@ interface ListFilter {
 export type CaseListItem = Case & { ecourtsLinkStatus: EcourtsLinkFields['ecourtsLinkStatus'] };
 
 /**
+ * phase1: after a matter is renamed, move the title shown on everything else
+ * filed under it. Rows linked by id always follow; rows that only carry the
+ * old title follow only when that title named this matter alone.
+ *
+ * tasks, limitations and expenses have a trigger (migration 0089) that
+ * re-resolves case_id from the label whenever the label changes, so those
+ * are only relabelled when the new title is unique in the firm; otherwise
+ * the trigger would unlink them. They stay linked by id either way.
+ */
+async function carryRename(
+  tx: TransactionSql<{}>,
+  firmId: string,
+  caseId: string,
+  oldTitle: string,
+  newTitle: string,
+  onlyThis: boolean,
+): Promise<void> {
+  await tx`update hearings set case_label = ${newTitle} where case_id = ${caseId}::uuid`;
+  for (const table of ['coverage_requests', 'physical_documents'] as const) {
+    await tx`
+      update ${tx(table)} set case_label = ${newTitle}
+      where firm_id = ${firmId}::uuid
+        and (case_id = ${caseId}::uuid
+             or (${onlyThis} and case_id is null
+                 and lower(trim(case_label)) = lower(trim(${oldTitle}))))
+    `;
+  }
+  const uniq = await tx<Array<{ u: boolean | null }>>`
+    select matter_id_for_label(${firmId}::uuid, ${newTitle}) = ${caseId}::uuid as u
+  `;
+  if (uniq[0]?.u === true) {
+    for (const table of ['tasks', 'limitations', 'expenses'] as const) {
+      await tx`
+        update ${tx(table)} set case_label = ${newTitle}
+        where firm_id = ${firmId}::uuid
+          and (case_id = ${caseId}::uuid
+               or (${onlyThis} and case_id is null
+                   and lower(trim(case_label)) = lower(trim(${oldTitle}))))
+      `;
+    }
+  }
+  if (onlyThis) {
+    for (const table of ['diary_entries', 'document_reviews'] as const) {
+      await tx`
+        update ${tx(table)} set case_label = ${newTitle}
+        where firm_id = ${firmId}::uuid and lower(trim(case_label)) = lower(trim(${oldTitle}))
+      `;
+    }
+  }
+}
+
+/**
  * All read paths require `firmId`. When the caller has no firm attachment we
  * return an empty list - never the global table - so cross-tenant data
  * leakage is impossible (cf. spec §10 tenant isolation).
@@ -241,6 +294,10 @@ export const casesService = {
       // the column untouched, not re-derive from the (unchanged) title and
       // risk clobbering a value that diverged for some other reason.
       const nextOpposingParty = patch.title ? deriveOpposingParty(patch.title) : null;
+      // phase1: `next` is a date string; '' clears it. (coalesce('', date)
+      // used to throw "Invalid time value", so editing any matter without a
+      // next date failed, and a date could never be removed.)
+      const nextDate = patch.next ? patch.next : null;
       // doc-sync: a rename carries the matter's documents and drafts along.
       // Documents linked by id always move; unlinked ones (and drafts, which
       // only carry the title) move only when the old title named this matter
@@ -259,7 +316,7 @@ export const casesService = {
               stage          = coalesce(${patch.stage ?? null}, stage),
               client         = coalesce(${patch.client ?? null}, client),
               status         = coalesce(${(patch.status ?? null) as string | null}, status),
-              next_hearing   = coalesce(${patch.next ?? null}, next_hearing),
+              next_hearing   = case when ${patch.next !== undefined} then ${nextDate}::date else next_hearing end,
               type           = coalesce(${patch.type ?? null}, type),
               opposing_party = ${nextOpposingParty}
             where id::text = ${id} and firm_id = ${firmId}::uuid and deleted_at is null
@@ -283,6 +340,7 @@ export const casesService = {
                 where firm_id = ${firmId}::uuid and lower(trim(matter)) = lower(trim(${old.title}))
               `;
             }
+            await carryRename(tx, firmId, row.id, old.title, row.title, onlyThis);
           }
           return row;
         });
@@ -298,7 +356,7 @@ export const casesService = {
           stage          = coalesce(${patch.stage ?? null}, stage),
           client         = coalesce(${patch.client ?? null}, client),
           status         = coalesce(${(patch.status ?? null) as string | null}, status),
-          next_hearing   = coalesce(${patch.next ?? null}, next_hearing),
+          next_hearing   = case when ${patch.next !== undefined} then ${nextDate}::date else next_hearing end,
           type           = coalesce(${patch.type ?? null}, type),
           opposing_party = case when ${patch.title ? true : false} then ${nextOpposingParty} else opposing_party end
         where id::text = ${id} and firm_id = ${firmId}::uuid and deleted_at is null

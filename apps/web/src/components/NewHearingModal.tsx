@@ -163,7 +163,8 @@ export function NewHearingModal({
   // judge), each only if the user hasn't already typed into that field.
   const handleMatterChange = (next: string) => {
     setCaseLabel(next);
-    const hit = matterOptions.find((m) => m.value === next);
+    const key = next.trim().toLowerCase();
+    const hit = matterOptions.find((m) => m.value.toLowerCase() === key);
     // Picking/typing a matter other than the one this modal was seeded for
     // invalidates the pinned caseId - let the server re-resolve by title
     // (or pin to the freshly-picked option's own id, when unambiguous).
@@ -172,6 +173,12 @@ export function NewHearingModal({
     if (!courtDirty && hit.court) setCourt(hit.court);
     if (!judgeDirty && hit.judge) setJudge(hit.judge);
   };
+
+  const willCreateMatter = !caseId && !cases.isLoading && caseLabel.trim() !== ''
+    && !(cases.data ?? []).some((c) => {
+      const k = caseLabel.trim().toLowerCase();
+      return (c.title ?? '').trim().toLowerCase() === k || (c.cnr ?? '').trim().toLowerCase() === k;
+    });
 
   const pending = create.isPending || update.isPending;
 
@@ -247,7 +254,7 @@ export function NewHearingModal({
         </>
       }
     >
-      <Field label="MATTER" required wide>
+      <Field label="CASE" required wide>
         <Combobox
           value={caseLabel}
           onChange={handleMatterChange}
@@ -267,9 +274,17 @@ export function NewHearingModal({
               : 'No match - we’ll create a placeholder matter for this hearing.'
           }
         />
-        <span className="body-xs muted" style={{ marginTop: 4 }}>
-          Existing clients show up here. Typing a new name creates a placeholder matter you can flesh out later from <em>Cases</em>.
-        </span>
+        {/* phase1: say plainly when saving will add a new matter, instead of
+            quietly creating a TEMP- duplicate of one that was mistyped. */}
+        {willCreateMatter ? (
+          <span className="body-xs" style={{ marginTop: 4, color: 'var(--warning)' }}>
+            No case called “{caseLabel.trim()}”. Saving adds it as a new case. Pick from the list to use an existing one.
+          </span>
+        ) : (
+          <span className="body-xs muted" style={{ marginTop: 4 }}>
+            Pick one of your cases. Typing a new name adds a new case you can fill in later from <em>Cases</em>.
+          </span>
+        )}
       </Field>
       <div className="form-row">
         <Field label="DATE" required>

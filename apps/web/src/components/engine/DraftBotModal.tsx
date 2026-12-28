@@ -382,6 +382,7 @@ export function DraftBotModal({ open, onClose, inline, docLabel, preset, selecte
             name: file.name,
             type: inferDocType(file.name),
             case: caseContext.title,
+            caseId: caseContext.id,
             updated: 'just now',
             fileName: file.name,
             fileMime: file.type || 'application/octet-stream',

@@ -117,6 +117,15 @@ function ownsItsFiles(): boolean {
 
 let checking = false;
 
+export const UPDATE_READY_EVENT = 'difai:update-ready';
+
+/** A newer version is downloaded and would be used on the next start. */
+export async function isUpdateReady(): Promise<boolean> {
+  if (!ownsItsFiles()) return false;
+  const running = await runningManifest();
+  return !!running && shouldApply(running, readState());
+}
+
 /** Look for a newer version and download it (native app, online). Never throws. */
 export async function checkForUpdate(): Promise<void> {
   if (!ownsItsFiles() || checking) return;
@@ -127,6 +136,8 @@ export async function checkForUpdate(): Promise<void> {
     if (!running || !remote || !shouldDownload(running, remote, readState())) return;
     await fetchVersion(remote);
     writeState({ ...readState(), ready: remote.version, readyBuiltAt: remote.builtAt });
+    // quick-win: tell the "Update ready" bar (UpdateReadyBanner).
+    if (typeof window !== 'undefined') window.dispatchEvent(new Event(UPDATE_READY_EVENT));
   } catch {
     // Offline, lagging or the site is down: the next start or reconnect tries again.
   } finally {

@@ -69,7 +69,7 @@ export function ArchiveView() {
         <table className="tbl fm-tbl">
           <thead>
             <tr>
-              <th>Matter</th>
+              <th>Case</th>
               <th style={{ width: 180 }}>CNR</th>
               <th>Client</th>
               <th>Court</th>

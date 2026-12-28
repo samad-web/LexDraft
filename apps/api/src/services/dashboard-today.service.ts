@@ -71,7 +71,7 @@ export const dashboardTodayService = {
              h.court, h.purpose, h.judge,
              a.assignee::text as assignee, au.name as advocate
       from hearings h
-      join cases c on c.id = h.case_id
+      join cases c on c.id = h.case_id and c.deleted_at is null
       -- Effective advocate: per-hearing override, else the matter's lead.
       left join lateral (
         select coalesce(h.assigned_to_user_id, (
