@@ -19,7 +19,6 @@ import {
   type LandSessionStart,
 } from '@/hooks/useLandRecords';
 import { LField, LRow, LandFetching, LandOpening, LandTitleBar, Loadable, Spinner, SurveyHints, errorText, landMeta } from './LandUi';
-import { ScreenTitle } from '@/components/ecourts/app/AppUi';
 import { LandResultPanel, fetchedOn } from './LandResultPanel';
 
 // One Land Records service, laid out like its page on eservices.tn.gov.in.
@@ -244,7 +243,7 @@ export function LandServiceScreen({ service, onHome, initialApplicationId, onFol
   /** Rural: survey number typed -> the site's sub divisions. */
   const loadSubdivs = (): void => {
     if (!session || form !== 'rural' || !SURVEY_RE.test(surveyNo.trim())) return;
-    if (askLandType && !landType) { setMessage('Please select landtype option'); return; }
+    if (!landType) { setMessage('Please select Rural or Natham'); return; }
     // Enter and then blur both land here - don't reload (and clear the pick) for the same number.
     const key = `${picks.village}|${landType}|${surveyNo.trim()}`;
     if (loadedSurvey.current === key && lists.subdiv) return;
@@ -276,7 +275,7 @@ export function LandServiceScreen({ service, onHome, initialApplicationId, onFol
   };
 
   const locationReady = form === 'appid' || form === 'refno'
-    || Boolean(picks.district && picks.taluk && picks.village && (!askLandType || landType));
+    || Boolean(picks.district && picks.taluk && picks.village && (form !== 'rural' || landType));
   const fieldsReady = ((): boolean => {
     switch (form) {
       case 'appid': return APP_ID_RE.test(applicationId.trim().toUpperCase());
@@ -399,7 +398,7 @@ export function LandServiceScreen({ service, onHome, initialApplicationId, onFol
   if (savedOpen) {
     return (
       <div className="col" style={{ gap: 14 }}>
-        <LandTitleBar title="Land Records" onHome={onHome} />
+        <LandTitleBar title={meta.screenTitle} onHome={onHome} />
         <LandResultPanel
           source={{ savedId: savedOpen.id, fetchedAt: savedOpen.fetchedAt }}
           service={service}
@@ -414,7 +413,7 @@ export function LandServiceScreen({ service, onHome, initialApplicationId, onFol
   if (result && session) {
     return (
       <div className="col" style={{ gap: 14 }}>
-        <LandTitleBar title="Land Records" onHome={onHome} />
+        <LandTitleBar title={meta.screenTitle} onHome={onHome} />
         <LandResultPanel
           source={{ sessionId: session.sessionId }}
           service={service}
@@ -429,13 +428,12 @@ export function LandServiceScreen({ service, onHome, initialApplicationId, onFol
 
   return (
     <div className="col" style={{ gap: 14 }}>
-      <LandTitleBar title="Land Records" onHome={onHome} />
+      <LandTitleBar title={meta.screenTitle} onHome={onHome} />
       {start.isPending && !session ? <LandOpening title={meta.screenTitle} /> : (
       <div className="card col lr-form" style={{ gap: 16, padding: 18 }}>
         {verifyOtp.isPending || submitCaptcha.isPending ? (
           <LandFetching text={service === 'app-status' ? 'Checking the application status…' : `Fetching the ${meta.screenTitle.replace(/^View /, '')}…`} />
         ) : null}
-        <ScreenTitle section="Land Records" title={meta.screenTitle} />
 
         {form === 'rural' || form === 'rural-plain' || form === 'urban' ? (
           <LRow>
@@ -452,7 +450,7 @@ export function LandServiceScreen({ service, onHome, initialApplicationId, onFol
           </LRow>
         ) : null}
 
-        {form === 'rural' && askLandType && service !== 'fmb' ? (
+        {form === 'rural' && service !== 'fmb' ? (
           <div className="row" role="radiogroup" aria-label="Land Type" style={{ gap: 16, alignItems: 'center', flexWrap: 'wrap' }}>
             <span className="body-sm" style={{ fontWeight: 600 }}>Land Type:</span>
             {(['R', 'N'] as const).map((v) => (
@@ -463,7 +461,7 @@ export function LandServiceScreen({ service, onHome, initialApplicationId, onFol
             ))}
           </div>
         ) : null}
-        {form === 'rural' && askLandType && service === 'fmb' ? (
+        {form === 'rural' && service === 'fmb' ? (
           <label className="row body-sm" style={{ gap: 8, alignItems: 'center', fontWeight: 600, cursor: 'pointer' }}>
             To View Natham FMB :
             <input type="checkbox" checked={landType === 'N'} onChange={(e) => { setLandType(e.target.checked ? 'N' : 'R'); setSurveyNo(''); }} />
@@ -560,30 +558,28 @@ export function LandServiceScreen({ service, onHome, initialApplicationId, onFol
         ) : null}
 
         {gate === 'otp' ? (
-          <div className="col" style={{ gap: 14, paddingTop: 18, borderTop: '1px solid var(--border-subtle)' }}>
-            <div className="eyebrow">{otpSent ? 'Enter the OTP' : 'Verify with OTP'}</div>
+          <div className="lr-step">
+            <span className="lr-step-label"><i>{otpSent ? 2 : 1}</i>{otpSent ? 'Enter the OTP' : 'Verify with OTP'}</span>
             <div className="row lr-otp-row" style={{ gap: 10, flexWrap: 'wrap', alignItems: 'flex-end' }}>
-              <LField label="Mobile No (10 digit)">
-                <input
-                  className="input"
-                  style={{ maxWidth: 220 }}
-                  inputMode="numeric"
-                  autoComplete="off"
-                  maxLength={10}
-                  placeholder="Mobile No(10 digit)"
-                  aria-label="Mobile No(10 digit)"
-                  value={mobile}
-                  onChange={(e) => { setMobile(e.target.value.replace(/\D/g, '')); setOtpSent(null); }}
-                />
-              </LField>
-              <button type="button" className="btn btn-primary btn-lg" style={{ minWidth: 120 }} disabled={!ready || !/^[6-9]\d{9}$/.test(mobile) || sendOtp.isPending || (Boolean(otpSent) && otpLeft > 0)} onClick={onGetOtp}>
+              <input
+                className="input"
+                style={{ maxWidth: 220 }}
+                inputMode="numeric"
+                autoComplete="off"
+                maxLength={10}
+                placeholder="Mobile No(10 digit)"
+                aria-label="Mobile No(10 digit)"
+                value={mobile}
+                onChange={(e) => { setMobile(e.target.value.replace(/\D/g, '')); setOtpSent(null); }}
+              />
+              <button type="button" className="btn" disabled={!ready || !/^[6-9]\d{9}$/.test(mobile) || sendOtp.isPending || (Boolean(otpSent) && otpLeft > 0)} onClick={onGetOtp}>
                 {sendOtp.isPending ? <><Spinner size={12} /> Sending…</> : otpSent ? 'Resend OTP' : 'Get OTP'}
               </button>
             </div>
             {!ready && session ? <span className="body-sm muted">Fill the details above, then Get OTP. Land Records texts the OTP to this number.</span> : null}
             {otpCaptcha ? <span className="body-sm" style={{ fontWeight: 600 }}>OTP confirmed. Now enter the authentication value below.</span> : null}
             {otpSent && !otpCaptcha ? (
-              <form className="col" style={{ gap: 10, padding: 12, background: 'var(--bg-subtle)', borderRadius: 6 }} onSubmit={onConfirmOtp}>
+              <form className="col" style={{ gap: 10 }} onSubmit={onConfirmOtp}>
                 <span className="body-sm">
                   {otpSent}{' '}
                   {otpLeft > 0
@@ -603,7 +599,7 @@ export function LandServiceScreen({ service, onHome, initialApplicationId, onFol
                     disabled={verifyOtp.isPending}
                     onChange={(e) => onOtpInput(e.target.value)}
                   />
-                  <button type="submit" className="btn btn-primary btn-lg" style={{ minWidth: 120 }} disabled={otp.length !== 6 || verifyOtp.isPending}>
+                  <button type="submit" className="btn btn-primary" disabled={otp.length !== 6 || verifyOtp.isPending}>
                     {verifyOtp.isPending ? 'Fetching…' : 'Confirm OTP'}
                   </button>
                 </div>
@@ -613,9 +609,9 @@ export function LandServiceScreen({ service, onHome, initialApplicationId, onFol
         ) : null}
 
         {gate === 'captcha' || otpCaptcha ? (
-          <form className="col" style={{ gap: 14, paddingTop: 18, borderTop: '1px solid var(--border-subtle)' }} onSubmit={onSubmitCaptcha}>
-            <div className="eyebrow">Captcha</div>
-            <span className="body-sm muted">Enter the code you see: Land Records requires this before showing the record.</span>
+          <form className="lr-step" onSubmit={onSubmitCaptcha}>
+            <span className="lr-step-label"><i>{otpCaptcha ? 3 : 1}</i>Captcha</span>
+            <span className="body-sm" style={{ fontWeight: 600 }}>Enter authentication Value:</span>
             <div className="row" style={{ gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
               {captchaImg ? (
                 <img src={captchaImg} alt="Captcha from Land Records" className="lr-captcha-img" />
@@ -624,7 +620,7 @@ export function LandServiceScreen({ service, onHome, initialApplicationId, onFol
                   {start.isPending || refreshCaptcha.isPending ? <Spinner size={16} /> : '—'}
                 </span>
               )}
-              <button type="button" className="btn btn-ghost btn-sm" onClick={onRefreshCaptcha} disabled={refreshCaptcha.isPending} aria-label="New captcha">New image</button>
+              <button type="button" className="btn btn-ghost btn-sm" onClick={onRefreshCaptcha} disabled={refreshCaptcha.isPending} aria-label="New captcha">↻</button>
               <input
                 ref={captchaInput}
                 className="input"
@@ -637,27 +633,20 @@ export function LandServiceScreen({ service, onHome, initialApplicationId, onFol
                 aria-label="Authentication value"
               />
             </div>
-            <div className="row" style={{ gap: 10 }}>
-              <button type="submit" className="btn btn-primary btn-lg" style={{ minWidth: 120 }} disabled={!ready || !captcha.trim() || submitCaptcha.isPending}>
+            <div className="row">
+              <button type="submit" className="btn btn-primary" style={{ minWidth: 160 }} disabled={!ready || !captcha.trim() || submitCaptcha.isPending}>
                 {submitCaptcha.isPending ? 'Fetching…' : service === 'app-status' ? 'Get Status' : 'Submit'}
               </button>
             </div>
           </form>
         ) : null}
 
-        {message ? (
-          <div className="card" style={{ borderColor: 'var(--vermillion)', padding: '12px 14px' }}>
-            <div className="row" style={{ gap: 12 }}>
-              <span className="dot dot-vermillion" />
-              <p className="body-sm" style={{ margin: 0, fontWeight: 600 }}>{message}</p>
-            </div>
-          </div>
-        ) : null}
+        {message ? <p className="ct-notice is-danger" role="alert" style={{ margin: 0 }}>{message}</p> : null}
         {expired || (start.isError && !session) ? (
-          <div className="row" style={{ gap: 10, flexWrap: 'wrap' }}>
-            <button type="button" className="btn btn-lg" style={{ minWidth: 120 }} onClick={open}>Start again</button>
+          <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
+            <button type="button" className="btn btn-sm" onClick={open}>Start again</button>
             {start.isError && !session && onSavedCopies ? (
-              <button type="button" className="btn btn-lg" style={{ minWidth: 120 }} onClick={onSavedCopies}>Open saved copies</button>
+              <button type="button" className="btn btn-sm" onClick={onSavedCopies}>Open saved copies</button>
             ) : null}
           </div>
         ) : null}
