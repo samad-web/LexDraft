@@ -650,26 +650,45 @@ export async function selectLandField(sessionId: string, userId: string, field: 
   return out;
 }
 
-/** Rural: type the survey number; the site loads its sub divisions. */
+/** Rural: type the survey number; the site loads its sub divisions.
+ *  2026-12-28: the new site binds jQuery .on('change') on #surveyno, which
+ *  calls the async loadsubdvnno() -> fetchApiData() -> populateDropdown().
+ *  Playwright's fill+blur may not trigger jQuery's delegated change reliably,
+ *  so we set the value and call loadsubdvnno() directly from the page context.
+ */
 export async function loadSubdivisions(sessionId: string, userId: string, surveyNo: string, landType?: 'R' | 'N'): Promise<LandSelectResult> {
   const s = getSession(sessionId, userId);
   const cfg = LAND_SERVICES[s.service];
   if (cfg.form !== 'rural') throw new LandRecordsError(400, 'This service takes the sub division as text.');
   const from = s.dialogs.length;
   if (landType) await applyLandType(s, landType);
-  await s.page.evaluate(() => {
-    const el = document.getElementById('subdvnno');
-    if (el) el.innerHTML = '<option value="">Select</option>';
-  });
-  // Patta shows the survey box only after 'View Patta/Chitta using: Survey Number'.
   if (s.service === 'patta') {
     await s.page.evaluate(() => {
       const r = document.querySelector('input[name="viewOpt"][value="sur"]');
       if (r && !r.checked) r.click();
     });
   }
-  await setField(s.page, RURAL_SURVEY_ID, surveyNo.trim());
-  const options = await waitForOptions(s.page, RURAL_SUBDIV_ID, 'subdiv');
+  // Set the value and call the site's own loadsubdvnno() directly.
+  const apiError = await s.page.evaluate(async (surveyNo: string) => {
+    const el = document.getElementById('surveyno') as any;
+    if (el) el.value = surveyNo;
+    const sub = document.getElementById('subdvnno') as any;
+    if (sub) { sub.innerHTML = ''; sub.append(Object.assign(document.createElement('option'), { value: '', textContent: 'Select' })); }
+    if (typeof (window as any).loadsubdvnno === 'function') {
+      try { await (window as any).loadsubdvnno(); return null; }
+      catch (e: any) { return e?.message ?? 'loadsubdvnno failed'; }
+    }
+    return 'loadsubdvnno not found';
+  }, surveyNo.trim());
+  if (apiError === 'loadsubdvnno not found') {
+    // Fallback: trigger change event and wait for options the old way.
+    await setField(s.page, RURAL_SURVEY_ID, surveyNo.trim());
+    const options = await waitForOptions(s.page, RURAL_SUBDIV_ID, 'subdiv');
+    const msg = lastDialog(s, from);
+    return { next: null, options, ...(msg ? { message: msg } : {}) };
+  }
+  if (apiError) logger.warn({ err: apiError }, 'tn-land: loadsubdvnno error');
+  const options = await readOptions(s.page, RURAL_SUBDIV_ID);
   const msg = lastDialog(s, from);
   return { next: null, options, ...(msg ? { message: msg } : {}) };
 }
