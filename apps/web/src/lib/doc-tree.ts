@@ -40,6 +40,8 @@ export function nestDocuments(items: readonly DocumentRecord[], maxDepth = 3): D
 /** "Marked copy · by Priya" style label for a copy; "by Priya" for an original. */
 export function makerLine(d: DocumentRecord, isCopy: boolean): string {
   const kind = /\(marked copy|\(review,/i.test(d.name) ? 'Marked copy'
+    // doc-sync: the engine's Word file filed from a saved draft
+    : d.parentDraftId && !d.parentDocumentId && /wordprocessingml/.test(d.fileMime ?? '') ? 'Word file'
     : /\(edited\)$/i.test(d.name) || isCopy ? 'Copy' : '';
   const by = d.createdByName ? `by ${d.createdByName}` : '';
   return [isCopy ? kind : '', by].filter(Boolean).join(' · ');

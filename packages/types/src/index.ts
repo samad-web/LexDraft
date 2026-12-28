@@ -115,6 +115,10 @@ export interface DocumentRecord {
   /** Human-readable timestamp like "2h ago". */
   updated: string;
   case: string;
+  /** doc-sync: the matter this document is filed under, by id. Survives a
+   *  rename of the matter; the `case` label is kept in step for display. Null
+   *  when the label matches no single live matter. */
+  caseId?: ID | null;
   /** Distinguishes uploaded physical documents from in-app drafts so the
    *  viewer can pick the right preview path. Optional for backwards-compat. */
   kind?: 'document' | 'draft';

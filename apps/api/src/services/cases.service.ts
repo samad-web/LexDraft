@@ -241,6 +241,55 @@ export const casesService = {
       // the column untouched, not re-derive from the (unchanged) title and
       // risk clobbering a value that diverged for some other reason.
       const nextOpposingParty = patch.title ? deriveOpposingParty(patch.title) : null;
+      // doc-sync: a rename carries the matter's documents and drafts along.
+      // Documents linked by id always move; unlinked ones (and drafts, which
+      // only carry the title) move only when the old title named this matter
+      // alone, so a rename never pulls in another matter's papers.
+      if (patch.title) {
+        const renamed = await sql.begin(async (tx) => {
+          const before = await tx<Array<{ title: string; only: boolean }>>`
+            select title, matter_id_for_label(firm_id, title) = id as only
+            from cases where id::text = ${id} and firm_id = ${firmId}::uuid and deleted_at is null
+          `;
+          const rows = await tx<CaseRow[]>`
+            update cases set
+              cnr            = coalesce(${patch.cnr ?? null}, cnr),
+              title          = ${patch.title!},
+              court          = coalesce(${patch.court ?? null}, court),
+              stage          = coalesce(${patch.stage ?? null}, stage),
+              client         = coalesce(${patch.client ?? null}, client),
+              status         = coalesce(${(patch.status ?? null) as string | null}, status),
+              next_hearing   = coalesce(${patch.next ?? null}, next_hearing),
+              type           = coalesce(${patch.type ?? null}, type),
+              opposing_party = ${nextOpposingParty}
+            where id::text = ${id} and firm_id = ${firmId}::uuid and deleted_at is null
+            returning id, cnr, title, court, stage, client, status, next_hearing, type, visible_to_client
+          `;
+          const row = rows[0];
+          if (!row) return undefined;
+          const old = before[0];
+          if (old && old.title.trim() !== row.title.trim()) {
+            const onlyThis = old.only === true;
+            await tx`
+              update documents set case_label = ${row.title}, case_id = ${row.id}::uuid
+              where firm_id = ${firmId}::uuid
+                and (case_id = ${row.id}::uuid
+                     or (${onlyThis} and case_id is null
+                         and lower(trim(case_label)) = lower(trim(${old.title}))))
+            `;
+            if (onlyThis) {
+              await tx`
+                update drafts set matter = ${row.title}
+                where firm_id = ${firmId}::uuid and lower(trim(matter)) = lower(trim(${old.title}))
+              `;
+            }
+          }
+          return row;
+        });
+        if (!renamed) return undefined;
+        await clientsService.ensureByName(renamed.client, firmId);
+        return fromRow(renamed);
+      }
       const rows = await sql<CaseRow[]>`
         update cases set
           cnr            = coalesce(${patch.cnr ?? null}, cnr),

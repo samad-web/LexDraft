@@ -19,6 +19,12 @@ const DocInput = z.object({
   type: z.string(),
   updated: z.string(),
   case: z.string(),
+  // doc-sync: the matter picked in the upload form; the server checks it is
+  // this firm's and files the document under that matter's id + title.
+  caseId: z.string().max(64).nullish(),
+  // doc-sync: the saved draft this is the engine's Word file of. Saving the
+  // draft again replaces that file instead of filing another copy.
+  fromDraftId: z.string().uuid().optional(),
   // Legacy base64 path (still supported for small files; new clients should
   // use the presigned-URL flow below).
   fileName: z.string().max(255).optional(),
@@ -31,8 +37,9 @@ const DocPatchInput = z.object({
   name: z.string().min(1).max(255).optional(),
   type: z.string().min(1).max(120).optional(),
   case: z.string().min(1).max(255).optional(),
-}).refine((p) => p.name !== undefined || p.type !== undefined || p.case !== undefined, {
-  message: 'At least one of name, type, case must be supplied',
+  caseId: z.string().max(64).nullish(),
+}).refine((p) => p.name !== undefined || p.type !== undefined || p.case !== undefined || !!p.caseId, {
+  message: 'At least one of name, type, case, caseId must be supplied',
 });
 
 const UploadUrlInput = z.object({
@@ -126,11 +133,12 @@ documentsRouter.get('/case-text', requireFeature('shared.documents'), async (req
   try {
     const firmId = await firmIdForUser(req.user?.id);
     const caseLabel = typeof req.query.case === 'string' ? req.query.case : '';
-    if (!caseLabel.trim()) {
+    const caseId = typeof req.query.caseId === 'string' && req.query.caseId.trim() ? req.query.caseId.trim() : null;
+    if (!caseLabel.trim() && !caseId) {
       res.json({ items: [], unreadable: [] });
       return;
     }
-    const result = await documentsService.caseDocumentText(caseLabel, firmId);
+    const result = await documentsService.caseDocumentText(caseLabel, firmId, caseId);
     res.json(result);
   } catch (err) {
     next(err);
@@ -160,8 +168,20 @@ documentsRouter.post(
     try {
       const firmId = await firmIdForUser(req.user?.id);
       if (req.body.fileSize) await storageUsageService.assertRoom(firmId, req.body.fileSize);
+      const { fromDraftId, ...body } = req.body as z.infer<typeof DocInput>;
       // Who made it is the signed-in user; what it is a copy of is only set by the server.
-      res.status(201).json(await documentsService.create({ ...req.body, createdBy: req.user?.id ?? null, parentDocumentId: null, parentDraftId: null }, firmId));
+      const input = { ...body, createdBy: req.user?.id ?? null, parentDocumentId: null, parentDraftId: null };
+      if (fromDraftId && firmId && req.user?.id) {
+        // Only the caller's own draft can be named as the source.
+        const draft = await draftsService.get(fromDraftId, { userId: req.user.id });
+        if (!draft) {
+          res.status(404).json({ error: 'Draft not found' });
+          return;
+        }
+        res.status(201).json(await documentsService.fileFromDraft({ ...input, parentDraftId: draft.id }, firmId));
+        return;
+      }
+      res.status(201).json(await documentsService.create(input, firmId));
     } catch (err) {
       next(err);
     }

@@ -3,6 +3,7 @@ import type { DocumentRecord } from '@lexdraft/types';
 import { useUpdateDocument } from '@/hooks/useDocuments';
 import { useUIStore } from '@/store/ui';
 import { Modal, Field } from './Modal';
+import { MatterSelect, type MatterChoice } from './MatterSelect';
 
 interface Props {
   doc: DocumentRecord | null;
@@ -15,22 +16,26 @@ export function EditDocumentModal({ doc, onClose }: Props) {
 
   const [name, setName] = useState('');
   const [type, setType] = useState('');
-  const [caseLabel, setCaseLabel] = useState('');
+  const [matter, setMatter] = useState<MatterChoice>({ caseId: null, label: '' });
 
   // Sync form state when a new document is selected for editing.
   useEffect(() => {
     if (!doc) return;
     setName(doc.name);
     setType(doc.type);
-    setCaseLabel(doc.case === '-' ? '' : doc.case);
+    setMatter({ caseId: doc.caseId ?? null, label: doc.case === '-' ? '' : doc.case });
   }, [doc]);
 
   if (!doc) return null;
 
+  const docLabel = doc.case === '-' ? '' : doc.case;
+  const matterChanged = matter.caseId
+    ? matter.caseId !== (doc.caseId ?? null)
+    : matter.label.trim() !== docLabel;
   const dirty =
     name.trim() !== doc.name ||
     type.trim() !== doc.type ||
-    caseLabel.trim() !== (doc.case === '-' ? '' : doc.case);
+    matterChanged;
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -38,11 +43,13 @@ export function EditDocumentModal({ doc, onClose }: Props) {
       onClose();
       return;
     }
-    const patch: { name?: string; type?: string; case?: string } = {};
+    const patch: { name?: string; type?: string; case?: string; caseId?: string } = {};
     if (name.trim() !== doc.name) patch.name = name.trim();
     if (type.trim() !== doc.type) patch.type = type.trim();
-    const nextCase = caseLabel.trim();
-    if (nextCase !== (doc.case === '-' ? '' : doc.case)) patch.case = nextCase || '-';
+    if (matterChanged) {
+      patch.case = matter.label.trim() || '-';
+      if (matter.caseId) patch.caseId = matter.caseId;
+    }
     try {
       await update.mutateAsync({ id: doc.id, patch });
       showToast({ type: 'sage', text: `Updated "${patch.name ?? doc.name}"` });
@@ -98,12 +105,7 @@ export function EditDocumentModal({ doc, onClose }: Props) {
           />
         </Field>
         <Field label="MATTER" hint="Optional">
-          <input
-            className="input"
-            value={caseLabel}
-            onChange={(e) => setCaseLabel(e.target.value)}
-            placeholder="Tag to a matter"
-          />
+          <MatterSelect value={matter} onChange={setMatter} />
         </Field>
       </div>
     </Modal>

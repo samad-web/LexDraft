@@ -14,10 +14,14 @@ import { NewDocumentModal } from './NewDocumentModal';
 import { Gate } from './Gate';
 import { MultiShareDialog } from './MultiShareDialog';
 import { MAX_SHARE_FILES, type ShareItem } from '@/lib/multi-share';
+import { belongsToMatter } from './case/CaseTabs';
 
 interface Props {
-  /** The matter whose documents to show — linked by case label (title). */
+  /** The matter whose documents to show. */
   matterTitle: string;
+  /** doc-sync: its id. A document linked to the matter by id shows here even
+   *  if its label is out of date; unlinked ones still match by title. */
+  matterId?: string;
 }
 
 // Coarse buckets an advocate scans a file by. Free-text `type` values are
@@ -50,7 +54,7 @@ function bucketOf(doc: DocumentRecord): Bucket {
  * against this case, filterable by type, each openable in the viewer. This is
  * the advocate's "case file" — what's on record for the matter, retrievable.
  */
-export function CaseDocumentsPanel({ matterTitle }: Props) {
+export function CaseDocumentsPanel({ matterTitle, matterId }: Props) {
   const { data: allDocs = [], isLoading } = useDocuments();
   const deleteDocument = useDeleteDocument();
   const deleteDraft = useDeleteDraft();
@@ -86,11 +90,13 @@ export function CaseDocumentsPanel({ matterTitle }: Props) {
     });
   };
 
-  // Documents are linked to a case by its label (title) — the same free-text
-  // link the rest of the app uses. Match case-insensitively to absorb casing.
+  // doc-sync: by the matter's id when the document carries one (uploads,
+  // generated files, renamed matters), else by title, case-insensitively.
   const forMatter = useMemo(
-    () => allDocs.filter((d) => d.case?.trim().toLowerCase() === matterTitle.trim().toLowerCase()),
-    [allDocs, matterTitle],
+    () => allDocs.filter((d) => matterId
+      ? belongsToMatter({ caseId: d.caseId, label: d.case ?? '' }, { id: matterId, title: matterTitle })
+      : d.case?.trim().toLowerCase() === matterTitle.trim().toLowerCase()),
+    [allDocs, matterTitle, matterId],
   );
 
   const counts = useMemo(() => {
@@ -318,7 +324,7 @@ export function CaseDocumentsPanel({ matterTitle }: Props) {
         forWhom={matterTitle}
         onSent={() => { setSharing(false); setSelected(new Set()); }}
       />
-      <NewDocumentModal open={uploadOpen} onClose={() => setUploadOpen(false)} defaultCase={matterTitle} />
+      <NewDocumentModal open={uploadOpen} onClose={() => setUploadOpen(false)} defaultCase={matterTitle} defaultCaseId={matterId} />
     </div>
   );
 }

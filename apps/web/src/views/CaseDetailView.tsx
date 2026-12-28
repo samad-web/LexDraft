@@ -351,7 +351,7 @@ export function CaseDetailView() {
 
       {current === 'billing' && canBill && <CaseBillingTab caseId={c.id} title={c.title} client={c.client} />}
 
-      {current === 'documents' && <CaseDocumentsPanel matterTitle={c.title} />}
+      {current === 'documents' && <CaseDocumentsPanel matterTitle={c.title} matterId={c.id} />}
 
       {current === 'intelligence' && (
         <MatterIntelPanel caseId={c.id} matterTitle={c.title} />
@@ -545,7 +545,7 @@ export function CaseDetailView() {
         onClose={() => setEcourtsSyncResult(null)}
       />
 
-      <NewDocumentModal open={docOpen} onClose={() => setDocOpen(false)} defaultCase={c.title} />
+      <NewDocumentModal open={docOpen} onClose={() => setDocOpen(false)} defaultCase={c.title} defaultCaseId={c.id} />
       <EditCaseModal open={editOpen} onClose={() => setEditOpen(false)} c={c} />
       <NewHearingModal
         open={hearingOpen}

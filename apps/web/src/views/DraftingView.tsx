@@ -363,7 +363,7 @@ export function DraftingView() {
   const { data: caseNotesList } = useCaseNotes(caseContext?.id ?? null);
   // The case's uploaded documents, extracted to text (OCR for scans), so the
   // engine reads the matter's papers - not just typed notes.
-  const { data: caseDocText } = useCaseDocumentText(caseContext?.title ?? null);
+  const { data: caseDocText } = useCaseDocumentText(caseContext?.title ?? null, caseContext?.id ?? null);
   const usableNotesCount = useMemo(
     () => (caseNotesList ?? []).filter((n) => n.body.trim().length > 0).length,
     [caseNotesList],
@@ -1193,7 +1193,7 @@ export function DraftingView() {
           // section (the `documents` table, keyed by case_label) so a generated
           // draft appears alongside the case's other documents — not only under
           // "My drafts". Best-effort: a failure here never blocks the draft save.
-          void saveDraftToCaseDocuments();
+          void saveDraftToCaseDocuments(saved.id);
         },
         onError: (e) => {
           const msg = e instanceof Error ? e.message : 'Could not save draft';
@@ -1226,7 +1226,7 @@ export function DraftingView() {
    *  linked by `case: draftCase.title` (the documents table keys on case_label),
    *  which is what CaseDocumentsPanel reads. Only runs when a matter is attached
    *  and the engine produced a .docx; downloads-only drafts are unaffected. */
-  const saveDraftToCaseDocuments = async () => {
+  const saveDraftToCaseDocuments = async (draftId: string) => {
     if (!draftCase?.title) return; // no case attached — nothing to file against
     const today = new Date().toISOString().slice(0, 10);
     const toSave: Array<{ label: string; b64: string }> = [];
@@ -1242,6 +1242,10 @@ export function DraftingView() {
           name: doc.label,
           type: doc.label,
           case: draftCase.title,
+          // doc-sync: filed by the matter's id, and as THIS draft's Word file,
+          // so saving the draft again replaces it instead of adding a copy.
+          ...(draftCase.id ? { caseId: draftCase.id } : {}),
+          fromDraftId: draftId,
           updated: 'just now',
           fileName,
           fileMime:

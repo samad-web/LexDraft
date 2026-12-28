@@ -7,11 +7,15 @@ import { Icon } from '@lexdraft/ui';
 import { useCreateDocument } from '@/hooks/useDocuments';
 import { useUIStore } from '@/store/ui';
 import { Modal, Field } from './Modal';
+import { MatterSelect, type MatterChoice } from './MatterSelect';
 
 interface Props {
   open: boolean;
   onClose: () => void;
+  /** The matter to file under, by title (picked in the list when it matches). */
   defaultCase?: string;
+  /** doc-sync: the same matter by id, when the caller has it (case page). */
+  defaultCaseId?: string;
 }
 
 const MAX_FILE_BYTES = 12 * 1024 * 1024; // 12 MB binary, ~16 MB base64.
@@ -75,7 +79,7 @@ function inferType(filename: string): string {
   return 'Other';
 }
 
-export function NewDocumentModal({ open, onClose, defaultCase }: Props) {
+export function NewDocumentModal({ open, onClose, defaultCase, defaultCaseId }: Props) {
   const create = useCreateDocument();
   const showToast = useUIStore((s) => s.showToast);
   const confirm = useConfirm();
@@ -84,7 +88,8 @@ export function NewDocumentModal({ open, onClose, defaultCase }: Props) {
 
   const [name, setName] = useState('');
   const [type, setType] = useState('');
-  const [caseLabel, setCaseLabel] = useState(defaultCase ?? '');
+  const initialMatter = (): MatterChoice => ({ caseId: defaultCaseId ?? null, label: defaultCase ?? '' });
+  const [matter, setMatter] = useState<MatterChoice>(initialMatter);
   const [picked, setPicked] = useState<PickedFile | null>(null);
   const [reading, setReading] = useState(false);
   const [dragActive, setDragActive] = useState(false);
@@ -92,7 +97,7 @@ export function NewDocumentModal({ open, onClose, defaultCase }: Props) {
   const reset = () => {
     setName('');
     setType('');
-    setCaseLabel(defaultCase ?? '');
+    setMatter(initialMatter());
     setPicked(null);
     setReading(false);
     setDragActive(false);
@@ -160,7 +165,8 @@ export function NewDocumentModal({ open, onClose, defaultCase }: Props) {
       const created = await create.mutateAsync({
         name: name.trim() || picked?.name || 'Untitled document',
         type: type.trim() || (picked ? inferType(picked.name) : 'Other'),
-        case: caseLabel.trim(),
+        case: matter.label.trim(),
+        ...(matter.caseId ? { caseId: matter.caseId } : {}),
         updated: 'just now',
         ...(picked
           ? {
@@ -354,12 +360,7 @@ export function NewDocumentModal({ open, onClose, defaultCase }: Props) {
           />
         </Field>
         <Field label="MATTER" hint="Optional">
-          <input
-            className="input"
-            value={caseLabel}
-            onChange={(e) => setCaseLabel(e.target.value)}
-            placeholder="Tag to a matter"
-          />
+          <MatterSelect value={matter} onChange={setMatter} enabled={open} />
         </Field>
       </div>
     </Modal>

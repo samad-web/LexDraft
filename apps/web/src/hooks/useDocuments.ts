@@ -54,12 +54,12 @@ export interface CaseDocumentText {
   unreadable: string[];
 }
 
-export function useCaseDocumentText(caseLabel: string | null | undefined) {
+export function useCaseDocumentText(caseLabel: string | null | undefined, caseId?: string | null) {
   return useQuery({
-    enabled: !!caseLabel && caseLabel.trim().length > 0,
-    queryKey: ['documents', 'case-text', caseLabel],
+    enabled: (!!caseLabel && caseLabel.trim().length > 0) || !!caseId,
+    queryKey: ['documents', 'case-text', caseLabel, caseId ?? null],
     queryFn: () =>
-      api.get<CaseDocumentText>('/documents/case-text', { case: caseLabel! }),
+      api.get<CaseDocumentText>('/documents/case-text', { case: caseLabel ?? '', ...(caseId ? { caseId } : {}) }),
     staleTime: 5 * 60 * 1000,
   });
 }
@@ -67,7 +67,8 @@ export function useCaseDocumentText(caseLabel: string | null | undefined) {
 export function useCreateDocument() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (input: Omit<DocumentRecord, 'id'>) =>
+    // fromDraftId (doc-sync): the saved draft this is the Word file of.
+    mutationFn: (input: Omit<DocumentRecord, 'id'> & { fromDraftId?: string }) =>
       api.post<DocumentRecord>('/documents', input),
     onSuccess: () => qc.invalidateQueries({ queryKey: ['documents'] }),
   });
@@ -77,6 +78,8 @@ export interface UpdateDocumentPatch {
   name?: string;
   type?: string;
   case?: string;
+  /** doc-sync: file under this matter (its title becomes the label). */
+  caseId?: string;
 }
 
 export function useUpdateDocument() {

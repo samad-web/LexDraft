@@ -6,6 +6,8 @@ import { storage } from './storage.service';
 interface DocRow {
   id: string;
   case_label: string;
+  /** doc-sync: the linked matter (or, in lists, the one the label resolves to). */
+  case_id?: string | null;
   name: string;
   type: string;
   updated_label: string;
@@ -55,6 +57,7 @@ function fromRow(r: DocRow): DocumentRecord & { id: string } {
   return {
     id: r.id,
     case: r.case_label,
+    ...(r.case_id !== undefined ? { caseId: r.case_id } : {}),
     name: r.name,
     type: r.type,
     updated: r.updated_label,
@@ -99,6 +102,8 @@ export interface CreateDocumentInput extends Omit<DocumentRecord, 'id'> {
   fileSize?: number;
   fileBase64?: string;
   storageKey?: string;
+  /** doc-sync: the matter picked for it (validated against the firm). */
+  caseId?: string | null;
   /** team-docs: who made it, and what it is a copy of. */
   createdBy?: string | null;
   parentDocumentId?: string | null;
@@ -111,7 +116,9 @@ export const documentsService = {
     const sql = db();
     if (sql) {
       const rows = await sql<DocRow[]>`
-        select d.id, d.case_label, d.name, d.type, d.updated_label,
+        select d.id, d.case_label,
+               coalesce(d.case_id, matter_id_for_label(d.firm_id, d.case_label)) as case_id,
+               d.name, d.type, d.updated_label,
                d.storage_key, d.file_name, d.file_mime, d.file_size,
                d.shared_with_client, d.requires_acknowledgement, d.signed_at,
                u.name as created_by_name, d.parent_document_id, d.parent_draft_id, d.created_at
@@ -129,7 +136,9 @@ export const documentsService = {
     const sql = db();
     if (sql) {
       const rows = await sql<DocRow[]>`
-        select d.id, d.case_label, d.name, d.type, d.updated_label,
+        select d.id, d.case_label,
+               coalesce(d.case_id, matter_id_for_label(d.firm_id, d.case_label)) as case_id,
+               d.name, d.type, d.updated_label,
                d.storage_key, d.file_name, d.file_mime, d.file_size,
                d.shared_with_client, d.requires_acknowledgement, d.signed_at,
                u.name as created_by_name, d.parent_document_id, d.parent_draft_id, d.created_at
@@ -149,15 +158,26 @@ export const documentsService = {
     }
     const sql = db();
     if (sql) {
+      // doc-sync: link the row to its matter by id. A picked matter (caseId,
+      // checked to be this firm's and live) wins and its title becomes the
+      // label; otherwise the label resolves to a matter only when exactly one
+      // live matter has that title (matter_id_for_label, migration 0089).
       const rows = await sql<DocRow[]>`
-        insert into documents (firm_id, case_label, name, type, updated_label,
+        with target as (
+          select id, title from cases
+          where id::text = ${input.caseId ?? ''} and firm_id = ${firmId}::uuid and deleted_at is null
+        )
+        insert into documents (firm_id, case_label, case_id, name, type, updated_label,
                                created_by, parent_document_id, parent_draft_id,
                                storage_key, file_name, file_mime, file_size)
-        values (${firmId}::uuid, ${input.case}, ${input.name}, ${input.type}, ${input.updated},
+        values (${firmId}::uuid,
+                coalesce((select title from target), ${input.case}),
+                coalesce((select id from target), matter_id_for_label(${firmId}::uuid, ${input.case})),
+                ${input.name}, ${input.type}, ${input.updated},
                 ${input.createdBy ?? null}::uuid, ${input.parentDocumentId ?? null}::uuid, ${input.parentDraftId ?? null}::uuid,
                 ${input.storageKey ?? null}, ${input.fileName ?? null},
                 ${input.fileMime ?? null}, ${input.fileSize ?? null})
-        returning id, case_label, name, type, updated_label,
+        returning id, case_label, case_id, name, type, updated_label,
                   storage_key, file_name, file_mime, file_size,
                   shared_with_client, requires_acknowledgement, signed_at
       `;
@@ -221,6 +241,35 @@ export const documentsService = {
     return withFileFlags(stored);
   },
 
+  /** doc-sync: the engine's Word file for a saved draft, filed into Documents.
+   *  One row per draft and document type (the main document, its companion
+   *  affidavit): saving the draft again replaces that row's file and re-files
+   *  it under the draft's matter, instead of adding another copy each time.
+   *  The caller must have checked the draft is the signed-in user's. */
+  async fileFromDraft(
+    input: CreateDocumentInput & { parentDraftId: string },
+    firmId: string,
+  ): Promise<DocumentRecord> {
+    const sql = db();
+    if (sql && input.fileBase64 && input.fileMime && input.fileName) {
+      const existing = await sql<Array<{ id: string }>>`
+        select id from documents
+        where firm_id = ${firmId}::uuid and parent_draft_id = ${input.parentDraftId}::uuid
+          and type = ${input.type}
+        order by created_at limit 1
+      `;
+      const id = existing[0]?.id;
+      if (id) {
+        await this.replaceFile(id, firmId, {
+          fileName: input.fileName, fileMime: input.fileMime, body: Buffer.from(input.fileBase64, 'base64'),
+        });
+        const updated = await this.update(id, firmId, { name: input.name, case: input.case, caseId: input.caseId ?? null });
+        if (updated) return updated;
+      }
+    }
+    return this.create(input, firmId);
+  },
+
   /** Attach an already-uploaded blob (presigned-URL flow) to a document row. */
   async attachStorage(
     id: string,
@@ -245,7 +294,7 @@ export const documentsService = {
           extracted_at          = null,
           updated_label = 'just now'
         where id::text = ${id} and firm_id = ${firmId}::uuid
-        returning id, case_label, name, type, updated_label,
+        returning id, case_label, case_id, name, type, updated_label,
                   storage_key, file_name, file_mime, file_size,
                   shared_with_client, requires_acknowledgement, signed_at
       `;
@@ -289,21 +338,32 @@ export const documentsService = {
   async update(
     id: string,
     firmId: string | null,
-    patch: { name?: string; type?: string; case?: string },
+    patch: { name?: string; type?: string; case?: string; caseId?: string | null },
   ): Promise<DocumentRecord | undefined> {
     if (!firmId) return undefined;
     const sql = db();
     if (sql) {
       // Only set columns that were actually supplied in the patch; coalesce
-      // through the existing value otherwise.
+      // through the existing value otherwise. doc-sync: a picked matter
+      // (caseId) sets both the link and the label; a new label alone re-links
+      // to the single live matter with that title (or unlinks).
       const rows = await sql<DocRow[]>`
+        with target as (
+          select id, title from cases
+          where id::text = ${patch.caseId ?? ''} and firm_id = ${firmId}::uuid and deleted_at is null
+        )
         update documents set
           name          = coalesce(${patch.name ?? null}, name),
           type          = coalesce(${patch.type ?? null}, type),
-          case_label    = coalesce(${patch.case ?? null}, case_label),
+          case_label    = coalesce((select title from target), ${patch.case ?? null}, case_label),
+          case_id       = case
+                            when exists (select 1 from target) then (select id from target)
+                            when ${patch.case ?? null}::text is not null then matter_id_for_label(firm_id, ${patch.case ?? null})
+                            else case_id
+                          end,
           updated_label = 'just now'
         where id::text = ${id} and firm_id = ${firmId}::uuid
-        returning id, case_label, name, type, updated_label,
+        returning id, case_label, case_id, name, type, updated_label,
                   storage_key, file_name, file_mime, file_size,
                   shared_with_client, requires_acknowledgement, signed_at
       `;
@@ -386,14 +446,19 @@ export const documentsService = {
   async caseDocumentText(
     caseLabel: string,
     firmId: string | null,
+    /** doc-sync: the matter's id; a linked document is matched by it, so a
+     *  renamed matter still feeds its papers to the engine. */
+    caseId?: string | null,
   ): Promise<{ items: Array<{ name: string; text: string }>; unreadable: string[] }> {
-    if (!firmId || !caseLabel.trim()) return { items: [], unreadable: [] };
+    if (!firmId || (!caseLabel.trim() && !caseId)) return { items: [], unreadable: [] };
     const { extractText } = await import('../lib/text-extraction');
     const label = caseLabel.trim().toLowerCase();
 
     const all = await documentsService.list(firmId);
     const forCase = all.filter(
-      (d) => d.kind === 'document' && (d.case ?? '').trim().toLowerCase() === label,
+      (d) => d.kind === 'document' && (caseId && d.caseId
+        ? d.caseId === caseId
+        : !!label && (d.case ?? '').trim().toLowerCase() === label),
     );
 
     const out: Array<{ name: string; text: string }> = [];
