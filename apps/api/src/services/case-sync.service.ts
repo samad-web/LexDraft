@@ -226,26 +226,37 @@ export async function syncCaseFromEcourts(
       throw new NotFoundError('Case disappeared mid-sync');
     }
 
-    // 4. Replace hearings en bloc. eCourts is the source of truth for the
-    //    historical hearing record; partial syncing risks duplicate rows
-    //    every time a user clicks "Sync".
+    // 4. Replace the eCourts hearings en bloc (eCourts is the source of truth
+    //    for its own record; partial syncing risks duplicates on every sync).
+    //    phase2 (migration 0136): only rows the sync wrote, or rows made from
+    //    an old typed next date, are replaced. Hearings a person added stay,
+    //    with their time and assigned advocate; an eCourts hearing on the same
+    //    day as one of those is not added twice.
     await tx`
       delete from hearings h
       using cases c
       where h.case_id = c.id
         and c.id::text = ${caseId}
         and c.firm_id = ${firmId}::uuid
+        and h.source in ('ecourts', 'next-date')
     `;
+    const manualDays = new Set(
+      (await tx<Array<{ d: string | null }>>`
+        select to_char(hearing_date, 'YYYY-MM-DD') as d from hearings
+        where case_id::text = ${caseId} and hearing_date is not null
+      `).map((r) => r.d),
+    );
     const caseLabel = updated.title;
-    const hearingRows = hearingRowsFromHistory(history, caseId, caseLabel);
+    const hearingRows = hearingRowsFromHistory(history, caseId, caseLabel)
+      .filter((r) => !r.hearing_date || !manualDays.has(r.hearing_date.slice(0, 10)));
     for (const r of hearingRows) {
       // `hearings.firm_id` is NOT NULL (migration 0043 — tenant invariants).
       // Stamp it from the firmId we already validated.
       await tx`
-        insert into hearings (case_id, firm_id, case_label, hearing_time, court, purpose, status, hearing_date, judge)
+        insert into hearings (case_id, firm_id, case_label, hearing_time, court, purpose, status, hearing_date, judge, source)
         values (${r.case_id}::uuid, ${firmId}::uuid, ${r.case_label}, ${r.hearing_time}, ${r.court},
                 ${r.purpose}, ${r.status}::hearing_status, ${r.hearing_date || null},
-                ${r.judge})
+                ${r.judge}, 'ecourts')
       `;
     }
 

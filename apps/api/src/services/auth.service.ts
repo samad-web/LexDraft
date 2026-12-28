@@ -15,6 +15,7 @@ import { normalizePhone, phoneOtpService } from './phone-otp.service';
 import { billingService } from './billing.service';
 import { auditService } from './audit.service';
 import { TERMS_CONSENT_TYPE, TERMS_VERSION } from '../lib/legal';
+import { accountIsOff } from './live-user.service';
 
 /**
  * Transitional response returned by signIn when the user is MFA-enrolled
@@ -584,6 +585,10 @@ export interface GoogleSignUpInput {
 /** Post-authentication gate shared by password and Google sign-in: plan
  *  status check, then the MFA branches documented on authService.signIn. */
 async function completeSignIn(publicUser: User): Promise<SignInResult> {
+  // phase3: a suspended, deactivated or removed account gets no token.
+  if (env.hasDatabase && await accountIsOff(publicUser.id)) {
+    throw new UnauthorizedError('Your access to DifAi has been turned off. Contact your firm admin.', { code: 'account_inactive' });
+  }
   // Refuse to issue a token when the firm's plan is already inactive.
   // Mid-session enforcement is handled by the requireActivePlan middleware;
   // doing the same check here means the user never sees the dashboard

@@ -1,6 +1,7 @@
 import { Router, raw } from 'express';
 import { logger } from '../logger';
 import { storage, verifyLocalUploadUrl } from '../services/storage.service';
+import { downloadName, mayShowInline } from '../lib/safe-inline';
 
 /**
  * Local-driver upload/download endpoints. Each request is authenticated by the
@@ -68,7 +69,16 @@ uploadsRouter.get('/:key(*)', async (req, res) => {
     res.status(404).json({ error: 'Not Found' });
     return;
   }
-  res.setHeader('Content-Type', obj.contentType);
+  // phase3: only types that can't run script open in the browser; the rest
+  // download, so an uploaded .html/.svg never runs as difai.in.
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  if (mayShowInline(obj.contentType)) {
+    res.setHeader('Content-Type', obj.contentType);
+  } else {
+    res.setHeader('Content-Type', 'application/octet-stream');
+    res.setHeader('Content-Disposition', `attachment; filename="${downloadName(key)}"`);
+    res.setHeader('Content-Security-Policy', "default-src 'none'; sandbox");
+  }
   res.setHeader('Cache-Control', 'private, max-age=300');
   res.send(obj.body);
 });

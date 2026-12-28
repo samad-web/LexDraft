@@ -83,6 +83,8 @@ const PLAN_REASON_MESSAGES: Record<string, string> = {
   plan_past_due:  'Your firm subscription is past due. Update billing to continue using DifAi.',
   plan_expired:   'Your firm subscription period has ended. Renew to continue using DifAi.',
   trial_expired:  'Your access has ended, or the payment was not finished. Pick a plan to keep your work.',
+  // phase3: suspended / removed by the firm admin (api.ts sends 401 account_inactive here).
+  account_inactive: 'Your access to DifAi has been turned off. Contact your firm admin.',
 };
 
 export function AuthView() {

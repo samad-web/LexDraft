@@ -3,6 +3,7 @@ import { authService } from '../services/auth.service';
 import { isUuid } from '../services/tenant';
 import { env } from '../env';
 import { superadminService } from '../services/superadmin.service';
+import { liveUser } from '../services/live-user.service';
 
 export interface ActAs {
   adminId: string;
@@ -60,7 +61,22 @@ export function requireAuth(req: Request, res: Response, next: NextFunction): vo
       ...(claims.actAs ? { actAs: claims.actAs } : {}),
       ...(typeof claims.mfaVerifiedAt === 'number' ? { mfaVerifiedAt: claims.mfaVerifiedAt } : {}),
     };
-    next();
+    if (!env.hasDatabase) {
+      next();
+      return;
+    }
+    // phase3: a suspended / deactivated / removed account is out at once (not
+    // when its token expires), and a role change applies at once. If the
+    // database can't answer, the token is trusted as before.
+    const user = req.user;
+    liveUser(claims.sub).then((live) => {
+      if (!live || !live.active) {
+        res.status(401).json({ error: 'Your access to DifAi has been turned off. Contact your firm admin.', code: 'account_inactive' });
+        return;
+      }
+      user.role = live.role;
+      next();
+    }, () => next());
   } catch {
     res.status(401).json({ error: 'Invalid or expired token' });
   }

@@ -138,14 +138,15 @@ export async function materializeCaseHearings(firmId: string | null, caseId?: st
   if (!caseId) lastMaterialized.set(firmId, Date.now());
   try {
     const rows = await sql<Array<{ id: string }>>`
-      insert into hearings (case_id, firm_id, case_label, hearing_time, court, purpose, status, hearing_date)
+      insert into hearings (case_id, firm_id, case_label, hearing_time, court, purpose, status, hearing_date, source)
       select c.id, c.firm_id,
              coalesce(nullif(trim(c.title), ''), c.cnr, 'Matter'),
              '10:30',
              coalesce(c.court, ''),
              coalesce(nullif(trim(c.stage), ''), 'Hearing'),
              (case when c.next_hearing = current_date then 'today' else 'upcoming' end)::hearing_status,
-             c.next_hearing
+             c.next_hearing,
+             'next-date'
       from cases c
       where c.firm_id = ${firmId}::uuid
         and c.deleted_at is null

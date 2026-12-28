@@ -2,6 +2,7 @@ import { Router, raw, type NextFunction, type Response } from 'express';
 import { firmIdForUser } from '../services/tenant';
 import { requireFeature } from '../services/permissions.service';
 import { MAX_SHARE_BYTES, ShareLinkError, shareLinksService } from '../services/share-links.service';
+import { mayShowInline } from '../lib/safe-inline';
 
 // Secure share links (build-docs/features/secure-share-link.md).
 
@@ -124,8 +125,10 @@ publicShareRouter.post('/open', async (req, res, next) => {
     if (!TOKEN.test(token)) throw new ShareLinkError('This link is not available. Ask the sender for a new one.', 404);
     const pw = typeof req.body?.password === 'string' ? req.body.password : undefined;
     const file = await shareLinksService.open(token, pw);
-    res.setHeader('Content-Type', file.contentType);
-    res.setHeader('Content-Disposition', `inline; filename*=UTF-8''${encodeURIComponent(file.fileName)}`);
+    // phase3: script-capable types download instead of opening on difai.in.
+    const inline = mayShowInline(file.contentType);
+    res.setHeader('Content-Type', inline ? file.contentType : 'application/octet-stream');
+    res.setHeader('Content-Disposition', `${inline ? 'inline' : 'attachment'}; filename*=UTF-8''${encodeURIComponent(file.fileName)}`);
     res.setHeader('Cache-Control', 'no-store');
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.send(file.body);

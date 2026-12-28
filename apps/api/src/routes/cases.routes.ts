@@ -594,6 +594,7 @@ casesRouter.post(
     try {
       const firmId = await firmIdForUser(req.user?.id);
       const created = await casesService.create(req.body, firmId);
+      await casesService.makeCreatorLead(created.id, req.user?.id, firmId);
       // Seed the matter's pipeline graph from its type template. Best-effort:
       // a failure here must not fail case creation — GET /:id lazily
       // instantiates the graph on first read as a safety net.
@@ -653,7 +654,9 @@ casesRouter.post(
         res.json({ existing: cnrs.filter((c) => have.has(c)) });
         return;
       }
-      res.json(await importCnrs(firmId, body.items));
+      const imported = await importCnrs(firmId, body.items);
+      for (const c of imported.created) await casesService.makeCreatorLead(c.id, req.user?.id, firmId);
+      res.json(imported);
     } catch (err) {
       next(err);
     }

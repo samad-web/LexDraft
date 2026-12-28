@@ -3,6 +3,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { env } from '../env';
 import { decryptFile, encryptFile } from '../lib/field-crypto';
+import { downloadName, keyMayShowInline } from '../lib/safe-inline';
 
 export interface PresignedUpload {
   /** URL the client PUTs the binary body to. */
@@ -199,7 +200,14 @@ function s3Driver(): StorageDriver {
       const { GetObjectCommand } = await import('@aws-sdk/client-s3');
       const { getSignedUrl } = await import('@aws-sdk/s3-request-presigner');
       const client = await getClient();
-      const cmd = new GetObjectCommand({ Bucket: env.STORAGE_S3_BUCKET, Key: safe });
+      // phase3: a type that could run script is served as a download.
+      const cmd = new GetObjectCommand({
+        Bucket: env.STORAGE_S3_BUCKET, Key: safe,
+        ...(keyMayShowInline(safe) ? {} : {
+          ResponseContentDisposition: `attachment; filename="${downloadName(safe)}"`,
+          ResponseContentType: 'application/octet-stream',
+        }),
+      });
       const expSec = expiresInSec ?? DEFAULT_EXPIRES_SEC;
       const url = await getSignedUrl(client, cmd, { expiresIn: expSec });
       return { downloadUrl: url, expiresAt: new Date(Date.now() + expSec * 1000).toISOString() };

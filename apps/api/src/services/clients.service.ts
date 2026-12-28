@@ -144,26 +144,41 @@ export const clientsService = {
     const normalisedEmail = input.email?.toLowerCase().trim() || null;
     const nextEmail = normalisedEmail ? encryptField(normalisedEmail) : null;
     const nextEmailHash = normalisedEmail ? hmacEmailLookup(normalisedEmail) : null;
-    const rows = await sql<Row[]>`
-      update clients
-      set
-        name         = coalesce(${input.name ?? null}::text,          name),
-        type         = coalesce(${input.type ?? null}::client_type,   type),
-        status       = coalesce(${input.status ?? null}::client_status, status),
-        last_contact = coalesce(${input.lastContact ?? null}::date,   last_contact),
-        email              = coalesce(${nextEmail}::text,     email),
-        email_lookup_hash  = coalesce(${nextEmailHash}::text, email_lookup_hash)
-      where id = ${id}::uuid and firm_id = ${firmId}::uuid
-      returning id, name, type, status, last_contact, email, portal_enabled,
-        coalesce((
-          select count(*) from cases
-          where firm_id = ${firmId}::uuid
-            and kind = 'matter'
-            and status = 'Active'
-            and deleted_at is null
-            and client = clients.name
-        ), 0) as matters_open
-    `;
+    // phase2: cases name their client by text, so a rename moves the firm's
+    // cases that used the old name along with it (before, the client page
+    // lost every case the moment the client was renamed).
+    const newName = input.name?.trim() || null;
+    const rows = await sql.begin(async (tx) => {
+      if (newName) {
+        await tx`
+          update cases c set client = ${newName}
+          from clients k
+          where k.id = ${id}::uuid and k.firm_id = ${firmId}::uuid
+            and c.firm_id = k.firm_id
+            and lower(trim(c.client)) = lower(trim(k.name))
+            and lower(trim(k.name)) <> lower(${newName})`;
+      }
+      return tx<Row[]>`
+        update clients
+        set
+          name         = coalesce(${input.name ?? null}::text,          name),
+          type         = coalesce(${input.type ?? null}::client_type,   type),
+          status       = coalesce(${input.status ?? null}::client_status, status),
+          last_contact = coalesce(${input.lastContact ?? null}::date,   last_contact),
+          email              = coalesce(${nextEmail}::text,     email),
+          email_lookup_hash  = coalesce(${nextEmailHash}::text, email_lookup_hash)
+        where id = ${id}::uuid and firm_id = ${firmId}::uuid
+        returning id, name, type, status, last_contact, email, portal_enabled,
+          coalesce((
+            select count(*) from cases
+            where firm_id = ${firmId}::uuid
+              and kind = 'matter'
+              and status = 'Active'
+              and deleted_at is null
+              and client = clients.name
+          ), 0) as matters_open
+      `;
+    });
     return rows[0] ? fromRow(rows[0]) : undefined;
   },
 
