@@ -26,6 +26,7 @@ import { useUpdatePreferences } from '@/hooks/useMePreferences';
 import { useUrlTab } from '@/hooks/useUrlTab';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { usePushNotifications, type PushState } from '@/hooks/usePush';
+import { useNativePushStatus, type NativePushState } from '@/hooks/useNativePush';
 import { api } from '@/lib/api';
 import { GoogleButton } from '@/components/GoogleWhatsAppVerify';
 import { googleSignInAvailable } from '@/lib/google';
@@ -195,6 +196,58 @@ function PhoneNotificationsPanel() {
   );
 }
 
+/** The Android / iPhone app's own notifications (mobile-push.md): the web-push
+ *  row above can't work in the app, so this one shows the phone's permission,
+ *  asks from a tap, and sends a test notification to check it end to end. */
+function AppNotificationsPanel() {
+  const push = useNativePushStatus();
+  const showToast = useUIStore((s) => s.showToast);
+  const phone = push.platform === 'ios' ? 'iPhone' : 'phone';
+  const text: Record<NativePushState, string> = {
+    checking: 'Checking notifications on this phone…',
+    granted: `On for this ${phone}. Hearing reminders, assigned work and eCourts updates show as notifications.`,
+    prompt: `Get hearing reminders, assigned work and eCourts updates as notifications on this ${phone}.`,
+    denied: push.platform === 'ios'
+      ? 'Notifications are off for DifAi. Turn them on in the iPhone Settings app: Settings › Apps › DifAi › Notifications.'
+      : 'Notifications are off for DifAi. Turn them on in Android Settings › Apps › DifAi › Notifications.',
+    'update-app': 'Update DifAi from the App Store to get notifications on this iPhone.',
+    unsupported: 'Notifications aren’t available in this version of the app.',
+  };
+  if (push.state === 'unsupported') return null;
+  return (
+    <SettingsRow eyebrow="Notifications" title="Phone notifications" description={text[push.state]}>
+      <div className="fm-set-actions">
+        {push.state === 'granted' ? (
+          <button
+            className="btn"
+            disabled={push.busy}
+            onClick={() => {
+              void push.sendTest()
+                .then((r) => showToast({ type: r.ok ? 'sage' : 'amber', text: r.text }))
+                .catch(() => showToast({ type: 'vermillion', text: 'Couldn’t send a test notification. Try again in a few minutes.' }));
+            }}
+          >
+            {push.busy ? 'Sending…' : 'Send test notification'}
+          </button>
+        ) : push.state === 'prompt' ? (
+          <button
+            className="btn btn-primary"
+            disabled={push.busy}
+            onClick={() => {
+              void push.enable().then((s) => {
+                if (s === 'granted') showToast({ type: 'sage', text: 'Notifications are on' });
+                else if (s === 'denied') showToast({ type: 'amber', text: text.denied });
+              });
+            }}
+          >
+            {push.busy ? 'Turning on…' : 'Turn on notifications'}
+          </button>
+        ) : null}
+      </div>
+    </SettingsRow>
+  );
+}
+
 function AccountPanel() {
   const user = useAuthStore((s) => s.user);
   const signOut = useSignOut();
@@ -226,7 +279,7 @@ function AccountPanel() {
 
       <LanguagePreferencePanel />
 
-      {!Capacitor.isNativePlatform() && <PhoneNotificationsPanel />}
+      {Capacitor.isNativePlatform() ? <AppNotificationsPanel /> : <PhoneNotificationsPanel />}
 
       <CalendarFeedPanel />
 
