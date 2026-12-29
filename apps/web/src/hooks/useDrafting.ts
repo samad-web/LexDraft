@@ -138,9 +138,38 @@ interface StreamState {
   data: DraftResponse | null;
   /** Latest agent stage, or null for the single-shot (non-agent) path. */
   stage: DraftStageInfo | null;
+  /** Stop pressed; waiting for the server to take the cancel. */
+  stopping?: boolean;
+  /** The advocate stopped this draft: `text` is the part they got (and paid for). */
+  stopped?: boolean;
 }
 
 const INITIAL: StreamState = { text: '', isStreaming: false, error: null, data: null, stage: null };
+
+/** One draft run in flight: its id (for an explicit cancel) and its connection. */
+export interface StreamRun { id: string; controller: AbortController }
+
+/**
+ * A deliberate Stop: tell the server first (so the draft is not carried on in
+ * the background and only the words already sent are charged), then drop the
+ * connection. Waits at most `waitMs` for the cancel; offline, the server sees
+ * a lost connection instead.
+ */
+export async function stopRun(
+  run: StreamRun,
+  cancel: (runId: string) => Promise<unknown>,
+  waitMs = 3000,
+): Promise<void> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    await Promise.race([
+      cancel(run.id),
+      new Promise((r) => { timer = setTimeout(r, waitMs); }),
+    ]);
+  } catch { /* offline: the server sees a lost connection instead */ }
+  finally { if (timer) clearTimeout(timer); }
+  run.controller.abort();
+}
 
 /**
  * Streams generation deltas from the API. State updates on every chunk so the
@@ -162,7 +191,7 @@ export function newRunId(): string {
 export function useStreamDraft() {
   const [state, setState] = useState<StreamState>(INITIAL);
   // The run in flight: its id (for an explicit cancel) and its connection.
-  const runRef = useRef<{ id: string; controller: AbortController } | null>(null);
+  const runRef = useRef<StreamRun | null>(null);
 
   const reset = useCallback(() => setState(INITIAL), []);
 
@@ -181,7 +210,7 @@ export function useStreamDraft() {
     // the draft in the background and saves it to My drafts; a Stop sends
     // this run id to /drafting/cancel first, so a deliberate stop is not
     // carried on.
-    const run = { id: newRunId(), controller: new AbortController() };
+    const run: StreamRun = { id: newRunId(), controller: new AbortController() };
     runRef.current = run;
     const baseURL = apiClient.defaults.baseURL ?? '';
     const token = useAuthStore.getState().token;
@@ -314,22 +343,22 @@ export function useStreamDraft() {
   }, []);
 
   /**
-   * Stop the draft on purpose (not carried on in the background; the words
-   * already shown are charged). Tells the server first, then drops the
-   * connection. Kept for a Stop button; nothing calls it yet.
+   * Stop the draft on purpose (the Stop button): not carried on in the
+   * background; the words already shown are charged. Tells the server first,
+   * then drops the connection. The partial text stays on screen.
    */
   const stop = useCallback(async () => {
     const run = runRef.current;
     if (!run) return;
     runRef.current = null;
-    try {
-      await Promise.race([
-        api.post('/drafting/cancel', { runId: run.id }),
-        new Promise((r) => setTimeout(r, 3000)),
-      ]);
-    } catch { /* offline: the server sees a lost connection instead */ }
-    run.controller.abort();
-    setState((prev) => ({ ...prev, isStreaming: false, stage: null }));
+    setState((prev) => (prev.isStreaming ? { ...prev, stopping: true } : prev));
+    await stopRun(run, (runId) => api.post('/drafting/cancel', { runId }));
+    // A new draft started meanwhile: leave its state alone.
+    if (runRef.current) return;
+    // A draft that finished while the cancel was on its way is a whole draft.
+    setState((prev) => (prev.data
+      ? { ...prev, stopping: false }
+      : { ...prev, isStreaming: false, stage: null, stopping: false, stopped: true }));
   }, []);
 
   return { ...state, generate, reset, seed, stop };
