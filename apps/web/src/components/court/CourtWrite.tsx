@@ -23,6 +23,8 @@ const describe = (op: OutboxOp): string => {
     case 'task-done': return `Task done: ${op.title}`;
     case 'file': return `${op.mime.startsWith('audio/') ? 'Voice note' : 'Photo'}: ${op.name}`;
     case 'draft-edit': return `Draft edit: ${op.title}`;
+    case 'my-note': return `My note: ${(op.title || op.body).slice(0, 60)}`;
+    case 'my-note-pages': return `Handwritten note: ${op.pages.length} page${op.pages.length === 1 ? '' : 's'}`;
   }
 };
 

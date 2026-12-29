@@ -9,6 +9,15 @@ import { isOffline, useNet } from '@/lib/connectivity';
 import { getStore, localDay, STATUS_KEY } from './store';
 import type { PrepStatus, PrepareApi } from './prepare';
 import { flush, listOutbox, useOutbox } from './outbox';
+import { MY_NOTES_KEEP, saveMyNotes } from '@/lib/my-notes';
+import type { CaseNote } from '@lexdraft/types';
+import type { CourtStore } from './store-types';
+
+/** my-notes: keep the person's own notes on the device (newest first). */
+export async function saveMyNotesCopy(store: CourtStore): Promise<void> {
+  const r = await api.get<{ items: CaseNote[] }>('/case-notes/mine', { limit: MY_NOTES_KEEP });
+  await saveMyNotes(store, r.items);
+}
 
 export const AUTO_EVERY_MS = 2 * 60 * 60_000;
 
@@ -64,6 +73,8 @@ export async function runPrepare(force = false): Promise<PrepStatus | null> {
       usePrep.setState({ last: status });
       // Formats open offline too: keep every one (only missing ones are fetched).
       await saveAllFormats(store, prepApi, () => !isOffline()).catch(() => undefined); // 403 for roles without drafting
+      // my-notes: the Notes page opens offline too.
+      await saveMyNotesCopy(store).catch(() => undefined); // 403 for roles without notes
       return status;
     } catch {
       return null; // signal dropped mid-way or the server is down: next trigger resumes

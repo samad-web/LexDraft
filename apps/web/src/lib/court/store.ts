@@ -68,8 +68,13 @@ export async function keepOnlyUnsent(store: CourtStore): Promise<void> {
   const all = await store.list();
   const keep = (k: string) => k === 'outbox' || k === 'ai-request' || k === 'setting';
   await store.remove(all.filter((r) => !keep(r.kind)).map((r) => r.key));
-  const photoIds = new Set(all.filter((r) => r.kind === 'outbox').map((r) => (r.value as { op?: { kind?: string; blobId?: string } }).op)
-    .filter((op) => op?.kind === 'file' && op.blobId).map((op) => op!.blobId!));
+  // Unsent photos and (my-notes) handwritten pages waiting to be read stay.
+  const photoIds = new Set(all.filter((r) => r.kind === 'outbox').flatMap((r) => {
+    const op = (r.value as { op?: { kind?: string; blobId?: string; pages?: Array<{ blobId: string }> } }).op;
+    if (op?.kind === 'file' && op.blobId) return [op.blobId];
+    if (op?.kind === 'my-note-pages') return (op.pages ?? []).map((p) => p.blobId);
+    return [];
+  }));
   const blobs = await store.listBlobs();
   await store.removeBlobs(blobs.filter((b) => !photoIds.has(b.id)).map((b) => b.id));
 }
