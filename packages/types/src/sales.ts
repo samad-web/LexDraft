@@ -248,6 +248,8 @@ export interface SalesTemplate {
   /** platform_settings.sales_media key of the header file (videos, sample PDF). */
   headerMediaKey?: string | null;
   wasiStatus?: WasiApprovalStatus | null;
+  /** wasiStatus for the admin screens, with 'not_submitted' when DifAi never sent it to Meta. */
+  approvalStatus?: WasiApprovalStatus | 'not_submitted';
   /** Category Meta actually gave it (may differ from `category`). */
   wasiCategory?: string | null;
   wasiReason?: string | null;

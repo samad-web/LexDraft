@@ -55,3 +55,11 @@ alter table demo_requests add constraint demo_requests_status_chk
 drop index if exists demo_requests_scheduled_at_key;
 create unique index if not exists demo_requests_scheduled_at_key
   on demo_requests (scheduled_at) where scheduled_at is not null and status not in ('lost', 'missed');
+
+-- 6. Categories for the templates that existed before v2. Demo messages and the
+--    replies to someone who wrote in are service/utility; the old nurture steps
+--    are marketing (they now need consent, like every v2 marketing template).
+update crm_message_templates set category = case
+    when key in ('demo_confirmation', 'demo_reminder') or key like 'whatsapp\_%' then 'UTILITY'
+    else 'MARKETING' end
+  where category is null;
