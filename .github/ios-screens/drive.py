@@ -124,8 +124,23 @@ def native(q):
             rc, out = run([IDB, "ui", "tap", str(round(x)), str(round(y)), "--udid", UDID])
             return {"ok": rc == 0, "how": f"idb tap ({round(x)},{round(y)})", "err": "" if rc == 0 else out.strip()[-200:]}
         return {"ok": False, "how": "none", "err": "no axe/idb on this runner"}
+    if what == "dismissalert":
+        if not AXE:
+            return {"ok": False, "how": "none", "err": "no axe"}
+        for lab in ("Don\u2019t Allow", "Don't Allow"):
+            rc, out = run([AXE, "tap", "--label", lab, "--udid", UDID])
+            if rc == 0:
+                return {"ok": True, "how": f"axe tap --label {lab!r}"}
+        sw, sh = float(q.get("sw", 390)), float(q.get("sh", 844))
+        x, y = round(sw / 2 - 70), round(sh / 2 + 80)
+        rc, out = run([AXE, "tap", "-x", str(x), "-y", str(y), "--udid", UDID])
+        return {"ok": rc == 0, "how": f"axe tap at the alert's left button ({x},{y})", "err": "" if rc == 0 else out.strip()[-200:]}
     if what == "swipeback":
         sw, sh = float(q.get("sw", 390)), float(q.get("sh", 844))
+        if AXE and q.get("mode") == "slow":
+            rc, out = run([AXE, "swipe", "--start-x", "0", "--start-y", str(round(sh * 0.45)), "--end-x", str(round(sw * 0.7)),
+                           "--end-y", str(round(sh * 0.45)), "--duration", "0.9", "--udid", UDID])
+            return {"ok": rc == 0, "how": "axe slow swipe from x=0", "err": "" if rc == 0 else out.strip()[-200:]}
         if AXE and q.get("mode") == "preset":
             rc, out = run([AXE, "gesture", "swipe-from-left-edge", "--udid", UDID])
             return {"ok": rc == 0, "how": "axe gesture swipe-from-left-edge", "err": "" if rc == 0 else out.strip()[-200:]}

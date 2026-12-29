@@ -349,7 +349,7 @@
   }
 
   // ------------------------------------------------------------------ steps
-  var caseId = null;
+  var caseId = null, didSignIn = false;
   var PRE = [
     async function () { await waitFor(function () { return byText('button', /^sign in$/i)[0]; }, 30000); await shot('welcome'); },
     async function () { tap(byText('button, a', /^sign in$/i)[0], /^sign in$/i); await waitFor(function () { return document.querySelector('input[type=password]'); }, 15000); await shot('auth-signin'); },
@@ -382,6 +382,7 @@
       if (b) b.click(); else qlog('NOTE', 'no Sign in submit button');
       var ok = await waitFor(function () { return location.pathname.indexOf('/app') === 0; }, 40000);
       signingIn = false;
+      didSignIn = !!ok;
       qlog('NOTE', 'sign-in ' + (ok ? 'ok' : 'did not reach /app (at ' + location.pathname + ')'));
       if (pw) setVal(pw, '');
     },
@@ -398,7 +399,21 @@
       await shot('app-dashboard');
     },
     // Tab bar with real taps.
-    async function () { await realTab('Hearings', /^\/app\/causelist/); await shot('app-causelist-tab'); },
+    async function () {
+      await realTab('Hearings', /^\/app\/causelist/);
+      if (didSignIn) {
+        // By design the system push prompt comes on the second page after
+        // signing in (useNativePush). Record it, then answer "Don't Allow"
+        // with a real tap (no device token goes to the live server).
+        await sleep(4000);
+        await shot('system-push-prompt', { noSettle: true, bottom: false });
+        var r = await native('do=dismissalert&sw=' + screen.width + '&sh=' + screen.height);
+        qlog('NOTE', 'push prompt answered: ' + JSON.stringify(r));
+        await sleep(2000);
+        if (!/^\/app\/causelist/.test(location.pathname)) nav('/app/causelist', true);
+      }
+      await shot('app-causelist-tab');
+    },
     async function () { await visit('/app/calendar'); },
     async function () { await visit('/app/diary'); },
     async function () { await realTab('Draft', /^\/app\/draft/); await shot('app-draft-tab'); },
@@ -486,6 +501,7 @@
       var res = await native('do=swipeback' + geo);
       var ok = await waitFor(function () { return location.pathname + location.search !== before; }, 5000);
       if (!ok) { res = await native('do=swipeback&mode=preset' + geo); ok = await waitFor(function () { return location.pathname + location.search !== before; }, 5000); }
+      if (!ok) { res = await native('do=swipeback&mode=slow' + geo); ok = await waitFor(function () { return location.pathname + location.search !== before; }, 5000); }
       qlog('REALSWIPE', 'edge swipe via ' + (res.how || 'none') + ': ' + before + ' -> ' + location.pathname + location.search + (ok ? ' PASS' : ' (no change)') + (res.err ? ' err=' + res.err : ''));
       await shot('after-swipe-back', { bottom: false });
     },

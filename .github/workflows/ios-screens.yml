@@ -96,11 +96,12 @@ jobs:
             CODE_SIGNING_ALLOWED=NO MARKETING_VERSION=1.1 CURRENT_PROJECT_VERSION=900 -quiet
           xcrun simctl install "$UDID" "$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator/App.app"
 
+      # A branch ending in -light runs only the light walk (sign-in + every screen).
       - name: Walk through every screen
         run: |
           mkdir -p "$RUNNER_TEMP/shots"
           xcrun simctl list devices | grep "$UDID" > "$RUNNER_TEMP/shots/device.txt" || true
-          python3 .github/ios-screens/drive.py "$UDID" "$RUNNER_TEMP/shots" ${{ matrix.device }} ${{ matrix.passes }}
+          python3 .github/ios-screens/drive.py "$UDID" "$RUNNER_TEMP/shots" ${{ matrix.device }} ${{ endsWith(github.ref, '-light') && 'full-light' || matrix.passes }}
           find "$RUNNER_TEMP/shots" -name '*.png' | wc -l
 
       # The repo is public, so its downloads are too: upload only an encrypted
@@ -118,6 +119,6 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: ios-validate-${{ matrix.device }}
+          name: ios-validate-${{ matrix.device }}${{ endsWith(github.ref, '-light') && '-light' || '' }}
           path: ${{ runner.temp }}/ios-screens.tgz.enc
           retention-days: 3
