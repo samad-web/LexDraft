@@ -375,7 +375,7 @@ describe('last polish: busy days, time off twice, cancel asks first, deal links'
     expect(css0).toMatch(/@container sl-cal-col \(max-width: 129px\) \{ \.sl-cal-more-word \{ display: none; \} \}/);
     // "+2 more", not "+2more" (the word is a flex item), and the grid only where two lanes fit names.
     expect(css0).toMatch(/\.sl-cal-more-word \{ margin-left: 0\.3em; \}/);
-    expect(css0).toMatch(/@media \(min-width: 1200px\) \{\s*\.sl-cal-phone \{ display: none; \}\s*\.sl-cal-wide \{ display: block; \}/);
+    expect(css0).toMatch(/@media \(min-width: 1260px\) \{\s*\.sl-cal-phone \{ display: none; \}\s*\.sl-cal-wide \{ display: block; \}/);
     // Lines never shrink inside a block (a squeezed line clips its text).
     const css = readFileSync(resolve(__dirname, '../../sales-team.css'), 'utf8');
     expect(css).toMatch(/\.sl-cal-block > span \{[^}]*flex: none/);
