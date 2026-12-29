@@ -210,6 +210,12 @@ export const subscriptionInvoiceService = {
     await import('./jobs.service')
       .then(({ jobs }) => jobs.enqueue('invoice.email', { invoiceId }, { singletonKey: `invoice-mail:${invoiceId}`, retryLimit: 3, retryDelay: 120, retryBackoff: true }))
       .catch((e: unknown) => logger.error({ err: e, invoiceId }, 'invoice email job not queued'));
+    // The firm's first payment also gets the Terms + Privacy PDF by email
+    // (legal-pack-email.md). The job checks it is the first invoice, so a
+    // renewal or a later pack sends nothing; it never blocks the payment.
+    await import('./legal-pack-email.service')
+      .then(({ queueLegalPackEmail }) => queueLegalPackEmail({ source: 'invoice', invoiceId }))
+      .catch((e: unknown) => logger.error({ err: e, invoiceId }, 'legal pack email job not queued'));
     return invoiceId;
   },
 

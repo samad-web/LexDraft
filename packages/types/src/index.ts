@@ -1554,6 +1554,8 @@ export type AuditAction =
   | 'firm.plan.extend'
   | 'firm.land_records.set'
   | 'invoice.whatsapp.resend'
+  // Terms + Privacy PDF by email, "Send again" (legal-pack-email.md).
+  | 'legal_pack.resend'
   // Free (complimentary) accounts (complimentary-accounts.md).
   | 'firm.complimentary.grant' | 'firm.complimentary.update' | 'firm.complimentary.end'
   // Sales pipeline (sales-pipeline.md).
@@ -3380,3 +3382,4 @@ export * from './sales';
 export * from './admin-analytics';
 export * from './admin-command';
 export * from './admin-billing';
+export * from './legal-pack';

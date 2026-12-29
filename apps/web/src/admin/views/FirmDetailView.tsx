@@ -15,6 +15,7 @@ import {
 } from '../queries';
 import { useUIStore } from '@/store/ui';
 import { FirmCreditsCard } from './FirmCreditsCard';
+import { LegalPackEmailCard } from './LegalPackEmailCard';
 
 function adminErrorToast(showToast: ReturnType<typeof useUIStore.getState>['showToast'], fallback: string) {
   return (err: unknown) => showToast({
@@ -58,6 +59,7 @@ export function FirmDetailView() {
           <FirmCreditsCard firmId={firm.id} />
           <ExtendPlanCard firmId={firm.id} renewsAt={firm.plan.renewsAt} />
           <CustomPlanCard firmId={firm.id} />
+          <LegalPackEmailCard firmId={firm.id} />
           <FirmAiPauseToggle firmId={firm.id} paused={firm.aiPaused} />
           <FirmLandRecordsCard firmId={firm.id} mode={firm.landRecords} />
           <DangerCard firmId={firm.id} firmName={firm.name} status={firm.status} onDeleted={() => navigate('/admin/firms')} />

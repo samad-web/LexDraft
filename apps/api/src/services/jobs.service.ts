@@ -1,6 +1,7 @@
 import PgBoss from 'pg-boss';
 import { env } from '../env';
 import { logger } from '../logger';
+import type { LegalPackJob } from './legal-pack-email.service';
 
 /**
  * Background job queue. Backed by pg-boss when DATABASE_URL is set; falls
@@ -524,6 +525,14 @@ jobs.register<{ invoiceId: string }>('invoice.whatsapp', async (data) => {
 jobs.register<{ invoiceId: string }>('invoice.email', async (data) => {
   const { invoiceEmailService } = await import('./invoice-email.service');
   await invoiceEmailService.send(data.invoiceId);
+});
+
+// Terms of Service + Privacy Policy PDF by email (legal-pack-email.md): the
+// firm's first payment, or a free account given. Throws only when the mail
+// server refuses it (pg-boss retries); every attempt is a legal_pack_emails row.
+jobs.register<LegalPackJob>('legal.pack_email', async (data) => {
+  const { legalPackEmailService } = await import('./legal-pack-email.service');
+  await legalPackEmailService.runJob(data);
 });
 
 // Renewal reminders on WhatsApp: 7 days, 1 day and the day the paid period ends.

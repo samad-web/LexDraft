@@ -218,6 +218,8 @@ describe('sign-up -> onboarding -> payment -> app (Advocate)', () => {
     expect(inv).toMatchObject({ n: 1, total: 82482, taxable: 69900 });
     expect(queued.jobs.filter((j) => j.name === 'invoice.whatsapp')).toHaveLength(1);
     expect(queued.jobs.filter((j) => j.name === 'invoice.email')).toHaveLength(1);
+    // ...and the Terms + Privacy PDF email (legal-pack-email.md), checked as the first payment in the job.
+    expect(queued.jobs.filter((j) => j.name === 'legal.pack_email').map((j) => j.data)).toEqual([{ source: 'invoice', invoiceId: expect.any(String) }]);
     // 7. Credits appear on first use; app open.
     expect((await creditService.balance(f.id))).toMatchObject({ balance: 150, allowance: 150 });
     expect((await probe(tok)).status).toBe(200);

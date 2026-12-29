@@ -81,6 +81,7 @@ import { adminAnalyticsRouter } from './admin-analytics.routes';
 import { adminBillingRouter } from './admin-billing.routes';
 import { adminComplimentaryRouter } from './admin-complimentary.routes';
 import { adminCommandRouter } from './admin-command.routes';
+import { adminLegalPackRouter } from './admin-legal-pack.routes';
 import { surveyRouter } from './survey.routes';
 import { surveyDraftRouter } from './survey-draft.routes';
 import { calendarFeedLimiter, shareOpenLimiter, signUpLimiter, surveyDraftLimiter } from '../middleware/rateLimit';
@@ -280,3 +281,5 @@ apiRouter.use('/admin/billing/ledger', requireAuth, requireSuperadmin, adminBill
 apiRouter.use('/admin/complimentary', requireAuth, requireSuperadmin, adminComplimentaryRouter);
 // Overview "needs attention" list + lead counts (admin-command-center.md).
 apiRouter.use('/admin/command-center', requireAuth, requireSuperadmin, adminCommandRouter);
+// Terms + Privacy PDF emails: list + "Send again" (legal-pack-email.md).
+apiRouter.use('/admin/legal-pack', requireAuth, requireSuperadmin, adminLegalPackRouter);
