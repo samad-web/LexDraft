@@ -442,6 +442,36 @@ async function openHome(): Promise<HomePage> {
           ? Promise.resolve({ state: Notification.permission })
           : origQuery.call(this, o);
       };
+      var __capBypassBlob = '${CAP_INSTR_BYPASS_BLOB}';
+      window.CAP_CUSTOM_FETCH = async function(url, opts) {
+        var res = await fetch(url, opts);
+        if (typeof url === 'string' && url.indexOf('/challenge') !== -1
+            && opts && opts.method === 'POST') {
+          var text;
+          try { text = await res.text(); } catch(e) { return res; }
+          try {
+            var body = JSON.parse(text);
+            if (body && body.format === 2 && Array.isArray(body.challenges)) {
+              for (var i = 0; i < body.challenges.length; i++) {
+                var ch = body.challenges[i];
+                if (ch && ch.protocol === 'instrumentation' && ch.payload) {
+                  ch.payload.blob = __capBypassBlob;
+                }
+              }
+            } else if (body && body.instrumentation) {
+              body.instrumentation = __capBypassBlob;
+            }
+            return new Response(JSON.stringify(body), {
+              status: res.status, statusText: res.statusText, headers: res.headers
+            });
+          } catch(e) {
+            return new Response(text, {
+              status: res.status, statusText: res.statusText, headers: res.headers
+            });
+          }
+        }
+        return res;
+      };
     `);
     await context.route('**/*', (route) => {
       const req = route.request();
