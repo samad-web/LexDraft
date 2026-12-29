@@ -60,6 +60,14 @@ meta, settings, board (?mine=1), leads CRUD, leads/:id/stage|contact|notes|messa
 ## Web
 /admin/sales (board with a lead drawer, ?lead=<id>), automations, flows list and the flow editor (/admin/sales/flows/:id, loaded lazily), templates and settings, tasks and notifications. The Nurture screen is removed.
 
+## Wireflow (/admin/sales/wireflow, added 2026-12-29)
+Owner: "build a new wire flow ... like how n8n connections are connected with a webhook or trigger". One read-only node canvas (@xyflow/react, lazy) of the whole system, built from the live rules and flows by `admin/sales/wireflow.ts` (pure, unit-tested), left to right:
+- Sources: Sign-up, Plan chosen, Payment (Razorpay webhook), Demo booked, Demo done, WhatsApp in (Wasi webhook), Sales team, Every 5 minutes (scheduler).
+- Pipeline (moveStage and the stage list), then one Event node per trigger with how many rules and flows listen to it.
+- WhatsApp flows and rules, each wired from its trigger (keyword flows from the message event, manual flows from the sales team, wait-for-reply flows also from WhatsApp in), with ON/OFF and conditions.
+- Actions (one node per action type, wires named with the template), then outputs: WhatsApp to the customer (test mode / live), Tasks, Team alerts, Lead card. Move stage and Set temperature loop back to the pipeline / temperature event as dashed wires ("at most 3 deep").
+- Moving wires are live, grey dashed ones belong to switched-off rules and flows; a box hides switched-off ones. Clicking a rule, flow, the pipeline or Tasks opens it.
+
 ## Turning it on (owner, after deploy)
 1. Set `WASI_WEBHOOK_SECRET` in the server env and register `https://difai.in/api/webhooks/wasi` in Wasi (message.received and message.status).
 2. Get the Wasi templates approved by Meta for messages outside the 24-hour window, and put each name on its DifAi template.

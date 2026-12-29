@@ -33,6 +33,7 @@ describe('admin-v3 A1: admin menu', () => {
     ['/admin/errors', 'Operations · Error log'],
     ['/admin/sales', 'Sales · Pipeline'],
     ['/admin/sales/tasks', 'Sales · Tasks'],
+    ['/admin/sales/wireflow', 'Sales · Wireflow'],
     ['/admin/sales/flows', 'Sales · WhatsApp flows'],
     ['/admin/sales/flows/0b6a6c1e-0000-4000-8000-000000000000', 'Sales · WhatsApp flow detail'],
     ['/admin/sales/templates', 'Sales · Message templates'],

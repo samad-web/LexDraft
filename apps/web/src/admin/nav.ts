@@ -37,6 +37,7 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
     title: 'Sales',
     items: [
       { id: 'sales',            label: 'Pipeline',          icon: 'leads',    to: '/admin/sales' },
+      { id: 'sales-wireflow',   label: 'Wireflow',          icon: 'map',      to: '/admin/sales/wireflow' },
       { id: 'sales-tasks',      label: 'Tasks',             icon: 'tasks',    to: '/admin/sales/tasks' },
       { id: 'sales-automations', label: 'Automations',      icon: 'sparkle',  to: '/admin/sales/automations' },
       { id: 'sales-flows',      label: 'WhatsApp flows',    icon: 'chat',     to: '/admin/sales/flows' },

@@ -123,6 +123,7 @@ const FlowsView = lazy(() => import('@/admin/views/sales/FlowsView'));
 // @xyflow/react loads only with this page.
 const FlowEditorView = lazy(() => import('@/admin/views/sales/FlowEditorView'));
 const SalesTemplatesView = lazy(() => import('@/admin/views/sales/SalesTemplatesView'));
+const WireflowView = lazy(() => import('@/admin/views/sales/WireflowView'));
 const DemoRequestsView = lazy(() => import('@/admin/views/DemoRequestsView').then((m) => ({ default: m.DemoRequestsView })));
 import { ImpersonationBanner } from '@/admin/ImpersonationBanner';
 import { ProductTour } from '@/components/tour/ProductTour';
@@ -337,6 +338,7 @@ export function App() {
               <Route path="sales/flows" element={<FlowsView />} />
               <Route path="sales/flows/:id" element={<FlowEditorView />} />
               <Route path="sales/templates" element={<SalesTemplatesView />} />
+              <Route path="sales/wireflow" element={<WireflowView />} />
               <Route path="demo-requests" element={<DemoRequestsView />} />
             </Route>
             <Route path="*" element={<Navigate to="/admin" replace />} />

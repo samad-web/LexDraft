@@ -35,7 +35,7 @@ export const DEFAULT_TEMPLATES: Array<{ key: string; name: string; body: string 
   { key: 'student_day7', name: 'Student day 7: what would help', body: 'Hi {{name}}, one week since you joined DifAi. What would make it more useful for your studies: drafting practice, the new criminal laws, or something else?\n\nReply in a line, we read every message. This is our last set-up message, but you can write to us here any time.' },
   // ---- demo calls, WhatsApp enquiries, follow-up ----
   { key: 'demo_confirmation', name: 'Demo call confirmed', body: 'Hi {{name}}, your DifAi demo call is booked for {{date}} at {{time}}. We will call you on this WhatsApp number. Reply here if you need another time.' },
-  { key: 'demo_reminder', name: 'Demo call reminder', body: 'Hi {{name}}, a reminder: your DifAi demo call is on {{date}} at {{time}}. Reply here if you need another time.' },
+  { key: 'demo_reminder', name: 'Demo call reminder', body: 'Hi {{name}}, a reminder from DifAi: your demo call is on {{date}} at {{time}}. We will call you on this WhatsApp number. If that time no longer suits you, reply here and we will find another.' },
   { key: 'whatsapp_welcome', name: 'WhatsApp enquiry: welcome', body: 'Hi {{name}}, thank you for writing to DifAi, the drafting and case diary app for Indian advocates. How can we help?' },
   { key: 'whatsapp_demo', name: 'WhatsApp enquiry: book a demo', body: 'Pick a time for a short demo call here, and we will call you on this number: https://difai.in/signup?intent=demo' },
   { key: 'whatsapp_plans', name: 'WhatsApp enquiry: plans', body: 'You can compare the DifAi plans here: https://difai.in/pricing\n\nNot sure which one fits? Reply with how many people are in your office.' },
