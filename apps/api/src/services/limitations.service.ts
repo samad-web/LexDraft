@@ -93,7 +93,7 @@ async function caseForLink(sql: any, caseId: string, firmId: string): Promise<Ca
   const rows: CaseLink[] = await sql`
     select c.id, c.title, coalesce(c.cnr, '') as cnr, coalesce(c.court, '') as court
     from cases c
-    where c.id::text = ${caseId} and c.firm_id = ${firmId}::uuid
+    where c.id = ${caseId}::uuid and c.firm_id = ${firmId}::uuid
       and c.deleted_at is null and c.kind = 'matter'
       and ${caseVisible(sql, 'c')}
     limit 1
@@ -126,11 +126,13 @@ export const limitationsService = {
     }
     const sql = db();
     if (!sql) throw new Error('Database not configured');
-    // Picked case: link by id (the 0089 trigger keeps a given case_id) and
-    // take the CNR / court from the case when the form left them empty.
-    // No caseId (older apps): case_id goes in null and the trigger links by
-    // CNR / title, as before.
+    // Picked case: link by id (the 0089 trigger keeps a given case_id). The
+    // case's CNR wins when it has one (a CNR of another case would re-link
+    // the deadline to that case when this one is renamed); its court fills
+    // an empty forum. No caseId (older apps): case_id goes in null and the
+    // trigger links by CNR / title, as before.
     const link = input.caseId ? await caseForLink(sql, input.caseId, firmId) : null;
+    const cnr = link && link.cnr.trim() ? link.cnr : input.cnr;
     const rows = await sql<Row[]>`
       insert into limitations (
         firm_id, case_label, cnr, filing_type, forum, deadline, filed_by,
@@ -139,7 +141,7 @@ export const limitationsService = {
       values (
         ${firmId}::uuid,
         ${link ? link.title : input.caseLabel},
-        ${link && !input.cnr?.trim() ? link.cnr : input.cnr},
+        ${cnr},
         ${input.filingType},
         ${link && !input.forum?.trim() ? link.court : input.forum},
         ${input.deadline},
@@ -173,13 +175,32 @@ export const limitationsService = {
     const link = patch.caseId ? await caseForLink(sql, patch.caseId, firmId) : null;
     const has = (k: keyof CreateLimitationInput) => patch[k] !== undefined;
     const caseLabel = link ? link.title : patch.caseLabel ?? null;
+    // Filed to a case: its CNR when it has one, else drop a CNR that is the
+    // old case's (a CNR of another case would re-link the deadline there on
+    // a rename). Its court replaces a forum that is empty or the old case's.
+    const linkCnr = link && link.cnr.trim() ? link.cnr : null;
+    const linking = link !== null;
     return sql.begin(async (tx) => {
       const rows = await tx<Row[]>`
         update limitations set
           case_label    = coalesce(${caseLabel}, case_label),
-          cnr           = coalesce(${patch.cnr ?? null}, cnr),
+          cnr           = case
+                            when ${linkCnr}::text is not null then ${linkCnr}::text
+                            when ${linking}::boolean
+                             and upper(trim(coalesce(${patch.cnr ?? null}, cnr)))
+                               = upper(trim(coalesce((select o.cnr from cases o where o.id = limitations.case_id), '')))
+                              then ''
+                            else coalesce(${patch.cnr ?? null}, cnr)
+                          end,
           filing_type   = coalesce(${patch.filingType ?? null}, filing_type),
-          forum         = coalesce(${patch.forum ?? null}, forum),
+          forum         = case
+                            when ${linking}::boolean
+                             and (trim(coalesce(${patch.forum ?? null}, forum)) = ''
+                                  or coalesce(${patch.forum ?? null}, forum)
+                                   = coalesce((select o.court from cases o where o.id = limitations.case_id), ''))
+                              then ${link?.court ?? ''}
+                            else coalesce(${patch.forum ?? null}, forum)
+                          end,
           deadline      = coalesce(${patch.deadline ?? null}::date, deadline),
           filed_by      = coalesce(${patch.filedBy ?? null}, filed_by),
           matter_type   = case when ${has('matterType')}::boolean   then ${patch.matterType ?? null}   else matter_type end,

@@ -9,7 +9,7 @@ import {
   useLimitationRules,
   type ComputeDeadlineResult,
 } from '@/hooks/useLimitations';
-import { splitReference, TrackDeadline } from '@/components/TrackDeadline';
+import { planForFiling, planForRule, TrackDeadline } from '@/components/TrackDeadline';
 
 /**
  * Limitation calculator - pick a filing type, enter the trigger date, get
@@ -200,29 +200,14 @@ export function LimitationCalculator() {
       {mode === 'filing' && calc.data && (
         <>
           <Result result={calc.data} />
-          <TrackDeadline
-            draft={{
-              filingType: calc.data.filingType.label,
-              deadline: calc.data.deadline,
-              computedFrom: calc.data.triggerDate,
-              ...splitReference(calc.data.filingType.reference),
-            }}
-          />
+          {/* The notice date this result was worked out with (not the box now). */}
+          <TrackDeadline plan={planForFiling(calc.data, calc.variables?.noticeReceivedDate)} />
         </>
       )}
       {mode === 'matter' && ruleCalc.data && (
         <>
           <RuleResult result={ruleCalc.data} />
-          <TrackDeadline
-            draft={{
-              filingType: ruleCalc.data.matterType,
-              deadline: ruleCalc.data.deadline,
-              computedFrom: ruleCalc.data.computedFrom,
-              matterType: ruleCalc.data.matterType,
-              basisStatute: ruleCalc.data.basisStatute,
-              basisSection: ruleCalc.data.basisSection,
-            }}
-          />
+          <TrackDeadline plan={planForRule(ruleCalc.data)} />
         </>
       )}
     </div>

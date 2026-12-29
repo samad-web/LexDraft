@@ -1,5 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { CasePicker, fillFromCase, type CasePick, type PickedCase } from '@/components/CasePicker';
+import { CasePicker, type CasePick, type PickedCase } from '@/components/CasePicker';
+import { useCases } from '@/hooks/useCases';
+import { applyCasePick, limitationBody } from '@/lib/limitation-form';
 import { DatePicker } from '@lexdraft/ui';
 import { useCreateLimitation, useUpdateLimitation, type LimitationRow } from '@/hooks/useLimitations';
 import { useUIStore } from '@/store/ui';
@@ -34,9 +36,13 @@ export function NewLimitationModal({ open, onClose, limitation = null, forCase =
   const [forum, setForum] = useState('');
   const [deadline, setDeadline] = useState<string>(inDays(30));
   const [filedBy, setFiledBy] = useState('');
+  // The case picked last: its CNR / court are replaced when another is picked.
+  const [lastPicked, setLastPicked] = useState<PickedCase | null>(null);
+  const cases = useCases();
 
   const reset = () => {
     setPick({ caseId: null, label: '' });
+    setLastPicked(null);
     setCnr('');
     setFilingType('');
     setForum('');
@@ -48,6 +54,7 @@ export function NewLimitationModal({ open, onClose, limitation = null, forCase =
   useEffect(() => {
     if (!open || !limitation) return;
     setPick({ caseId: limitation.caseId ?? null, label: limitation.caseLabel });
+    setLastPicked(null);
     setCnr(limitation.cnr);
     setFilingType(limitation.filingType);
     setForum(limitation.forum);
@@ -59,6 +66,7 @@ export function NewLimitationModal({ open, onClose, limitation = null, forCase =
   useEffect(() => {
     if (!open || limitation || !forCase) return;
     setPick({ caseId: forCase.id, label: forCase.title });
+    setLastPicked(forCase);
     setCnr((forCase.cnr ?? '').trim());
     setForum((forCase.court ?? '').trim());
     // Only when it opens (or the case changes), not on every parent render.
@@ -66,11 +74,13 @@ export function NewLimitationModal({ open, onClose, limitation = null, forCase =
   }, [open, limitation, forCase?.id]);
 
   const onPickCase = (next: CasePick, picked: PickedCase | null) => {
-    setPick(next);
-    if (!picked) return;
-    const filled = fillFromCase({ cnr, forum }, picked);
-    setCnr(filled.cnr);
-    setForum(filled.forum);
+    // Editing: until another case is picked, the "last" case is the row's own.
+    const rowCase = limitation?.caseId ? (cases.data ?? []).find((c) => c.id === limitation.caseId) ?? null : null;
+    const out = applyCasePick({ pick, cnr, forum, lastPicked: lastPicked ?? rowCase }, next, picked);
+    setPick(out.pick);
+    setCnr(out.cnr);
+    setForum(out.forum);
+    setLastPicked(out.lastPicked);
   };
 
   const pending = create.isPending || update.isPending;
@@ -78,20 +88,7 @@ export function NewLimitationModal({ open, onClose, limitation = null, forCase =
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     try {
-      // A picked case is sent by id, so the deadline is filed to that case
-      // even when another case has the same title. An edit that keeps the
-      // case sends neither id nor a new name: the link stays as it is (also
-      // for a case that was closed since).
-      const keepCase = !!pick.caseId && pick.caseId === limitation?.caseId;
-      const body = {
-        caseLabel: keepCase && limitation ? limitation.caseLabel : pick.label.trim(),
-        ...(pick.caseId && !keepCase ? { caseId: pick.caseId } : {}),
-        cnr: cnr.trim(),
-        filingType: filingType.trim(),
-        forum: forum.trim(),
-        deadline,
-        filedBy: filedBy.trim(),
-      };
+      const body = limitationBody({ pick, cnr, filingType, forum, deadline, filedBy }, limitation);
       if (limitation) {
         const saved = await update.mutateAsync({ id: limitation.id, patch: body });
         showToast({ type: 'sage', text: `Deadline saved for ${saved.caseLabel}` });

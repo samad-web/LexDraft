@@ -41,9 +41,10 @@ export function caseOptions(cases: ReadonlyArray<PickedCase>): CaseOption[] {
     const title = c.title.trim();
     let value = title;
     if ((count.get(key(title)) ?? 0) > 1) {
-      // Same title twice: tell them apart by CNR, else by court.
-      const tag = (c.cnr ?? '').trim() || (c.court ?? '').trim();
-      value = tag ? `${title} (${tag})` : title;
+      // Same title twice: tell them apart by CNR, else by court. None of
+      // them keeps the bare title, so typing the title alone picks none.
+      const tag = (c.cnr ?? '').trim() || (c.court ?? '').trim() || 'no CNR';
+      value = `${title} (${tag})`;
     }
     // Still the same (no CNR, same court): number them.
     let n = 2;
@@ -61,6 +62,15 @@ export function caseForText(options: ReadonlyArray<CaseOption>, text: string): P
   const k = key(text);
   if (!k) return null;
   return options.find((o) => key(o.value) === k)?.case ?? null;
+}
+
+/** The one case with this exact title, or null when there is none or more
+ *  than one (then a name-only deadline can't be told apart). Exported for tests. */
+export function uniqueCaseForTitle(cases: ReadonlyArray<PickedCase>, title: string): PickedCase | null {
+  const k = key(title);
+  if (!k) return null;
+  const hits = cases.filter((c) => key(c.title) === k);
+  return hits.length === 1 ? hits[0]! : null;
 }
 
 export function CasePicker({
@@ -85,9 +95,9 @@ export function CasePicker({
   const options = useMemo(() => caseOptions(cases.data ?? []), [cases.data]);
   const linked = value.caseId ? (cases.data ?? []).find((c) => c.id === value.caseId) ?? null : null;
 
-  // An old deadline saved by name only: once the cases load, link it when the
-  // name is exactly one of the cases (CNR / forum are left as they are).
-  const hitForLabel = !value.caseId ? caseForText(options, value.label) : null;
+  // An old deadline saved by name only: once the cases load, link it when
+  // exactly one case has that title (CNR / forum are left as they are).
+  const hitForLabel = !value.caseId ? uniqueCaseForTitle(cases.data ?? [], value.label) : null;
   useEffect(() => {
     if (hitForLabel) onChange({ caseId: hitForLabel.id, label: value.label }, null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -131,15 +141,21 @@ export function CasePicker({
   );
 }
 
-/** CNR and forum after picking `picked`: the case's values fill only the
- *  fields that are still empty. Exported for tests. */
+/**
+ * CNR and forum after picking `picked`. The case's values go into a field
+ * that is empty or still holds the previously picked case's value (so
+ * switching case never keeps the first case's CNR); what the advocate typed
+ * is kept. Exported for tests.
+ */
 export function fillFromCase(
   current: { cnr: string; forum: string },
   picked: PickedCase | null,
+  previous: PickedCase | null = null,
 ): { cnr: string; forum: string } {
   if (!picked) return current;
+  const stale = (v: string, prev: string | null | undefined) => !v.trim() || (!!previous && key(v) === key(prev));
   return {
-    cnr: current.cnr.trim() ? current.cnr : (picked.cnr ?? '').trim(),
-    forum: current.forum.trim() ? current.forum : (picked.court ?? '').trim(),
+    cnr: stale(current.cnr, previous?.cnr) ? (picked.cnr ?? '').trim() : current.cnr,
+    forum: stale(current.forum, previous?.court) ? (picked.court ?? '').trim() : current.forum,
   };
 }

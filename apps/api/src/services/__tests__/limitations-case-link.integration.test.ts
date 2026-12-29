@@ -6,6 +6,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { limitationsRouter } from '../../routes/limitations.routes';
 import { limitationsService } from '../limitations.service';
+import { casesService } from '../cases.service';
 import { getIntegrationSql } from '../../__tests__/integration-db';
 import { asUser, newCase, seedAccessFirm, setPrivate, startApp, type TestApp } from '../../__tests__/access-harness';
 
@@ -50,10 +51,54 @@ describe('limitation filed to a picked case', () => {
     // Move it to the other case of the same title.
     const m = await asUser(f.advA.id, () => limitationsService.update(a.id, { caseId: one.id }, f.firm.id));
     expect(m?.caseId).toBe(one.id);
+    expect(m?.cnr).toBe(one.cnr);
 
     // Edit without caseId (older apps) keeps the link when the name is unchanged.
     const k = await asUser(f.advA.id, () => limitationsService.update(a.id, { forum: 'High Court' }, f.firm.id));
     expect(k?.caseId).toBe(one.id);
+  });
+
+  it("switching case takes the new case's CNR / court, and a later rename of it keeps the deadline there", async () => {
+    const f = await seedAccessFirm('LimSwitch');
+    const first = await newCase(f, 'LimSwitch First v A', f.advA);
+    const second = await newCase(f, 'LimSwitch Second v B', f.advA, { court: 'High Court of Karnataka' });
+    const noCnr = await newCase(f, 'LimSwitch NoCnr v C', f.advA, { cnr: '', court: 'District Court' });
+
+    // Create for `second` with the first case's CNR / court still in the form.
+    const c = await asUser(f.advA.id, () => limitationsService.create(
+      { ...base, caseLabel: 'x', caseId: second.id, cnr: first.cnr, forum: '' }, f.firm.id));
+    expect([c.cnr, c.forum]).toEqual([second.cnr, 'High Court of Karnataka']);
+
+    // A deadline on `first`, moved to `second` by an edit that still sends the
+    // first case's CNR and court (an older form).
+    const d = await asUser(f.advA.id, () => limitationsService.create({ ...base, caseLabel: 'x', caseId: first.id }, f.firm.id));
+    expect([d.cnr, d.forum]).toEqual([first.cnr, 'City Civil Court']);
+    const moved = await asUser(f.advA.id, () => limitationsService.update(
+      d.id, { caseId: second.id, cnr: first.cnr, forum: 'City Civil Court' }, f.firm.id));
+    expect([moved?.caseId, moved?.cnr, moved?.forum]).toEqual([second.id, second.cnr, 'High Court of Karnataka']);
+    // A forum the advocate typed themselves is kept on a move.
+    const typed = await asUser(f.advA.id, () => limitationsService.update(d.id, { forum: 'Bench at Dharwad' }, f.firm.id));
+    expect(typed?.forum).toBe('Bench at Dharwad');
+    const back = await asUser(f.advA.id, () => limitationsService.update(d.id, { caseId: first.id }, f.firm.id));
+    expect([back?.caseId, back?.cnr, back?.forum]).toEqual([first.id, first.cnr, 'Bench at Dharwad']);
+
+    // Move to a case with no CNR: the first case's CNR is dropped.
+    const toNoCnr = await asUser(f.advA.id, () => limitationsService.update(d.id, { caseId: noCnr.id }, f.firm.id));
+    expect([toNoCnr?.caseId, toNoCnr?.cnr]).toEqual([noCnr.id, '']);
+
+    // Renaming the new cases moves the label; the deadlines stay on them.
+    await asUser(f.advA.id, () => casesService.update(second.id, { title: 'LimSwitch Second renamed' }, f.firm.id));
+    await asUser(f.advA.id, () => casesService.update(noCnr.id, { title: 'LimSwitch NoCnr renamed' }, f.firm.id));
+    expect(await caseIdOf(c.id)).toBe(second.id);
+    expect(await caseIdOf(d.id)).toBe(noCnr.id);
+  });
+
+  it('a caseId in capital letters works', async () => {
+    const f = await seedAccessFirm('LimUpper');
+    const k = await newCase(f, 'LimUpper Case v X', f.advA);
+    const r = await asUser(f.advA.id, () => limitationsService.create(
+      { ...base, caseLabel: 'x', caseId: k.id.toUpperCase() }, f.firm.id));
+    expect(r.caseId).toBe(k.id);
   });
 
   it("another firm's case is refused (404) and nothing is saved", async () => {

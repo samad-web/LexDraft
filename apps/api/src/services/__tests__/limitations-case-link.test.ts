@@ -92,12 +92,24 @@ describe('create with a picked case', () => {
     expect(ins.values).not.toContain('typed name');
   });
 
-  it('keeps a CNR and forum the advocate typed', async () => {
-    await limitationsService.create({ ...base, caseId: CASE.id, cnr: 'MY-CNR', forum: 'District Court' }, FIRM);
+  it("the case's CNR wins over another CNR in the form (e.g. left from a case picked first); a typed forum is kept", async () => {
+    await limitationsService.create({ ...base, caseId: CASE.id, cnr: 'OTHER-CASE-CNR', forum: 'District Court' }, FIRM);
     const ins = limitationWrites()[0]!;
-    expect(ins.values).toContain('MY-CNR');
-    expect(ins.values).toContain('District Court');
-    expect(ins.values).not.toContain(CASE.cnr);
+    expect(ins.values.slice(1, 5)).toEqual([CASE.title, CASE.cnr, base.filingType, 'District Court']);
+    expect(ins.values).not.toContain('OTHER-CASE-CNR');
+  });
+
+  it('a case with no CNR keeps the CNR typed in the form', async () => {
+    h.cases = [{ ...CASE, cnr: '' }];
+    await limitationsService.create({ ...base, caseId: CASE.id, cnr: 'TYPED/1' }, FIRM);
+    expect(limitationWrites()[0]!.values.slice(1, 5)).toEqual([CASE.title, 'TYPED/1', base.filingType, CASE.court]);
+  });
+
+  it('looks the case up by uuid (any letter case, primary key), not by text', async () => {
+    await limitationsService.create({ ...base, caseId: CASE.id }, FIRM);
+    const q = caseLookups()[0]!;
+    expect(q.text).toContain('c.id = $::uuid');
+    expect(q.text).not.toContain('c.id::text');
   });
 
   it("refuses another firm's case: 404 and nothing saved", async () => {
@@ -146,6 +158,24 @@ describe('edit with a picked case', () => {
     expect(writes[0]!.values).toContain(CASE.id);
   });
 
+  it("moving to another case takes that case's CNR, and its court where the forum is empty or the old case's", async () => {
+    await limitationsService.update(ID, { caseId: CASE.id, cnr: 'OLD-CASE-CNR', forum: 'Old Court' }, FIRM);
+    const w = limitationWrites()[0]!;
+    // cnr: the new case's CNR first.
+    expect(w.values.slice(1, 3)).toEqual([CASE.cnr, CASE.cnr]);
+    expect(w.text).toContain('(select o.cnr from cases o where o.id = limitations.case_id)');
+    expect(w.text).toContain('(select o.court from cases o where o.id = limitations.case_id)');
+    expect(w.values).toContain(CASE.court);
+  });
+
+  it("moving to a case with no CNR: a CNR equal to the old case's is cleared (no re-link there on a rename)", async () => {
+    h.cases = [{ ...CASE, cnr: '' }];
+    await limitationsService.update(ID, { caseId: CASE.id }, FIRM);
+    const w = limitationWrites()[0]!;
+    expect(w.values.slice(1, 4)).toEqual([null, null, true]); // no case CNR; linking
+    expect(w.text).toMatch(/= upper\(trim\(coalesce\(\(select o\.cnr from cases o where o\.id = limitations\.case_id\), ''\)\)\)\s+then ''/);
+  });
+
   it('pins the case again when the 0089 trigger re-linked it by name (two cases, one title)', async () => {
     h.updateCaseId = null; // trigger: name changed, case_id unchanged -> re-resolved, ambiguous -> null
     const row = await limitationsService.update(ID, { caseId: CASE.id }, FIRM);
@@ -170,6 +200,8 @@ describe('edit with a picked case', () => {
     expect(writes).toHaveLength(1);
     expect(writes[0]!.values[0]).toBe('new name');
     expect(writes[0]!.values).not.toContain(CASE.id);
+    // Not linking: CNR and forum are only what the edit sends, as before.
+    expect(writes[0]!.values.slice(1, 4)).toEqual([null, null, false]); // no case CNR; not linking
   });
 });
 
