@@ -276,6 +276,16 @@ const Schema = z.object({
    *  service-account JSON. A secret (lives in /etc/lexdraft/secrets.env).
    *  Blank = Android push off (build-docs/features/android-push.md). */
   FCM_SERVICE_ACCOUNT: z.string().optional().default(''),
+  /** iPhone app push (APNs, lib/apns.ts; build-docs/features/mobile-push.md).
+   *  An APNs Auth Key from developer.apple.com > Keys: its Key ID, and the
+   *  base64 of the downloaded AuthKey_<id>.p8 (a secret, secrets.env). Blank
+   *  key = iPhone push off. APNS_ENV: production (TestFlight and App Store
+   *  builds) or sandbox (apps run from Xcode). */
+  APNS_KEY_ID: z.string().optional().default(''),
+  APNS_TEAM_ID: z.string().optional().default('K9NZMR7664'),
+  APNS_KEY_P8: z.string().optional().default(''),
+  APNS_BUNDLE_ID: z.string().optional().default('in.sirahdigital.difai'),
+  APNS_ENV: z.string().optional().default('production'),
   /** Wasi templates for "plan active" after a plan payment and the renewal
    *  reminders (app-handoff-and-renewal-reminders.md). Empty = not sent. */
   WHATSAPP_PLAN_ACTIVE_TEMPLATE: z.string().optional().default(''),
