@@ -565,7 +565,7 @@ function SecurityPanel() {
                 <span className="fm-error-mark" aria-hidden>!</span>
                 <div>
                   <strong>Your role requires two-factor authentication.</strong>{' '}
-                  <span>Set it up now to avoid losing access on next sign-in.</span>
+                  <span>Set it up now to keep your account and your clients' matters secure.</span>
                 </div>
               </div>
             )}

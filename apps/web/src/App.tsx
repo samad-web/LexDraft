@@ -216,6 +216,8 @@ export function App() {
     location.pathname.startsWith('/invite') ||
     location.pathname.startsWith('/survey') ||
     location.pathname.startsWith('/sign/') ||
+    // Secure share links (/s#token, lib/share-link.ts) open for anyone, signed in or not.
+    location.pathname === '/s' ||
     location.pathname === '/privacy' ||
     location.pathname === '/terms' ||
     location.pathname === '/refund-policy' ||

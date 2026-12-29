@@ -129,6 +129,11 @@ apiClient.interceptors.response.use(
     if (payload?.error) {
       err.message = payload.error;
     }
+    // A rate limit with no message (the per-IP limiter) must not show
+    // axios's raw "Request failed with status code 429".
+    else if (status === 429) {
+      err.message = 'Too many requests right now. Wait a minute and try again.';
+    }
     // Android app: no purchase wording in error messages (Play payments policy).
     const nativeCopy = nativeErrorCopy(code);
     if (nativeCopy) err.message = nativeCopy;

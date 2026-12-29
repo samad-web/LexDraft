@@ -92,7 +92,7 @@ export function MembersView() {
             className="btn btn-primary"
             onClick={() => setInviteOpen(true)}
             disabled={!canManageUsers}
-            title={canManageUsers ? undefined : 'Available on Practice and Firm plans'}
+            title={canManageUsers ? undefined : 'Available on the Chambers and Firm plans'}
           >
             <Icon name="plus" size={14} /> Invite member
           </button>
@@ -111,7 +111,7 @@ export function MembersView() {
           title="Members management isn't on your plan"
           description={isNativeApp()
             ? 'Chambers roll, roles, and invitations aren’t included in your plan.'
-            : 'Chambers roll, roles, and invitations are available on Practice and Firm plans. Upgrade to add partners, associates, and counsel of record.'}
+            : 'Chambers roll, roles, and invitations are available on the Chambers and Firm plans. Upgrade to add partners, associates, and counsel of record.'}
         />
       ) : isGenuineError ? (
         <ErrorState
