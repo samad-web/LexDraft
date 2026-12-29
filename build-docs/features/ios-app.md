@@ -4,8 +4,22 @@ Started 2026-12-26 (owner has the Apple Developer account). Same Capacitor app a
 
 ## Owner decisions
 - **Sign-in only, as on Android** ([play-sign-in-only.md](play-sign-in-only.md)): plans are bought on difai.in; the app shows no sign-up, prices or payment text. The rule keys on `Capacitor.isNativePlatform()`, so it covers iOS with no extra code. If App Review rejects it (guidelines 3.1.1 / 3.1.3), the next step is free sign-up in the app.
-- **Email + password only on iOS.** Guideline 4.8 asks for Sign in with Apple next to Google. Every DifAi account has a password (Google sign-up also sets one, "Forgot password" works), so iOS shows no Google: `isIOSApp()` in `lib/google.ts` makes `googleSignInAvailable()` false, and AuthView hides the "or / Google" block.
+- **Sign in with Apple + Google on iOS (owner 2026-12-29, replaces "email + password only").** The owner asked for Google in the iPhone app. App Store guideline 4.8 then requires an equivalent privacy-preserving login, so Sign in with Apple sits next to it (black button, same size, above Google). Both sign in EXISTING DifAi accounts only; no account is ever created in the app.
+  - **Binary gate.** The installed app runs web code downloaded from difai.in, so build 3 (1.0, live) would run this code too, and it has no Google URL scheme (GoogleSignIn would crash) and no Apple entitlement. `lib/native-caps.ts` `iosBinarySupportsSocialLogin()` reads `App.getInfo().build` (CFBundleVersion) once, caches it, and says yes only for build >= `IOS_SOCIAL_LOGIN_MIN_BUILD` (4). Unknown = no. `googleSignInAvailable()` (lib/google.ts) and `appleSignInAvailable()` (lib/apple.ts) both use it; Google on iOS also needs `VITE_GOOGLE_IOS_CLIENT_ID` in the build. Build 3 keeps email + password only.
+  - **Google on iOS.** `@capgo/capacitor-social-login` with `iOSClientId` = the iOS OAuth client and `iOSServerClientId` = the Web client. With a server client id, GoogleSignIn asks for the ID token *for the Web client* (`aud` = Web client id, `azp` = iOS client), the same as Android, so the API's `GOOGLE_CLIENT_IDS` works unchanged. Adding the iOS client id to `GOOGLE_CLIENT_IDS` as well is harmless and covers the case where Google ever issues `aud` = iOS client.
+  - **Apple.** Same plugin, apple provider (AuthenticationServices; `SocialLogin.providers.apple = true` in capacitor.config.ts, which is bundled into the binary). The app sends SHA-256(raw nonce) to Apple and the raw nonce to `POST /auth/apple`. The API (`lib/apple-id-token.ts`) checks the signature against Apple's JWKS, `iss` https://appleid.apple.com, `aud` in `APPLE_CLIENT_IDS` (default `in.sirahdigital.difai`), `exp` and the nonce.
+  - **Account matching (Apple).** 1) `users.apple_sub` (migration 0150) linked -> sign in. 2) Apple email verified, not a Hide My Email relay, equal to an account email that Google already proved (`google_sub` set) -> link + sign in. 3) Same email on a password-only account -> 409 `apple_link_required` (like Google: never link by email to an address nobody proved, signup-hardening.md F3). 4) Otherwise 404 `apple_account_not_found`.
+  - **Linking in the app.** After an Apple "no account" / "link required" or a Google "link required" answer, AuthView keeps that token and, after the next email + password sign-in (and MFA), calls `POST /auth/apple/connect` or `POST /auth/google/connect`. The screen says so ("After you sign in, Sign in with Apple will work for this account too."). A failed link is silent; tokens with < 60 s left are skipped (a 401 would sign the user out).
+  - **No account, no sign-up.** Unknown Google account: "No DifAi account uses this Google account. Sign in with the email your DifAi account uses." Unknown Apple ID: the same with "Apple ID". No links, no "go to the website" (App Store 3.1.1, India storefront).
 
+### Owner / release steps for Google + Apple (build 4)
+1. Google Cloud Console (same project as the Web client) -> APIs & Services -> Credentials -> Create credentials -> OAuth client ID -> **iOS**; bundle ID `in.sirahdigital.difai`; App Store ID and Team ID optional. Copy the client id (`NNNN-xxxx.apps.googleusercontent.com`) and the "iOS URL scheme" (`com.googleusercontent.apps.NNNN-xxxx`).
+2. The client id goes to `VITE_GOOGLE_IOS_CLIENT_ID` in `apps/web/.env.mobile` (bundled copy) AND in the server's web build env (`docker-compose` build arg / `.env.docker`, read by `apps/web/Dockerfile`), because the app updates itself from difai.in. Not a secret.
+3. The URL scheme goes to the iOS build as the Xcode build setting `GOOGLE_IOS_URL_SCHEME` (Info.plist `CFBundleURLTypes` uses `$(GOOGLE_IOS_URL_SCHEME)`), e.g. `xcodebuild archive ... GOOGLE_IOS_URL_SCHEME=com.googleusercontent.apps.NNNN-xxxx` in `.github/workflows/ios-testflight.yml`.
+4. Optional: add the iOS client id to the API's `GOOGLE_CLIENT_IDS` (comma list).
+5. Apple Developer -> Identifiers -> `in.sirahdigital.difai` -> enable **Sign in with Apple**; the app target carries the `com.apple.developer.applesignin` entitlement (`Default`). Regenerate the provisioning profile.
+6. API: run migration 0150. `APPLE_CLIENT_IDS` defaults to the bundle id (set it only to change it).
+7. CFBundleVersion of the release must be >= 4.
 ## iOS-specific
 | What | Where |
 |---|---|
@@ -13,9 +27,12 @@ Started 2026-12-26 (owner has the Apple Developer account). Same Capacitor app a
 | iPhone only (no iPad screenshots / review) | `TARGETED_DEVICE_FAMILY = 1` in `project.pbxproj` |
 | Court Mode SQLCipher on iOS, passphrase in the Keychain | `capacitor.config.ts` `iosIsEncryption`, `iosKeychainPrefix: 'difai'` |
 | App updates kept in Library/web (not Documents, the user-facing folder) | `lib/app-update.ts` `appDir()` |
-| No native push on iOS yet: the plugin gives an APNs token, the server sends via FCM | `hooks/useNativePush.ts` |
+| Push (build 4+): APNs token straight to Apple, no Firebase on iOS; `aps-environment` + Sign in with Apple entitlements; AppDelegate forwards the token ([mobile-push.md](mobile-push.md)) | `hooks/useNativePush.ts`, `App/App.entitlements`, `AppDelegate.swift`, `api/src/lib/apns.ts` |
 | Icon 1024 px RGB (no alpha), launch screen dark D on white | `Assets.xcassets` |
 | Dictation plugin 8.0.0 (7.0.1 had no Swift Package Manager support) | `package.json` (Android gets it too) |
+
+## Sign-in screen (owner 2026-12-29: "the top bar while signing in is disturbing")
+`styles/ios-auth.css` (loaded by AuthView, every rule under `html.ios-app`): the website card, radial wash, brand panel and "DPDP / SOC 2" strip are gone; the page colour runs under the status bar and content starts at `env(safe-area-inset-top) + 28px`, so nothing sits under the clock / Dynamic Island. App mark (rounded square), large "Sign in" title, email + password in one rounded group (Settings style), full-width 50 pt Sign in button with Forgot password under it, then "or" and Sign in with Apple / Sign in with Google (build 4+). Fields are 17 px (no zoom on focus), `autocomplete` username / current-password (iCloud Keychain), no auto-capitalise; after a field gets focus the page scrolls so the Sign in button stays above the keyboard. Terms / privacy links open inside the app (no pop-up). Web and Android unchanged.
 
 ## Server
 The iOS WebView runs at `capacitor://localhost` (WKWebView can't serve https), so prod `CORS_ORIGINS` needs `capacitor://localhost` added next to `https://difai.in,https://localhost`. Without it every API call from the iPhone app fails.
@@ -24,7 +41,7 @@ The iOS WebView runs at `capacitor://localhost` (WKWebView can't serve https), s
 `.github/workflows/ios-testflight.yml` on GitHub's macOS runner: newest Xcode (26+ required), `build:mobile`, `cap sync ios`, archive with cloud signing via an App Store Connect API key (Admin role), upload to TestFlight. Push a `release/ios-*` branch to run it. Secrets: `APPLE_TEAM_ID`, `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8`.
 
 ## Later
-- Push: add a Firebase messaging plugin (FCM token on iOS) + `GoogleService-Info.plist` + APNs key in Firebase, then drop the iOS skip in `useNativePush`.
+- Push (done in code 2026-12-29, needs owner steps): enable Push Notifications and Sign in with Apple on the App ID `in.sirahdigital.difai` (Certificates, IDs & Profiles > Identifiers), regenerate the App Store provisioning profile, create an APNs Auth Key (Keys) and set `APNS_KEY_ID` + `APNS_KEY_P8` on the server ([mobile-push.md](mobile-push.md)). Build 3 never asks for notification permission (`IOS_PUSH_MIN_BUILD = 4`).
 - App Store Connect: encryption question (SQLCipher = standard encryption), privacy labels, demo account for review, screenshots (6.9" iPhone).
 - Test on TestFlight: `crypto.subtle` under `capacitor://` (Court Mode file encryption), Face ID lock, dictation, offline start, self-update.
 

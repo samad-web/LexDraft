@@ -1,0 +1,135 @@
+/* =================================================================
+   iPhone app sign-in screen (html.ios-app, set by lib/native.ts on iOS).
+   Imported by views/AuthView.tsx. The website and the Android app never
+   get the ios-app class, so nothing here touches them.
+
+   Owner 2026-12-29: "the top bar of the application while signing in has
+   been disturbing". The web page drew a card, a radial wash and a trust
+   strip under the status bar / Dynamic Island (viewport-fit=cover), and the
+   solid strip lib/ios-app.css keeps behind the clock showed as a band over
+   the wash. Here the screen is a plain native one: the page colour runs
+   under the status bar, content starts below env(safe-area-inset-top),
+   grouped fields like iOS Settings, 50 pt buttons, 17 px text (no zoom on
+   focus), and the home-indicator inset at the bottom.
+   ================================================================= */
+
+html.ios-app .auth-page {
+  min-height: 100vh;
+  min-height: 100dvh;
+  justify-content: flex-start !important;
+  gap: 16px;
+  padding: calc(env(safe-area-inset-top, 0px) + 28px) 20px calc(env(safe-area-inset-bottom, 0px) + 16px);
+  background: var(--bg-base) !important;
+  box-sizing: border-box;
+}
+
+/* No website card: the screen itself is the surface. */
+html.ios-app .auth-shell {
+  display: block;
+  max-width: 440px;
+  min-height: 0;
+  margin: 0 auto;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+  overflow: visible;
+}
+html.ios-app .auth-art,
+html.ios-app .auth-head,
+html.ios-app .auth-trust { display: none !important; }
+html.ios-app .auth-shell .auth-main > .auth-main-inner,
+html.ios-app .auth-main-inner {
+  max-width: none;
+  padding: 0 !important;
+  margin: 0;
+}
+
+/* Header: app mark, large title, one quiet line. */
+html.ios-app .auth-signin-head { gap: 6px; margin: 4px 0 12px; }
+html.ios-app .auth-signin-mark {
+  width: 64px; height: 64px; margin-bottom: 10px;
+  border-radius: 16px; /* app-icon shape, not a web avatar */
+  box-shadow: none;
+}
+html.ios-app .auth-signin-mark svg { width: 34px; height: 34px; }
+html.ios-app .auth-signin-head .auth-title {
+  font-size: 30px; font-weight: 700; letter-spacing: -0.01em; text-transform: none;
+}
+html.ios-app .auth-signin-sub { font-size: 15px; font-weight: 400; color: var(--text-secondary); }
+
+/* Fields grouped in one rounded panel (Settings / Mail style). */
+html.ios-app .auth-fields {
+  gap: 0 !important;
+  background: var(--bg-surface);
+  border: 0.5px solid var(--border-default);
+  border-radius: 12px;
+  overflow: hidden;
+}
+html.ios-app .auth-fields > .auth-field {
+  margin: 0;
+  min-height: 50px;
+  padding: 0 14px;
+  gap: 12px;
+  border-bottom: 0.5px solid var(--border-default);
+}
+html.ios-app .auth-fields > .auth-field:last-child { border-bottom: 0; }
+html.ios-app .auth-fields > .auth-field:focus-within { border-bottom-color: var(--border-default); }
+
+/* 16 px or more stops iOS zooming into a focused field; 17 px is the system size. */
+html.ios-app .auth-page .auth-field input,
+html.ios-app .auth-page input.input:not(.mono),
+html.ios-app .auth-page textarea,
+html.ios-app .auth-page select {
+  font-size: 17px !important;
+}
+/* The 2FA code field keeps its own large digits (24 px / 18 px, inline). */
+html.ios-app .auth-field input { font-weight: 400; }
+html.ios-app .auth-eye { min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
+
+/* Actions: full-width Sign in first, Forgot password under it. */
+html.ios-app .auth-page .auth-actions {
+  flex-direction: column; align-items: stretch; gap: 14px; margin-top: 4px; text-align: center;
+}
+html.ios-app .auth-page .auth-actions .auth-submit { order: -1; }
+html.ios-app .auth-page .auth-forgot { align-self: center; min-height: 44px; font-size: 15px; }
+
+/* Every button on the screen: 50 pt tall, iOS corner radius, system weight. */
+html.ios-app .auth-page .btn-lg,
+html.ios-app .auth-page .auth-social-btn {
+  min-height: 50px;
+  border-radius: 12px;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+/* Sign in with Apple + Google: same size and prominence (HIG), Apple first. */
+.auth-social { display: flex; flex-direction: column; gap: 12px; }
+.auth-social-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  width: 100%; min-height: 50px; padding: 0 16px; border-radius: 12px;
+  font: inherit; font-size: 17px; font-weight: 600; letter-spacing: -0.01em;
+  cursor: pointer;
+}
+.auth-social-btn:disabled { opacity: 0.6; }
+.auth-social-btn svg { flex: none; }
+.auth-social-btn--apple { background: #000; color: #fff; border: 1px solid #000; }
+.auth-social-btn--google { background: #fff; color: #1f1f1f; border: 1px solid #c7c7cc; }
+
+html.ios-app .auth-or { font-size: 13px; letter-spacing: 0.02em; text-transform: none; margin: 4px 0; }
+
+/* Notices read as iOS inline messages. */
+html.ios-app .auth-page [role='alert'],
+html.ios-app .auth-page [role='status'] {
+  border-radius: 12px !important;
+  font-size: 15px !important;
+  line-height: 1.4;
+}
+
+/* Terms line sits at the bottom, above the home indicator. */
+html.ios-app .auth-page-terms {
+  margin-top: auto !important;
+  padding-top: 12px;
+  font-size: 12px;
+  color: var(--text-tertiary);
+}

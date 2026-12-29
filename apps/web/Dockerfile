@@ -47,6 +47,10 @@ ENV VITE_API_URL=${VITE_API_URL}
 # Google OAuth web client id for "Sign in with Google" (public, not a secret).
 ARG VITE_GOOGLE_CLIENT_ID=""
 ENV VITE_GOOGLE_CLIENT_ID=${VITE_GOOGLE_CLIENT_ID}
+# iOS OAuth client id for Google sign-in in the iPhone app (public). The app
+# runs this same web build after it updates itself (lib/app-update.ts).
+ARG VITE_GOOGLE_IOS_CLIENT_ID=""
+ENV VITE_GOOGLE_IOS_CLIENT_ID=${VITE_GOOGLE_IOS_CLIENT_ID}
 
 RUN pnpm --filter @lexdraft/web build
 

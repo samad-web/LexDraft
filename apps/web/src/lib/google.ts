@@ -1,34 +1,52 @@
 /**
- * "Sign in with Google". Both paths end in a Google ID token (`credential`)
+ * "Sign in with Google". Every path ends in a Google ID token (`credential`)
  * that the API verifies at /auth/google:
  *   - browser: Google Identity Services button (loadGoogleIdentity)
  *   - Android app: native account picker via @capgo/capacitor-social-login,
  *     because Google blocks its web sign-in inside WebViews. The token's
- *     audience is still the Web client id, so the API needs no change.
+ *     audience is the Web client id.
+ *   - iPhone app (binary build 4+, lib/native-caps.ts): the same plugin with
+ *     the GoogleSignIn SDK. It needs an iOS OAuth client (VITE_GOOGLE_IOS_CLIENT_ID)
+ *     and that client's reversed id as a URL scheme in Info.plist. We also
+ *     pass the Web client id as `iOSServerClientId`, which makes Google issue
+ *     the ID token for the Web client (aud = Web client id, azp = iOS client),
+ *     exactly like Android, so the API's GOOGLE_CLIENT_IDS needs no change.
+ *     (Adding the iOS client id to GOOGLE_CLIENT_IDS too is harmless.)
  */
 import { Capacitor } from '@capacitor/core';
 import type { SocialLogin as SocialLoginPlugin } from '@capgo/capacitor-social-login';
+import { iosBinarySupportsSocialLoginSync } from './native-caps';
 
 export const GOOGLE_CLIENT_ID: string = import.meta.env.VITE_GOOGLE_CLIENT_ID ?? '';
+/** iOS OAuth client id (Google Cloud Console, type iOS, bundle in.sirahdigital.difai). */
+export const GOOGLE_IOS_CLIENT_ID: string = import.meta.env.VITE_GOOGLE_IOS_CLIENT_ID ?? '';
 
 export const isNativeApp = (): boolean => Capacitor.isNativePlatform();
 
-/**
- * The iPhone app signs in with email + password only (owner 2026-12-26): App
- * Store guideline 4.8 asks for Sign in with Apple next to Google, and every
- * DifAi account has a password, so iOS shows no Google at all.
- */
 export const isIOSApp = (): boolean => Capacitor.getPlatform() === 'ios';
 
-export const googleSignInAvailable = (): boolean => !!GOOGLE_CLIENT_ID && !isIOSApp();
+/**
+ * Google offered on this device. iPhone: only with an iOS client id built in
+ * AND a binary new enough to carry its URL scheme (owner 2026-12-29: "Sign in
+ * with Google should also be provided"; Sign in with Apple sits next to it,
+ * App Store 4.8). The binary check is async: call
+ * iosBinarySupportsSocialLogin() first (AuthView does) and re-render.
+ */
+export const googleSignInAvailable = (): boolean =>
+  !!GOOGLE_CLIENT_ID && (!isIOSApp() || (!!GOOGLE_IOS_CLIENT_ID && iosBinarySupportsSocialLoginSync()));
 
 let nativeReady: Promise<typeof SocialLoginPlugin> | null = null;
 
-/** Android: open the system Google account picker and return the ID token. */
+/** Android / iPhone: open the system Google account picker and return the ID token. */
 export async function nativeGoogleCredential(): Promise<string> {
+  if (isIOSApp() && !googleSignInAvailable()) throw new Error('Google sign-in is not available in this version of the app.');
   if (!nativeReady) {
     nativeReady = import('@capgo/capacitor-social-login').then(async ({ SocialLogin }) => {
-      await SocialLogin.initialize({ google: { webClientId: GOOGLE_CLIENT_ID } });
+      await SocialLogin.initialize({
+        google: isIOSApp()
+          ? { iOSClientId: GOOGLE_IOS_CLIENT_ID, iOSServerClientId: GOOGLE_CLIENT_ID, mode: 'online' }
+          : { webClientId: GOOGLE_CLIENT_ID },
+      });
       return SocialLogin;
     });
     nativeReady.catch(() => { nativeReady = null; });

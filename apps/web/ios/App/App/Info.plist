@@ -22,6 +22,24 @@
 	<string>$(MARKETING_VERSION)</string>
 	<key>CFBundleVersion</key>
 	<string>$(CURRENT_PROJECT_VERSION)</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<!-- Google sign-in (GoogleSignIn SDK): the REVERSED iOS OAuth client id,
+			     e.g. com.googleusercontent.apps.1234-abcd. CI passes it as the build
+			     setting GOOGLE_IOS_URL_SCHEME (xcodebuild ... GOOGLE_IOS_URL_SCHEME=...).
+			     Empty = no Google in the app (lib/google.ts also needs
+			     VITE_GOOGLE_IOS_CLIENT_ID). Build 4+ only (lib/native-caps.ts). -->
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+			<key>CFBundleURLName</key>
+			<string>google-sign-in</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>$(GOOGLE_IOS_URL_SCHEME)</string>
+			</array>
+		</dict>
+	</array>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>ITSAppUsesNonExemptEncryption</key>

@@ -310,8 +310,11 @@ export function App() {
     return (
       <>
         <div role="note" style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center', justifyContent: 'space-between', padding: '10px 16px', borderBottom: '1px solid var(--border-subtle)', fontSize: 14 }}>
-          <span>Shared with you, read-only. To use DifAi for your own matters, choose a plan.</span>
-          <button type="button" className="btn btn-primary" onClick={() => navigate('/onboarding')}>Choose a plan</button>
+          {/* The app shows no plan picker or purchase prompt (play-sign-in-only.md, App Store 3.1.1). */}
+          {Capacitor.isNativePlatform() ? <span>Shared with you, read-only.</span> : (<>
+            <span>Shared with you, read-only. To use DifAi for your own matters, choose a plan.</span>
+            <button type="button" className="btn btn-primary" onClick={() => navigate('/onboarding')}>Choose a plan</button>
+          </>)}
         </div>
         <main className="content" id="main-content" tabIndex={-1}>
           <Suspense fallback={pageFallback}>

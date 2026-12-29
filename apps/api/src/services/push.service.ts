@@ -3,7 +3,8 @@ import { db } from '../db/client';
 import { env } from '../env';
 import { BadRequestError } from '../lib/errors';
 import { logger } from '../logger';
-import { sendFcm } from '../lib/fcm';
+import { fcmEnabled, sendFcm } from '../lib/fcm';
+import { apnsEnabled, isApnsDeviceToken, sendApns } from '../lib/apns';
 
 // =============================================================================
 // web-push (owner 2026-11-19, build-docs/features/web-push.md): every in-app
@@ -33,6 +34,17 @@ function assertEndpoint(endpoint: string): void {
   if (u.protocol !== 'https:') throw new BadRequestError('Invalid push subscription.');
 }
 
+export type NativePlatform = 'android' | 'ios';
+export type PushChannel = 'web' | 'fcm' | 'apns';
+
+/** push_subscriptions.kind for a native app's token. */
+export const nativeKind = (platform: NativePlatform): PushChannel => (platform === 'ios' ? 'apns' : 'fcm');
+
+/** Which sender a stored device goes through (unknown kinds: web push). */
+export function channelFor(kind: string): PushChannel {
+  return kind === 'fcm' || kind === 'apns' ? kind : 'web';
+}
+
 export const pushService = {
   publicKey: (): string | null => (pushEnabled() ? env.VAPID_PUBLIC_KEY.trim() : null),
 
@@ -48,21 +60,38 @@ export const pushService = {
         user_agent = excluded.user_agent, created_at = now()`;
   },
 
-  /** The Android app's FCM token (android-push.md). Stored even while FCM is
-   *  not configured, so devices work as soon as the server key is added. */
-  async subscribeNative(userId: string, token: string, userAgent?: string): Promise<void> {
+  /** A native app's push token: the Android app's FCM token (android-push.md)
+   *  or the iPhone app's APNs device token (mobile-push.md). Stored even while
+   *  the server key is missing, so devices work as soon as it is added. */
+  async subscribeNative(userId: string, token: string, userAgent?: string, platform: NativePlatform = 'android'): Promise<void> {
+    if (platform === 'ios' && !isApnsDeviceToken(token)) throw new BadRequestError('Invalid push token.');
     const sql = db();
     if (!sql) return;
+    const kind = nativeKind(platform);
     await sql`
       insert into push_subscriptions (user_id, endpoint, p256dh, auth, user_agent, kind)
-      values (${userId}::uuid, ${token}, '', '', ${(userAgent ?? '').slice(0, 300)}, 'fcm')
-      on conflict (endpoint) do update set user_id = excluded.user_id, user_agent = excluded.user_agent, kind = 'fcm', created_at = now()`;
+      values (${userId}::uuid, ${token}, '', '', ${(userAgent ?? '').slice(0, 300)}, ${kind})
+      on conflict (endpoint) do update set user_id = excluded.user_id, user_agent = excluded.user_agent, kind = excluded.kind, created_at = now()`;
   },
 
   async unsubscribe(userId: string, endpoint: string): Promise<void> {
     const sql = db();
     if (!sql) return;
     await sql`delete from push_subscriptions where user_id = ${userId}::uuid and endpoint = ${endpoint}`;
+  },
+
+  /** Which senders the server has keys for (the test button explains a 0). */
+  channels: (): Record<PushChannel, boolean> => ({ web: pushEnabled(), fcm: fcmEnabled(), apns: apnsEnabled() }),
+
+  /** How many devices of each kind `userId` has registered. */
+  async devices(userId: string): Promise<Record<PushChannel, number>> {
+    const out: Record<PushChannel, number> = { web: 0, fcm: 0, apns: 0 };
+    const sql = db();
+    if (!sql) return out;
+    const rows = await sql<Array<{ kind: string; n: number }>>`
+      select kind, count(*)::int as n from push_subscriptions where user_id = ${userId}::uuid group by kind`;
+    for (const r of rows) out[channelFor(r.kind)] += Number(r.n);
+    return out;
   },
 
   /** Push one notification to every device of `userId`. Never throws; devices
@@ -83,8 +112,9 @@ export const pushService = {
       };
       const payload = JSON.stringify(note);
       for (const s of subs) {
-        if (s.kind === 'fcm') {
-          const r = await sendFcm(s.endpoint, note);
+        const channel = channelFor(s.kind);
+        if (channel !== 'web') {
+          const r = channel === 'apns' ? await sendApns(s.endpoint, note) : await sendFcm(s.endpoint, note);
           if (r === 'sent') { sent += 1; await sql`update push_subscriptions set last_ok_at = now() where id = ${s.id}::uuid`; }
           else if (r === 'gone') await sql`delete from push_subscriptions where id = ${s.id}::uuid`;
           continue;
