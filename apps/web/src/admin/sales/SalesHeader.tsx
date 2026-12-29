@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Icon } from '@lexdraft/ui';
 import { useNotifications, salesApi, salesKeys, useSalesMutation, useSalesSettings } from '../sales-queries';
 import { fmtDateTime } from './describe';
@@ -13,6 +13,8 @@ export function SalesHeader({ title, intro, actions, onOpenLead }: {
   onOpenLead?: (leadId: string) => void;
 }) {
   const settings = useSalesSettings();
+  // On the WhatsApp templates page the settings are on this page, further down.
+  const onTemplates = useLocation().pathname.replace(/\/$/, '') === '/admin/sales/templates';
   return (
     <header className="col" style={{ gap: 8 }}>
       <div className="eyebrow">Sales · {title}</div>
@@ -24,7 +26,14 @@ export function SalesHeader({ title, intro, actions, onOpenLead }: {
       {intro && <p className="muted" style={{ fontSize: 13, maxWidth: 720, lineHeight: 1.55, margin: 0 }}>{intro}</p>}
       {settings.data?.sendMode === 'simulated' && (
         <p className="body-sm" style={{ margin: 0, padding: '8px 12px', border: '1px dashed var(--border-strong)', borderRadius: 'var(--radius-sm)' }}>
-          Test mode: WhatsApp messages are saved but not sent. Go live under Sending settings on the <Link to="/admin/sales/templates">WhatsApp templates</Link> page.
+          Test mode: WhatsApp messages are saved but not sent.{' '}
+          {onTemplates ? (
+            <>Go live under{' '}
+              <a href="#tpl-settings-title" onClick={(e) => { e.preventDefault(); document.getElementById('tpl-settings-title')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }}>Sending settings</a>
+              {' '}below.</>
+          ) : (
+            <>Go live under Sending settings on the <Link to="/admin/sales/templates">WhatsApp templates</Link> page.</>
+          )}
         </p>
       )}
     </header>
