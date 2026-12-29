@@ -3,6 +3,7 @@ import type { SaveDraftRequest, SavedDraft } from '@lexdraft/types';
 import { db } from '../db/client';
 import { countWords } from '../lib/credit-costs';
 import type { ClientWatch } from '../lib/client-watch';
+import { HttpError } from '../lib/errors';
 import { logger } from '../logger';
 import { creditService, type CreditCtx } from './credit.service';
 import { draftsService } from './drafts.service';
@@ -13,8 +14,9 @@ import { notificationsStore } from './notifications.service';
 // closes or their signal drops, and is saved to My drafts when it finishes.
 //
 // No job queue: the work stays in the API process, as the request handler's
-// own promise running on after the connection closed. A server restart or a
-// deploy while a draft runs in the background loses it, and it is never
+// own promise running on after the connection closed. On SIGTERM (a deploy)
+// the API stops taking new drafts and gives the running ones up to a minute
+// to finish (drain); one still running then is lost, logged, and never
 // charged (the charge is taken only once the draft is saved).
 //
 // Rules (owner-approved, 2026-12-29):
@@ -63,6 +65,21 @@ interface RunState {
 
 const runs = new Map<string, RunState>();
 const backgroundCount = new Map<string, number>();
+
+/** Every draft run not ended yet (with or without a run id), for the drain. */
+interface LiveRun { userId: string; runId: string | null; startedAt: number; run: DraftRun }
+const live = new Set<LiveRun>();
+/** Called whenever a run ends (wakes a waiting drain). */
+const onRunEnded = new Set<() => void>();
+/** Set by drain(): the API is shutting down and takes no new drafts. */
+let closing = false;
+
+/** A draft asked for while the API is shutting down (a deploy). */
+export class ServerRestartingError extends HttpError {
+  constructor() {
+    super(503, 'DifAi is restarting for an update. Please try again in a minute.', { code: 'server_restarting', expose: true });
+  }
+}
 /**
  * Stops that arrived before their draft request did (Stop pressed at once:
  * the cancel and the draft travel on different connections, so either can
@@ -122,6 +139,7 @@ export const backgroundDrafts = {
    * background if a slot is free.
    */
   begin(userId: string, runId: string | null | undefined, client: ClientWatch): DraftRun {
+    if (closing) throw new ServerRestartingError();
     const startedAt = Date.now();
     let background = false;
     let cancelled = false;
@@ -148,8 +166,12 @@ export const backgroundDrafts = {
           if (n > 0) backgroundCount.set(userId, n); else backgroundCount.delete(userId);
         }
         if (key && runs.get(key)?.run === run) runs.delete(key);
+        live.delete(entry);
+        for (const fn of onRunEnded) fn();
       },
     };
+    const entry: LiveRun = { userId, runId: runId ?? null, startedAt, run };
+    live.add(entry);
     const state: RunState = {
       run,
       cancel() {
@@ -199,6 +221,35 @@ export const backgroundDrafts = {
   /** Waits for `work`, or for the run to be stopped (whichever comes first). */
   race<T>(run: DraftRun, work: Promise<T>): Promise<Awaited<T> | typeof STOPPED> {
     return Promise.race([work, run.whenStopped.then((): typeof STOPPED => STOPPED)]);
+  },
+
+  /**
+   * Shutdown (SIGTERM): take no new drafts, and wait up to `ms` for the ones
+   * running (in the background, or still streaming to a connected advocate)
+   * to finish. Resolves with the runs still going at the deadline; they are
+   * logged here and lost with the process (never charged).
+   */
+  async drain(ms: number): Promise<Array<{ userId: string; runId: string | null; background: boolean; runningMs: number }>> {
+    closing = true;
+    if (live.size > 0) {
+      logger.info({ running: live.size, waitMs: ms }, 'shutdown: waiting for running drafts to finish');
+      await new Promise<void>((resolve) => {
+        const done = () => { clearTimeout(timer); onRunEnded.delete(check); resolve(); };
+        const check = () => { if (live.size === 0) done(); };
+        const timer = setTimeout(done, ms);
+        onRunEnded.add(check);
+      });
+    }
+    const now = Date.now();
+    const dropped = [...live].map((l) => ({ userId: l.userId, runId: l.runId, background: l.run.background, runningMs: now - l.startedAt }));
+    for (const d of dropped) logger.warn(d, 'shutdown: a draft was still running and is lost (not saved, not charged)');
+    if (!dropped.length) logger.info('shutdown: no draft running');
+    return dropped;
+  },
+
+  /** Drafts running now, in the background or not (for tests and logs). */
+  live(): number {
+    return live.size;
   },
 
   /** Background drafts one user has running now (for tests and logs). */

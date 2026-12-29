@@ -76,7 +76,16 @@ teamChatRealtime.start().catch((err) =>
 // not in-process, so they don't drift between replicas. Only the firmId +
 // permissions caches needed the broadcaster.
 
+// Drafts still being written get this long to finish on a shutdown (a
+// deploy) before the process exits. Keep docker's stop_grace_period for the
+// api service above DRAFT_DRAIN_MS + 15 s (docker-compose.yml: 90s), or
+// docker kills the process first.
+const DRAFT_DRAIN_MS = 60_000;
+let shuttingDown = false;
+
 const shutdown = (signal: string) => {
+  if (shuttingDown) return;
+  shuttingDown = true;
   logger.info({ signal }, 'shutting down');
   void jobs.stop().catch((err) => logger.warn({ err }, 'jobs.stop failed'));
   void cacheBroadcaster.stop().catch((err) => logger.warn({ err }, 'cacheBroadcaster.stop failed'));
@@ -84,11 +93,20 @@ const shutdown = (signal: string) => {
   void teamChatRealtime.stop().catch((err) => logger.warn({ err }, 'teamChatRealtime.stop failed'));
   // Log advocates out of the eFiling portal first (one session per account
   // there), then stop - bounded so shutdown never hangs on the portal.
-  void import('./services/efiling-live.service')
+  const loggedOut = import('./services/efiling-live.service')
     .then((m) => m.closeAllEfilingSessions(7000))
-    .catch((err) => logger.warn({ err }, 'efiling logout on shutdown failed'))
-    .finally(() => server.close(() => process.exit(0)));
-  setTimeout(() => process.exit(1), 10_000).unref();
+    .catch((err) => logger.warn({ err }, 'efiling logout on shutdown failed'));
+  // Running drafts (background ones, and ones still streaming to an advocate)
+  // may finish and be saved; new drafts are refused (503 server_restarting).
+  // Those still running at the deadline are logged as lost (never charged).
+  const drafted = import('./services/background-draft.service')
+    .then((m) => m.backgroundDrafts.drain(DRAFT_DRAIN_MS))
+    .catch((err) => logger.warn({ err }, 'waiting for drafts on shutdown failed'));
+  void Promise.all([loggedOut, drafted]).finally(() => {
+    server.close(() => process.exit(0));
+    setTimeout(() => process.exit(1), 10_000).unref();
+  });
+  setTimeout(() => process.exit(1), DRAFT_DRAIN_MS + 12_000).unref();
 };
 
 process.on('SIGINT', () => shutdown('SIGINT'));
