@@ -18,8 +18,9 @@
  * marked by hand too (migration 0162): internalLead / internalDemo.
  *
  * Complimentary (free, given by DifAi) firms are NOT internal: they are real
- * users. They stay in user / activity counts but are left out of "sign-ups"
- * (they did not sign up through marketing) by the callers.
+ * users. They stay in user / activity counts. Accounts DifAi made itself are
+ * left out of "sign-ups" (lib/signups createdByDifai); a person who signed up
+ * themselves and got a free account later is still a sign-up.
  *
  * Every fragment is wrapped in coalesce(..., false) so `not <fragment>` is
  * never null (a null would silently drop the row from a where clause).
@@ -178,10 +179,26 @@ export function paidNowReal(sql: Sql, l = internalLists()) {
 export const PLAN_PAID_KINDS = ['subscription_active', 'renewed', 'plan_changed'] as const;
 
 /** SQL boolean on billing_events (alias, e.g. 'e'): real money, not a simulated
- *  provider 'test' payment and more than ₹1 (₹1 is the live test code). */
+ *  provider 'test' payment and more than ₹1 (₹1 is the live test code). A row
+ *  with no amount recorded is not real money (fix round 3: it used to count). */
 export function realMoney(sql: Sql, alias = 'e') {
   const a = sql(alias);
-  return sql`(${a}.provider <> 'test' and coalesce(${a}.amount_paise, ${a}.amount_inr * 100, 101) > 100)`;
+  return sql`(coalesce(${a}.provider, '') <> 'test' and coalesce(${a}.amount_paise, ${a}.amount_inr * 100, 0) > 100)`;
+}
+
+/** realMoney in code (rows already read, unit tests). */
+export function isRealMoney(e: { provider: string | null; amount_paise?: number | string | null; amount_inr?: number | string | null }): boolean {
+  const paise = e.amount_paise != null ? Number(e.amount_paise) : e.amount_inr != null ? Number(e.amount_inr) * 100 : 0;
+  return (e.provider ?? '') !== 'test' && paise > 100;
+}
+
+/** SQL boolean on subscription_invoices (alias, e.g. 'i'): the invoice is for real
+ *  money: more than ₹1 incl. GST and not for a simulated provider 'test' payment
+ *  (the firm page's "Paid in total"). */
+export function realInvoice(sql: Sql, alias = 'i') {
+  const a = sql(alias);
+  return sql`(coalesce(${a}.total_paise, 0) > 100 and not exists (select 1 from billing_events rie
+    where rie.provider_ref = ${a}.razorpay_payment_id and rie.provider = 'test'))`;
 }
 
 /**

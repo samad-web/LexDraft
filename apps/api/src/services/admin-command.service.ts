@@ -16,12 +16,13 @@ import { logger } from '../logger';
 import { FREE_NOW } from '../lib/paid-now';
 import { dateOnly, istDateOnly } from '../lib/date-only';
 import { serverFaultSql } from './error-log.service';
-import { internalDemo, internalFirm, internalLead, internalLists, internalUser, paidNowReal } from '../lib/internal-accounts';
-import { leadNotContacted, personContactActivity } from '../lib/sales/person-contact';
+import { internalDemo, internalFirm, internalLead, internalLists, paidNowReal } from '../lib/internal-accounts';
+import { leadHasFreeAccount, leadNotContacted, personContactActivity } from '../lib/sales/person-contact';
 import { firmCustomerStatus, firmOwnerJoin, firmStatusColumns } from '../lib/firm-status';
 import { CHANNEL_LABELS, channelOfCameFrom } from '../lib/traffic-channel';
 import { BOARD_STAGES, CLOSED_STAGES, STAGES } from '../lib/sales/stages';
 import { planName } from './firm360.service';
+import { istLastDays, signupsIn } from '../lib/signups';
 
 type Sql = NonNullable<ReturnType<typeof db>>;
 
@@ -43,12 +44,12 @@ interface BucketMeta { label: string; hint: string; to: string; severity: Comman
 
 /** Fixed order on screen: money and people first, housekeeping last. */
 export const BUCKETS: Record<CommandBucketKey, BucketMeta> = {
-  payment_problems:     { label: 'Payment problems', hint: 'Failed, on hold or wrong amount, not paid since.', to: '/admin/billing', severity: 'urgent' },
+  payment_problems:     { label: 'Payment problems', hint: 'Failed, on hold or wrong amount, not paid since.', to: '/admin/billing?focus=payment_problems', severity: 'urgent' },
   leads_uncontacted:    { label: 'Leads nobody has contacted', hint: 'Open leads (any stage before Paid) that came in over 24 hours ago and nobody at DifAi has reached by a call or a message (a message from them, an automated send or a call with no answer does not count).', to: '/admin/sales/leads?contact=none', severity: 'urgent' },
   followups_due:        { label: 'Follow-ups due', hint: 'Lead follow-ups that are overdue or due today.', to: '/admin/sales/leads', severity: 'today' },
   sales_tasks:          { label: 'Sales tasks due', hint: 'Open tasks that are overdue or due today.', to: '/admin/sales/tasks', severity: 'today' },
   demos:                { label: 'Demo calls', hint: 'Booked demos today and in the next 7 days.', to: '/admin/demo-requests', severity: 'today' },
-  plans_ending:         { label: 'Plans ending in 7 days', hint: 'Paid plans running now that end in 7 days: remind them to renew before access stops.', to: '/admin/billing', severity: 'today' },
+  plans_ending:         { label: 'Plans ending in 7 days', hint: 'Paid plans running now that end in 7 days: remind them to renew before access stops.', to: '/admin/billing?focus=plans_ending', severity: 'today' },
   free_accounts:        { label: 'Free accounts', hint: 'Free accounts given by DifAi, running now. Check each is still meant to be free.', to: '/admin/complimentary', severity: 'info' },
   templates_unapproved: { label: 'WhatsApp messages without an approved template', hint: 'They can only go out within 24 hours of the person’s last message until a Meta-approved template is linked.', to: '/admin/sales/templates', severity: 'info' },
   errors_24h:           { label: 'New errors (24 hours)', hint: 'Unresolved server faults (5xx and background jobs), grouped by message. Normal messages to users (4xx, e.g. "Agree to the Terms") are not counted.', to: '/admin/errors', severity: 'info' },
@@ -85,7 +86,8 @@ async function attempt<T>(what: string, fn: () => Promise<T>): Promise<T | null>
 
 // ---- buckets ------------------------------------------------------------------
 
-const readers: Record<CommandBucketKey, (sql: Sql, endOfToday: Date) => Promise<BucketData>> = {
+/** `limit`: items to return (the Overview shows 5; a Billing focus list asks for all, FOCUS_LIMIT). */
+const readers: Record<CommandBucketKey, (sql: Sql, endOfToday: Date, limit?: number) => Promise<BucketData>> = {
   async leads_uncontacted(sql) {
     const rows = await sql<{ id: string; name: string; source: string; city: string | null; created_at: Date; total: number }[]>`
       select l.id, l.name, l.source, l.city, l.created_at, count(*) over()::int as total
@@ -109,6 +111,8 @@ const readers: Record<CommandBucketKey, (sql: Sql, endOfToday: Date) => Promise<
       from crm_leads l
       where l.next_follow_up_at is not null and l.next_follow_up_at < ${endOfToday}
         and l.stage <> all(${CLOSED_STAGES}::text[]) and not ${internalLead(sql, 'l')}
+        -- A free account given by DifAi counts as converted (lib/sales/person-contact).
+        and not ${leadHasFreeAccount(sql, 'l')}
       order by l.next_follow_up_at asc limit 5`;
     const overdue = rows.length ? Number(rows[0]!.overdue) : 0;
     const now = Date.now();
@@ -162,7 +166,7 @@ const readers: Record<CommandBucketKey, (sql: Sql, endOfToday: Date) => Promise<
     };
   },
 
-  async plans_ending(sql) {
+  async plans_ending(sql, _endOfToday, limit = 5) {
     // Same rule as Billing "Renewal due": paid and running now (PAID_NOW), real
     // customers only. Free accounts ending in 14 days are their own line.
     const [paid, free] = await Promise.all([
@@ -171,12 +175,12 @@ const readers: Record<CommandBucketKey, (sql: Sql, endOfToday: Date) => Promise<
                count(*) over()::int as total
         from firms f
         where ${paidNowReal(sql)} and f.renews_at <= now() + interval '7 days'
-        order by f.renews_at asc limit 5`,
+        order by f.renews_at asc limit ${limit}`,
       sql<{ id: string; name: string; selected_plan: string | null; custom_plan_name: string | null; until: Date; total: number }[]>`
         select f.id, f.name, f.selected_plan, f.custom_plan_name, f.complimentary_until as until, count(*) over()::int as total
         from firms f
         where ${sql.unsafe(FREE_NOW)} and f.complimentary_until <= now() + interval '14 days' and not ${internalFirm(sql, 'f')}
-        order by f.complimentary_until asc limit 5`,
+        order by f.complimentary_until asc limit ${limit}`,
     ]);
     const freeN = total(free);
     return {
@@ -197,7 +201,7 @@ const readers: Record<CommandBucketKey, (sql: Sql, endOfToday: Date) => Promise<
     };
   },
 
-  async payment_problems(sql) {
+  async payment_problems(sql, _endOfToday, limit = 5) {
     const rows = await sql<{ id: string; firm_id: string; name: string; kind: string; amount_inr: number | null; created_at: Date; total: number }[]>`
       with p as (
         select distinct on (e.firm_id) e.id, e.firm_id, e.kind, e.amount_inr, e.created_at
@@ -210,7 +214,7 @@ const readers: Record<CommandBucketKey, (sql: Sql, endOfToday: Date) => Promise<
       select p.id, p.firm_id, f.name, p.kind, p.amount_inr, p.created_at, count(*) over()::int as total
       from p join firms f on f.id = p.firm_id
       where not ${internalFirm(sql, 'f')}
-      order by p.created_at desc limit 5`;
+      order by p.created_at desc limit ${limit}`;
     return {
       count: total(rows),
       items: rows.map((r) => ({
@@ -316,15 +320,12 @@ export function groupSignupChannels(rows: Array<{ came_from: CameFrom | null }>,
   };
 }
 
-async function readSignupChannels(sql: Sql, days = 30): Promise<AdminCommandCenter['signupChannels']> {
-  // The first user of each firm = the person who signed up (invited members
-  // excluded). Internal / test accounts and free accounts given by DifAi
-  // (complimentary: not a marketing sign-up) are left out.
-  const rows = await sql<{ came_from: CameFrom | null }[]>`
-    select u.came_from from users u join firms f on f.id = u.firm_id
-    where u.created_at > now() - make_interval(days => ${days})
-      and not ${internalUser(sql, 'u')} and not coalesce(f.complimentary, false)
-      and u.id = (select u2.id from users u2 where u2.firm_id = u.firm_id order by u2.created_at asc limit 1)`;
+async function readSignupChannels(sql: Sql, days = 30, now = new Date()): Promise<AdminCommandCenter['signupChannels']> {
+  // The one sign-up set (lib/signups): the founder of each real firm, the last
+  // 30 India days, accounts DifAi made itself left out. Same people as the
+  // Overview "Sign-ups" tile and Billing "Sign-ups".
+  const w = istLastDays(days, now);
+  const rows = await sql<{ came_from: CameFrom | null }[]>`select s.came_from from (${signupsIn(sql, w.start, w.end)}) s`;
   return groupSignupChannels(rows, days);
 }
 
@@ -345,6 +346,20 @@ export function istDaysBetween(from: Date, to: Date): number {
 export const NOT_PAID_STATUSES = ['unpaid', 'trial', 'trial_ended', 'past_due'] as const;
 export type NotPaidStatus = (typeof NOT_PAID_STATUSES)[number];
 
+/** Pure: the bucket's leads that are not on the call list, by why (D2: the bucket counts leads,
+ *  the call list sign-ups, so a demo booker who never signed up is only in the bucket). */
+export function offListReasons(leads: Array<{ id: string; user_id: string | null; demo_request_id: string | null; source: string }>, onList: Set<string>):
+  { demoNoSignup: number; noSignup: number; signedUpNotListed: number } {
+  const out = { demoNoSignup: 0, noSignup: 0, signedUpNotListed: 0 };
+  for (const l of leads) {
+    if (onList.has(l.id)) continue;
+    if (l.user_id) out.signedUpNotListed += 1;
+    else if (l.demo_request_id || l.source === 'DEMO') out.demoNoSignup += 1;
+    else out.noSignup += 1;
+  }
+  return out;
+}
+
 async function readUnpaidSignups(sql: Sql, now: Date, days = 90): Promise<AdminCommandCenter['unpaidSignups']> {
   // "Not paid yet": real firms (internal / test left out, lib/internal-accounts)
   // that signed up in the last 90 days and whose one status (lib/firm-status,
@@ -364,7 +379,9 @@ async function readUnpaidSignups(sql: Sql, now: Date, days = 90): Promise<AdminC
     select f.id as firm_id, f.status, f.plan_status, f.free_plan, f.renews_at, f.mrr_inr, f.created_at,
            f.selected_plan, f.custom_plan_name, ${firmStatusColumns(sql)}, ${internalFirm(sql, 'f', lists)} as internal,
            su.id as user_id, su.name, su.email, coalesce(su.phone, l.phone) as phone,
-           l.id as lead_id, l.last_contact_at, coalesce(${leadNotContacted(sql, 'l')}, false) as not_contacted,
+           l.id as lead_id, l.last_contact_at,
+           -- The bucket's rule exactly (incl. internal leads left out), so this is a part of the bucket.
+           coalesce(${leadNotContacted(sql, 'l')} and not ${internalLead(sql, 'l', lists)}, false) as not_contacted,
            exists (select 1 from billing_events e where e.firm_id = f.id and e.kind = 'checkout_started') as checkout_started
     from firms f ${firmOwnerJoin(sql)}
     left join lateral (select u.id, u.name, u.email, u.phone from users u where u.firm_id = f.id order by u.created_at asc limit 1) su on true
@@ -375,11 +392,18 @@ async function readUnpaidSignups(sql: Sql, now: Date, days = 90): Promise<AdminC
     .map((r) => ({ r, st: firmCustomerStatus({ ...r, internal: r.internal }, now).status }))
     .filter((x): x is { r: (typeof rows)[number]; st: NotPaidStatus } => (NOT_PAID_STATUSES as readonly string[]).includes(x.st) && !!x.r.user_id);
   const byStatus = Object.fromEntries(NOT_PAID_STATUSES.map((k) => [k, notPaid.filter((x) => x.st === k).length])) as Record<NotPaidStatus, number>;
+  // The bucket's leads, to say why some of them are not on this list of sign-ups.
+  const waiting = await sql<{ id: string; user_id: string | null; demo_request_id: string | null; source: string }[]>`
+    select l.id, l.user_id, l.demo_request_id, l.source from crm_leads l
+    where ${leadNotContacted(sql, 'l')} and not ${internalLead(sql, 'l', lists)}`;
+  const onList = new Set(notPaid.filter((x) => x.r.not_contacted && x.r.lead_id).map((x) => x.r.lead_id!));
   return {
     days,
     total: notPaid.length,
     // The "Leads nobody has contacted" rule (lib/sales/person-contact) on each sign-up's lead.
     uncontacted: notPaid.filter((x) => x.r.not_contacted).length,
+    uncontactedLeads: waiting.length,
+    uncontactedOffList: offListReasons(waiting, onList),
     byStatus,
     items: notPaid.slice(0, 25).map(({ r, st }): UnpaidSignup => ({
       userId: r.user_id!,
@@ -454,6 +478,11 @@ async function readMetaAds(sql: Sql): Promise<MetaAdsSpend | null> {
 
 // ---- the call -------------------------------------------------------------------
 
+/** Buckets Billing can show in full (?focus=…). */
+export const FOCUS_BUCKETS = ['payment_problems', 'plans_ending'] as const;
+export type FocusBucketKey = (typeof FOCUS_BUCKETS)[number];
+export const FOCUS_LIMIT = 200;
+
 export const adminCommandService = {
   async overview(now = new Date()): Promise<AdminCommandCenter> {
     const sql = db();
@@ -474,12 +503,23 @@ export const adminCommandService = {
           ...(data.extra ? { extra: data.extra } : {}) };
       })),
       attempt('leads', () => readLeads(sql)),
-      attempt('signup channels', () => readSignupChannels(sql)),
+      attempt('signup channels', () => readSignupChannels(sql, 30, now)),
       attempt('unpaid sign-ups', () => readUnpaidSignups(sql, now)),
       attempt('response time', () => readResponseTime(sql)),
       attempt('meta ads', () => readMetaAds(sql)),
     ]);
     return { at, buckets, unpaidSignups, responseTime, metaAds, leads, signupChannels };
+  },
+
+  /** One to-do bucket with all its items (up to FOCUS_LIMIT): the filtered Billing views the
+   *  Overview's "Payment problems" and "Plans ending in 7 days" open. Same rule, same count. */
+  async bucket(key: FocusBucketKey, now = new Date()): Promise<CommandBucket> {
+    const meta = BUCKETS[key];
+    const sql = db();
+    if (!sql) return { key, ...meta, count: 0, items: [], unavailable: true };
+    const data = await readers[key](sql, endOfTodayIst(now), FOCUS_LIMIT);
+    return { key, label: meta.label, to: meta.to, hint: data.hint ?? meta.hint, severity: data.severity ?? meta.severity, count: data.count, items: data.items,
+      ...(data.extra ? { extra: data.extra } : {}) };
   },
 
   async metaAds(): Promise<MetaAdsSpend | null> {

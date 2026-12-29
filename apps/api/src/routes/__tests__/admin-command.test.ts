@@ -227,7 +227,8 @@ describe('signed up, not paid', () => {
   it('no leads at all: zero, not an error', async () => {
     const { body } = await get();
     expect(body.responseTime).toMatchObject({ leads: 0, uncontacted: 0, medianHours: null, within24hRate: 0, leadsOver24h: 0 });
-    expect(body.unpaidSignups).toEqual({ days: 90, total: 0, uncontacted: 0, items: [], byStatus: { unpaid: 0, trial: 0, trial_ended: 0, past_due: 0 } });
+    expect(body.unpaidSignups).toEqual({ days: 90, total: 0, uncontacted: 0, items: [], byStatus: { unpaid: 0, trial: 0, trial_ended: 0, past_due: 0 },
+      uncontactedLeads: 0, uncontactedOffList: { demoNoSignup: 0, noSignup: 0, signedUpNotListed: 0 } });
   });
 });
 

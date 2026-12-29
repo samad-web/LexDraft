@@ -124,11 +124,13 @@ describe('one internal / test rule in every admin count', () => {
     await sql()`update firms set plan_status = 'trial' where id = ${tester.id}::uuid`;
     await payment(tester.id, { paise: 100 });
     await payment(tester.id, { provider: 'test', paise: 0 });
-    // A free account (complimentary) given by DifAi to a real advocate, ending in 10 days.
+    // A free account (complimentary) DifAi made for a real advocate (given a minute after the
+    // firm was made: lib/signups createdByDifai), ending in 10 days.
     const comp = await seedFirm(`Acc free ${uniq()}`, 'Solo');
     await seedUser(comp.id);
     await sql()`
       update firms set plan_status = 'active', selected_plan = 'advocate', mrr_inr = 0, complimentary = true,
+        complimentary_granted_at = created_at + interval '1 minute',
         complimentary_until = now() + interval '10 days', renews_at = now() + interval '10 days'
       where id = ${comp.id}::uuid`;
     // A ₹0 plan that is NOT a free account (the old Overview counted it as one).
@@ -466,6 +468,45 @@ describe('real payment helper (lib/internal-accounts realPlanPayment)', () => {
       [real.firmId, 'subscription_active', 82_482], [real.firmId, 'renewed', 82_482],
     ]);
     expect(rows.length).toBe(6);
+  });
+});
+
+describe('fix round 3: one sign-up set (lib/signups)', () => {
+  it('a self sign-up given a free account later stays a sign-up; one DifAi made does not; Billing matches the Overview', async () => {
+    const today = istToday();
+    const read = async () => {
+      const [a, ledger, summary] = await Promise.all([
+        adminAnalyticsService.overview(parsePeriod({ from: today, to: today }, today)),
+        adminBillingService.activity({ from: today, to: today, status: 'signup' }),
+        billingService.adminSummary(),
+      ]);
+      const footer = Object.values(ledger.totals.signupsByPlan ?? {}).reduce((n, v) => n + v, 0);
+      return { overview: a.kpis.signups.value, chip: ledger.totals.counts.signup, rows: ledger.items.length, footer,
+        plan30: Object.values(summary.signupsByPlan).reduce((n, v) => n + v, 0) };
+    };
+    const before = await read();
+    // Signed up themselves (twice through the sign-up steps), free account given later.
+    const self = await seedFirm(`Acc self ${uniq()}`, 'Solo');
+    const su = await seedUser(self.id);
+    await sql()`insert into billing_events (firm_id, user_id, kind, plan, provider) values (${self.id}::uuid, ${su.id}::uuid, 'signup', 'advocate', 'razorpay'),
+      (${self.id}::uuid, ${su.id}::uuid, 'signup', 'advocate', 'razorpay')`;
+    await sql()`update firms set complimentary = true, complimentary_granted_at = now() + interval '1 hour', created_at = now() - interval '1 minute'
+      where id = ${self.id}::uuid`;
+    // Made by DifAi on the Free accounts page.
+    const made = await seedFirm(`Acc made ${uniq()}`, 'Solo');
+    await seedUser(made.id);
+    await sql()`update firms set complimentary = true, complimentary_granted_at = created_at where id = ${made.id}::uuid`;
+    // Made with the admin "Create firm" form (audited), no free account.
+    const created = await seedFirm(`Acc created ${uniq()}`, 'Solo');
+    await seedUser(created.id);
+    await sql()`insert into audit_log (actor_user_id, actor_email, action, target_type, target_id) values (${admin.id}::uuid, ${admin.email}, 'firm.create', 'firm', ${created.id}::uuid)`;
+    // A sign-up with no 'signup' billing event at all still counts, once.
+    const quiet = await seedFirm(`Acc quiet ${uniq()}`, 'Solo');
+    await seedUser(quiet.id);
+
+    const after = await read();
+    const d = Object.fromEntries(Object.entries(after).map(([key, v]) => [key, v - before[key as keyof typeof before]]));
+    expect(d).toEqual({ overview: 2, chip: 2, rows: 2, footer: 2, plan30: 2 });
   });
 });
 

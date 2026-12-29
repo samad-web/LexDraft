@@ -15,6 +15,8 @@ vi.mock('../../db/client', () => {
     void vals;
     return p;
   };
+  // sql.unsafe(raw SQL text): the text itself (PAID_NOW is a fixed string).
+  (sql as unknown as { unsafe: (s: string) => string }).unsafe = (s: string) => s;
   return { db: () => sql };
 });
 
@@ -96,6 +98,26 @@ describe('activity list', () => {
     expect(page.items[0]!.invoiceMissing).toBe(true);
     expect(page.totals.counts).toMatchObject({ paid: 3, free: 1, signup: 0 });
     expect(page.totals.hiddenInternal).toBe(4);
+  });
+
+  it('P2: "Opened payment page" counts and lists one row per firm: its latest payment page in the range, not paying now', async () => {
+    await adminBillingService.activity({ status: 'checkout', from: '2026-12-01', to: '2026-12-30' });
+    // The fake client records each fragment on its own: the one `counted` rule feeds the list, the counts and the footer.
+    const counted = h.queries.find((q) => q.includes("e.kind <> 'checkout_started' or (not ("));
+    expect(counted).toBeDefined();
+    expect(counted).toContain('not coalesce(f.complimentary, false)');
+    expect(counted).toContain("lc.kind = 'checkout_started' and (lc.created_at, lc.id) > (e.created_at, e.id)");
+  });
+
+  it('D1: "Signed up" is one row per firm from the sign-up set, and the footer splits the same rows by plan', async () => {
+    h.answers.push(['group by f.selected_plan', [{ plan: null, n: 2 }, { plan: 'advocate', n: 1 }]]);
+    const page = await adminBillingService.activity({ status: 'signup' });
+    const rows = h.queries.find((q) => q.includes("from billing_events be where be.kind <> 'signup' union all"));
+    expect(rows).toContain("e1.kind = 'signup' order by e1.created_at asc, e1.id asc limit 1");
+    expect(h.queries.find((q) => q.includes('order by e.created_at desc, e.id desc'))).toContain('from (?) e join firms f');
+    const byPlan = h.queries.find((q) => q.includes('group by f.selected_plan'))!;
+    expect(byPlan).toContain("e.kind = 'signup'");
+    expect(page.totals.signupsByPlan).toEqual({ none: 2, advocate: 1 });
   });
 
   it('rejects a bad cursor and a reversed date range', async () => {

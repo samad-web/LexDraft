@@ -27,7 +27,24 @@ describe('audit names', () => {
       entry({ targetType: 'template', targetId: T }),
       entry({ targetType: 'case', targetId: 'not-a-uuid', actorUserId: '' }),
     ]);
-    expect(ids).toEqual({ firmIds: [F], userIds: [A, U], templateIds: [T] });
+    expect(ids).toEqual({ firmIds: [F], userIds: [A, U], templateIds: [T], demoIds: [], leadIds: [] });
+  });
+
+  it('demo bookings and leads are looked up too (fix round 3: they read "no longer exists")', () => {
+    const D = 'dddddddd-0000-4000-8000-000000000005';
+    const L = 'eeeeeeee-0000-4000-8000-000000000006';
+    const ids = auditIdsToResolve([
+      entry({ action: 'demo.internal', targetType: 'demo_request', targetId: D }),
+      entry({ action: 'lead.internal', targetType: 'lead', targetId: L }),
+    ]);
+    expect(ids.demoIds).toEqual([D]);
+    expect(ids.leadIds).toEqual([L]);
+    const [demo, lead] = applyAuditNames([
+      entry({ action: 'demo.internal', targetType: 'demo_request', targetId: D, payload: { internal: true } }),
+      entry({ action: 'lead.internal', targetType: 'lead', targetId: L, payload: { internal: false } }),
+    ], { ...lookup, demos: new Map([[D, { name: 'Test Booker', firmName: 'ABC Chambers' }]]), leads: new Map([[L, 'XYZ Lead']]) });
+    expect(demo).toMatchObject({ targetName: 'Test Booker', targetFirmName: 'ABC Chambers' });
+    expect(lead).toMatchObject({ targetName: 'XYZ Lead' });
   });
 
   it('adds target, target firm and actor names', () => {

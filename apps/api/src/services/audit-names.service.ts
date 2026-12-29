@@ -12,21 +12,27 @@ export interface AuditNameLookup {
   users: Map<string, { name: string; firmName: string | null }>;
   /** template id → template name */
   templates: Map<string, string>;
+  /** demo booking id → { the booker's name, their firm name } (fix round 3: showed "no longer exists") */
+  demos?: Map<string, { name: string; firmName: string | null }>;
+  /** sales lead id → lead name */
+  leads?: Map<string, string>;
 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** The ids to look up, by kind (only well-formed uuids). */
-export function auditIdsToResolve(entries: AuditLogEntry[]): { firmIds: string[]; userIds: string[]; templateIds: string[] } {
-  const firm = new Set<string>(), user = new Set<string>(), template = new Set<string>();
+export function auditIdsToResolve(entries: AuditLogEntry[]): { firmIds: string[]; userIds: string[]; templateIds: string[]; demoIds: string[]; leadIds: string[] } {
+  const firm = new Set<string>(), user = new Set<string>(), template = new Set<string>(), demo = new Set<string>(), lead = new Set<string>();
   for (const e of entries) {
     if (e.actorUserId && UUID.test(e.actorUserId)) user.add(e.actorUserId);
     if (!e.targetId || !UUID.test(e.targetId)) continue;
     if (e.targetType === 'firm') firm.add(e.targetId);
     else if (e.targetType === 'user') user.add(e.targetId);
     else if (e.targetType === 'template') template.add(e.targetId);
+    else if (e.targetType === 'demo_request') demo.add(e.targetId);
+    else if (e.targetType === 'lead') lead.add(e.targetId);
   }
-  return { firmIds: [...firm], userIds: [...user], templateIds: [...template] };
+  return { firmIds: [...firm], userIds: [...user], templateIds: [...template], demoIds: [...demo], leadIds: [...lead] };
 }
 
 /** Adds targetName / targetFirmName / actorName from the lookup. Pure. */
@@ -41,6 +47,11 @@ export function applyAuditNames(entries: AuditLogEntry[], lookup: AuditNameLooku
         targetName = u?.name ?? null;
         targetFirmName = u?.firmName ?? null;
       } else if (e.targetType === 'template') targetName = lookup.templates.get(e.targetId) ?? null;
+      else if (e.targetType === 'demo_request') {
+        const d = lookup.demos?.get(e.targetId);
+        targetName = d?.name ?? null;
+        targetFirmName = d?.firmName ?? null;
+      } else if (e.targetType === 'lead') targetName = lookup.leads?.get(e.targetId) ?? null;
     }
     // A deleted firm/user has no row any more: fall back to a name the
     // payload carried (most admin writes include it).
@@ -59,8 +70,8 @@ export const auditNamesService = {
   async decorate(entries: AuditLogEntry[]): Promise<AuditLogEntry[]> {
     const sql = db();
     if (!sql || entries.length === 0) return entries;
-    const { firmIds, userIds, templateIds } = auditIdsToResolve(entries);
-    const [firms, users, templates] = await Promise.all([
+    const { firmIds, userIds, templateIds, demoIds, leadIds } = auditIdsToResolve(entries);
+    const [firms, users, templates, demos, leads] = await Promise.all([
       firmIds.length
         ? sql<{ id: string; name: string }[]>`select id::text as id, name from firms where id = any(${firmIds}::uuid[])`
         : Promise.resolve([]),
@@ -73,11 +84,20 @@ export const auditNamesService = {
       templateIds.length
         ? sql<{ id: string; name: string }[]>`select id::text as id, name from document_templates where id = any(${templateIds}::uuid[])`
         : Promise.resolve([]),
+      demoIds.length
+        ? sql<{ id: string; name: string; firm_name: string | null }[]>`
+            select id::text as id, coalesce(nullif(name, ''), email) as name, firm_name from demo_requests where id = any(${demoIds}::uuid[])`
+        : Promise.resolve([]),
+      leadIds.length
+        ? sql<{ id: string; name: string }[]>`select id::text as id, name from crm_leads where id = any(${leadIds}::uuid[])`
+        : Promise.resolve([]),
     ]);
     return applyAuditNames(entries, {
       firms: new Map(firms.map((r) => [r.id, r.name])),
       users: new Map(users.map((r) => [r.id, { name: r.name, firmName: r.firm_name }])),
       templates: new Map(templates.map((r) => [r.id, r.name])),
+      demos: new Map(demos.map((r) => [r.id, { name: r.name, firmName: r.firm_name }])),
+      leads: new Map(leads.map((r) => [r.id, r.name])),
     });
   },
 };

@@ -26,6 +26,8 @@ import { cleanPath } from '../lib/track-beacon';
 import { storedCameFrom } from '../lib/came-from';
 import { addDays, periodOfInstant, type Period } from '../lib/analytics-period';
 import { internalDemo, internalFirm, internalLead, internalLists, internalUser, realPlanPayment } from '../lib/internal-accounts';
+import { signupsIn } from '../lib/signups';
+import { ACTIVITY_TRACKING_SINCE } from '../lib/last-active';
 
 // ---- raw rows ------------------------------------------------------------------
 
@@ -371,11 +373,9 @@ async function loadRaw(sql: Sql, p: Period): Promise<OverviewRaw> {
              (exists (select 1 from demo_requests d where lower(d.email) = lower(u.email))
               or exists (select 1 from crm_leads dl where dl.user_id = u.id and dl.demo_request_id is not null)) as booked_demo,
              exists (select 1 from billing_events e where e.firm_id = u.firm_id and ${realPlanPayment(sql, 'e', 'f', lists)}) as has_paid
-      from users u join firms f on f.id = u.firm_id
-      where u.created_at >= ${p.start} and u.created_at < ${p.end}
-        and not coalesce(f.free_plan, false) and not coalesce(f.complimentary, false)
-        and not exists (select 1 from users o where o.firm_id = u.firm_id and o.created_at < u.created_at)
-        and not ${internal('u')}`,
+      -- The one sign-up set (lib/signups): the founder of a real firm, not made by DifAi.
+      from (${signupsIn(sql, p.start, p.end, lists)}) s
+      join users u on u.id = s.user_id join firms f on f.id = s.firm_id`,
     sql<{ at: Date; source: string; cf: CameFrom | null; via_form: boolean }[]>`
       select l.created_at as at, l.source, coalesce(lu.came_from, d.came_from) as cf,
              (lu.id is not null or d.id is not null) as via_form
@@ -429,8 +429,7 @@ async function loadRaw(sql: Sql, p: Period): Promise<OverviewRaw> {
         where s.started_at >= ${p.curStart} and s.started_at < ${p.end} and s.device is not null
           and not ${internal('u')} ${f.platform ? sql`and s.platform = ${f.platform}` : sql``} ${f.device ? sql`and s.device = ${f.device}` : sql``}
         group by s.device`,
-    sql<{ t: Date | null; a: string | null }[]>`select (select min(started_at) from web_sessions) as t,
-      (select to_char(min(day), 'YYYY-MM-DD') from user_activity_days) as a`,
+    sql<{ t: Date | null }[]>`select (select min(started_at) from web_sessions) as t`,
   ]);
 
   const people: PersonRow[] = [
@@ -457,7 +456,8 @@ async function loadRaw(sql: Sql, p: Period): Promise<OverviewRaw> {
     activeByPlatform: active.filter((r) => r.kind === 'platform'),
     activeByDevice: active.filter((r) => r.kind === 'device'),
     trackingSince: since[0]?.t ?? null,
-    activitySince: since[0]?.a ?? null,
+    // One date everywhere (lib/last-active): an earlier user_activity_days row is test / seed data.
+    activitySince: ACTIVITY_TRACKING_SINCE,
   };
 }
 

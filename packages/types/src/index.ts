@@ -1227,6 +1227,9 @@ export interface FirmSummary {
   internal?: boolean;
   /** Marked "Internal / test account" by hand (firms.internal). */
   internalMarked?: boolean;
+  /** Who marked the firm internal by hand (name, else email) and when (firms.internal_marked_by / _at). */
+  internalMarkedBy?: string | null;
+  internalMarkedAt?: string | null;
   /** Why it is internal; null when it is not. */
   internalReason?: 'marked' | 'demo' | 'superadmin' | 'test_list' | null;
   /** One honest status (lib/firm-status on the API: PAID_NOW / FREE_NOW / internal rule). */
@@ -1257,8 +1260,12 @@ export interface FirmCustomerSummary {
   signedUpAt: string;
   /** Last time any member was seen. */
   lastActiveAt: string | null;
-  /** Sum of the firm's GST invoices before GST (₹). */
+  /** lastActiveAt is a day-only record (user_activity_days): show the day, not a time. */
+  lastActiveDayOnly?: boolean;
+  /** Sum of the firm's GST invoices for real money before GST (₹): ₹1 / simulated test invoices left out. */
   paidTotalExGstInr: number;
+  /** Test payments (₹1 or less, or simulated) left out of paidTotalExGstInr, incl. GST. */
+  testPaymentsLeftOut?: { count: number; totalInr: number };
   invoices: number;
   /** Real payments (not test, more than ₹1) that have no GST invoice (not in paidTotalExGstInr). */
   paymentsWithoutInvoice?: number;
@@ -1355,6 +1362,8 @@ export interface AdminUserSummary {
   internalReason?: 'superadmin' | 'sales_team' | 'company_email' | 'test_list' | 'firm' | null;
   /** Latest of last_seen_at, AI use and active days (tracking started 29 Dec 2026). Users list only. */
   lastActiveAt?: string | null;
+  /** lastActiveAt is a day-only record: show the day, not a time. Users list only. */
+  lastActiveDayOnly?: boolean;
   /** The firm's one status (lib/firm-status) and plan name, for the Plan column. Users list only. */
   firmStatus?: FirmCustomerStatus | null;
   firmStatusLabel?: string | null;
@@ -1517,11 +1526,13 @@ export interface AdminBillingSummary {
   mrrInr: number;
   /** Firms on a 14-day trial that ends within 7 days. */
   trialsEndingSoon: number;
-  /** Started checkout in the last 30 days but are not paying. */
+  /** Opened the payment page in the last 30 India days and are not paying now (no free account,
+   *  internal left out): one per firm, the Billing "Opened payment page" chip's rule. */
   abandonedCheckouts: number;
   /** Payments with the wrong amount held for review (last 30 days). */
   paymentsToReview?: number;
-  /** Sign-ups by chosen plan, last 30 days. */
+  /** Sign-ups by chosen plan (firms.selected_plan, 'none' = not picked), the last 30 India days:
+   *  the one sign-up set (lib/signups), so it adds up to the Overview "Sign-ups". */
   signupsByPlan: Record<string, number>;
   /** Free (complimentary) accounts now: never counted as paying (migration 0147). */
   complimentaryFirms?: number;

@@ -5,13 +5,14 @@
  * itself so it can never be mounted open by mistake.
  *
  *   GET  /                 today's to-do, call list, lead counts, sign-up channels
+ *   GET  /bucket/:key      one to-do bucket in full (payment_problems | plans_ending), for Billing ?focus=
  *   GET  /meta-ads         the Meta ad spend typed in by hand
  *   PUT  /meta-ads         set it { dailyInr, startedOn, endedOn }
  */
 import { Router } from 'express';
 import { z } from 'zod';
 import { requireSuperadmin } from '../middleware/auth';
-import { adminCommandService } from '../services/admin-command.service';
+import { adminCommandService, FOCUS_BUCKETS } from '../services/admin-command.service';
 import { auditService } from '../services/audit.service';
 
 export const adminCommandRouter: Router = Router();
@@ -21,6 +22,15 @@ adminCommandRouter.get('/', async (_req, res, next) => {
   try {
     res.set('Cache-Control', 'no-store');
     res.json(await adminCommandService.overview());
+  } catch (err) { next(err); }
+});
+
+adminCommandRouter.get('/bucket/:key', async (req, res, next) => {
+  try {
+    const key = z.enum(FOCUS_BUCKETS).safeParse(req.params.key);
+    if (!key.success) { res.status(404).json({ error: 'Unknown bucket' }); return; }
+    res.set('Cache-Control', 'no-store');
+    res.json(await adminCommandService.bucket(key.data));
   } catch (err) { next(err); }
 });
 

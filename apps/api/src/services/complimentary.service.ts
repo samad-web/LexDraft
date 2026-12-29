@@ -24,7 +24,7 @@ import type {
 import { db } from '../db/client';
 import { isFreeNow } from '../lib/paid-now';
 import { internalFirm } from '../lib/internal-accounts';
-import { firmLastActive } from '../lib/last-active';
+import { firmLastActive, firmLastActiveDayOnly, lastActiveFields } from '../lib/last-active';
 import { env } from '../env';
 import { logger } from '../logger';
 import { BadRequestError, ConflictError, HttpError, NotFoundError } from '../lib/errors';
@@ -413,7 +413,7 @@ export const complimentaryService = {
       complimentary: boolean; complimentary_granted_at: Date | null; complimentary_note: string | null; complimentary_requested_by: string | null;
       complimentary_until: Date | null; complimentary_ended_at: Date | null; granted_by: string | null;
       owner_id: string | null; owner_name: string | null; owner_email: string | null; owner_phone: string | null;
-      last_active: Date | null; used: string | number; lead_id: string | null; status: string | null; internal: boolean;
+      last_active: Date | null; last_active_day_only: boolean; used: string | number; lead_id: string | null; status: string | null; internal: boolean;
     }>>`
       select f.id, f.name, f.selected_plan, f.custom_plan_name, f.credit_allowance, f.complimentary, f.status,
              ${internalFirm(sql, 'f')} as internal,
@@ -421,6 +421,7 @@ export const complimentaryService = {
              coalesce(g.name, g.email) as granted_by,
              o.id as owner_id, o.name as owner_name, o.email as owner_email, o.phone as owner_phone,
              ${firmLastActive(sql, 'f')} as last_active, -- sign-in, AI use or active day (lib/last-active)
+             ${firmLastActiveDayOnly(sql, 'f')} as last_active_day_only,
              coalesce((select sum(c.amount - c.remaining) from credit_grants c
                        where c.firm_id = f.id and c.source = 'plan' and c.expires_at > now()), 0) as used,
              (select l.id from crm_leads l where l.firm_id = f.id or (o.id is not null and l.user_id = o.id)
@@ -453,7 +454,7 @@ export const complimentaryService = {
         plan: r.selected_plan, planLabel: planName(r.selected_plan, r.custom_plan_name, false),
         creditsPerMonth: r.credit_allowance == null ? null : Number(r.credit_allowance),
         creditsUsedThisMonth: Number(r.used ?? 0),
-        lastActiveAt: r.last_active ? new Date(r.last_active).toISOString() : null,
+        ...lastActiveFields(r.last_active ? new Date(r.last_active) : null, r.last_active_day_only),
         grantedAt: r.complimentary_granted_at ? new Date(r.complimentary_granted_at).toISOString() : null, grantedBy: r.granted_by,
         note: r.complimentary_note, requestedBy: r.complimentary_requested_by,
         until: until?.toISOString() ?? null, endedAt: r.complimentary_ended_at ? new Date(r.complimentary_ended_at).toISOString() : null,

@@ -10,6 +10,7 @@ import { logger } from '../logger';
 import { FREE_PLAN_ENDS_AT } from '../lib/free-plan';
 import { FREE_NOW, PAID_NOW } from '../lib/paid-now';
 import { internalFirm, paidNowReal } from '../lib/internal-accounts';
+import { istLastDays, signupsIn } from '../lib/signups';
 import {
   BRIEF_PACK_DAYS, BRIEF_PACKS, isBriefPack, isPaidPlan, isV4Plan, MUNSHI, MUNSHI_ROLES, monthlyValueInr, periodPriceInr,
   PLANS, PRIOR_V5_PACK_PRICES, V4_PACK_PRICES, v4ChargePaise, v5PlanFor, withGstPaise,
@@ -929,22 +930,24 @@ else { document.getElementById('m').textContent = 'The payment page could not lo
       select count(*)::int n from firms f
       where f.plan_status = 'trial' and not coalesce(f.free_plan, false)
         and f.trial_ends_at between now() and now() + interval '7 days' and not ${real}`;
+    // The last 30 India days: the same window as Billing's default range and the Overview.
+    const w = istLastDays(30);
+    // One per firm that opened the payment page and is not paying now: the
+    // Billing "Opened payment page" chip's rule over the same 30 days.
     const [abandoned] = await sql<{ n: number }[]>`
       select count(distinct e.firm_id)::int n
       from billing_events e join firms f on f.id = e.firm_id
-      where e.kind = 'checkout_started' and e.created_at > now() - interval '30 days'
+      where e.kind = 'checkout_started' and e.created_at >= ${w.start} and e.created_at < ${w.end}
         and not (${sql.unsafe(PAID_NOW)}) and not f.complimentary and not ${real}`;
     const [review] = await sql<{ n: number }[]>`
       select count(*)::int n from billing_events e join firms f on f.id = e.firm_id
       where e.kind = 'payment_mismatch' and e.created_at > now() - interval '30 days' and not ${real}`;
-    // The plan each sign-up of the last 30 days picked (the sign-up row stores no
-    // plan: read the firm's). Same sign-ups as the Overview: no free accounts, no
-    // free launch plan, internal left out. 'none' = no plan picked yet.
+    // The plan each sign-up of the last 30 India days picked (firms.selected_plan).
+    // The one sign-up set (lib/signups), so the N here is the Overview "Sign-ups"
+    // and the Billing "Sign-ups" chip. 'none' = no plan picked yet.
     const byPlan = await sql<{ plan: string | null; n: number }[]>`
-      select f.selected_plan as plan, count(distinct f.id)::int n from billing_events e join firms f on f.id = e.firm_id
-      where e.kind = 'signup' and e.created_at > now() - interval '30 days' and not ${real}
-        and not coalesce(f.complimentary, false) and not coalesce(f.free_plan, false)
-      group by f.selected_plan`;
+      select s.selected_plan as plan, count(*)::int n from (${signupsIn(sql, w.start, w.end)}) s
+      group by s.selected_plan`;
     return {
       payingFirms: paying?.n ?? 0,
       mrrInr: paying?.mrr ?? 0,

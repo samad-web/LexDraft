@@ -111,7 +111,8 @@ export const aiSpendService = {
       readSetting<boolean>('ai_paused'),
       // Window = the whole UTC month: ending at `now` (ms) would drop rows written
       // in the same millisecond (Postgres stores µs).
-      aiUsageReportService.summary(start, new Date(Date.UTC(start.getUTCFullYear(), start.getUTCMonth() + 1, 1))),
+      // Everything DifAi pays for, internal / test use included (compared with the Anthropic bill).
+      aiUsageReportService.summary(start, new Date(Date.UTC(start.getUTCFullYear(), start.getUTCMonth() + 1, 1)), { includeInternal: true }),
     ]);
     let provider: AiSpend['provider'] = null;
     let providerError: string | null = null;

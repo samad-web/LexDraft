@@ -100,6 +100,9 @@ export interface BillingTotals {
   counts: Record<'paid' | 'failed' | 'review' | 'checkout' | 'signup' | 'ended' | 'free', number>;
   /** Rows of internal / test accounts hidden from the list (0 when they are shown). Optional for older API builds. */
   hiddenInternal?: number;
+  /** The "Sign-ups" chip's firms by the plan they picked (firms.selected_plan; 'none' = no plan
+   *  picked yet), same filters: the values add up to counts.signup. Optional for older API builds. */
+  signupsByPlan?: Record<string, number>;
 }
 
 export interface AdminBillingActivityPage {
@@ -218,6 +221,8 @@ export interface AdminComplimentaryAccount {
   creditsUsedThisMonth: number;
   /** Latest users.last_seen_at in the firm. */
   lastActiveAt: string | null;
+  /** lastActiveAt is a day-only record (user_activity_days): show the day, not a time. */
+  lastActiveDayOnly?: boolean;
   grantedAt: string | null;
   grantedBy: string | null;
   note: string | null;

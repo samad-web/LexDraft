@@ -126,6 +126,12 @@ export interface AdminCommandCenter {
   unpaidSignups: {
     total: number; uncontacted: number; items: UnpaidSignup[];
     days?: number;
+    /** The "Leads nobody has contacted" count (the Overview bucket); `uncontacted` is the part of it on this list. */
+    uncontactedLeads?: number;
+    /** Why the rest of those leads are not on this list (sign-ups only): booked a demo without signing up,
+     *  came in another way without signing up (WhatsApp, by hand…), or signed up but not "not paid yet"
+     *  (paying, older than 90 days…). Adds up to uncontactedLeads − uncontacted. */
+    uncontactedOffList?: { demoNoSignup: number; noSignup: number; signedUpNotListed: number };
     byStatus?: { unpaid: number; trial: number; trial_ended: number; past_due: number };
   } | null;
   responseTime: LeadResponseTime | null;

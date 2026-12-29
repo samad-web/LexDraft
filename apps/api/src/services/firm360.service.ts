@@ -18,6 +18,7 @@ import { FREE_NOW, PAID_NOW } from '../lib/paid-now';
 import { dateOnly } from '../lib/date-only';
 import { firmHasUsers } from '../lib/firm-status';
 import { internalFirm, internalLists, paidNowReal, realPlanPayment } from '../lib/internal-accounts';
+import { signupFirm } from '../lib/signups';
 
 /** A plan that is paid for and still running (what MRR counts). */
 export { PAID_NOW };
@@ -110,8 +111,9 @@ export const firm360Service = {
         -- "Paid" = the one real-payment rule (lib/internal-accounts realPlanPayment): more than ₹1, not provider 'test', not internal.
         left join billing_events e on e.firm_id = f.id and ${realPlanPayment(sql, 'e', 'f', lists)}
         where f.created_at at time zone 'Asia/Kolkata' >= (select min(start) from wk)
-          and not coalesce(f.free_plan, false) and not f.complimentary
-          and not ${internalFirm(sql, 'f', lists)}
+          -- The one sign-up rule (lib/signups): a free account given later stays a sign-up;
+          -- accounts DifAi made itself, the free launch plan and internal firms are left out.
+          and ${signupFirm(sql, lists)}
         group by f.id
       ), active as (
         select f.id from f where f.paid_at + interval '14 days' <= now() and exists (

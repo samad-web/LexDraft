@@ -16,7 +16,8 @@ import type {
 import { db } from '../db/client';
 import { BadRequestError, NotFoundError } from '../lib/errors';
 import { internalFirm, internalLists, realMoney } from '../lib/internal-accounts';
-import { firmHasUsers } from '../lib/firm-status';
+import { PAID_NOW } from '../lib/paid-now';
+import { founderJoin, signupFirm } from '../lib/signups';
 import { dateOnly, istDateOnly } from '../lib/date-only';
 import { GST_PCT } from '../lib/plans';
 import { planName } from './firm360.service';
@@ -172,12 +173,14 @@ export function eventNote(note: string | null): string | null {
   return n || null;
 }
 
-/** A payment row that is not real money: simulated (provider 'test' or ₹0), or a ₹1 test. Never "Paid". */
+/** A payment row that is not real money (lib/internal-accounts realMoney): simulated (provider
+ *  'test' or ₹0), a ₹1 test, or no amount recorded at all. Never "Paid". */
 export function testPaymentLabel(r: Pick<EventRow, 'kind' | 'provider' | 'amount_paise' | 'amount_inr'>): string | null {
   if (!PAID_KINDS.includes(r.kind)) return null;
   const paise = r.amount_paise != null ? Number(r.amount_paise) : r.amount_inr != null ? r.amount_inr * 100 : null;
   if (r.provider === 'test' || paise === 0) return 'Simulated (test)';
-  if (paise != null && paise <= 100) return 'Test payment (₹1)';
+  if (paise == null) return 'No amount recorded (not counted)';
+  if (paise <= 100) return 'Test payment (₹1)';
   return null;
 }
 
@@ -231,19 +234,45 @@ export const adminBillingService = {
       and (${term}::text is null or f.name ilike ${term} or o.name ilike ${term} or o.email ilike ${term}
            or u.name ilike ${term} or u.email ilike ${term}
            or (${digits}::text is not null and (o.phone like '%' || ${digits} || '%' or u.phone like '%' || ${digits} || '%')))`;
-    const owner = sql`left join lateral (select name, email, phone from users where firm_id = e.firm_id order by created_at limit 1) o on true`;
-    const byHand = sql`(e.provider in ('manual', 'admin') or coalesce(u.is_superadmin, false))`;
     const lists = internalLists();
+    const owner = sql`left join lateral (select name, email, phone from users where firm_id = e.firm_id order by created_at limit 1) o on true`;
+    const inRange = (alias: string) => {
+      const a = sql(alias);
+      return sql`(${from}::date is null or ${a}.created_at >= (${from}::date)::timestamp at time zone 'Asia/Kolkata')
+        and (${to}::date is null or ${a}.created_at < ((${to}::date + 1)::timestamp at time zone 'Asia/Kolkata'))`;
+    };
+    // The ledger's rows: every billing event, except that "Signed up" is ONE row per
+    // firm (lib/signups), at the moment its first user was made. The sign-up
+    // page and onboarding can each write a 'signup' event, and a firm may have
+    // none, so the raw events would not match the Overview "Sign-ups". The row
+    // keeps the first 'signup' event's id and plan when there is one.
+    const ev = sql`
+      select be.id, be.firm_id, be.user_id, be.kind, be.plan, be.cycle, be.amount_inr, be.amount_paise, be.expected_paise,
+             be.provider, be.provider_ref, be.note, be.created_at
+      from billing_events be where be.kind <> 'signup'
+      union all
+      select coalesce(se.id, f.id), f.id, coalesce(se.user_id, su.id), 'signup', se.plan, se.cycle, null::int, null::bigint, null::bigint,
+             coalesce(se.provider, 'system'), null::text, null::text, su.created_at
+      from firms f ${founderJoin(sql)}
+      left join lateral (select e1.id, e1.user_id, e1.plan, e1.cycle, e1.provider from billing_events e1
+                         where e1.firm_id = f.id and e1.kind = 'signup' order by e1.created_at asc, e1.id asc limit 1) se on true
+      where se.id is not null or ${signupFirm(sql, lists)}`;
+    const byHand = sql`(e.provider in ('manual', 'admin') or coalesce(u.is_superadmin, false))`;
     const showInternal = q.internal === 'show';
     // What a chip counts, and so what its list shows (a chip always equals its rows):
     // "paid" = real money (lib/internal-accounts realMoney: not a simulated provider
-    // 'test' payment, more than ₹1); "signed up" = the Overview's sign-ups (not a free
-    // account, not the free launch plan, the firm has users). Internal / test firms are
+    // 'test' payment, more than ₹1); "signed up" = the one sign-up set (lib/signups,
+    // the Overview's "Sign-ups": not made by DifAi, not the free launch plan, has users);
+    // "opened payment page" = for follow-up, the latest payment page in the range per
+    // firm that is not paying now and has no free account. Internal / test firms are
     // left out of the counts, and of the list unless "Show internal" is on.
     const counted = sql`(e.kind <> all(${PAID_KINDS}::text[]) or ${realMoney(sql, 'e')})
-      and (e.kind <> 'signup' or (not coalesce(f.complimentary, false) and not coalesce(f.free_plan, false) and ${firmHasUsers(sql)}))`;
+      and (e.kind <> 'signup' or ${signupFirm(sql, lists)})
+      and (e.kind <> 'checkout_started' or (not (${sql.unsafe(PAID_NOW)}) and not coalesce(f.complimentary, false)
+           and not exists (select 1 from billing_events lc where lc.firm_id = e.firm_id and lc.kind = 'checkout_started'
+                           and (lc.created_at, lc.id) > (e.created_at, e.id) and ${inRange('lc')})))`;
 
-    const [rows, counts, money] = await Promise.all([
+    const [rows, counts, byPlan, money] = await Promise.all([
       sql<EventRow[]>`
         select e.id, e.kind, e.plan, e.cycle, e.amount_inr, e.amount_paise, e.expected_paise, e.provider, e.provider_ref,
                e.note, e.created_at, e.firm_id, f.name as firm_name,
@@ -257,7 +286,7 @@ export const adminBillingService = {
                i.taxable_paise as invoice_taxable_paise, i.total_paise as invoice_total_paise,
                f.selected_plan, f.custom_plan_name, f.plan_status, f.free_plan, f.complimentary, f.complimentary_until,
                f.renews_at, f.mrr_inr, i.id as invoice_id, i.invoice_no, ${internalFirm(sql, 'f', lists)} as internal
-        from billing_events e
+        from (${ev}) e
         join firms f on f.id = e.firm_id
         left join users u on u.id = e.user_id
         ${owner}
@@ -274,9 +303,15 @@ export const adminBillingService = {
       // provider 'test' payment, not ₹1 or less). The list itself shows every row.
       sql<{ kind: string; n: number; internal: boolean; counted: boolean }[]>`
         select e.kind, ${internalFirm(sql, 'f', lists)} as internal, coalesce(${counted}, false) as counted, count(*)::int as n
-        from billing_events e join firms f on f.id = e.firm_id left join users u on u.id = e.user_id ${owner}
+        from (${ev}) e join firms f on f.id = e.firm_id left join users u on u.id = e.user_id ${owner}
         where ${where}
         group by 1, 2, 3`,
+      // The "Sign-ups" chip's firms by the plan they picked (the footer): adds up to counts.signup.
+      sql<{ plan: string | null; n: number }[]>`
+        select f.selected_plan as plan, count(*)::int as n
+        from (${ev}) e join firms f on f.id = e.firm_id left join users u on u.id = e.user_id ${owner}
+        where ${where} and e.kind = 'signup' and ${counted} and not ${internalFirm(sql, 'f', lists)}
+        group by f.selected_plan`,
       this.invoiceTotals({ plan: plan ?? undefined, from: from ?? undefined, to: to ?? undefined, q: q.q }),
     ]);
 
@@ -298,7 +333,7 @@ export const adminBillingService = {
     return {
       items: page.map((r) => toRow(r, now)),
       next: rows.length > limit && last ? `${last.created_at.toISOString()}_${last.id}` : null,
-      totals: { ...money, counts: tally, hiddenInternal },
+      totals: { ...money, counts: tally, hiddenInternal, signupsByPlan: Object.fromEntries(byPlan.map((r) => [r.plan ?? 'none', r.n])) },
     };
   },
 

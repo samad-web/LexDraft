@@ -96,19 +96,22 @@ function toBucket(r: { model: string | null; tokens_in: number; tokens_out: numb
 }
 
 export const aiUsageReportService = {
-  /** Headline totals for [start, end). Used by the dashboard cards + /stats. */
-  async summary(start: Date, end: Date): Promise<AiUsageSummary> {
+  /** Headline totals for [start, end). Used by the Overview "AI use, last 30 days" card (/stats)
+   *  and the AI spend card. Internal / test accounts' use is left out by default, like the AI
+   *  usage page; `includeInternal` counts everything (the AI spend card: what DifAi pays). */
+  async summary(start: Date, end: Date, opts: { includeInternal?: boolean } = {}): Promise<AiUsageSummary> {
     const sql = db();
     if (!sql) return EMPTY_SUMMARY;
+    const keep = opts.includeInternal ? sql`true` : sql`not ${internalUsage(sql, 't')}`;
     const rows = await sql<ModelBucketRow[]>`
-      select model,
-             coalesce(sum(tokens_in), 0)::bigint         as tokens_in,
-             coalesce(sum(tokens_out), 0)::bigint        as tokens_out,
-             coalesce(sum(cache_read_tokens), 0)::bigint  as cache_read,
-             coalesce(sum(cache_write_tokens), 0)::bigint as cache_write
-      from ai_token_usage
-      where created_at >= ${start} and created_at < ${end}
-      group by model
+      select t.model,
+             coalesce(sum(t.tokens_in), 0)::bigint         as tokens_in,
+             coalesce(sum(t.tokens_out), 0)::bigint        as tokens_out,
+             coalesce(sum(t.cache_read_tokens), 0)::bigint  as cache_read,
+             coalesce(sum(t.cache_write_tokens), 0)::bigint as cache_write
+      from ai_token_usage t
+      where t.created_at >= ${start} and t.created_at < ${end} and ${keep}
+      group by t.model
     `;
     return summariseModelBuckets(rows.map(toBucket));
   },
