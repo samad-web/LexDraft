@@ -98,6 +98,8 @@ export function useUpdateDocument() {
   });
 }
 
+/** Delete = move to the Bin (restorable for 30 days). The 'documents' key
+ *  covers the Bin list too (['documents', 'bin']). */
 export function useDeleteDocument() {
   const qc = useQueryClient();
   return useMutation({
@@ -105,6 +107,37 @@ export function useDeleteDocument() {
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: ['documents'] });
       void qc.invalidateQueries({ queryKey: ['dashboard'] });
+    },
+  });
+}
+
+/** The Bin: deleted documents, newest first, each with `deletedAt`. */
+export function useBinnedDocuments(enabled = true) {
+  return useQuery({
+    enabled,
+    queryKey: ['documents', 'bin'],
+    queryFn: () => api.get<{ items: DocumentRecord[]; days: number }>('/documents/bin'),
+  });
+}
+
+export function useRestoreDocument() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => api.post<void>(`/documents/${id}/restore`, {}),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['documents'] });
+      void qc.invalidateQueries({ queryKey: ['dashboard'] });
+    },
+  });
+}
+
+/** Delete forever: only for a document already in the Bin; removes its file. */
+export function usePurgeDocument() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => api.delete<void>(`/documents/${id}/forever`),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['documents'] });
     },
   });
 }

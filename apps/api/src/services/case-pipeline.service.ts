@@ -696,7 +696,7 @@ export const casePipelineService = {
       sql<DocumentRow[]>`
         select id, name, type, created_at
         from documents
-        where case_id = ${caseId}::uuid
+        where case_id = ${caseId}::uuid and deleted_at is null
         order by created_at desc
       `,
       portalFilter

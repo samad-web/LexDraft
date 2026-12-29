@@ -71,7 +71,7 @@ export function CaseDocumentsPanel({ matterTitle, matterId }: Props) {
   const handleDelete = (doc: DocumentRecord) => {
     if (!doc.id) return;
     const ok = window.confirm(
-      `Delete "${doc.name}"? This removes the document and its file${doc.draftId ? ', and its editable draft' : ''}. This can't be undone.`,
+      `Delete "${doc.name}"? It moves to the Bin in Documents, where you can restore it for 30 days.${doc.draftId ? ' Its editable draft is deleted.' : ''}`,
     );
     if (!ok) return;
     setDeletingId(doc.id);
@@ -81,7 +81,7 @@ export function CaseDocumentsPanel({ matterTitle, matterId }: Props) {
         if (doc.draftId) deleteDraft.mutate(doc.draftId);
         setDeletingId(null);
         if (viewing?.id === doc.id) setViewing(null);
-        showToast({ type: 'sage', text: `Deleted "${doc.name}"` });
+        showToast({ type: 'sage', text: `Moved "${doc.name}" to the Bin` });
       },
       onError: (e) => {
         setDeletingId(null);

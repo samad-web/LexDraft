@@ -236,7 +236,7 @@ export const importedDocumentsService = {
       if (editedId) await draftsService.setEditedDocument(copy.id, editedId, { userId: ctx.userId });
       return { ...copy, editedDocumentId: editedId ?? null };
     } catch (err) {
-      await Promise.all(made.map((id) => documentsService.remove(id, ctx.firmId).catch(() => false)));
+      await Promise.all(made.map((id) => documentsService.purge(id, ctx.firmId, { binnedOnly: false }).catch(() => false)));
       throw err;
     }
   },

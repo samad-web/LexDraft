@@ -78,8 +78,8 @@ const SOLO_FEATURES: ReadonlyArray<FeatureKey> = [
   'review.comment',
   'mock_arguments.use',
   'title_report.use',
-  // Matter & client
-  'matter.view', 'matter.create',
+  // Matter & client (matter.delete: migration 0139; never for a Munshi)
+  'matter.view', 'matter.create', 'matter.delete',
   'client.view', 'client.create',
   // Leads
   'leads.view', 'leads.create',

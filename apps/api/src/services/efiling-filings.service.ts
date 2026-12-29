@@ -480,7 +480,7 @@ export const efilingFilingsService = {
     // Every source must belong to this firm.
     for (const d of docs) {
       const owned = d.sourceKind === 'document'
-        ? await sql`select 1 from documents where id::text = ${d.sourceId} and firm_id = ${firmId}::uuid`
+        ? await sql`select 1 from documents where id::text = ${d.sourceId} and firm_id = ${firmId}::uuid and deleted_at is null`
         : await sql`select 1 from draft_renders where id::text = ${d.sourceId} and firm_id = ${firmId}::uuid and pdf_key is not null`;
       if (owned.length === 0) throw new BadRequestError(`"${d.label}" is not a document in your firm (or has no PDF yet).`);
     }
@@ -546,6 +546,7 @@ export const efilingFilingsService = {
       where d.firm_id = ${firmId}::uuid
         and (d.case_id = c.id or (d.case_id is null and d.case_label = c.title))
         and d.storage_key is not null
+        and d.deleted_at is null
         and d.file_mime = 'application/pdf'
       order by d.updated_at desc
       limit 200

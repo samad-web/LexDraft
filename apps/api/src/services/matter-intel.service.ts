@@ -44,6 +44,7 @@ import { CREDIT_COSTS } from '../lib/credit-costs';
 import { withRetry } from '../lib/retry';
 import { extractText, SUPPORTED_NOTE_MIME_TYPES } from '../lib/text-extraction';
 import { storage } from './storage.service';
+import { documentsService } from './documents.service';
 import { auditService } from './audit.service';
 import { jobs } from './jobs.service';
 import { aiUsageService } from './ai-usage.service';
@@ -758,33 +759,72 @@ export const matterIntelService = {
     const existing = await findByHash(input.firmId, input.caseId, hash);
     if (existing) return toMatterDocument(existing);
 
+    const sql = db();
+    if (!sql) throw new Error('Database not configured.');
+
+    // Item 16: a file uploaded here also shows in the case's Documents. A real
+    // case (not a quick study) gets a documents row that points at the SAME
+    // stored file, and the upload is recorded as a pull of that row, so the
+    // documents row owns the file (removing it from Intelligence keeps it).
+    // When the case already holds a document with these exact bytes, that one
+    // is used and nothing new is stored.
+    const [kase] = await sql<Array<{ title: string }>>`
+      select title from cases
+      where id = ${input.caseId}::uuid and firm_id = ${input.firmId}::uuid
+        and kind = 'matter' and deleted_at is null
+      limit 1
+    `;
+    if (kase) {
+      const same = await findSameDocument(input.firmId, input.caseId, input.file.buffer, hash);
+      if (same) return this.ingestExistingMatterDocument({ ...input, documentId: same });
+    }
+
     // Store the bytes. `storage()` is keyed under a matter-scoped path so
     // operators eyeballing buckets can map keys back to a firm + case.
     const storageKey = `matter-intel/${input.firmId}/${input.caseId}/${hash.slice(0, 16)}-${safeFileName(input.file.fileName)}`;
     await storage().putObject({ key: storageKey, body: input.file.buffer, contentType: input.file.mimeType });
 
-    const sql = db();
-    if (!sql) throw new Error('Database not configured.');
+    const doc = kase
+      ? await documentsService.create({
+          name: input.file.fileName,
+          type: 'Case paper',
+          case: kase.title,
+          caseId: input.caseId,
+          updated: 'just now',
+          createdBy: input.userId,
+          storageKey,
+          fileName: input.file.fileName,
+          fileMime: input.file.mimeType,
+          fileSize: input.file.buffer.length,
+        }, input.firmId)
+      : null;
 
-    const [row] = await sql<MatterDocumentRow[]>`
-      insert into matter_documents (
-        firm_id, case_id, ingested_by, source_type, source_document_id,
-        file_name, file_size_bytes, mime_type, storage_ref, content_hash, status
-      ) values (
-        ${input.firmId}::uuid,
-        ${input.caseId}::uuid,
-        ${input.userId}::uuid,
-        'upload',
-        null,
-        ${input.file.fileName},
-        ${input.file.buffer.length},
-        ${input.file.mimeType},
-        ${storageKey},
-        ${hash},
-        'pending'
-      )
-      returning *
-    `;
+    let row: MatterDocumentRow | undefined;
+    try {
+      [row] = await sql<MatterDocumentRow[]>`
+        insert into matter_documents (
+          firm_id, case_id, ingested_by, source_type, source_document_id,
+          file_name, file_size_bytes, mime_type, storage_ref, content_hash, status
+        ) values (
+          ${input.firmId}::uuid,
+          ${input.caseId}::uuid,
+          ${input.userId}::uuid,
+          ${doc ? 'matter_document' : 'upload'},
+          ${doc?.id ?? null},
+          ${input.file.fileName},
+          ${input.file.buffer.length},
+          ${input.file.mimeType},
+          ${storageKey},
+          ${hash},
+          'pending'
+        )
+        returning *
+      `;
+    } catch (err) {
+      // Don't leave a Documents row (or its file) behind for a failed ingest.
+      if (doc?.id) await documentsService.purge(doc.id, input.firmId, { binnedOnly: false }).catch(() => false);
+      throw err;
+    }
     if (!row) throw new Error('Failed to insert matter_documents row.');
 
     void auditService.write({
@@ -827,7 +867,7 @@ export const matterIntelService = {
     }[]>`
       select id, case_id, storage_key, file_name, file_mime, file_size
       from documents
-      where id = ${input.documentId}::uuid and firm_id = ${input.firmId}::uuid
+      where id = ${input.documentId}::uuid and firm_id = ${input.firmId}::uuid and deleted_at is null
       limit 1
     `;
     if (!src) throw new Error('Source document not found in this firm.');
@@ -1102,6 +1142,26 @@ export const matterIntelService = {
     });
   },
 };
+
+/** A live document in this case with exactly these bytes (same size, then
+ *  the same SHA-256), so an upload of a file already in Documents is not
+ *  stored twice. Checks at most a few same-size candidates. */
+async function findSameDocument(firmId: string, caseId: string, body: Buffer, hash: string): Promise<string | null> {
+  const sql = db();
+  if (!sql) return null;
+  const candidates = await sql<Array<{ id: string; storage_key: string }>>`
+    select id, storage_key from documents
+    where firm_id = ${firmId}::uuid and case_id = ${caseId}::uuid and deleted_at is null
+      and storage_key is not null and file_size = ${body.length}
+    order by created_at desc
+    limit 5
+  `;
+  for (const c of candidates) {
+    const obj = await storage().getObject(c.storage_key).catch(() => null);
+    if (obj && sha256(obj.body) === hash) return c.id;
+  }
+  return null;
+}
 
 async function findByHash(firmId: string, caseId: string, hash: string): Promise<MatterDocumentRow | null> {
   const sql = db();

@@ -4,7 +4,7 @@ import crypto from 'node:crypto';
 import type { DocumentRecord, SavedDraft } from '@lexdraft/types';
 import { documentPreviewPdf, ImportError } from '../services/imported-documents.service';
 import { reviewsService } from '../services/reviews.service';
-import { documentsService } from '../services/documents.service';
+import { BIN_DAYS, documentsService } from '../services/documents.service';
 import { draftsService } from '../services/drafts.service';
 import { firmIdForUser } from '../services/tenant';
 import { storage } from '../services/storage.service';
@@ -144,6 +144,58 @@ documentsRouter.get('/case-text', requireFeature('shared.documents'), async (req
     next(err);
   }
 });
+
+// The Bin (migration 0139): deleted documents, restorable for 30 days.
+// Defined BEFORE '/:id' so "bin" isn't matched as an id.
+documentsRouter.get('/bin', requireFeature('shared.documents'), async (req, res, next) => {
+  try {
+    const firmId = await firmIdForUser(req.user?.id);
+    res.json({ items: await documentsService.listBin(firmId), days: BIN_DAYS });
+  } catch (err) {
+    next(err);
+  }
+});
+
+documentsRouter.post(
+  '/:id/restore',
+  requireFeature('drafting.basic'),
+  validate({ params: idParam }),
+  withAudit({ action: 'document.restore', targetType: 'document' }),
+  async (req, res, next) => {
+    try {
+      const firmId = await firmIdForUser(req.user?.id);
+      const ok = await documentsService.restore(strParam(req.params['id']), firmId);
+      if (!ok) {
+        res.status(404).json({ error: 'Document not found in the Bin' });
+        return;
+      }
+      res.status(204).end();
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
+// Delete forever: only a document already in the Bin; removes its file too.
+documentsRouter.delete(
+  '/:id/forever',
+  requireFeature('drafting.basic'),
+  validate({ params: idParam }),
+  withAudit({ action: 'document.purge', targetType: 'document' }),
+  async (req, res, next) => {
+    try {
+      const firmId = await firmIdForUser(req.user?.id);
+      const ok = await documentsService.purge(strParam(req.params['id']), firmId);
+      if (!ok) {
+        res.status(404).json({ error: 'Document not found in the Bin' });
+        return;
+      }
+      res.status(204).end();
+    } catch (err) {
+      next(err);
+    }
+  },
+);
 
 documentsRouter.get('/:id', requireFeature('shared.documents'), validate({ params: idParam }), async (req, res, next) => {
   try {
@@ -300,6 +352,7 @@ documentsRouter.delete(
   async (req, res, next) => {
     try {
       const firmId = await firmIdForUser(req.user?.id);
+      // Moves it to the Bin; DELETE /:id/forever removes it for good.
       const ok = await documentsService.remove(strParam(req.params['id']), firmId);
       if (!ok) {
         res.status(404).json({ error: 'Document not found' });

@@ -11,6 +11,7 @@ import { BadRequestError, NotFoundError, UnprocessableEntityError } from '../lib
 import type { Court } from '../lib/ecourts/types';
 import { casePipelineService, customStagesForFirm, kindForType, snapshotFor } from './case-pipeline.service';
 import { mapEcourtsPurposeToStage } from './ecourts-stage-map';
+import { fileNewOrders } from './ecourts-order-docs.service';
 
 // =============================================================================
 // case-sync.service
@@ -31,7 +32,8 @@ import { mapEcourtsPurposeToStage } from './ecourts-stage-map';
 //
 // We deliberately do NOT touch:
 //   - cases.kind, cases.created_by_user_id, cases.firm_id, cases.id, cases.cnr
-//   - documents (orders are surfaced separately in the UI)
+//   - documents, except that each new court order is filed into the case's
+//     Documents once (ecourts-order-docs.service.ts, after the transaction)
 //   - acts / parties / FIR (no schema for those yet — that's "Phase 2")
 // =============================================================================
 
@@ -49,6 +51,10 @@ export interface SyncOptions {
   /** Court tier — district or high. Falls back to 'DC' which covers most
    *  matters. Callers can override per-call. */
   court?: Court;
+  /** Most new court-order PDFs to download into Documents in this sync
+   *  (default MAX_NEW_ORDERS_PER_SYNC). The batch runs pass 1 so a long order
+   *  history fills in over a few runs instead of slowing every run down. */
+  maxNewOrders?: number;
 }
 
 export interface SyncResult {
@@ -57,6 +63,8 @@ export interface SyncResult {
   hearingsReplaced: number;
   actsReplaced: number;
   partiesReplaced: number;
+  /** New court orders saved into the case's Documents by this sync. */
+  ordersFiled: number;
   side: Side | null;
   /** Surface-only fields the UI may want to show but the DB can't store yet.
    *  (Phase 2 migrated parties / acts / FIR into proper tables; only orders
@@ -299,6 +307,14 @@ export async function syncCaseFromEcourts(
     }
   }
 
+  // 7. File new court orders into the case's Documents (item 10). Outside the
+  //    transaction and best-effort: a PDF that won't download never undoes
+  //    the sync, and is tried again next time.
+  const orders = await fileNewOrders({
+    caseId, firmId, cnr, court: tier, caseTitle: caseRow.title, history,
+    ...(opts.maxNewOrders !== undefined ? { maxNew: opts.maxNewOrders } : {}),
+  });
+
   logger.info(
     {
       caseId, cnr, side,
@@ -306,6 +322,7 @@ export async function syncCaseFromEcourts(
       hearings: hearingsReplaced,
       acts: actsReplaced,
       parties: partiesReplaced,
+      ordersFiled: orders.filed,
     },
     'eCourts sync applied',
   );
@@ -316,6 +333,7 @@ export async function syncCaseFromEcourts(
     hearingsReplaced,
     actsReplaced,
     partiesReplaced,
+    ordersFiled: orders.filed,
     side,
     surfaceOnly: extractSurfaceOnly(history),
   };

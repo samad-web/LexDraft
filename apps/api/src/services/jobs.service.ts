@@ -254,6 +254,14 @@ jobs.register('shareLinks.sweep', async () => {
   logger.info({ swept }, 'shareLinks.sweep complete');
 }, { cron: '15 4 * * *', tz: 'Asia/Kolkata' });
 
+// The documents Bin (migration 0139): anything binned more than 30 days ago
+// is deleted forever, with its stored file. Idempotent (condition-based).
+jobs.register('documents.bin.purge', async () => {
+  const { documentsService } = await import('./documents.service');
+  const purged = await documentsService.purgeExpired();
+  logger.info({ purged }, 'documents.bin.purge complete');
+}, { cron: '30 4 * * *', tz: 'Asia/Kolkata' });
+
 jobs.register('dpdp.purgeExpiredAuditEntries', async () => {
   const { dpdpService } = await import('./dpdp.service');
   const purged = await dpdpService.purgeExpiredAuditEntries();

@@ -749,6 +749,7 @@ casesRouter.post(
           hearingsReplaced:  result.hearingsReplaced,
           actsReplaced:      result.actsReplaced,
           partiesReplaced:   result.partiesReplaced,
+          ordersFiled:       result.ordersFiled,
           sideDetected:      result.side,
           surfaceOnly:       result.surfaceOnly,
         },
@@ -817,9 +818,11 @@ casesRouter.post(
   },
 );
 
+// Deleting a case is its own feature (migration 0139): advocates and admins
+// have it, a Munshi (clerk) does not, though a Munshi can open cases.
 casesRouter.delete(
   '/:id',
-  requireFeature('matter.create'),
+  requireFeature('matter.delete'),
   validate({ params: idParam }),
   withAudit({ action: 'case.delete', targetType: 'case' }),
   async (req, res, next) => {

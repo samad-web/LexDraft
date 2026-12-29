@@ -393,7 +393,7 @@ async function validateAttachments(input: MessageAttachment[] | undefined, firmI
     // Names come from the DB, not the client, so a chip can't be spoofed.
     const rows = a.kind === 'document'
       ? await sql<Array<{ name: string }>>`
-          select name from documents where id = ${a.id}::uuid and firm_id = ${firmId}::uuid limit 1
+          select name from documents where id = ${a.id}::uuid and firm_id = ${firmId}::uuid and deleted_at is null limit 1
         `
       : await sql<Array<{ name: string }>>`
           select title as name from drafts where id = ${a.id}::uuid and firm_id = ${firmId}::uuid limit 1

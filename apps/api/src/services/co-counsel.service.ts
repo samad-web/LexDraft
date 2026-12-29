@@ -494,7 +494,7 @@ export const coCounselService = {
     const rows = await sql<Array<{ id: string; name: string; type: string; updated_label: string; storage_key: string | null }>>`
       select id, name, type, updated_label, storage_key
       from documents
-      where case_id = ${caseId}::uuid
+      where case_id = ${caseId}::uuid and deleted_at is null
       order by created_at desc
     `;
     return rows.map((r) => ({
