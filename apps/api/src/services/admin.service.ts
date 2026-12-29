@@ -38,6 +38,7 @@ import { loadFreePlanSwitches } from './permissions.service';
 import { storageUsageService } from './storage-usage.service';
 import { FREE_PLAN_ENDS_AT, FREE_PLAN_SWITCHES, FREE_STORAGE_LIMIT_BYTES, type FreePlanSwitch } from '../lib/free-plan';
 import { internalFirm, internalFirmReason, internalLists, internalUser } from '../lib/internal-accounts';
+import { dateOnly } from '../lib/date-only';
 
 /** HTTP-aware error for guard-rail failures. The Express error middleware
  *  reads `.status` and forwards it to the client. */
@@ -259,7 +260,7 @@ function rowToUserSummary(r: UserRow): AdminUserSummary {
     planStatus: r.plan_status ?? null,
     freePlan: !!r.free_plan,
     trialEndsAt: r.trial_ends_at ? r.trial_ends_at.toISOString() : null,
-    renewsAt: r.renews_at ? new Date(r.renews_at).toISOString() : null,
+    renewsAt: dateOnly(r.renews_at), // a date column: the day only
     billingCycle: r.billing_cycle ?? null,
     selectedPlan: r.selected_plan ?? null,
     // Tolerates the double-encoded rows from before migration 0142.

@@ -14,6 +14,7 @@ import type {
 import { db } from '../db/client';
 import { logger } from '../logger';
 import { FREE_NOW } from '../lib/paid-now';
+import { dateOnly, istDateOnly } from '../lib/date-only';
 import { internalContact, internalFirm, internalLead, internalLists, internalUser, paidNowReal } from '../lib/internal-accounts';
 import { CHANNEL_LABELS, channelOfCameFrom } from '../lib/traffic-channel';
 import { BOARD_STAGES, CLOSED_STAGES, STAGES } from '../lib/sales/stages';
@@ -169,7 +170,7 @@ const readers: Record<CommandBucketKey, (sql: Sql, endOfToday: Date) => Promise<
     return {
       count: total(paid),
       items: paid.map((r) => ({
-        id: r.id, title: r.name, at: iso(r.renews_at), to: `/admin/firms/${r.id}`,
+        id: r.id, title: r.name, at: dateOnly(r.renews_at), to: `/admin/firms/${r.id}`,
         detail: `${planName(r.selected_plan, r.custom_plan_name, false)} · ${inr(r.mrr)} a month`,
       })),
       extra: freeN ? {
@@ -177,7 +178,7 @@ const readers: Record<CommandBucketKey, (sql: Sql, endOfToday: Date) => Promise<
         count: freeN,
         to: '/admin/complimentary',
         items: free.map((r) => ({
-          id: `free:${r.id}`, title: r.name, at: iso(r.until), to: `/admin/firms/${r.id}`,
+          id: `free:${r.id}`, title: r.name, at: istDateOnly(r.until), to: `/admin/firms/${r.id}`,
           detail: `Free account ends · ${planName(r.selected_plan, r.custom_plan_name, false)}`,
         })),
       } : undefined,
@@ -219,7 +220,7 @@ const readers: Record<CommandBucketKey, (sql: Sql, endOfToday: Date) => Promise<
     return {
       count: total(rows),
       items: rows.map((r) => ({
-        id: r.id, title: r.name, at: iso(r.until), to: `/admin/firms/${r.id}`,
+        id: r.id, title: r.name, at: istDateOnly(r.until), to: `/admin/firms/${r.id}`,
         detail: `${planName(r.selected_plan, r.custom_plan_name, false)} · ${r.until ? 'free until' : 'free, no end date'}`,
       })),
     };

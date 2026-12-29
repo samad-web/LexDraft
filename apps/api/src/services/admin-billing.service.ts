@@ -16,6 +16,7 @@ import type {
 import { db } from '../db/client';
 import { BadRequestError, NotFoundError } from '../lib/errors';
 import { internalFirm, internalLists } from '../lib/internal-accounts';
+import { dateOnly, istDateOnly } from '../lib/date-only';
 import { planName } from './firm360.service';
 
 // ---- event classification --------------------------------------------------
@@ -359,17 +360,17 @@ export const adminBillingService = {
     const lastEndEvent = [...events].reverse().find((e) => ['expired', 'cancelled', 'complimentary_ended'].includes(e.kind));
     if (f.complimentary) {
       const until = f.complimentary_until ? new Date(f.complimentary_until) : null;
-      if (until && until <= now) items.push({ at: until.toISOString(), step: 'ended', label: 'Free access ended (end date reached)', detail: null, amountInr: null, invoice: null, derived: true });
-      else items.push({ at: (until ?? now).toISOString(), step: 'next', label: until ? `Free access ends ${fmtDay(until)}` : 'Free account, no end date', detail: null, amountInr: null, invoice: null, derived: true });
+      if (until && until <= now) items.push({ at: istDateOnly(until)!, step: 'ended', label: 'Free access ended (end date reached)', detail: null, amountInr: null, invoice: null, derived: true });
+      else items.push({ at: until ? istDateOnly(until)! : now.toISOString(), step: 'next', label: until ? `Free access ends ${fmtDay(until)}` : 'Free account, no end date', detail: null, amountInr: null, invoice: null, derived: true });
     } else if (f.free_plan) {
-      if (f.trial_ends_at) items.push({ at: new Date(f.trial_ends_at).toISOString(), step: 'next', label: `Free launch plan until ${fmtDay(new Date(f.trial_ends_at))}`, detail: null, amountInr: null, invoice: null, derived: true });
+      if (f.trial_ends_at) items.push({ at: istDateOnly(f.trial_ends_at)!, step: 'next', label: `Free launch plan until ${fmtDay(new Date(f.trial_ends_at))}`, detail: null, amountInr: null, invoice: null, derived: true });
     } else if (f.plan_status === 'active' && renews) {
       if (renews > now) {
         const soon = renews.getTime() - now.getTime() <= 7 * 86_400_000;
-        items.push({ at: renews.toISOString(), step: 'next', label: `${soon ? 'Renewal due' : 'Paid until'} ${fmtDay(renews)}`, detail: null, amountInr: null, invoice: null, derived: true });
+        items.push({ at: dateOnly(renews)!, step: 'next', label: `${soon ? 'Renewal due' : 'Paid until'} ${fmtDay(renews)}`, detail: null, amountInr: null, invoice: null, derived: true });
       } else if (!lastEndEvent || lastEndEvent.created_at < renews) {
         // One-time order plans end silently: no Razorpay event marks it.
-        items.push({ at: renews.toISOString(), step: 'ended', label: 'Plan ended (not renewed)', detail: null, amountInr: null, invoice: null, derived: true });
+        items.push({ at: dateOnly(renews)!, step: 'ended', label: 'Plan ended (not renewed)', detail: null, amountInr: null, invoice: null, derived: true });
       }
     }
     // Chronological; what comes next always last; equal times keep insertion order.

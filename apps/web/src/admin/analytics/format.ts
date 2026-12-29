@@ -1,4 +1,5 @@
 // Number and date formatting for the admin analytics views (Indian grouping).
+import { fmtWhenDay, isDateOnly } from '../dates';
 
 export const fmtNum = (n: number) => Math.round(n).toLocaleString('en-IN');
 
@@ -51,8 +52,10 @@ export function fmtAgo(iso: string, now = Date.now()): string {
   return `${d} day${d === 1 ? '' : 's'} ago`;
 }
 
-/** ISO → "Today 4:30 pm", "Tomorrow 11:00 am", "31 Dec 3:00 pm" (India time). */
+/** ISO → "Today 4:30 pm", "Tomorrow 11:00 am", "31 Dec 3:00 pm" (India time).
+ *  A date-only "YYYY-MM-DD" (a plan's end day) → "Tomorrow", "1 Jan", no time. */
 export function fmtWhen(iso: string, now = new Date()): string {
+  if (isDateOnly(iso)) return fmtWhenDay(iso, now);
   const opts = { timeZone: 'Asia/Kolkata' } as const;
   const d = new Date(iso);
   const day = (x: Date) => x.toLocaleDateString('en-CA', opts);

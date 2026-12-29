@@ -14,6 +14,7 @@ import { invalidatePlanStatusCache } from './plan-status.service';
 import { subscriptionInvoiceService } from './subscription-invoice.service';
 
 import { FREE_NOW, PAID_NOW } from '../lib/paid-now';
+import { dateOnly } from '../lib/date-only';
 import { internalFirm, internalLists, paidNowReal } from '../lib/internal-accounts';
 
 /** A plan that is paid for and still running (what MRR counts). */
@@ -71,7 +72,7 @@ export const firm360Service = {
         ? { plan: 'complimentary', label: 'Free account (given by DifAi)', firms: r.firms, paidFirms: 0, mrrInr: 0 }
         : { plan: r.free_plan ? 'free_launch' : r.selected_plan ?? 'none', label: planName(r.selected_plan, null, r.free_plan), firms: r.firms, paidFirms: r.paid, mrrInr: r.mrr }),
       complimentaryFirms: mix.filter((r) => r.comp).reduce((n, r) => n + r.firms, 0),
-      endingSoon: ending.map((r) => ({ firmId: r.id, name: r.name, plan: planName(r.selected_plan, r.custom_plan_name, false), renewsAt: r.renews_at.toISOString() })),
+      endingSoon: ending.map((r) => ({ firmId: r.id, name: r.name, plan: planName(r.selected_plan, r.custom_plan_name, false), renewsAt: dateOnly(r.renews_at)! })),
       stuckSignups: stuck.map((r) => ({ firmId: r.id, name: r.name, plan: planName(r.selected_plan, null, false), createdAt: r.created_at.toISOString(), ownerEmail: r.owner_email })),
     };
   },
@@ -186,6 +187,6 @@ export const firm360Service = {
     invalidatePlanStatusCache();
     await auditService.write({ actorUserId: actor.id, actorEmail: actor.email, action: 'firm.plan.extend', targetType: 'firm', targetId: firmId,
       payload: { months, reason, from: out.before.toISOString(), to: out.end.toISOString() } });
-    return { renewsAt: out.end.toISOString() };
+    return { renewsAt: dateOnly(out.end)! }; // a date column: the day only
   },
 };
