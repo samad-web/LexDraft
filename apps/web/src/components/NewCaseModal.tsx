@@ -130,7 +130,9 @@ export function NewCaseModal({ open, onClose, defaultType, prefill }: NewCaseMod
   }, [open]);
   const [stage, setStage] = useState<CaseStage | string>('Filing');
   const [status, setStatus] = useState<CaseStatus>('Active');
-  const [next, setNext] = useState<string>(todayPlus(14));
+  // Blank by default (QA 2026-12-29): a pre-filled date made up a hearing on
+  // every new case, which then showed in the cause list and reminders.
+  const [next, setNext] = useState<string>('');
 
   // ---- eCourts auto-fetch: when the advocate enters a valid 16-char CNR, look
   // the case up on eCourts and pre-fill title / court / next-hearing so they

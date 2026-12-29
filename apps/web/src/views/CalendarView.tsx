@@ -192,10 +192,24 @@ function ViewToggleButton({
   );
 }
 
+/** "10:30", "10:30 AM", "2:15 pm" or blank -> 24-hour hh/mm (10:00 when unreadable).
+ *  Stored hearing times use both forms; "10:30 AM" crashed Export ICS. */
+export function icsTime(time: string | null | undefined): { hh: string; mm: string } {
+  const m = /^\s*(\d{1,2})(?::(\d{2}))?\s*([ap]\.?m\.?)?\s*$/i.exec(time ?? '');
+  if (!m) return { hh: '10', mm: '00' };
+  let h = Number(m[1]);
+  const min = Number(m[2] ?? '0');
+  const ap = m[3]?.toLowerCase().replace(/\./g, '');
+  if (ap === 'pm' && h < 12) h += 12;
+  if (ap === 'am' && h === 12) h = 0;
+  if (h > 23 || min > 59) return { hh: '10', mm: '00' };
+  return { hh: String(h).padStart(2, '0'), mm: String(min).padStart(2, '0') };
+}
+
 function exportEvents(all: CalendarHearing[]): IcsEvent[] {
-  return all.map((h, i) => {
-    const [hh = '10', mm = '00'] = (h.time || '10:00').split(':');
-    const start = new Date(`${h.date}T${hh.padStart(2, '0')}:${mm.padStart(2, '0')}:00`);
+  return all.filter((h) => /^\d{4}-\d{2}-\d{2}$/.test(h.date ?? '')).map((h, i) => {
+    const { hh, mm } = icsTime(h.time);
+    const start = new Date(`${h.date}T${hh}:${mm}:00`);
     const end = new Date(start.getTime() + 60 * 60 * 1000);
     return {
       uid: h.id ?? `hearing-${h.date}-${i}`,

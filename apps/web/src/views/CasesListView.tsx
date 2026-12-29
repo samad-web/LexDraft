@@ -294,7 +294,7 @@ export function CasesListView({ onOpen }: CasesListViewProps) {
           <div className="cs-banner-text">
             <div className="cs-banner-title">Matters to connect to eCourts</div>
             <p>
-              {stats.all.length === 0 && !isLoading
+              {stats.all.length === 0 && !isLoading && !isError
                 ? 'Every live matter is connected to eCourts.'
                 : 'These matters have no CNR, are waiting for eCourts, or their CNR wasn\'t found. Open one to connect it; you\'ll come back here for the next.'}
             </p>
@@ -318,8 +318,8 @@ export function CasesListView({ onOpen }: CasesListViewProps) {
                   <span className="cs-stat-icon"><Icon name={t.icon} size={15} /></span>
                   <span className="cs-stat-text">{t.label}</span>
                 </span>
-                <span className="cs-stat-value">{isLoading ? '…' : t.value}</span>
-                <span className="cs-stat-note">{isLoading ? ' ' : t.note}</span>
+                <span className="cs-stat-value">{isLoading ? '…' : isError ? '–' : t.value}</span>
+                <span className="cs-stat-note">{isLoading || isError ? ' ' : t.note}</span>
               </button>
             );
           })}
