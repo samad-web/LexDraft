@@ -18,7 +18,11 @@ export type SalesAccountType = 'advocate' | 'chambers' | 'firm' | 'student';
 
 export type SalesTrigger =
   | 'LEAD_CREATED' | 'STAGE_CHANGED' | 'TEMPERATURE_CHANGED' | 'MESSAGE_RECEIVED' | 'APPOINTMENT_BOOKED'
-  | 'APPOINTMENT_REMINDER' | 'NO_RESPONSE';
+  | 'APPOINTMENT_REMINDER' | 'NO_RESPONSE'
+  // Nurture v2 (whatsapp-nurture-v2.md): an account owner signed up (after the
+  // 30-minute settle, so onboarding has set the account type), opened checkout
+  // without paying, or missed a booked demo call.
+  | 'SIGNED_UP' | 'CHECKOUT_STARTED' | 'DEMO_MISSED';
 
 export type ConditionOp = 'eq' | 'neq' | 'gte' | 'lte' | 'in';
 export interface SalesCondition {
@@ -34,7 +38,9 @@ export type SalesAction =
   | { type: 'CREATE_TASK'; title: string; dueInHours: number; priority?: TaskPriority }
   | { type: 'NOTIFY_ASSIGNEE'; title: string }
   | { type: 'NOTIFY_MANAGERS'; title: string }
-  | { type: 'SET_FOLLOW_UP'; inHours: number };
+  | { type: 'SET_FOLLOW_UP'; inHours: number }
+  /** Nurture v2: record (or withdraw) the lead's WhatsApp tips consent, e.g. on a "Yes, send tips" tap. */
+  | { type: 'SET_WHATSAPP_CONSENT'; granted: boolean; source: string };
 
 /** Flows can also change the lead (through moveStage, with a depth limit). */
 export type FlowAction =
@@ -213,6 +219,15 @@ export interface AutomationRuleInput {
 
 // ---- message templates ---------------------------------------------------
 
+/** MARKETING needs the lead's WhatsApp consent; UTILITY is about their own demo, order or account. */
+export type SalesTemplateCategory = 'MARKETING' | 'UTILITY';
+export type SalesTemplateButton =
+  | { type: 'QUICK_REPLY'; text: string }
+  | { type: 'URL'; text: string; url: string }
+  | { type: 'PHONE_NUMBER'; text: string; phone: string };
+/** Meta review state as Wasi reports it (null = never submitted from DifAi). */
+export type WasiApprovalStatus = 'pending' | 'approved' | 'rejected' | 'paused' | 'disabled';
+
 export interface SalesTemplate {
   id: string;
   key: string;
@@ -223,6 +238,21 @@ export interface SalesTemplate {
   wasiTemplate: string | null;
   active: boolean;
   updatedAt: string;
+  // Nurture v2 (migration 0146). Older rows: category null = treated as MARKETING.
+  category?: SalesTemplateCategory | null;
+  footer?: string | null;
+  buttons?: SalesTemplateButton[];
+  /** Sample value for each {{variable}}, sent to Meta for review. */
+  samples?: Record<string, string>;
+  headerType?: 'NONE' | 'VIDEO' | 'DOCUMENT' | 'IMAGE';
+  /** platform_settings.sales_media key of the header file (videos, sample PDF). */
+  headerMediaKey?: string | null;
+  wasiStatus?: WasiApprovalStatus | null;
+  /** Category Meta actually gave it (may differ from `category`). */
+  wasiCategory?: string | null;
+  wasiReason?: string | null;
+  wasiSubmittedAt?: string | null;
+  wasiStatusAt?: string | null;
 }
 
 export interface SalesTemplateInput {
@@ -269,6 +299,15 @@ export interface FlowMessageData {
   text?: string | null;
   /** Up to 3 reply buttons, 20 characters each (24-hour window only). */
   buttons: string[];
+  /**
+   * Nurture v2: when the message may go out (IST). 'instant' = 07:30-23:30, for
+   * an answer to the lead's own action; 'evening' = 19:00-20:45 Mon-Sat, the
+   * after-court slot for scheduled marketing; 'utility' = 09:00-21:00.
+   * Unset = the old rule (anything but 21:00-09:00).
+   */
+  window?: 'instant' | 'evening' | 'utility';
+  /** Nurture v2: what to do when the message can't go (cap reached, template not approved, no consent). Default 'stop'. */
+  onSendFail?: 'stop' | 'skip';
 }
 export interface FlowWaitData { minutes: number }
 export interface FlowWaitReplyData {
@@ -309,6 +348,17 @@ export interface FlowGraph {
 export interface FlowSettings {
   /** A run stops when the lead reaches one of these stages. */
   stopStages: SalesStage[];
+  /**
+   * Nurture v2: flows sharing a group run one at a time per lead. A flow with a
+   * lower `priority` number wins: starting it stops the others' live runs, and
+   * a flow can't start while a higher-priority one in its group is live.
+   */
+  exclusiveGroup?: string;
+  priority?: number;
+  /** Nurture v2: a reply the run did not ask for pauses it this long (hours) instead of ending it. Default: off (old behaviour). */
+  pauseOnReplyHours?: number;
+  /** Nurture v2: these triggers stop this flow's live runs for the lead (e.g. APPOINTMENT_BOOKED stops "Not paid"). */
+  stopOnTriggers?: SalesTrigger[];
 }
 
 export interface WaFlow {
