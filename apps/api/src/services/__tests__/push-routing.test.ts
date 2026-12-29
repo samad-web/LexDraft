@@ -63,18 +63,37 @@ describe('push routing by platform', () => {
     expect(channelFor('something-else')).toBe('web');
   });
 
-  it('one notice fans out to web + FCM + APNs with the same title, body and page', async () => {
+  it('one notice fans out to web + FCM + APNs with the same (lock-screen safe) title, body and page', async () => {
     Object.assign(env, { VAPID_PUBLIC_KEY: 'BPub-test-key', VAPID_PRIVATE_KEY: 'priv-test-key' });
     h.subs = [
       { id: '1', endpoint: 'https://push.example/web-1', p256dh: 'k', auth: 'a', kind: 'web' },
       { id: '2', endpoint: 'fcm-token-1', p256dh: '', auth: '', kind: 'fcm' },
       { id: '3', endpoint: IOS_TOKEN, p256dh: '', auth: '', kind: 'apns' },
     ];
-    const sent = await pushService.sendToUser(USER, { title: 'Hearing tomorrow', body: 'Court 4', view: 'cases', tag: 't1' });
+    const sent = await pushService.sendToUser(USER, { title: 'Case ready: ABC v. XYZ', body: 'Client ABC, Court 4', view: 'cases/123', tag: 't1' });
     expect(sent).toBe(3);
     expect(h.web).toEqual(['https://push.example/web-1']);
     expect(h.fcm).toEqual(['fcm-token-1']);
-    expect(h.apns).toEqual([{ token: IOS_TOKEN, msg: { title: 'Hearing tomorrow', body: 'Court 4', url: '/app/cases', tag: 't1' } }]);
+    expect(h.apns).toEqual([{ token: IOS_TOKEN, msg: { title: 'Case update', body: 'A case has an update. Open DifAi to see it.', url: '/app/cases/123', tag: 't1' } }]);
+  });
+
+  it('no party, client or case text ever reaches a phone screen (owner decision 2026-12-29)', async () => {
+    h.subs = [{ id: '3', endpoint: IOS_TOKEN, p256dh: '', auth: '', kind: 'apns' }];
+    const views = ['cases/9', 'ecourts?cnr=TNCH010012342025', 'causelist', 'diary', 'limitation', 'tasks', 'review', 'efiling', 'co-counsel', 'billing', 'settings', 'admin', undefined, 'something-new'];
+    for (const view of views) {
+      await pushService.sendToUser(USER, { title: 'Bail hearing: ABC v. XYZ', body: 'Client Mr. ABC, FIR 12/2025', view });
+    }
+    expect(h.apns).toHaveLength(views.length);
+    for (const { msg } of h.apns as Array<{ msg: { title: string; body: string } }>) {
+      expect(`${msg.title} ${msg.body}`).not.toMatch(/ABC|XYZ|Bail|FIR|Client Mr/);
+      expect(msg.body).toMatch(/Open DifAi/);
+    }
+  });
+
+  it('only the test notification (reveal) shows its own text', async () => {
+    h.subs = [{ id: '3', endpoint: IOS_TOKEN, p256dh: '', auth: '', kind: 'apns' }];
+    await pushService.sendToUser(USER, { title: 'DifAi test notification', body: 'Notifications are working on this device.', view: 'settings', reveal: true });
+    expect(h.apns).toEqual([{ token: IOS_TOKEN, msg: expect.objectContaining({ title: 'DifAi test notification', body: 'Notifications are working on this device.' }) }]);
   });
 
   it('an iPhone Apple reports gone is deleted; a failure keeps it', async () => {

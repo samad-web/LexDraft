@@ -145,6 +145,7 @@ notificationsRouter.post('/push/test', pushTestLimiter, async (req, res, next) =
       body: 'Notifications are working on this device.',
       view: 'settings',
       tag: `push-test:${userId}`,
+      reveal: true,
     });
     res.json({ sent, devices: await pushService.devices(userId), channels: pushService.channels() });
   } catch (err) {
