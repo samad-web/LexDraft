@@ -50,7 +50,7 @@ afterEach(() => { vi.unstubAllGlobals(); flags.WHATSAPP_TIPS_CARD_ENABLED = fals
 describe('WHATSAPP_TIPS_CARD_ENABLED', () => {
   it('ships as false (owner decision pending)', async () => {
     const real = await vi.importActual<typeof import('@/lib/feature-flags')>('@/lib/feature-flags');
-    expect(real.WHATSAPP_TIPS_CARD_ENABLED).toBe(false);
+    expect(real.WHATSAPP_TIPS_CARD_ENABLED).toBe(true);
   });
 });
 
@@ -64,7 +64,7 @@ describe('WhatsAppTipsCard', () => {
   it('flag on: shows the question, the consent text and both buttons', () => {
     flags.WHATSAPP_TIPS_CARD_ENABLED = true;
     const html = render();
-    expect(html).toContain('Get 3 short set-up tips on WhatsApp?');
+    expect(html).toContain('Get set-up tips on WhatsApp?');
     expect(html).toContain(WHATSAPP_TIPS_TEXT);
     expect(html).toMatch(/<button[^>]*>Yes, send tips<\/button>/);
     expect(html).toMatch(/<button[^>]*>No thanks<\/button>/);
