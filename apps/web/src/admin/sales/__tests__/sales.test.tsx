@@ -33,18 +33,20 @@ describe('pipeline board', () => {
   const html = render(<Board columns={columns()} meta={meta} mine={false} onOpen={() => undefined} />);
 
   it('has one column per board stage, named from meta, with count and value', () => {
-    for (const s of meta.boardStages) expect(html).toContain(`aria-label="${meta.stages.find((x) => x.key === s)!.label}"`);
-    expect(html).not.toContain('aria-label="Disqualified"');
-    expect(html).toContain('Fresh (7)');
+    for (const s of meta.boardStages) expect(html).toContain(`aria-label="${meta.stages.find((x) => x.key === s)!.label}, `);
+    expect(html).not.toContain('aria-label="Disqualified');
+    expect(html).toContain('aria-label="Fresh, 7 leads"');
+    expect(html).toContain('<h2>Fresh</h2><span class="count">7</span>');
     expect(html).toContain(`${money(12500)} a month`);
+    expect(html).toContain('No leads here');
   });
 
   it('cards show name, code · city, temperature, account type and value, plus a stage select', () => {
     expect(html).toContain('Lead 1');
     expect(html).toContain('LD-1 · Chennai');
-    expect(html).toContain('>LD-2<');
-    expect(html).toContain('>Hot<');
-    expect(html).toContain('>Advocate<');
+    expect(html).toContain('>LD-2 · Advocate<');
+    expect(html).toContain('data-temp="HOT">Hot<');
+    expect(html).toContain('LD-1 · Chennai · Advocate');
     expect(html).toContain(money(2499));
     expect(html).toContain('aria-label="Move Lead 1 to"');
     expect(html).toContain('>Spoke to</option>');

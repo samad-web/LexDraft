@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type {
-  AutomationRule, AutomationRuleInput, FlowGraph, FlowRunSummary, FlowSettings, FlowStepRecord, SalesBoardColumn, SalesLead,
-  SalesLeadDetail, SalesLeadInput, SalesLeadPatch, SalesMeta, SalesNotification, SalesSettings, SalesStage, SalesTask,
+  AutomationRule, AutomationRuleInput, FlowGraph, FlowRunSummary, FlowSettings, FlowStepRecord, SalesBoardColumn, SalesCallOutcome, SalesLead,
+  SalesLeadDetail, SalesLeadInput, SalesLeadList, SalesLeadListQuery, SalesLeadPatch, SalesMessagePreview, SalesMeta, SalesNotification, SalesSettings, SalesStage, SalesTask,
   SalesTemplate, SalesTemplateInput, WaFlow, WaFlowInput, WasiTemplateInfo,
 } from '@lexdraft/types';
 import { api } from '@/lib/api';
@@ -24,7 +24,11 @@ export const salesApi = {
   deleteLead: (id: string) => api.delete<void>(`${B}/leads/${id}`),
   moveStage: (id: string, body: { stage: SalesStage; lostReason?: string | null; dealValue?: number | null }) =>
     api.post<SalesLead>(`${B}/leads/${id}/stage`, body),
-  logContact: (id: string, note: string) => api.post<SalesLead>(`${B}/leads/${id}/contact`, { note }),
+  logContact: (id: string, note: string, more: { outcome?: SalesCallOutcome; nextFollowUpAt?: string | null } = {}) =>
+    api.post<SalesLead>(`${B}/leads/${id}/contact`, { note, ...more }),
+  leadList: (q: SalesLeadListQuery) => api.get<SalesLeadList>(`${B}/lead-list`, q as Record<string, unknown>),
+  preview: (id: string, body: { templateKey?: string | null; text?: string | null }) => api.post<SalesMessagePreview>(`${B}/leads/${id}/preview`, body),
+  sentByHand: (id: string, body: { body: string; templateKey?: string | null }) => api.post<SalesLead>(`${B}/leads/${id}/sent-by-hand`, body),
   addNote: (id: string, note: string) => api.post<void>(`${B}/leads/${id}/notes`, { note }),
   sendMessage: (id: string, body: { templateKey?: string | null; text?: string | null }) =>
     api.post<{ status: string }>(`${B}/leads/${id}/messages`, body),
@@ -50,6 +54,10 @@ export const salesApi = {
   updateTemplate: (id: string, patch: Partial<Omit<SalesTemplateInput, 'key'>>) => api.patch<SalesTemplate>(`${B}/templates/${id}`, patch),
   deleteTemplate: (id: string) => api.delete<void>(`${B}/templates/${id}`),
   testTemplate: (id: string, body: { phone: string; asWasiTemplate: boolean }) => api.post<{ body: string }>(`${B}/templates/${id}/test`, body),
+  /** Sends the template to Meta for approval through Wasi (the nurture v2 work adds this endpoint). */
+  submitApproval: (id: string) => api.post<SalesTemplate>(`${B}/templates/${id}/submit-approval`),
+  /** Reads the template's Meta status again from Wasi (the nurture v2 work adds this endpoint). */
+  approvalStatus: (id: string) => api.get<SalesTemplate>(`${B}/templates/${id}/approval-status`),
 
   flows: () => api.get<WaFlow[]>(`${B}/flows`),
   flow: (id: string) => api.get<WaFlow>(`${B}/flows/${id}`),
@@ -69,6 +77,9 @@ export const salesKeys = {
   board: (mine: boolean) => [...ROOT, 'board', mine] as const,
   boardAll: [...ROOT, 'board'] as const,
   search: (q: string) => [...ROOT, 'search', q] as const,
+  list: (q: SalesLeadListQuery) => [...ROOT, 'list', q] as const,
+  listAll: [...ROOT, 'list'] as const,
+  preview: (id: string, key: string) => [...ROOT, 'preview', id, key] as const,
   lead: (id: string) => [...ROOT, 'lead', id] as const,
   leadAll: [...ROOT, 'lead'] as const,
   tasks: (mine: boolean, done: boolean) => [...ROOT, 'tasks', mine, done] as const,
@@ -83,6 +94,9 @@ export const salesKeys = {
   flows: [...ROOT, 'flows'] as const,
   flow: (id: string) => [...ROOT, 'flow', id] as const,
 };
+
+/** True when the server has no such endpoint yet (404). */
+export const isNotFound = (err: unknown) => (err as { response?: { status?: number } })?.response?.status === 404;
 
 /** Error text the API sent ({ error }), else a fallback. */
 export const errorText = (err: unknown, fallback = 'Something went wrong') =>
@@ -99,6 +113,15 @@ export const useSalesSettings = () => useQuery({ queryKey: salesKeys.settings, q
 export const useBoard = (mine: boolean) => useQuery({ queryKey: salesKeys.board(mine), queryFn: () => salesApi.board(mine), refetchInterval: 60_000 });
 export const useLeadSearch = (q: string) =>
   useQuery({ queryKey: salesKeys.search(q), queryFn: () => salesApi.search(q), enabled: q.trim().length >= 2 });
+export const useLeadList = (q: SalesLeadListQuery) =>
+  useQuery({ queryKey: salesKeys.list(q), queryFn: () => salesApi.leadList(q), placeholderData: (prev) => prev, refetchInterval: 60_000 });
+/** A template or own words filled in for the lead, with the reason Send now is off (24-hour rule). */
+export const useMessagePreview = (leadId: string, input: { templateKey?: string | null; text?: string | null }, enabled: boolean) =>
+  useQuery({
+    queryKey: salesKeys.preview(leadId, input.templateKey ? `t:${input.templateKey}` : `x:${input.text ?? ''}`),
+    queryFn: () => salesApi.preview(leadId, input),
+    enabled, staleTime: 30_000, retry: false,
+  });
 export const useLead = (id: string | null) =>
   useQuery({ queryKey: salesKeys.lead(id ?? ''), queryFn: () => salesApi.lead(id!), enabled: !!id });
 export const useTasks = (mine: boolean, done = false) =>
@@ -125,4 +148,4 @@ export function useSalesMutation<TVars, TOut>(fn: (v: TVars) => Promise<TOut>, i
 }
 
 /** Everything that shows a lead: the board, search results, the open lead, tasks. */
-export const LEAD_VIEWS = [salesKeys.boardAll, salesKeys.leadAll, [...ROOT, 'search'], salesKeys.tasksAll, salesKeys.runsAll] as const;
+export const LEAD_VIEWS = [salesKeys.boardAll, salesKeys.leadAll, [...ROOT, 'search'], salesKeys.listAll, salesKeys.tasksAll, salesKeys.runsAll] as const;

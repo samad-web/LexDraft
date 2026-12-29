@@ -1,46 +1,66 @@
-// admin-v3-shell.md AC: the menu shows the groups, every item has a route, labels read "Group · Page".
+// admin-v3-shell.md + admin-command-center.md: the menu reads like a product,
+// every item has a route (or is waiting on another branch), titles are plain.
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { ADMIN_NAV_GROUPS, adminLabelFor } from '../nav';
+import { ADMIN_NAV_GROUPS, ADMIN_PENDING_ROUTES, adminLabelFor, adminPageFor } from '../nav';
 
 const appSource = readFileSync(resolve(__dirname, '../../App.tsx'), 'utf8');
+const items = ADMIN_NAV_GROUPS.flatMap((g) => g.items);
 
-describe('admin-v3 A1: admin menu', () => {
-  it('groups items under Insights, Clients & users, Sales, Operations, Configuration', () => {
-    expect(ADMIN_NAV_GROUPS.map((g) => g.title)).toEqual(['Insights', 'Clients & users', 'Sales', 'Operations', 'Configuration']);
+describe('admin menu', () => {
+  it('groups: Insights, Leads & sales, Clients, Operations, Configuration', () => {
+    expect(ADMIN_NAV_GROUPS.map((g) => g.title)).toEqual(['Insights', 'Leads & sales', 'Clients', 'Operations', 'Configuration']);
   });
 
-  it('never links to a page without a route', () => {
-    for (const item of ADMIN_NAV_GROUPS.flatMap((g) => g.items)) {
+  it('starts with Overview, Live users, Traffic & sources', () => {
+    expect(ADMIN_NAV_GROUPS[0]!.items.map((i) => i.label)).toEqual(['Overview', 'Live users', 'Traffic & sources', 'AI usage']);
+  });
+
+  it('has Leads and Free accounts', () => {
+    expect(items.find((i) => i.to === '/admin/sales/leads')?.label).toBe('Leads');
+    expect(items.find((i) => i.to === '/admin/complimentary')?.label).toBe('Free accounts');
+  });
+
+  it('never links to a page without a route, except pages on their way from another branch', () => {
+    for (const item of items) {
       if (item.to === '/admin') continue;
       const sub = item.to.replace('/admin/', '');
-      expect(appSource, `${item.to} has no <Route>`).toContain(`path="${sub}"`);
+      const routed = appSource.includes(`path="${sub}"`);
+      if (ADMIN_PENDING_ROUTES.includes(item.to)) continue;
+      expect(routed, `${item.to} has no <Route>`).toBe(true);
     }
   });
 
+  it('pending entries are real menu items (drop them from the list once routed)', () => {
+    for (const p of ADMIN_PENDING_ROUTES) expect(items.some((i) => i.to === p)).toBe(true);
+  });
+
   it('has unique ids and paths', () => {
-    const items = ADMIN_NAV_GROUPS.flatMap((g) => g.items);
     expect(new Set(items.map((i) => i.id)).size).toBe(items.length);
     expect(new Set(items.map((i) => i.to)).size).toBe(items.length);
   });
 
   it.each([
-    ['/admin', 'Insights · Overview'],
-    ['/admin/', 'Insights · Overview'],
-    ['/admin/firms', 'Clients & users · Firms'],
-    ['/admin/firms/0b6a6c1e-0000-4000-8000-000000000000', 'Clients & users · Firm detail'],
-    ['/admin/errors', 'Operations · Error log'],
-    ['/admin/sales', 'Sales · Pipeline'],
-    ['/admin/sales/tasks', 'Sales · Tasks'],
-    ['/admin/sales/wireflow', 'Sales · Wireflow'],
-    ['/admin/sales/flows', 'Sales · WhatsApp flows'],
-    ['/admin/sales/flows/0b6a6c1e-0000-4000-8000-000000000000', 'Sales · WhatsApp flow detail'],
-    ['/admin/sales/templates', 'Sales · Message templates'],
-    ['/admin/templates', 'Configuration · Templates'],
-    ['/admin/demo-requests', 'Clients & users · Demo requests'],
-    ['/admin/unknown', 'Platform admin'],
-  ])('%s → %s', (path, label) => {
-    expect(adminLabelFor(path)).toBe(label);
+    ['/admin', 'Insights', 'Overview'],
+    ['/admin/', 'Insights', 'Overview'],
+    ['/admin/live', 'Insights', 'Live users'],
+    ['/admin/traffic', 'Insights', 'Traffic & sources'],
+    ['/admin/firms', 'Clients', 'Firms'],
+    ['/admin/firms/0b6a6c1e-0000-4000-8000-000000000000', 'Clients', 'Firm detail'],
+    ['/admin/errors', 'Operations', 'Error log'],
+    ['/admin/sales', 'Leads & sales', 'Pipeline'],
+    ['/admin/sales/leads', 'Leads & sales', 'Leads'],
+    ['/admin/sales/tasks', 'Leads & sales', 'Tasks'],
+    ['/admin/sales/flows/0b6a6c1e-0000-4000-8000-000000000000', 'Leads & sales', 'WhatsApp flow detail'],
+    ['/admin/complimentary', 'Clients', 'Free accounts'],
+    ['/admin/unknown', 'Platform admin', 'Admin console'],
+  ])('%s → %s / %s', (path, group, title) => {
+    expect(adminPageFor(path)).toMatchObject({ group, title });
+  });
+
+  it('label keeps the "Group · Page" form', () => {
+    expect(adminLabelFor('/admin/demo-requests')).toBe('Clients · Demo requests');
+    expect(adminLabelFor('/admin/nope')).toBe('Platform admin');
   });
 });

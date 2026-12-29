@@ -40,7 +40,7 @@ export const templates: SalesTemplate[] = [
 
 export const card = (id: string, stage: SalesStage, extra: Partial<SalesLeadCard> = {}): SalesLeadCard => ({
   id, code: `LD-${id}`, name: `Lead ${id}`, city: 'Chennai', stage, temperature: 'WARM', source: 'SIGNUP', accountType: 'advocate',
-  value: 999, assignedToId: null, nextFollowUpAt: null, lastContactAt: null, ...extra,
+  value: 999, assignedToId: null, nextFollowUpAt: null, lastContactAt: null, channel: null, ...extra,
 });
 
 export const columns = (): SalesBoardColumn[] => meta.boardStages.map((stage) => {

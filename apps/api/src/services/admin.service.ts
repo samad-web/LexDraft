@@ -25,6 +25,7 @@ import type {
   UserStatus,
 } from '@lexdraft/types';
 import { db } from '../db/client';
+import { storedCameFrom } from '../lib/came-from';
 import { auditService } from './audit.service';
 import { aiUsageReportService } from './ai-usage-report.service';
 import { PAID_NOW, planName } from './firm360.service';
@@ -243,7 +244,8 @@ function rowToUserSummary(r: UserRow): AdminUserSummary {
     renewsAt: r.renews_at ? new Date(r.renews_at).toISOString() : null,
     billingCycle: r.billing_cycle ?? null,
     selectedPlan: r.selected_plan ?? null,
-    cameFrom: r.came_from ?? null,
+    // Tolerates the double-encoded rows from before migration 0142.
+    cameFrom: storedCameFrom(r.came_from),
     idDocumentType: r.id_document_type ?? null,
     idDocumentNumber: r.id_document_number ?? null,
     hasIdDocument: !!r.has_id_document,

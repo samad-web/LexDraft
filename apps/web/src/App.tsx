@@ -3,6 +3,7 @@ import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-
 import { CreditsLowBanner } from '@/components/CreditsLowBanner';
 import { useEffect, useLayoutEffect, lazy, Suspense } from 'react';
 import { clarityRoute } from '@/lib/clarity';
+import { useTrack } from '@/lib/track';
 import { useQuery } from '@tanstack/react-query';
 import { Capacitor } from '@capacitor/core';
 import type { User } from '@lexdraft/types';
@@ -117,10 +118,12 @@ const AuditLogView = lazy(() => import('@/admin/views/AuditLogView').then((m) =>
 const TemplatesView = lazy(() => import('@/admin/views/TemplatesView').then((m) => ({ default: m.TemplatesView })));
 const FreePlanView = lazy(() => import('@/admin/views/FreePlanView').then((m) => ({ default: m.FreePlanView })));
 const AdminBillingView = lazy(() => import('@/admin/views/BillingView').then((m) => ({ default: m.BillingView })));
+const ComplimentaryView = lazy(() => import('@/admin/views/ComplimentaryView').then((m) => ({ default: m.ComplimentaryView })));
 const ErrorLogView = lazy(() => import('@/admin/views/ErrorLogView').then((m) => ({ default: m.ErrorLogView })));
 const TeamView = lazy(() => import('@/admin/views/TeamView').then((m) => ({ default: m.TeamView })));
 const SalesBoardView = lazy(() => import('@/admin/views/sales/SalesBoardView').then((m) => ({ default: m.SalesBoardView })));
 const SalesTasksView = lazy(() => import('@/admin/views/sales/SalesTasksView'));
+const SalesLeadsView = lazy(() => import('@/admin/views/sales/SalesLeadsView'));
 const AutomationsView = lazy(() => import('@/admin/views/sales/AutomationsView'));
 const FlowsView = lazy(() => import('@/admin/views/sales/FlowsView'));
 // @xyflow/react loads only with this page.
@@ -128,6 +131,8 @@ const FlowEditorView = lazy(() => import('@/admin/views/sales/FlowEditorView'));
 const SalesTemplatesView = lazy(() => import('@/admin/views/sales/SalesTemplatesView'));
 const WireflowView = lazy(() => import('@/admin/views/sales/WireflowView'));
 const DemoRequestsView = lazy(() => import('@/admin/views/DemoRequestsView').then((m) => ({ default: m.DemoRequestsView })));
+const AdminTrafficView = lazy(() => import('@/admin/views/TrafficView').then((m) => ({ default: m.TrafficView })));
+const AdminLiveView = lazy(() => import('@/admin/views/LiveView').then((m) => ({ default: m.LiveView })));
 import { ImpersonationBanner } from '@/admin/ImpersonationBanner';
 import { ProductTour } from '@/components/tour/ProductTour';
 import { ComingSoon } from '@/components/ComingSoon';
@@ -167,6 +172,7 @@ export function App() {
   useLayoutEffect(() => {
     clarityRoute(location.pathname);
   }, [location.pathname]);
+  useTrack(location.pathname); // first-party analytics: page views + signed-in heartbeat (admin-analytics.md)
 
   // Shared loading screens while a code-split route chunk downloads:
   // full-screen outside the app shell, content-column inside it.
@@ -336,12 +342,14 @@ export function App() {
               <Route path="users" element={<AdminUsersView />} />
               <Route path="free-plan" element={<FreePlanView />} />
               <Route path="billing" element={<AdminBillingView />} />
+              <Route path="complimentary" element={<ComplimentaryView />} />
               <Route path="ai-usage" element={<AiUsageView />} />
               <Route path="audit" element={<AuditLogView />} />
               <Route path="templates" element={<TemplatesView />} />
               <Route path="errors" element={<ErrorLogView />} />
               <Route path="team" element={<TeamView />} />
               <Route path="sales" element={<SalesBoardView />} />
+              <Route path="sales/leads" element={<SalesLeadsView />} />
               <Route path="sales/tasks" element={<SalesTasksView />} />
               <Route path="sales/automations" element={<AutomationsView />} />
               <Route path="sales/flows" element={<FlowsView />} />
@@ -349,6 +357,8 @@ export function App() {
               <Route path="sales/templates" element={<SalesTemplatesView />} />
               <Route path="sales/wireflow" element={<WireflowView />} />
               <Route path="demo-requests" element={<DemoRequestsView />} />
+              <Route path="traffic" element={<AdminTrafficView />} />
+              <Route path="live" element={<AdminLiveView />} />
             </Route>
             <Route path="*" element={<Navigate to="/admin" replace />} />
           </Routes>

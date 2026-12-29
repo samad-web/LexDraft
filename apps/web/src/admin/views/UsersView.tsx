@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { Select, Skeleton } from '@lexdraft/ui';
 import type { AdminUserSummary, UserStatus } from '@lexdraft/types';
@@ -146,7 +146,9 @@ async function openIdDocument(userId: string): Promise<void> {
 
 export function UsersView() {
   const navigate = useNavigate();
-  const [q, setQ] = useState('');
+  // ?q= prefills the search (links from Live users and the Overview).
+  const [params] = useSearchParams();
+  const [q, setQ] = useState(() => params.get('q') ?? '');
   const [status, setStatus] = useState<UserStatus | ''>('');
   const [typeFilter, setTypeFilter] = useState<TypeFilter>('');
   const [sort, setSort] = useState<SortKey>('newest');

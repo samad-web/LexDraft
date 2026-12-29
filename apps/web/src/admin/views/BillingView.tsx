@@ -1,50 +1,41 @@
-import { PLAN_NAME } from '@/components/PlanCards';
 import { useMemo, useState } from 'react';
-import { Select, Skeleton } from '@lexdraft/ui';
-import type { AdminBillingEvent, BillingEventKind } from '@lexdraft/types';
-import { useAdminBilling, useAdminInvoices } from '../queries';
+import { Link } from 'react-router-dom';
+import { Badge, DatePicker, Select, Skeleton, type BadgeTone } from '@lexdraft/ui';
+import type { AdminBillingActivityRow, BillingActivityStatus } from '@lexdraft/types';
+import { useAdminBilling } from '../queries';
 import { adminApi } from '../api';
+import { fmtDay, fmtWhen, inr, istDay, useBillingActivity, useBillingInvoices } from '../billing-queries';
 
 // =============================================================================
-// Billing - self-serve plan sign-ups and payments (Razorpay). The rows
-// worth acting on are checkouts that never turned into a payment: the owner's
-// WhatsApp number is one click away.
+// Billing - plans and payments in the order they happen (razorpay-billing.md,
+// "Admin billing page"):
+//   Signed up → Plan chosen → Payment (paid / failed / wrong amount) →
+//   GST invoice → Active → Renewal due → Renewed / Ended / Refunded.
+// Lists are newest first and filtered on the server (status, plan, dates,
+// search), with money totals for the filtered range from the GST invoices.
+// Free (complimentary) accounts are counted apart and never as revenue.
 // =============================================================================
 
-type Filter = '' | 'follow_up' | 'signup' | 'paid' | 'review' | 'problems';
-
-const KIND_LABEL: Record<BillingEventKind, string> = {
-  signup: 'Signed up',
-  checkout_started: 'Opened checkout',
-  subscription_active: 'Paid · plan active',
-  renewed: 'Renewed',
-  plan_changed: 'Changed plan',
-  payment_failed: 'Payment failed',
-  on_hold: 'Payment on hold',
-  cancelled: 'Cancelled',
-  expired: 'Expired',
-  pack_bought: 'Bought a Brief Pack',
-  payment_mismatch: 'Paid the wrong amount · needs review',
+const STATUS_TONE: Record<AdminBillingActivityRow['status'], BadgeTone> = {
+  paid: 'sage', failed: 'amber', review: 'vermillion', checkout: 'cobalt', signup: 'default', ended: 'default', free: 'cream', info: 'default',
 };
 
-const PLAN_LABEL = PLAN_NAME;
+const STATUS_CHIPS: Array<[Exclude<BillingActivityStatus, 'all'> | 'all', string]> = [
+  ['all', 'All'], ['signup', 'Sign-ups'], ['checkout', 'Opened payment page'], ['paid', 'Paid'], ['failed', 'Failed'],
+  ['review', 'Wrong amount'], ['ended', 'Ended'], ['free', 'Free accounts'],
+];
 
-const inr = (n: number) => `₹${n.toLocaleString('en-IN', { maximumFractionDigits: 2 })}`;
+const PLAN_OPTIONS = [
+  { value: '', label: 'Every plan' },
+  { value: 'advocate', label: 'Advocate' },
+  { value: 'chambers', label: 'Chambers' },
+  { value: 'law_firm', label: 'Firm' },
+  { value: 'enterprise', label: 'Enterprise (custom)' },
+  { value: 'credits', label: 'AI credits (offline)' },
+];
 
-function formatWhen(iso: string): string {
-  return new Date(iso).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
-}
-
-/** Paying right now (not on the free plan, not on a trial). */
-function isPaying(e: AdminBillingEvent): boolean {
-  return !e.freePlan && e.planStatus === 'active';
-}
-
-function nowOn(e: AdminBillingEvent): string {
-  if (e.freePlan) return 'Free plan';
-  if (e.planStatus === 'trial') return `${e.planTier ?? ''} trial`;
-  return [e.planTier, e.planStatus && e.planStatus !== 'active' ? e.planStatus.replace('_', ' ') : null].filter(Boolean).join(' · ');
-}
+type Range = 'all' | '7' | '30' | 'month' | 'custom';
+const RANGES: Array<[Range, string]> = [['7', 'Last 7 days'], ['30', 'Last 30 days'], ['month', 'This month'], ['all', 'All time'], ['custom', 'Pick dates']];
 
 export async function downloadPdf(id: string, invoiceNo: string): Promise<void> {
   const url = URL.createObjectURL(await adminApi.billingInvoicePdf(id));
@@ -55,160 +46,273 @@ export async function downloadPdf(id: string, invoiceNo: string): Promise<void> 
   setTimeout(() => URL.revokeObjectURL(url), 10_000);
 }
 
+export function rangeDates(r: Range, custom: { from: string; to: string }): { from?: string; to?: string } {
+  if (r === '7') return { from: istDay(-6), to: istDay() };
+  if (r === '30') return { from: istDay(-29), to: istDay() };
+  if (r === 'month') return { from: `${istDay().slice(0, 8)}01`, to: istDay() };
+  if (r === 'custom') return { from: custom.from || undefined, to: custom.to || undefined };
+  return {};
+}
+
 export function BillingView() {
-  const { data, isLoading } = useAdminBilling();
-  const { data: invoices } = useAdminInvoices();
-  const [filter, setFilter] = useState<Filter>('');
+  const { data: overview, isLoading: summaryLoading } = useAdminBilling();
+  const [tab, setTab] = useState<'activity' | 'invoices'>('activity');
+  const [status, setStatus] = useState<BillingActivityStatus>('all');
+  const [plan, setPlan] = useState('');
+  const [range, setRange] = useState<Range>('30');
+  const [custom, setCustom] = useState({ from: '', to: '' });
+  const [search, setSearch] = useState('');
+  const [q, setQ] = useState('');
 
-  const events = useMemo(() => {
-    const all = data?.events ?? [];
-    switch (filter) {
-      case 'follow_up': {
-        // Latest checkout per firm that did not end in a payment.
-        const seen = new Set<string>();
-        return all.filter((e) => {
-          if (e.kind !== 'checkout_started' || isPaying(e) || seen.has(e.firmId)) return false;
-          seen.add(e.firmId);
-          return true;
-        });
-      }
-      case 'signup': return all.filter((e) => e.kind === 'signup');
-      case 'paid': return all.filter((e) => e.kind === 'subscription_active' || e.kind === 'renewed' || e.kind === 'plan_changed' || e.kind === 'pack_bought');
-      case 'review': return all.filter((e) => e.kind === 'payment_mismatch');
-      case 'problems': return all.filter((e) => ['payment_failed', 'on_hold', 'cancelled', 'expired', 'payment_mismatch'].includes(e.kind));
-      default: return all;
-    }
-  }, [data, filter]);
+  const filters = { plan: plan || undefined, q: q || undefined, ...rangeDates(range, custom) };
+  const activity = useBillingActivity({ ...filters, status });
+  const invoices = useBillingInvoices(filters);
+  const totals = activity.data?.pages[0]?.totals;
 
-  const s = data?.summary;
-  const tiles: Array<[string, string, string]> = s ? [
-    ['Paying firms', String(s.payingFirms), 'Active Razorpay subscriptions'],
-    ['Monthly revenue', inr(s.mrrInr), 'Yearly plans counted per month'],
-    ['Trials ending', String(s.trialsEndingSoon), 'Firm trials ending in 7 days'],
-    ['Follow up', String(s.abandonedCheckouts), 'Opened checkout, not paying (30 days)'],
-    // Captured payments that were not applied (amount did not match the order).
-    ...((s.paymentsToReview ?? 0) > 0 ? [['Payments to review', String(s.paymentsToReview), 'Paid the wrong amount: nothing applied (30 days)'] as [string, string, string]] : []),
+  const rows = useMemo(() => {
+    const all = activity.data?.pages.flatMap((p) => p.items) ?? [];
+    if (status !== 'checkout') return all;
+    // Follow-up list: the latest payment page per firm, only for people not paying now.
+    const seen = new Set<string>();
+    return all.filter((r) => {
+      if (seen.has(r.firmId) || /paid until|Free account/.test(r.nowOn)) return false;
+      seen.add(r.firmId);
+      return true;
+    });
+  }, [activity.data, status]);
+  const invoiceRows = invoices.data?.pages.flatMap((p) => p.items) ?? [];
+
+  const s = overview?.summary;
+  const tiles: Array<{ label: string; value: string; hint: string; to?: string }> = s ? [
+    { label: 'Paying now', value: String(s.payingFirms), hint: 'Paid plans still running' },
+    { label: 'Monthly revenue', value: inr(s.mrrInr, false), hint: 'Ex-GST, yearly plans per month' },
+    { label: 'Renewal due', value: String(s.renewalsDue ?? 0), hint: 'Paid plans ending in 7 days' },
+    { label: 'Ended, not renewed', value: String(s.endedRecently ?? 0), hint: 'Paid plans that ran out (30 days)' },
+    { label: 'Free accounts', value: String(s.complimentaryFirms ?? 0), hint: 'Given by DifAi · not revenue', to: '/admin/complimentary' },
+    { label: 'Follow up', value: String(s.abandonedCheckouts), hint: 'Opened payment page, not paying (30 days)' },
+    ...((s.paymentsToReview ?? 0) > 0 ? [{ label: 'Payments to review', value: String(s.paymentsToReview), hint: 'Wrong amount: nothing applied (30 days)' }] : []),
   ] : [];
 
+  const c = totals?.counts;
+  const steps: Array<{ n: number; label: string; value: string; status?: BillingActivityStatus }> = [
+    { n: 1, label: 'Signed up', value: String(c?.signup ?? '—'), status: 'signup' },
+    { n: 2, label: 'Plan chosen', value: c ? `${c.checkout} opened payment` : '—', status: 'checkout' },
+    { n: 3, label: 'Payment', value: c ? `${c.paid} paid · ${c.failed} failed${c.review ? ` · ${c.review} wrong amount` : ''}` : '—', status: 'paid' },
+    { n: 4, label: 'GST invoice', value: totals ? `${totals.invoices} issued` : '—' },
+    { n: 5, label: 'Renewal due', value: s ? `${s.renewalsDue ?? 0} in 7 days` : '—' },
+    { n: 6, label: 'Ended', value: String(c?.ended ?? '—'), status: 'ended' },
+    { n: 7, label: 'Refunded', value: 'In Razorpay' },
+  ];
+
   return (
-    <div className="col stagger" style={{ gap: 24 }}>
+    <div className="col stagger billing-view" style={{ gap: 24 }}>
       <header>
         <div className="eyebrow" style={{ marginBottom: 8 }}>Billing</div>
         <h1 className="display-md">Plans and payments</h1>
-        <p className="muted" style={{ fontSize: 13, marginTop: 8, maxWidth: 640, lineHeight: 1.55 }}>
-          Every plan picked at sign-up, every checkout opened and every payment from Razorpay.
-          &ldquo;Follow up&rdquo; lists people who opened the payment page but are not paying yet.
+        <p className="muted" style={{ fontSize: 13, marginTop: 8, maxWidth: 680, lineHeight: 1.55 }}>
+          Every sign-up, payment page, payment and GST invoice, newest first. Free accounts given by DifAi are
+          counted on their own and never as revenue.
         </p>
       </header>
 
-      {isLoading || !s ? (
-        <Skeleton width="100%" height={96} />
-      ) : (
-        <>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 12 }}>
-            {tiles.map(([label, value, hint]) => (
-              <div key={label} className="card" style={{ padding: 16 }}>
-                <div className="eyebrow">{label}</div>
-                <div className="display" style={{ fontSize: 26, fontWeight: 600, marginTop: 6 }}>{value}</div>
-                <div className="muted" style={{ fontSize: 11, marginTop: 4 }}>{hint}</div>
-              </div>
-            ))}
-          </div>
-          <p className="muted" style={{ fontSize: 12, margin: 0 }}>
-            Sign-ups in the last 30 days:{' '}
-            {Object.keys(s.signupsByPlan).length === 0
-              ? 'none yet'
-              : Object.entries(s.signupsByPlan).map(([p, n]) => `${PLAN_LABEL[p] ?? p} ${n}`).join(' · ')}
-          </p>
-        </>
+      {summaryLoading || !s ? <Skeleton width="100%" height={96} /> : (
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 12 }}>
+          {tiles.map((t) => {
+            const body = (
+              <>
+                <div className="eyebrow">{t.label}</div>
+                <div className="display tabular" style={{ fontSize: 26, fontWeight: 600, marginTop: 6 }}>{t.value}</div>
+                <div className="muted" style={{ fontSize: 11, marginTop: 4 }}>{t.hint}</div>
+              </>
+            );
+            return t.to
+              ? <Link key={t.label} to={t.to} className="card card-hover" style={{ padding: 16, color: 'inherit', textDecoration: 'none' }}>{body}</Link>
+              : <div key={t.label} className="card" style={{ padding: 16 }}>{body}</div>;
+          })}
+        </div>
       )}
 
-      <div style={{ width: 240 }}>
-        <Select
-          value={filter}
-          onChange={(v) => setFilter(v as Filter)}
-          options={[
-            { value: '', label: 'All activity' },
-            { value: 'follow_up', label: 'Follow up (not paid)' },
-            { value: 'signup', label: 'Sign-ups' },
-            { value: 'paid', label: 'Payments' },
-            { value: 'review', label: 'Payments to review' },
-            { value: 'problems', label: 'Failed / cancelled' },
-          ]}
-        />
+      <section className="card" style={{ padding: 20 }} aria-labelledby="bill-steps">
+        <h2 id="bill-steps" className="eyebrow" style={{ margin: '0 0 12px' }}>How accounts moved in this period, in order</h2>
+        <ol style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(128px, 1fr))', gap: 8, listStyle: 'none', margin: 0, padding: 0 }}>
+          {steps.map((st) => {
+            const inner = (
+              <>
+                <span className="eyebrow">{st.n}. {st.label}</span>
+                <span className="tabular" style={{ fontSize: 14, fontWeight: 600, marginTop: 4, whiteSpace: 'normal' }}>{st.value}</span>
+              </>
+            );
+            const box = { width: '100%', minHeight: 64, display: 'flex', flexDirection: 'column' as const, alignItems: 'flex-start',
+              padding: '10px 12px', border: '1px solid var(--border-subtle)', borderRadius: 'var(--radius-sm)', textAlign: 'left' as const };
+            return (
+              <li key={st.n}>
+                {st.status ? (
+                  <button type="button" className={`row-clickable${status === st.status ? ' active' : ''}`} aria-pressed={status === st.status}
+                    onClick={() => { setStatus(st.status!); setTab('activity'); }}
+                    style={{ ...box, background: status === st.status ? 'var(--bg-surface-2)' : 'transparent', color: 'inherit', cursor: 'pointer', font: 'inherit' }}>
+                    {inner}
+                  </button>
+                ) : <div style={box}>{inner}</div>}
+              </li>
+            );
+          })}
+        </ol>
+      </section>
+
+      <section className="card col" style={{ padding: 20, gap: 12 }} aria-label="Filters">
+        <div className="row" style={{ gap: 6, flexWrap: 'wrap' }} role="group" aria-label="Period">
+          {RANGES.map(([v, l]) => (
+            <button key={v} type="button" className={`chip${range === v ? ' active' : ''}`} aria-pressed={range === v} onClick={() => setRange(v)}>{l}</button>
+          ))}
+        </div>
+        {range === 'custom' && (
+          <div className="row" style={{ gap: 8, flexWrap: 'wrap', alignItems: 'flex-end' }}>
+            <label className="body-sm" style={{ display: 'flex', flexDirection: 'column', gap: 4, flex: '1 1 160px' }}>From
+              <DatePicker value={custom.from} max={custom.to || istDay()} onChange={(v) => setCustom((x) => ({ ...x, from: v }))} placeholder="Start date" />
+            </label>
+            <label className="body-sm" style={{ display: 'flex', flexDirection: 'column', gap: 4, flex: '1 1 160px' }}>To
+              <DatePicker value={custom.to} min={custom.from || undefined} max={istDay()} onChange={(v) => setCustom((x) => ({ ...x, to: v }))} placeholder="End date" />
+            </label>
+          </div>
+        )}
+        <div className="row" style={{ gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+          <form style={{ flex: '2 1 240px', display: 'flex', gap: 8, minWidth: 0 }} onSubmit={(e) => { e.preventDefault(); setQ(search.trim()); }}>
+            <input className="input" type="search" value={search} onChange={(e) => { setSearch(e.target.value); if (!e.target.value) setQ(''); }}
+              placeholder="Firm, name, email, phone or invoice no." aria-label="Search billing" style={{ flex: 1, minWidth: 0 }} />
+            <button type="submit" className="btn">Search</button>
+          </form>
+          <div style={{ flex: '1 1 180px', minWidth: 160 }}>
+            <Select value={plan} onChange={setPlan} options={PLAN_OPTIONS} />
+          </div>
+        </div>
+        {tab === 'activity' && (
+          <div className="row" style={{ gap: 6, flexWrap: 'wrap' }} role="group" aria-label="What happened">
+            {STATUS_CHIPS.map(([v, l]) => (
+              <button key={v} type="button" className={`chip chip-sm${status === v ? ' active' : ''}`} aria-pressed={status === v} onClick={() => setStatus(v)}>
+                {l}{c && v !== 'all' ? ` · ${c[v]}` : ''}
+              </button>
+            ))}
+          </div>
+        )}
+      </section>
+
+      <section aria-label="Money in this period" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 12 }}>
+        {[
+          ['Collected (ex-GST)', inr(totals?.collectedExGstInr), `${totals?.invoices ?? 0} GST invoices in this period`],
+          ['GST', inr(totals?.gstInr), 'CGST + SGST + IGST'],
+          ['Total received', inr(totals?.totalInr), 'Including GST'],
+          ['Refunds', inr(totals?.refundsInr), 'Made in the Razorpay dashboard; not recorded here yet'],
+        ].map(([l, v, hint]) => (
+          <div key={l} className="card" style={{ padding: 16 }}>
+            <div className="eyebrow">{l}</div>
+            <div className="mono tabular" style={{ fontSize: 20, fontWeight: 600, marginTop: 6 }}>{activity.isLoading ? '…' : v}</div>
+            <div className="muted" style={{ fontSize: 11, marginTop: 4 }}>{hint}</div>
+          </div>
+        ))}
+      </section>
+
+      <div className="row" style={{ gap: 6 }} role="tablist" aria-label="List">
+        <button type="button" role="tab" aria-selected={tab === 'activity'} className={`chip${tab === 'activity' ? ' active' : ''}`} onClick={() => setTab('activity')}>Activity</button>
+        <button type="button" role="tab" aria-selected={tab === 'invoices'} className={`chip${tab === 'invoices' ? ' active' : ''}`} onClick={() => setTab('invoices')}>GST invoices</button>
       </div>
 
-      <table className="tbl">
-        <thead>
-          <tr>
-            <th>When</th>
-            <th>Who</th>
-            <th>WhatsApp</th>
-            <th>What happened</th>
-            <th>Plan</th>
-            <th>Amount</th>
-            <th>Now on</th>
-          </tr>
-        </thead>
-        <tbody>
-          {events.map((e) => (
-            <tr key={e.id}>
-              <td style={{ fontSize: 12, whiteSpace: 'nowrap' }}>{formatWhen(e.createdAt)}</td>
-              <td>
-                {e.userName ?? '-'}
-                <div className="muted mono" style={{ fontSize: 11 }}>{e.email ?? ''}</div>
-                {e.firmName && <div className="muted" style={{ fontSize: 11 }}>{e.firmName}</div>}
-              </td>
-              <td className="mono" style={{ fontSize: 12 }}>
-                {e.phone ? <a href={`https://wa.me/${e.phone.replace(/^\+/, '')}`} target="_blank" rel="noreferrer">{e.phone}</a> : '-'}
-              </td>
-              <td style={{ fontSize: 12 }}>
-                {e.kind === 'payment_mismatch' ? <strong>{KIND_LABEL[e.kind]}</strong> : KIND_LABEL[e.kind] ?? e.kind}
-                {e.kind === 'payment_mismatch' && e.note && <div className="muted" style={{ fontSize: 11, maxWidth: 320 }}>{e.note}</div>}
-              </td>
-              <td style={{ fontSize: 12 }}>
-                {e.plan ? PLAN_LABEL[e.plan] ?? e.plan : '-'}
-                {e.cycle && <span className="muted"> · {e.cycle === 'annual' ? 'yearly' : 'monthly'}</span>}
-              </td>
-              <td className="mono" style={{ fontSize: 12 }}>
-                {e.amountPaise ? inr(e.amountPaise / 100) : e.amountInr ? inr(e.amountInr) : '-'}
-                {e.kind === 'payment_mismatch' && e.expectedPaise != null && (
-                  <div className="muted" style={{ fontSize: 11 }}>expected {inr(e.expectedPaise / 100)}</div>
-                )}
-              </td>
-              <td style={{ fontSize: 12 }}>{nowOn(e)}</td>
-            </tr>
-          ))}
-          {!isLoading && events.length === 0 && (
-            <tr><td colSpan={7} className="muted" style={{ textAlign: 'center', padding: 32 }}>Nothing here yet.</td></tr>
+      {tab === 'activity' ? (
+        <section className="col" style={{ gap: 12 }}>
+          {status === 'checkout' && (
+            <p className="muted body-sm" style={{ margin: 0 }}>The latest payment page per person who is not paying now. Tap the number to message them on WhatsApp.</p>
           )}
-        </tbody>
-      </table>
+          {activity.isError ? <div role="alert" className="card" style={{ padding: 16 }}>Could not load billing. {(activity.error as Error)?.message}</div> : (
+            <table className="tbl">
+              <thead>
+                <tr><th>When</th><th>Who</th><th>What happened</th><th>Plan</th><th>Amount</th><th>Invoice</th><th>Now on</th></tr>
+              </thead>
+              <tbody>
+                {activity.isLoading && <tr><td colSpan={7}><Skeleton height={40} /></td></tr>}
+                {rows.map((e) => (
+                  <tr key={e.id}>
+                    <td className="mono" style={{ fontSize: 12, whiteSpace: 'nowrap' }}>{fmtWhen(e.createdAt)}</td>
+                    <td>
+                      <Link to={`/admin/firms/${e.firmId}`}>{e.firmName ?? e.userName ?? 'Firm'}</Link>
+                      {e.userName && e.userName !== e.firmName && <div style={{ fontSize: 12 }}>{e.userName}</div>}
+                      <div className="muted mono" style={{ fontSize: 11 }}>
+                        {e.email ?? ''}
+                        {e.phone && <> · <a href={`https://wa.me/${e.phone.replace(/^\+/, '')}`} target="_blank" rel="noreferrer">{e.phone}</a></>}
+                      </div>
+                    </td>
+                    <td style={{ fontSize: 12 }}>
+                      <Badge tone={STATUS_TONE[e.status]}>{e.label}</Badge>
+                      {(e.status === 'review' || e.status === 'free' || e.status === 'ended') && e.note && (
+                        <div className="muted" style={{ fontSize: 11, marginTop: 4, maxWidth: 320 }}>{e.note}</div>
+                      )}
+                    </td>
+                    <td style={{ fontSize: 12 }}>
+                      {e.planLabel ?? '—'}
+                      {e.cycle && e.cycle !== 'one-time' && <span className="muted"> · {e.cycle === 'annual' ? 'yearly' : e.cycle}</span>}
+                    </td>
+                    <td className="mono tabular" style={{ fontSize: 12 }}>
+                      {e.amountInr ? inr(e.amountInr) : e.status === 'free' ? '₹0' : '—'}
+                      {e.status === 'review' && e.expectedInr != null && <div className="muted" style={{ fontSize: 11 }}>expected {inr(e.expectedInr)}</div>}
+                    </td>
+                    <td style={{ fontSize: 12 }}>
+                      {e.invoice
+                        ? <button type="button" className="btn btn-ghost btn-sm mono" onClick={() => void downloadPdf(e.invoice!.id, e.invoice!.invoiceNo)}>{e.invoice.invoiceNo}</button>
+                        : e.invoiceMissing ? <Badge tone="vermillion">Missing</Badge> : <span className="muted">—</span>}
+                    </td>
+                    <td style={{ fontSize: 12 }}>{e.nowOn}</td>
+                  </tr>
+                ))}
+                {!activity.isLoading && rows.length === 0 && (
+                  <tr><td colSpan={7} className="muted" style={{ textAlign: 'center', padding: 32 }}>Nothing for these filters.</td></tr>
+                )}
+              </tbody>
+            </table>
+          )}
+          {activity.hasNextPage && (
+            <button type="button" className="btn" style={{ alignSelf: 'center' }} disabled={activity.isFetchingNextPage} onClick={() => void activity.fetchNextPage()}>
+              {activity.isFetchingNextPage ? 'Loading…' : 'Show older'}
+            </button>
+          )}
+        </section>
+      ) : (
+        <section className="col" style={{ gap: 12 }}>
+          {invoices.isError ? <div role="alert" className="card" style={{ padding: 16 }}>Could not load invoices.</div> : (
+            <table className="tbl">
+              <thead>
+                <tr><th>Date</th><th>Invoice no.</th><th>Practice</th><th>Plan</th><th style={{ textAlign: 'right' }}>Ex-GST</th><th style={{ textAlign: 'right' }}>GST</th><th style={{ textAlign: 'right' }}>Total</th><th /></tr>
+              </thead>
+              <tbody>
+                {invoices.isLoading && <tr><td colSpan={8}><Skeleton height={40} /></td></tr>}
+                {invoiceRows.map((inv) => (
+                  <tr key={inv.id}>
+                    <td style={{ fontSize: 12, whiteSpace: 'nowrap' }}>{fmtDay(inv.issuedAt)}</td>
+                    <td className="mono" style={{ fontSize: 12 }}>{inv.invoiceNo}</td>
+                    <td style={{ fontSize: 12 }}><Link to={`/admin/firms/${inv.firmId}`}>{inv.practice ?? 'Firm'}</Link></td>
+                    <td style={{ fontSize: 12 }}>{inv.planLabel}{inv.cycle && inv.cycle !== 'one-time' && <span className="muted"> · {inv.cycle === 'annual' ? 'yearly' : inv.cycle}</span>}</td>
+                    <td className="mono tabular" style={{ fontSize: 12, textAlign: 'right' }}>{inr(inv.taxableInr)}</td>
+                    <td className="mono tabular" style={{ fontSize: 12, textAlign: 'right' }}>{inr(inv.taxInr)}</td>
+                    <td className="mono tabular" style={{ fontSize: 12, textAlign: 'right' }}>{inr(inv.totalInr)}</td>
+                    <td><button type="button" className="btn btn-ghost btn-sm" onClick={() => void downloadPdf(inv.id, inv.invoiceNo)}>PDF</button></td>
+                  </tr>
+                ))}
+                {!invoices.isLoading && invoiceRows.length === 0 && (
+                  <tr><td colSpan={8} className="muted" style={{ textAlign: 'center', padding: 24 }}>No invoices for these filters.</td></tr>
+                )}
+              </tbody>
+            </table>
+          )}
+          {invoices.hasNextPage && (
+            <button type="button" className="btn" style={{ alignSelf: 'center' }} disabled={invoices.isFetchingNextPage} onClick={() => void invoices.fetchNextPage()}>
+              {invoices.isFetchingNextPage ? 'Loading…' : 'Show older'}
+            </button>
+          )}
+        </section>
+      )}
 
-      <section className="col" style={{ gap: 12 }}>
-        <h2 className="eyebrow" style={{ margin: 0 }}>GST invoices issued</h2>
-        <table className="tbl">
-          <thead>
-            <tr><th>Date</th><th>Invoice no.</th><th>Practice</th><th>Plan</th><th>Total</th><th>GST</th><th /></tr>
-          </thead>
-          <tbody>
-            {(invoices ?? []).map((inv) => (
-              <tr key={inv.id}>
-                <td style={{ fontSize: 12, whiteSpace: 'nowrap' }}>{formatWhen(inv.issuedAt)}</td>
-                <td className="mono" style={{ fontSize: 12 }}>{inv.invoiceNo}</td>
-                <td style={{ fontSize: 12 }}>{inv.practice ?? '-'}</td>
-                <td style={{ fontSize: 12 }}>{PLAN_LABEL[inv.plan] ?? inv.plan}<span className="muted"> · {inv.cycle === 'annual' ? 'yearly' : 'monthly'}</span></td>
-                <td className="mono" style={{ fontSize: 12 }}>{inr(inv.totalInr)}</td>
-                <td className="mono" style={{ fontSize: 12 }}>{inr(inv.taxInr)}</td>
-                <td><button type="button" className="btn btn-ghost btn-sm" onClick={() => void downloadPdf(inv.id, inv.invoiceNo)}>PDF</button></td>
-              </tr>
-            ))}
-            {invoices && invoices.length === 0 && (
-              <tr><td colSpan={7} className="muted" style={{ textAlign: 'center', padding: 24 }}>No invoices yet.</td></tr>
-            )}
-          </tbody>
-        </table>
-      </section>
+      {s && Object.keys(s.signupsByPlan).length > 0 && (
+        <p className="muted" style={{ fontSize: 12, margin: 0 }}>
+          Plans picked at sign-up in the last 30 days: {Object.entries(s.signupsByPlan).map(([p, n]) => `${PLAN_OPTIONS.find((o) => o.value === p)?.label ?? p} ${n}`).join(' · ')}
+        </p>
+      )}
     </div>
   );
 }

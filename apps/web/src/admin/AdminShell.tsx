@@ -1,23 +1,31 @@
-import { Outlet, useLocation } from 'react-router-dom';
+import { useEffect } from 'react';
+import { Link, Outlet, useLocation } from 'react-router-dom';
 import { Icon } from '@lexdraft/ui';
+import { ThemeToggle } from '@/components/ThemeToggle';
 import { AdminSidebar } from './AdminSidebar';
 import { useUIStore } from '@/store/ui';
-import { adminLabelFor } from './nav';
+import { adminPageFor } from './nav';
 import { MfaPromptBanner } from '@/components/MfaPromptBanner';
 import { MfaGateDialog } from '@/components/MfaGateDialog';
 
 export function AdminShell() {
   const location = useLocation();
   const toggleSidebar = useUIStore((s) => s.toggleSidebar);
+  const page = adminPageFor(location.pathname);
+
+  useEffect(() => {
+    document.title = `${page.title} · DifAi admin`;
+  }, [page.title]);
 
   return (
-    <div className="app">
+    <div className="app acc-shell">
+      <a href="#admin-main" className="skip-link">Skip to content</a>
       <AdminSidebar />
       <div className="main">
         {/* Two-step login for admins (review item 18). */}
         <MfaPromptBanner />
         <MfaGateDialog />
-        <header className="admin-header">
+        <header className="admin-header acc-topbar">
           <button
             type="button"
             className="btn btn-ghost topbar-menu"
@@ -26,16 +34,23 @@ export function AdminShell() {
           >
             <Icon name="menu" size={18} />
           </button>
-          <div>
-            <div className="eyebrow">{adminLabelFor(location.pathname)}</div>
-            <div className="mono" style={{ fontSize: 11, color: 'var(--text-tertiary)', marginTop: 4 }}>
-              {location.pathname}
-            </div>
+          <div className="acc-topbar-titles">
+            <div className="eyebrow">{page.group}</div>
+            <div className="acc-topbar-title">{page.title}</div>
           </div>
+          <span className="spacer" />
+          <div className="acc-topbar-theme" title="Light / dark mode">
+            <ThemeToggle />
+          </div>
+          <Link to="/app/dashboard" className="btn btn-primary acc-open-app no-underline" title="Use DifAi as an advocate would">
+            <Icon name="external" size={15} />
+            <span className="acc-open-app-long">Open DifAi app</span>
+            <span className="acc-open-app-short">App</span>
+          </Link>
         </header>
-        <div className="content" key={location.pathname}>
+        <main className="content" id="admin-main" tabIndex={-1} key={location.pathname}>
           <Outlet />
-        </div>
+        </main>
       </div>
     </div>
   );

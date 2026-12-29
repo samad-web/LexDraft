@@ -5,6 +5,7 @@ import { logger } from '../logger';
 import { otpSendLimiter, shareOpenLimiter, signInLimiter, signUpLimiter } from '../middleware/rateLimit';
 import { demoBookingService } from '../services/demo-booking.service';
 import { normalizePhone } from '../services/phone-otp.service';
+import { cleanCameFrom } from '../lib/came-from';
 
 // DifAi's own demo booking form (owner 2026-12-27, modelled on NUSI's).
 // Public: status, free times, verify the WhatsApp number, book. The Google
@@ -35,6 +36,8 @@ const Book = z.object({
   practiceSize: z.enum(['solo', 'small', 'large']).optional(),
   isAdvocate: z.boolean().optional(),
   purpose: z.string().trim().max(1000).refine((t) => words(t) >= 10, 'Tell us a little more: at least 10 words.'),
+  // Where the booker first came from (came-from.md); malformed is dropped, never refused.
+  cameFrom: z.unknown().optional().transform((v) => cleanCameFrom(v) ?? undefined),
 }).strict();
 
 demoRouter.get('/status', async (_req, res, next) => {
