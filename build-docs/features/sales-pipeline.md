@@ -87,7 +87,7 @@ The lead page (the panel that opens from the board or the list) was rebuilt so a
   - Send WhatsApp: pick a template or write your own words, see the message filled in first. If it can't be sent the button stays off and says why in words: they said STOP, a detail is missing, own words only work within 24 hours of their last message, or the template is not approved by Meta yet. Sends through the normal Wasi service.
   - Open in WhatsApp: opens WhatsApp on the phone or computer with the message typed in. After sending, tap "Mark as sent" so it is recorded (counts as contact).
   - Log a call: pick what happened (spoke, call back later, not interested, no answer, busy, wrong number) plus a note and, if you like, the next follow-up. Only spoke, call back and not interested count as contact and move a New lead to Contacted.
-  - Next follow-up: quick choices (later today, tomorrow morning, in 2 days, next week) or a date and time. Changing it is written to the history.
+  - Next follow-up: quick choices (in 2 hours, tomorrow 10 am, in 3 days, next week) or a date and time. Changing it is written to the history.
   - Add a note.
 - History (timeline): messages, calls, notes, stage moves and flow runs together, newest first. 15 shown, "Show all" for the rest.
 - API: `POST /leads/:id/preview` (fills the message and says whether it can be sent), `POST /leads/:id/sent-by-hand` (records a message sent from a phone), `POST /leads/:id/contact` now takes `outcome` and `nextFollowUpAt`.
