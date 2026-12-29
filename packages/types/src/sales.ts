@@ -137,6 +137,8 @@ export interface SalesTask {
   leadName: string | null;
   /** For "Open in WhatsApp" on manual-message tasks. */
   leadPhone: string | null;
+  /** Free-account follow-ups (complimentary-accounts.md) belong to a firm, with or without a lead. */
+  firmId?: string | null;
   assignedToId: string | null;
   title: string;
   dueAt: string;

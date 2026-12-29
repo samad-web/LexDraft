@@ -116,6 +116,7 @@ const AuditLogView = lazy(() => import('@/admin/views/AuditLogView').then((m) =>
 const TemplatesView = lazy(() => import('@/admin/views/TemplatesView').then((m) => ({ default: m.TemplatesView })));
 const FreePlanView = lazy(() => import('@/admin/views/FreePlanView').then((m) => ({ default: m.FreePlanView })));
 const AdminBillingView = lazy(() => import('@/admin/views/BillingView').then((m) => ({ default: m.BillingView })));
+const ComplimentaryView = lazy(() => import('@/admin/views/ComplimentaryView').then((m) => ({ default: m.ComplimentaryView })));
 const ErrorLogView = lazy(() => import('@/admin/views/ErrorLogView').then((m) => ({ default: m.ErrorLogView })));
 const TeamView = lazy(() => import('@/admin/views/TeamView').then((m) => ({ default: m.TeamView })));
 const SalesBoardView = lazy(() => import('@/admin/views/sales/SalesBoardView').then((m) => ({ default: m.SalesBoardView })));
@@ -337,6 +338,7 @@ export function App() {
               <Route path="users" element={<AdminUsersView />} />
               <Route path="free-plan" element={<FreePlanView />} />
               <Route path="billing" element={<AdminBillingView />} />
+              <Route path="complimentary" element={<ComplimentaryView />} />
               <Route path="ai-usage" element={<AiUsageView />} />
               <Route path="audit" element={<AuditLogView />} />
               <Route path="templates" element={<TemplatesView />} />

@@ -1374,7 +1374,9 @@ export type BillingEventKind =
   | 'signup' | 'checkout_started' | 'subscription_active' | 'renewed'
   | 'plan_changed' | 'payment_failed' | 'on_hold' | 'cancelled' | 'expired' | 'pack_bought'
   /** Paid, but not the amount ordered: nothing granted, held for review (migration 0140). */
-  | 'payment_mismatch';
+  | 'payment_mismatch'
+  /** Free (complimentary) account given / ended from the admin, always ₹0 (migration 0147). */
+  | 'complimentary' | 'complimentary_ended';
 
 /** Brief Packs: one-time AI credit top-ups, valid 12 months (pricing v4 draft). */
 export type BriefPackId = 'pack_25' | 'pack_60' | 'pack_130' | 'pack_330';
@@ -1424,6 +1426,12 @@ export interface AdminBillingSummary {
   paymentsToReview?: number;
   /** Sign-ups by chosen plan, last 30 days. */
   signupsByPlan: Record<string, number>;
+  /** Free (complimentary) accounts now: never counted as paying (migration 0147). */
+  complimentaryFirms?: number;
+  /** Paid plans that end in the next 7 days (renewal due). */
+  renewalsDue?: number;
+  /** Paid plans that ended in the last 30 days and were not renewed. */
+  endedRecently?: number;
 }
 
 /** POST /onboarding/complete - the plan and practice details picked on
@@ -1519,6 +1527,8 @@ export type AuditAction =
   | 'firm.plan.extend'
   | 'firm.land_records.set'
   | 'invoice.whatsapp.resend'
+  // Free (complimentary) accounts (complimentary-accounts.md).
+  | 'firm.complimentary.grant' | 'firm.complimentary.update' | 'firm.complimentary.end'
   // Sales pipeline (sales-pipeline.md).
   | 'sales.lead.create' | 'sales.lead.update' | 'sales.lead.delete' | 'sales.stage' | 'sales.message.send'
   | 'sales.rule.create' | 'sales.rule.update' | 'sales.rule.delete'
@@ -1732,6 +1742,8 @@ export interface AdminBusinessOverview {
   endingSoon: Array<{ firmId: ID; name: string; plan: string; renewsAt: string }>;
   /** Picked a paid plan at sign-up, never paid (older than 30 minutes). */
   stuckSignups: Array<{ firmId: ID; name: string; plan: string; createdAt: string; ownerEmail: string | null }>;
+  /** Free (complimentary) accounts now, counted apart from paid plans. */
+  complimentaryFirms?: number;
 }
 
 /** GET /admin/business/funnel (activation-funnel): firms by sign-up week (IST, Monday), newest first. */
@@ -3338,3 +3350,4 @@ export interface DraftLock {
 
 export * from './sales';
 export * from './admin-analytics';
+export * from './admin-billing';

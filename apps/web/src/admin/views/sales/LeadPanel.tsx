@@ -399,6 +399,7 @@ export function TaskItem({ task: t, assignee, leadLink = false }: { task: SalesT
           </div>
         </div>
         {leadLink && t.leadId && <Link className="btn btn-ghost btn-sm" to={`/admin/sales/leads?lead=${t.leadId}`}>{t.leadName ?? 'Open lead'}</Link>}
+        {leadLink && !t.leadId && t.firmId && <Link className="btn btn-ghost btn-sm" to={`/admin/firms/${t.firmId}`}>Open firm</Link>}
       </div>
       {manual && !t.done && (
         <div className="col" style={{ gap: 8, paddingLeft: 30 }}>

@@ -1,0 +1,361 @@
+/**
+ * Superadmin billing ledger (build-docs/features/razorpay-billing.md, "Admin
+ * billing page"): every billing event newest first with server-side filters
+ * and paging, money totals for the filtered range from the GST invoices
+ * issued, and one firm's billing life in the order it happened.
+ *
+ * Read-only. The life of an account, in order:
+ *   Signed up → Plan chosen (checkout opened) → Payment (paid / failed /
+ *   wrong amount) → GST invoice → Active → Renewal due → Renewed / Ended
+ *   (expired, cancelled) → (refunds: Razorpay dashboard, not recorded yet).
+ */
+import type {
+  AdminBillingActivityPage, AdminBillingActivityRow, AdminBillingInvoicePage, AdminFirmBillingTimeline,
+  BillingActivityQuery, BillingActivityStatus, BillingStep, BillingTotals,
+} from '@lexdraft/types';
+import { db } from '../db/client';
+import { BadRequestError, NotFoundError } from '../lib/errors';
+import { planName } from './firm360.service';
+
+// ---- event classification --------------------------------------------------
+
+type RowStatus = AdminBillingActivityRow['status'];
+
+/** Every billing event kind: its step in the account's life, status and plain-words label. */
+export const EVENT_INFO: Record<string, { step: BillingStep; status: RowStatus; label: string }> = {
+  signup: { step: 'signed_up', status: 'signup', label: 'Signed up' },
+  checkout_started: { step: 'plan_chosen', status: 'checkout', label: 'Opened the payment page' },
+  subscription_active: { step: 'payment', status: 'paid', label: 'Paid · plan started' },
+  payment_failed: { step: 'payment', status: 'failed', label: 'Payment failed' },
+  payment_mismatch: { step: 'payment', status: 'review', label: 'Paid the wrong amount · needs review' },
+  pack_bought: { step: 'payment', status: 'paid', label: 'Bought credits' },
+  renewed: { step: 'renewal', status: 'paid', label: 'Paid · renewed' },
+  plan_changed: { step: 'renewal', status: 'paid', label: 'Paid · changed plan' },
+  on_hold: { step: 'renewal', status: 'failed', label: 'Renewal payment on hold' },
+  expired: { step: 'ended', status: 'ended', label: 'Plan expired' },
+  cancelled: { step: 'ended', status: 'ended', label: 'Cancelled' },
+  complimentary: { step: 'free', status: 'free', label: 'Free account given' },
+  complimentary_ended: { step: 'ended', status: 'ended', label: 'Free account ended' },
+};
+
+export function eventInfo(kind: string): { step: BillingStep; status: RowStatus; label: string } {
+  return EVENT_INFO[kind] ?? { step: 'payment', status: 'info', label: kind.replace(/_/g, ' ') };
+}
+
+/** Kinds behind each status filter. */
+export const STATUS_KINDS: Record<Exclude<BillingActivityStatus, 'all'>, string[]> = {
+  paid: ['subscription_active', 'renewed', 'plan_changed', 'pack_bought'],
+  failed: ['payment_failed', 'on_hold'],
+  review: ['payment_mismatch'],
+  checkout: ['checkout_started'],
+  signup: ['signup'],
+  ended: ['expired', 'cancelled', 'complimentary_ended'],
+  free: ['complimentary'],
+};
+
+const PAID_KINDS = STATUS_KINDS.paid;
+
+const fmtDay = (d: Date) => d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata' });
+
+export function planLabel(plan: string | null): string | null {
+  if (!plan) return null;
+  if (plan === 'credits') return 'AI credits';
+  if (plan.startsWith('pack_')) return `Brief Pack (${plan.slice(5)} credits)`;
+  const n = planName(plan, null, false);
+  return n === '—' ? plan : n;
+}
+
+export interface FirmNow {
+  selected_plan: string | null; custom_plan_name: string | null; plan_status: string | null; free_plan: boolean | null;
+  complimentary: boolean | null; complimentary_until: Date | null; renews_at: Date | null; mrr_inr: number | null; status?: string | null;
+}
+
+/** The firm's billing state right now, in plain words. */
+export function nowOn(f: FirmNow, now = new Date()): string {
+  if (f.complimentary) return f.complimentary_until ? `Free account until ${fmtDay(new Date(f.complimentary_until))}` : 'Free account (no end date)';
+  if (f.free_plan) return 'Free launch plan';
+  const name = planName(f.selected_plan, f.custom_plan_name, false);
+  const renews = f.renews_at ? new Date(f.renews_at) : null;
+  if (f.plan_status === 'active') {
+    if (renews && renews > now) return `${name} · paid until ${fmtDay(renews)}`;
+    if (renews) return `${name} · ended ${fmtDay(renews)}`;
+    return `${name} · active`;
+  }
+  if (f.plan_status === 'past_due') return `${name} · payment on hold`;
+  if (f.plan_status === 'cancelled') return `${name} · cancelled`;
+  return f.selected_plan && f.selected_plan !== 'free' ? `Picked ${name} · not paid yet` : 'Not paid yet';
+}
+
+// ---- query helpers -----------------------------------------------------------
+
+const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+function parseCursor(before?: string): { at: Date; id: string } | null {
+  if (!before) return null;
+  const i = before.lastIndexOf('_');
+  const at = new Date(before.slice(0, i));
+  const id = before.slice(i + 1);
+  if (i < 0 || Number.isNaN(at.getTime()) || !/^[0-9a-f-]{36}$/i.test(id)) throw new BadRequestError('Bad cursor');
+  return { at, id };
+}
+
+function checkRange(q: { from?: string; to?: string }): void {
+  for (const d of [q.from, q.to]) if (d && !DAY_RE.test(d)) throw new BadRequestError('Dates are YYYY-MM-DD');
+  if (q.from && q.to && q.from > q.to) throw new BadRequestError('The start date is after the end date');
+}
+
+function likeTerm(q?: string): string | null {
+  const t = q?.trim();
+  return t ? `%${t.replace(/[%_\\]/g, (c) => `\\${c}`)}%` : null;
+}
+
+function digitsOf(q?: string): string | null {
+  const d = (q ?? '').replace(/\D/g, '');
+  return d.length >= 4 ? d : null;
+}
+
+const rupees = (paise: string | number | null | undefined) => (paise == null ? 0 : Math.round(Number(paise)) / 100);
+
+interface EventRow extends FirmNow {
+  id: string; kind: string; plan: string | null; cycle: string | null; amount_inr: number | null;
+  amount_paise: string | number | null; expected_paise: string | number | null; provider: string; provider_ref: string | null;
+  note: string | null; created_at: Date; firm_id: string; firm_name: string | null; user_name: string | null;
+  email: string | null; phone: string | null; invoice_id: string | null; invoice_no: string | null;
+}
+
+/** A payment that should carry a GST invoice (paid, real money, not an old Autopay subscription event). */
+export function expectsInvoice(r: Pick<EventRow, 'kind' | 'provider' | 'provider_ref' | 'amount_paise' | 'amount_inr' | 'created_at'>, now = new Date()): boolean {
+  const paise = r.amount_paise != null ? Number(r.amount_paise) : (r.amount_inr ?? 0) * 100;
+  return PAID_KINDS.includes(r.kind) && paise > 0 && (r.provider === 'razorpay' || r.provider === 'manual')
+    && !!r.provider_ref && !r.provider_ref.startsWith('sub_')
+    && now.getTime() - new Date(r.created_at).getTime() > 10 * 60_000;
+}
+
+function toRow(r: EventRow, now = new Date()): AdminBillingActivityRow {
+  const info = eventInfo(r.kind);
+  const amountInr = r.amount_paise != null ? rupees(r.amount_paise) : r.amount_inr;
+  return {
+    id: r.id, kind: r.kind, step: info.step, status: info.status, label: info.label,
+    plan: r.plan, planLabel: planLabel(r.plan), cycle: r.cycle,
+    amountInr: amountInr ?? null, expectedInr: r.expected_paise == null ? null : rupees(r.expected_paise),
+    provider: r.provider, note: r.note, createdAt: r.created_at.toISOString(),
+    firmId: r.firm_id, firmName: r.firm_name, userName: r.user_name, email: r.email, phone: r.phone,
+    invoice: r.invoice_id ? { id: r.invoice_id, invoiceNo: r.invoice_no! } : null,
+    invoiceMissing: !r.invoice_id && expectsInvoice(r, now),
+    nowOn: nowOn(r, now),
+  };
+}
+
+const EMPTY_COUNTS = { paid: 0, failed: 0, review: 0, checkout: 0, signup: 0, ended: 0, free: 0 };
+
+// ---- service -------------------------------------------------------------------
+
+export const adminBillingService = {
+  /** Billing events, newest first (ties broken by id so paging never skips or repeats a row). */
+  async activity(q: BillingActivityQuery): Promise<AdminBillingActivityPage> {
+    const sql = db();
+    const emptyTotals: BillingTotals = { invoices: 0, collectedExGstInr: 0, gstInr: 0, totalInr: 0, refundsInr: 0, counts: { ...EMPTY_COUNTS } };
+    if (!sql) return { items: [], next: null, totals: emptyTotals };
+    checkRange(q);
+    const cursor = parseCursor(q.before);
+    const limit = Math.min(Math.max(q.limit ?? 50, 1), 200);
+    const kinds = q.status && q.status !== 'all' ? STATUS_KINDS[q.status] : null;
+    const plan = q.plan?.trim() || null;
+    const from = q.from ?? null;
+    const to = q.to ?? null;
+    const term = likeTerm(q.q);
+    const digits = digitsOf(q.q);
+
+    // Filters shared by the list and the counts (everything but status and cursor).
+    const where = sql`
+      (${plan}::text is null or e.plan = ${plan})
+      and (${from}::date is null or e.created_at >= (${from}::date)::timestamp at time zone 'Asia/Kolkata')
+      and (${to}::date is null or e.created_at < ((${to}::date + 1)::timestamp at time zone 'Asia/Kolkata'))
+      and (${term}::text is null or f.name ilike ${term} or o.name ilike ${term} or o.email ilike ${term}
+           or u.name ilike ${term} or u.email ilike ${term}
+           or (${digits}::text is not null and (o.phone like '%' || ${digits} || '%' or u.phone like '%' || ${digits} || '%')))`;
+    const owner = sql`left join lateral (select name, email, phone from users where firm_id = e.firm_id order by created_at limit 1) o on true`;
+
+    const [rows, counts, money] = await Promise.all([
+      sql<EventRow[]>`
+        select e.id, e.kind, e.plan, e.cycle, e.amount_inr, e.amount_paise, e.expected_paise, e.provider, e.provider_ref,
+               e.note, e.created_at, e.firm_id, f.name as firm_name,
+               -- An admin-recorded row stores the admin as user_id: show the customer instead.
+               case when e.provider = 'manual' then o.name else coalesce(u.name, o.name) end as user_name,
+               case when e.provider = 'manual' then o.email else coalesce(u.email, o.email) end as email,
+               case when e.provider = 'manual' then o.phone else coalesce(u.phone, o.phone) end as phone,
+               f.selected_plan, f.custom_plan_name, f.plan_status, f.free_plan, f.complimentary, f.complimentary_until,
+               f.renews_at, f.mrr_inr, i.id as invoice_id, i.invoice_no
+        from billing_events e
+        join firms f on f.id = e.firm_id
+        left join users u on u.id = e.user_id
+        ${owner}
+        left join subscription_invoices i on i.razorpay_payment_id = e.provider_ref
+        where ${where}
+          and (${kinds}::text[] is null or e.kind = any(${kinds}::text[]))
+          and (${cursor?.at ?? null}::timestamptz is null
+               or (e.created_at, e.id) < (${cursor?.at ?? null}::timestamptz, ${cursor?.id ?? null}::uuid))
+        order by e.created_at desc, e.id desc
+        limit ${limit + 1}`,
+      sql<{ kind: string; n: number }[]>`
+        select e.kind, count(*)::int as n
+        from billing_events e join firms f on f.id = e.firm_id left join users u on u.id = e.user_id ${owner}
+        where ${where}
+        group by e.kind`,
+      this.invoiceTotals({ plan: plan ?? undefined, from: from ?? undefined, to: to ?? undefined, q: q.q }),
+    ]);
+
+    const page = rows.slice(0, limit);
+    const last = page[page.length - 1];
+    const tally = { ...EMPTY_COUNTS };
+    for (const c of counts) {
+      const s = eventInfo(c.kind).status;
+      if (s !== 'info') tally[s] += c.n;
+    }
+    const now = new Date();
+    return {
+      items: page.map((r) => toRow(r, now)),
+      next: rows.length > limit && last ? `${last.created_at.toISOString()}_${last.id}` : null,
+      totals: { ...money, counts: tally },
+    };
+  },
+
+  /** Ex-GST value, GST and total of the GST invoices issued in the range (the books). */
+  async invoiceTotals(q: Pick<BillingActivityQuery, 'plan' | 'from' | 'to' | 'q'>): Promise<Omit<BillingTotals, 'counts'>> {
+    const sql = db();
+    if (!sql) return { invoices: 0, collectedExGstInr: 0, gstInr: 0, totalInr: 0, refundsInr: 0 };
+    checkRange(q);
+    const [r] = await sql<{ n: number; taxable: string; tax: string; total: string }[]>`
+      select count(*)::int as n, coalesce(sum(i.taxable_paise), 0) as taxable,
+             coalesce(sum(i.cgst_paise + i.sgst_paise + i.igst_paise), 0) as tax, coalesce(sum(i.total_paise), 0) as total
+      from subscription_invoices i join firms f on f.id = i.firm_id
+      where ${this.invoiceWhere(q)}`;
+    return {
+      invoices: r?.n ?? 0, collectedExGstInr: rupees(r?.taxable), gstInr: rupees(r?.tax), totalInr: rupees(r?.total),
+      refundsInr: 0,
+    };
+  },
+
+  invoiceWhere(q: Pick<BillingActivityQuery, 'plan' | 'from' | 'to' | 'q'>) {
+    const sql = db()!;
+    const plan = q.plan?.trim() || null;
+    const term = likeTerm(q.q);
+    return sql`
+      (${plan}::text is null or i.plan = ${plan})
+      and (${q.from ?? null}::date is null or i.issued_at >= (${q.from ?? null}::date)::timestamp at time zone 'Asia/Kolkata')
+      and (${q.to ?? null}::date is null or i.issued_at < ((${q.to ?? null}::date + 1)::timestamp at time zone 'Asia/Kolkata'))
+      and (${term}::text is null or f.name ilike ${term} or i.invoice_no ilike ${term}
+           or coalesce(i.buyer->>'name', '') ilike ${term} or coalesce(i.buyer->>'practice', '') ilike ${term}
+           or exists (select 1 from users x where x.firm_id = f.id and (x.email ilike ${term} or x.name ilike ${term})))`;
+  },
+
+  /** GST invoices, newest first, with the same filters and totals. */
+  async invoices(q: BillingActivityQuery): Promise<AdminBillingInvoicePage> {
+    const sql = db();
+    if (!sql) return { items: [], next: null, totals: { invoices: 0, collectedExGstInr: 0, gstInr: 0, totalInr: 0, refundsInr: 0 } };
+    checkRange(q);
+    const cursor = parseCursor(q.before);
+    const limit = Math.min(Math.max(q.limit ?? 50, 1), 200);
+    const [rows, totals] = await Promise.all([
+      sql<{ id: string; invoice_no: string; issued_at: Date; firm_id: string; practice: string | null; plan: string; cycle: string;
+        taxable_paise: number; tax_paise: number; total_paise: number; razorpay_payment_id: string }[]>`
+        select i.id, i.invoice_no, i.issued_at, i.firm_id, coalesce(i.buyer->>'practice', i.buyer->>'name', f.name) as practice,
+               i.plan, i.cycle, i.taxable_paise, (i.cgst_paise + i.sgst_paise + i.igst_paise) as tax_paise, i.total_paise, i.razorpay_payment_id
+        from subscription_invoices i join firms f on f.id = i.firm_id
+        where ${this.invoiceWhere(q)}
+          and (${cursor?.at ?? null}::timestamptz is null
+               or (i.issued_at, i.id) < (${cursor?.at ?? null}::timestamptz, ${cursor?.id ?? null}::uuid))
+        order by i.issued_at desc, i.id desc
+        limit ${limit + 1}`,
+      this.invoiceTotals(q),
+    ]);
+    const page = rows.slice(0, limit);
+    const last = page[page.length - 1];
+    return {
+      items: page.map((r) => ({
+        id: r.id, invoiceNo: r.invoice_no, issuedAt: r.issued_at.toISOString(), firmId: r.firm_id, practice: r.practice,
+        plan: r.plan, planLabel: planLabel(r.plan) ?? r.plan, cycle: r.cycle,
+        taxableInr: rupees(r.taxable_paise), taxInr: rupees(r.tax_paise), totalInr: rupees(r.total_paise), paymentRef: r.razorpay_payment_id,
+      })),
+      next: rows.length > limit && last ? `${last.issued_at.toISOString()}_${last.id}` : null,
+      totals,
+    };
+  },
+
+  /**
+   * One firm's billing life, oldest first: account created, every billing
+   * event (with its invoice), invoices that match no event, then the state
+   * worked out from the firm's dates (plan ended, renewal due, free until).
+   */
+  async firmTimeline(firmId: string, now = new Date()): Promise<AdminFirmBillingTimeline> {
+    const sql = db();
+    if (!sql) return { items: [], current: '' };
+    const [f] = await sql<(FirmNow & { created_at: Date; trial_ends_at: Date | null; complimentary_ended_at: Date | null })[]>`
+      select selected_plan, custom_plan_name, plan_status, free_plan, complimentary, complimentary_until, complimentary_ended_at,
+             renews_at, mrr_inr, status, created_at, trial_ends_at
+      from firms where id = ${firmId}::uuid`;
+    if (!f) throw new NotFoundError('Firm not found');
+    const [events, invoices] = await Promise.all([
+      sql<EventRow[]>`
+        select e.id, e.kind, e.plan, e.cycle, e.amount_inr, e.amount_paise, e.expected_paise, e.provider, e.provider_ref, e.note,
+               e.created_at, i.id as invoice_id, i.invoice_no
+        from billing_events e left join subscription_invoices i on i.razorpay_payment_id = e.provider_ref
+        where e.firm_id = ${firmId}::uuid
+        order by e.created_at asc, e.id asc
+        limit 500`,
+      sql<{ id: string; invoice_no: string; issued_at: Date; total_paise: number; razorpay_payment_id: string; plan: string }[]>`
+        select id, invoice_no, issued_at, total_paise, razorpay_payment_id, plan
+        from subscription_invoices where firm_id = ${firmId}::uuid order by issued_at asc`,
+    ]);
+    type Item = AdminFirmBillingTimeline['items'][number];
+    const items: Item[] = [];
+    if (!events.some((e) => e.kind === 'signup')) {
+      items.push({ at: f.created_at.toISOString(), step: 'signed_up', label: 'Account created', detail: null, amountInr: null, invoice: null, derived: true });
+    }
+    for (const e of events) {
+      const info = eventInfo(e.kind);
+      const plan = planLabel(e.plan);
+      const detail = [plan, e.cycle && e.cycle !== 'one-time' ? (e.cycle === 'annual' ? 'yearly' : e.cycle) : null,
+        e.kind === 'payment_mismatch' || e.provider === 'manual' || e.kind.startsWith('complimentary') ? e.note : null]
+        .filter(Boolean).join(' · ') || null;
+      items.push({
+        at: e.created_at.toISOString(), step: info.step, label: info.label, detail,
+        amountInr: e.amount_paise != null ? rupees(e.amount_paise) : e.amount_inr,
+        invoice: e.invoice_id ? { id: e.invoice_id, invoiceNo: e.invoice_no! } : null, derived: false,
+      });
+    }
+    const linked = new Set(events.map((e) => e.invoice_id).filter(Boolean));
+    for (const i of invoices) {
+      if (linked.has(i.id)) continue;
+      items.push({
+        at: i.issued_at.toISOString(), step: 'invoice', label: `GST invoice ${i.invoice_no}`, detail: planLabel(i.plan),
+        amountInr: rupees(i.total_paise), invoice: { id: i.id, invoiceNo: i.invoice_no }, derived: false,
+      });
+    }
+
+    const renews = f.renews_at ? new Date(f.renews_at) : null;
+    const lastEndEvent = [...events].reverse().find((e) => ['expired', 'cancelled', 'complimentary_ended'].includes(e.kind));
+    if (f.complimentary) {
+      const until = f.complimentary_until ? new Date(f.complimentary_until) : null;
+      if (until && until <= now) items.push({ at: until.toISOString(), step: 'ended', label: 'Free access ended (end date reached)', detail: null, amountInr: null, invoice: null, derived: true });
+      else items.push({ at: (until ?? now).toISOString(), step: 'next', label: until ? `Free access ends ${fmtDay(until)}` : 'Free account, no end date', detail: null, amountInr: null, invoice: null, derived: true });
+    } else if (f.free_plan) {
+      if (f.trial_ends_at) items.push({ at: new Date(f.trial_ends_at).toISOString(), step: 'next', label: `Free launch plan until ${fmtDay(new Date(f.trial_ends_at))}`, detail: null, amountInr: null, invoice: null, derived: true });
+    } else if (f.plan_status === 'active' && renews) {
+      if (renews > now) {
+        const soon = renews.getTime() - now.getTime() <= 7 * 86_400_000;
+        items.push({ at: renews.toISOString(), step: 'next', label: `${soon ? 'Renewal due' : 'Paid until'} ${fmtDay(renews)}`, detail: null, amountInr: null, invoice: null, derived: true });
+      } else if (!lastEndEvent || lastEndEvent.created_at < renews) {
+        // One-time order plans end silently: no Razorpay event marks it.
+        items.push({ at: renews.toISOString(), step: 'ended', label: 'Plan ended (not renewed)', detail: null, amountInr: null, invoice: null, derived: true });
+      }
+    }
+    // Chronological; what comes next always last; equal times keep insertion order.
+    const order = items.map((it, idx) => ({ it, idx }));
+    order.sort((a, b) => {
+      if ((a.it.step === 'next') !== (b.it.step === 'next')) return a.it.step === 'next' ? 1 : -1;
+      return a.it.at.localeCompare(b.it.at) || a.idx - b.idx;
+    });
+    return { items: order.map((o) => o.it), current: nowOn(f, now) };
+  },
+};

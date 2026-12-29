@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { AiUsageUsersTable } from './AiUsageUsersTable';
 import { ExtendPlanCard, FirmLandRecordsCard, FirmLedgerCard, FirmPaymentsCard } from './Firm360Cards';
 import { CustomPlanCard } from './CustomPlanCard';
+import { FirmBillingTimelineCard } from './FirmBillingTimelineCard';
 import { FirmAiPauseToggle } from './AiSpendCard';
 import { useNavigate, useParams } from 'react-router-dom';
 import { DatePicker, Select } from '@lexdraft/ui';
@@ -48,6 +49,7 @@ export function FirmDetailView() {
           <FlagsCard firmId={firm.id} initial={firm.flags} />
           <MembersCard firm={firm} />
           <AiUsageUsersTable days={30} firmId={firm.id} />
+          <FirmBillingTimelineCard firmId={firm.id} />
           <FirmPaymentsCard firmId={firm.id} />
           <FirmLedgerCard firmId={firm.id} />
         </div>
