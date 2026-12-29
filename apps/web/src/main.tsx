@@ -25,6 +25,7 @@ import './styles/chambers/ai.css';
 import './styles/chambers/firm.css';
 // iPhone app only (html.ios-app, lib/native.ts); loaded last.
 import './styles/ios-app.css';
+import './styles/ios-screens.css';
 import { registerPushWorker } from './hooks/usePush';
 import { initAppUpdate } from './lib/app-update';
 import { initConnectivity } from './lib/connectivity';

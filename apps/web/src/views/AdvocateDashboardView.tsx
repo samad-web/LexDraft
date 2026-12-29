@@ -119,9 +119,11 @@ export function AdvocateDashboardView() {
       <header className="adv-head">
         <div className="adv-head-text">
           <div className="adv-date">{dateLine}</div>
-          <h1 className="adv-greet">{greeting()}, <span className="adv-name">{firstName || 'Counsel'}</span></h1>
+          <h1 className="adv-greet" data-large-title="Home">{greeting()}, <span className="adv-name">{firstName || 'Counsel'}</span></h1>
           <p className="adv-sub">
-            {firm}
+            {/* iPhone app: the date leads this line (no eyebrow above the title). */}
+            <span className="ios-only">{dateLine}</span>
+            <span className="ios-hide">{firm}</span>
             {data && <>
               {' · '}{data.practice.activeMatters} active {data.practice.activeMatters === 1 ? 'matter' : 'matters'}
               {' · '}{today.length} today, {week.length} more this week{scope === 'firm' ? ` across the ${org}` : ''}
