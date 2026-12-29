@@ -204,10 +204,12 @@ export interface SalesMeeting {
   status: SalesMeetingStatus;
   outcome: SalesMeetingOutcome | null;
   outcomeAt: string | null;
-  /** Ended (startsAt + duration in the past), still SCHEDULED or without a form. */
+  /** Ended (startsAt + duration in the past) or checked out of, still SCHEDULED, without a form. */
   outcomeMissing: boolean;
   note: string | null;
   createdAt: string;
+  /** The lead's language ('ta', 'en'...): which copy of a button template they get. */
+  leadLanguage: string | null;
   // Phase 2: visits (POST /meetings/:id/on-my-way, /check-in, /check-out).
   /** The rep pressed "On my way". */
   onWayAt: string | null;
@@ -252,8 +254,13 @@ export interface SalesVisitActionResult {
 /** GET /visits/messages: whether each button's template can be sent now. */
 export interface SalesVisitMessages {
   sendMode: 'simulated' | 'live';
-  /** false = live mode and neither the English nor the Tamil copy is approved by Meta: "Waiting for WhatsApp approval". */
-  ready: Record<SalesVisitTemplateKey, boolean>;
+  /**
+   * Per copy, by the sender's own rule (approved by WhatsApp, switched on; live
+   * also needs the Wasi name). A Tamil lead gets the Tamil copy when it can go,
+   * else the English one; every other lead the English one. false for the copy
+   * a lead would get = "Waiting for WhatsApp approval".
+   */
+  ready: Record<SalesVisitTemplateKey, { en: boolean; ta: boolean }>;
 }
 
 export interface SalesMeetingInput {

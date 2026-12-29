@@ -8,7 +8,7 @@ import { OutcomeSheet } from '../components/OutcomeSheet';
 import { refreshLead, refreshMeetings } from '../queries';
 import { useVisitMessages, visitsApi } from './api';
 import {
-  LOCATION_NOTE, WAITING_APPROVAL, fmtDistance, geoHelp, messageText, readLocation, runVisitAction, showIntroduce, templateReady, visitButtons,
+  FAR_M, LOCATION_NOTE, WAITING_APPROVAL, fmtDistance, geoHelp, messageText, readLocation, runVisitAction, showIntroduce, templateReady, visitButtons,
   visitStateLines, type GeoProblem,
 } from './logic';
 
@@ -115,7 +115,8 @@ export function MeetingActions({ meeting, me, now: fixedNow, messages: fixedMess
     const r = await run('checkIn', () => visitsApi.checkIn(meeting.id, here), 'Could not check in. Try again.');
     if (!r) return;
     const d = r.meeting.checkIn?.distanceM;
-    toast(true, d == null ? 'Checked in.' : `Checked in · ${fmtDistance(d)} from the pin.`);
+    if (d != null && d > FAR_M) toast(false, `Checked in, but ${fmtDistance(d)} from the map pin. Your manager is told; check the map link on the meeting.`);
+    else toast(true, d == null ? 'Checked in. This meeting has no map pin to compare.' : `Checked in · ${fmtDistance(d)} from the map pin.`);
   };
 
   const checkOut = async () => {
@@ -126,11 +127,16 @@ export function MeetingActions({ meeting, me, now: fixedNow, messages: fixedMess
     if (r.meeting.status === 'SCHEDULED' && !r.meeting.outcome) setFormFor(r.meeting);
   };
 
-  const onWayReady = templateReady(messages, 'visit_on_my_way');
+  const lang = meeting.leadLanguage;
+  const onWayReady = templateReady(messages, 'visit_on_my_way', lang);
   return (
     <div className="sl-visit">
       {lines.length > 0 && (
-        <ul className="sl-visit-state" aria-label="Visit">{lines.map((l) => <li key={l}>{l}</li>)}</ul>
+        <ul className="sl-visit-state" aria-label="Visit">
+          {lines.map((l) => (
+            <li key={l.text} data-far={l.far || undefined}>{l.far && <span aria-hidden="true">⚠ </span>}{l.text}</li>
+          ))}
+        </ul>
       )}
       {geo && <GeoHelp problem={geo} onClose={() => setGeo(null)} />}
       {any && (
@@ -150,8 +156,8 @@ export function MeetingActions({ meeting, me, now: fixedNow, messages: fixedMess
               {busy === 'onMyWay' ? 'Saving…' : 'On my way'}
             </button>
           )}
-          {b.remind && <MessageButton label="Send reminder" ready={templateReady(messages, 'meeting_reminder')} busy={busy === 'remind'} onClick={() => void send('meeting_reminder')} />}
-          {b.confirm && <MessageButton label="Send confirmation" ready={templateReady(messages, 'visit_confirmed')} busy={busy === 'confirm'} onClick={() => void send('visit_confirmed')} />}
+          {b.remind && <MessageButton label="Send reminder" ready={templateReady(messages, 'meeting_reminder', lang)} busy={busy === 'remind'} onClick={() => void send('meeting_reminder')} />}
+          {b.confirm && <MessageButton label="Send confirmation" ready={templateReady(messages, 'visit_confirmed', lang)} busy={busy === 'confirm'} onClick={() => void send('visit_confirmed')} />}
         </div>
       )}
 
@@ -197,7 +203,7 @@ export function IntroduceButton({ lead, me, now, messages: fixedMessages }: {
   const showToast = useUIStore((s) => s.showToast);
   const [busy, setBusy] = useState(false);
   if (!showIntroduce(lead, me, now)) return null;
-  const ready = templateReady(fixedMessages ?? q.data, 'rep_changed');
+  const ready = templateReady(fixedMessages ?? q.data, 'rep_changed', lead.language);
   const go = async () => {
     setBusy(true);
     try {

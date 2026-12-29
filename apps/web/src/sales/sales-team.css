@@ -492,6 +492,7 @@ html[data-sl-keyboard='open'] .sl-app[data-page='chat'] .sl-main { padding-top: 
 .sl-visit { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .sl-visit-state { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
 .sl-visit-state li { display: inline-flex; align-items: center; min-height: 28px; padding: 2px 10px; border-radius: 999px; border: 1px solid var(--border-default); background: var(--bg-surface-2); font-size: 13px; overflow-wrap: anywhere; max-width: 100%; }
+.sl-visit-state li[data-far] { border-color: var(--danger); border-width: 2px; color: var(--danger); font-weight: 600; }
 .sl-visit-actions { display: flex; flex-wrap: wrap; gap: 8px; min-width: 0; }
 .sl-app .sl-visit-btn, .modal-shell .sl-visit-btn { flex: 1 1 140px; min-width: 0; min-height: 44px; justify-content: center; flex-direction: column; gap: 0; white-space: normal; text-align: center; line-height: 1.2; }
 .sl-visit-wait { display: block; font-size: 11.5px; font-weight: 400; color: var(--text-tertiary); }

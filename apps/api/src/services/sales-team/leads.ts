@@ -47,9 +47,9 @@ export interface CardRow extends LeadRow {
 
 const iso = (d: Date | null | undefined) => (d ? new Date(d).toISOString() : null);
 
-/** Ended (start + length in the past), still SCHEDULED, no form yet. On meetings `m`. */
+/** Ended (start + length in the past, or checked out of), still SCHEDULED, no form yet. On meetings `m`. Same rule as toMeeting's outcomeMissing. */
 export const MEETING_ENDED_NO_OUTCOME = (sql: Sql) =>
-  sql`m.status = 'SCHEDULED' and m.outcome is null and m.starts_at + make_interval(mins => m.duration_min) < now()`;
+  sql`m.status = 'SCHEDULED' and m.outcome is null and (m.starts_at + make_interval(mins => m.duration_min) < now() or m.checkout_at is not null)`;
 
 /** The card select: lead + assignee name + next meeting + "outcome missing". Use with `where`. */
 export const cardSelect = (sql: Sql) => sql`

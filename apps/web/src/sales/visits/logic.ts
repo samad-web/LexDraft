@@ -6,6 +6,8 @@ import { fmtTime } from '../format';
 
 const MIN = 60_000;
 const HOUR = 60 * MIN;
+/** Same as the server (visits.ts FAR_M): over this from the map pin, managers are told. */
+export const FAR_M = 1000;
 
 export interface VisitButtons {
   confirm: boolean;
@@ -28,11 +30,13 @@ export function visitButtons(m: SalesMeeting, me: SalesMe | undefined, now = new
   const visit = m.mode === 'VISIT';
   const mine = isAssignee(m, me);
   const act = canAct(m, me);
+  // Once checked in, the visit is on: no more "before the meeting" buttons.
+  const before = booked && act && !m.checkIn;
   return {
-    // Right after booking, until it starts.
-    confirm: booked && act && t < start,
-    // From 1 hour before the start until it ends.
-    remind: booked && act && t >= start - HOUR && t < end,
+    // Visits only (it says "will come to your office"), right after booking until it starts.
+    confirm: before && visit && t < start,
+    // It says "starts in about 15 minutes": from 20 minutes before the start to 5 minutes after (the server checks too).
+    remind: before && t >= start - 20 * MIN && t <= start + 5 * MIN,
     // Visits: from 3 hours before the start, until you check in (or it ends).
     onMyWay: booked && visit && act && !m.checkIn && t >= start - 3 * HOUR && t < end,
     // The server allows 2 hours before the start until 4 hours after the end.
@@ -48,20 +52,33 @@ export function fmtDistance(m: number): string {
   return `${km < 10 ? km.toFixed(1).replace(/\.0$/, '') : Math.round(km)} km`;
 }
 
-/** "On the way since 10:40 am", "Checked in 10:58 am · 120 m from the pin", "Checked out 11:50 am". */
-export function visitStateLines(m: SalesMeeting): string[] {
-  const out: string[] = [];
-  if (m.onWayAt && !m.checkIn) out.push(`On the way since ${fmtTime(m.onWayAt)}`);
+export interface VisitStateLine { text: string; /** Over 1 km from the map pin: shown as a warning. */ far?: boolean }
+
+/** "On the way since 10:40 am", "Checked in 10:58 am · 120 m from the map pin", "Checked out 11:50 am". */
+export function visitStateLines(m: SalesMeeting): VisitStateLine[] {
+  const out: VisitStateLine[] = [];
+  if (m.onWayAt && !m.checkIn) out.push({ text: `On the way since ${fmtTime(m.onWayAt)}` });
   if (m.checkIn) {
-    const where = m.checkIn.distanceM == null ? 'no map pin to compare' : `${fmtDistance(m.checkIn.distanceM)} from the pin`;
-    out.push(`Checked in ${fmtTime(m.checkIn.at)} · ${where}`);
+    const d = m.checkIn.distanceM;
+    const far = d != null && d > FAR_M;
+    const where = d == null ? 'no map pin to compare' : `${fmtDistance(d)} from the map pin${far ? ', far from the meeting place' : ''}`;
+    out.push({ text: `Checked in ${fmtTime(m.checkIn.at)} · ${where}`, far });
   }
-  if (m.checkOutAt) out.push(`Checked out ${fmtTime(m.checkOutAt)}`);
+  if (m.checkOutAt) out.push({ text: `Checked out ${fmtTime(m.checkOutAt)}` });
   return out;
 }
 
-/** False = sending would be refused (not approved by WhatsApp yet, or switched off). Unknown (still loading) counts as ready. */
-export const templateReady = (ready: SalesVisitMessages | undefined, key: keyof SalesVisitMessages['ready']) => ready?.ready[key] !== false;
+/**
+ * False = the send would be refused for this lead (not approved by WhatsApp
+ * yet, or switched off). Same choice as the server's pickTemplate: a Tamil
+ * lead gets the Tamil copy when it can go, else the English one. Unknown
+ * (still loading) counts as ready.
+ */
+export function templateReady(ready: SalesVisitMessages | undefined, key: keyof SalesVisitMessages['ready'], language: string | null | undefined): boolean {
+  const r = ready?.ready[key];
+  if (!r) return true;
+  return language === 'ta' ? r.ta || r.en : r.en;
+}
 
 export const WAITING_APPROVAL = 'Waiting for WhatsApp approval';
 
@@ -88,7 +105,7 @@ export function messageText(r: SalesVisitMessageResult | null | undefined, what:
   switch (r.reason) {
     case 'simulated': return { ok: true, text: `${what} saved. Test mode is on, so nothing went to WhatsApp.` };
     case 'opted_out': return { ok: false, text: `Not sent: this client said STOP to WhatsApp messages.` };
-    case 'template_not_approved': return { ok: false, text: `Not sent: ${WAITING_APPROVAL.toLowerCase()}.` };
+    case 'template_not_approved': return { ok: false, text: 'Not sent: waiting for WhatsApp approval.' };
     case 'already_sent': return { ok: false, text: 'Not sent again: it went to them a few minutes ago.' };
     case 'template_missing': return { ok: false, text: 'Not sent: this message is switched off. Ask your manager.' };
     default: return { ok: false, text: `Not sent: ${r.reason ?? 'unknown reason'}` };

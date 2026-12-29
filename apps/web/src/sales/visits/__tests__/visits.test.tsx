@@ -35,8 +35,9 @@ vi.mock('@/components/Modal', () => ({
 }));
 
 import { GeoHelp, IntroduceButton, MeetingActions } from '../MeetingActions';
-import { geoHelp, geoProblem, LOCATION_NOTE, messageText, readLocation, runVisitAction, showIntroduce, visitButtons, visitStateLines } from '../logic';
+import { geoHelp, geoProblem, LOCATION_NOTE, messageText, readLocation, runVisitAction, showIntroduce, templateReady, visitButtons, visitStateLines } from '../logic';
 import { MissedLists } from '../../views/MissedView';
+import { MeetingList } from '../../views/MeetingsView';
 
 const render = (ui: ReactNode) => renderToStaticMarkup(
   <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><MemoryRouter>{ui}</MemoryRouter></QueryClientProvider>,
@@ -45,38 +46,49 @@ const render = (ui: ReactNode) => renderToStaticMarkup(
 // The fixture meeting: a 30-minute VISIT at 2026-12-30 05:30 UTC (11:00 am IST), Priya's (u-rep).
 const START = Date.parse('2026-12-30T05:30:00Z');
 const at = (minutesFromStart: number) => new Date(START + minutesFromStart * 60_000);
-const READY: SalesVisitMessages = { sendMode: 'live', ready: { visit_confirmed: true, meeting_reminder: true, visit_on_my_way: true, rep_changed: true } };
-const WAITING: SalesVisitMessages = { sendMode: 'live', ready: { visit_confirmed: false, meeting_reminder: false, visit_on_my_way: false, rep_changed: false } };
+const all = (en: boolean, ta: boolean): SalesVisitMessages['ready'] => ({
+  visit_confirmed: { en, ta }, meeting_reminder: { en, ta }, visit_on_my_way: { en, ta }, rep_changed: { en, ta },
+});
+const READY: SalesVisitMessages = { sendMode: 'live', ready: all(true, true) };
+const WAITING: SalesVisitMessages = { sendMode: 'live', ready: all(false, false) };
+const TAMIL_ONLY: SalesVisitMessages = { sendMode: 'simulated', ready: all(false, true) };
 
 describe('which buttons show when', () => {
   it('a booked visit, the day before: only Send confirmation', () => {
     expect(visitButtons(meeting(), me(), at(-24 * 60))).toEqual({ confirm: true, remind: false, onMyWay: false, checkIn: false, checkOut: false });
   });
-  it('3 hours before: On my way; 2 hours before: Check in; 1 hour before: Send reminder', () => {
+  it('3 hours before: On my way; 2 hours before: Check in; 20 minutes before: Send reminder ("in about 15 minutes")', () => {
     expect(visitButtons(meeting(), me(), at(-181))).toMatchObject({ onMyWay: false, checkIn: false, remind: false });
     expect(visitButtons(meeting(), me(), at(-180))).toMatchObject({ onMyWay: true, checkIn: false, remind: false });
     expect(visitButtons(meeting(), me(), at(-120))).toMatchObject({ onMyWay: true, checkIn: true, remind: false });
-    expect(visitButtons(meeting(), me(), at(-60))).toMatchObject({ onMyWay: true, checkIn: true, remind: true, confirm: true });
+    expect(visitButtons(meeting(), me(), at(-60))).toMatchObject({ onMyWay: true, checkIn: true, remind: false, confirm: true });
+    expect(visitButtons(meeting(), me(), at(-21))).toMatchObject({ remind: false });
+    expect(visitButtons(meeting(), me(), at(-20))).toMatchObject({ onMyWay: true, checkIn: true, remind: true, confirm: true });
   });
-  it('after the start: no confirmation; Check in until 4 hours after the end', () => {
+  it('after the start: no confirmation; the reminder until 5 minutes after; Check in until 4 hours after the end', () => {
     expect(visitButtons(meeting(), me(), at(5))).toMatchObject({ confirm: false, remind: true, checkIn: true });
+    expect(visitButtons(meeting(), me(), at(6))).toMatchObject({ remind: false, checkIn: true });
     expect(visitButtons(meeting(), me(), at(30 + 240))).toMatchObject({ checkIn: true, remind: false, onMyWay: false });
     expect(visitButtons(meeting(), me(), at(30 + 241))).toMatchObject({ checkIn: false });
   });
-  it('checked in: Check out instead of Check in and On my way; checked out: nothing', () => {
-    const inside = meeting({ checkIn: { at: at(-2).toISOString(), lat: 13, lng: 80, accuracyM: 12, distanceM: 120 } });
+  it('checked in: Check out instead of Check in, On my way, the reminder and the confirmation; checked out: nothing', () => {
+    const inside = meeting({ checkIn: { at: at(-12).toISOString(), lat: 13, lng: 80, accuracyM: 12, distanceM: 120 } });
+    expect(visitButtons(inside, me(), at(-10))).toEqual({ confirm: false, remind: false, onMyWay: false, checkIn: false, checkOut: true });
     expect(visitButtons(inside, me(), at(10))).toMatchObject({ checkIn: false, onMyWay: false, checkOut: true });
     expect(visitButtons({ ...inside, checkOutAt: at(40).toISOString() }, me(), at(45))).toMatchObject({ checkOut: false });
     // The form was filled (HELD) before checking out: Check out still shows.
     expect(visitButtons({ ...inside, status: 'HELD' }, me(), at(45))).toMatchObject({ checkOut: true, remind: false });
   });
-  it('video calls get only the WhatsApp buttons', () => {
-    expect(visitButtons(meeting({ mode: 'VIDEO' }), me(), at(-30))).toEqual({ confirm: true, remind: true, onMyWay: false, checkIn: false, checkOut: false });
+  it('video and phone calls get only the reminder: the confirmation says someone will come to their office', () => {
+    for (const mode of ['VIDEO', 'PHONE'] as const) {
+      expect(visitButtons(meeting({ mode }), me(), at(-24 * 60))).toEqual({ confirm: false, remind: false, onMyWay: false, checkIn: false, checkOut: false });
+      expect(visitButtons(meeting({ mode }), me(), at(-10))).toEqual({ confirm: false, remind: true, onMyWay: false, checkIn: false, checkOut: false });
+    }
   });
   it("a manager may send and say On my way on someone's visit, but only the person going checks in", () => {
     const mgr = me('manager', { id: 'u-mgr', name: 'Meena' });
-    expect(visitButtons(meeting(), mgr, at(-60))).toMatchObject({ confirm: true, remind: true, onMyWay: true, checkIn: false });
-    expect(visitButtons(meeting({ assignedToId: 'u-rep2' }), me(), at(-60))).toEqual({ confirm: false, remind: false, onMyWay: false, checkIn: false, checkOut: false });
+    expect(visitButtons(meeting(), mgr, at(-10))).toMatchObject({ confirm: true, remind: true, onMyWay: true, checkIn: false });
+    expect(visitButtons(meeting({ assignedToId: 'u-rep2' }), me(), at(-10))).toEqual({ confirm: false, remind: false, onMyWay: false, checkIn: false, checkOut: false });
   });
   it('closed meetings show none', () => {
     for (const status of ['CANCELLED', 'NO_SHOW', 'RESCHEDULED', 'HELD'] as const) {
@@ -86,37 +98,62 @@ describe('which buttons show when', () => {
 });
 
 describe('state lines', () => {
+  const checkedIn = (distanceM: number | null) => ({ at: '2026-12-30T05:28:00Z', lat: 13, lng: 80, accuracyM: null, distanceM });
   it('on the way, checked in with the distance, checked out (India time)', () => {
-    expect(visitStateLines(meeting({ onWayAt: '2026-12-30T05:10:00Z' }))).toEqual(['On the way since 10:40 am']);
-    const m = meeting({
-      onWayAt: '2026-12-30T05:10:00Z', checkIn: { at: '2026-12-30T05:28:00Z', lat: 13, lng: 80, accuracyM: 10, distanceM: 120 }, checkOutAt: '2026-12-30T06:20:00Z',
-    });
-    expect(visitStateLines(m)).toEqual(['Checked in 10:58 am · 120 m from the pin', 'Checked out 11:50 am']);
-    expect(visitStateLines(meeting({ checkIn: { at: '2026-12-30T05:28:00Z', lat: 13, lng: 80, accuracyM: null, distanceM: 3240 } })))
-      .toEqual(['Checked in 10:58 am · 3.2 km from the pin']);
-    expect(visitStateLines(meeting({ checkIn: { at: '2026-12-30T05:28:00Z', lat: 13, lng: 80, accuracyM: null, distanceM: null } })))
-      .toEqual(['Checked in 10:58 am · no map pin to compare']);
+    expect(visitStateLines(meeting({ onWayAt: '2026-12-30T05:10:00Z' }))).toEqual([{ text: 'On the way since 10:40 am' }]);
+    const m = meeting({ onWayAt: '2026-12-30T05:10:00Z', checkIn: checkedIn(120), checkOutAt: '2026-12-30T06:20:00Z' });
+    expect(visitStateLines(m)).toEqual([{ text: 'Checked in 10:58 am · 120 m from the map pin', far: false }, { text: 'Checked out 11:50 am' }]);
+    expect(visitStateLines(meeting({ checkIn: checkedIn(1000) }))).toEqual([{ text: 'Checked in 10:58 am · 1 km from the map pin', far: false }]);
+    expect(visitStateLines(meeting({ checkIn: checkedIn(null) }))).toEqual([{ text: 'Checked in 10:58 am · no map pin to compare', far: false }]);
+  });
+  it('over 1 km from the pin is a warning, plainly worded', () => {
+    expect(visitStateLines(meeting({ checkIn: checkedIn(3240) }))).toEqual([{ text: 'Checked in 10:58 am · 3.2 km from the map pin, far from the meeting place', far: true }]);
+    const html = render(<MeetingActions meeting={meeting({ checkIn: checkedIn(67_000) })} me={me('manager', { id: 'u-mgr', name: 'Meena' })} now={at(10)} messages={READY} />);
+    expect(html).toMatch(/<li data-far="true">.*Checked in 10:58 am · 67 km from the map pin, far from the meeting place<\/li>/);
+    const near = render(<MeetingActions meeting={meeting({ checkIn: checkedIn(31) })} me={me()} now={at(10)} messages={READY} />);
+    expect(near).toContain('<li>Checked in 10:58 am · 31 m from the map pin</li>');
   });
   it('the component shows them', () => {
     const html = render(<MeetingActions meeting={meeting({ checkIn: { at: '2026-12-30T05:28:00Z', lat: 13, lng: 80, accuracyM: 10, distanceM: 120 } })} me={me()} now={at(10)} messages={READY} />);
-    expect(html).toContain('Checked in 10:58 am · 120 m from the pin');
+    expect(html).toContain('Checked in 10:58 am · 120 m from the map pin');
     expect(html).toContain('>Check out<');
     expect(html).not.toContain('>Check in<');
   });
 });
 
 describe('the buttons on screen', () => {
-  it('an hour before a visit: Check in, On my way, Send reminder, Send confirmation', () => {
-    const html = render(<MeetingActions meeting={meeting()} me={me()} now={at(-60)} messages={READY} />);
+  it('15 minutes before a visit: Check in, On my way, Send reminder, Send confirmation', () => {
+    const html = render(<MeetingActions meeting={meeting()} me={me()} now={at(-15)} messages={READY} />);
     for (const label of ['Check in', 'On my way', 'Send reminder', 'Send confirmation']) expect(html).toContain(`>${label}<`);
     expect(html).not.toContain('Waiting for WhatsApp approval');
   });
-  it('live mode and not approved: the message buttons say "Waiting for WhatsApp approval" and are disabled', () => {
-    const html = render(<MeetingActions meeting={meeting()} me={me()} now={at(-60)} messages={WAITING} />);
+  it('not approved (live or simulated): the message buttons say "Waiting for WhatsApp approval" and are disabled', () => {
+    const html = render(<MeetingActions meeting={meeting()} me={me()} now={at(-15)} messages={WAITING} />);
     expect(html).toMatch(/<button[^>]*disabled=""[^>]*aria-label="Send reminder: Waiting for WhatsApp approval"/);
     expect(html).toMatch(/<button[^>]*disabled=""[^>]*aria-label="Send confirmation: Waiting for WhatsApp approval"/);
     // Check in and On my way still work (On my way can skip the message).
     expect(html).not.toMatch(/<button[^>]*disabled=""[^>]*>Check in</);
+    const sim = render(<MeetingActions meeting={meeting()} me={me()} now={at(-15)} messages={{ sendMode: 'simulated', ready: all(false, false) }} />);
+    expect(sim).toMatch(/<button[^>]*disabled=""[^>]*aria-label="Send reminder: Waiting for WhatsApp approval"/);
+  });
+  it('per lead language: only the Tamil copy approved is ready for a Tamil lead, waiting for everyone else', () => {
+    const ta = render(<MeetingActions meeting={meeting({ leadLanguage: 'ta' })} me={me()} now={at(-15)} messages={TAMIL_ONLY} />);
+    expect(ta).not.toContain('Waiting for WhatsApp approval');
+    const en = render(<MeetingActions meeting={meeting({ leadLanguage: 'en' })} me={me()} now={at(-15)} messages={TAMIL_ONLY} />);
+    expect(en).toMatch(/aria-label="Send reminder: Waiting for WhatsApp approval"/);
+    // A Tamil lead falls back to the English copy, as the server does.
+    expect(templateReady({ sendMode: 'live', ready: all(true, false) }, 'meeting_reminder', 'ta')).toBe(true);
+    expect(templateReady({ sendMode: 'live', ready: all(false, true) }, 'meeting_reminder', null)).toBe(false);
+    expect(templateReady(undefined, 'meeting_reminder', 'en')).toBe(true);
+  });
+  it('checked out, before the end, form not saved (server: outcomeMissing): "Fill the meeting form" on the card, no pre-meeting buttons', () => {
+    const out = meeting({
+      checkIn: { at: at(-25).toISOString(), lat: 13, lng: 80, accuracyM: 10, distanceM: 31 }, checkOutAt: at(-2).toISOString(), outcomeMissing: true,
+      startsAt: new Date(Date.now() - 10 * 60_000).toISOString(), durationMin: 60,
+    });
+    const html = render(<MeetingList meetings={[out]} me={me()} onOutcome={() => undefined} />);
+    expect(html).toContain('>Fill the meeting form<');
+    for (const label of ['Send reminder', 'Send confirmation', 'On my way', 'Check in']) expect(html).not.toContain(`>${label}<`);
   });
   it('nothing to do: renders nothing', () => {
     expect(render(<MeetingActions meeting={meeting({ status: 'CANCELLED' })} me={me()} now={at(-60)} messages={READY} />)).toBe('');
@@ -159,7 +196,7 @@ describe('messages and Introduce yourself', () => {
   it('says plainly what happened to the message', () => {
     expect(messageText({ sent: true, reason: null, templateKey: 'visit_confirmed' }, 'Confirmation')).toEqual({ ok: true, text: 'Confirmation sent on WhatsApp.' });
     expect(messageText({ sent: false, reason: 'simulated', templateKey: 'x' }, 'Reminder')!.text).toMatch(/Test mode is on/);
-    expect(messageText({ sent: false, reason: 'template_not_approved', templateKey: 'x' }, 'Reminder')).toEqual({ ok: false, text: 'Not sent: waiting for whatsapp approval.' });
+    expect(messageText({ sent: false, reason: 'template_not_approved', templateKey: 'x' }, 'Reminder')).toEqual({ ok: false, text: 'Not sent: waiting for WhatsApp approval.' });
     expect(messageText({ sent: false, reason: 'opted_out', templateKey: null }, 'Reminder')!.text).toMatch(/said STOP/);
     expect(messageText({ sent: false, reason: 'already_sent', templateKey: null }, 'On my way')).toEqual({ ok: false, text: 'Not sent again: it went to them a few minutes ago.' });
     expect(messageText(null, 'x')).toBeNull();
