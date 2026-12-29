@@ -10,8 +10,8 @@
 //   node dist/scripts/nurture-v2-submit.js --status          refresh and print every v2 template's status
 //
 // The sales team's meeting templates (templates-sales-team.ts: visit_confirmed,
-// meeting_reminder, visit_on_my_way, rep_changed, their _ta Tamil copies and
-// demo_keep_open_ta) are known here too, but only by name: --dry-run and
+// meeting_reminder, visit_on_my_way, rep_changed and their _ta Tamil copies)
+// are known here too, but only by name: --dry-run and
 // --status show them, a submit takes them only with --keys, e.g.
 //   node dist/scripts/nurture-v2-submit.js --dry-run --keys visit_confirmed,visit_confirmed_ta
 //

@@ -8,7 +8,7 @@ import { OutcomeSheet } from '../components/OutcomeSheet';
 import { refreshLead, refreshMeetings } from '../queries';
 import { useVisitMessages, visitsApi } from './api';
 import {
-  LOCATION_NOTE, WAITING_APPROVAL, fmtDistance, geoHelp, messageText, readLocation, showIntroduce, templateReady, visitButtons,
+  LOCATION_NOTE, WAITING_APPROVAL, fmtDistance, geoHelp, messageText, readLocation, runVisitAction, showIntroduce, templateReady, visitButtons,
   visitStateLines, type GeoProblem,
 } from './logic';
 
@@ -76,12 +76,10 @@ export function MeetingActions({ meeting, me, now: fixedNow, messages: fixedMess
   const run = async (what: Busy, fn: () => Promise<SalesVisitActionResult>, fallback: string): Promise<SalesVisitActionResult | null> => {
     setBusy(what);
     try {
-      const r = await fn();
-      refreshMeetings(qc, meeting.leadId);
-      return r;
-    } catch (err) {
-      toast(false, errorText(err, fallback));
-      return null;
+      return await runVisitAction(fn, {
+        onError: (err) => toast(false, errorText(err, fallback)),
+        refresh: () => refreshMeetings(qc, meeting.leadId),
+      });
     } finally {
       setBusy(null);
     }

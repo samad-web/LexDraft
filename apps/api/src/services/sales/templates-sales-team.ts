@@ -15,7 +15,8 @@
  * Tamil copy when crm_leads.language = 'ta'.
  *
  * demo_keep_open (v2, "keep the request open?") already covers "keep the
- * file open": it is reused, and only its Tamil copy is added here.
+ * file open". Its Tamil copy waits until the demo-missed flow's reply step
+ * matches Tamil answers too (owner review 2026-12-30).
  *
  * Seeded once (claim platform_settings 'sales_seeded_team_templates'), never
  * overwritten, never submitted to Meta by the seed: the owner submits them
@@ -24,7 +25,7 @@
 import type { SalesTemplateButton } from '@lexdraft/types';
 import { db } from '../../db/client';
 import { logger } from '../../logger';
-import { v2Template, type V2Template } from './templates-v2';
+import type { V2Template } from './templates-v2';
 
 export const SEED_SALES_TEAM = 'sales_team';
 export const SEEDED_SALES_TEAM_KEY = 'sales_seeded_team_templates';
@@ -44,9 +45,6 @@ const S = { name: 'Selvaraj', rep: 'Karthik', date: 'Mon, 5 Jan', time: '11:00 a
 function util(t: Omit<SalesTeamTemplate, 'category' | 'footer' | 'wasiName' | 'videoKey' | 'buttons'> & { buttons?: SalesTemplateButton[] }): SalesTeamTemplate {
   return { ...t, wasiName: `difai_${t.key}`, category: 'UTILITY', footer: UTIL_FOOTER, videoKey: null, buttons: t.buttons ?? [] };
 }
-
-const keepOpen = v2Template('demo_keep_open');
-const keepOpenUrl = keepOpen?.buttons.find((b) => b.type === 'URL');
 
 export const SALES_TEAM_TEMPLATES: SalesTeamTemplate[] = [
   // ---- Send confirmation (a visit was booked) -------------------------------
@@ -75,7 +73,7 @@ export const SALES_TEAM_TEMPLATES: SalesTeamTemplate[] = [
     key: 'meeting_reminder_ta', name: 'Sales · meeting in 15 minutes (Tamil)', language: 'ta', planIds: ['sales.meeting_reminder'],
     samples: { name: S.name, rep: S.rep },
     body: 'வணக்கம் {{name}}, {{rep}} உடனான உங்கள் DifAi டெமோ இன்னும் சுமார் 15 நிமிடங்களில் தொடங்கும்.\n\n'
-      + 'வீடியோ அழைப்பு என்றால், நாங்கள் அனுப்பிய லிங்க் மூலம் இணையுங்கள். தாமதமானால், இங்கே பதில் அனுப்புங்கள்.',
+      + 'வீடியோ அழைப்பு என்றால், நாங்கள் அனுப்பிய லிங்க் மூலம் இணையுங்கள். நீங்கள் சற்று தாமதமாக வருவதாக இருந்தால், இங்கே பதில் அனுப்புங்கள்.',
   }),
 
   // ---- On my way (visits) -------------------------------------------------------
@@ -104,22 +102,6 @@ export const SALES_TEAM_TEMPLATES: SalesTeamTemplate[] = [
     samples: { name: S.name, rep: S.rep },
     body: 'வணக்கம் {{name}}, இனிமேல் உங்கள் டெமோவையும் கேள்விகளையும் DifAi குழுவைச் சேர்ந்த {{rep}} கவனித்துக்கொள்வார்.\n\n'
       + 'எப்போது வேண்டுமானாலும் இங்கே பதில் அனுப்புங்கள்.',
-  }),
-
-  // ---- Keep the file open: demo_keep_open (v2) is reused; Tamil copy only --------
-  util({
-    key: 'demo_keep_open_ta', name: 'Demo · missed, day 7 · keep the request open? (Tamil)', language: 'ta', planIds: ['missed.3'],
-    samples: { name: S.name },
-    body: 'வணக்கம் {{name}}, உங்களுக்கு இன்னும் DifAi டெமோ காட்ட முடியவில்லை. உங்கள் டெமோ கோரிக்கையைத் திறந்தே வைத்திருக்கலாமா?\n\n'
-      + '"திறந்தே வையுங்கள்" என்பதைத் தட்டினால், உங்களுக்கு நேரம் கிடைக்கும்போது நாங்கள் அழைப்போம். அல்லது கீழே உள்ள பட்டன் மூலம் நீங்களே ஒரு நேரத்தைத் தேர்வு செய்யலாம். '
-      + 'இப்போது வசதியாக இல்லையென்றால், பரவாயில்லை.',
-    buttons: [
-      { type: 'QUICK_REPLY', text: 'திறந்தே வையுங்கள்' },
-      { type: 'QUICK_REPLY', text: 'மூடிவிடுங்கள்' },
-      ...(keepOpenUrl && keepOpenUrl.type === 'URL'
-        ? [{ type: 'URL' as const, text: 'நேரம் தேர்வு செய்யுங்கள்', url: keepOpenUrl.url.replace('utm_campaign=demo_keep_open', 'utm_campaign=demo_keep_open_ta') }]
-        : []),
-    ],
   }),
 ];
 

@@ -16,7 +16,9 @@
  * POST /leads/:id/messages (opt-out, consent, the 24-hour window, send mode).
  * A refusal comes back in message.reason; it never fails the action. A Tamil
  * lead (crm_leads.language = 'ta') gets the `_ta` copy. The same template to
- * the same lead within 10 minutes answers 409 already_sent.
+ * the same lead within 10 minutes answers 409 already_sent (On my way: a
+ * reason in the result, since "on the way" is saved anyway). The 10-minute
+ * claim is a short transaction; no connection is held while WhatsApp is called.
  */
 import type {
   SalesMeeting, SalesVisitActionResult, SalesVisitMessageResult, SalesVisitMessages, SalesVisitTemplateKey,
@@ -24,7 +26,7 @@ import type {
 import { ConflictError, ForbiddenError, NotFoundError, isHttpError } from '../../lib/errors';
 import { firstName, formatDate, formatTime } from '../../lib/sales/rules';
 import { addActivity, findLead, sqlOrThrow, type LeadRow, type Sql } from '../sales/leads.repo';
-import { COUNTED_STATUSES, readSettings, withLeadLock } from '../sales/messaging';
+import { COUNTED_STATUSES, readSettings, templateSendable } from '../sales/messaging';
 import * as pipeline from '../sales/pipeline.service';
 import { alertSales, publishSales, salesManagerIds } from './alerts';
 import { meetingsWhere, visibleMeeting } from './meetings';
@@ -141,20 +143,64 @@ async function nameOf(userId: string | null): Promise<string | null> {
 
 // ---- sending from a button -------------------------------------------------------
 
-interface TplState { key: string; active: boolean; wasi_status: string | null }
+interface TplState { key: string; active: boolean; seed_key: string | null; wasi_status: string | null; wasi_template: string | null }
 
-/** The English template, or its Tamil copy for a Tamil lead (when that one is approved, or neither is). */
-export async function pickTemplate(base: SalesVisitTemplateKey, language: string | null | undefined): Promise<string | null> {
+async function templateStates(keys: string[]): Promise<TplState[]> {
   const sql = sqlOrThrow();
-  const rows = await sql<TplState[]>`
-    select key, active, wasi_status from crm_message_templates where key = any(${[base, `${base}_ta`]}::text[])`;
+  return sql<TplState[]>`
+    select key, active, seed_key, wasi_status, wasi_template from crm_message_templates where key = any(${keys}::text[])`;
+}
+
+/**
+ * The template a button sends. A Tamil lead gets the `_ta` copy when that one
+ * can go now, else the English one; everyone else the English one. Whether a
+ * copy "can go" is the sender's own rule (messaging.templateSendable), so
+ * GET /visits/messages (which reports the English copy) never says ready for
+ * a message the sender would refuse.
+ */
+export async function pickTemplate(base: SalesVisitTemplateKey, language: string | null | undefined, sendMode: 'simulated' | 'live'): Promise<string | null> {
+  const rows = await templateStates([base, `${base}_ta`]);
   const en = rows.find((r) => r.key === base && r.active) ?? null;
   const ta = rows.find((r) => r.key === `${base}_ta` && r.active) ?? null;
-  if (language === 'ta' && ta && (ta.wasi_status === 'approved' || en?.wasi_status !== 'approved')) return ta.key;
+  if (language === 'ta' && ta && (templateSendable(ta, sendMode) || !en || !templateSendable(en, sendMode))) return ta.key;
   return en?.key ?? null;
 }
 
 const refused = (reason: string, templateKey: string | null = null): SalesVisitMessageResult => ({ sent: false, reason, templateKey });
+const ALREADY_SENT = () => new ConflictError('This message went to them a few minutes ago.', { code: 'already_sent' });
+const claimKey = (leadId: string, base: string) => `sales_button_claim:${leadId}:${base}`;
+
+/**
+ * The 10-minute rule, claimed in one short transaction (no connection is held
+ * while WhatsApp is called): refused when the same template went to the lead
+ * in the last 10 minutes, or another tap is sending it right now. Returns the
+ * claim's stamp, or null.
+ */
+async function claimSend(leadId: string, base: SalesVisitTemplateKey): Promise<string | null> {
+  const sql = sqlOrThrow();
+  return sql.begin(async (txx) => {
+    const tx = txx as unknown as Sql;
+    const [recent] = await tx<{ n: number }[]>`
+      select count(*)::int as n from crm_messages
+      where lead_id = ${leadId}::uuid and direction = 'OUT' and template_key = any(${[base, `${base}_ta`]}::text[])
+        and status = any(${COUNTED_STATUSES as unknown as string[]}::text[])
+        and created_at > now() - make_interval(mins => ${RESEND_MIN}::int)`;
+    if ((recent?.n ?? 0) > 0) return null;
+    const at = new Date().toISOString();
+    const [row] = await tx<{ key: string }[]>`
+      insert into platform_settings (key, value) values (${claimKey(leadId, base)}, ${tx.json({ at } as never)})
+      on conflict (key) do update set value = excluded.value
+        where coalesce((platform_settings.value->>'at')::timestamptz, '-infinity') < now() - make_interval(mins => ${RESEND_MIN}::int)
+      returning key`;
+    return row ? at : null;
+  }) as Promise<string | null>;
+}
+
+/** After the send: a message that went is counted by crm_messages from now on; one that did not go can be tried again. */
+async function releaseClaim(leadId: string, base: SalesVisitTemplateKey, at: string): Promise<void> {
+  const sql = sqlOrThrow();
+  await sql`delete from platform_settings where key = ${claimKey(leadId, base)} and value->>'at' = ${at}`.catch(() => undefined);
+}
 
 /**
  * Sends one of the button templates to the lead, with the meeting's values.
@@ -165,26 +211,23 @@ export async function sendButtonMessage(
   v: Viewer, lead: LeadRow, base: SalesVisitTemplateKey, vars: Record<string, string | null>,
 ): Promise<SalesVisitMessageResult> {
   if (!lead.message_opt_in) return refused('opted_out');
-  const key = await pickTemplate(base, (lead as { language?: string | null }).language);
+  const { sendMode } = await readSettings();
+  const key = await pickTemplate(base, (lead as { language?: string | null }).language, sendMode);
   if (!key) return refused('template_missing');
-  return withLeadLock(lead.id, `button:${base}`, async (tx) => {
-    const [recent] = await tx<{ n: number }[]>`
-      select count(*)::int as n from crm_messages
-      where lead_id = ${lead.id}::uuid and direction = 'OUT' and template_key = any(${[base, `${base}_ta`]}::text[])
-        and status = any(${COUNTED_STATUSES as unknown as string[]}::text[])
-        and created_at > now() - make_interval(mins => ${RESEND_MIN}::int)`;
-    if ((recent?.n ?? 0) > 0) throw new ConflictError('This message went to them a few minutes ago.', { code: 'already_sent' });
-    try {
-      const out = await pipeline.sendManual(lead.id, { templateKey: key, vars }, v.id);
-      return out.status === 'SIMULATED' ? refused('simulated', key) : { sent: true, reason: null, templateKey: key };
-    } catch (err) {
-      if (isHttpError(err) && err.status === 400) {
-        const code = err.code && err.code !== 'BadRequestError' ? err.code : null;
-        return refused(code === 'contact_opted_out' ? 'opted_out' : code ?? err.message.replace(/^Not sent: /, ''), key);
-      }
-      throw err;
+  const claim = await claimSend(lead.id, base);
+  if (!claim) throw ALREADY_SENT();
+  try {
+    const out = await pipeline.sendManual(lead.id, { templateKey: key, vars }, v.id);
+    return out.status === 'SIMULATED' ? refused('simulated', key) : { sent: true, reason: null, templateKey: key };
+  } catch (err) {
+    if (isHttpError(err) && err.status === 400) {
+      const code = err.code && err.code !== 'BadRequestError' ? err.code : null;
+      return refused(code === 'contact_opted_out' ? 'opted_out' : code ?? err.message.replace(/^Not sent: /, ''), key);
     }
-  });
+    throw err;
+  } finally {
+    await releaseClaim(lead.id, base, claim);
+  }
 }
 
 async function leadOfMeeting(m: SalesMeeting): Promise<LeadRow> {
@@ -212,7 +255,12 @@ export async function onMyWay(v: Viewer, id: string, input: { notifyLead: boolea
   if (input.notifyLead) {
     const lead = await leadOfMeeting(m);
     const at = arrivalTime(new Date(m.startsAt), now);
-    message = await sendButtonMessage(v, lead, 'visit_on_my_way', { rep: await repFirstName(v, m), time: formatTime(at), date: formatDate(at) });
+    // Pressed twice within 10 minutes: "On the way" is saved anyway, so the second message is a reason, not an error.
+    message = await sendButtonMessage(v, lead, 'visit_on_my_way', { rep: await repFirstName(v, m), time: formatTime(at), date: formatDate(at) })
+      .catch((err: unknown) => {
+        if (isHttpError(err) && err.status === 409 && err.code === 'already_sent') return refused('already_sent');
+        throw err;
+      });
   }
   const out = await reload(v, id);
   await notifyMeeting(out);
@@ -298,12 +346,12 @@ export async function introduce(v: Viewer, leadId: string): Promise<{ message: S
 
 /** For the web: which buttons show "Waiting for WhatsApp approval". */
 export async function messageReadiness(): Promise<SalesVisitMessages> {
-  const sql = sqlOrThrow();
   const { sendMode } = await readSettings();
-  const keys = VISIT_TEMPLATE_KEYS.flatMap((k) => [k, `${k}_ta`]);
-  const rows = await sql<TplState[]>`select key, active, wasi_status from crm_message_templates where key = any(${keys}::text[])`;
-  const ok = (key: string) => rows.some((r) => r.key === key && r.active && (sendMode !== 'live' || r.wasi_status === 'approved'));
-  const ready = Object.fromEntries(VISIT_TEMPLATE_KEYS.map((k) => [k, ok(k) || ok(`${k}_ta`)])) as Record<SalesVisitTemplateKey, boolean>;
+  const rows = await templateStates([...VISIT_TEMPLATE_KEYS]);
+  // The English copy, by the sender's own rule: when it can go, every lead can get the message (a Tamil
+  // lead falls back to it); when it cannot, the button waits (a Tamil lead may then still have the _ta copy).
+  const ok = (key: string) => rows.some((r) => r.key === key && templateSendable(r, sendMode));
+  const ready = Object.fromEntries(VISIT_TEMPLATE_KEYS.map((k) => [k, ok(k)])) as Record<SalesVisitTemplateKey, boolean>;
   return { sendMode, ready };
 }
 
