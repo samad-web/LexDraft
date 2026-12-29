@@ -229,7 +229,7 @@
       all('img').forEach(function (i) { if (vis(i) && i.complete && i.naturalWidth === 0) qlog('IMG', 'broken ' + pathOf(i.currentSrc || i.src)); });
       // Text cut off with an ellipsis or by overflow:hidden.
       var cut = all('#main-content *, .ios-navbar *, .mobile-nav *, [role="dialog"] *').filter(function (e) {
-        if (!vis(e) || e.children.length > 0) return false;
+        if (!vis(e) || e.children.length > 0 || /sr-only/.test(e.className)) return false;
         var s = getComputedStyle(e);
         return (e.scrollWidth > e.clientWidth + 1 && (s.overflowX === 'hidden' || s.textOverflow === 'ellipsis')) ||
                (e.scrollHeight > e.clientHeight + 2 && s.overflowY === 'hidden' && e.clientHeight > 0);
@@ -453,10 +453,24 @@
     },
     async function () {
       if (!caseId) return;
+      // WebKit skips history entries made without a user gesture, so reach
+      // the case with real taps: Cases tab, then the case row.
+      nav('/app/dashboard', true); await settle(8000);
+      await realTab('Cases', /^\/app\/cases$/); await settle(10000);
       screenName = 'swipe-back';
+      var row = byText('#main-content em, #main-content strong, #main-content h3, #main-content span', /^ABC v\. XYZ$/)[0];
+      if (!row) { qlog('NOTE', 'swipe test: no ABC v. XYZ row'); return; }
+      var rr = row.getBoundingClientRect();
+      var t = await native('do=tap&label=&cx=' + Math.round(rr.left + rr.width / 2) + '&cy=' + Math.round(rr.top + rr.height / 2) + '&iw=' + innerWidth + '&ih=' + innerHeight + '&sw=' + screen.width + '&sh=' + screen.height);
+      var opened = await waitFor(function () { return /^\/app\/cases\/[^/]+$/.test(location.pathname); }, 8000);
+      qlog('REALTAP', 'case row via ' + (t.how || 'none') + ' -> ' + location.pathname + (opened ? ' PASS' : ' (no route change)'));
+      if (!opened) return;
+      await settle(10000);
       var before = location.pathname + location.search;
-      var res = await native('do=swipeback&iw=' + innerWidth + '&ih=' + innerHeight + '&sw=' + screen.width + '&sh=' + screen.height);
-      var ok = await waitFor(function () { return location.pathname + location.search !== before; }, 6000);
+      var geo = '&iw=' + innerWidth + '&ih=' + innerHeight + '&sw=' + screen.width + '&sh=' + screen.height;
+      var res = await native('do=swipeback' + geo);
+      var ok = await waitFor(function () { return location.pathname + location.search !== before; }, 5000);
+      if (!ok) { res = await native('do=swipeback&mode=preset' + geo); ok = await waitFor(function () { return location.pathname + location.search !== before; }, 5000); }
       qlog('REALSWIPE', 'edge swipe via ' + (res.how || 'none') + ': ' + before + ' -> ' + location.pathname + location.search + (ok ? ' PASS' : ' (no change)') + (res.err ? ' err=' + res.err : ''));
       await shot('after-swipe-back', { bottom: false });
     },
@@ -472,7 +486,7 @@
     },
     async function () {
       await visit('/app/clients');
-      var a = document.querySelector('#main-content a[href*="/app/clients/"]') || all('#main-content [role="button"], #main-content tbody tr, #main-content .card, #main-content li').filter(vis)[0];
+      var a = all('#main-content .cm-name-btn, #main-content a[href*="/app/clients/"]').filter(vis)[0];
       if (a) { a.click(); if (await waitFor(function () { return /^\/app\/clients\/[^/]+$/.test(location.pathname); }, 8000)) await shot('client-detail'); else qlog('NOTE', 'could not open a client'); }
     },
   ];

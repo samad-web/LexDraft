@@ -87,6 +87,10 @@ def native(q):
     what = q.get("do", "")
     if what == "tap":
         label = q.get("label", "")
+        if AXE and not label and "cx" in q:
+            x, y = screen_point(q)
+            rc, out = run([AXE, "tap", "-x", str(round(x)), "-y", str(round(y)), "--udid", UDID])
+            return {"ok": rc == 0, "how": f"axe tap by web coords ({round(x)},{round(y)})", "err": "" if rc == 0 else out.strip()[-200:]}
         if AXE:
             rc, out = run([AXE, "describe-ui", "--udid", UDID], timeout=60)
             tree = None
@@ -122,8 +126,11 @@ def native(q):
         return {"ok": False, "how": "none", "err": "no axe/idb on this runner"}
     if what == "swipeback":
         sw, sh = float(q.get("sw", 390)), float(q.get("sh", 844))
+        if AXE and q.get("mode") == "preset":
+            rc, out = run([AXE, "gesture", "swipe-from-left-edge", "--udid", UDID])
+            return {"ok": rc == 0, "how": "axe gesture swipe-from-left-edge", "err": "" if rc == 0 else out.strip()[-200:]}
         if AXE:
-            rc, out = run([AXE, "swipe", "--start-x", "1", "--start-y", str(round(sh / 2)), "--end-x", str(round(sw * 0.85)),
+            rc, out = run([AXE, "swipe", "--start-x", "2", "--start-y", str(round(sh / 2)), "--end-x", str(round(sw * 0.85)),
                            "--end-y", str(round(sh / 2)), "--duration", "0.35", "--udid", UDID])
             if rc == 0:
                 return {"ok": True, "how": "axe swipe from left edge"}
