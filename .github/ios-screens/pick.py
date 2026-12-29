@@ -1,19 +1,55 @@
-"""Print the UDID of the newest available 'iPhone NN Pro' (not Max) simulator."""
-import json, re, sys
-data = json.load(sys.stdin)["devices"]
+"""Print the UDID of an iPhone simulator of the asked class (created if needed).
+
+Usage: xcrun simctl list -j | pick.py <small|pro|promax>
+small = the smallest supported iPhone (SE 3rd gen, else 16e, else a mini);
+pro = newest 'iPhone NN Pro'; promax = newest 'iPhone NN Pro Max'.
+"""
+import json, re, subprocess, sys
+
+kind = sys.argv[1]
+data = json.load(sys.stdin)
+runtimes = [r for r in data.get("runtimes", []) if r.get("isAvailable") and r.get("platform", "iOS") == "iOS" and "iOS" in r.get("name", "")]
+runtimes.sort(key=lambda r: [int(x) for x in re.findall(r"\d+", r.get("version", "0"))], reverse=True)
+
+
+def want(name):
+    if kind == "small":
+        prefs = ["iPhone SE (3rd generation)", "iPhone 16e", "iPhone 13 mini", "iPhone 12 mini", "iPhone SE (2nd generation)"]
+        return (len(prefs) - prefs.index(name)) * 1000 if name in prefs else None
+    if kind == "pro":
+        m = re.fullmatch(r"iPhone (\d+) Pro", name)
+    else:
+        m = re.fullmatch(r"iPhone (\d+) Pro Max", name)
+    return int(m.group(1)) if m else None
+
+
+# 1) existing devices: best model first, then newest runtime
 best = None
-for runtime, devs in data.items():
-    m = re.search(r"iOS-(\d+)-(\d+)", runtime)
-    if not m:
+rt_rank = {r["identifier"]: i for i, r in enumerate(runtimes)}
+for rt, devs in data["devices"].items():
+    if rt not in rt_rank:
         continue
-    rv = (int(m.group(1)), int(m.group(2)))
     for d in devs:
-        n = re.fullmatch(r"iPhone (\d+) Pro", d["name"])
-        if n:
-            key = (rv, int(n.group(1)))
-            if best is None or key > best[0]:
-                best = (key, d["udid"], d["name"], runtime)
+        if not d.get("isAvailable", True):
+            continue
+        s = want(d["name"])
+        if s is None:
+            continue
+        key = (s, -rt_rank[rt])
+        if best is None or key > best[0]:
+            best = (key, d["udid"], d["name"], rt)
+# 2) a model this Xcode knows but has no device for: create one
+types = {t["name"]: t["identifier"] for t in data.get("devicetypes", [])}
+cand = sorted((want(n), n) for n in types if want(n) is not None)
+if cand and (best is None or cand[-1][0] > best[0][0]):
+    name = cand[-1][1]
+    for r in runtimes:
+        if any(st.get("identifier") == types[name] for st in r.get("supportedDeviceTypes", [])) or not r.get("supportedDeviceTypes"):
+            p = subprocess.run(["xcrun", "simctl", "create", f"QA {name}", types[name], r["identifier"]], capture_output=True, text=True)
+            if p.returncode == 0:
+                best = ((cand[-1][0], 0), p.stdout.strip(), name, r["identifier"])
+                break
 if not best:
-    sys.exit("no iPhone Pro simulator")
+    sys.exit(f"no {kind} iPhone simulator")
 print(f"{best[2]} on {best[3]}", file=sys.stderr)
 print(best[1])
