@@ -41,7 +41,7 @@ js = r"""
   at(62, function () { tab('Hearings'); });
   at(80, function () { tab('Draft'); });
   at(98, function () { tab('Cases'); });
-  at(108, function () { var a = document.querySelector('a[href*="/app/cases/"]'); if (a) a.click(); });
+  at(108, function () { var a = document.querySelector('a[href*="/app/cases/"]') || byText('a, button, [role="button"], [role="link"], h3, h4, strong, span', /^ABC v\. XYZ/)[0]; if (a) a.click(); });
   at(118, scrollDown);
   at(126, function () { history.back(); });
   at(134, function () { tab('More'); });
