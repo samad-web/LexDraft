@@ -167,7 +167,17 @@ html.ios-app.kb-open .modal-footer {
 html.ios-app input[type='date'],
 html.ios-app input[type='time'],
 html.ios-app input[type='datetime-local'],
-html.ios-app input[type='month'] { max-width: 100%; min-width: 0; box-sizing: border-box; }
+html.ios-app input[type='month'] {
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  /* WebKit keeps a native minimum width on date boxes unless the native
+     appearance is off; the picker still opens on tap (run 52613535853). */
+  -webkit-appearance: none;
+  appearance: none;
+}
+html.ios-app input[type='date']::-webkit-date-and-time-value,
+html.ios-app input[type='time']::-webkit-date-and-time-value { text-align: left; }
 html.ios-app .fm-date-filter { display: flex; flex-direction: column; gap: 6px; min-width: 0; max-width: 100%; }
 /* Terms / Privacy / Refunds open outside the app frame: start below the clock. */
 html.ios-app .legal-page { padding-top: var(--safe-top); }
