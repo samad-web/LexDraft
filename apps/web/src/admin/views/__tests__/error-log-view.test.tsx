@@ -31,3 +31,12 @@ describe('ErrorLogView row', () => {
     expect(html).toContain('errlog-tbl');
   });
 });
+
+describe('ErrorLogView kind filter (admin polish 2026-12-29)', () => {
+  it('defaults to server faults and offers user messages (4xx) and all', () => {
+    const html = renderToStaticMarkup(<ErrorLogView />);
+    expect(html).toMatch(/aria-pressed="true"[^>]*>Server faults/);
+    expect(html).toContain('User messages (4xx)');
+    expect(html).toContain('Server faults (7d)');
+  });
+});

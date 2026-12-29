@@ -16,6 +16,38 @@
 import { db } from '../db/client';
 import { logger } from '../logger';
 
+type Sql = NonNullable<ReturnType<typeof db>>;
+
+// ---------- server faults vs messages to the user ----------------------------
+// The middleware also logs some 4xx (403 / 422 / 429): mostly normal answers
+// to the user ("Agree to the Terms…", "Finish setting up your account
+// first"), not faults. The Overview's "New errors" to-do and the error log's
+// default view count only real faults (admin polish 2026-12-29).
+
+/** 'faults' = server errors (5xx) and background job errors; 'user' = 4xx
+ *  messages to the user; 'all' = both. */
+export type ErrorKind = 'faults' | 'user' | 'all';
+export const ERROR_KINDS: readonly ErrorKind[] = ['faults', 'user', 'all'];
+
+/** A real fault: status 500 or more, no status, or a background job error
+ *  (jobs log method 'JOB'). Everything else (4xx) is a message to the user. */
+export function isServerFault(e: { status: number | null | undefined; method?: string | null }): boolean {
+  return e.status == null || e.status >= 500 || e.method === 'JOB';
+}
+
+/** isServerFault as SQL on an error_log alias (default 'e'). Never null. */
+export function serverFaultSql(sql: Sql, alias = 'e') {
+  const a = sql(alias);
+  return sql`(${a}.status is null or ${a}.status >= 500 or coalesce(${a}.method, '') = 'JOB')`;
+}
+
+/** SQL boolean for an ErrorKind filter (undefined = 'all'). */
+export function errorKindSql(sql: Sql, kind: ErrorKind | undefined, alias = 'e') {
+  if (kind === 'faults') return serverFaultSql(sql, alias);
+  if (kind === 'user') return sql`not ${serverFaultSql(sql, alias)}`;
+  return sql`true`;
+}
+
 /** Hard cap on the persisted stack trace. 4 KB is plenty for a useful trace
  *  while keeping JSONB pages from bloating on a buggy day. */
 const STACK_MAX = 4096;
@@ -136,6 +168,8 @@ export interface ListQuery {
   userId?: string;
   firmId?: string;
   resolved?: boolean;
+  /** Server faults, user messages (4xx) or all (default all). */
+  kind?: ErrorKind;
   limit?: number;
   offset?: number;
 }
@@ -143,11 +177,16 @@ export interface ListQuery {
 export interface StatsQuery {
   since?: string;
   until?: string;
+  /** Server faults, user messages (4xx) or all (default all). */
+  kind?: ErrorKind;
 }
 
 export interface ErrorLogStats {
   totalCount: number;
   unresolvedCount: number;
+  /** In the window, whatever `kind` is: server faults and user messages (4xx). */
+  faultCount?: number;
+  userMessageCount?: number;
   byStatus: Record<string, number>;
   byPath: Array<{ path: string; count: number }>;
   byErrorName: Array<{ name: string; count: number }>;
@@ -329,6 +368,7 @@ export const errorLogService = {
         and (${query.status ?? null}::int        is null or e.status = ${query.status ?? null}::int)
         and (${query.userId ?? null}::uuid       is null or e.user_id = ${query.userId ?? null}::uuid)
         and (${query.firmId ?? null}::uuid       is null or e.firm_id = ${query.firmId ?? null}::uuid)
+        and ${errorKindSql(sql, query.kind)}
         and (${resolvedFilter} = 'all'
              or (${resolvedFilter} = 'yes' and e.resolved_at is not null)
              or (${resolvedFilter} = 'no'  and e.resolved_at is null))
@@ -344,6 +384,7 @@ export const errorLogService = {
         and (${query.status ?? null}::int        is null or e.status = ${query.status ?? null}::int)
         and (${query.userId ?? null}::uuid       is null or e.user_id = ${query.userId ?? null}::uuid)
         and (${query.firmId ?? null}::uuid       is null or e.firm_id = ${query.firmId ?? null}::uuid)
+        and ${errorKindSql(sql, query.kind)}
         and (${resolvedFilter} = 'all'
              or (${resolvedFilter} = 'yes' and e.resolved_at is not null)
              or (${resolvedFilter} = 'no'  and e.resolved_at is null))
@@ -416,39 +457,44 @@ export const errorLogService = {
   async stats(query: StatsQuery = {}): Promise<ErrorLogStats> {
     const sql = db();
     if (!sql) {
-      return { totalCount: 0, unresolvedCount: 0, byStatus: {}, byPath: [], byErrorName: [] };
+      return { totalCount: 0, unresolvedCount: 0, faultCount: 0, userMessageCount: 0, byStatus: {}, byPath: [], byErrorName: [] };
     }
     // One round-trip per axis is fine - these are aggregates over the
     // window the operator chose, expected to be < a few weeks in practice.
-    const totals = await sql<Array<{ total: number; unresolved: number }>>`
-      select count(*)::int as total,
-             count(*) filter (where resolved_at is null)::int as unresolved
-      from error_log
-      where (${query.since ?? null}::timestamptz is null or occurred_at >= ${query.since ?? null}::timestamptz)
-        and (${query.until ?? null}::timestamptz is null or occurred_at <= ${query.until ?? null}::timestamptz)
+    const totals = await sql<Array<{ total: number; unresolved: number; faults: number; user_messages: number }>>`
+      select (count(*) filter (where ${errorKindSql(sql, query.kind)}))::int as total,
+             (count(*) filter (where e.resolved_at is null and ${errorKindSql(sql, query.kind)}))::int as unresolved,
+             (count(*) filter (where ${serverFaultSql(sql)}))::int as faults,
+             (count(*) filter (where not ${serverFaultSql(sql)}))::int as user_messages
+      from error_log e
+      where (${query.since ?? null}::timestamptz is null or e.occurred_at >= ${query.since ?? null}::timestamptz)
+        and (${query.until ?? null}::timestamptz is null or e.occurred_at <= ${query.until ?? null}::timestamptz)
     `;
     const byStatusRows = await sql<Array<{ status: number; c: number }>>`
       select status, count(*)::int as c
-      from error_log
-      where (${query.since ?? null}::timestamptz is null or occurred_at >= ${query.since ?? null}::timestamptz)
-        and (${query.until ?? null}::timestamptz is null or occurred_at <= ${query.until ?? null}::timestamptz)
+      from error_log e
+      where (${query.since ?? null}::timestamptz is null or e.occurred_at >= ${query.since ?? null}::timestamptz)
+        and (${query.until ?? null}::timestamptz is null or e.occurred_at <= ${query.until ?? null}::timestamptz)
+        and ${errorKindSql(sql, query.kind)}
       group by status
       order by c desc
     `;
     const byPathRows = await sql<Array<{ path: string; c: number }>>`
       select path, count(*)::int as c
-      from error_log
-      where (${query.since ?? null}::timestamptz is null or occurred_at >= ${query.since ?? null}::timestamptz)
-        and (${query.until ?? null}::timestamptz is null or occurred_at <= ${query.until ?? null}::timestamptz)
+      from error_log e
+      where (${query.since ?? null}::timestamptz is null or e.occurred_at >= ${query.since ?? null}::timestamptz)
+        and (${query.until ?? null}::timestamptz is null or e.occurred_at <= ${query.until ?? null}::timestamptz)
+        and ${errorKindSql(sql, query.kind)}
       group by path
       order by c desc
       limit 10
     `;
     const byErrorRows = await sql<Array<{ error_name: string; c: number }>>`
       select error_name, count(*)::int as c
-      from error_log
-      where (${query.since ?? null}::timestamptz is null or occurred_at >= ${query.since ?? null}::timestamptz)
-        and (${query.until ?? null}::timestamptz is null or occurred_at <= ${query.until ?? null}::timestamptz)
+      from error_log e
+      where (${query.since ?? null}::timestamptz is null or e.occurred_at >= ${query.since ?? null}::timestamptz)
+        and (${query.until ?? null}::timestamptz is null or e.occurred_at <= ${query.until ?? null}::timestamptz)
+        and ${errorKindSql(sql, query.kind)}
       group by error_name
       order by c desc
       limit 10
@@ -460,6 +506,8 @@ export const errorLogService = {
     return {
       totalCount: totals[0]?.total ?? 0,
       unresolvedCount: totals[0]?.unresolved ?? 0,
+      faultCount: totals[0]?.faults ?? 0,
+      userMessageCount: totals[0]?.user_messages ?? 0,
       byStatus,
       byPath: byPathRows.map((r) => ({ path: r.path, count: r.c })),
       byErrorName: byErrorRows.map((r) => ({ name: r.error_name, count: r.c })),

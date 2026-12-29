@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { z } from 'zod';
-import { errorLogService } from '../services/error-log.service';
+import { ERROR_KINDS, errorLogService, type ErrorKind } from '../services/error-log.service';
 import { rejectNonUuidParams } from '../middleware/validate';
 
 /**
@@ -23,6 +23,8 @@ const ListQuery = z.object({
   firmId: z.string().uuid().optional(),
   // Accept "true" / "false" / "all". Anything else → undefined.
   resolved: z.enum(['true', 'false', 'all']).optional(),
+  // Server faults (5xx, job errors) / user messages (4xx) / all. Default all.
+  kind: z.enum(ERROR_KINDS as [ErrorKind, ...ErrorKind[]]).optional(),
   limit:  z.coerce.number().int().min(1).max(500).optional(),
   offset: z.coerce.number().int().min(0).optional(),
 });
@@ -40,6 +42,7 @@ adminErrorsRouter.get('/', async (req, res, next) => {
       userId: q.userId,
       firmId: q.firmId,
       resolved,
+      kind:   q.kind,
       limit:  q.limit,
       offset: q.offset,
     }));
@@ -49,12 +52,13 @@ adminErrorsRouter.get('/', async (req, res, next) => {
 const StatsQuery = z.object({
   since: z.string().datetime().optional(),
   until: z.string().datetime().optional(),
+  kind: z.enum(ERROR_KINDS as [ErrorKind, ...ErrorKind[]]).optional(),
 });
 
 adminErrorsRouter.get('/stats', async (req, res, next) => {
   try {
     const q = StatsQuery.parse(req.query);
-    res.json(await errorLogService.stats({ since: q.since, until: q.until }));
+    res.json(await errorLogService.stats({ since: q.since, until: q.until, kind: q.kind }));
   } catch (err) { next(err); }
 });
 

@@ -8,6 +8,7 @@ import {
   useErrorLogStats,
   useResolveError,
   useUnresolveError,
+  type ErrorKind,
   type ErrorLogListItem,
 } from '../hooks/useErrorLog';
 import { fmtAdminDateTime } from '../dates';
@@ -24,6 +25,14 @@ import './admin-logs.css';
  */
 
 type ResolvedTab = 'unresolved' | 'resolved' | 'all';
+
+/** Server faults first (the default): 403 / 422 / 429 are mostly normal
+ *  messages to users ("Agree to the Terms…"), not something broken. */
+export const KIND_TABS: Array<[ErrorKind, string]> = [
+  ['faults', 'Server faults'],
+  ['user', 'User messages (4xx)'],
+  ['all', 'All'],
+];
 
 const STATUS_OPTIONS = [
   { value: '',    label: 'All statuses' },
@@ -58,6 +67,7 @@ function shortId(id: string | null): string {
 
 export function ErrorLogView() {
   const [tab, setTab] = useState<ResolvedTab>('unresolved');
+  const [kind, setKind] = useState<ErrorKind>('faults');
   const [status, setStatus] = useState<string>('');
   const [page, setPage] = useState(1);
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -68,12 +78,13 @@ export function ErrorLogView() {
   const listQuery = useErrorLogList({
     status: status ? Number(status) : undefined,
     resolved: tab === 'all' ? 'all' : tab === 'resolved' ? 'true' : 'false',
+    kind,
     limit: pageSize,
     offset,
   });
 
   const statsRange = useMemo(defaultStatsRange, []);
-  const statsQuery = useErrorLogStats(statsRange);
+  const statsQuery = useErrorLogStats({ ...statsRange, kind });
 
   const items   = listQuery.data?.items ?? [];
   const total   = listQuery.data?.total ?? 0;
@@ -89,7 +100,8 @@ export function ErrorLogView() {
         <div className="eyebrow" style={{ marginBottom: 8 }}>Internal error tracking</div>
         <h1 className="display-md">Error log · {total.toLocaleString()}</h1>
         <div className="muted" style={{ fontSize: 13, marginTop: 4 }}>
-          5xx errors and a curated subset of 4xx (403, 422, 429).
+          Server faults (5xx and background jobs) by default. Messages to users such as 403 “Agree to the Terms”
+          or 422 are logged too: see them under User messages (4xx).
         </div>
       </header>
 
@@ -99,10 +111,10 @@ export function ErrorLogView() {
           doesn't read as if it recomputes with the list. */}
       <div className="col" style={{ gap: 8 }}>
         <div className="eyebrow" style={{ fontSize: 11 }}>
-          Last 7 days · fixed window, not affected by the filters below
+          Last 7 days · {KIND_TABS.find(([k]) => k === kind)![1].toLowerCase()} · fixed window, not affected by the other filters
         </div>
         <div className="grid-auto-sm" style={{ gap: 12 }}>
-          <StatCard label="Errors (7d)" value={stats?.totalCount.toLocaleString() ?? '-'} />
+          <StatCard label={kind === 'user' ? 'User messages (7d)' : kind === 'all' ? 'Logged (7d)' : 'Server faults (7d)'} value={stats?.totalCount.toLocaleString() ?? '-'} />
           <StatCard
             label="Unresolved (7d)"
             value={stats?.unresolvedCount.toLocaleString() ?? '-'}
@@ -127,6 +139,23 @@ export function ErrorLogView() {
 
       {/* ---- filters --------------------------------------------------- */}
       <div style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
+        <div role="group" aria-label="Kind of error" style={{ display: 'inline-flex', gap: 4, flexWrap: 'wrap' }}>
+          {KIND_TABS.map(([k, label]) => {
+            const n = k === 'faults' ? stats?.faultCount : k === 'user' ? stats?.userMessageCount : undefined;
+            return (
+              <button
+                key={k}
+                type="button"
+                aria-pressed={kind === k}
+                className={`chip chip-sm${kind === k ? ' active' : ''}`}
+                onClick={() => { setKind(k); setStatus(''); setPage(1); }}
+                title={k === 'faults' ? 'Status 500 or more, and background job errors' : k === 'user' ? '403 / 404 / 422 / 429: normal answers to a user, not faults' : undefined}
+              >
+                {label}{n != null ? ` · ${n.toLocaleString('en-IN')}` : ''}
+              </button>
+            );
+          })}
+        </div>
         <div role="tablist" style={{ display: 'inline-flex', gap: 4 }}>
           {(['unresolved', 'resolved', 'all'] as ResolvedTab[]).map((t) => (
             <button
@@ -146,7 +175,7 @@ export function ErrorLogView() {
           <Select
             value={status}
             onChange={(v) => { setStatus(v); setPage(1); }}
-            options={STATUS_OPTIONS}
+            options={STATUS_OPTIONS.filter((o) => !o.value || kind === 'all' || (kind === 'faults') === Number(o.value) >= 500)}
           />
         </div>
       </div>

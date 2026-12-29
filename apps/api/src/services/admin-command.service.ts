@@ -15,6 +15,7 @@ import { db } from '../db/client';
 import { logger } from '../logger';
 import { FREE_NOW } from '../lib/paid-now';
 import { dateOnly, istDateOnly } from '../lib/date-only';
+import { serverFaultSql } from './error-log.service';
 import { internalContact, internalFirm, internalLead, internalLists, internalUser, paidNowReal } from '../lib/internal-accounts';
 import { CHANNEL_LABELS, channelOfCameFrom } from '../lib/traffic-channel';
 import { BOARD_STAGES, CLOSED_STAGES, STAGES } from '../lib/sales/stages';
@@ -48,7 +49,7 @@ export const BUCKETS: Record<CommandBucketKey, BucketMeta> = {
   plans_ending:         { label: 'Plans ending in 7 days', hint: 'Paid plans running now that end in 7 days: remind them to renew before access stops.', to: '/admin/billing', severity: 'today' },
   free_accounts:        { label: 'Free accounts', hint: 'Free accounts given by DifAi, running now. Check each is still meant to be free.', to: '/admin/complimentary', severity: 'info' },
   templates_unapproved: { label: 'WhatsApp messages without an approved template', hint: 'They can only go out within 24 hours of the person’s last message until a Meta-approved template is linked.', to: '/admin/sales/templates', severity: 'info' },
-  errors_24h:           { label: 'New errors (24 hours)', hint: 'Unresolved server errors, grouped by message.', to: '/admin/errors', severity: 'info' },
+  errors_24h:           { label: 'New errors (24 hours)', hint: 'Unresolved server faults (5xx and background jobs), grouped by message. Normal messages to users (4xx, e.g. "Agree to the Terms") are not counted.', to: '/admin/errors', severity: 'info' },
 };
 export const BUCKET_ORDER = Object.keys(BUCKETS) as CommandBucketKey[];
 
@@ -244,6 +245,7 @@ const readers: Record<CommandBucketKey, (sql: Sql, endOfToday: Date) => Promise<
              count(*)::int as n, max(e.occurred_at) as last_at, (sum(count(*)) over())::int as total
       from error_log e
       where e.occurred_at > now() - interval '24 hours' and e.resolved_at is null
+        and ${serverFaultSql(sql, 'e')}
       group by e.error_name, left(e.error_message, 140)
       order by n desc, last_at desc limit 5`;
     return {

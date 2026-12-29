@@ -105,6 +105,9 @@ describe('buckets', () => {
 
     expect(bucket(body, 'errors_24h')).toMatchObject({ count: 6 });
     expect(bucket(body, 'errors_24h').items[0]!.detail).toBe('TypeError · 4 times');
+    // Only real faults: 5xx, no status or a job error; 4xx messages to users are not errors.
+    expect(state.queries.some((q) => q.includes("status >= 500 or coalesce(?.method, '') = 'JOB'"))).toBe(true);
+    expect(bucket(body, 'errors_24h').hint).toContain('not counted');
     expect(bucket(body, 'free_accounts')).toMatchObject({ count: 2, to: '/admin/complimentary' });
     expect(bucket(body, 'demos')).toMatchObject({ count: 0, items: [] });
   });
