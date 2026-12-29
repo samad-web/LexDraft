@@ -32,7 +32,7 @@ import { creditService } from '../services/credit.service';
 import { draftMeterService } from '../services/draft-meter.service';
 import { DRAFT_LANG_CODES, draftTranslateService, type DraftLang } from '../services/draft-translate.service';
 import type { IntakeState } from '@lexdraft/types';
-import { CREDIT_COSTS } from '../lib/credit-costs';
+import { CREDIT_COSTS, countWords } from '../lib/credit-costs';
 import { aiUsageService } from '../services/ai-usage.service';
 import {
   engineClient,
@@ -54,6 +54,9 @@ import { env } from '../env';
 import { logger } from '../logger';
 import { createFormFiles, type LibraryForm } from '../services/format-files.service';
 import { watchClient, type ClientWatch } from '../lib/client-watch';
+import { backgroundDrafts, STOPPED, type DraftRun } from '../services/background-draft.service';
+import type { StreamMeter } from '../services/draft-meter.service';
+import { renderDraftBlocks } from '../lib/draft-blocks';
 
 const ExtractFields = z.object({
   docType: z.string().min(1),
@@ -86,6 +89,9 @@ const AutoDraft = z.object({
   sectionsOverride: z.array(z.string().min(1)).max(30).optional(),
   // The advocate's own format text; the agent drafts into it (form only).
   templateFormat: z.string().max(60_000).optional(),
+  // A client-made id for this run, so the Stop button can cancel it
+  // (POST /drafting/cancel) instead of it carrying on in the background.
+  runId: z.string().uuid().optional(),
 });
 
 // Grounded pipeline: reason -> BNS/BNSS sections -> draft. The advocate supplies
@@ -113,6 +119,9 @@ const PipelineDraft = z.object({
   // unchanged either way.
   shadowMatterId: z.string().uuid().optional(),
   shadowFields: z.record(z.string(), z.unknown()).optional(),
+  // A client-made id for this run, so the Stop button can cancel it
+  // (POST /drafting/cancel) instead of it carrying on in the background.
+  runId: z.string().uuid().optional(),
 });
 
 const Generate = z.object({
@@ -131,6 +140,9 @@ const Generate = z.object({
   caseId: z.string().uuid().optional(),
   includeNotes: z.boolean().optional(),
   noteIds: z.array(z.string().uuid()).max(50).optional(),
+  // A client-made id for this run, so the Stop button can cancel it
+  // (POST /drafting/cancel) instead of it carrying on in the background.
+  runId: z.string().uuid().optional(),
 });
 
 export const draftingRouter: Router = Router();
@@ -150,6 +162,90 @@ function deliveredTooLate(client: ClientWatch, route: string, userId: string): b
 
 /** Thrown inside withCredits so it refunds a turn the client never got. */
 class ClientGoneError extends Error {}
+
+/** A draft the advocate stopped (POST /drafting/cancel) while still connected. */
+function sendStopped(res: Response, client: ClientWatch): void {
+  if (!client.gone() && !res.headersSent) res.status(409).json({ error: 'The draft was stopped.', code: 'draft_cancelled' });
+}
+
+/** A whole-document draft that finished after the client left: saved in the
+ *  background (and charged) when the run holds a background slot, else
+ *  dropped uncharged as before. */
+async function finishedAfterLeaving(
+  run: DraftRun, route: string, userId: string,
+  draft: () => Parameters<typeof backgroundDrafts.saveFinished>[0] | null,
+): Promise<void> {
+  const d = run.background && !run.stopped() ? draft() : null;
+  if (d) await backgroundDrafts.saveFinished(d);
+  else logger.info({ route, userId }, 'draft finished after the client left: not charged');
+}
+
+/** A pipeline's words as its foreground charge counts them (draftMeterService.record). */
+const blockWords = (rec: Record<string, string>) => Object.values(rec).reduce((n, t) => n + countWords(t), 0);
+
+interface StreamSession {
+  client: ClientWatch;
+  run: DraftRun;
+  meter: StreamMeter;
+  send: (event: string, data: unknown) => void;
+}
+
+/**
+ * Feeds the model's chunks to the advocate. After a disconnect that took a
+ * background slot it keeps generating without sending (the text is held for
+ * the saved draft). Returns true when the model ran to the end; false when
+ * the stream has to stop now: an explicit Stop, the background time limit,
+ * or a disconnect with no free background slot.
+ */
+async function pumpDraft(chunks: AsyncIterable<string>, s: StreamSession): Promise<boolean> {
+  const it = chunks[Symbol.asyncIterator]();
+  let finished = false;
+  try {
+    for (;;) {
+      const next = await backgroundDrafts.race(s.run, it.next());
+      if (next === STOPPED || s.run.stopped()) return false;
+      if (next.done) { finished = true; return true; }
+      if (s.client.gone()) {
+        if (!s.run.background) return false;
+        s.meter.hold(next.value);
+      } else {
+        const out = s.meter.push(next.value);
+        if (out) s.send('delta', { text: out });
+      }
+    }
+  } finally {
+    // Like leaving a for-await early: close the model stream.
+    if (!finished) void Promise.resolve(it.return?.()).catch(() => undefined);
+  }
+}
+
+/**
+ * Ends a streamed draft. Still connected: charged in full and `done` sent (as
+ * before). Gone with a background slot: saved, charged, the advocate told.
+ * A background run past the time limit: dropped, not charged. A Stop or a
+ * disconnect without a slot: the words already sent are charged (as before).
+ */
+async function endStream(
+  ranToEnd: boolean, s: StreamSession, route: string, userId: string,
+  draft: (text: string) => Parameters<typeof backgroundDrafts.saveFinished>[0],
+  done: () => unknown,
+): Promise<void> {
+  if (ranToEnd && !s.client.gone() && !s.run.stopped()) {
+    await s.meter.finish(s.send);
+    s.send('done', done());
+    return;
+  }
+  if (ranToEnd && s.run.background && !s.run.stopped()) {
+    await backgroundDrafts.saveFinished(draft(s.meter.handOver()));
+    return;
+  }
+  if (s.run.timedOut) { s.meter.handOver(); return; }
+  if (s.run.cancelled) {
+    logger.info({ route, userId }, 'draft stopped by the advocate: charged for the words already sent');
+    s.send('cancelled', {});
+  }
+  await s.meter.abandon();
+}
 
 /**
  * Pull case-note context for a draft request, gated by the same shared/own-
@@ -208,14 +304,16 @@ async function resolveCaseFacts(
 
 draftingRouter.post('/generate', requireFeature('drafting.ai'), llmGenerationLimiter, async (req, res, next) => {
   const client = watchClient(res);
+  let run: DraftRun | null = null;
   try {
     const parsed = Generate.parse(req.body);
-    const { provider, caseId: _caseId, includeNotes: _inc, noteIds: _ids, ...draftReq } = parsed;
+    const { provider, caseId: _caseId, includeNotes: _inc, noteIds: _ids, runId, ...draftReq } = parsed;
     const userId = req.user?.id;
     if (!userId) {
       res.status(401).json({ error: 'Unauthorized' });
       return;
     }
+    run = backgroundDrafts.begin(userId, runId, client);
     const firmId = await firmIdForUser(userId);
     // At least one page of credit before the model runs (402 credits_exhausted).
       await creditService.assertAvailable({ firmId, userId }, await creditService.draftEstimate());
@@ -223,7 +321,9 @@ draftingRouter.post('/generate', requireFeature('drafting.ai'), llmGenerationLim
       resolveNotesForDraft(parsed, userId),
       resolveCaseFacts(parsed, userId),
     ]);
-    const result = await draftingService.generate(draftReq, {
+    // The model call is not aborted when the client leaves: the draft carries
+    // on in the background (background-draft.service) unless it is stopped.
+    const generated = await backgroundDrafts.race(run, draftingService.generate(draftReq, {
       provider,
       notes,
       facts,
@@ -234,28 +334,46 @@ draftingRouter.post('/generate', requireFeature('drafting.ai'), llmGenerationLim
           tokensIn: u.tokensIn, tokensOut: u.tokensOut,
           cacheReadTokens: u.cacheRead, cacheWriteTokens: u.cacheWrite,
         }),
-    });
-    // Charged only now that there is text, and only if the advocate is still
-    // here to get it (a throw or a timeout above charges nothing).
-    if (deliveredTooLate(client, '/generate', userId)) return;
+    }));
+    // Stopped by the advocate, or past the background time limit: not charged.
+    if (generated === STOPPED) { sendStopped(res, client); return; }
+    const result = generated;
+    // Charged only now that there is text (a throw or a timeout above charges
+    // nothing). The advocate gone: saved in the background, or dropped.
+    const r = run;
+    if (r.stopped()) { sendStopped(res, client); return; }
+    if (client.gone()) {
+      await finishedAfterLeaving(r, '/generate', userId, () => ({
+        ctx: { firmId, userId }, run: r, route: '/generate', docType: parsed.docType, text: result.text,
+        language: parsed.language, tone: parsed.tone, fields: parsed.fields,
+        ...(parsed.draftDate ? { draftDate: parsed.draftDate } : {}),
+        ...(facts?.title ? { matter: facts.title } : {}),
+        delivered: false,
+      }));
+      return;
+    }
     // Pages beyond the balance are cut here and held for unlock.
     const metered = await draftMeterService.text({ firmId, userId }, result.text, { client });
     res.json({ ...result, text: metered.text, ...(metered.locked ? { locked: metered.locked } : {}) });
   } catch (err) {
     next(err);
+  } finally {
+    run?.end();
   }
 });
 
 draftingRouter.post('/generate/stream', requireFeature('drafting.ai'), llmGenerationLimiter, async (req, res, next) => {
   const client = watchClient(res);
+  let run: DraftRun | null = null;
   try {
     const parsed = Generate.parse(req.body);
-    const { provider, caseId: _caseId, includeNotes: _inc, noteIds: _ids, ...draftReq } = parsed;
+    const { provider, caseId: _caseId, includeNotes: _inc, noteIds: _ids, runId, ...draftReq } = parsed;
     const userId = req.user?.id;
     if (!userId) {
       res.status(401).json({ error: 'Unauthorized' });
       return;
     }
+    run = backgroundDrafts.begin(userId, runId, client);
     const firmId = await firmIdForUser(userId);
     // At least one page of credit before the model runs (402 credits_exhausted).
       await creditService.assertAvailable({ firmId, userId }, await creditService.draftEstimate());
@@ -269,21 +387,30 @@ draftingRouter.post('/generate/stream', requireFeature('drafting.ai'), llmGenera
     res.setHeader('X-Accel-Buffering', 'no');
     res.flushHeaders?.();
 
+    // Nothing is written once the advocate has gone (a background draft).
     const send = (event: string, data: unknown) => {
+      if (client.gone()) return;
       res.write(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`);
     };
 
-    // The advocate closed the tab or the gateway gave up: stop and charge
-    // nothing (review item 24). Watches the response: req 'close' fires as
-    // soon as the body is read, so it never saw a real disconnect.
-    const aborted = () => client.gone();
-
-    // The stream is charged once, at the end, only when it ran to the end
-    // with the advocate still connected; an error or a disconnect charges nothing.
+    // Charged once, at the end, with the advocate still connected; a draft
+    // that finishes in the background is charged when it is saved. An error
+    // charges nothing; a Stop pays for the words already sent. Watches the
+    // response: req 'close' fires as soon as the body is read.
     const meter = await draftMeterService.stream({ firmId, userId }, { client });
+    const session: StreamSession = { client, run, meter, send };
+    const r = run;
+    const saved = (text: string) => ({
+      ctx: { firmId, userId }, run: r, route: '/generate/stream', docType: parsed.docType, text,
+      language: parsed.language, tone: parsed.tone, fields: parsed.fields,
+      ...(parsed.draftDate ? { draftDate: parsed.draftDate } : {}),
+      ...(facts?.title ? { matter: facts.title } : {}),
+      delivered: true,
+    });
+    const done = () => ({ generatedAt: new Date().toISOString(), notesUsed: notes.length });
 
     try {
-      for await (const chunk of draftingService.generateStream(draftReq, {
+      const ran = await pumpDraft(draftingService.generateStream(draftReq, {
         provider,
         notes,
         facts,
@@ -293,12 +420,8 @@ draftingRouter.post('/generate/stream', requireFeature('drafting.ai'), llmGenera
             provider: u.provider, model: u.model,
             tokensIn: u.tokensIn, tokensOut: u.tokensOut,
           }),
-      })) {
-        if (aborted()) { await meter.abandon(); return; }
-        const out = meter.push(chunk);
-        if (out) send('delta', { text: out });
-      }
-      if (!aborted()) { await meter.finish(send); send('done', { generatedAt: new Date().toISOString(), notesUsed: notes.length }); } else await meter.abandon();
+      }), session);
+      await endStream(ran, session, '/generate/stream', userId, saved, done);
     } catch (err) {
       // Log the raw error server-side, ship a generic message to the wire.
       // Provider errors (Anthropic / xAI) frequently embed prompt fragments,
@@ -311,6 +434,8 @@ draftingRouter.post('/generate/stream', requireFeature('drafting.ai'), llmGenera
     }
   } catch (err) {
     next(err);
+  } finally {
+    run?.end();
   }
 });
 
@@ -321,14 +446,16 @@ draftingRouter.post('/generate/stream', requireFeature('drafting.ai'), llmGenera
 // is configured, so behaviour in a keyless dev env is unchanged.
 draftingRouter.post('/agent/stream', requireFeature('drafting.ai'), llmGenerationLimiter, async (req, res, next) => {
   const client = watchClient(res);
+  let run: DraftRun | null = null;
   try {
     const parsed = Generate.parse(req.body);
-    const { provider, caseId: _caseId, includeNotes: _inc, noteIds: _ids, ...draftReq } = parsed;
+    const { provider, caseId: _caseId, includeNotes: _inc, noteIds: _ids, runId, ...draftReq } = parsed;
     const userId = req.user?.id;
     if (!userId) {
       res.status(401).json({ error: 'Unauthorized' });
       return;
     }
+    run = backgroundDrafts.begin(userId, runId, client);
     const firmId = await firmIdForUser(userId);
     // At least one page of credit before the model runs (402 credits_exhausted).
       await creditService.assertAvailable({ firmId, userId }, await creditService.draftEstimate());
@@ -342,16 +469,24 @@ draftingRouter.post('/agent/stream', requireFeature('drafting.ai'), llmGeneratio
     res.setHeader('X-Accel-Buffering', 'no');
     res.flushHeaders?.();
 
+    // Nothing is written once the advocate has gone (a background draft).
     const send = (event: string, data: unknown) => {
+      if (client.gone()) return;
       res.write(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`);
     };
 
-    // The advocate closed the tab or the gateway gave up: stop and charge
-    // nothing (review item 24; see /generate/stream).
-    const aborted = () => client.gone();
-
-    // Charged once, at the end, only with the advocate still connected.
+    // Charged as /generate/stream is (see there).
     const meter = await draftMeterService.stream({ firmId, userId }, { client });
+    const session: StreamSession = { client, run, meter, send };
+    const r = run;
+    const saved = (text: string) => ({
+      ctx: { firmId, userId }, run: r, route: '/agent/stream', docType: parsed.docType, text,
+      language: parsed.language, tone: parsed.tone, fields: parsed.fields,
+      ...(parsed.draftDate ? { draftDate: parsed.draftDate } : {}),
+      ...(facts?.title ? { matter: facts.title } : {}),
+      delivered: true,
+    });
+    const done = () => ({ generatedAt: new Date().toISOString(), notesUsed: notes.length });
 
     try {
       const iterator = draftAgentService.run(draftReq, {
@@ -365,26 +500,18 @@ draftingRouter.post('/agent/stream', requireFeature('drafting.ai'), llmGeneratio
             tokensIn: u.tokensIn, tokensOut: u.tokensOut,
           }),
         onStage: (evt) => {
-          if (!aborted()) send('stage', evt);
+          send('stage', evt);
         },
       });
-      for await (const chunk of iterator) {
-        if (aborted()) { await meter.abandon(); return; }
-        const out = meter.push(chunk);
-        if (out) send('delta', { text: out });
-      }
-      if (!aborted()) { await meter.finish(send); send('done', { generatedAt: new Date().toISOString(), notesUsed: notes.length }); } else await meter.abandon();
+      const ran = await pumpDraft(iterator, session);
+      await endStream(ran, session, '/agent/stream', userId, saved, done);
     } catch (err) {
       if (err instanceof NoProviderError) {
         // No key configured — degrade to the deterministic single-shot path so
         // the dev experience is identical to /generate/stream.
         try {
-          for await (const chunk of draftingService.generateStream(draftReq, { provider, notes, facts })) {
-            if (aborted()) { await meter.abandon(); return; }
-            const out = meter.push(chunk);
-            if (out) send('delta', { text: out });
-          }
-          if (!aborted()) { await meter.finish(send); send('done', { generatedAt: new Date().toISOString(), notesUsed: notes.length }); } else await meter.abandon();
+          const ran = await pumpDraft(draftingService.generateStream(draftReq, { provider, notes, facts }), session);
+          await endStream(ran, session, '/agent/stream', userId, saved, done);
         } catch (inner) {
           logger.warn({ err: inner }, 'drafting agent fallback failed');
           send('error', { message: 'Drafting failed. Please retry.' });
@@ -398,6 +525,8 @@ draftingRouter.post('/agent/stream', requireFeature('drafting.ai'), llmGeneratio
     }
   } catch (err) {
     next(err);
+  } finally {
+    run?.end();
   }
 });
 
@@ -406,6 +535,7 @@ draftingRouter.post('/agent/stream', requireFeature('drafting.ai'), llmGeneratio
 // UI can show "Detected: <doc> · <forum>" and let the advocate override.
 draftingRouter.post('/auto', requireFeature('drafting.ai'), llmGenerationLimiter, async (req, res, next) => {
   const client = watchClient(res);
+  let run: DraftRun | null = null;
   try {
     const parsed = AutoDraft.parse(req.body);
     const userId = req.user?.id;
@@ -413,10 +543,11 @@ draftingRouter.post('/auto', requireFeature('drafting.ai'), llmGenerationLimiter
       res.status(401).json({ error: 'Unauthorized' });
       return;
     }
+    const r = (run = backgroundDrafts.begin(userId, parsed.runId, client));
     const firmId = await firmIdForUser(userId);
     await creditService.assertAvailable({ firmId, userId }, await creditService.draftEstimate());
     try {
-      const result = await draftAutoService.run(
+      const generated = await backgroundDrafts.race(r, draftAutoService.run(
         {
           brief: parsed.brief,
           ...(parsed.provider ? { provider: parsed.provider } : {}),
@@ -425,14 +556,27 @@ draftingRouter.post('/auto', requireFeature('drafting.ai'), llmGenerationLimiter
           ...(parsed.templateFormat ? { templateFormat: parsed.templateFormat } : {}),
         },
         { firmId, userId },
-      );
-      if (deliveredTooLate(client, '/auto', userId)) return;
+      ));
+      if (generated === STOPPED || r.stopped()) { sendStopped(res, client); return; }
+      const result = generated;
+      if (client.gone()) {
+        // Saved only when there is a usable document: not a "confirm the
+        // document type" answer, and not one the audit blocked from export.
+        const p = result.pipeline;
+        await finishedAfterLeaving(r, '/auto', userId, () => (p && !p.blocked && !result.needsConfirmation ? {
+          ctx: { firmId, userId }, run: r, route: '/auto', docType: result.triage.docType || parsed.docTypeOverride || 'Draft',
+          text: renderDraftBlocks(p.draft), words: blockWords(p.draft), delivered: false,
+        } : null));
+        return;
+      }
       res.json({ ...result, pipeline: await draftMeterService.pipeline({ firmId, userId }, result.pipeline, { client }) });
     } catch (err) {
       throw err;
     }
   } catch (err) {
     next(err);
+  } finally {
+    run?.end();
   }
 });
 
@@ -512,6 +656,30 @@ const ReviseBody = z.object({
   /** 'review' when the instruction is an AI-review fix (not trusted by the guard). */
   source: z.enum(['advocate', 'review']).optional(),
   provider: z.enum(['xai', 'anthropic']).optional(),
+});
+
+// The Stop button: a deliberate stop, unlike a lost connection, is not carried
+// on in the background (a stream pays for the words already sent).
+const CancelBody = z.object({ runId: z.string().uuid() });
+draftingRouter.post('/cancel', (req, res) => {
+  const parsed = CancelBody.safeParse(req.body);
+  const userId = req.user?.id;
+  if (!userId) { res.status(401).json({ error: 'Unauthorized' }); return; }
+  if (!parsed.success) { res.status(400).json({ error: 'runId is required' }); return; }
+  res.json({ cancelled: backgroundDrafts.cancel(userId, parsed.data.runId) });
+});
+
+// Drafts that finished in the background since the advocate left and that
+// they have not opened yet (the drafting page's "finished while you were
+// away" prompt). Opening or dismissing one marks its notification read.
+draftingRouter.get('/away', async (req, res, next) => {
+  try {
+    const userId = req.user?.id;
+    if (!userId) { res.status(401).json({ error: 'Unauthorized' }); return; }
+    res.json({ items: await backgroundDrafts.away(userId) });
+  } catch (err) {
+    next(err);
+  }
 });
 
 // What the caller's in-flight draft is doing ("Planning the grounds"), for the
@@ -706,6 +874,7 @@ draftingRouter.post('/document/ask', requireFeature('drafting.ai'), documentAskL
 // The orchestrator handles quota internally and never throws on AI failure.
 draftingRouter.post('/pipeline', requireFeature('drafting.ai'), llmGenerationLimiter, async (req, res, next) => {
   const client = watchClient(res);
+  let run: DraftRun | null = null;
   try {
     const parsed = PipelineDraft.parse(req.body);
     const userId = req.user?.id;
@@ -713,9 +882,10 @@ draftingRouter.post('/pipeline', requireFeature('drafting.ai'), llmGenerationLim
       res.status(401).json({ error: 'Unauthorized' });
       return;
     }
+    const r = (run = backgroundDrafts.begin(userId, parsed.runId, client));
     const firmId = await firmIdForUser(userId);
     try {
-      const result = await draftingOrchestratorService.run(
+      const generated = await backgroundDrafts.race(r, draftingOrchestratorService.run(
         {
           docType: parsed.docType,
           forum: parsed.forum,
@@ -725,13 +895,21 @@ draftingRouter.post('/pipeline', requireFeature('drafting.ai'), llmGenerationLim
           ...(parsed.provider ? { provider: parsed.provider } : {}),
         },
         { firmId, userId },
-      );
+      ));
+      if (generated === STOPPED || r.stopped()) { sendStopped(res, client); return; }
+      const result = generated;
       // Respond to the advocate FIRST — the model result is what they see; shadow
       // capture is a fire-and-forget background step that never blocks or throws.
       // Drafted pages beyond the balance are cut (shadow capture keeps the full result).
-      // Not charged (nor sent) when the advocate already left; the shadow
+      // The advocate already left: saved in the background (not when the
+      // audit blocked it from export), else not charged nor sent. The shadow
       // capture below still runs, as before.
-      if (!deliveredTooLate(client, '/pipeline', userId)) {
+      if (client.gone()) {
+        await finishedAfterLeaving(r, '/pipeline', userId, () => (!result.blocked ? {
+          ctx: { firmId, userId }, run: r, route: '/pipeline', docType: parsed.docType,
+          text: renderDraftBlocks(result.draft), words: blockWords(result.draft), delivered: false,
+        } : null));
+      } else {
         res.json(await draftMeterService.pipeline({ firmId, userId }, result, { client }));
       }
       if (parsed.shadowMatterId && parsed.shadowFields && engineClient.enabled) {
@@ -751,6 +929,8 @@ draftingRouter.post('/pipeline', requireFeature('drafting.ai'), llmGenerationLim
     }
   } catch (err) {
     next(err);
+  } finally {
+    run?.end();
   }
 });
 

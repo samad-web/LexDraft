@@ -544,6 +544,10 @@ export interface DraftRequest {
   /** Optional whitelist - when present, only these note ids are folded in.
    *  When omitted, all notes the user can see for the case are included. */
   noteIds?: ID[];
+  /** A client-made uuid for this run, so a Stop can cancel it
+   *  (POST /drafting/cancel). Without one, a lost connection and a Stop look
+   *  the same: the draft carries on in the background. */
+  runId?: string;
 }
 
 // ---- Case Notes ------------------------------------------------------------
