@@ -301,3 +301,50 @@
   .sl-chatx-convo { height: calc(100vh - 120px); min-height: 420px; }
   .sl-chatx-back { display: none; }
 }
+/* numbers */
+.sl-person-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.sl-person-name { margin: 0; font-family: var(--font-title, var(--font-serif)); font-size: 24px; font-weight: 600; overflow-wrap: anywhere; min-width: 0; }
+.sl-num-back { display: inline-flex; align-items: center; min-height: 44px; align-self: flex-start; font-size: 14px; color: var(--text-secondary); text-decoration: none; }
+.sl-num-back:hover { color: var(--text-primary); }
+.sl-num-head { justify-content: flex-end; margin-bottom: 0; }
+.sl-num-mypage { min-height: 44px; display: inline-flex; align-items: center; }
+.sl-num-range { margin-left: 6px; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--text-tertiary); }
+.sl-num-period button { min-height: 44px; }
+.sl-num-hint { font-size: 12.5px; line-height: 1.4; color: var(--text-secondary); }
+
+.sl-num-tiles { list-style: none; margin: 0 0 12px; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+@media (min-width: 700px) { .sl-num-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.sl-num-tile { background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 10px 12px; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.sl-num-label { font-size: 12px; font-weight: 600; color: var(--text-secondary); }
+.sl-num-value { font-family: var(--font-title, var(--font-serif)); font-size: 24px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.sl-num-tile .sl-num-hint { font-size: 11.5px; color: var(--text-tertiary); }
+
+.sl-num-totals { margin-bottom: 10px; }
+.sl-num-totals b { font-size: 18px; overflow-wrap: anywhere; }
+.sl-num-cards .sl-row-title a { display: inline-flex; align-items: center; min-height: 44px; color: inherit; }
+.sl-num-cards .sl-stats b { font-size: 15px; overflow-wrap: anywhere; }
+.sl-num-table-wrap { display: none; overflow-x: auto; border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); background: var(--bg-surface); }
+.sl-num-table { width: 100%; border-collapse: collapse; font-size: 13.5px; font-variant-numeric: tabular-nums; }
+.sl-num-table th, .sl-num-table td { padding: 10px 10px; text-align: right; border-bottom: 1px solid var(--border-subtle); white-space: nowrap; }
+.sl-num-table thead th { font-size: 11.5px; font-weight: 600; color: var(--text-tertiary); vertical-align: bottom; white-space: normal; }
+.sl-num-table th[scope='row'], .sl-num-table thead th:first-child { text-align: left; }
+.sl-num-table th[scope='row'] a { color: inherit; font-weight: 600; }
+.sl-num-table tfoot th, .sl-num-table tfoot td { font-weight: 700; border-bottom: 0; background: var(--bg-surface-2); }
+.sl-num-role { display: block; font-size: 11.5px; font-weight: 400; color: var(--text-tertiary); }
+@media (min-width: 900px) {
+  .sl-num-table-wrap { display: block; }
+  .sl-num-cards { display: none; }
+}
+
+.sl-num-breakdowns { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; margin-top: 12px; }
+@media (min-width: 700px) { .sl-num-breakdowns { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.sl-num-bars-title { margin: 0 0 8px; font-size: 14px; font-weight: 600; }
+.sl-num-bars ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.sl-num-bar-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 10px; font-size: 13px; }
+.sl-num-bar-head span:last-child { color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+.sl-num-bar { height: 8px; margin-top: 4px; border-radius: 999px; background: var(--bg-surface-2); overflow: hidden; }
+.sl-num-bar span { display: block; height: 100%; min-width: 2px; border-radius: 999px; background: var(--text-primary); }
+
+.sl-team-link { display: block; height: 100%; color: inherit; text-decoration: none; }
+.sl-team-link:hover { border-color: var(--border-strong); }
+.sl-team-link:focus-visible { outline: 2px solid var(--text-primary); outline-offset: 2px; }
