@@ -190,6 +190,9 @@
 .sl-switch-track::after { content: ''; position: absolute; top: 2px; left: 2px; width: 17px; height: 17px; border-radius: 999px; background: var(--text-primary); transition: transform 0.15s; }
 .sl-switch[aria-checked='true'] .sl-switch-track { background: var(--text-primary); }
 .sl-switch[aria-checked='true'] .sl-switch-track::after { background: var(--bg-surface); transform: translateX(16px); }
+/* Disabled (both themes): dimmed, dashed track, no pointer. */
+.sl-switch:disabled, .sl-switch[aria-disabled='true'] { opacity: 0.5; cursor: not-allowed; background: var(--bg-surface-2); border-style: dashed; }
+.sl-switch:disabled .sl-switch-track, .sl-switch[aria-disabled='true'] .sl-switch-track { border-style: dashed; }
 
 /* sign-in pages */
 .sl-auth { min-height: 100vh; min-height: 100dvh; display: flex; align-items: center; justify-content: center; padding: 16px; background: var(--bg-base); }
