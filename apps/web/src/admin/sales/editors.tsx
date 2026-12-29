@@ -102,6 +102,28 @@ export function ActionsEditor({ meta, templates, value, onChange, flow = false }
   );
 }
 
+/** One action: what to do, and its own inputs (a node on the Wireflow canvas). */
+export function ActionEditor({ meta, templates, value, onChange, flow = false }: {
+  meta: SalesMeta;
+  templates: SalesTemplate[];
+  value: FlowAction;
+  onChange: (next: FlowAction) => void;
+  flow?: boolean;
+}) {
+  const types = flow ? FLOW_ACTIONS : RULE_ACTIONS;
+  return (
+    <div className="col" style={{ gap: 10 }}>
+      <label className="col" style={{ gap: 4, fontSize: 12 }}>
+        What to do
+        <select className="input" value={value.type} onChange={(e) => onChange(blankAction(e.target.value as FlowAction['type'], templates))}>
+          {types.map((t) => <option key={t} value={t}>{meta.actionLabels[t]}</option>)}
+        </select>
+      </label>
+      <ActionFields meta={meta} templates={templates} action={value} onChange={onChange} />
+    </div>
+  );
+}
+
 function ActionFields({ meta, templates, action: a, onChange }: { meta: SalesMeta; templates: SalesTemplate[]; action: FlowAction; onChange: (a: FlowAction) => void }) {
   switch (a.type) {
     case 'SEND_MESSAGE':

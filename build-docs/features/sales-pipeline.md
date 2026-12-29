@@ -58,15 +58,15 @@ meta, settings, board (?mine=1), leads CRUD, leads/:id/stage|contact|notes|messa
 `sales.run` every 5 minutes: seed defaults once, re-sync recent accounts, scheduled rules (reminders always; NO_RESPONSE not in quiet hours), due flow runs and timeouts, clean-up of runs older than 365 days. `nurture.run` is retired.
 
 ## Web
-/admin/sales (board with a lead drawer, ?lead=<id>), automations, flows list and the flow editor (/admin/sales/flows/:id, loaded lazily), templates and settings, tasks and notifications. The Nurture screen is removed.
+/admin/sales (board with a lead drawer, ?lead=<id>), automations, flows list and the Wireflow node editor (/admin/sales/wireflow, loaded lazily), templates and settings, tasks and notifications. The Nurture screen is removed.
 
-## Wireflow (/admin/sales/wireflow, added 2026-12-29)
-Owner: "build a new wire flow ... like how n8n connections are connected with a webhook or trigger". One read-only node canvas (@xyflow/react, lazy) of the whole system, built from the live rules and flows by `admin/sales/wireflow.ts` (pure, unit-tested), left to right:
-- Sources: Sign-up, Plan chosen, Payment (Razorpay webhook), Demo booked, Demo done, WhatsApp in (Wasi webhook), Sales team, Every 5 minutes (scheduler).
-- Pipeline (moveStage and the stage list), then one Event node per trigger with how many rules and flows listen to it.
-- WhatsApp flows and rules, each wired from its trigger (keyword flows from the message event, manual flows from the sales team, wait-for-reply flows also from WhatsApp in), with ON/OFF and conditions.
-- Actions (one node per action type, wires named with the template), then outputs: WhatsApp to the customer (test mode / live), Tasks, Team alerts, Lead card. Move stage and Set temperature loop back to the pipeline / temperature event as dashed wires ("at most 3 deep").
-- Moving wires are live, grey dashed ones belong to switched-off rules and flows; a box hides switched-off ones. Clicking a rule, flow, the pipeline or Tasks opens it.
+## Wireflow (/admin/sales/wireflow): the node editor
+2026-12-29 v1 was one read-only map of the whole system; the owner's team found it unreadable ("build it like nodes ... so next time we can add new nodes for WhatsApp nurturing without Claude"). v2 (same day) is an n8n-style editor, one flow or rule at a time:
+- Left: every WhatsApp flow and automation rule (trigger in words, ON/OFF), with New flow / New rule. `?flow=<id>`, `?rule=<id>` or `?rule=new` says which is open. /admin/sales/flows/:id now redirects here; the Automations and Flows lists still work.
+- Nodes (`admin/sales/wf-nodes.tsx`): a square tile with a big icon, its name and summary under it, a dot on the left to connect into and one per output on the right (Yes / No, each reply answer, Any other reply, No reply). Triggers have a rounded left side and a bolt; a red ! marks a node that must be fixed (no template, missing keyword). Tiles grow taller with many outputs. Black and white like the rest of the admin.
+- Flows (`FlowCanvas.tsx`): + on a free output opens "What happens next?" (Send WhatsApp, Wait, Wait for reply, Check, Do something, End) and adds the node one column right, already connected. Add node adds one on its own; drag dot to dot to connect (one line per output); click a node to edit it in the side drawer (same fields as the old editor); bin or Delete removes. Tidy up lays it out left to right (longest path from Start, `workflow-layout.ts`, unit-tested); flows drawn top to bottom by the old editor are tidied on open. Opens at a readable zoom (start node) when the whole flow would be too small. Save, Check, on/off and "When it stops" as before; the server's flowProblems still decides whether it can go on.
+- Rules (`RuleCanvas.tsx`): a straight line, Trigger → Only if → each action in order (that is how the engine runs them), + after the last action, Move earlier/later, delete. New rules are saved switched off. The no-contact rule still shows its reach before switching on.
+- Unsaved changes: asked before opening another flow/rule, and the browser warns on closing the tab.
 
 ## Turning it on (owner, after deploy)
 1. Set `WASI_WEBHOOK_SECRET` in the server env and register `https://difai.in/api/webhooks/wasi` in Wasi (message.received and message.status).

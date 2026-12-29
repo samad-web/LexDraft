@@ -47,7 +47,7 @@ function FlowCard({ flow }: { flow: WaFlow }) {
     <article className="card" style={{ padding: 16, opacity: flow.active ? 1 : 0.8 }}>
       <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
         <div style={{ flex: 1, minWidth: 0 }}>
-          <h2 style={{ fontSize: 15, fontWeight: 600, margin: 0 }}><Link to={`/admin/sales/flows/${flow.id}`}>{flow.name}</Link></h2>
+          <h2 style={{ fontSize: 15, fontWeight: 600, margin: 0 }}><Link to={`/admin/sales/wireflow?flow=${flow.id}`}>{flow.name}</Link></h2>
           {flow.description && <p className="muted" style={{ fontSize: 12, margin: '2px 0 0' }}>{flow.description}</p>}
         </div>
         <Switch on={flow.active} label={`${flow.name} on or off`} disabled={toggle.isPending}
@@ -61,7 +61,7 @@ function FlowCard({ flow }: { flow: WaFlow }) {
               },
             });
           }} />
-        <Link className="btn btn-sm" to={`/admin/sales/flows/${flow.id}`}>Open</Link>
+        <Link className="btn btn-sm" to={`/admin/sales/wireflow?flow=${flow.id}`}>Open nodes</Link>
       </div>
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 10 }}>
         <span className="badge">{steps} step{steps === 1 ? '' : 's'}</span>
@@ -87,7 +87,8 @@ export function ProblemList({ problems }: { problems: string[] }) {
   );
 }
 
-function NewFlowModal({ onClose }: { onClose: () => void }) {
+/** Name a new flow; it is made switched off with only a Start node. */
+export function NewFlowModal({ onClose, onCreated }: { onClose: () => void; onCreated?: (flow: WaFlow) => void }) {
   const navigate = useNavigate();
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
@@ -100,7 +101,7 @@ function NewFlowModal({ onClose }: { onClose: () => void }) {
         e.preventDefault();
         if (name.trim().length < 3) { setError('Give it a name of at least 3 letters.'); return; }
         create.mutate({ name: name.trim(), description: description.trim() || null }, {
-          onSuccess: (f) => navigate(`/admin/sales/flows/${f.id}`),
+          onSuccess: (f) => (onCreated ? onCreated(f) : navigate(`/admin/sales/wireflow?flow=${f.id}`)),
           onError: (err) => setError(errorText(err, 'Couldn’t make the flow')),
         });
       }}
@@ -115,7 +116,7 @@ function NewFlowModal({ onClose }: { onClose: () => void }) {
         <label className="col" style={{ gap: 4, fontSize: 13 }}>What it is for (optional)
           <input className="input" value={description} maxLength={500} onChange={(e) => setDescription(e.target.value)} />
         </label>
-        <p className="muted" style={{ fontSize: 12, margin: 0 }}>It starts switched off, with only a Start step. Add the steps next.</p>
+        <p className="muted" style={{ fontSize: 12, margin: 0 }}>It starts switched off, with only a Start node. Add the next nodes with +.</p>
         {error && <p role="alert" className="body-sm" style={{ margin: 0, fontWeight: 600 }}>{error}</p>}
       </div>
     </Modal>
