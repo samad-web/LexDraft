@@ -8,9 +8,10 @@ import { env } from '../env';
 import { db } from '../db/client';
 import { mfaService } from './mfa.service';
 import { getPlanState, evaluatePlanState } from './plan-status.service';
-import { BadRequestError, ConflictError, ForbiddenError, PaymentRequiredError, UnauthorizedError } from '../lib/errors';
+import { BadRequestError, ConflictError, ForbiddenError, NotFoundError, PaymentRequiredError, UnauthorizedError } from '../lib/errors';
 import { FREE_PLAN_ENDS_AT } from '../lib/free-plan';
 import { verifyGoogleIdToken, type GoogleIdentity } from '../lib/google-id-token';
+import { verifyAppleIdToken, type AppleIdentity } from '../lib/apple-id-token';
 import { normalizePhone, phoneOtpService } from './phone-otp.service';
 import { billingService } from './billing.service';
 import { auditService } from './audit.service';
@@ -795,6 +796,85 @@ export const authService = {
     const [other] = await sql<{ id: string }[]>`select id from users where google_sub = ${google.sub} and id <> ${userId}::uuid limit 1`;
     if (other) throw new ConflictError('This Google account is linked to another DifAi account.', { code: 'google_linked_elsewhere' });
     await sql`update users set google_sub = ${google.sub}, updated_at = now() where id = ${userId}::uuid`;
+    return { connected: true };
+  },
+
+  /**
+   * "Sign in with Apple" (iPhone app, build 4+). Signs in an EXISTING DifAi
+   * account only; Apple never creates one (accounts are made and paid for on
+   * the website, App Store 3.1.1 / features/play-sign-in-only.md).
+   *   1. Apple `sub` already linked -> that account.
+   *   2. Apple email (verified, not a Hide My Email relay) equals an account
+   *      email that Google has already proved (google_sub set) -> link + sign in.
+   *   3. Same email but a password-only account -> 409 apple_link_required:
+   *      like Google (signup-hardening.md F3) we never link by email alone to
+   *      an address nobody proved. The app then signs in with the password
+   *      and links Apple via POST /auth/apple/connect.
+   *   4. Nothing -> 404 apple_account_not_found (neutral notice in the app).
+   * Same response shape as /sign-in (session, MFA challenge, 402 plan gate).
+   */
+  async appleSignIn(identityToken: string, rawNonce?: string | null): Promise<SignInResult> {
+    const apple = await verifyAppleIdToken(identityToken, rawNonce);
+    const sql = db();
+    if (!sql) throw new Error('DATABASE_URL not configured');
+
+    const bySub = await sql<UserRow[]>`
+      ${sql.unsafe(USER_SELECT_WITH_FIRM)}
+      where u.apple_sub = ${apple.sub} limit 1
+    `;
+    if (bySub[0]) return completeSignIn(rowToPublic(bySub[0]));
+
+    if (apple.email && apple.emailVerified && !apple.isPrivateEmail) {
+      const [match] = await sql<{ id: string; apple_sub: string | null; google_sub: string | null }[]>`
+        select id, apple_sub, google_sub from users where lower(email) = ${apple.email} limit 1
+      `;
+      if (match) {
+        if (match.apple_sub && match.apple_sub !== apple.sub) {
+          throw new ConflictError('This email is linked to a different Apple ID.', { code: 'apple_linked_elsewhere' });
+        }
+        if (!match.google_sub) {
+          throw new ConflictError(
+            'This email already has a DifAi password. Sign in with your password once to link your Apple ID.',
+            { code: 'apple_link_required' },
+          );
+        }
+        await sql`update users set apple_sub = ${apple.sub}, updated_at = now() where id = ${match.id}::uuid and apple_sub is null`;
+        const [row] = await sql<UserRow[]>`${sql.unsafe(USER_SELECT_WITH_FIRM)} where u.id = ${match.id}::uuid limit 1`;
+        if (row) return completeSignIn(rowToPublic(row));
+      }
+    }
+
+    throw new NotFoundError('No DifAi account uses this Apple ID.', { code: 'apple_account_not_found' });
+  },
+
+  /**
+   * Link an Apple ID to the signed-in account (the app calls this right after
+   * a password sign-in that followed an apple_link_required / not-found
+   * notice). The password proved the account; the fresh identity token (with
+   * its nonce) proves the Apple ID. Errors are 400/409, never 401, so a failed
+   * link never signs the user out.
+   */
+  async connectApple(userId: string, identityToken: string, rawNonce?: string | null): Promise<{ connected: true }> {
+    let apple: AppleIdentity;
+    try {
+      apple = await verifyAppleIdToken(identityToken, rawNonce);
+    } catch (err) {
+      if (err instanceof UnauthorizedError) {
+        throw new BadRequestError('Apple sign-in expired. Sign in with Apple again.', { code: 'apple_token_invalid' });
+      }
+      throw err;
+    }
+    const sql = db();
+    if (!sql) throw new Error('DATABASE_URL not configured');
+    const [u] = await sql<{ apple_sub: string | null }[]>`select apple_sub from users where id = ${userId}::uuid`;
+    if (!u) throw new BadRequestError('Sign in again.');
+    if (u.apple_sub === apple.sub) return { connected: true };
+    if (u.apple_sub) {
+      throw new ConflictError('Your account is linked to a different Apple ID.', { code: 'apple_linked_elsewhere' });
+    }
+    const [other] = await sql<{ id: string }[]>`select id from users where apple_sub = ${apple.sub} and id <> ${userId}::uuid limit 1`;
+    if (other) throw new ConflictError('This Apple ID is linked to another DifAi account.', { code: 'apple_linked_elsewhere' });
+    await sql`update users set apple_sub = ${apple.sub}, updated_at = now() where id = ${userId}::uuid and apple_sub is null`;
     return { connected: true };
   },
 
