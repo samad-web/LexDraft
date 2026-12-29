@@ -22,6 +22,7 @@ import { conditionContext, findLead, sqlOrThrow, type LeadRow } from './leads.re
 import { notifyAssignee, sendToLead } from './messaging';
 import { MAX_DEPTH, runAction, type FireContext } from './engine';
 import { moveStage, setTemperature } from './pipeline.service';
+import { runManualStep } from './manual-step';
 
 const LOCK_MS = 120_000;
 const DEFAULT_STOP: FlowSettings['stopStages'] = ['WON', 'LOST', 'DISQUALIFIED'];
@@ -166,6 +167,15 @@ export async function advance(runId: string, opts: AdvanceOptions): Promise<void
             return;
           }
           current = nextOf(flow.graph, node.id);
+          continue;
+        }
+
+        case 'manual': {
+          // A person sends this one (manual-step.ts): wait for their task, or the step's time limit.
+          const out = await runManualStep(run, node, lead!, flow.name);
+          await logStep(run.id, node, out.detail);
+          if (out.kind === 'wait') { await release({ status: 'ACTIVE', nextRunAt: out.nextRunAt }); return; }
+          current = nextOf(flow.graph, node.id, out.handle) ?? (out.handle === 'timeout' ? nextOf(flow.graph, node.id) : null);
           continue;
         }
 
