@@ -61,7 +61,7 @@ function HearingsHoverCard({ iso, hearings }: { iso: string; hearings: CalendarH
   if (hearings.length === 0) return null;
   const shown = hearings.slice(0, 4);
   const overflow = hearings.length - shown.length;
-  const niceDate = new Date(iso + 'T00:00:00').toLocaleDateString(undefined, {
+  const niceDate = new Date(iso + 'T00:00:00').toLocaleDateString('en-IN', {
     weekday: 'short', month: 'short', day: 'numeric',
   });
   return (
@@ -455,8 +455,8 @@ function WeekPane({
           <div className="ct-eyebrow">Week</div>
           <h2 className="ct-cal-title">
             {data?.weekStart
-              ? new Date(data.weekStart + 'T00:00:00').toLocaleDateString(undefined, { month: 'long', year: 'numeric' })
-              : new Date().toLocaleDateString(undefined, { month: 'long', year: 'numeric' })}
+              ? new Date(data.weekStart + 'T00:00:00').toLocaleDateString('en-IN', { month: 'long', year: 'numeric' })
+              : new Date().toLocaleDateString('en-IN', { month: 'long', year: 'numeric' })}
           </h2>
           <div className="ct-cal-sub">
             {isLoading ? 'Loading hearings…'

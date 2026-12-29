@@ -10,6 +10,7 @@ import { useMeFeatures } from '@/hooks/useFirmAdmin';
 import { useQuickSearch } from '@/hooks/useQuickSearch';
 import { visibleNavGroups } from './nav-config';
 import { isIOSUI } from '@/lib/ios-ui';
+import { shownCnr } from '@/lib/cnr';
 
 interface Command {
   id: string;
@@ -73,7 +74,7 @@ export function CmdK() {
           : c.title,
         group: 'Cases',
         icon: 'cases',
-        hint: mono(c.cnr || c.court),
+        hint: mono(shownCnr(c.cnr) || c.court),
         run: () => navigate(`/app/cases/${c.id}`),
       })),
       ...r.clients.map((c): Command => ({
@@ -120,7 +121,7 @@ export function CmdK() {
             label: c.title,
             group: 'Cases',
             icon: 'cases',
-            hint: <span className="mono" style={{ fontSize: 10, color: 'var(--text-tertiary)' }}>{c.cnr || c.type}</span>,
+            hint: <span className="mono" style={{ fontSize: 10, color: 'var(--text-tertiary)' }}>{shownCnr(c.cnr) || c.type}</span>,
             run: () => navigate(`/app/cases/${c.id}`),
           });
         }

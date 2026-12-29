@@ -4,6 +4,7 @@ import { useCases } from '@/hooks/useCases';
 import { useAssignCase } from '@/hooks/useTeamWork';
 import { useUIStore } from '@/store/ui';
 import { Modal, Field } from './Modal';
+import { shownCnr } from '@/lib/cnr';
 
 /** Team page → Assign case: make a member the lead advocate on a case. They get
  *  a notification (team-work.md). Server checks who may assign. */
@@ -13,7 +14,7 @@ export function AssignCaseModal({ open, onClose, member }: { open: boolean; onCl
   const showToast = useUIStore((s) => s.showToast);
   const [caseId, setCaseId] = useState('');
   const options = useMemo(
-    () => (cases.data ?? []).filter((c) => c.status !== 'Closed').map((c) => ({ value: c.id, label: c.cnr ? `${c.title} · ${c.cnr}` : c.title })),
+    () => (cases.data ?? []).filter((c) => c.status !== 'Closed').map((c) => ({ value: c.id, label: shownCnr(c.cnr) ? `${c.title} · ${shownCnr(c.cnr)}` : c.title })),
     [cases.data],
   );
   useEffect(() => { if (open) setCaseId(''); }, [open]);

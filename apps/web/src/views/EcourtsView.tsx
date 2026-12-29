@@ -369,7 +369,7 @@ function CnrHowTo({ onCaseStatus }: { onCaseStatus: () => void }) {
             this first, DifAi-only step stays unnumbered outside English. */}
         <div>{language === 'english' ? 'a. Choose District Court or High Court above.' : `${t(L.districtCourt, 'District Court')} / ${t(L.highCourt, 'High Court')} ↑`}</div>
         <div>{t(L.howToB, 'b. If you know the CNR Number of the case, enter the 16-character CNR without any hyphen or space.')}</div>
-        <div>{t(L.howToC, 'c. On clicking Search, the current status and the entire history of the case will be shown.')}</div>
+        <div>{t(L.howToC, 'c. Search shows the current status and the full history of the case.')}</div>
         <div>
           {t(L.howToD, 'd. If you don\'t know the CNR, search by Case Number, Party Name, Advocate, Filing Number and more under Case Status.')}{' '}
           <button type="button" className="btn btn-ghost btn-sm" style={{ padding: '0 4px' }} onClick={onCaseStatus}>{t(L.caseStatus, 'Case Status')} →</button>

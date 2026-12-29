@@ -5,6 +5,18 @@ import { useAddMatterMember, useHasTeamChat, useMatterDiscussion, useRemoveMatte
 import { useUIStore } from '@/store/ui';
 import { ConversationPane } from './ConversationPane';
 
+/** Heading when the viewer is not on the matter. */
+export function discussionGateTitle(canManage: boolean): string {
+  return canManage ? 'Join the matter to see its discussion' : 'This discussion is for the people on this matter';
+}
+
+/** What to do about it, in plain words. */
+export function discussionGateText(canManage: boolean): string {
+  return canManage
+    ? 'The discussion is shared by the people assigned to this matter. Join it yourself, or add colleagues from Matter team.'
+    : 'Ask the matter lead or your firm admin to add you to this matter.';
+}
+
 /**
  * Matter "Discussion" tab: the matter's team thread. Only people assigned to
  * the matter (lead + collaborators, including co-counsel) can read or post.
@@ -34,21 +46,32 @@ export function MatterDiscussionPanel({ caseId }: { caseId: string }) {
 
   return (
     <div className="split-2-wide" style={{ gap: 24, alignItems: 'start' }}>
-      <section className="card" style={{ padding: 0, overflow: 'hidden', display: 'flex', flexDirection: 'column', height: 'min(70vh, 720px)', minHeight: 420 }}>
-        {d.isMember && d.conversation ? (
+      {d.isMember && d.conversation ? (
+        <section className="card" style={{ padding: 0, overflow: 'hidden', display: 'flex', flexDirection: 'column', height: 'min(70vh, 720px)', minHeight: 420 }}>
           <ConversationPane conversationId={d.conversation.id} compactHeader />
-        ) : (
-          <div style={{ padding: 16 }}>
-            <EmptyState
-              variant="inline"
-              title="Only people assigned to this matter can see its discussion"
-              description={d.canManageMembers
-                ? 'Add yourself or colleagues from the panel alongside to join the conversation.'
-                : 'Ask the matter lead to add you.'}
-            />
-          </div>
-        )}
-      </section>
+        </section>
+      ) : (
+        // Not on the matter yet: a short card, not a tall empty box
+        // (iPhone check 2026-12-30), and one tap to join when allowed.
+        <section className="card" style={{ padding: 16 }}>
+          <EmptyState
+            variant="inline"
+            title={discussionGateTitle(d.canManageMembers)}
+            description={discussionGateText(d.canManageMembers)}
+          />
+          {d.canManageMembers && myId && (
+            <button
+              type="button"
+              className="btn btn-primary"
+              style={{ marginTop: 12 }}
+              disabled={add.isPending}
+              onClick={() => add.mutate(myId, { onError: fail })}
+            >
+              Join this discussion
+            </button>
+          )}
+        </section>
+      )}
 
       <aside className="card col" style={{ gap: 12 }}>
         <div>
