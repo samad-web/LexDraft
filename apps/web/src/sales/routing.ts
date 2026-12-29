@@ -1,5 +1,6 @@
 import type { User } from '@lexdraft/types';
 import type { SalesViewerRole } from '@lexdraft/types';
+import { badgeText } from './chat/logic';
 
 // Where /sales sits in the app (App.tsx) and which tabs each role gets.
 
@@ -28,6 +29,8 @@ export interface SalesTab {
   managerOnly?: boolean;
   /** Reps only (managers reach their own page from Team). */
   repOnly?: boolean;
+  /** Shows a count on the tab: 'chat' = unread team chat messages. */
+  badge?: 'chat';
 }
 
 export const SALES_TABS: SalesTab[] = [
@@ -35,7 +38,7 @@ export const SALES_TABS: SalesTab[] = [
   { to: '/sales/deals', label: 'Deals', icon: 'leads', also: /^\/sales\/leads\// },
   // Phase 2: the calendar replaces the meetings list (/sales/meetings redirects there).
   { to: '/sales/calendar', label: 'Calendar', icon: 'calendar', also: /^\/sales\/meetings/ },
-  { to: '/sales/chat', label: 'Chat', icon: 'chat' },
+  { to: '/sales/chat', label: 'Chat', icon: 'chat', badge: 'chat' },
   { to: '/sales/missed', label: 'Missed', icon: 'flag', managerOnly: true },
   { to: '/sales/team', label: 'Team', icon: 'members', managerOnly: true },
   { to: '/sales/me', label: 'Me', icon: 'user', repOnly: true },
@@ -48,3 +51,8 @@ export const tabsFor = (role: SalesViewerRole | undefined) => {
 
 export const tabActive = (t: SalesTab, pathname: string) =>
   t.to === '/sales' ? pathname === '/sales' || pathname === '/sales/' : pathname.startsWith(t.to) || !!t.also?.test(pathname);
+
+/** The number on a tab ('' = none): unread chat messages on Chat. */
+export function tabBadge(t: SalesTab, counts: { chat?: number | null | undefined }): string {
+  return t.badge === 'chat' ? badgeText(counts.chat) : '';
+}

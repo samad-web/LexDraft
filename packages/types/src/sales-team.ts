@@ -418,7 +418,8 @@ export interface SalesChatThread {
   title: string;
   /** Direct chats: the other person. */
   other: SalesAssignee | null;
-  lastMessage: { body: string; authorName: string | null; createdAt: string } | null;
+  /** mine: the viewer wrote it (the list shows "You:", the toast skips it). */
+  lastMessage: { body: string; authorName: string | null; createdAt: string; mine: boolean } | null;
   unread: number;
 }
 
