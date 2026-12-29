@@ -544,3 +544,29 @@ html.ios-app .notif-panel::before {
 @media (prefers-reduced-motion: reduce) {
   html.ios-app .notif-panel { animation: none; }
 }
+
+/* Reset password (iPhone check 12-30): a top-left "‹ Sign in", since the
+   bottom link hides under the keyboard. Fixed under the clock like a nav bar. */
+html.ios-app .auth-ios-back {
+  position: fixed;
+  top: var(--safe-top);
+  left: 8px;
+  z-index: 41;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 44px;
+  padding: 0 8px 0 2px;
+  border: 0;
+  background: none;
+  color: var(--ios-tint);
+  font-family: var(--font-sans);
+  font-size: 17px;
+  letter-spacing: -0.41px;
+  cursor: pointer;
+}
+
+/* Legal pages' footer in the iPhone app: no plan is bought in the app, so it
+   doesn't list the payments policy (App Store 3.1.1); the Terms still cover
+   it. CSS, not LegalView, so the legal text and its PDF hash stay as they are. */
+html.ios-app .legal-page footer a[href="/refund-policy"] { display: none; }

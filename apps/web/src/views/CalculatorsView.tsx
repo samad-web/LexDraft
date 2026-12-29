@@ -759,7 +759,9 @@ function StampDutyPanel({ states }: { states: StateRef[] }) {
           value={value}
           breakdown={data.breakdown}
           notes={data.notes}
-          verification={data.verification}
+          // The state's source names its Court Fees Act; stamp duty is under its
+          // Stamp Act, so this tab points at that schedule instead (iPhone check 12-30).
+          verification={{ ...data.verification, source: `the ${stateName} stamp duty schedule` }}
           extras={registrationExtras}
           pdf={{
             title: `Stamp duty estimate - ${stateName} ${instrumentLabel}`,

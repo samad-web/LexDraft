@@ -115,6 +115,9 @@ export function CaseDetailView() {
   // pattern), so "Delete case" sits in this page's ••• menu, behind a
   // confirmation. Same soft delete + Undo as the list on the web.
   const canDelete = useCan('matter.delete');
+  // The letter needs the firm's templates: hidden for an account the server
+  // would refuse (403 on /engagement), not offered and then failing.
+  const canEngage = useCan('engagement.letters');
   const deleteCase = useDeleteCase();
   const restoreCase = useRestoreCase();
   const confirm = useConfirm();
@@ -346,13 +349,13 @@ export function CaseDetailView() {
                 onSelect: () => navigate(`/app/efiling?case=${encodeURIComponent(c.id)}`),
                 title: 'Prepare a filing for the eCourts eFiling portal and track it until the court registers it',
               },
-              {
+              ...(canEngage ? [{
                 label: generateLetter.isPending ? 'Preparing engagement letter…' : 'Engagement letter for client',
-                icon: 'mail',
+                icon: 'mail' as const,
                 onSelect: () => { void handleGenerateEngagement(); },
                 disabled: generateLetter.isPending,
                 title: "Uses the firm's default template for this matter type",
-              },
+              }] : []),
               ...(iosApp && canDelete ? [{
                 label: 'Delete case',
                 icon: 'trash' as const,
