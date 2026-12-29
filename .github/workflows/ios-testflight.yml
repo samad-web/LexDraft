@@ -28,7 +28,8 @@ concurrency:
 
 jobs:
   testflight:
-    runs-on: macos-15
+    # macos-15 (arm) was not acquired twice on 2026-12-29 (GitHub capacity); repo var IOS_RUNNER overrides.
+    runs-on: ${{ vars.IOS_RUNNER || 'macos-15-intel' }}
     timeout-minutes: 60
     env:
       PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
