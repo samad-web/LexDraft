@@ -72,6 +72,20 @@ async function listMigrations(): Promise<string[]> {
     .sort((a, b) => a.localeCompare(b));
 }
 
+/**
+ * TEST_NO_PGVECTOR=1: for a local Postgres without the pgvector extension
+ * (e.g. the embedded Windows build). Embedding columns become real[] and
+ * their HNSW indexes are skipped; nothing else changes. Off by default, so
+ * CI keeps testing the real migrations.
+ */
+function withoutPgvector(body: string): string {
+  if (process.env['TEST_NO_PGVECTOR'] !== '1') return body;
+  return body
+    .replace(/create extension if not exists vector;/gi, '')
+    .replace(/create index if not exists \w+\s+on \w+\s+using hnsw \([^)]*\)\s*with \([^)]*\);/gi, '')
+    .replace(/\bvector\(\d+\)/g, 'real[]');
+}
+
 async function runMigrationsInSchema(
   sql: ReturnType<typeof postgres>,
   schema: string,
@@ -83,7 +97,7 @@ async function runMigrationsInSchema(
   // to reset (none currently do, but cheap insurance).
   for (const filename of files) {
     await sql.unsafe(`set search_path to "${schema}", public`);
-    const body = await readFile(resolve(MIGRATIONS_DIR, filename), 'utf8');
+    const body = withoutPgvector(await readFile(resolve(MIGRATIONS_DIR, filename), 'utf8'));
     try {
       await sql.unsafe(body);
     } catch (err) {
