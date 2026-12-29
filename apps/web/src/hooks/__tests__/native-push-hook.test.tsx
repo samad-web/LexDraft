@@ -106,3 +106,40 @@ describe('useNativePush in the app shell', () => {
     await m.unmount();
   });
 });
+
+describe('sign-out: forgetNativePushToken', () => {
+  const store = new Map<string, string>();
+  beforeEach(() => {
+    store.clear();
+    vi.stubGlobal('localStorage', {
+      getItem: (k: string) => store.get(k) ?? null,
+      setItem: (k: string, v: string) => void store.set(k, v),
+      removeItem: (k: string) => void store.delete(k),
+    });
+  });
+  afterEach(() => { vi.unstubAllGlobals(); });
+
+  it('asks the server to drop this phone\'s token, once', async () => {
+    const m = await import('../useNativePush');
+    m.rememberNativePushToken('a'.repeat(64));
+    await m.forgetNativePushToken();
+    expect(post).toHaveBeenCalledWith('/notifications/push/native/remove', { token: 'a'.repeat(64) });
+    post.mockClear();
+    await m.forgetNativePushToken(); // nothing left to remove
+    expect(post).not.toHaveBeenCalled();
+  });
+
+  it('a request that never answers (weak signal) does not hold up sign-out', async () => {
+    vi.useFakeTimers();
+    const m = await import('../useNativePush');
+    m.rememberNativePushToken('b'.repeat(64));
+    post.mockImplementationOnce(() => new Promise(() => undefined));
+    let done = false;
+    const p = m.forgetNativePushToken().then(() => { done = true; });
+    await vi.advanceTimersByTimeAsync(m.FORGET_TOKEN_WAIT_MS - 1);
+    expect(done).toBe(false);
+    await vi.advanceTimersByTimeAsync(1);
+    await p;
+    expect(done).toBe(true);
+  });
+});
