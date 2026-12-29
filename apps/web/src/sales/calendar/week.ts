@@ -96,7 +96,7 @@ export const MIN_BLOCK_MIN = 51;
  */
 export const MAX_LANES = 2;
 
-/** A name for a narrow block: without "Adv." and the like, which take the little room there is. */
+/** A name for a grid block: without "Adv." and the like, which take the little room there is (the label keeps the full name). */
 export const gridName = (name: string) => name.replace(/^(?:adv(?:ocate)?|dr|mr|mrs|ms|smt|shri|sri)\.?\s+(?=\S)/i, '') || name;
 
 export interface Placed {
