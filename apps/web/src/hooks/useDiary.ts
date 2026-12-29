@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { DiaryEntry } from '@lexdraft/types';
 import { api } from '@/lib/api';
+import { refreshMatterData } from '@/lib/refresh';
 
 export function useDiary() {
   return useQuery({
@@ -22,7 +23,9 @@ export function useCreateDiaryEntry() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (input: Omit<DiaryEntry, 'id'>) => api.post<DiaryEntry>('/diary', input),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['diary'] }),
+    // A next date on an entry filed under a case adds the case's hearing and
+    // moves its next date, so the case page and Calendar refresh too.
+    onSuccess: () => refreshMatterData(qc),
   });
 }
 
@@ -31,10 +34,7 @@ export function useUpdateDiaryEntry() {
   return useMutation({
     mutationFn: ({ id, patch }: { id: string; patch: Partial<Omit<DiaryEntry, 'id'>> }) =>
       api.patch<DiaryEntry>(`/diary/${id}`, patch),
-    onSuccess: (_data, vars) => {
-      void qc.invalidateQueries({ queryKey: ['diary'] });
-      void qc.invalidateQueries({ queryKey: ['diary', vars.id] });
-    },
+    onSuccess: () => refreshMatterData(qc),
   });
 }
 
@@ -42,6 +42,6 @@ export function useDeleteDiaryEntry() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (id: string) => api.delete<void>(`/diary/${id}`),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['diary'] }),
+    onSuccess: () => refreshMatterData(qc),
   });
 }

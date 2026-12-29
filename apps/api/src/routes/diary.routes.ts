@@ -11,6 +11,9 @@ const InputShape = z.object({
   time: z.string().default(''),
   kind: z.enum(['hearing', 'judgment', 'filing']),
   caseLabel: z.string().min(1),
+  // The case picked on the form (migration 0138). Without it the server links
+  // the entry from its CNR or title when that names exactly one live case.
+  caseId: z.string().uuid().nullable().optional(),
   cnr: z.string().default(''),
   detail: z.string().default(''),
   forum: z.string().default(''),

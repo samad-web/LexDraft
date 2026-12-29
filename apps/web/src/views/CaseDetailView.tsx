@@ -18,6 +18,7 @@ import {
 } from '@/hooks/useCases';
 import type { MatterTimelineEvent } from '@lexdraft/types';
 import { NewHearingModal } from '@/components/NewHearingModal';
+import { NewDiaryEntryModal } from '@/components/NewDiaryEntryModal';
 import { EditCaseModal } from '@/components/EditCaseModal';
 import { NewTaskModal } from '@/components/NewTaskModal';
 import { NewDocumentModal } from '@/components/NewDocumentModal';
@@ -72,6 +73,7 @@ export function CaseDetailView() {
   const taskBoard = useTaskBoard();
   const [docOpen, setDocOpen] = useState(false);
   const [hearingOpen, setHearingOpen] = useState(false);
+  const [diaryOpen, setDiaryOpen] = useState(false);
   const [taskOpen, setTaskOpen] = useState(false);
   const [reminderOpen, setReminderOpen] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
@@ -325,6 +327,7 @@ export function CaseDetailView() {
           timeline={timeline.data}
           isLoading={timeline.isLoading}
           onAddHearing={() => setHearingOpen(true)}
+          caseTitle={c.title}
         />
       )}
 
@@ -406,15 +409,21 @@ export function CaseDetailView() {
           {/* Notes - the case facts and working notes; AI drafting pulls these in. */}
           <CaseNotesPanel caseId={c.id} matterTitle={c.title} />
 
-          {/* Activity (not the Diary feature) - newest first, the latest five unless expanded. */}
+          {/* Activity - newest first, the latest five unless expanded. Includes
+              the case's court diary entries (linked by case since migration 0138). */}
           <div className="card">
             <div className="cs-card-head">
               <div className="cs-card-titles">
                 <h2 className="cs-card-title">Activity</h2>
-                <p className="cs-card-sub">Every hearing, stage change, filing and note, newest first.</p>
+                <p className="cs-card-sub">Every hearing, diary entry, stage change, filing and note, newest first.</p>
               </div>
-              <span className="cs-count">
-                {timeline.data?.length ?? 0} {(timeline.data?.length ?? 0) === 1 ? 'entry' : 'entries'}
+              <span className="row" style={{ gap: 8, alignItems: 'center' }}>
+                <span className="cs-count">
+                  {timeline.data?.length ?? 0} {(timeline.data?.length ?? 0) === 1 ? 'entry' : 'entries'}
+                </span>
+                <button type="button" className="btn btn-sm" onClick={() => setDiaryOpen(true)}>
+                  <Icon name="plus" size={12} /> Diary entry
+                </button>
               </span>
             </div>
             {timeline.isLoading ? (
@@ -554,6 +563,11 @@ export function CaseDetailView() {
         defaultCaseId={c.id}
         defaultCourt={c.court}
         defaultDate={c.next || undefined}
+      />
+      <NewDiaryEntryModal
+        open={diaryOpen}
+        onClose={() => setDiaryOpen(false)}
+        defaultCase={{ id: c.id, title: c.title, cnr: c.cnr, court: c.court }}
       />
       {reminderOpen && (
         <ReminderModal open={reminderOpen} onClose={() => setReminderOpen(false)} caseId={data.id} defaultTitle={`Hearing prep: ${data.title}`} />
@@ -795,6 +809,7 @@ function kindLabel(kind: MatterTimelineEvent['kind']): string {
     case 'document':    return 'DOCUMENT';
     case 'application': return 'APPLICATION';
     case 'note':        return 'NOTE';
+    case 'diary':       return 'DIARY';
     default:            return 'ENTRY';
   }
 }

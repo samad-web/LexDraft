@@ -21,6 +21,8 @@ interface Props {
    *  one (same form, PATCH on submit, no attachment re-upload since the
    *  judgment PDF is immutable once attached). */
   entry?: DiaryEntry | null;
+  /** Opens a new entry already filed under this case (from the case page). */
+  defaultCase?: { id: string; title: string; cnr?: string; court?: string } | null;
 }
 
 const KINDS: DiaryKind[] = ['hearing', 'judgment', 'filing'];
@@ -55,7 +57,10 @@ function daysBetween(fromIso: string, toIso: string): number {
   return Math.max(0, Math.round((b - a) / 86_400_000));
 }
 
-export function NewDiaryEntryModal({ open, onClose, defaultKind = 'hearing', entry = null }: Props) {
+/** A placeholder CNR made for a case typed in without one; not worth copying. */
+const realCnr = (cnr: string | undefined | null) => (cnr && !cnr.startsWith('TEMP-') ? cnr : '');
+
+export function NewDiaryEntryModal({ open, onClose, defaultKind = 'hearing', entry = null, defaultCase = null }: Props) {
   const create = useCreateDiaryEntry();
   const update = useUpdateDiaryEntry();
   const isEdit = !!entry;
@@ -65,10 +70,13 @@ export function NewDiaryEntryModal({ open, onClose, defaultKind = 'hearing', ent
   const [date, setDate] = useState<string>(entry?.date ?? todayIso());
   const [time, setTime] = useState<string>(entry?.time ?? '10:30');
   const [kind, setKind] = useState<DiaryKind>(entry?.kind ?? defaultKind);
-  const [caseLabel, setCaseLabel] = useState(entry?.caseLabel ?? '');
-  const [cnr, setCnr] = useState(entry?.cnr ?? '');
+  const [caseLabel, setCaseLabel] = useState(entry?.caseLabel ?? defaultCase?.title ?? '');
+  // The case this entry is filed under, when picked from the list (or opened
+  // from the case page). Sent as caseId; a typed name the server links itself.
+  const [caseId, setCaseId] = useState<string | null>(entry?.caseId ?? defaultCase?.id ?? null);
+  const [cnr, setCnr] = useState(entry?.cnr ?? realCnr(defaultCase?.cnr));
   const [detail, setDetail] = useState(entry?.detail ?? '');
-  const [forum, setForum] = useState(entry?.forum ?? '');
+  const [forum, setForum] = useState(entry?.forum ?? defaultCase?.court ?? '');
   const [bench, setBench] = useState(entry?.bench ?? '');
   const [nextHearingDate, setNextHearingDate] = useState(entry?.nextHearingDate ?? '');
   // Absolute reminder day the advocate picks from the calendar. Stored as an
@@ -91,9 +99,16 @@ export function NewDiaryEntryModal({ open, onClose, defaultKind = 'hearing', ent
   // Matter suggestions sourced from the firm's cases. Diary rows reference a
   // matter by its label (caseLabel); listing each title once is enough, and we
   // stash the case court + CNR so picking one pre-fills those fields.
+  // `id` is set only when exactly one case has that title, so a pick never
+  // files the entry under the wrong one of two same-named cases.
   const matterOptions = useMemo(() => {
+    const byTitle = new Map<string, number>();
+    for (const c of cases.data ?? []) {
+      const k = (c.title ?? '').trim().toLowerCase();
+      if (k) byTitle.set(k, (byTitle.get(k) ?? 0) + 1);
+    }
     const seen = new Set<string>();
-    const list: Array<{ value: string; hint?: string; court?: string; cnr?: string; judge?: string }> = [];
+    const list: Array<{ value: string; hint?: string; court?: string; cnr?: string; judge?: string; id?: string }> = [];
     for (const c of cases.data ?? []) {
       const title = (c.title ?? '').trim();
       if (!title || seen.has(title)) continue;
@@ -102,8 +117,9 @@ export function NewDiaryEntryModal({ open, onClose, defaultKind = 'hearing', ent
         value: title,
         hint: c.court || undefined,
         court: c.court || undefined,
-        cnr: c.cnr || undefined,
+        cnr: realCnr(c.cnr) || undefined,
         judge: c.judge || undefined,
+        ...(byTitle.get(title.toLowerCase()) === 1 ? { id: c.id } : {}),
       });
     }
     return list;
@@ -131,6 +147,8 @@ export function NewDiaryEntryModal({ open, onClose, defaultKind = 'hearing', ent
   const handleMatterChange = (next: string) => {
     setCaseLabel(next);
     const hit = matterOptions.find((m) => m.value === next);
+    // Another name than the picked case: let the server link it from the name.
+    setCaseId(hit?.id ?? null);
     if (!hit) return;
     if (!forumDirty && hit.court) setForum(hit.court);
     if (!cnrDirty && hit.cnr) setCnr(hit.cnr);
@@ -141,10 +159,11 @@ export function NewDiaryEntryModal({ open, onClose, defaultKind = 'hearing', ent
     setDate(entry?.date ?? todayIso());
     setTime(entry?.time ?? '10:30');
     setKind(entry?.kind ?? defaultKind);
-    setCaseLabel(entry?.caseLabel ?? '');
-    setCnr(entry?.cnr ?? '');
+    setCaseLabel(entry?.caseLabel ?? defaultCase?.title ?? '');
+    setCaseId(entry?.caseId ?? defaultCase?.id ?? null);
+    setCnr(entry?.cnr ?? realCnr(defaultCase?.cnr));
     setDetail(entry?.detail ?? '');
-    setForum(entry?.forum ?? '');
+    setForum(entry?.forum ?? defaultCase?.court ?? '');
     setBench(entry?.bench ?? '');
     setNextHearingDate(entry?.nextHearingDate ?? '');
     setReminderDate(
@@ -171,6 +190,7 @@ export function NewDiaryEntryModal({ open, onClose, defaultKind = 'hearing', ent
       setTime(entry.time);
       setKind(entry.kind);
       setCaseLabel(entry.caseLabel);
+      setCaseId(entry.caseId ?? null);
       setCnr(entry.cnr);
       setDetail(entry.detail);
       setForum(entry.forum);
@@ -183,6 +203,12 @@ export function NewDiaryEntryModal({ open, onClose, defaultKind = 'hearing', ent
       );
     } else {
       setKind(defaultKind);
+      if (defaultCase) {
+        setCaseLabel(defaultCase.title);
+        setCaseId(defaultCase.id);
+        if (!cnrDirty) setCnr(realCnr(defaultCase.cnr));
+        if (!forumDirty && defaultCase.court) setForum(defaultCase.court);
+      }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- intentionally keyed on `open` so re-opening resyncs; `entry`/`defaultKind` are read inside, not tracked as triggers.
   }, [open]);
@@ -247,6 +273,7 @@ export function NewDiaryEntryModal({ open, onClose, defaultKind = 'hearing', ent
         time,
         kind,
         caseLabel: caseLabel.trim(),
+        caseId,
         cnr: cnr.trim(),
         detail: detail.trim(),
         forum: forum.trim(),
@@ -369,7 +396,11 @@ export function NewDiaryEntryModal({ open, onClose, defaultKind = 'hearing', ent
             emptyMessage="No match. Press Enter to keep what you typed."
           />
         </Field>
-        <Field label="NEXT HEARING" hint="Optional">
+        <Field
+          label="NEXT HEARING"
+          hint="Optional"
+          help={nextHearingDate && caseId ? "Added to the case's hearings and Calendar" : undefined}
+        >
           <DatePicker value={nextHearingDate} onChange={setNextHearingDate} min={todayIso()} />
         </Field>
         <Field

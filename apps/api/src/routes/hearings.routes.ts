@@ -187,6 +187,29 @@ hearingsRouter.patch(
   },
 );
 
+// "Adjourned to <date>": marks this hearing adjourned, adds the hearing on the
+// new date, moves the case's next date and logs a diary entry on the case.
+const AdjournInput = z.object({
+  to: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Expected date in YYYY-MM-DD format'),
+  reason: z.string().max(500).optional(),
+  time: z.string().regex(/^\d{2}:\d{2}$/).optional(),
+});
+
+hearingsRouter.post(
+  '/:id/adjourn',
+  requireFeature('matter.create'),
+  validate({ params: IdParams, body: AdjournInput }),
+  withAudit({ action: 'hearing.update', targetType: 'hearing' }),
+  async (req, res, next) => {
+    try {
+      const firmId = await firmIdForUser(req.user?.id);
+      res.json(await hearingsService.adjourn(String(req.params['id']), req.body, firmId));
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
 // Hand a single hearing to a colleague (or clear with userId=null). The
 // service enforces who may reassign (firm head, the matter lead, or the
 // current assignee), so the route only needs the matter feature gate.

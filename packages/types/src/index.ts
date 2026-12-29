@@ -97,6 +97,13 @@ export interface Hearing {
   caseId?: ID;
   /** Advocate the hearing is assigned to, when set. */
   assignedToUserId?: ID | null;
+  /** What happened at the hearing, when recorded (migration 0138). Only
+   *  'adjourned' today; absent when nothing is recorded. */
+  outcome?: 'adjourned' | null;
+  /** YYYY-MM-DD the hearing was adjourned to (outcome 'adjourned'). */
+  adjournedTo?: string | null;
+  /** Optional reason given for the adjournment. */
+  outcomeNote?: string | null;
 }
 
 export type AlertTone = 'vermillion' | 'amber' | 'cobalt' | 'sage';
@@ -2088,10 +2095,16 @@ export interface MatterTimelineEvent {
   id: string;
   /** ISO timestamp. */
   at: string;
-  kind: 'stage' | 'hearing' | 'document' | 'note' | 'application';
+  kind: 'stage' | 'hearing' | 'document' | 'note' | 'application' | 'diary';
   title: string;
   body: string;
   actorName?: string;
+  /** kind 'hearing': the hearing row's id and date (YYYY-MM-DD), so the case
+   *  page can act on it (e.g. mark it adjourned). */
+  hearingId?: string;
+  hearingDate?: string | null;
+  /** kind 'hearing': set when the hearing was marked adjourned. */
+  adjournedTo?: string | null;
 }
 
 // ---- Portal profile -------------------------------------------------------
@@ -2288,6 +2301,10 @@ export interface DiaryEntry {
   cnr: string;
   detail: string;
   forum: string;
+  /** The case this entry is filed under (migration 0138). Set when picked on
+   *  the form, else filled on the server from one unambiguous case with that
+   *  CNR or title. Null when the label names no single live case. */
+  caseId?: ID | null;
   /** The bench / presiding judge for this entry. UI labels it "Bench". */
   bench?: string;
   /** ISO date (YYYY-MM-DD) the matter is next posted to. */

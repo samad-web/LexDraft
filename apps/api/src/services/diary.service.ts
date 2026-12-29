@@ -1,5 +1,7 @@
 import type { DiaryEntry } from '@lexdraft/types';
+import type { TransactionSql } from 'postgres';
 import { db } from '../db/client';
+import { addHearingOnDate, advanceCaseNextHearing, syncCaseNextHearing } from './hearings.service';
 
 interface ListRow {
   id: string;
@@ -16,6 +18,7 @@ interface ListRow {
   attachment_file_name: string | null;
   attachment_mime: string | null;
   attachment_size_bytes: number | null;
+  case_id: string | null;
 }
 interface DetailRow extends ListRow {
   attachment_base64: string | null;
@@ -39,6 +42,7 @@ function fromListRow(r: ListRow): DiaryEntry {
     bench: r.bench ?? '',
     nextHearingDate: r.next_hearing_date ? dateOnly(r.next_hearing_date) : null,
     reminderOffsetDays: r.reminder_offset_days,
+    caseId: r.case_id ?? null,
   };
   if (r.attachment_file_name) base.attachmentFileName = r.attachment_file_name;
   if (r.attachment_mime) base.attachmentMime = r.attachment_mime;
@@ -71,6 +75,63 @@ function validateAttachment(input: Partial<DiaryEntry>): void {
   }
 }
 
+type Tx = TransactionSql<{}>;
+
+/** The case id when it is a live case in this firm; else a 404. */
+async function liveCaseId(tx: Tx, firmId: string, caseId: string): Promise<string> {
+  const [hit] = await tx<Array<{ id: string }>>`
+    select id from cases
+    where id::text = ${caseId} and firm_id = ${firmId}::uuid and deleted_at is null
+    limit 1
+  `;
+  if (!hit) throw Object.assign(new Error('That case was not found or has been deleted'), { status: 404 });
+  return hit.id;
+}
+
+/**
+ * Item 15: a next date written in the diary reaches the Calendar. When the
+ * entry is filed under a case and records a next date (today or later), the
+ * case gets a hearing that day (source 'diary', which the eCourts sync does
+ * not delete) unless it already has one, and the case's next date moves to
+ * it when that is the earliest date still to come.
+ */
+async function hearingFromNextDate(tx: Tx, firmId: string, row: ListRow): Promise<void> {
+  if (!row.case_id || !row.next_hearing_date) return;
+  const next = dateOnly(row.next_hearing_date);
+  await addHearingOnDate(tx, {
+    firmId,
+    caseId: row.case_id,
+    date: next,
+    court: row.forum,
+    judge: row.bench,
+    source: 'diary',
+    diaryEntryId: row.id,
+  });
+  await advanceCaseNextHearing(tx, row.case_id, next, dateOnly(row.entry_date));
+}
+
+/**
+ * Removes the hearing a diary entry made (source 'diary'), unless it is still
+ * the entry's case and date, is in the past, or has an outcome recorded. The
+ * case's next date is then recomputed from its hearings, as for any deleted
+ * hearing.
+ */
+async function dropEntryHearing(tx: Tx, entryId: string, keepCaseId: string | null, keepDate: string | null): Promise<void> {
+  const dropped = await tx<Array<{ case_id: string }>>`
+    delete from hearings
+    where diary_entry_id = ${entryId}::uuid
+      and source = 'diary'
+      and outcome is null
+      and hearing_date >= current_date
+      and not (case_id is not distinct from ${keepCaseId}::uuid
+               and hearing_date is not distinct from ${keepDate}::date)
+    returning case_id
+  `;
+  for (const caseId of new Set(dropped.map((d) => d.case_id))) {
+    await syncCaseNextHearing(tx, caseId);
+  }
+}
+
 export const diaryService = {
   async list(firmId: string | null): Promise<DiaryEntry[]> {
     if (!firmId) return [];
@@ -79,8 +140,9 @@ export const diaryService = {
     const rows = await sql<ListRow[]>`
       select id, entry_date, entry_time, kind, case_label, cnr, detail, forum,
              bench, next_hearing_date, reminder_offset_days,
-             attachment_file_name, attachment_mime, attachment_size_bytes
-      from diary_entries
+             attachment_file_name, attachment_mime, attachment_size_bytes,
+             (select c.id from cases c where c.id = d.case_id and c.deleted_at is null) as case_id
+      from diary_entries d
       where firm_id = ${firmId}::uuid
       order by entry_date asc, entry_time asc
     `;
@@ -95,8 +157,8 @@ export const diaryService = {
       select id, entry_date, entry_time, kind, case_label, cnr, detail, forum,
              bench, next_hearing_date, reminder_offset_days,
              attachment_file_name, attachment_mime, attachment_size_bytes,
-             attachment_base64
-      from diary_entries
+             attachment_base64, (select c.id from cases c where c.id = d.case_id and c.deleted_at is null) as case_id
+      from diary_entries d
       where id = ${id}::uuid and firm_id = ${firmId}::uuid
       limit 1
     `;
@@ -111,22 +173,29 @@ export const diaryService = {
     validateAttachment(input);
     const sql = db();
     if (!sql) throw new Error('Database not configured');
-    const rows = await sql<ListRow[]>`
-      insert into diary_entries
-        (firm_id, entry_date, entry_time, kind, case_label, cnr, detail, forum,
-         bench, next_hearing_date, reminder_offset_days,
-         attachment_file_name, attachment_mime, attachment_size_bytes, attachment_base64)
-      values
-        (${firmId}::uuid, ${input.date}, ${input.time}, ${input.kind}, ${input.caseLabel},
-         ${input.cnr}, ${input.detail}, ${input.forum},
-         ${input.bench ?? ''}, ${input.nextHearingDate || null}, ${input.reminderOffsetDays ?? null},
-         ${input.attachmentFileName ?? null}, ${input.attachmentMime ?? null},
-         ${input.attachmentSize ?? null}, ${input.attachmentBase64 ?? null})
-      returning id, entry_date, entry_time, kind, case_label, cnr, detail, forum,
-                bench, next_hearing_date, reminder_offset_days,
-                attachment_file_name, attachment_mime, attachment_size_bytes
-    `;
-    return fromListRow(rows[0]!);
+    const row = await sql.begin(async (tx) => {
+      const caseId = input.caseId ? await liveCaseId(tx, firmId, input.caseId) : null;
+      // case_id null: the trigger (migration 0138) fills it from the CNR or title.
+      const rows = await tx<ListRow[]>`
+        insert into diary_entries
+          (firm_id, entry_date, entry_time, kind, case_label, cnr, detail, forum,
+           bench, next_hearing_date, reminder_offset_days,
+           attachment_file_name, attachment_mime, attachment_size_bytes, attachment_base64, case_id)
+        values
+          (${firmId}::uuid, ${input.date}, ${input.time}, ${input.kind}, ${input.caseLabel},
+           ${input.cnr}, ${input.detail}, ${input.forum},
+           ${input.bench ?? ''}, ${input.nextHearingDate || null}, ${input.reminderOffsetDays ?? null},
+           ${input.attachmentFileName ?? null}, ${input.attachmentMime ?? null},
+           ${input.attachmentSize ?? null}, ${input.attachmentBase64 ?? null}, ${caseId}::uuid)
+        returning id, entry_date, entry_time, kind, case_label, cnr, detail, forum,
+                  bench, next_hearing_date, reminder_offset_days,
+                  attachment_file_name, attachment_mime, attachment_size_bytes, case_id
+      `;
+      const created = rows[0]!;
+      await hearingFromNextDate(tx, firmId, created);
+      return created;
+    });
+    return fromListRow(row);
   },
 
   async update(
@@ -139,33 +208,53 @@ export const diaryService = {
     const sql = db();
     if (!sql) return undefined;
     // coalesce() only keeps a column when the caller omitted the field
-    // entirely; nullable fields (nextHearingDate / reminderOffsetDays) still
-    // need an explicit "clear" path, so those two use a sentinel distinguishing
-    // "not provided" (undefined) from "set to null" (explicit clear).
+    // entirely; nullable fields (nextHearingDate / reminderOffsetDays / caseId)
+    // still need an explicit "clear" path, so those use a sentinel
+    // distinguishing "not provided" (undefined) from "set to null".
     const hasNextHearingDate = Object.prototype.hasOwnProperty.call(patch, 'nextHearingDate');
     const hasReminderOffsetDays = Object.prototype.hasOwnProperty.call(patch, 'reminderOffsetDays');
-    const rows = await sql<ListRow[]>`
-      update diary_entries set
-        entry_date             = coalesce(${patch.date ?? null}, entry_date),
-        entry_time              = coalesce(${patch.time ?? null}, entry_time),
-        kind                    = coalesce(${patch.kind ?? null}::diary_kind, kind),
-        case_label              = coalesce(${patch.caseLabel ?? null}, case_label),
-        cnr                     = coalesce(${patch.cnr ?? null}, cnr),
-        detail                  = coalesce(${patch.detail ?? null}, detail),
-        forum                   = coalesce(${patch.forum ?? null}, forum),
-        bench                   = coalesce(${patch.bench ?? null}, bench),
-        next_hearing_date       = case when ${hasNextHearingDate} then ${patch.nextHearingDate || null} else next_hearing_date end,
-        reminder_offset_days    = case when ${hasReminderOffsetDays} then ${patch.reminderOffsetDays ?? null} else reminder_offset_days end,
-        attachment_file_name    = coalesce(${patch.attachmentFileName ?? null}, attachment_file_name),
-        attachment_mime         = coalesce(${patch.attachmentMime ?? null}, attachment_mime),
-        attachment_size_bytes   = coalesce(${patch.attachmentSize ?? null}, attachment_size_bytes),
-        attachment_base64       = coalesce(${patch.attachmentBase64 ?? null}, attachment_base64)
-      where id = ${id}::uuid and firm_id = ${firmId}::uuid
-      returning id, entry_date, entry_time, kind, case_label, cnr, detail, forum,
-                bench, next_hearing_date, reminder_offset_days,
-                attachment_file_name, attachment_mime, attachment_size_bytes
-    `;
-    const row = rows[0];
+    const hasCaseId = Object.prototype.hasOwnProperty.call(patch, 'caseId');
+    const row = await sql.begin(async (tx) => {
+      const [before] = await tx<Array<{ case_id: string | null; next_hearing_date: string | null }>>`
+        select case_id, to_char(next_hearing_date, 'YYYY-MM-DD') as next_hearing_date
+        from diary_entries where id = ${id}::uuid and firm_id = ${firmId}::uuid
+        for update
+      `;
+      if (!before) return undefined;
+      const caseId = hasCaseId && patch.caseId ? await liveCaseId(tx, firmId, patch.caseId) : null;
+      const rows = await tx<ListRow[]>`
+        update diary_entries set
+          entry_date             = coalesce(${patch.date ?? null}, entry_date),
+          entry_time              = coalesce(${patch.time ?? null}, entry_time),
+          kind                    = coalesce(${patch.kind ?? null}::diary_kind, kind),
+          case_label              = coalesce(${patch.caseLabel ?? null}, case_label),
+          cnr                     = coalesce(${patch.cnr ?? null}, cnr),
+          detail                  = coalesce(${patch.detail ?? null}, detail),
+          forum                   = coalesce(${patch.forum ?? null}, forum),
+          bench                   = coalesce(${patch.bench ?? null}, bench),
+          next_hearing_date       = case when ${hasNextHearingDate} then ${patch.nextHearingDate || null}::date else next_hearing_date end,
+          reminder_offset_days    = case when ${hasReminderOffsetDays} then ${patch.reminderOffsetDays ?? null}::int else reminder_offset_days end,
+          case_id                 = case when ${hasCaseId} then ${caseId}::uuid else case_id end,
+          attachment_file_name    = coalesce(${patch.attachmentFileName ?? null}, attachment_file_name),
+          attachment_mime         = coalesce(${patch.attachmentMime ?? null}, attachment_mime),
+          attachment_size_bytes   = coalesce(${patch.attachmentSize ?? null}, attachment_size_bytes),
+          attachment_base64       = coalesce(${patch.attachmentBase64 ?? null}, attachment_base64)
+        where id = ${id}::uuid and firm_id = ${firmId}::uuid
+        returning id, entry_date, entry_time, kind, case_label, cnr, detail, forum,
+                  bench, next_hearing_date, reminder_offset_days,
+                  attachment_file_name, attachment_mime, attachment_size_bytes, case_id
+      `;
+      const updated = rows[0];
+      if (!updated) return undefined;
+      const nextNow = updated.next_hearing_date ? dateOnly(updated.next_hearing_date) : null;
+      if (before.case_id !== updated.case_id || before.next_hearing_date !== nextNow) {
+        // The next date (or the case) changed: the hearing this entry made for
+        // the old date goes, unless something was recorded on it.
+        await dropEntryHearing(tx, id, updated.case_id, nextNow);
+        await hearingFromNextDate(tx, firmId, updated);
+      }
+      return updated;
+    });
     return row ? fromListRow(row) : undefined;
   },
 
@@ -173,9 +262,17 @@ export const diaryService = {
     if (!firmId) return false;
     const sql = db();
     if (!sql) return false;
-    const rows = await sql`
-      delete from diary_entries where id = ${id}::uuid and firm_id = ${firmId}::uuid returning id
-    `;
-    return rows.length > 0;
+    return sql.begin(async (tx) => {
+      const owned = await tx`
+        select 1 from diary_entries where id = ${id}::uuid and firm_id = ${firmId}::uuid
+      `;
+      if (owned.length === 0) return false;
+      // A hearing this entry made, still to come and untouched, goes with it.
+      await dropEntryHearing(tx, id, null, null);
+      const rows = await tx`
+        delete from diary_entries where id = ${id}::uuid and firm_id = ${firmId}::uuid returning id
+      `;
+      return rows.length > 0;
+    });
   },
 };
