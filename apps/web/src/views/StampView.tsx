@@ -3,7 +3,7 @@ import { Icon, Select } from '@lexdraft/ui';
 import { useUIStore } from '@/store/ui';
 import { SearchableSelect } from '@/components/SearchableSelect';
 import { PageHeader } from '@/components/PageHeader';
-import { INDIA_STATES, INDIA_STATES_BY_CODE } from '@/lib/india-states';
+import { INDIA_STATES, INDIA_STATES_BY_CODE, registrationFee as stateRegistrationFee } from '@/lib/india-states';
 import { exportPdf, escapeReportHtml } from '@/lib/export-doc';
 import { resolveLetterhead } from '@/lib/letterhead-resolve';
 import { LetterheadPicker } from '@/components/letterhead/LetterheadPicker';
@@ -60,16 +60,22 @@ export function StampView() {
     const dutiableValue = Math.max(c, p);
     const info = INDIA_STATES_BY_CODE[stateCode];
     const stampPct = info?.stampPct[instrument] ?? 0;
-    const regPct = info?.registrationPct ?? 0;
+    const reg = stateRegistrationFee(stateCode, dutiableValue);
     const stampDuty       = Math.round(dutiableValue * (stampPct / 100));
-    const registrationFee = Math.round(dutiableValue * (regPct / 100));
+    const registrationFee = reg.fee;
+    // "1.0% of ₹X", or "1.0%, capped at ₹30,000" where the State cap applies.
+    const regWorking = reg.capped
+      ? `${reg.pct.toFixed(1)}%, capped at ₹${formatINR(reg.capInr ?? 0)}`
+      : `${reg.pct.toFixed(1)}% of ₹${formatINR(dutiableValue)}`;
     return {
       dutiableValue,
       stampDuty,
       registrationFee,
       total: stampDuty + registrationFee,
       stampPct,
-      regPct,
+      regPct: reg.pct,
+      regWorking,
+      regNote: reg.note,
     };
   }, [stateCode, instrument, consideration, propertyValue]);
 
@@ -83,7 +89,7 @@ export function StampView() {
       `Instrument: ${instrumentName}\n` +
       `Dutiable value: INR ${formatINR(calc.dutiableValue)}\n` +
       `Stamp duty (${calc.stampPct.toFixed(1)}%): INR ${formatINR(calc.stampDuty)}\n` +
-      `Registration fee (${calc.regPct.toFixed(1)}%): INR ${formatINR(calc.registrationFee)}\n` +
+      `Registration fee (${calc.regWorking.replace(/₹/g, 'INR ')}): INR ${formatINR(calc.registrationFee)}\n` +
       `Total payable: INR ${formatINR(calc.total)}`;
     void navigator.clipboard.writeText(breakdown);
     showToast({ type: 'sage', text: 'Calculation saved to clipboard' });
@@ -138,7 +144,7 @@ export function StampView() {
             </tr>
             <tr>
               <td>Registration fee</td>
-              <td>${calc.regPct.toFixed(1)}% of ₹${formatINR(calc.dutiableValue)}</td>
+              <td>${escapeReportHtml(calc.regWorking)}</td>
               <td class="num">${formatINR(calc.registrationFee)}</td>
             </tr>
             <tr>
@@ -268,9 +274,12 @@ export function StampView() {
             />
             <Breakdown
               label="Registration fee"
-              meta={`${calc.regPct.toFixed(1)}% of ₹${formatINR(calc.dutiableValue)}`}
+              meta={calc.regWorking}
               amount={calc.registrationFee}
             />
+            {calc.regNote && (
+              <div className="body-xs muted" style={{ lineHeight: 1.5 }}>{calc.regNote}</div>
+            )}
             <hr className="hairline" />
             <div className="row">
               <div>

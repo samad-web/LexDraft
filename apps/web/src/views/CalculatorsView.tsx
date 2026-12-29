@@ -3,7 +3,7 @@ import { Icon, Select, EmptyState, ErrorState, Skeleton } from '@lexdraft/ui';
 import { PillNav } from '@/components/PillNav';
 import { PageHeader } from '@/components/PageHeader';
 import { useUIStore } from '@/store/ui';
-import { INDIA_STATES_BY_CODE } from '@/lib/india-states';
+import { registrationFee } from '@/lib/india-states';
 import { exportPdf, escapeReportHtml } from '@/lib/export-doc';
 import { resolveLetterhead } from '@/lib/letterhead-resolve';
 import { LetterheadPicker } from '@/components/letterhead/LetterheadPicker';
@@ -116,9 +116,10 @@ function lineAmount(line: CalcLine, value: number): number {
   return (basis * (Number(line.rate) || 0)) / 100;
 }
 
-/** An extra percent line seeded alongside the schedule figure (e.g. the
- *  state registration fee next to stamp duty). */
-interface SeedExtra { label: string; rate: number }
+/** An extra line seeded alongside the schedule figure (e.g. the state
+ *  registration fee next to stamp duty): a percentage, or a flat amount
+ *  where a State cap applies. */
+type SeedExtra = { label: string; rate: number } | { label: string; amount: number };
 
 /** Seed the editor from the server estimate: a single line at the effective
  *  rate when the schedule is ad-valorem, else a flat amount - plus extras. */
@@ -127,7 +128,9 @@ function seedLines(label: string, estimate: number, value: number, breakdown: st
   const main = adValorem
     ? newLine({ label, mode: 'percent', rate: String(Number(((estimate / value) * 100).toFixed(4))) })
     : newLine({ label, mode: 'fixed', amount: String(estimate) });
-  return [main, ...extras.map((x) => newLine({ label: x.label, mode: 'percent', rate: String(x.rate) }))];
+  return [main, ...extras.map((x) => ('amount' in x
+    ? newLine({ label: x.label, mode: 'fixed', amount: String(x.amount) })
+    : newLine({ label: x.label, mode: 'percent', rate: String(x.rate) })))];
 }
 
 /** Each line as name / working / amount - shared by the copied text and the PDF. */
@@ -656,14 +659,21 @@ function StampDutyPanel({ states }: { states: StateRef[] }) {
   const instrumentLabel = INSTRUMENT_LABELS[safeInstrument] ?? titleCase(safeInstrument);
 
   // Conveyances are registered, so seed the state's registration fee as a
-  // second line - the full cost at the Sub-Registrar in one figure.
-  const registrationPct = REGISTRABLE_INSTRUMENTS.has(safeInstrument)
-    ? INDIA_STATES_BY_CODE[stateCode]?.registrationPct ?? 0
-    : 0;
+  // second line - the full cost at the Sub-Registrar in one figure. Where
+  // the State caps the fee (Maharashtra: Rs 30,000) and the cap bites, the
+  // line is the capped flat amount.
+  const registrable = REGISTRABLE_INSTRUMENTS.has(safeInstrument);
+  const reg = registrationFee(stateCode, value);
   const registrationExtras = useMemo<SeedExtra[]>(
-    () => (registrationPct > 0 ? [{ label: 'Registration fee', rate: registrationPct }] : []),
-    [registrationPct],
+    () => {
+      if (!registrable || reg.pct <= 0) return [];
+      return reg.capped
+        ? [{ label: 'Registration fee', amount: reg.fee }]
+        : [{ label: 'Registration fee', rate: reg.pct }];
+    },
+    [registrable, reg.pct, reg.capped, reg.fee],
   );
+  const registrationNote = registrable && reg.pct > 0 ? reg.note : undefined;
 
   const { data, isFetching, isError, error } = useStampDuty({
     state: stateCode,
@@ -754,7 +764,7 @@ function StampDutyPanel({ states }: { states: StateRef[] }) {
           estimate={data.duty}
           value={value}
           breakdown={data.breakdown}
-          notes={data.notes}
+          notes={[data.notes, registrationNote].filter(Boolean).join(' ')}
           verification={data.verification}
           extras={registrationExtras}
           pdf={{

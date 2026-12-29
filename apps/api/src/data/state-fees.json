@@ -167,7 +167,7 @@
         "saleDeed": {
           "percentage": 7,
           "minimum": 0,
-          "notes": "Plus 4% registration fee - total ~11%. Among the highest in India."
+          "notes": "Plus 2% registration fee (cut from 4% from 1 April 2023 for sale, exchange, gift and non-family settlement, TN Registration Department Policy Note 2024-25) - about 9% in total."
         },
         "lease": {
           "percentage": 1,
@@ -2607,14 +2607,13 @@
     "stampDuty": {
       "instruments": {
         "saleDeed": {
-          "percentage": 7,
+          "percentage": 10,
           "minimum": 0,
-          "notes": "Plus 4% registration fee - total ~11%, mirroring Tamil Nadu's combined burden."
+          "notes": "10% of the sale value or guideline (GLR) value, whichever is higher, plus a 1.5% registration fee (Puducherry Registration Department fee table, regn.py.gov.in). Women permanently residing in Puducherry get a 50% stamp duty remission (order of 06-10-2022)."
         },
         "lease": {
-          "percentage": 1,
-          "monthsCap": 60,
-          "notes": "Lease under 30y: 1% of total rent + premium. Above 30y treated as conveyance."
+          "percentage": 2.25,
+          "notes": "Enter the average annual rent. Up to 5 years: 2.25% of the average annual rent plus 5% of any advance. Longer leases apply a multiple of the annual rent (Registration Department fee table) - this figure covers the up-to-5-year case only."
         },
         "powerOfAttorney": {
           "fixed": 100,
@@ -2627,12 +2626,12 @@
         "mortgage": {
           "percentage": 1,
           "minimum": 100,
-          "notes": "Simple mortgage: 1%. With possession: 4%."
+          "notes": "Without possession: 1% of the loan amount, capped at INR 20,000. With possession: 3% of the loan amount (Registration Department fee table). Registration fee 1.5%, capped at INR 5,000."
         },
         "gift": {
-          "percentage": 7,
+          "percentage": 10,
           "minimum": 0,
-          "notes": "To family member: concessional rate. Others: full conveyance rate."
+          "notes": "10% of the value or GLR value, whichever is higher, plus 1.5% registration fee (Registration Department fee table). A settlement deed is charged differently - check the table."
         }
       }
     },

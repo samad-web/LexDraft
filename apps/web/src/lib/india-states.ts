@@ -32,6 +32,10 @@ export interface IndiaStateInfo {
   stampPct: InstrumentRates;
   /** Registration fee as a percentage of dutiable value. */
   registrationPct: number;
+  /** Statutory maximum registration fee in INR, where the State caps it. */
+  registrationCapInr?: number;
+  /** Source / caveat for the registration fee, shown next to the estimate. */
+  registrationNote?: string;
 }
 
 const D_LEASE = 0.5;
@@ -53,7 +57,11 @@ export const INDIA_STATES: ReadonlyArray<IndiaStateInfo> = [
   { code: 'KA', name: 'Karnataka', type: 'state', stampPct: { sale: 5.6, lease: 0.5, mortgage: 0.5, gift: 5.0 }, registrationPct: 1.0 },
   { code: 'KL', name: 'Kerala', type: 'state', stampPct: { sale: 8.0, lease: 1.0, mortgage: D_MORTGAGE, gift: D_GIFT }, registrationPct: 2.0 },
   { code: 'MP', name: 'Madhya Pradesh', type: 'state', stampPct: { sale: 7.5, lease: 1.0, mortgage: D_MORTGAGE, gift: 2.5 }, registrationPct: 3.0 },
-  { code: 'MH', name: 'Maharashtra', type: 'state', stampPct: { sale: 5.0, lease: 0.5, mortgage: 0.5, gift: 3.0 }, registrationPct: 1.0 },
+  // Registration fee: IGR Maharashtra Table of Fees, Article 1 - about 1% of
+  // the value, maximum Rs 30,000 (unchanged as of Dec 2026; a rise to
+  // Rs 50,000 was reported as under consideration in July 2026).
+  { code: 'MH', name: 'Maharashtra', type: 'state', stampPct: { sale: 5.0, lease: 0.5, mortgage: 0.5, gift: 3.0 }, registrationPct: 1.0, registrationCapInr: 30000,
+    registrationNote: 'Maharashtra registration fee: 1% of the value, capped at ₹30,000 (IGR Maharashtra Table of Fees). A rise in the cap was under consideration in 2026: check the current IGR table.' },
   { code: 'MN', name: 'Manipur', type: 'state', stampPct: { sale: 7.0, lease: D_LEASE, mortgage: D_MORTGAGE, gift: D_GIFT }, registrationPct: 1.0 },
   { code: 'ML', name: 'Meghalaya', type: 'state', stampPct: { sale: 9.9, lease: 1.0, mortgage: D_MORTGAGE, gift: D_GIFT }, registrationPct: 0 },
   { code: 'MZ', name: 'Mizoram', type: 'state', stampPct: { sale: 9.0, lease: D_LEASE, mortgage: D_MORTGAGE, gift: D_GIFT }, registrationPct: 1.0 },
@@ -62,7 +70,11 @@ export const INDIA_STATES: ReadonlyArray<IndiaStateInfo> = [
   { code: 'PB', name: 'Punjab', type: 'state', stampPct: { sale: 7.0, lease: 1.5, mortgage: D_MORTGAGE, gift: 5.0 }, registrationPct: 1.0 },
   { code: 'RJ', name: 'Rajasthan', type: 'state', stampPct: { sale: 6.0, lease: 1.0, mortgage: D_MORTGAGE, gift: 2.5 }, registrationPct: 1.0 },
   { code: 'SK', name: 'Sikkim', type: 'state', stampPct: { sale: 5.0, lease: D_LEASE, mortgage: D_MORTGAGE, gift: 1.0 }, registrationPct: 1.0 },
-  { code: 'TN', name: 'Tamil Nadu', type: 'state', stampPct: { sale: 7.0, lease: 1.0, mortgage: 1.0, gift: 7.0 }, registrationPct: 4.0 },
+  // Registration fee cut from 4% to 2% for sale, exchange, gift and
+  // settlement among non-family members from 01-04-2023 (TN Registration
+  // Department Policy Note 2024-25, alongside the guideline-value restoration).
+  { code: 'TN', name: 'Tamil Nadu', type: 'state', stampPct: { sale: 7.0, lease: 1.0, mortgage: 1.0, gift: 7.0 }, registrationPct: 2.0,
+    registrationNote: 'Tamil Nadu registration fee: 2% for sale, exchange, gift and non-family settlement since 1 April 2023 (TN Registration Department Policy Note 2024-25). A further 1% concession for women buyers of property up to ₹10 lakh was announced in 2025: verify on tnreginet.gov.in.' },
   { code: 'TS', name: 'Telangana', type: 'state', stampPct: { sale: 5.0, lease: D_LEASE, mortgage: D_MORTGAGE, gift: D_GIFT }, registrationPct: 0.5 },
   { code: 'TR', name: 'Tripura', type: 'state', stampPct: { sale: 5.0, lease: D_LEASE, mortgage: D_MORTGAGE, gift: D_GIFT }, registrationPct: 1.0 },
   { code: 'UP', name: 'Uttar Pradesh', type: 'state', stampPct: { sale: 7.0, lease: 1.0, mortgage: D_MORTGAGE, gift: 7.0 }, registrationPct: 1.0 },
@@ -77,15 +89,49 @@ export const INDIA_STATES: ReadonlyArray<IndiaStateInfo> = [
   { code: 'JK', name: 'Jammu & Kashmir', type: 'ut', stampPct: { sale: 7.0, lease: 1.0, mortgage: D_MORTGAGE, gift: D_GIFT }, registrationPct: 1.2 },
   { code: 'LA', name: 'Ladakh', type: 'ut', stampPct: { sale: 7.0, lease: 1.0, mortgage: D_MORTGAGE, gift: D_GIFT }, registrationPct: 1.2 },
   { code: 'LD', name: 'Lakshadweep', type: 'ut', stampPct: { sale: 4.0, lease: D_LEASE, mortgage: D_MORTGAGE, gift: D_GIFT }, registrationPct: 1.0 },
-  { code: 'PY', name: 'Puducherry', type: 'ut', stampPct: { sale: 7.0, lease: 1.0, mortgage: 1.0, gift: 7.0 }, registrationPct: 4.0 },
+  // Puducherry Registration Department fee table (regn.py.gov.in, services
+  // page / Citizen Charter): conveyance and gift 10% stamp duty, mortgage
+  // with possession 3%; registration fee 1.5% (mortgage capped at Rs 5,000).
+  { code: 'PY', name: 'Puducherry', type: 'ut', stampPct: { sale: 10.0, lease: 1.0, mortgage: 3.0, gift: 10.0 }, registrationPct: 1.5,
+    registrationNote: 'Puducherry: 10% stamp duty on sale and gift, registration fee 1.5% (mortgage registration capped at ₹5,000), per the Registration Department fee table (regn.py.gov.in). Women permanently residing in Puducherry get a 50% stamp duty remission (order of 06-10-2022). Lease duty depends on the term.' },
 ];
 
+/** Other codes in use for the same State. The API's state-fees.json uses
+ *  'TG' for Telangana (its vehicle code since 2024) while this list keeps
+ *  'TS', which saved profiles may already hold - so both must resolve. */
+const CODE_ALIASES: Readonly<Record<string, string>> = { TG: 'TS' };
+
 export const INDIA_STATES_BY_CODE: Readonly<Record<string, IndiaStateInfo>> = Object.freeze(
-  INDIA_STATES.reduce<Record<string, IndiaStateInfo>>((acc, s) => {
-    acc[s.code] = s;
+  (() => {
+    const acc = INDIA_STATES.reduce<Record<string, IndiaStateInfo>>((m, s) => {
+      m[s.code] = s;
+      return m;
+    }, {});
+    for (const [alias, code] of Object.entries(CODE_ALIASES)) acc[alias] = acc[code]!;
     return acc;
-  }, {}),
+  })(),
 );
+
+export interface RegistrationFee {
+  /** Fee in whole rupees. */
+  fee: number;
+  pct: number;
+  capInr?: number;
+  /** True when the percentage exceeded the State cap and the cap applies. */
+  capped: boolean;
+  note?: string;
+}
+
+/** Registration fee on a dutiable value, applying the State's cap (e.g.
+ *  Maharashtra: 1% up to Rs 30,000). */
+export function registrationFee(code: string, value: number): RegistrationFee {
+  const info = INDIA_STATES_BY_CODE[code];
+  const pct = info?.registrationPct ?? 0;
+  const raw = Math.round(Math.max(0, value) * (pct / 100));
+  const cap = info?.registrationCapInr;
+  const capped = typeof cap === 'number' && raw > cap;
+  return { fee: capped ? cap : raw, pct, capInr: cap, capped, note: info?.registrationNote };
+}
 
 /** Convenience for `<Select>` components that just need code/name pairs. */
 export function indiaStateOptions(): Array<{ value: string; label: string }> {

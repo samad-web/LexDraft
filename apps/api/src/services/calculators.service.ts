@@ -67,6 +67,24 @@ function lookupState(stateCode: string): StateFees {
   return hit;
 }
 
+/** States with their own Stamp Act; every other State / UT levies duty under
+ *  the Indian Stamp Act, 1899 as amended for that State. */
+const OWN_STAMP_ACT: Readonly<Record<string, string>> = {
+  MH: 'the Maharashtra Stamp Act, 1958',
+  KA: 'the Karnataka Stamp Act, 1957',
+  GJ: 'the Gujarat Stamp Act, 1958',
+  KL: 'the Kerala Stamp Act, 1959',
+  RJ: 'the Rajasthan Stamp Act, 1998',
+};
+
+/** What a stamp-duty figure should be confirmed against. A state's
+ *  `verification.source` names its court-fee law, which is the wrong
+ *  authority for stamp duty. */
+export function stampDutySource(state: Pick<StateFees, 'stateCode' | 'stateName'>): string {
+  const act = OWN_STAMP_ACT[state.stateCode] ?? `the Indian Stamp Act, 1899 as amended in ${state.stateName}`;
+  return `${act} (Schedule I) and the State's current stamp-duty notifications`;
+}
+
 function isPercentageRule(r: CourtFeeRule): r is Extract<CourtFeeRule, { type: 'percentage' }> {
   return r.type === 'percentage';
 }
@@ -232,7 +250,14 @@ export const calculatorsService = {
     }
 
     breakdown.push(`Stamp duty payable: ${formatINR(duty)}`);
-    return { duty, breakdown, notes: inst.notes, verification: state.verification };
+    // The state's sign-off (if any) covers its court-fee table; stamp duty
+    // is confirmed against the Stamp Act schedule, never the Court Fees Act.
+    return {
+      duty,
+      breakdown,
+      notes: inst.notes,
+      verification: { ...state.verification, verified: false, source: stampDutySource(state) },
+    };
   },
 
   vakalatnama(input: VakalatnamaInput): VakalatnamaResult {
