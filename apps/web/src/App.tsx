@@ -129,6 +129,8 @@ const FlowEditorView = lazy(() => import('@/admin/views/sales/FlowEditorView'));
 const SalesTemplatesView = lazy(() => import('@/admin/views/sales/SalesTemplatesView'));
 const WireflowView = lazy(() => import('@/admin/views/sales/WireflowView'));
 const DemoRequestsView = lazy(() => import('@/admin/views/DemoRequestsView').then((m) => ({ default: m.DemoRequestsView })));
+const AdminTrafficView = lazy(() => import('@/admin/views/TrafficView').then((m) => ({ default: m.TrafficView })));
+const AdminLiveView = lazy(() => import('@/admin/views/LiveView').then((m) => ({ default: m.LiveView })));
 import { ImpersonationBanner } from '@/admin/ImpersonationBanner';
 import { ProductTour } from '@/components/tour/ProductTour';
 import { ComingSoon } from '@/components/ComingSoon';
@@ -353,6 +355,8 @@ export function App() {
               <Route path="sales/templates" element={<SalesTemplatesView />} />
               <Route path="sales/wireflow" element={<WireflowView />} />
               <Route path="demo-requests" element={<DemoRequestsView />} />
+              <Route path="traffic" element={<AdminTrafficView />} />
+              <Route path="live" element={<AdminLiveView />} />
             </Route>
             <Route path="*" element={<Navigate to="/admin" replace />} />
           </Routes>

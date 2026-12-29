@@ -80,6 +80,7 @@ import { adminSalesRouter } from './admin-sales.routes';
 import { adminAnalyticsRouter } from './admin-analytics.routes';
 import { adminBillingRouter } from './admin-billing.routes';
 import { adminComplimentaryRouter } from './admin-complimentary.routes';
+import { adminCommandRouter } from './admin-command.routes';
 import { surveyRouter } from './survey.routes';
 import { surveyDraftRouter } from './survey-draft.routes';
 import { calendarFeedLimiter, shareOpenLimiter, signUpLimiter, surveyDraftLimiter } from '../middleware/rateLimit';
@@ -278,3 +279,5 @@ apiRouter.use('/admin/analytics', requireAuth, requireSuperadmin, adminAnalytics
 apiRouter.use('/admin/billing/ledger', requireAuth, requireSuperadmin, adminBillingRouter);
 // Free (complimentary) accounts (complimentary-accounts.md).
 apiRouter.use('/admin/complimentary', requireAuth, requireSuperadmin, adminComplimentaryRouter);
+// Overview "needs attention" list + lead counts (admin-command-center.md).
+apiRouter.use('/admin/command-center', requireAuth, requireSuperadmin, adminCommandRouter);

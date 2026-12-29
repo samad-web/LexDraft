@@ -1541,6 +1541,7 @@ export type AuditAction =
   | 'platform.ai.paused'
   | 'platform.ai.resumed'
   | 'platform.ai_spend.settings'
+  | 'platform.meta_ads.settings'
   // Tenant-scoped CRUD audit actions.
   | 'case.create'      | 'case.update'      | 'case.delete' | 'case.restore' | 'case.transition' | 'case.sync_from_ecourts' | 'case.ecourts_attach'
   // Case visibility (migration 0144).
@@ -3350,4 +3351,5 @@ export interface DraftLock {
 
 export * from './sales';
 export * from './admin-analytics';
+export * from './admin-command';
 export * from './admin-billing';
