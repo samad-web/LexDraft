@@ -56,6 +56,12 @@ vi.mock('../mfa.service', () => ({
   mfaService: { signInGate: vi.fn(async () => ({ enrolled: false, required: false })) },
 }));
 vi.mock('../live-user.service', () => ({ accountIsOff: vi.fn(async () => false) }));
+// Apple refresh token kept for revocation on account deletion (own tests:
+// apple-tokens.test.ts); here only who it is kept for.
+const remember = vi.fn(async (_u: string, _c: string | null | undefined, _s: string) => true);
+vi.mock('../apple-tokens.service', () => ({
+  appleTokens: { remember: (u: string, c: string | null | undefined, s: string) => remember(u, c, s) },
+}));
 
 import { authService } from '../auth.service';
 
@@ -145,5 +151,41 @@ describe('connectApple (signed in)', () => {
   it('account already linked to another Apple ID: 409', async () => {
     users[0]!.apple_sub = 'apple-sub-X';
     expect(await code(authService.connectApple(U1, 'tok', 'n'))).toBe('409:apple_linked_elsewhere');
+  });
+});
+
+describe('authorization code -> Apple refresh token (revoked on account deletion)', () => {
+  beforeEach(() => {
+    users = [
+      { id: U1, email: 'asha@example.com', apple_sub: null, google_sub: 'g-1' },
+      { id: U2, email: 'pw@example.com', apple_sub: 'apple-sub-2', google_sub: null },
+    ];
+    remember.mockClear();
+  });
+
+  it('is kept for the account signed in to (by sub, or by Google-proved email)', async () => {
+    identity = apple({ sub: 'apple-sub-2', email: null, emailVerified: false });
+    await authService.appleSignIn('tok', 'n', 'code-A');
+    expect(remember).toHaveBeenLastCalledWith(U2, 'code-A', 'apple-sub-2');
+    identity = apple();
+    await authService.appleSignIn('tok', 'n', 'code-B');
+    expect(remember).toHaveBeenLastCalledWith(U1, 'code-B', 'apple-sub-1');
+  });
+
+  it('is never kept when the sign-in is refused', async () => {
+    identity = apple({ sub: 'apple-sub-new', email: 'new@example.com' });
+    expect(await code(authService.appleSignIn('tok', 'n', 'code-C'))).toBe('404:apple_account_not_found');
+    expect(remember).not.toHaveBeenCalled();
+  });
+
+  it('connectApple keeps it for the signed-in account after linking (and when already linked)', async () => {
+    identity = apple();
+    expect(await authService.connectApple(U1, 'tok', 'n', 'code-D')).toEqual({ connected: true });
+    expect(remember).toHaveBeenLastCalledWith(U1, 'code-D', 'apple-sub-1');
+    expect(await authService.connectApple(U1, 'tok', 'n', 'code-E')).toEqual({ connected: true });
+    expect(remember).toHaveBeenLastCalledWith(U1, 'code-E', 'apple-sub-1');
+    identity = apple({ sub: 'apple-sub-2' });
+    expect(await code(authService.connectApple(U1, 'tok', 'n', 'code-F'))).toBe('409:apple_linked_elsewhere');
+    expect(remember).toHaveBeenCalledTimes(2);
   });
 });

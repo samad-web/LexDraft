@@ -85,9 +85,19 @@ describe('More page sections', () => {
     for (const id of ['dashboard', 'hearings', 'draft', 'cases', 'settings', 'billing']) expect(list).not.toContain(id);
     for (const id of ['clients', 'tasks', 'documents', 'court-mode', 'invoices']) expect(list).toContain(id);
   });
-  it('Land Records as in the sidebar: hidden when off, Soon when not yet on', () => {
+  it('Land Records only once it is on (no "coming soon" feature in the iPhone app, App Store 2.1)', () => {
     expect(ids('disabled')).not.toContain('land-records');
-    const g = moreGroups(visibleNavGroups(all, 'Practice'), 'coming_soon').flatMap((x) => x.items).find((i) => i.id === 'land-records');
-    expect(g?.badge).toBe('SOON');
+    expect(ids('coming_soon')).not.toContain('land-records');
+    expect(ids(undefined)).not.toContain('land-records');
+    expect(ids('available')).toContain('land-records');
+    const g = moreGroups(visibleNavGroups(all, 'Practice'), 'available').flatMap((x) => x.items).find((i) => i.id === 'land-records');
+    expect(g?.badge).toBeUndefined();
+  });
+  it('an account that sees parked features as SOON gets none of them on the More page', () => {
+    const withSoon = moreGroups(visibleNavGroups([...all, 'drafting.clauses'], 'Practice', { comingSoon: true }), 'available')
+      .flatMap((g) => g.items);
+    expect(withSoon.some((i) => i.badge === 'SOON')).toBe(false);
+    expect(withSoon.map((i) => i.id)).not.toContain('efiling');
+    expect(withSoon.map((i) => i.id)).toContain('clients');
   });
 });

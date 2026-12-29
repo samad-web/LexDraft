@@ -79,15 +79,19 @@ describe('verifyAppleClaims', () => {
 
   it('nonce: wrong raw nonce, missing raw nonce, or raw (unhashed) nonce in the token are refused', () => {
     expect(() => verifyAppleClaims(sign(base), publicKey, { ...opts, rawNonce: 'another-nonce-0123456789' })).toThrow();
-    expect(() => verifyAppleClaims(sign(base), publicKey, { audiences: [BUNDLE] })).toThrow();
+    expect(() => verifyAppleClaims(sign(base), publicKey, { audiences: [BUNDLE], rawNonce: null })).toThrow();
     expect(() => verifyAppleClaims(sign({ ...base, nonce: RAW_NONCE }), publicKey, opts)).toThrow();
   });
 
   it('nonce: a raw nonce sent for a token without one is refused', () => {
     const { nonce: _n, ...noNonce } = base;
     expect(() => verifyAppleClaims(sign(noNonce), publicKey, opts)).toThrow();
-    // ...and a token without nonce, sent without one, is accepted.
-    expect(verifyAppleClaims(sign(noNonce), publicKey, { audiences: [BUNDLE] }).sub).toBe(base.sub);
+  });
+
+  it('nonce is required: a token without one, sent without one, is refused (replayable)', () => {
+    const { nonce: _n, ...noNonce } = base;
+    expect(() => verifyAppleClaims(sign(noNonce), publicKey, { audiences: [BUNDLE], rawNonce: undefined })).toThrow(/invalid/);
+    expect(() => verifyAppleClaims(sign(noNonce), publicKey, { audiences: [BUNDLE], rawNonce: '' })).toThrow(/invalid/);
   });
 
   it('rejects a token without sub', () => {
@@ -96,7 +100,7 @@ describe('verifyAppleClaims', () => {
   });
 
   it('no audience configured: 503', () => {
-    expect(() => verifyAppleClaims(sign(base), publicKey, { audiences: [] })).toThrow(/not configured/);
+    expect(() => verifyAppleClaims(sign(base), publicKey, { audiences: [], rawNonce: RAW_NONCE })).toThrow(/not configured/);
   });
 });
 

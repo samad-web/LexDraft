@@ -23,6 +23,8 @@ export const NATIVE_COPY = {
   storageFull: 'Your storage is full. Delete some files to keep uploading.',
   creditsShort: 'Not enough credits left to unlock this draft.',
   noCredits: 'No AI credits yet.',
+  draftLocked: 'Part of this draft is still locked, so it can’t be saved, signed or filed yet.',
+  munshiOnly: 'Only a Munshi can be added on your plan.',
   featureLocked: (feature: string) => `${feature} isn’t included in your plan.`,
 } as const;
 
@@ -39,6 +41,10 @@ const BY_CODE: Record<string, string> = {
   plan_required: NATIVE_COPY.planInactive,
   seat_cap_exceeded: NATIVE_COPY.seatsFull,
   storage_full: NATIVE_COPY.storageFull,
+  // "Unlock it from Plan & Billing" / "Choose Associates to add advocates"
+  // name a purchase the app can't offer (App Store 3.1.1).
+  draft_locked: NATIVE_COPY.draftLocked,
+  munshi_only: NATIVE_COPY.munshiOnly,
 };
 
 /** The neutral message for this error code in the Android app; null on the website. */

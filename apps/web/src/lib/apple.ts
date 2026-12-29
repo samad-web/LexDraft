@@ -4,9 +4,10 @@
  * the system sheet with Face ID). The API verifies the identity token at
  * POST /auth/apple (apps/api/src/lib/apple-id-token.ts).
  *
- * Nonce: a random raw nonce stays here; Apple gets its SHA-256 (hex) and puts
- * that in the token; the API gets the raw value and compares hashes. If this
- * WebView has no crypto.subtle, sign-in still works without a nonce.
+ * Nonce (required by the API, against replay): a random raw nonce stays here;
+ * Apple gets its SHA-256 (hex) and puts that in the token; the API gets the
+ * raw value and compares hashes. Without crypto.subtle (the app's WebView has
+ * it; Court Mode needs it too) the sheet is not opened at all.
  */
 import type { SocialLogin as SocialLoginPlugin } from '@capgo/capacitor-social-login';
 import { isIOSApp } from './google';
@@ -17,8 +18,11 @@ export const appleSignInAvailable = (): boolean => isIOSApp() && iosBinarySuppor
 
 export interface AppleCredential {
   identityToken: string;
-  /** Raw nonce (send to the API with the token); absent without crypto.subtle. */
-  nonce?: string;
+  /** Raw nonce (send to the API with the token). */
+  nonce: string;
+  /** One-time authorization code (5 min): the API swaps it for the Apple
+   *  refresh token it revokes when the account is deleted (App Store 5.1.1(v)). */
+  authorizationCode?: string;
 }
 
 function randomNonce(): string {
@@ -51,17 +55,21 @@ export async function appleCredential(): Promise<AppleCredential> {
     });
     ready.catch(() => { ready = null; });
   }
-  const SocialLogin = await ready;
   const raw = randomNonce();
   const hashed = await sha256Hex(raw);
+  if (!hashed) throw new Error('Sign in with Apple is not available on this phone. Sign in with your email and password.');
+  const SocialLogin = await ready;
   const res = await SocialLogin.login({
     provider: 'apple',
     // Email only matters for matching an existing DifAi account; no name needed.
-    options: { scopes: ['email'], ...(hashed ? { nonce: hashed } : {}) },
+    options: { scopes: ['email'], nonce: hashed },
   });
-  const result = res.result as { idToken?: string | null };
+  // Legacy mode (useProperTokenExchange off, no redirectUrl): the plugin puts
+  // the authorization code in accessToken.token.
+  const result = res.result as { idToken?: string | null; authorizationCode?: string | null; accessToken?: { token?: string | null } | null };
   if (!result.idToken) throw new Error('Apple sign-in did not return an identity token.');
-  return { identityToken: result.idToken, ...(hashed ? { nonce: raw } : {}) };
+  const code = result.authorizationCode || result.accessToken?.token || '';
+  return { identityToken: result.idToken, nonce: raw, ...(code ? { authorizationCode: code } : {}) };
 }
 
 /** The user closed the Apple / Google sheet: not an error worth showing. */
