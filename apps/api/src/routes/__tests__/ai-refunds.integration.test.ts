@@ -531,6 +531,22 @@ describe('matter intelligence (2 credits, saved: reopens free)', () => {
     expect(await summaryOf()).toBe('Bail granted on conditions.');
   });
 
+  it('a first summary that fails: the document stays ready with no summary (the case page then offers "Summarise"), nothing charged', async () => {
+    ai.complete = boom;
+    expect((await call('POST', `/matter-intel/documents/${docId}/summarise`)).status).toBe(502);
+    expect(await summaryOf()).toBeNull();
+    expect(await netCharged()).toBe(0);
+    const r = await call('GET', `/matter-intel/documents/${docId}`);
+    expect(r.status).toBe(200);
+    const doc = JSON.parse(r.text) as { status: string; statusError: string | null; summary?: unknown };
+    expect(doc.status).toBe('ready');
+    expect(doc.statusError ?? null).toBeNull();
+    expect(doc.summary).toBeUndefined();
+    const list = JSON.parse((await call('GET', `/matter-intel/${caseId}/documents`)).text) as { items: Array<{ id: string; status: string; summary?: unknown }> };
+    expect(list.items.find((d) => d.id === docId)).toMatchObject({ status: 'ready' });
+    expect(list.items.find((d) => d.id === docId)?.summary).toBeUndefined();
+  });
+
   it('the client hangs up: the summary is still saved, so it stays charged', async () => {
     const g = gate<Llm>();
     ai.complete = () => g.promise;
