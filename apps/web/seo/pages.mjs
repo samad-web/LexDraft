@@ -10,6 +10,7 @@
 // publishes /pricing. seo.test.mjs checks both settings.
 import { sectionPages } from './statutes/sections.mjs';
 import { GUIDES_2026_12_17 } from './guides-2026-12-17.mjs';
+import { GUIDES_2026_12_16 } from './guides-2026-12-16.mjs';
 
 export const PRICING_LIVE = true;
 
@@ -13726,6 +13727,7 @@ ${plans.map((p) => `<tr><td><strong>${p.name}</strong><br />${p.seats === 1 ? '1
   },
   // Guides written 2026-12-17: published after review; the rest stay drafts.
   ...GUIDES_2026_12_17,
+  ...GUIDES_2026_12_16,
   // Statute section pages, generated from the Gazette (statutes/sections.mjs).
   ...sectionPages(),
 ];

@@ -26,6 +26,7 @@ export const meta: SalesMeta = {
   actionLabels: {
     SEND_MESSAGE: 'Send WhatsApp', CREATE_TASK: 'Make a task', NOTIFY_ASSIGNEE: 'Alert the assigned person',
     NOTIFY_MANAGERS: 'Alert all admins', SET_FOLLOW_UP: 'Set next follow-up', SET_TEMPERATURE: 'Set temperature', SET_STAGE: 'Move stage',
+    SET_WHATSAPP_CONSENT: 'Record WhatsApp tips consent',
   },
   temperatures: ['HOT', 'WARM', 'COLD'],
   sources: ['SIGNUP', 'DEMO', 'WHATSAPP', 'WEBSITE', 'REFERRAL', 'MANUAL', 'OTHER'],

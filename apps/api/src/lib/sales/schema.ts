@@ -31,6 +31,7 @@ export const actionSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('NOTIFY_ASSIGNEE'), title }),
   z.object({ type: z.literal('NOTIFY_MANAGERS'), title }),
   z.object({ type: z.literal('SET_FOLLOW_UP'), inHours: z.number().min(0).max(2160) }),
+  z.object({ type: z.literal('SET_WHATSAPP_CONSENT'), granted: z.boolean(), source: z.string().trim().min(2).max(40) }),
 ]);
 
 export const flowActionSchema = z.union([
@@ -70,6 +71,9 @@ const nodeSchema = z.discriminatedUnion('type', [
     templateKey: z.string().max(60).nullish(),
     text: z.string().max(1024).nullish(),
     buttons: z.array(z.string().trim().min(1).max(MAX_BUTTON_LENGTH)).max(MAX_BUTTONS).default([]),
+    // Nurture v2: send window (lib/sales/send-window.ts) and what a message that can't go does.
+    window: z.enum(['instant', 'evening', 'utility']).optional(),
+    onSendFail: z.enum(['stop', 'skip']).optional(),
   }) }),
   z.object({ id, type: z.literal('manual'), position, data: z.object({
     title: z.string().trim().min(2).max(120),
@@ -92,7 +96,14 @@ const edgeSchema = z.object({ id, source: id, target: id, sourceHandle: z.string
 /** Shape only: a draft may be unfinished. */
 export const graphSchema = z.object({ nodes: z.array(nodeSchema).max(200), edges: z.array(edgeSchema).max(400) });
 
-export const flowSettingsSchema = z.object({ stopStages: z.array(z.enum(STAGE_KEYS)).default(['WON', 'LOST', 'DISQUALIFIED']) });
+export const flowSettingsSchema = z.object({
+  stopStages: z.array(z.enum(STAGE_KEYS)).default(['WON', 'LOST', 'DISQUALIFIED']),
+  // Nurture v2 (flows.engine.ts): one flow of a group per lead, a reply pauses, triggers that stop the flow.
+  exclusiveGroup: z.string().trim().min(1).max(40).optional(),
+  priority: z.number().int().min(0).max(100).optional(),
+  pauseOnReplyHours: z.number().min(1).max(24 * 30).optional(),
+  stopOnTriggers: z.array(z.enum(TRIGGER_KEYS)).max(10).optional(),
+});
 
 /** The outputs a step offers: what each edge's sourceHandle may be. */
 export function handlesOf(node: Pick<FlowNode, 'type' | 'data'>): string[] {
@@ -107,9 +118,12 @@ export function handlesOf(node: Pick<FlowNode, 'type' | 'data'>): string[] {
 
 /**
  * Problems that stop a flow being switched on (a draft may have them).
- * `templateKeys` are the active message templates.
+ * `templateKeys` are the active message templates. `wasiStatus` (optional):
+ * each template's Meta review state (crm_message_templates.wasi_status); a
+ * message step whose template was sent to Meta and is not approved is flagged.
+ * Null = never submitted from DifAi (older templates approved in Wasi itself).
  */
-export function flowProblems(graph: FlowGraph, templateKeys: Set<string>): string[] {
+export function flowProblems(graph: FlowGraph, templateKeys: Set<string>, wasiStatus?: ReadonlyMap<string, string | null>): string[] {
   const problems: string[] = [];
   const byId = new Map(graph.nodes.map((n) => [n.id, n]));
   const starts = graph.nodes.filter((n) => n.type === 'start');
@@ -138,6 +152,10 @@ export function flowProblems(graph: FlowGraph, templateKeys: Set<string>): strin
       const text = String(d.text ?? '').trim();
       if (!key && !text) problems.push('A Message step has no template or text.');
       if (key && !templateKeys.has(key)) problems.push(`A Message step uses the template "${key}", which does not exist or is switched off.`);
+      const status = key ? wasiStatus?.get(key) : null;
+      if (key && templateKeys.has(key) && status && status !== 'approved') {
+        problems.push(`A Message step uses the template "${key}", which Meta has not approved (${status}).`);
+      }
     }
     if (n.type === 'manual') {
       const key = String(d.templateKey ?? '').trim();

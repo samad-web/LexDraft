@@ -25,6 +25,9 @@ export function triggerIcon(trigger: SalesTrigger | 'KEYWORD' | 'MANUAL'): IconN
     case 'APPOINTMENT_REMINDER': return 'bell';
     case 'NO_RESPONSE': return 'limitation';
     case 'MANUAL': return 'clients';
+    case 'SIGNED_UP': return 'user';
+    case 'CHECKOUT_STARTED': return 'sparkle';
+    case 'DEMO_MISSED': return 'calendar';
   }
 }
 
@@ -37,6 +40,7 @@ export function actionIcon(type: FlowAction['type']): IconName {
     case 'SET_FOLLOW_UP': return 'calendar';
     case 'SET_TEMPERATURE': return 'sparkle';
     case 'SET_STAGE': return 'leads';
+    case 'SET_WHATSAPP_CONSENT': return 'chat';
   }
 }
 

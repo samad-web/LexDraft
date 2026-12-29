@@ -116,19 +116,24 @@ export function useCancelDeletion() {
 
 // -- consent ------------------------------------------------------------------
 
+/** Cache key of `GET /me/dpdp/consents` (`{ items }`, newest first). */
+export const CONSENTS_KEY = ['dpdp', 'consents'] as const;
+
+export const fetchConsents = () => api.get<{ items: ConsentRecord[] }>('/me/dpdp/consents');
+
 export function useRecordConsent() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (input: RecordConsentInput) =>
       api.post<ConsentRecord>('/me/dpdp/consent', input),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['dpdp', 'consents'] }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: CONSENTS_KEY }),
   });
 }
 
 export function useConsentHistory() {
   return useQuery({
-    queryKey: ['dpdp', 'consents'],
-    queryFn: () => api.get<{ items: ConsentRecord[] }>('/me/dpdp/consents'),
+    queryKey: CONSENTS_KEY,
+    queryFn: fetchConsents,
     select: (r) => r.items,
   });
 }

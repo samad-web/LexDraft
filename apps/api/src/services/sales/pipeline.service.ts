@@ -15,12 +15,13 @@ import { BOARD_STAGES, PLAN_VALUE, STAGES, STAGE_KEYS, isForward, stageLabel } f
 
 const STAGE_KEYS_OPEN = STAGE_KEYS.filter((k) => STAGES[k].kind === 'open');
 import { formatDate, formatTime } from '../../lib/sales/rules';
+import { sourceSnapshot } from '../../lib/sales/lead-source';
 import { CALL_OUTCOMES, compareLeads, fillTemplate, nextActionOf, sendBlockReason } from '../../lib/sales/follow-up';
 import { CHANNEL_LABELS, channelOfCameFrom, sourceName } from '../../lib/traffic-channel';
 import { normalizePhone } from '../phone-otp.service';
 import { addActivity, findLead, sqlOrThrow, toCard, toLead, type LeadRow } from './leads.repo';
 import { fireTrigger } from './engine';
-import { leadVars, readSettings, sendToLead, windowOpen } from './messaging';
+import { askConsent, grantWhatsappConsent, leadVars, readSettings, sendToLead, stopMarketing, windowOpen } from './messaging';
 import { advance, stopRunsForLead } from './flows.engine';
 import { manualTaskDone } from './manual-step';
 
@@ -233,6 +234,8 @@ export async function sendManual(id: string, input: { templateKey?: string | nul
     const r = await sendToLead(lead, { templateKey: input.templateKey ?? null, text: input.text ?? null, automated: false, sentBy: actorId });
     await sql`update crm_leads set last_contact_at = now() where id = ${id}::uuid`;
     await addActivity(id, { type: 'MESSAGE', userId: actorId, title: r.status === 'SIMULATED' ? 'WhatsApp message stored (simulated)' : 'WhatsApp message sent', body: input.templateKey ? `Template: ${input.templateKey}` : null });
+    // A person answered a lead with no consent yet: ask once whether DifAi may send tips (inside the 24-hour window only).
+    await askConsent(id, { sentBy: actorId }).catch((err) => logger.warn({ err, leadId: id }, 'sales: consent question not sent'));
     return { status: r.status };
   } catch (err) {
     throw new BadRequestError(`Not sent: ${err instanceof Error ? err.message : String(err)}`);
@@ -396,6 +399,7 @@ export async function listRuns(f: { leadId?: string; flowId?: string; limit?: nu
 interface OwnerRow {
   user_id: string; firm_id: string; name: string; email: string; phone: string | null; city: string | null;
   account_type: string | null; selected_plan: string | null; paid: boolean; mrr_inr: number | null; created_at: Date; is_owner: boolean; excluded: boolean;
+  came_from: unknown;
   /** A free account given by DifAi (complimentary-accounts.md): never "Plan chosen" (that stage asks them to pay). */
   complimentary?: boolean;
 }
@@ -418,7 +422,7 @@ export async function syncAccountOwner(userId: string): Promise<void> {
   const sql = db();
   if (!sql) return;
   const [o] = await sql<OwnerRow[]>`
-    select u.id as user_id, u.firm_id, u.name, u.email, u.phone, u.city, u.account_type, f.selected_plan, f.mrr_inr, u.created_at,
+    select u.id as user_id, u.firm_id, u.name, u.email, u.phone, u.city, u.account_type, f.selected_plan, f.mrr_inr, u.created_at, u.came_from,
       (f.plan_status = 'active' and not coalesce(f.free_plan, false) and coalesce(f.mrr_inr, 0) > 0) as paid,
       not exists (select 1 from users x where x.firm_id = u.firm_id and x.created_at < u.created_at) as is_owner,
       (u.is_superadmin or coalesce(f.is_demo, false)) as excluded,
@@ -440,14 +444,67 @@ export async function syncAccountOwner(userId: string): Promise<void> {
       value = coalesce(excluded.value, crm_leads.value)
     returning *, (xmax = 0) as inserted`;
   if (!lead) return;
+  const linkedNow = lead.inserted || (!!before && before.user_id !== o.user_id);
+  if (linkedNow) {
+    // Fixed at sign-up: where they came from, and the WhatsApp choice they made (if any).
+    const snap = sourceSnapshot(o.came_from);
+    await sql`update crm_leads set channel = coalesce(channel, ${snap.channel}), topic = coalesce(topic, ${snap.topic}) where id = ${lead.id}::uuid`;
+    await copyConsentFromLog(lead.id, o.user_id);
+  }
   if (lead.inserted) {
     await addActivity(lead.id, { type: 'SYSTEM', title: 'Signed up on difai.in' });
     await fireTrigger('LEAD_CREATED', { leadId: lead.id, refKey: `created:${lead.id}` });
   } else if (before && before.user_id !== o.user_id) {
     await addActivity(lead.id, { type: 'SYSTEM', title: 'Signed up on difai.in' });
   }
+  // Nurture v2: the sign-up flows start here (they wait 30 minutes for onboarding themselves).
+  if (linkedNow) await fireTrigger('SIGNED_UP', { leadId: lead.id, refKey: `signup:${o.user_id}` });
   if (o.paid) await moveStage({ leadId: lead.id, to: 'WON', dealValue: o.mrr_inr, forwardOnly: true });
   else if (o.selected_plan && o.selected_plan !== 'free' && !o.complimentary) await moveStage({ leadId: lead.id, to: 'PLAN_CHOSEN', forwardOnly: true });
+}
+
+/**
+ * The user's latest 'whatsapp_updates' choice in consent_log, copied to their
+ * lead: granted -> consent (source 'signup'), withdrawn -> no more marketing.
+ * Nothing recorded = nothing changes.
+ */
+export async function copyConsentFromLog(leadId: string, userId: string): Promise<void> {
+  const sql = db();
+  if (!sql) return;
+  const [c] = await sql<{ granted: boolean; user_agent: string | null }[]>`
+    select granted, user_agent from consent_log where user_id = ${userId}::uuid and consent_type = 'whatsapp_updates'
+    order by created_at desc limit 1`;
+  if (!c) return;
+  const lead = await findLead(leadId);
+  if (!lead) return;
+  if (c.granted && !lead.whatsapp_consent_at) {
+    await grantWhatsappConsent(lead, 'signup', { wasi: { method: 'website_form', note: 'DifAi sign-up' } });
+  } else if (!c.granted && !lead.marketing_opt_out_at) {
+    await stopMarketing(lead, 'withdrawn in the app');
+  }
+}
+
+/**
+ * The account owner changed their WhatsApp choice in the app (dpdp.service,
+ * POST /me/dpdp/consent). Copies it to their lead. Withdrawal is DifAi-only:
+ * Wasi's opted_out would also block their demo and payment messages.
+ */
+export async function syncWhatsappConsent(userId: string, granted: boolean, source = 'settings'): Promise<void> {
+  const sql = db();
+  if (!sql) return;
+  const leadOf = async () => {
+    const [row] = await sql<{ id: string }[]>`select id from crm_leads where user_id = ${userId}::uuid`;
+    return row ? findLead(row.id) : null;
+  };
+  let lead = await leadOf();
+  // At sign-up the lead may not exist yet: create it (it reads consent_log itself).
+  if (!lead) { await syncAccountOwner(userId); lead = await leadOf(); }
+  if (!lead) return;
+  if (granted && !(lead.whatsapp_consent_at && !lead.marketing_opt_out_at)) {
+    await grantWhatsappConsent(lead, source, { wasi: { method: 'website_form', note: source === 'signup' ? 'DifAi sign-up' : 'DifAi settings' } });
+  } else if (!granted && !lead.marketing_opt_out_at) {
+    await stopMarketing(lead, `withdrawn in ${source}`);
+  }
 }
 
 /** A demo call booked on difai.in: the lead (new or not) moves to Demo booked. */
@@ -484,6 +541,37 @@ export async function syncDemoStatus(demoRequestId: string, status: string): Pro
   if (!lead) return;
   if (status === 'demoed') await moveStage({ leadId: lead.id, to: 'DEMO_DONE', forwardOnly: true });
   if (status === 'contacted') await moveStage({ leadId: lead.id, to: 'CONTACTED', forwardOnly: true });
+  if (status === 'missed') {
+    // The call nobody answered: one event per booked time (a rebooked call can be missed again).
+    const [d] = await sql<{ scheduled_at: Date | null }[]>`select scheduled_at from demo_requests where id = ${demoRequestId}::uuid`;
+    await addActivity(lead.id, { type: 'SYSTEM', title: 'Demo call missed' });
+    await fireTrigger('DEMO_MISSED', {
+      leadId: lead.id, refKey: `missed:${demoRequestId}:${d?.scheduled_at?.toISOString() ?? 'unscheduled'}`,
+      vars: d?.scheduled_at ? { date: formatDate(d.scheduled_at), time: formatTime(d.scheduled_at) } : {},
+    });
+  }
+}
+
+const rupees = (paise: number) => (paise / 100).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+/**
+ * A plan checkout was opened (billing.service, real Razorpay orders only):
+ * CHECKOUT_STARTED for the owner's lead, with {{plan_name}} and {{amount}}
+ * (incl. GST, "824.82").
+ */
+export async function syncCheckoutStarted(userId: string, e: { orderId: string; planName: string; amountPaise: number }): Promise<void> {
+  const sql = db();
+  if (!sql) return;
+  let [row] = await sql<{ id: string }[]>`select id from crm_leads where user_id = ${userId}::uuid`;
+  if (!row) {
+    await syncAccountOwner(userId);
+    [row] = await sql<{ id: string }[]>`select id from crm_leads where user_id = ${userId}::uuid`;
+  }
+  if (!row) return;
+  await fireTrigger('CHECKOUT_STARTED', {
+    leadId: row.id, refKey: `checkout:${e.orderId}`,
+    vars: { plan_name: e.planName, amount: rupees(e.amountPaise) },
+  });
 }
 
 /** Backstop for the hooks: owners who signed up or changed plan in the last two days. */
@@ -522,5 +610,11 @@ export const salesHooks = {
   },
   demoStatus(demoRequestId: string, status: string) {
     void syncDemoStatus(demoRequestId, status).catch((err) => logger.error({ err, demoRequestId }, 'sales: demo status sync failed'));
+  },
+  checkoutStarted(userId: string, e: { orderId: string; planName: string; amountPaise: number }) {
+    void syncCheckoutStarted(userId, e).catch((err) => logger.error({ err, userId }, 'sales: checkout sync failed'));
+  },
+  whatsappConsent(userId: string, granted: boolean, source?: string) {
+    void syncWhatsappConsent(userId, granted, source).catch((err) => logger.error({ err, userId }, 'sales: consent sync failed'));
   },
 };

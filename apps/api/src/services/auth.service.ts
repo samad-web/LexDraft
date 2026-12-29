@@ -586,6 +586,27 @@ export interface GoogleSignUpInput {
   plan?: SignUpRequest['plan'];
   billingCycle?: SignUpRequest['billingCycle'];
   cameFrom?: CameFrom;
+  /** The sign-up API's WhatsApp tips choice (whatsapp-nurture-v2.md). The web form no longer sends it. */
+  whatsappUpdates?: boolean;
+}
+
+/** A sign-up that ticked "Send me DifAi set-up tips on WhatsApp" (API only:
+ *  the owner removed the box from the web forms on 2026-12-25). Recorded in
+ *  consent_log and copied to the sales lead; never fails the sign-up. */
+async function recordWhatsappUpdates(user: User, wanted: boolean | undefined, meta?: ConsentMeta): Promise<void> {
+  const sql = db();
+  if (!sql || wanted !== true) return;
+  try {
+    await sql`
+      insert into consent_log (user_id, firm_id, consent_type, consent_version, granted, ip, user_agent)
+      select u.id, u.firm_id, 'whatsapp_updates', 'v1', true, ${meta?.ip ?? null}, ${meta?.userAgent ?? null}
+      from users u where u.id = ${user.id}::uuid
+    `;
+    // The lead may already exist (LEAD_CREATED fired at insert, before this row): copy it now.
+    salesHooks.whatsappConsent(user.id, true, 'signup');
+  } catch {
+    // The choice can be made again in Settings.
+  }
 }
 
 /** Post-authentication gate shared by password and Google sign-in: plan
@@ -867,7 +888,7 @@ export const authService = {
     return { user, token: issueToken(user, { mfaVerifiedAt }) };
   },
 
-  async completeEmailSignup(input: { signupToken: string; challengeId: string; code: string; password: string; cameFrom?: CameFrom }, meta?: ConsentMeta): Promise<AuthResponse> {
+  async completeEmailSignup(input: { signupToken: string; challengeId: string; code: string; password: string; cameFrom?: CameFrom; whatsappUpdates?: boolean }, meta?: ConsentMeta): Promise<AuthResponse> {
     const claims = await authService.verifyEmailSignup(input);
     const phone = claims.phone;
     const user = await insertUserWithNewFirm(
@@ -889,6 +910,7 @@ export const authService = {
     );
     if (db()) user.needsOnboarding = true;
     await recordTermsAcceptance(user, meta);
+    await recordWhatsappUpdates(user, input.whatsappUpdates, meta);
     return { user, token: issueToken(user) };
   },
 
@@ -988,6 +1010,7 @@ export const authService = {
     // written null by the insert itself).
     user.needsOnboarding = true;
     await recordTermsAcceptance(user, meta);
+    await recordWhatsappUpdates(user, input.whatsappUpdates, meta);
     return { user, token: issueToken(user) };
   },
 
@@ -1008,7 +1031,7 @@ export const authService = {
     return { google: claims.google, phone: claims.phone, phoneVerified };
   },
 
-  async signUp(input: SignUpRequest, meta?: ConsentMeta): Promise<AuthResponse> {
+  async signUp(input: SignUpRequest & { whatsappUpdates?: boolean }, meta?: ConsentMeta): Promise<AuthResponse> {
     // Dev/test path (PASSWORD_SIGNUP; off in production). Same rules as
     // Google sign-up: no demo accounts, never active without a payment.
     if (input.intent === 'demo') {
@@ -1045,6 +1068,7 @@ export const authService = {
     await billingService.recordSignup(user.id, plan, plan === 'free' ? null : input.billingCycle ?? 'monthly')
       .catch(() => undefined);
     await recordTermsAcceptance(user, meta);
+    await recordWhatsappUpdates(user, input.whatsappUpdates, meta);
     return { user, token: issueToken(user) };
   },
 

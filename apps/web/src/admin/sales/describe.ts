@@ -75,6 +75,7 @@ export function describeAction(a: FlowAction, meta?: SalesMeta, templates?: Sale
     case 'SET_FOLLOW_UP': return `Set next follow-up in ${a.inHours}h`;
     case 'SET_TEMPERATURE': return `Mark as ${LABELS[a.temperature] ?? a.temperature}`;
     case 'SET_STAGE': return `Move to ${stageLabel(meta, a.stage)}`;
+    case 'SET_WHATSAPP_CONSENT': return a.granted ? 'Record: yes to WhatsApp tips' : 'Record: no more WhatsApp tips';
   }
 }
 
@@ -116,6 +117,7 @@ export function blankAction(type: FlowAction['type'], templates: SalesTemplate[]
     case 'SET_FOLLOW_UP': return { type, inHours: 24 };
     case 'SET_TEMPERATURE': return { type, temperature: 'WARM' };
     case 'SET_STAGE': return { type, stage: 'CONTACTED' };
+    case 'SET_WHATSAPP_CONSENT': return { type, granted: true, source: 'flow' };
   }
 }
 

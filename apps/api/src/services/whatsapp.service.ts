@@ -140,7 +140,12 @@ async function templateViaWasi(phone: string, template: string, params: Record<s
 export type SalesWhatsApp =
   | { type: 'text'; body: string }
   | { type: 'buttons'; body: string; buttons: string[] }
-  | { type: 'template'; template: string; params: Record<string, string> };
+  /** headerMediaUrl: a per-message header file for a VIDEO / DOCUMENT template (nurture v2; not used yet). */
+  | { type: 'template'; template: string; params: Record<string, string>; headerMediaUrl?: string };
+
+/** A customer's WhatsApp marketing choice as Wasi records it (POST /api/v1/contacts/consent). */
+export type WasiConsentStatus = 'opted_in' | 'opted_out';
+export type WasiConsentMethod = 'website_form' | 'whatsapp_reply' | 'other';
 
 /** Wasi refused a free-form message: more than 24 hours since the customer wrote. */
 export class WindowClosedError extends Error {}
@@ -150,7 +155,7 @@ async function salesViaWasi(phone: string, msg: SalesWhatsApp, idempotencyKey: s
   const to = phone.replace(/^\+/, '');
   const payload = msg.type === 'text' ? { type: 'text', body: msg.body }
     : msg.type === 'buttons' ? { type: 'interactive', body: msg.body, buttons: msg.buttons.map((title, i) => ({ id: `b${i}`, title })) }
-    : { type: 'template', template: msg.template, params: msg.params };
+    : { type: 'template', template: msg.template, params: msg.params, ...(msg.headerMediaUrl ? { headerMediaUrl: msg.headerMediaUrl } : {}) };
   const res = await fetch(`${env.WASI_API_BASE_URL.replace(/\/$/, '')}/api/v1/messages`, {
     method: 'POST',
     headers: { Authorization: `Bearer ${env.WASI_API_KEY}`, 'Content-Type': 'application/json', 'Idempotency-Key': idempotencyKey },
@@ -167,6 +172,20 @@ async function salesViaWasi(phone: string, msg: SalesWhatsApp, idempotencyKey: s
   return { id: j.id ?? null, wamid: j.meta_message_id ?? null };
 }
 
+async function consentViaWasi(phone: string, status: WasiConsentStatus, method: WasiConsentMethod, note: string): Promise<void> {
+  if (!env.WASI_API_KEY) throw new Error('WhatsApp (Wasi) is not configured');
+  const res = await fetch(`${env.WASI_API_BASE_URL.replace(/\/$/, '')}/api/v1/contacts/consent`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${env.WASI_API_KEY}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ phone: phone.replace(/^\+/, ''), status, method, note: note.slice(0, 200) }),
+    signal: AbortSignal.timeout(10_000),
+  });
+  if (!res.ok) {
+    const detail = (await res.text().catch(() => '')).slice(0, 300);
+    throw new Error(`Wasi ${res.status}: ${detail}`);
+  }
+}
+
 export const whatsappService = {
   /** Sends a sales message. Returns Wasi's ids; throws with the reason. */
   async sendSales(phone: string, msg: SalesWhatsApp, idempotencyKey: string): Promise<{ id: string | null; wamid: string | null }> {
@@ -176,6 +195,20 @@ export const whatsappService = {
       return { id: null, wamid: null };
     }
     throw new Error(`Sales messages are not supported for provider ${env.WHATSAPP_PROVIDER}`);
+  },
+
+  /**
+   * Records the customer's marketing choice on Wasi, which refuses Marketing
+   * templates to a contact with no recorded choice (consent_required) and
+   * everything to one marked opted_out. Throws with the reason.
+   */
+  async setConsent(phone: string, status: WasiConsentStatus, method: WasiConsentMethod, note: string): Promise<void> {
+    if (env.WHATSAPP_PROVIDER === 'wasi') return consentViaWasi(phone, status, method, note);
+    if (env.WHATSAPP_PROVIDER === 'console' && !env.isProd) {
+      logger.info({ last4: phone.slice(-4), status, method }, 'whatsapp(console): contact consent - not actually sent');
+      return;
+    }
+    logger.warn({ provider: env.WHATSAPP_PROVIDER }, 'whatsapp: contact consent not supported for this provider');
   },
 
   /** Templates on the Wasi account, with the named params each one takes. */

@@ -22,6 +22,7 @@ import {
   type ConsentRecord,
 } from '@/hooks/useDpdp';
 import { LetterheadsPanel } from '@/components/letterhead/LetterheadsPanel';
+import { WhatsAppTipsSetting } from '@/components/WhatsAppTipsSetting';
 import { LANGUAGES, findLanguage } from '@/lib/languages';
 import { useUpdatePreferences } from '@/hooks/useMePreferences';
 import { useUrlTab } from '@/hooks/useUrlTab';
@@ -725,6 +726,15 @@ function PrivacyPanel() {
             {exportMutation.isPending ? 'Preparing export…' : 'Download my data (.json)'}
           </button>
         </div>
+      </SettingsRow>
+
+      {/* WhatsApp set-up tips (nurture v2): consent 'whatsapp_updates' v1 ---- */}
+      <SettingsRow
+        eyebrow="WhatsApp"
+        title="WhatsApp set-up tips"
+        description="Your choice is saved in the consent history below. You can change it here at any time."
+      >
+        <WhatsAppTipsSetting />
       </SettingsRow>
 
       {/* b) Consent history -------------------------------------------------- */}

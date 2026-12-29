@@ -5,6 +5,7 @@ import { auditService } from '../services/audit.service';
 import { STAGE_KEYS } from '../lib/sales/stages';
 import type { SalesCallOutcome } from '@lexdraft/types';
 import { ACCOUNT_TYPES, SOURCES, TEMPERATURES } from '../lib/sales/rules';
+import { flowSettingsSchema } from '../lib/sales/schema';
 import { CALL_OUTCOMES } from '../lib/sales/follow-up';
 import { CHANNELS } from '../lib/traffic-channel';
 import * as pipeline from '../services/sales/pipeline.service';
@@ -12,6 +13,7 @@ import * as admin from '../services/sales/admin.service';
 import { readSettings } from '../services/sales/messaging';
 import { stopRun } from '../services/sales/flows.engine';
 import { ensureDefaults } from '../services/sales/defaults';
+import { ensureDefaultsV2 } from '../services/sales/defaults-v2';
 
 /**
  * Sales pipeline, automations and WhatsApp flows, superadmin only
@@ -37,6 +39,9 @@ function on(method: 'get' | 'post' | 'patch' | 'delete', path: string, handler: 
   });
 }
 
+/** v1 defaults, then the nurture v2 templates and flows (each seeded once). */
+const seedDefaults = async () => { await ensureDefaults(); await ensureDefaultsV2(); };
+
 const Phone = z.string().trim().min(8).max(24);
 const Money = z.number().min(0).max(10_000_000).nullable();
 const LeadInput = z.object({
@@ -58,10 +63,14 @@ const LeadPatch = LeadInput.omit({ phone: true }).partial().extend({
 
 // ---- meta + settings ----------------------------------------------------------
 
-on('get', '/meta', async () => { await ensureDefaults(); return admin.meta(); });
+on('get', '/meta', async () => { await seedDefaults(); return admin.meta(); });
 on('get', '/settings', () => readSettings());
 on('patch', '/settings', async (req) => {
-  const patch = z.object({ sendMode: z.enum(['simulated', 'live']) }).strict().parse(req.body);
+  const patch = z.object({
+    sendMode: z.enum(['simulated', 'live']).optional(),
+    // Nurture v2 reply router (whatsapp-nurture-v2.md): off (default) | tasks | replies.
+    replyRouter: z.enum(['off', 'tasks', 'replies']).optional(),
+  }).strict().refine((p) => p.sendMode !== undefined || p.replyRouter !== undefined, 'Nothing to change').parse(req.body);
   const out = await admin.updateSettings(patch, actor(req));
   await audit(req, 'sales.settings.update', undefined, patch);
   return out;
@@ -165,7 +174,7 @@ on('post', '/runs/:id/stop', async (req) => {
 
 // ---- automations ------------------------------------------------------------------
 
-on('get', '/automations', async () => { await ensureDefaults(); return admin.listRules(); });
+on('get', '/automations', async () => { await seedDefaults(); return admin.listRules(); });
 on('post', '/automations', async (req) => {
   const rule = await admin.createRule(z.record(z.unknown()).parse(req.body));
   await audit(req, 'sales.rule.create', rule.id, { name: rule.name });
@@ -185,15 +194,25 @@ on('delete', '/automations/:id', async (req) => {
 
 // ---- templates --------------------------------------------------------------------
 
+const TemplateButton = z.discriminatedUnion('type', [
+  z.object({ type: z.literal('QUICK_REPLY'), text: z.string().trim().min(1).max(25) }).strict(),
+  z.object({ type: z.literal('URL'), text: z.string().trim().min(1).max(25), url: z.string().trim().url().max(2000) }).strict(),
+  z.object({ type: z.literal('PHONE_NUMBER'), text: z.string().trim().min(1).max(25), phone: z.string().trim().min(8).max(20) }).strict(),
+]);
 const TemplateInput = z.object({
   key: z.string().trim().min(1).max(60),
   name: z.string().trim().min(2).max(120),
   body: z.string().max(1024),
   wasiTemplate: z.string().trim().max(100).nullish(),
   active: z.boolean().optional(),
+  // Nurture v2: what Meta needs to review it (validated again in admin.service).
+  category: z.enum(['MARKETING', 'UTILITY']).nullish(),
+  footer: z.string().max(60).nullish(),
+  buttons: z.array(TemplateButton).max(10).optional(),
+  samples: z.record(z.string().regex(/^\w{1,40}$/), z.string().max(200)).optional(),
 }).strict();
 
-on('get', '/templates', async () => { await ensureDefaults(); return admin.listTemplates(); });
+on('get', '/templates', async () => { await seedDefaults(); return admin.listTemplates(); });
 on('get', '/wasi-templates', () => admin.wasiTemplates());
 on('post', '/templates', async (req) => {
   const t = await admin.createTemplate(TemplateInput.parse(req.body));
@@ -210,6 +229,13 @@ on('delete', '/templates/:id', async (req) => {
   await admin.deleteTemplate(idOf(req));
   await audit(req, 'sales.template.delete', idOf(req));
 });
+on('post', '/templates/:id/submit-approval', async (req) => {
+  const { force } = z.object({ force: z.boolean().default(false) }).strict().parse(req.body ?? {});
+  const t = await admin.submitTemplateForApproval(idOf(req), { force });
+  await audit(req, 'sales.template.submit', t.id, { key: t.key, wasiTemplate: t.wasiTemplate, status: t.wasiStatus, category: t.wasiCategory, force, linked: t.linked, warnings: t.warnings });
+  return t;
+});
+on('get', '/templates/:id/approval-status', (req) => admin.refreshApprovalStatus(idOf(req)));
 on('post', '/templates/:id/test', async (req) => {
   const b = z.object({ phone: Phone, asWasiTemplate: z.boolean().default(false) }).strict().parse(req.body);
   const out = await admin.testTemplate(idOf(req), b.phone, b.asWasiTemplate, actor(req));
@@ -223,11 +249,12 @@ const FlowInput = z.object({
   name: z.string().trim().min(3).max(100),
   description: z.string().trim().max(300).nullish(),
   graph: z.unknown().optional(),
-  settings: z.object({ stopStages: z.array(z.enum(STAGE_KEYS)) }).partial().optional(),
+  // The engine's own schema (stopStages + the nurture v2 fields), so a bad value is a clean 400.
+  settings: flowSettingsSchema.partial().optional(),
   active: z.boolean().optional(),
 }).strict();
 
-on('get', '/flows', async () => { await ensureDefaults(); return admin.listFlows(); });
+on('get', '/flows', async () => { await seedDefaults(); return admin.listFlows(); });
 on('post', '/flows', async (req) => {
   const f = await admin.createFlow(FlowInput.parse(req.body) as never);
   await audit(req, 'sales.flow.create', f.id, { name: f.name });

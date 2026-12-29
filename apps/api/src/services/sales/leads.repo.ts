@@ -4,6 +4,7 @@
  */
 import type { CameFrom, SalesAccountType, SalesLead, SalesLeadCard, SalesSource, SalesStage, SalesTemperature } from '@lexdraft/types';
 import { db } from '../../db/client';
+import { hasMarketingConsent } from '../../lib/sales/consent';
 import { channelOfLead } from '../../lib/sales/follow-up';
 
 export type Sql = NonNullable<ReturnType<typeof db>>;
@@ -40,6 +41,14 @@ export interface LeadRow {
   note: string | null;
   created_at: Date;
   updated_at: Date;
+  // Nurture v2 (migration 0146).
+  whatsapp_consent_at?: Date | null;
+  whatsapp_consent_source?: string | null;
+  marketing_opt_out_at?: Date | null;
+  channel?: string | null;
+  topic?: string | null;
+  paused_until?: Date | null;
+  student_waitlist_at?: Date | null;
   /** The linked account's first visit, when the query joins users (findLead, board, lists). */
   came_from?: CameFrom | null;
 }
@@ -65,9 +74,59 @@ export function toLead(r: LeadRow): SalesLead {
   };
 }
 
-/** Condition fields read from a lead: `{ stage, temperature, source, accountType, value }`. */
-export function conditionContext(r: LeadRow, extra: Record<string, unknown> = {}): Record<string, unknown> {
-  return { stage: r.stage, temperature: r.temperature, source: r.source, accountType: r.account_type, value: num(r.value), ...extra };
+/**
+ * Condition fields read from the lead row: stage, temperature, source,
+ * accountType, value, channel, topic, whatsappConsent. With `facts`
+ * (leadFacts), also hasDemo, drafts, draftsSincePaid, casesWithCnr.
+ */
+export function conditionContext(r: LeadRow, extra: Record<string, unknown> = {}, facts?: LeadFacts): Record<string, unknown> {
+  return {
+    stage: r.stage, temperature: r.temperature, source: r.source, accountType: r.account_type, value: num(r.value),
+    channel: r.channel ?? null, topic: r.topic ?? null, whatsappConsent: hasMarketingConsent(r) ? 'yes' : 'no',
+    ...(facts ? { hasDemo: facts.hasDemo ? 'yes' : 'no', drafts: facts.drafts, draftsSincePaid: facts.draftsSincePaid, casesWithCnr: facts.casesWithCnr } : {}),
+    ...extra,
+  };
+}
+
+export interface LeadFacts { hasDemo: boolean; drafts: number; draftsSincePaid: number; casesWithCnr: number }
+
+/**
+ * What the lead has done in DifAi, in one query: a demo (booked or done, not
+ * lost), drafts made by their firm (since paying too), and the firm's cases
+ * with a real eCourts CNR (4 letters + 12 digits).
+ */
+export async function leadFacts(lead: Pick<LeadRow, 'id'>): Promise<LeadFacts> {
+  const sql = db();
+  if (!sql) return { hasDemo: false, drafts: 0, draftsSincePaid: 0, casesWithCnr: 0 };
+  const [f] = await sql<{ has_demo: boolean; drafts: number; drafts_since_paid: number; cases_with_cnr: number }[]>`
+    select
+      (l.demo_request_id is not null and d.id is not null and d.status <> 'lost') as has_demo,
+      coalesce(dr.total, 0)::int as drafts,
+      coalesce(dr.since_paid, 0)::int as drafts_since_paid,
+      coalesce(cs.with_cnr, 0)::int as cases_with_cnr
+    from crm_leads l
+    left join demo_requests d on d.id = l.demo_request_id
+    left join lateral (
+      select count(*) as total, count(*) filter (where l.won_at is not null and x.created_at >= l.won_at) as since_paid
+      from drafts x where l.firm_id is not null and x.firm_id = l.firm_id and x.deleted_at is null
+    ) dr on true
+    left join lateral (
+      select count(*) as with_cnr from cases c
+      where l.firm_id is not null and c.firm_id = l.firm_id and c.deleted_at is null and upper(btrim(c.cnr)) ~ '^[A-Z]{4}[0-9]{12}$'
+    ) cs on true
+    where l.id = ${lead.id}::uuid`;
+  return { hasDemo: !!f?.has_demo, drafts: f?.drafts ?? 0, draftsSincePaid: f?.drafts_since_paid ?? 0, casesWithCnr: f?.cases_with_cnr ?? 0 };
+}
+
+const FACT_FIELDS = new Set(['hasDemo', 'drafts', 'draftsSincePaid', 'casesWithCnr']);
+
+/**
+ * conditionContext with the facts, for start conditions, condition steps and
+ * rules. Pass the conditions to skip the facts query when none of them needs it.
+ */
+export async function conditionContextFor(r: LeadRow, extra: Record<string, unknown> = {}, conditions?: Array<{ field: string }>): Promise<Record<string, unknown>> {
+  if (conditions && !conditions.some((c) => FACT_FIELDS.has(c.field))) return conditionContext(r, extra);
+  return conditionContext(r, extra, await leadFacts(r));
 }
 
 export async function findLead(id: string): Promise<LeadRow | null> {
