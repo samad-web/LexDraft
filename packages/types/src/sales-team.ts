@@ -576,8 +576,11 @@ export interface SalesNumbers {
 
 /** GET/PATCH /api/sales/me/preferences. */
 export interface SalesPreferences {
-  /** Sales staff only; superadmins have no staff row (always false for them). */
+  /** The person's own switch. Sales staff only; superadmins have no staff row (always false for them). */
   morningEmail: boolean;
+  /** The owner's team-wide switch (SalesTeamSettings.morningEmail). When false nobody gets it,
+   *  whatever morningEmail says; the web shows the switch disabled with a note. */
+  teamMorningEmail: boolean;
 }
 
 export type { SalesMessagePreview };

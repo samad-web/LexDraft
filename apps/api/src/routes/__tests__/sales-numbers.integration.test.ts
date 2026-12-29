@@ -315,22 +315,36 @@ describe('dates', () => {
 
 describe('preferences: the morning email switch', () => {
   it('staff: on by default, can turn it off and on', async () => {
-    expect((await api<SalesPreferences>(repB, 'GET', '/me/preferences')).body).toEqual({ morningEmail: true });
+    expect((await api<SalesPreferences>(repB, 'GET', '/me/preferences')).body).toEqual({ morningEmail: true, teamMorningEmail: true });
     const off = await api<SalesPreferences>(repB, 'PATCH', '/me/preferences', { morningEmail: false });
     expect(off.status).toBe(200);
-    expect(off.body).toEqual({ morningEmail: false });
+    expect(off.body).toEqual({ morningEmail: false, teamMorningEmail: true });
     expect((await sql()<{ morning_email: boolean }[]>`select morning_email from sales_staff where user_id = ${repB}::uuid`)[0]!.morning_email).toBe(false);
-    expect((await api<SalesPreferences>(repB, 'GET', '/me/preferences')).body).toEqual({ morningEmail: false });
-    expect((await api<SalesPreferences>(repB, 'PATCH', '/me/preferences', { morningEmail: true })).body).toEqual({ morningEmail: true });
+    expect((await api<SalesPreferences>(repB, 'GET', '/me/preferences')).body).toEqual({ morningEmail: false, teamMorningEmail: true });
+    expect((await api<SalesPreferences>(repB, 'PATCH', '/me/preferences', { morningEmail: true })).body).toEqual({ morningEmail: true, teamMorningEmail: true });
     // Only a boolean, nothing else.
     expect((await api(repB, 'PATCH', '/me/preferences', { morningEmail: 'yes' })).status).toBe(400);
     expect((await api(repB, 'PATCH', '/me/preferences', { morningEmail: true, other: 1 })).status).toBe(400);
   });
 
   it('superadmins: always off, and cannot change it', async () => {
-    expect((await api<SalesPreferences>(owner, 'GET', '/me/preferences')).body).toEqual({ morningEmail: false });
+    expect((await api<SalesPreferences>(owner, 'GET', '/me/preferences')).body).toEqual({ morningEmail: false, teamMorningEmail: true });
     const r = await api<{ error: string }>(owner, 'PATCH', '/me/preferences', { morningEmail: true });
     expect(r.status).toBe(400);
     expect(r.body.error).toBe('Only sales staff have a morning email');
+  });
+
+  it("says when the owner turned it off for the whole team (the person's own switch is kept)", async () => {
+    const team = (morningEmail: boolean) => sql()`
+      insert into platform_settings (key, value) values ('sales_team', ${sql().json({ roundRobin: false, acceptMinutes: 10, morningEmail } as never)})
+      on conflict (key) do update set value = excluded.value`;
+    await team(false);
+    try {
+      expect((await api<SalesPreferences>(repA, 'GET', '/me/preferences')).body).toEqual({ morningEmail: true, teamMorningEmail: false });
+      expect((await api<SalesPreferences>(owner, 'GET', '/me/preferences')).body).toEqual({ morningEmail: false, teamMorningEmail: false });
+    } finally {
+      await team(true);
+    }
+    expect((await api<SalesPreferences>(repA, 'GET', '/me/preferences')).body.teamMorningEmail).toBe(true);
   });
 });

@@ -29,7 +29,7 @@ vi.mock('@/store/auth', () => {
 });
 
 import { salesTeamKeys } from '../../api';
-import { TeamList, TeamView } from '../../views/TeamView';
+import { languageName, TeamList, TeamView } from '../../views/TeamView';
 import { numbersApi, numbersKeys } from '../numbers-api';
 import { fmtInr, fmtMinutes, fmtPercent, fmtRange, groupIndian, periodRange } from '../numbers-format';
 import { Breakdowns, StatTiles, TeamNumbersTable, tilesFor } from '../NumbersParts';
@@ -185,9 +185,14 @@ describe('the team table and cards', () => {
       status: 'active', invitedAt: '2026-12-01T00:00:00Z', passwordSetAt: '2026-12-01T00:00:00Z', mfaEnrolled: true, lastSeenAt: null,
       openLeads: 3, pendingAccept: 1, meetingsToday: 2,
     };
-    const html = render(<TeamList people={[staff]} />);
+    const html = render(<TeamList people={[{ ...staff, languages: ['ta', 'en', 'xx'] }]} />);
     expect(html).toContain('href="/sales/team/u-rep2"');
     expect(html).toContain('Karthik');
+    // Language names, not codes.
+    expect(html).toContain('Tamil, English, XX');
+    expect(html).not.toContain('TA, EN');
+    expect(['hi', 'te', 'kn', 'ml', 'mr', 'bn', 'gu', 'TA'].map(languageName))
+      .toEqual(['Hindi', 'Telugu', 'Kannada', 'Malayalam', 'Marathi', 'Bengali', 'Gujarati', 'Tamil']);
   });
 
   it('the Team page: My page link, Team numbers on top, then the people', () => {
@@ -207,7 +212,7 @@ describe('the person page', () => {
   it('/sales/me for a rep: name, role, tiles, the morning email switch', () => {
     const qc = client([
       [numbersKeys.numbers(month.from, month.to, 'u-rep'), numbers([arun])],
-      [numbersKeys.preferences, { morningEmail: true }],
+      [numbersKeys.preferences, { morningEmail: true, teamMorningEmail: true }],
     ]);
     const html = render(<PersonPage me={me('rep')} userId="u-rep" />, qc);
     expect(html).toContain('Priya');
@@ -223,13 +228,24 @@ describe('the person page', () => {
     const qc = client([
       [numbersKeys.numbers(month.from, month.to, 'u-rep'), numbers([person('u-rep', 'Priya', { role: 'manager', assigned: 9 })])],
       [numbersKeys.numbers(month.from, month.to, 'all'), numbers([arun, bala])],
-      [numbersKeys.preferences, { morningEmail: false }],
+      [numbersKeys.preferences, { morningEmail: false, teamMorningEmail: true }],
     ]);
     const html = render(<PersonPage me={me('manager')} userId="u-rep" />, qc);
     expect(html).toContain('Sales manager');
     expect(html).toMatch(/Deals given<\/span><b class="sl-num-value">9</);
     expect(html).not.toContain('Karthik');
     expect(html).toContain('aria-checked="false"');
+  });
+
+  it('the switch is off and disabled, with a note, when the owner turned it off for the team', () => {
+    const qc = client([
+      [numbersKeys.numbers(month.from, month.to, 'u-rep'), numbers([arun])],
+      [numbersKeys.preferences, { morningEmail: true, teamMorningEmail: false }],
+    ]);
+    const html = render(<PersonPage me={me('rep')} userId="u-rep" />, qc);
+    expect(html).toMatch(/role="switch" aria-checked="false" class="sl-switch" disabled=""/);
+    expect(html).toContain('Morning emails are turned off for the whole team by the owner.');
+    expect(html).toContain('aria-describedby="sl-morning-team-off"');
   });
 
   it("a superadmin's own page has no morning email switch", () => {
