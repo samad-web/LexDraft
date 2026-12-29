@@ -47,11 +47,13 @@
 	<key>NSFaceIDUsageDescription</key>
 	<string>DifAi uses Face ID to unlock the app, so only you can open your cases.</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>DifAi uses the microphone when you dictate text into a draft.</string>
+	<string>DifAi uses the microphone when you dictate text into a draft or record an oath video for e-filing.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
 	<string>DifAi turns your dictation into text for your drafts.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>DifAi saves a picture to your Photos only when you choose Save Image after sharing a file.</string>
 	<key>NSCameraUsageDescription</key>
-	<string>DifAi uses the camera when you choose to photograph a document to attach.</string>
+	<string>DifAi uses the camera when you scan a case QR code, photograph a document to attach, or record an oath video for e-filing.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>
