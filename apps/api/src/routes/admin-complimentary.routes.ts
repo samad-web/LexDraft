@@ -1,4 +1,4 @@
-import { Router } from 'express';
+import { Router, type Request } from 'express';
 import { z } from 'zod';
 import { rejectNonUuidParams } from '../middleware/validate';
 import { complimentaryService, DEFAULT_COMP_CREDITS } from '../services/complimentary.service';
@@ -11,7 +11,7 @@ import { complimentaryService, DEFAULT_COMP_CREDITS } from '../services/complime
 export const adminComplimentaryRouter: Router = Router();
 rejectNonUuidParams(adminComplimentaryRouter, 'id');
 
-const actor = (req: import('express').Request) => ({ id: req.user!.id, email: req.user!.email });
+const actor = (req: Request) => ({ id: req.user!.id, email: req.user!.email });
 
 const Day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'YYYY-MM-DD');
 const Credits = z.number().min(0).max(100_000).refine((n) => Number.isInteger(n * 2), 'in half credits');

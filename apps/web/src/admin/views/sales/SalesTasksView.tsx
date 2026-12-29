@@ -51,6 +51,7 @@ export default function SalesTasksView() {
                   </div>
                 </div>
                 {t.leadId && <Link className="btn btn-ghost btn-sm" to={`/admin/sales?lead=${t.leadId}`}>{t.leadName ?? 'Open lead'}</Link>}
+                {!t.leadId && t.firmId && <Link className="btn btn-ghost btn-sm" to={`/admin/firms/${t.firmId}`}>Open firm</Link>}
               </li>
             );
           })}

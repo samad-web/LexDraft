@@ -125,6 +125,8 @@ export interface SalesTask {
   id: string;
   leadId: string | null;
   leadName: string | null;
+  /** Free-account follow-ups (complimentary-accounts.md) belong to a firm, with or without a lead. */
+  firmId?: string | null;
   assignedToId: string | null;
   title: string;
   dueAt: string;

@@ -222,14 +222,14 @@ export async function sendManual(id: string, input: { templateKey?: string | nul
 
 export async function listTasks(f: { leadId?: string; assignedToId?: string | null; includeDone?: boolean }): Promise<SalesTask[]> {
   const sql = sqlOrThrow();
-  const rows = await sql<{ id: string; lead_id: string | null; lead_name: string | null; assigned_to_id: string | null; title: string; due_at: Date; priority: SalesTask['priority']; done: boolean; created_at: Date }[]>`
-    select t.id, t.lead_id, l.name as lead_name, t.assigned_to_id, t.title, t.due_at, t.priority, t.done, t.created_at
+  const rows = await sql<{ id: string; lead_id: string | null; lead_name: string | null; firm_id: string | null; assigned_to_id: string | null; title: string; due_at: Date; priority: SalesTask['priority']; done: boolean; created_at: Date }[]>`
+    select t.id, t.lead_id, l.name as lead_name, t.firm_id, t.assigned_to_id, t.title, t.due_at, t.priority, t.done, t.created_at
     from crm_tasks t left join crm_leads l on l.id = t.lead_id
     where (${f.leadId ?? null}::uuid is null or t.lead_id = ${f.leadId ?? null}::uuid)
       and (${f.assignedToId ?? null}::uuid is null or t.assigned_to_id = ${f.assignedToId ?? null}::uuid)
       and (${!!f.includeDone} or not t.done)
     order by t.done, t.due_at limit 300`;
-  return rows.map((t) => ({ id: t.id, leadId: t.lead_id, leadName: t.lead_name, assignedToId: t.assigned_to_id, title: t.title, dueAt: t.due_at.toISOString(), priority: t.priority, done: t.done, createdAt: t.created_at.toISOString() }));
+  return rows.map((t) => ({ id: t.id, leadId: t.lead_id, leadName: t.lead_name, firmId: t.firm_id ?? null, assignedToId: t.assigned_to_id, title: t.title, dueAt: t.due_at.toISOString(), priority: t.priority, done: t.done, createdAt: t.created_at.toISOString() }));
 }
 
 export async function setTaskDone(id: string, done: boolean): Promise<void> {
