@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Icon } from '@lexdraft/ui';
 import { useNotifications, salesApi, salesKeys, useSalesMutation, useSalesSettings } from '../sales-queries';
 import { fmtDateTime } from './describe';
@@ -24,7 +24,7 @@ export function SalesHeader({ title, intro, actions, onOpenLead }: {
       {intro && <p className="muted" style={{ fontSize: 13, maxWidth: 720, lineHeight: 1.55, margin: 0 }}>{intro}</p>}
       {settings.data?.sendMode === 'simulated' && (
         <p className="body-sm" style={{ margin: 0, padding: '8px 12px', border: '1px dashed var(--border-strong)', borderRadius: 'var(--radius-sm)' }}>
-          Test mode: WhatsApp messages are saved but not sent. Go live in Templates &amp; settings.
+          Test mode: WhatsApp messages are saved but not sent. Go live under Sending settings on the <Link to="/admin/sales/templates">WhatsApp templates</Link> page.
         </p>
       )}
     </header>

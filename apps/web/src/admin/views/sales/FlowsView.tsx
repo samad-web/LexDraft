@@ -8,6 +8,7 @@ import { errorText, problemsFrom, salesApi, salesKeys, useFlows, useSalesMutatio
 import { fmtDateTime } from '../../sales/describe';
 import { Switch } from '../../sales/editors';
 import { SalesHeader } from '../../sales/SalesHeader';
+import '../../sales/sales-ux.css';
 
 // WhatsApp flows: step-by-step conversations (send, wait, ask, branch).
 
@@ -45,12 +46,12 @@ function FlowCard({ flow }: { flow: WaFlow }) {
 
   return (
     <article className="card" style={{ padding: 16, opacity: flow.active ? 1 : 0.8 }}>
-      <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
+      <div className="sales-card-head" style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
         <div style={{ flex: 1, minWidth: 0 }}>
           <h2 style={{ fontSize: 15, fontWeight: 600, margin: 0 }}><Link to={`/admin/sales/wireflow?flow=${flow.id}`}>{flow.name}</Link></h2>
           {flow.description && <p className="muted" style={{ fontSize: 12, margin: '2px 0 0' }}>{flow.description}</p>}
         </div>
-        <Switch on={flow.active} label={`${flow.name} on or off`} disabled={toggle.isPending}
+        <Switch on={flow.active} name={flow.name} disabled={toggle.isPending}
           onToggle={() => {
             setProblems([]);
             toggle.mutate(!flow.active, {

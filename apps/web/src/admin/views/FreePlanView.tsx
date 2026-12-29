@@ -2,6 +2,7 @@ import { Skeleton } from '@lexdraft/ui';
 import type { FreePlanSwitchState } from '@lexdraft/types';
 import { useFreePlanSwitches, useSetFreePlanSwitch } from '../queries';
 import { useUIStore } from '@/store/ui';
+import { OnOffSwitch } from '../sales/OnOffSwitch';
 
 // =============================================================================
 // Free launch plan - solo advocates and law students use DifAi free until
@@ -38,7 +39,10 @@ export function FreePlanView() {
       </header>
 
       <section className="card" style={{ padding: 24 }}>
-        <h2 className="heading-lg" style={{ marginBottom: 16 }}>Features on the free plan</h2>
+        <h2 className="heading-lg" style={{ marginBottom: 4 }}>Features on the free plan</h2>
+        <p className="muted" style={{ fontSize: 12.5, margin: '0 0 16px' }}>
+          Each switch shows the feature&rsquo;s state now: <strong>Open</strong> (free accounts can use it) or <strong>Locked</strong>. Click it to change.
+        </p>
         <div className="col" style={{ gap: 10 }}>
           {isLoading
             ? Array.from({ length: 4 }, (_, i) => <Skeleton key={i} height={56} />)
@@ -53,20 +57,19 @@ export function FreePlanView() {
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ fontWeight: 600 }}>{s.label}</div>
                   <div className="muted" style={{ fontSize: 12 }}>{s.description}</div>
+                  {/* The state in words, so "Locked" + a button never reads two ways. */}
+                  <div style={{ fontSize: 12, marginTop: 4, fontWeight: 500 }}>
+                    {s.enabled ? 'Free accounts can use this now.' : 'Free accounts see this as locked.'}
+                  </div>
                 </div>
-                <span className="badge mono" style={{ fontSize: 9 }}>{s.enabled ? 'OPEN' : 'LOCKED'}</span>
-                <button
-                  type="button"
-                  role="switch"
-                  aria-checked={s.enabled}
-                  aria-label={`${s.label} for free accounts`}
-                  className="btn btn-sm"
-                  style={{ minWidth: 92 }}
+                <OnOffSwitch
+                  on={s.enabled}
+                  onText="Open"
+                  offText="Locked"
+                  label={`${s.enabled ? 'Lock' : 'Open'} ${s.label} for free accounts`}
                   disabled={setSwitch.isPending}
-                  onClick={() => toggle(s)}
-                >
-                  {s.enabled ? 'Lock' : 'Open'}
-                </button>
+                  onToggle={() => toggle(s)}
+                />
               </div>
             ))}
         </div>
