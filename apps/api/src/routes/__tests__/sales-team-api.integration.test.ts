@@ -370,7 +370,9 @@ describe('meetings and the outcome form', () => {
     const a = await leadOf(repA);
     const b = await leadOf(repA);
     const at = new Date(Date.now() + 5 * 86_400_000);
-    at.setUTCMinutes(0, 0, 0);
+    // 11:00 IST on a working day: Phase 2 refuses times outside the person's hours (409 rep_away).
+    at.setUTCHours(5, 30, 0, 0);
+    if (at.getUTCDay() === 0) at.setUTCDate(at.getUTCDate() + 1);
     const first = await api<SalesMeeting>(repA, 'POST', '/meetings', { leadId: a.id, mode: 'VISIT', startsAt: at.toISOString(), address: 'High Court, Chennai' });
     expect(first.status).toBe(201);
     expect(first.body).toMatchObject({ assignedToId: repA, mode: 'VISIT', status: 'SCHEDULED', durationMin: 45 });

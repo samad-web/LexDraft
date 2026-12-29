@@ -12,6 +12,8 @@ import { addWorkingMinutes, formatReplyBy } from '../../lib/sales/working-hours'
 import { STAGES } from '../../lib/sales/stages';
 import { addActivity, sqlOrThrow, type Sql } from '../sales/leads.repo';
 import { alertSales, publishSales, salesManagerIds } from './alerts';
+import { timeOffByPerson } from './availability';
+import { addDays, hoursOrCompany, istDate, pickRoundRobin } from './hours';
 import { readTeamSettings, type Viewer } from './scope';
 
 export type AssignReason = SalesAssignmentEntry['reason'];
@@ -129,10 +131,14 @@ export async function assignLead(o: { leadId: string; toId: string | null; byId:
 }
 
 /**
- * Round-robin (when switched on): an unassigned open lead goes to the
- * available rep whose last new lead is the oldest. One at a time (advisory
- * lock), so two new leads never pick the same "next" rep. Returns the rep,
- * or null (off, no rep free, lead already taken).
+ * Round-robin (when switched on): an unassigned open lead goes to an
+ * available rep. One at a time (advisory lock), so two new leads never pick
+ * the same "next" rep. Phase 2: only people working now (not off, inside
+ * their hours); outside everyone's hours (night, Sunday), whoever works
+ * first next. Among those, with matchCityLanguage on, the same city first,
+ * then the lead's language, then the rep whose last new lead is the oldest
+ * (hours.ts pickRoundRobin). Returns the rep, or null (off, no rep free,
+ * lead already taken).
  */
 export async function roundRobinAssign(leadId: string, now = new Date()): Promise<string | null> {
   const settings = await readTeamSettings();
@@ -141,18 +147,24 @@ export async function roundRobinAssign(leadId: string, now = new Date()): Promis
   const a = await sql.begin(async (txx) => {
     const tx = txx as unknown as Sql;
     await tx`select pg_advisory_xact_lock(hashtext('sales_team:round_robin'))`;
-    const [lead] = await tx<{ id: string }[]>`
-      select id from crm_leads where id = ${leadId}::uuid and assigned_to_id is null and stage = any(${OPEN_STAGES}::text[])`;
+    const [lead] = await tx<{ id: string; city: string | null; language: string | null }[]>`
+      select id, city, language from crm_leads where id = ${leadId}::uuid and assigned_to_id is null and stage = any(${OPEN_STAGES}::text[])`;
     if (!lead) return null;
-    const [rep] = await tx<{ id: string }[]>`
-      select u.id from users u join sales_staff s on s.user_id = u.id
-      where u.sales_role = 'rep' and u.status = 'active' and s.removed_at is null and s.available
-      order by (select max(a.created_at) from crm_lead_assignments a
-                where a.to_user_id = u.id and a.reason in ('manual', 'round_robin', 'demo_booking')) asc nulls first,
-               s.created_at, u.id
-      limit 1`;
-    if (!rep) return null;
-    return apply(tx, { leadId, toId: rep.id, byId: null, reason: 'round_robin', now });
+    const reps = await tx<{ id: string; city: string | null; languages: string[] | null; work_hours: unknown; created_at: Date; last_at: Date | null }[]>`
+      select u.id, s.city, s.languages, s.work_hours, s.created_at,
+        (select max(a.created_at) from crm_lead_assignments a
+          where a.to_user_id = u.id and a.reason in ('manual', 'round_robin', 'demo_booking')) as last_at
+      from users u join sales_staff s on s.user_id = u.id
+      where u.sales_role = 'rep' and u.status = 'active' and s.removed_at is null and s.available`;
+    if (!reps.length) return null;
+    const today = istDate(now);
+    const off = await timeOffByPerson(reps.map((r) => r.id), today, addDays(today, 15), tx);
+    const pick = pickRoundRobin(reps.map((r) => ({
+      id: r.id, workHours: hoursOrCompany(r.work_hours), timeOff: off.get(r.id) ?? [], city: r.city, languages: r.languages ?? [],
+      lastAssignedAt: r.last_at, createdAt: r.created_at,
+    })), lead, now, settings.matchCityLanguage);
+    if (!pick) return null;
+    return apply(tx, { leadId, toId: pick.id, byId: null, reason: 'round_robin', now });
   }) as Applied | null;
   if (!a) return null;
   await announce(a, null);

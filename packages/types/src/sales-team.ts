@@ -178,6 +178,8 @@ export interface SalesNewLeadInput {
   note?: string | null;
   /** Managers only; a rep's new lead is theirs, already accepted. */
   assignedToId?: string | null;
+  /** Phase 2: two lowercase letters ('ta', 'en'...), or null. */
+  language?: string | null;
 }
 
 // ---- meetings ------------------------------------------------------------

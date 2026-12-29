@@ -15,6 +15,7 @@ import { grantWhatsappConsent } from '../sales/messaging';
 import * as pipeline from '../sales/pipeline.service';
 import { alertSales, publishSales, salesManagerIds } from './alerts';
 import { assignable } from './assignment';
+import { assertNotAway } from './availability';
 import { assignedFilter, isManager, meetingScope, visibleLead, type Frag, type Viewer } from './scope';
 
 export const MEETING_MODES: Array<{ key: SalesMeetingMode; label: string }> = [
@@ -135,6 +136,8 @@ export async function createMeeting(v: Viewer, input: SalesMeetingInput): Promis
   const lead = await visibleLead(v, input.leadId);
   const to = await meetingAssignee(v, input.assignedToId, lead.assigned_to_id ?? v.id);
   const start = new Date(input.startsAt);
+  // Phase 2: not on a day off or outside their hours (409 rep_away), unless "Book anyway".
+  await assertNotAway(to, start, input.durationMin ?? 45, input.allowAway);
   let id: string;
   try {
     const [row] = await sql<{ id: string }[]>`
@@ -167,6 +170,11 @@ export async function patchMeeting(v: Viewer, id: string, patch: SalesMeetingPat
   }
   const start = has('startsAt') && patch.startsAt ? new Date(patch.startsAt) : new Date(m.startsAt);
   const moved = start.getTime() !== new Date(m.startsAt).getTime();
+  const duration = has('durationMin') && patch.durationMin ? patch.durationMin : m.durationMin;
+  // Phase 2: a new time, length or person must not be on a day off or outside their hours.
+  if (patch.status !== 'CANCELLED' && (moved || duration !== m.durationMin || to !== m.assignedToId)) {
+    await assertNotAway(to, start, duration, patch.allowAway);
+  }
   // A new time or a new person: the "starts soon" alert goes again.
   try {
     await sql`

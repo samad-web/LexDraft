@@ -50,6 +50,8 @@ const Mode = z.enum(['VISIT', 'VIDEO', 'PHONE', 'WHATSAPP', 'EVENT'] as const sa
 const Outcome = z.enum(Object.keys(CALL_OUTCOMES) as [SalesCallOutcome, ...SalesCallOutcome[]]);
 const Text = (max: number) => z.string().trim().max(max);
 const Url = z.string().trim().url().max(2000);
+/** The lead's language: two lowercase letters ('ta', 'en', 'hi'...), or null. */
+const Language = z.string().regex(/^[a-z]{2}$/, 'Use a two-letter language code').nullable();
 const MessageInput = z.object({ templateKey: z.string().max(60).nullish(), text: z.string().trim().max(1024).nullish() }).strict()
   .refine((m) => !!m.templateKey || !!m.text, 'Choose a template or write a message');
 
@@ -82,12 +84,14 @@ on('post', '/leads', (req, v) => leads.createLead(v, z.object({
   origin: z.enum(['event', 'walk_in', 'referral', 'other']).optional(),
   note: Text(2000).nullish(),
   assignedToId: Uuid.nullish(),
+  language: Language.optional(),
 }).strict().parse(req.body)), 201);
 on('get', '/leads/:id', (req, v) => leads.leadDetail(v, idOf(req)));
 on('patch', '/leads/:id', (req, v) => leads.patchLead(v, idOf(req), z.object({
   nextFollowUpAt: Iso.nullish(),
   note: Text(2000).nullish(),
   temperature: Temperature.optional(),
+  language: Language.optional(),
 }).strict().parse(req.body)));
 on('post', '/leads/:id/stage', (req, v) => {
   const b = z.object({ stage: Stage, lostReason: Text(500).nullish() }).strict().parse(req.body);
@@ -128,6 +132,8 @@ const MeetingFields = {
   joinUrl: Url.nullish(),
   note: Text(2000).nullish(),
   assignedToId: Uuid.nullish(),
+  // Phase 2: book even though the person is off or outside their hours (else 409 rep_away).
+  allowAway: z.boolean().optional(),
 };
 on('get', '/meetings', (req, v) => meetings.listMeetings(v, z.object({ from: Iso.optional(), to: Iso.optional(), assigned: Assigned }).strip().parse(req.query)));
 on('post', '/meetings', (req, v) => meetings.createMeeting(v, z.object({
