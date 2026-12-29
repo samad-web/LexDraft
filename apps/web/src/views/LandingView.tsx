@@ -9,6 +9,7 @@ import { LandingArt } from '../components/LandingArt';
 import { IntroModal } from '../components/IntroModal';
 import { readIntro } from '../lib/intro';
 import { PLAY_STORE_URL } from '../lib/play-policy';
+import { OPERATOR } from '../lib/legal';
 
 // Header offset for scrollTo targeting — matches scrollMarginTop on each section.
 const SCROLL_OFFSET = -90;
@@ -1035,13 +1036,13 @@ export function LandingView() {
           ))}
         </div>
 
-        {/* Bottom strip - CIN + compliance */}
+        {/* Bottom strip - the operator named in the policy pages (lib/legal.ts) */}
         <div className="lex-footer-base">
           <span className="mono" style={{ fontSize: 12, color: 'var(--text-tertiary)' }}>
-            © 2026 DifAi Technologies Pvt Ltd · CIN U72900KA2024PTC987654
+            © 2026 DifAi · built and run by {OPERATOR.name}
           </span>
           <span className="mono" style={{ fontSize: 12, color: 'var(--text-tertiary)' }}>
-            SOC 2 Type II · ISO 27001 · DPDP Act 2023
+            DPDP Act 2023
           </span>
         </div>
       </footer>
