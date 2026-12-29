@@ -6,7 +6,7 @@ import {
 import '@xyflow/react/dist/style.css';
 import { Icon } from '@lexdraft/ui';
 import type {
-  FlowActionData, FlowConditionData, FlowEdge, FlowGraph, FlowMessageData, FlowNodeData, FlowNodeType, FlowStartData,
+  FlowActionData, FlowConditionData, FlowEdge, FlowGraph, FlowManualData, FlowMessageData, FlowNodeData, FlowNodeType, FlowStartData,
   FlowWaitData, FlowWaitReplyData, SalesMeta, SalesStage, SalesTemplate, WaFlow,
 } from '@lexdraft/types';
 import { useUIStore } from '@/store/ui';
@@ -39,6 +39,7 @@ type Panel =
 /** The steps the picker offers, in words. */
 export const STEP_PICKS: PickOption[] = [
   { key: 'message', icon: 'chat', label: 'Send WhatsApp message', hint: 'A message template, or your own words within 24 hours of their last message. Can carry reply buttons.' },
+  { key: 'manual', icon: 'user', label: 'Manual step (a person sends it)', hint: 'Makes a task for the lead’s owner with the message filled in. They send it from their phone in one tap and mark it done; the flow then carries on.' },
   { key: 'wait', icon: 'limitation', label: 'Wait', hint: 'Pause for minutes, hours or days, then carry on.' },
   { key: 'wait_reply', icon: 'inbox', label: 'Wait for reply', hint: 'Wait for their answer and follow it: one output per answer, plus “any other reply” and “no reply”.' },
   { key: 'condition', icon: 'swap', label: 'Check (if / else)', hint: 'Split by the lead: stage, temperature, source, account type… Yes goes one way, No the other.' },
@@ -80,6 +81,7 @@ function stepTitle(type: FlowNodeType, data: FlowNodeData, meta: SalesMeta): str
       return d.trigger === 'MANUAL' ? 'Started by hand' : d.trigger === 'KEYWORD' ? `They send “${d.keyword || '…'}”` : meta.triggers.find((t) => t.key === d.trigger)?.label ?? d.trigger;
     }
     case 'message': return 'Send WhatsApp';
+    case 'manual': return 'Manual step';
     case 'wait': return `Wait ${duration((data as FlowWaitData).minutes || 0)}`;
     case 'wait_reply': return 'Wait for reply';
     case 'condition': return 'Check';
@@ -451,6 +453,46 @@ function StepEditor({ nodeId, type, data, meta, templates, onChange }: {
             )}
             <span className="muted" style={{ fontSize: 11 }}>To follow the button they tap, add a Wait-for-reply node next with the same answers.</span>
           </div>
+        </div>
+      );
+    }
+    case 'manual': {
+      const d = data as FlowManualData;
+      const useText = d.templateKey == null;
+      const tpl = templates.find((t) => t.key === d.templateKey);
+      const hours = Math.round((d.timeoutMinutes || 0) / 60);
+      return (
+        <div className="col" style={{ gap: 10 }}>
+          <p className="muted" style={{ fontSize: 12, margin: 0, lineHeight: 1.5 }}>
+            A person sends this one. The lead’s owner (or every admin, when nobody is assigned) gets a task with the message filled in,
+            opens WhatsApp in one tap, sends it and marks the task done. Then the flow carries on along “Done”.
+          </p>
+          <label className="col" style={field}>Task title
+            <input className="input" maxLength={120} value={d.title} placeholder="Call, then send the plans" onChange={(e) => onChange({ ...d, title: e.target.value })} />
+          </label>
+          <div style={{ display: 'flex', gap: 12, fontSize: 12 }}>
+            <label><input type="radio" checked={!useText} onChange={() => onChange({ ...d, templateKey: templates.find((t) => t.active)?.key ?? '', text: null })} /> Template</label>
+            <label><input type="radio" checked={useText} onChange={() => onChange({ ...d, templateKey: null, text: d.text ?? '' })} /> Own words</label>
+          </div>
+          {useText ? (
+            <label className="col" style={field}>Message to send
+              <textarea className="input" rows={5} maxLength={1024} value={d.text ?? ''} onChange={(e) => onChange({ ...d, text: e.target.value })} />
+              <span className="muted" style={{ fontSize: 11 }}>{'{{name}}'} and the other variables are filled in for each lead.</span>
+            </label>
+          ) : (
+            <label className="col" style={field}>Template
+              <select className="input" value={d.templateKey ?? ''} onChange={(e) => onChange({ ...d, templateKey: e.target.value })}>
+                <option value="">Choose a template</option>
+                {templates.map((t) => <option key={t.key} value={t.key}>{t.name}{t.active ? '' : ' (off)'}</option>)}
+              </select>
+              {tpl && <span className="muted" style={{ fontSize: 12, whiteSpace: 'pre-wrap', padding: 8, border: '1px solid var(--border-subtle)', borderRadius: 8 }}>{tpl.body}</span>}
+            </label>
+          )}
+          <label className="col" style={field}>If not done, carry on after (hours)
+            <input className="input" type="number" min={1} max={720} value={hours}
+              onChange={(e) => onChange({ ...d, timeoutMinutes: Math.min(720, Math.max(1, Math.round(Number(e.target.value) || 1))) * 60 })} />
+            <span className="muted">{duration(d.timeoutMinutes || 0)}, then “Not done in time” (or “Done” when that output is not connected)</span>
+          </label>
         </div>
       );
     }

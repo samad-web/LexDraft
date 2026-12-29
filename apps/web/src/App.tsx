@@ -120,6 +120,7 @@ const ErrorLogView = lazy(() => import('@/admin/views/ErrorLogView').then((m) =>
 const TeamView = lazy(() => import('@/admin/views/TeamView').then((m) => ({ default: m.TeamView })));
 const SalesBoardView = lazy(() => import('@/admin/views/sales/SalesBoardView').then((m) => ({ default: m.SalesBoardView })));
 const SalesTasksView = lazy(() => import('@/admin/views/sales/SalesTasksView'));
+const SalesLeadsView = lazy(() => import('@/admin/views/sales/SalesLeadsView'));
 const AutomationsView = lazy(() => import('@/admin/views/sales/AutomationsView'));
 const FlowsView = lazy(() => import('@/admin/views/sales/FlowsView'));
 // @xyflow/react loads only with this page.
@@ -342,6 +343,7 @@ export function App() {
               <Route path="errors" element={<ErrorLogView />} />
               <Route path="team" element={<TeamView />} />
               <Route path="sales" element={<SalesBoardView />} />
+              <Route path="sales/leads" element={<SalesLeadsView />} />
               <Route path="sales/tasks" element={<SalesTasksView />} />
               <Route path="sales/automations" element={<AutomationsView />} />
               <Route path="sales/flows" element={<FlowsView />} />

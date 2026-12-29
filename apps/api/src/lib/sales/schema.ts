@@ -71,6 +71,12 @@ const nodeSchema = z.discriminatedUnion('type', [
     text: z.string().max(1024).nullish(),
     buttons: z.array(z.string().trim().min(1).max(MAX_BUTTON_LENGTH)).max(MAX_BUTTONS).default([]),
   }) }),
+  z.object({ id, type: z.literal('manual'), position, data: z.object({
+    title: z.string().trim().min(2).max(120),
+    templateKey: z.string().max(60).nullish(),
+    text: z.string().max(1024).nullish(),
+    timeoutMinutes: z.number().int().min(60).max(60 * 24 * 30),
+  }) }),
   z.object({ id, type: z.literal('wait'), position, data: z.object({ minutes: z.number().int().min(1).max(60 * 24 * 60) }) }),
   z.object({ id, type: z.literal('wait_reply'), position, data: z.object({
     options: z.array(z.string().trim().min(1).max(MAX_BUTTON_LENGTH)).max(10).default([]),
@@ -93,6 +99,7 @@ export function handlesOf(node: Pick<FlowNode, 'type' | 'data'>): string[] {
   switch (node.type) {
     case 'end': return [];
     case 'condition': return ['yes', 'no'];
+    case 'manual': return ['next', 'timeout'];
     case 'wait_reply': return [...(node.data as { options: string[] }).options.map((_o, i) => `opt:${i}`), 'any', 'timeout'];
     default: return ['next'];
   }
@@ -132,6 +139,11 @@ export function flowProblems(graph: FlowGraph, templateKeys: Set<string>): strin
       if (!key && !text) problems.push('A Message step has no template or text.');
       if (key && !templateKeys.has(key)) problems.push(`A Message step uses the template "${key}", which does not exist or is switched off.`);
     }
+    if (n.type === 'manual') {
+      const key = String(d.templateKey ?? '').trim();
+      if (!key && !String(d.text ?? '').trim()) problems.push('A Manual step has no template or text.');
+      if (key && !templateKeys.has(key)) problems.push(`A Manual step uses the template "${key}", which does not exist or is switched off.`);
+    }
     if (n.type === 'wait_reply' && !graph.edges.some((e) => e.source === n.id)) problems.push('Connect at least one output of each Wait-for-reply step.');
   }
 
@@ -148,17 +160,18 @@ export function flowProblems(graph: FlowGraph, templateKeys: Set<string>): strin
   }
 
   // A loop must pass a step that waits, or a run could message the customer endlessly.
-  if (hasLoopWithoutWait(graph)) problems.push('A loop must include a Wait or Wait-for-reply step.');
+  if (hasLoopWithoutWait(graph)) problems.push('A loop must include a Wait, Wait-for-reply or Manual step.');
   return [...new Set(problems)];
 }
 
 function label(n: FlowNode) {
-  return ({ start: 'Start', message: 'Message', wait: 'Wait', wait_reply: 'Wait for reply', condition: 'Condition', action: 'Action', end: 'End' } as const)[n.type];
+  return ({ start: 'Start', message: 'Message', manual: 'Manual step', wait: 'Wait', wait_reply: 'Wait for reply', condition: 'Condition', action: 'Action', end: 'End' } as const)[n.type];
 }
 
 /** A cycle through steps that never wait. */
 export function hasLoopWithoutWait(graph: FlowGraph): boolean {
-  const waits = new Set(graph.nodes.filter((n) => n.type === 'wait' || n.type === 'wait_reply').map((n) => n.id));
+  // A Manual step waits for a person, so it counts as a wait.
+  const waits = new Set(graph.nodes.filter((n) => n.type === 'wait' || n.type === 'wait_reply' || n.type === 'manual').map((n) => n.id));
   const next = new Map<string, string[]>();
   for (const e of graph.edges) if (!waits.has(e.source) && !waits.has(e.target)) next.set(e.source, [...(next.get(e.source) ?? []), e.target]);
   const state = new Map<string, 1 | 2>();

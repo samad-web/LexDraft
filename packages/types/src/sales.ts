@@ -8,6 +8,8 @@
 // GET /admin/sales/meta, so the API stays the one place they are defined.
 // =============================================================================
 
+import type { TrafficChannel } from './admin-analytics';
+
 export type SalesStage =
   | 'NEW' | 'CONTACTED' | 'QUALIFIED' | 'DEMO_BOOKED' | 'DEMO_DONE' | 'PLAN_CHOSEN'
   | 'WON' | 'LOST' | 'DISQUALIFIED';
@@ -46,7 +48,7 @@ export interface SalesMeta {
   stages: Array<{ key: SalesStage; label: string; kind: SalesStageKind }>;
   boardStages: SalesStage[];
   triggers: Array<{ key: SalesTrigger; label: string; kind: 'event' | 'schedule' }>;
-  conditionFields: Array<{ key: string; label: string; options: string[] | null }>;
+  conditionFields: Array<{ key: string; label: string; options: string[] | null; optionLabels?: Record<string, string> }>;
   actionLabels: Record<FlowAction['type'], string>;
   temperatures: SalesTemperature[];
   sources: SalesSource[];
@@ -55,6 +57,10 @@ export interface SalesMeta {
   templateVariables: Array<{ key: string; label: string }>;
   /** Superadmins: who a lead can be assigned to and who gets manager alerts. */
   team: Array<{ id: string; name: string; email: string }>;
+  /** Where leads come from (traffic channels), for the leads list filter. */
+  channels?: Array<{ key: TrafficChannel; label: string }>;
+  /** Outcomes for "Log a call". */
+  callOutcomes?: Array<{ key: SalesCallOutcome; label: string }>;
 }
 
 // ---- leads ---------------------------------------------------------------
@@ -72,6 +78,8 @@ export interface SalesLeadCard {
   assignedToId: string | null;
   nextFollowUpAt: string | null;
   lastContactAt: string | null;
+  /** Where they came from: the linked account's first visit (users.came_from), else the lead source. Null = not recorded. */
+  channel: TrafficChannel | null;
 }
 
 export interface SalesBoardColumn {
@@ -121,17 +129,83 @@ export interface SalesMessage {
   createdAt: string;
 }
 
+export type SalesTaskKind = 'TASK' | 'MANUAL_MESSAGE';
+
 export interface SalesTask {
   id: string;
   leadId: string | null;
   leadName: string | null;
+  /** For "Open in WhatsApp" on manual-message tasks. */
+  leadPhone: string | null;
   assignedToId: string | null;
   title: string;
   dueAt: string;
   priority: TaskPriority;
   done: boolean;
   createdAt: string;
+  /** MANUAL_MESSAGE: a flow's Manual step. A person sends `message` from their phone, then marks it done. */
+  kind: SalesTaskKind;
+  message: string | null;
+  /** The flow that made it, and whether that flow is waiting for it. */
+  flowName: string | null;
+  flowWaiting: boolean;
 }
+
+// ---- leads list (/admin/sales/leads) -------------------------------------
+
+/** What to do next with a lead; the list is sorted in this order. */
+export type SalesNextAction = 'overdue' | 'today' | 'hot' | 'new' | 'later' | 'closed';
+
+export interface SalesLeadRow extends SalesLeadCard {
+  phone: string;
+  email: string | null;
+  messageOptIn: boolean;
+  lastInboundAt: string | null;
+  createdAt: string;
+  next: SalesNextAction;
+}
+
+export type SalesLeadSort = 'next' | 'newest' | 'oldest' | 'followup' | 'name' | 'value';
+
+export interface SalesLeadListQuery {
+  q?: string;
+  /** A stage, 'open' (every open stage, the default) or 'all'. */
+  stage?: SalesStage | 'open' | 'all';
+  source?: SalesSource;
+  /** A traffic channel, or 'unknown' for not recorded. */
+  channel?: TrafficChannel | 'unknown';
+  temperature?: SalesTemperature;
+  /** A team member's id, 'me' or 'none'. */
+  assigned?: string;
+  followUp?: 'overdue' | 'today' | 'due' | 'none';
+  optIn?: 'yes' | 'no';
+  sort?: SalesLeadSort;
+  page?: number;
+  pageSize?: number;
+}
+
+export interface SalesLeadList {
+  leads: SalesLeadRow[];
+  /** Leads matching the filters (all pages). */
+  total: number;
+  page: number;
+  pageSize: number;
+  /** Over the filtered leads, before the follow-up filter: for the quick chips. */
+  counts: { overdue: number; today: number; hot: number; new: number };
+}
+
+/** A template or text filled in for one lead, and whether it can be sent now. */
+export interface SalesMessagePreview {
+  body: string;
+  /** {{variables}} with no value: the message can't go out until they are filled. */
+  missing: string[];
+  windowOpen: boolean;
+  /** Null when "Send now" works; else why not, in plain words. */
+  blocked: string | null;
+  sendMode: 'simulated' | 'live';
+}
+
+export type SalesCallOutcome = 'spoke' | 'no_answer' | 'busy' | 'call_back' | 'wrong_number' | 'not_interested';
 
 export interface SalesNotification {
   id: string;
@@ -158,8 +232,21 @@ export interface FlowRunSummary {
   endedAt: string | null;
 }
 
+/** The first visit of the lead's DifAi account (users.came_from), in words. */
+export interface SalesLeadOrigin {
+  channel: TrafficChannel | null;
+  channelLabel: string;
+  /** utm_source, else the referring site. */
+  source: string | null;
+  campaign: string | null;
+  /** First DifAi page they opened. */
+  landing: string | null;
+  firstSeen: string | null;
+}
+
 export interface SalesLeadDetail {
   lead: SalesLead;
+  origin: SalesLeadOrigin | null;
   activities: SalesActivity[];
   messages: SalesMessage[];
   tasks: SalesTask[];
@@ -255,7 +342,7 @@ export interface SalesSettings {
 
 // ---- WhatsApp flows ------------------------------------------------------
 
-export type FlowNodeType = 'start' | 'message' | 'wait' | 'wait_reply' | 'condition' | 'action' | 'end';
+export type FlowNodeType = 'start' | 'message' | 'manual' | 'wait' | 'wait_reply' | 'condition' | 'action' | 'end';
 
 export interface FlowStartData {
   /** An event trigger, a keyword the customer sends, or started by hand only. */
@@ -270,6 +357,18 @@ export interface FlowMessageData {
   /** Up to 3 reply buttons, 20 characters each (24-hour window only). */
   buttons: string[];
 }
+/**
+ * Manual step: a person sends it. The run makes a task for the lead's owner
+ * with the message filled in (one tap opens WhatsApp on their phone), then
+ * waits. Output 'next' when the task is marked done; 'timeout' when it is not
+ * done in time ('next' too when 'timeout' is not connected).
+ */
+export interface FlowManualData {
+  title: string;
+  templateKey?: string | null;
+  text?: string | null;
+  timeoutMinutes: number;
+}
 export interface FlowWaitData { minutes: number }
 export interface FlowWaitReplyData {
   /** One output per option; matched by button text, option number or part of the text. */
@@ -280,7 +379,7 @@ export interface FlowConditionData { conditions: SalesCondition[] }
 export interface FlowActionData { actions: FlowAction[] }
 
 export type FlowNodeData =
-  | FlowStartData | FlowMessageData | FlowWaitData | FlowWaitReplyData | FlowConditionData | FlowActionData
+  | FlowStartData | FlowMessageData | FlowManualData | FlowWaitData | FlowWaitReplyData | FlowConditionData | FlowActionData
   | Record<string, never>;
 
 export interface FlowNode {

@@ -3,7 +3,7 @@
 // No React, so they are easy to test.
 import type { IconName } from '@lexdraft/ui';
 import type {
-  AutomationRuleInput, FlowAction, FlowMessageData, FlowNodeData, FlowNodeType, FlowStartData, SalesTrigger,
+  AutomationRuleInput, FlowAction, FlowManualData, FlowMessageData, FlowNodeData, FlowNodeType, FlowStartData, SalesTrigger,
 } from '@lexdraft/types';
 
 /** Distance between node columns and rows. Node tiles are 92 px, labels sit under them. */
@@ -44,6 +44,7 @@ export function stepIcon(type: FlowNodeType, data: FlowNodeData): IconName {
   switch (type) {
     case 'start': return triggerIcon((data as FlowStartData).trigger ?? 'MANUAL');
     case 'message': return 'chat';
+    case 'manual': return 'user';
     case 'wait': return 'limitation';
     case 'wait_reply': return 'inbox';
     case 'condition': return 'swap';
@@ -62,6 +63,12 @@ export function stepProblem(type: FlowNodeType, data: FlowNodeData, templateKeys
     const d = data as FlowMessageData;
     const key = String(d.templateKey ?? '').trim();
     if (!key && !String(d.text ?? '').trim()) return 'Choose a template or write the message';
+    if (key && !templateKeys.has(key)) return 'This template does not exist or is switched off';
+  }
+  if (type === 'manual') {
+    const d = data as FlowManualData;
+    const key = String(d.templateKey ?? '').trim();
+    if (!key && !String(d.text ?? '').trim()) return 'Choose a template or write the message to send';
     if (key && !templateKeys.has(key)) return 'This template does not exist or is switched off';
   }
   return null;
