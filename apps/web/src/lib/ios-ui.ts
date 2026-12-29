@@ -96,6 +96,8 @@ export function initIosChrome(): void {
     if (pluginActive) {
       window.addEventListener('keyboardWillShow', () => { pluginOpen = true; track(); });
       window.addEventListener('keyboardWillHide', () => { pluginOpen = false; track(); });
+      // Never leave the tab bar hidden if a hide event is missed (app sent to the background).
+      document.addEventListener('visibilitychange', () => { if (document.hidden) { pluginOpen = false; track(); } });
       // After the WebView has shrunk, bring the field being typed in back into view.
       window.addEventListener('keyboardDidShow', () => {
         track();

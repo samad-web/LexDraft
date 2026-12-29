@@ -476,7 +476,7 @@ function CalcSheet({
 }
 
 export function CalculatorsView() {
-  // ?tab=stamp-duty lets other screens (eFiling) link here; Back steps through tabs.
+  // ?tab=stamp-duty lets other screens (eFiling) link here; tab changes replace the history entry.
   const [tab, setTab] = useUrlTab<TabId>(TAB_IDS, 'court-fee');
   const { data: states = [], isLoading: statesLoading, isError: statesError } = useCalculatorStates();
 
