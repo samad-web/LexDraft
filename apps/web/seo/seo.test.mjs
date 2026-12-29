@@ -875,6 +875,16 @@ describe('page indexing fixes 2026-12-29', () => {
   });
 });
 
+describe('guides and formats link back to each other', () => {
+  const rel = (slug) => renderPage(published.find((p) => p.slug === slug), published).match(/<section class="related"[\s\S]*?<\/section>/)[0];
+  for (const [from, to] of [
+    ['mutual-consent-divorce-section-13b', 'grounds-for-divorce-section-13-hma'],
+    ['maintenance-under-section-144-bnss', 'interim-maintenance-section-24-hma'],
+    ['relinquishment-deed-format', 'daughter-coparcenary-right-section-6-hsa'],
+    ['domestic-violence-act-reliefs', 'cruelty-by-husband-section-85-bns'],
+  ])
+    it(`${from} points back to ${to}`, () => expect(rel(from)).toContain(`href="/${to}"`));
+});
 describe('site audit fixes 2026-12-29', () => {
   const page = (slug) => published.find((p) => p.slug === slug);
   it('the React homepage links the libraries, every Act index and the old-to-new tables', () => {
