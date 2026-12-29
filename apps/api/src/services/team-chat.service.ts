@@ -15,7 +15,8 @@ import { logger } from '../logger';
 import { BadRequestError, ForbiddenError, NotFoundError, UnprocessableEntityError } from '../lib/errors';
 import { auditService } from './audit.service';
 import { assignmentsService, isHeadRole } from './assignments.service';
-import { canSeeCase, linkedRowVisible } from './case-access';
+import { canSeeCase, currentViewerId, linkedRowVisible } from './case-access';
+import { draftReadable } from './drafts.service';
 import { jobs } from './jobs.service';
 import { notificationsStore } from './notifications.service';
 import { teamChatRealtime } from './team-chat-realtime';
@@ -385,6 +386,12 @@ async function requireTeammates(userIds: string[], firmId: string): Promise<void
   for (const id of userIds) await assignmentsService.requireTeammate(id, firmId);
 }
 
+/** The drafts the request's viewer can read (all when there is no viewer). */
+function viewerDrafts(sql: NonNullable<ReturnType<typeof db>>) {
+  const viewer = currentViewerId();
+  return viewer === undefined ? sql`true` : draftReadable(sql, viewer ?? '00000000-0000-0000-0000-000000000000');
+}
+
 async function validateAttachments(input: MessageAttachment[] | undefined, firmId: string): Promise<MessageAttachment[]> {
   if (!input || input.length === 0) return [];
   if (input.length > MAX_ATTACHMENTS) throw new BadRequestError(`At most ${MAX_ATTACHMENTS} attachments per message`);
@@ -400,7 +407,12 @@ async function validateAttachments(input: MessageAttachment[] | undefined, firmI
           limit 1
         `
       : await sql<Array<{ name: string }>>`
-          select title as name from drafts where id = ${a.id}::uuid and firm_id = ${firmId}::uuid limit 1
+          select d.title as name from drafts d
+          where d.id = ${a.id}::uuid and d.firm_id = ${firmId}::uuid
+            -- review item 11: only a draft the sender can open (their own, or
+            -- one filed to a case they see); no viewer (a job) = firm only.
+            and ${viewerDrafts(sql)}
+          limit 1
         `;
     if (!rows[0]) throw new BadRequestError('Attachment not found in this firm');
     out.push({ kind: a.kind, id: a.id, name: rows[0].name });
