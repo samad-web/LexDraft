@@ -108,6 +108,9 @@ import { DeletionScheduledBanner } from '@/components/DeletionScheduledBanner';
 import { TrialBanner } from '@/components/TrialBanner';
 import { NotifyPrompt } from '@/components/NotifyPrompt';
 import { useNativePush } from '@/hooks/useNativePush';
+// DifAi Sales (/sales, sales-team.md): its own sign-in and dashboard, one chunk.
+const SalesApp = lazy(() => import('@/sales/SalesApp').then((m) => ({ default: m.SalesApp })));
+import { isSalesPath, salesRedirect } from '@/sales/routing';
 const AdminShell = lazy(() => import('@/admin/AdminShell').then((m) => ({ default: m.AdminShell })));
 const AdminLoginView = lazy(() => import('@/admin/AdminLoginView').then((m) => ({ default: m.AdminLoginView })));
 const AdminDashboardView = lazy(() => import('@/admin/views/AdminDashboardView').then((m) => ({ default: m.AdminDashboardView })));
@@ -217,7 +220,7 @@ export function App() {
   }, [meQuery.data, refreshUser]);
 
   // iPhone app: agree to the AI providers before anything else (App Store 5.1.2(i)).
-  const aiConsent = useAiConsentState(user?.id, !user || !!user.isSuperadmin || !!actAs);
+  const aiConsent = useAiConsentState(user?.id, !user || !!user.isSuperadmin || !!actAs || !!user.salesRole);
 
   const isPublic =
     location.pathname === '/' ||
@@ -239,6 +242,14 @@ export function App() {
   const isAdminRoute = location.pathname.startsWith('/admin');
 
   if (isPortalRoute) return <Navigate to="/" replace />;
+
+  // DifAi Sales (sales-team.md): above the terms, AI consent and onboarding
+  // gates (staff have no firm). Sales staff never leave /sales.
+  const salesTo = salesRedirect(location.pathname, user);
+  if (salesTo) return <Navigate to={salesTo} replace />;
+  if (isSalesPath(location.pathname)) {
+    return <><Suspense fallback={pageFallback}><SalesApp /></Suspense><Toast /></>;
+  }
 
   if (isPublic) {
     return (
