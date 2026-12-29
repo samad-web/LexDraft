@@ -110,6 +110,7 @@ export const aiUsageReportService = {
         rangeStart: start.toISOString(),
         rangeEnd: end.toISOString(),
         totals: EMPTY_SUMMARY,
+        usdInr: USD_INR,
         byFeature: [],
         byFirm: [],
         trend: [],
@@ -167,6 +168,7 @@ export const aiUsageReportService = {
           tokensOut: s.tokensOut,
           totalTokens: s.totalTokens,
           estCostUsd: s.estCostUsd,
+          estCostInr: s.estCostInr,
         };
       })
       .sort((a, b) => b.totalTokens - a.totalTokens);
@@ -193,6 +195,7 @@ export const aiUsageReportService = {
           tokensOut: s.tokensOut,
           totalTokens: s.totalTokens,
           estCostUsd: s.estCostUsd,
+          estCostInr: s.estCostInr,
         };
       })
       .sort((a, b) => b.totalTokens - a.totalTokens);
@@ -209,6 +212,7 @@ export const aiUsageReportService = {
       rangeStart: start.toISOString(),
       rangeEnd: end.toISOString(),
       totals,
+      usdInr: USD_INR,
       byFeature,
       byFirm,
       trend,

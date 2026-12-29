@@ -3,9 +3,17 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { AdminAiSpend } from '@lexdraft/types';
 import { api } from '@/lib/api';
 import { useUIStore } from '@/store/ui';
+import { fmtAiInr, fmtAiUsd, usdToInr } from '../ai-money';
+import { fmtAdminDate, fmtAdminDateTime } from '../dates';
+import './admin-ai.css';
 
 const KEY = ['admin', 'ai-spend'] as const;
-const usd = (n: number) => `$${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+/** The API's one USD→INR rate; a server without `usdInr` priced its estimate with it, so derive it. */
+export function spendRate(d: Pick<AdminAiSpend, 'estimate'> & { usdInr?: number }): number {
+  if (d.usdInr) return d.usdInr;
+  return d.estimate.usd > 0 ? d.estimate.inr / d.estimate.usd : 0;
+}
 
 /**
  * AI spend guard (admin-ai-spend-guard.md): month-to-date spend vs budget,
@@ -33,6 +41,8 @@ export function AiSpendCard({ compact = false }: { compact?: boolean }) {
   if (isError || !data) return <section className="card" style={{ padding: 24 }}><div role="alert" className="body-sm">Could not load AI spend.</div></section>;
 
   const spent = data.provider ? data.provider.usd : data.estimate.usd;
+  const rate = spendRate(data);
+  const spentInr = data.provider ? usdToInr(data.provider.usd, rate) : data.estimate.inr;
   const pct = data.usedPct;
   const budgetVal = budget ?? (data.budgetUsd == null ? '' : String(data.budgetUsd));
   const alertsVal = alerts ?? data.alertPcts.join(', ');
@@ -57,21 +67,26 @@ export function AiSpendCard({ compact = false }: { compact?: boolean }) {
         <span className="spacer" />
         {data.paused && <span className="badge" role="status">AI PAUSED</span>}
       </div>
+      <div className="body-sm muted" style={{ marginTop: 2 }}>
+        Calendar month so far ({fmtAdminDate(data.monthStart)} to today, the month Anthropic bills by)
+      </div>
 
       <div className="row" style={{ gap: 28, margin: '12px 0 8px', flexWrap: 'wrap' }}>
         <div>
           <div className="eyebrow">{data.provider ? 'Anthropic bill' : 'DifAi estimate'}</div>
-          <div className="mono tabular" style={{ fontSize: 28, fontWeight: 600 }}>{usd(spent)}</div>
+          <div className="tabular ai-big">{fmtAiInr(spentInr)}</div>
           <div className="body-sm muted">
             {data.provider
-              ? `as of ${data.provider.asOf ? new Date(data.provider.asOf).toLocaleString('en-IN') : '—'} · estimate ${usd(data.estimate.usd)}`
-              : `≈ ₹${data.estimate.inr.toLocaleString('en-IN')} · ${data.providerError ?? ''}`}
+              ? `≈ ${fmtAiUsd(spent)} · as of ${fmtAdminDateTime(data.provider.asOf, '—')} · DifAi estimate ${fmtAiInr(data.estimate.inr)}`
+              : `≈ ${fmtAiUsd(spent)}${data.providerError ? ` · ${data.providerError}` : ''}`}
           </div>
         </div>
         <div>
           <div className="eyebrow">Budget</div>
-          <div className="mono tabular" style={{ fontSize: 28, fontWeight: 600 }}>{data.budgetUsd == null ? '—' : usd(data.budgetUsd)}</div>
-          <div className="body-sm muted">{pct == null ? 'No budget set' : `${pct}% used`}</div>
+          <div className="tabular ai-big">{data.budgetUsd == null ? '—' : fmtAiInr(usdToInr(data.budgetUsd, rate))}</div>
+          <div className="body-sm muted">
+            {pct == null ? 'No budget set' : `≈ ${fmtAiUsd(data.budgetUsd ?? 0)} · ${pct}% used`}
+          </div>
         </div>
       </div>
 
@@ -91,10 +106,15 @@ export function AiSpendCard({ compact = false }: { compact?: boolean }) {
       {pause.isError && <div role="alert" className="body-sm" style={{ marginTop: 8 }}>{pause.error.message}</div>}
 
       {!compact && (
-        <form className="col" style={{ gap: 8, marginTop: 20 }}
+        <details className="ai-budget">
+        <summary>Budget and alerts</summary>
+        <form className="col" style={{ gap: 8, marginTop: 12 }}
           onSubmit={(e) => { e.preventDefault(); if (valid) save.mutate({ budgetUsd: budgetN, alertPcts: alertList, autopause: autoVal }); }}>
-          <label className="body-sm">Monthly AI budget (USD, empty = none)
+          <label className="body-sm">Monthly AI budget in US dollars, as Anthropic bills (empty = none)
             <input className="input" type="number" min={1} step="any" value={budgetVal} onChange={(e) => setBudget(e.target.value)} />
+            {budgetN != null && Number.isFinite(budgetN) && budgetN > 0 && (
+              <span className="muted"> ≈ {fmtAiInr(usdToInr(budgetN, rate))} a month</span>
+            )}
           </label>
           <label className="body-sm">Alert at (% of budget, comma separated)
             <input className="input" value={alertsVal} onChange={(e) => setAlerts(e.target.value)} placeholder="80, 100" />
@@ -104,8 +124,9 @@ export function AiSpendCard({ compact = false }: { compact?: boolean }) {
             Pause AI automatically at 100% of the budget
           </label>
           {save.isError && <div role="alert" className="body-sm">{save.error.message}</div>}
-          <button type="submit" className="btn btn-primary" disabled={!valid || save.isPending}>{save.isPending ? 'Saving…' : 'Save budget'}</button>
+          <button type="submit" className="btn btn-primary" style={{ alignSelf: 'flex-start' }} disabled={!valid || save.isPending}>{save.isPending ? 'Saving…' : 'Save budget'}</button>
         </form>
+        </details>
       )}
     </section>
   );

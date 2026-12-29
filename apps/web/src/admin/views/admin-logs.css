@@ -1,0 +1,78 @@
+/* Error log + Audit log (admin UX review 2026-12-29). */
+
+/* ---------- Error log ---------- */
+.errlog-tbl { table-layout: fixed; width: 100%; }
+.errlog-tbl .errlog-col-when { width: 150px; }
+.errlog-tbl .errlog-col-status { width: 70px; }
+.errlog-tbl .errlog-col-who { width: 220px; }
+.errlog-tbl .errlog-col-req { width: 112px; }
+.errlog-tbl td { vertical-align: top; }
+.errlog-when { font-size: 12.5px; }
+.errlog-what, .errlog-who { min-width: 0; }
+.errlog-msg {
+  font-size: 13px;
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.errlog-msg-text { font-weight: 400; color: var(--text-secondary); }
+.errlog-route {
+  margin-top: 3px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--text-tertiary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.errlog-method { font-weight: 600; }
+.errlog-firm, .errlog-user { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.errlog-firm { font-size: 13px; font-weight: 500; }
+.errlog-user { font-size: 12px; color: var(--text-tertiary); margin-top: 2px; }
+
+/* ---------- Audit log ---------- */
+.audit-action { font-size: 13.5px; font-weight: 500; }
+.audit-name { font-size: 13.5px; }
+.audit-sub { font-size: 12px; color: var(--text-tertiary); margin-top: 2px; }
+.audit-details-cell { max-width: 380px; }
+.audit-details { min-width: 0; max-width: 100%; }
+.audit-details > summary {
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  font-size: 12.5px;
+  color: var(--text-secondary);
+}
+.audit-details > summary::-webkit-details-marker { display: none; }
+.audit-details > summary::before { content: '▸'; font-size: 10px; color: var(--text-tertiary); flex-shrink: 0; }
+.audit-details[open] > summary::before { content: '▾'; }
+.audit-details-preview { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.audit-details[open] .audit-details-preview { display: none; }
+.audit-details[open] > summary::after { content: 'Hide details'; }
+.audit-kv { margin: 6px 0 0; display: flex; flex-direction: column; gap: 3px; }
+.audit-kv-row { display: grid; grid-template-columns: minmax(90px, 40%) 1fr; gap: 8px; font-size: 12.5px; line-height: 1.4; }
+.audit-kv-row dt { color: var(--text-tertiary); }
+.audit-kv-row dd { margin: 0; overflow-wrap: anywhere; }
+
+@media (max-width: 640px) {
+  .errlog-tbl { table-layout: auto; }
+  .audit-details-cell { max-width: none; }
+  .errlog-firm, .errlog-user, .errlog-route { white-space: normal; }
+  .audit-kv-row { text-align: left; }
+}
+
+/* One wrapper per cell, so the phone card layout (label left, value right)
+   keeps a cell's two lines together. */
+.log-cell { min-width: 0; }
+@media (max-width: 640px) {
+  .log-cell { text-align: right; max-width: 60%; }
+  .audit-details { text-align: left; }
+  .audit-details-cell .audit-details { max-width: 70%; }
+  .audit-details-preview { white-space: normal; }
+  .audit-sub:empty { display: none; }
+}
