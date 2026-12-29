@@ -3302,3 +3302,4 @@ export interface DraftLock {
 
 export * from './sales';
 export * from './admin-analytics';
+export * from './admin-command';

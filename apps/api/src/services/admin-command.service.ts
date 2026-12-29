@@ -1,0 +1,332 @@
+/**
+ * Superadmin command center (build-docs/features/admin-command-center.md).
+ * GET /admin/command-center: what needs the owner today, with deep links,
+ * plus the lead counts and sign-up channels the Overview shows.
+ *
+ * Read-only. Every bucket runs on its own and is tolerant: if its table is
+ * missing (another branch not deployed yet) or the query fails, the bucket
+ * comes back `unavailable` and the rest still answer.
+ */
+import type {
+  AdminCommandCenter, CameFrom, CommandBucket, CommandBucketKey, CommandItem, CommandSeverity, TrafficChannel,
+} from '@lexdraft/types';
+import { db } from '../db/client';
+import { env } from '../env';
+import { logger } from '../logger';
+import { CHANNEL_LABELS, channelOfCameFrom } from '../lib/traffic-channel';
+import { BOARD_STAGES, CLOSED_STAGES, STAGES } from '../lib/sales/stages';
+import { planName } from './firm360.service';
+
+type Sql = NonNullable<ReturnType<typeof db>>;
+
+export const SOURCE_LABELS: Record<string, string> = {
+  SIGNUP: 'Sign-up', DEMO: 'Demo booking', WHATSAPP: 'WhatsApp', WEBSITE: 'Website',
+  REFERRAL: 'Referral', MANUAL: 'Added by hand', OTHER: 'Other',
+};
+
+const PAYMENT_PROBLEM: Record<string, string> = {
+  payment_failed: 'Payment failed',
+  on_hold: 'Subscription on hold',
+  payment_mismatch: 'Paid amount did not match',
+};
+
+const inr = (n: number) => `₹${Math.round(n).toLocaleString('en-IN')}`;
+const iso = (d: Date | string | null | undefined) => (d == null ? null : new Date(d).toISOString());
+
+interface BucketMeta { label: string; hint: string; to: string; severity: CommandSeverity }
+
+/** Fixed order on screen: money and people first, housekeeping last. */
+export const BUCKETS: Record<CommandBucketKey, BucketMeta> = {
+  payment_problems:     { label: 'Payment problems', hint: 'Failed, on hold or wrong amount, not paid since.', to: '/admin/billing', severity: 'urgent' },
+  leads_uncontacted:    { label: 'New leads not contacted', hint: 'Came in over 24 hours ago and nobody has called or messaged.', to: '/admin/sales/leads', severity: 'urgent' },
+  followups_due:        { label: 'Follow-ups due', hint: 'Lead follow-ups that are overdue or due today.', to: '/admin/sales/leads', severity: 'today' },
+  sales_tasks:          { label: 'Sales tasks due', hint: 'Open tasks that are overdue or due today.', to: '/admin/sales/tasks', severity: 'today' },
+  demos:                { label: 'Demo calls', hint: 'Booked demos today and in the next 7 days.', to: '/admin/demo-requests', severity: 'today' },
+  plans_ending:         { label: 'Plans ending in 7 days', hint: 'Remind them to renew before access stops.', to: '/admin/billing', severity: 'today' },
+  never_paid:           { label: 'Signed up, never paid', hint: 'Picked a paid plan at sign-up but did not pay.', to: '/admin/billing', severity: 'info' },
+  free_accounts:        { label: 'Free accounts', hint: 'Using DifAi at no charge. Check each is still meant to be free.', to: '/admin/complimentary', severity: 'info' },
+  templates_unapproved: { label: 'WhatsApp messages without an approved template', hint: 'They can only go out within 24 hours of the person’s last message until a Meta-approved template is linked.', to: '/admin/sales/templates', severity: 'info' },
+  errors_24h:           { label: 'New errors (24 hours)', hint: 'Unresolved server errors, grouped by message.', to: '/admin/errors', severity: 'info' },
+};
+export const BUCKET_ORDER = Object.keys(BUCKETS) as CommandBucketKey[];
+
+interface BucketData { count: number; items: CommandItem[]; hint?: string; severity?: CommandSeverity }
+
+/** End of today in India, as a timestamptz expression is awkward to share; compute it in JS. */
+export function endOfTodayIst(now = new Date()): Date {
+  const IST = 5.5 * 3600_000;
+  const local = new Date(now.getTime() + IST);
+  const end = Date.UTC(local.getUTCFullYear(), local.getUTCMonth(), local.getUTCDate() + 1);
+  return new Date(end - IST);
+}
+
+const total = (rows: Array<{ total?: number }>) => (rows.length ? Number(rows[0]!.total ?? 0) : 0);
+
+async function attempt<T>(what: string, fn: () => Promise<T>): Promise<T | null> {
+  try {
+    return await fn();
+  } catch (err) {
+    logger.warn({ err, what }, 'admin command center: part unavailable');
+    return null;
+  }
+}
+
+// ---- buckets ------------------------------------------------------------------
+
+const readers: Record<CommandBucketKey, (sql: Sql, endOfToday: Date) => Promise<BucketData>> = {
+  async leads_uncontacted(sql) {
+    const rows = await sql<{ id: string; name: string; source: string; city: string | null; created_at: Date; total: number }[]>`
+      select l.id, l.name, l.source, l.city, l.created_at, count(*) over()::int as total
+      from crm_leads l
+      where l.stage = 'NEW' and l.last_contact_at is null and l.created_at < now() - interval '24 hours'
+      order by l.created_at asc limit 5`;
+    return {
+      count: total(rows),
+      items: rows.map((r) => ({
+        id: r.id, title: r.name, at: iso(r.created_at), to: `/admin/sales?lead=${r.id}`,
+        detail: [SOURCE_LABELS[r.source] ?? r.source, r.city].filter(Boolean).join(' · '),
+      })),
+    };
+  },
+
+  async followups_due(sql, endOfToday) {
+    const rows = await sql<{ id: string; name: string; stage: string; next_follow_up_at: Date; total: number; overdue: number }[]>`
+      select l.id, l.name, l.stage, l.next_follow_up_at,
+             count(*) over()::int as total,
+             (count(*) filter (where l.next_follow_up_at < now()) over())::int as overdue
+      from crm_leads l
+      where l.next_follow_up_at is not null and l.next_follow_up_at < ${endOfToday}
+        and l.stage <> all(${CLOSED_STAGES}::text[])
+      order by l.next_follow_up_at asc limit 5`;
+    const overdue = rows.length ? Number(rows[0]!.overdue) : 0;
+    const now = Date.now();
+    return {
+      count: total(rows),
+      severity: overdue > 0 ? 'urgent' : 'today',
+      hint: overdue > 0 ? `${overdue} overdue, the rest due today.` : undefined,
+      items: rows.map((r) => ({
+        id: r.id, title: r.name, at: iso(r.next_follow_up_at), to: `/admin/sales?lead=${r.id}`,
+        detail: `${new Date(r.next_follow_up_at).getTime() < now ? 'Overdue' : 'Due today'} · ${STAGES[r.stage as keyof typeof STAGES]?.label ?? r.stage}`,
+      })),
+    };
+  },
+
+  async sales_tasks(sql, endOfToday) {
+    const rows = await sql<{ id: string; title: string; due_at: Date; priority: string; lead_id: string | null; lead_name: string | null; total: number }[]>`
+      select t.id, t.title, t.due_at, t.priority, t.lead_id, l.name as lead_name, count(*) over()::int as total
+      from crm_tasks t left join crm_leads l on l.id = t.lead_id
+      where not t.done and t.due_at < ${endOfToday}
+      order by (t.priority = 'HIGH') desc, t.due_at asc limit 5`;
+    return {
+      count: total(rows),
+      items: rows.map((r) => ({
+        id: r.id, title: r.title, at: iso(r.due_at),
+        to: r.lead_id ? `/admin/sales?lead=${r.lead_id}` : '/admin/sales/tasks',
+        detail: [r.lead_name, r.priority === 'HIGH' ? 'High priority' : null].filter(Boolean).join(' · ') || null,
+      })),
+    };
+  },
+
+  async demos(sql, endOfToday) {
+    const rows = await sql<{ id: string; name: string; firm_name: string | null; scheduled_at: Date; total: number; today: number }[]>`
+      select d.id, d.name, d.firm_name, d.scheduled_at,
+             count(*) over()::int as total,
+             (count(*) filter (where d.scheduled_at < ${endOfToday}) over())::int as today
+      from demo_requests d
+      where d.scheduled_at is not null and d.scheduled_at >= now() - interval '1 hour'
+        and d.scheduled_at < now() + interval '7 days' and d.status in ('new', 'contacted')
+      order by d.scheduled_at asc limit 5`;
+    const today = rows.length ? Number(rows[0]!.today) : 0;
+    const count = total(rows);
+    return {
+      count,
+      severity: today > 0 ? 'today' : 'info',
+      hint: count ? `${today} today, ${count - today} later this week.` : undefined,
+      items: rows.map((r) => ({ id: r.id, title: r.name, detail: r.firm_name, at: iso(r.scheduled_at), to: '/admin/demo-requests' })),
+    };
+  },
+
+  async plans_ending(sql) {
+    const rows = await sql<{ id: string; name: string; selected_plan: string | null; custom_plan_name: string | null; renews_at: Date; mrr: number; total: number }[]>`
+      select f.id, f.name, f.selected_plan, f.custom_plan_name, f.renews_at, coalesce(f.mrr_inr, 0)::int as mrr,
+             count(*) over()::int as total
+      from firms f
+      where f.status = 'active' and f.plan_status = 'active' and not coalesce(f.free_plan, false)
+        and f.renews_at > now() and f.renews_at <= now() + interval '7 days'
+      order by f.renews_at asc limit 5`;
+    return {
+      count: total(rows),
+      items: rows.map((r) => ({
+        id: r.id, title: r.name, at: iso(r.renews_at), to: `/admin/firms/${r.id}`,
+        detail: `${planName(r.selected_plan, r.custom_plan_name, false)} · ${r.mrr > 0 ? `${inr(r.mrr)} a month` : 'free'}`,
+      })),
+    };
+  },
+
+  async never_paid(sql) {
+    const rows = await sql<{ id: string; name: string; selected_plan: string | null; created_at: Date; owner_email: string | null; total: number }[]>`
+      select f.id, f.name, f.selected_plan, f.created_at,
+             (select u.email from users u where u.firm_id = f.id order by u.created_at limit 1) as owner_email,
+             count(*) over()::int as total
+      from firms f
+      where f.status = 'active' and f.plan_status = 'trial' and not coalesce(f.free_plan, false)
+        and f.selected_plan in ('advocate', 'chambers', 'law_firm')
+        and f.created_at < now() - interval '30 minutes'
+        and not exists (select 1 from billing_events e where e.firm_id = f.id and e.kind in ('subscription_active', 'renewed', 'plan_changed'))
+      order by f.created_at desc limit 5`;
+    return {
+      count: total(rows),
+      items: rows.map((r) => ({
+        id: r.id, title: r.name, at: iso(r.created_at), to: `/admin/firms/${r.id}`,
+        detail: [planName(r.selected_plan, null, false), r.owner_email].filter(Boolean).join(' · '),
+      })),
+    };
+  },
+
+  async payment_problems(sql) {
+    const rows = await sql<{ id: string; firm_id: string; name: string; kind: string; amount_inr: number | null; created_at: Date; total: number }[]>`
+      with p as (
+        select distinct on (e.firm_id) e.id, e.firm_id, e.kind, e.amount_inr, e.created_at
+        from billing_events e
+        where e.kind in ('payment_failed', 'on_hold', 'payment_mismatch') and e.created_at > now() - interval '30 days'
+          and not exists (select 1 from billing_events s where s.firm_id = e.firm_id
+                          and s.kind in ('subscription_active', 'renewed', 'plan_changed') and s.created_at > e.created_at)
+        order by e.firm_id, e.created_at desc
+      )
+      select p.id, p.firm_id, f.name, p.kind, p.amount_inr, p.created_at, count(*) over()::int as total
+      from p join firms f on f.id = p.firm_id
+      order by p.created_at desc limit 5`;
+    return {
+      count: total(rows),
+      items: rows.map((r) => ({
+        id: r.id, title: r.name, at: iso(r.created_at), to: `/admin/firms/${r.firm_id}`,
+        detail: [PAYMENT_PROBLEM[r.kind] ?? r.kind, r.amount_inr ? inr(r.amount_inr) : null].filter(Boolean).join(' · '),
+      })),
+    };
+  },
+
+  async free_accounts(sql) {
+    // Complimentary = a running, non-free-launch plan at ₹0 a month
+    // (difai-complimentary-accounts; custom ₹0 plans too). Admin firms left out.
+    const rows = await sql<{ id: string; name: string; selected_plan: string | null; custom_plan_name: string | null; renews_at: Date; total: number }[]>`
+      select f.id, f.name, f.selected_plan, f.custom_plan_name, f.renews_at, count(*) over()::int as total
+      from firms f
+      where f.status = 'active' and f.plan_status = 'active' and not coalesce(f.free_plan, false)
+        and f.renews_at > now() and coalesce(f.mrr_inr, 0) = 0
+        and not exists (select 1 from users u where u.firm_id = f.id and u.is_superadmin)
+      order by f.renews_at asc limit 5`;
+    return {
+      count: total(rows),
+      items: rows.map((r) => ({
+        id: r.id, title: r.name, at: iso(r.renews_at), to: `/admin/firms/${r.id}`,
+        detail: `${planName(r.selected_plan, r.custom_plan_name, false)} · free until`,
+      })),
+    };
+  },
+
+  async templates_unapproved(sql) {
+    const rows = await sql<{ id: string; name: string; key: string; total: number }[]>`
+      select t.id, t.name, t.key, count(*) over()::int as total
+      from crm_message_templates t
+      where t.active and coalesce(btrim(t.wasi_template), '') = ''
+      order by t.name asc limit 5`;
+    return {
+      count: total(rows),
+      items: rows.map((r) => ({ id: r.id, title: r.name, detail: r.key, at: null, to: '/admin/sales/templates' })),
+    };
+  },
+
+  async errors_24h(sql) {
+    const rows = await sql<{ id: string; error_name: string; message: string; n: number; last_at: Date; total: number }[]>`
+      select min(e.id::text) as id, e.error_name, left(e.error_message, 140) as message,
+             count(*)::int as n, max(e.occurred_at) as last_at, (sum(count(*)) over())::int as total
+      from error_log e
+      where e.occurred_at > now() - interval '24 hours' and e.resolved_at is null
+      group by e.error_name, left(e.error_message, 140)
+      order by n desc, last_at desc limit 5`;
+    return {
+      count: total(rows),
+      items: rows.map((r) => ({
+        id: r.id, title: r.message || r.error_name, at: iso(r.last_at), to: '/admin/errors',
+        detail: `${r.error_name} · ${r.n === 1 ? 'once' : `${r.n} times`}`,
+      })),
+    };
+  },
+};
+
+// ---- leads + sign-up channels ------------------------------------------------
+
+async function readLeads(sql: Sql): Promise<AdminCommandCenter['leads']> {
+  const [bySource, byStage, totals] = await Promise.all([
+    sql<{ source: string; n: number }[]>`
+      select source, count(*)::int as n from crm_leads where stage <> 'DISQUALIFIED' group by source order by n desc`,
+    sql<{ stage: string; n: number; value: number }[]>`
+      select stage, count(*)::int as n, coalesce(sum(value), 0)::float8 as value from crm_leads group by stage`,
+    sql<{ total: number; new7: number }[]>`
+      select (count(*) filter (where stage <> 'DISQUALIFIED'))::int as total,
+             (count(*) filter (where created_at > now() - interval '7 days'))::int as new7
+      from crm_leads`,
+  ]);
+  const stageRow = new Map(byStage.map((r) => [r.stage, r]));
+  return {
+    total: Number(totals[0]?.total ?? 0),
+    newLast7Days: Number(totals[0]?.new7 ?? 0),
+    bySource: bySource.map((r) => ({ key: r.source, label: SOURCE_LABELS[r.source] ?? r.source, count: Number(r.n) })),
+    byStage: BOARD_STAGES.map((s) => ({
+      key: s, label: STAGES[s].label, count: Number(stageRow.get(s)?.n ?? 0), value: Number(stageRow.get(s)?.value ?? 0),
+    })),
+  };
+}
+
+/** Group came_from values by channel; null = not recorded. */
+export function groupSignupChannels(rows: Array<{ came_from: CameFrom | null }>, days: number): NonNullable<AdminCommandCenter['signupChannels']> {
+  const counts = new Map<TrafficChannel, number>();
+  let unknown = 0;
+  for (const r of rows) {
+    const ch = channelOfCameFrom(r.came_from);
+    if (!ch) { unknown += 1; continue; }
+    counts.set(ch, (counts.get(ch) ?? 0) + 1);
+  }
+  return {
+    days,
+    total: rows.length,
+    unknown,
+    rows: [...counts.entries()]
+      .map(([channel, count]) => ({ channel, label: CHANNEL_LABELS[channel], count }))
+      .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label)),
+  };
+}
+
+async function readSignupChannels(sql: Sql, days = 30): Promise<AdminCommandCenter['signupChannels']> {
+  // The first user of each firm = the person who signed up (invited members excluded).
+  const rows = await sql<{ came_from: CameFrom | null }[]>`
+    select u.came_from from users u
+    where u.created_at > now() - make_interval(days => ${days}) and not u.is_superadmin
+      and lower(u.email) <> all(${env.razorpay.testEmails}::text[])
+      and u.id = (select u2.id from users u2 where u2.firm_id = u.firm_id order by u2.created_at asc limit 1)`;
+  return groupSignupChannels(rows, days);
+}
+
+// ---- the call -------------------------------------------------------------------
+
+export const adminCommandService = {
+  async overview(now = new Date()): Promise<AdminCommandCenter> {
+    const sql = db();
+    const at = now.toISOString();
+    if (!sql) {
+      return { at, buckets: BUCKET_ORDER.map((k) => ({ key: k, ...BUCKETS[k], count: 0, items: [], unavailable: true })), leads: null, signupChannels: null };
+    }
+    const endOfToday = endOfTodayIst(now);
+    const [buckets, leads, signupChannels] = await Promise.all([
+      Promise.all(BUCKET_ORDER.map(async (key): Promise<CommandBucket> => {
+        const meta = BUCKETS[key];
+        const data = await attempt(key, () => readers[key](sql, endOfToday));
+        if (!data) return { key, ...meta, count: 0, items: [], unavailable: true };
+        return { key, label: meta.label, to: meta.to, hint: data.hint ?? meta.hint, severity: data.severity ?? meta.severity, count: data.count, items: data.items };
+      })),
+      attempt('leads', () => readLeads(sql)),
+      attempt('signup channels', () => readSignupChannels(sql)),
+    ]);
+    return { at, buckets, leads, signupChannels };
+  },
+};

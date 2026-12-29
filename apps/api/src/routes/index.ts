@@ -77,6 +77,7 @@ import { caseloadHealthRouter } from './caseload-health.routes';
 import { exportsRouter } from './exports.routes';
 import { adminErrorsRouter } from './admin-errors.routes';
 import { adminSalesRouter } from './admin-sales.routes';
+import { adminCommandRouter } from './admin-command.routes';
 import { surveyRouter } from './survey.routes';
 import { surveyDraftRouter } from './survey-draft.routes';
 import { calendarFeedLimiter, shareOpenLimiter, signUpLimiter, surveyDraftLimiter } from '../middleware/rateLimit';
@@ -269,3 +270,5 @@ apiRouter.use('/admin', requireAuth, requireSuperadmin, adminRouter);
 apiRouter.use('/admin/errors', requireAuth, requireSuperadmin, adminErrorsRouter);
 // Sales pipeline, automations and WhatsApp flows (sales-pipeline.md).
 apiRouter.use('/admin/sales', requireAuth, requireSuperadmin, adminSalesRouter);
+// Overview "needs attention" list + lead counts (admin-command-center.md).
+apiRouter.use('/admin/command-center', requireAuth, requireSuperadmin, adminCommandRouter);
