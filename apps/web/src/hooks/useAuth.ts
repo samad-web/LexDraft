@@ -107,6 +107,56 @@ export function useGoogleSignIn() {
   });
 }
 
+/** Sign in with Apple (iPhone app). Existing accounts only: the API answers
+ *  404 apple_account_not_found / 409 apple_link_required otherwise. */
+export function useAppleSignIn() {
+  const setSession = useAuthStore((s) => s.setSession);
+  const setForceMfaEnrollment = useUIStore((s) => s.setForceMfaEnrollment);
+  const qc = useQueryClient();
+  return useMutation<SignInResult, Error, { identityToken: string; nonce?: string }>({
+    mutationFn: (body) => api.post<SignInResult>('/auth/apple', body),
+    onSuccess: (r) => {
+      if (isMfaChallenge(r)) return;
+      qc.clear();
+      setSession(r.user, r.token);
+      setForceMfaEnrollment(!!r.mustEnrollMfa);
+    },
+  });
+}
+
+/** Seconds until a JWT's `exp` (0 if unreadable). Reads only; no verification. */
+export function jwtSecondsLeft(token: string, now = Date.now()): number {
+  try {
+    const part = token.split('.')[1] ?? '';
+    const json = atob(part.replace(/-/g, '+').replace(/_/g, '/').padEnd(Math.ceil(part.length / 4) * 4, '='));
+    const exp = Number((JSON.parse(json) as { exp?: unknown }).exp);
+    return Number.isFinite(exp) ? Math.max(0, exp - Math.floor(now / 1000)) : 0;
+  } catch {
+    return 0;
+  }
+}
+
+/** Link an Apple ID / Google account to the account just signed in to
+ *  (the app keeps the provider token from a refused social sign-in and links
+ *  it after the password sign-in). Never throws: a failed link is silent. */
+export async function linkSocialAfterSignIn(
+  link: { provider: 'apple'; identityToken: string; nonce?: string } | { provider: 'google'; credential: string },
+): Promise<boolean> {
+  // An expired Google token gets 401 from /auth/google/connect, and any 401
+  // signs the user out (lib/api.ts): skip tokens that are about to expire.
+  if (jwtSecondsLeft(link.provider === 'apple' ? link.identityToken : link.credential) < 60) return false;
+  try {
+    if (link.provider === 'apple') {
+      await api.post('/auth/apple/connect', { identityToken: link.identityToken, ...(link.nonce ? { nonce: link.nonce } : {}) });
+    } else {
+      await api.post('/auth/google/connect', { credential: link.credential });
+    }
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 /** Google check for the sign-up page: same call as useGoogleSignIn but it
  *  does NOT start a session, so an existing account can be shown to the
  *  user first ("you already have an account") instead of jumping in. */

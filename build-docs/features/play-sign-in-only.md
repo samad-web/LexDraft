@@ -9,7 +9,7 @@ Owner decision 2026-11-17. Supersedes the 2026-11-03 "hide purchase UI" note whe
 
 ## Rule (native = `isNativeApp()` / `Capacitor.isNativePlatform()`)
 - No sign-up, no prices (₹), no buy / pay / upgrade / renew buttons, no checkout, no text or links pointing to paying elsewhere.
-- Allowed: sign in (email + Google), invitations (joining an existing firm or a co-counsel grant is not a purchase), free features, usage info (credits left, plan name, dates).
+- Allowed: sign in (email + Google; Sign in with Apple on iPhone build 4+), invitations (joining an existing firm or a co-counsel grant is not a purchase), free features, usage info (credits left, plan name, dates).
 
 ## Architecture
 - `apps/web/src/lib/play-policy.ts`: `NATIVE_COPY` (every neutral line) + `nativeErrorCopy(code)` (server error code -> neutral line in native, null on web).
@@ -23,7 +23,11 @@ Owner decision 2026-11-17. Supersedes the 2026-11-03 "hide purchase UI" note whe
 | `/onboarding` (needsOnboarding) | `NativeSetupIncompleteView`: "Your account setup isn't complete." + Sign out | OnboardingView |
 | AuthView `?signup=1` | Sign in tab | sign-up tab |
 | AuthView footer links (Create account, Book a demo, Talk to us) | hidden | shown |
-| AuthView Google, no DifAi account | "No DifAi account is linked to this Google account." | Google sign-up flow |
+| AuthView Google, no DifAi account | "No DifAi account uses this Google account. Sign in with the email your DifAi account uses." | Google sign-up flow |
+| AuthView Sign in with Apple (iPhone build 4+), no DifAi account | "No DifAi account uses this Apple ID. Sign in with the email your DifAi account uses." (no Apple on the website / Android) | n/a |
+| AuthView Google / Apple on a password-only email | "Sign in with your password once, and … will be linked." then links after the password sign-in | "connect Google from Settings" |
+| `/app/co-counsel/:id` guest bar | "Shared with you, read-only." | + "choose a plan" + Choose a plan button |
+| `/finish-profile` (OnboardingView profile mode) | no "Plans from ₹699" line, no "Upgrade in Plan & Billing" | unchanged |
 | AuthView email, no account | "No DifAi account uses this email." (no link) | + Create your account |
 | AuthView 402 renewToken / `?reason=` banner | "Your plan isn't active." | plan picker + Pay / renew text |
 | CapExceededModal | usage facts only | + plans / Brief Pack / upgrade line + button |

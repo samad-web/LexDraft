@@ -8,7 +8,14 @@ import { isNativeApp } from './google';
  */
 export const NATIVE_COPY = {
   welcome: 'Sign in with your DifAi account.',
-  noGoogleAccount: 'No DifAi account is linked to this Google account.',
+  // Social sign-in with no DifAi account behind it (App Store 3.1.1: no
+  // sign-up, no "go to the website" in the app; owner 2026-12-29).
+  noGoogleAccount: 'No DifAi account uses this Google account. Sign in with the email your DifAi account uses.',
+  noAppleAccount: 'No DifAi account uses this Apple ID. Sign in with the email your DifAi account uses.',
+  googleLinkRequired: 'This email already has a DifAi password. Sign in with your password once, and Google will be linked.',
+  appleLinkRequired: 'This email already has a DifAi password. Sign in with your password once, and your Apple ID will be linked.',
+  appleLinkAfterSignIn: 'After you sign in, Sign in with Apple will work for this account too.',
+  googleLinkAfterSignIn: 'After you sign in, Sign in with Google will work for this account too.',
   noEmailAccount: 'No DifAi account uses this email.',
   setupIncomplete: 'Your account setup isn’t complete.',
   planInactive: 'Your plan isn’t active.',

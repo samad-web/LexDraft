@@ -99,7 +99,10 @@ describe('gap 2: sign-up and onboarding', () => {
     const auth = src('views/AuthView.tsx');
     expect(auth).toMatch(/if \(isGoogleSignupRequired\(r\)\) \{\s+\/\/[^\n]*\n\s+if \(native\) \{\s+setNoGoogleAccount\(true\);\s+return;/);
     expect(auth).toContain('{NATIVE_COPY.noGoogleAccount}');
-    expect(NATIVE_COPY.noGoogleAccount).toBe('No DifAi account is linked to this Google account.');
+    expect(NATIVE_COPY.noGoogleAccount).toBe('No DifAi account uses this Google account. Sign in with the email your DifAi account uses.');
+    // Sign in with Apple (iPhone): same neutral notice, never a sign-up.
+    expect(auth).toContain('{NATIVE_COPY.noAppleAccount}');
+    expect(NATIVE_COPY.noAppleAccount).toBe('No DifAi account uses this Apple ID. Sign in with the email your DifAi account uses.');
   });
 
   it('AC7: an email with no account says so without a sign-up link in the app', () => {
