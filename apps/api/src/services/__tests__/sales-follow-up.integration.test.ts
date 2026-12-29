@@ -69,7 +69,8 @@ describe('leads list', () => {
     const later = await lead({ name: 'Later', created_at: new Date(now - 5 * HOUR) });
     const hot = await lead({ name: 'Hot', temperature: 'HOT' });
     const fresh = await lead({ name: 'Fresh', stage: 'NEW', last_contact_at: null });
-    const overdue = await lead({ name: 'Overdue', next_follow_up_at: new Date(now - HOUR) });
+    // Due yesterday or earlier in IST (30 h ago), so it is overdue but not also "due today" (which counts overdue ones dated today).
+    const overdue = await lead({ name: 'Overdue', next_follow_up_at: new Date(now - 30 * HOUR) });
     const lost = await lead({ name: 'Gone', stage: 'LOST', lost_reason: 'price' });
     const wa1 = await lead({ name: 'Wrote in', source: 'WHATSAPP', message_opt_in: false });
 

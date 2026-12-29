@@ -55,3 +55,19 @@ where t.id = l.id and l.last_contact_at is distinct from t.at;
 --    change (custom-plan.service); this clears rows already stored.
 update firms set complimentary_ended_at = null
 where complimentary and complimentary_ended_at is not null;
+
+-- 4. Internal / test leads and demo bookings (admin accuracy, part 3): the
+--    owner marks a lead or a demo booking "Internal / test" on its page; it is
+--    then left out of every admin number, like a marked firm. Who and when are
+--    kept next to it. Nothing is marked here: company addresses (difai.in,
+--    sirahdigital.in) and the test lists are left out by the rule in code
+--    (lib/internal-accounts.ts) without a mark.
+alter table crm_leads add column if not exists internal boolean not null default false;
+alter table crm_leads add column if not exists internal_marked_by uuid references users(id) on delete set null;
+alter table crm_leads add column if not exists internal_marked_at timestamptz;
+create index if not exists crm_leads_internal_idx on crm_leads (internal) where internal;
+
+alter table demo_requests add column if not exists internal boolean not null default false;
+alter table demo_requests add column if not exists internal_marked_by uuid references users(id) on delete set null;
+alter table demo_requests add column if not exists internal_marked_at timestamptz;
+create index if not exists demo_requests_internal_idx on demo_requests (internal) where internal;

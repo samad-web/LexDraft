@@ -937,17 +937,21 @@ else { document.getElementById('m').textContent = 'The payment page could not lo
     const [review] = await sql<{ n: number }[]>`
       select count(*)::int n from billing_events e join firms f on f.id = e.firm_id
       where e.kind = 'payment_mismatch' and e.created_at > now() - interval '30 days' and not ${real}`;
+    // The plan each sign-up of the last 30 days picked (the sign-up row stores no
+    // plan: read the firm's). Same sign-ups as the Overview: no free accounts, no
+    // free launch plan, internal left out. 'none' = no plan picked yet.
     const byPlan = await sql<{ plan: string | null; n: number }[]>`
-      select e.plan, count(*)::int n from billing_events e join firms f on f.id = e.firm_id
+      select f.selected_plan as plan, count(distinct f.id)::int n from billing_events e join firms f on f.id = e.firm_id
       where e.kind = 'signup' and e.created_at > now() - interval '30 days' and not ${real}
-      group by e.plan`;
+        and not coalesce(f.complimentary, false) and not coalesce(f.free_plan, false)
+      group by f.selected_plan`;
     return {
       payingFirms: paying?.n ?? 0,
       mrrInr: paying?.mrr ?? 0,
       trialsEndingSoon: trials?.n ?? 0,
       abandonedCheckouts: abandoned?.n ?? 0,
       paymentsToReview: review?.n ?? 0,
-      signupsByPlan: Object.fromEntries(byPlan.map((r) => [r.plan ?? 'unknown', r.n])),
+      signupsByPlan: Object.fromEntries(byPlan.map((r) => [r.plan ?? 'none', r.n])),
       complimentaryFirms: comp?.n ?? 0,
       renewalsDue: renewal?.due ?? 0,
       endedRecently: ended?.n ?? 0,

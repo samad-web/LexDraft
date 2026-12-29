@@ -12,11 +12,12 @@ import { auditService } from './audit.service';
 import { addPeriod } from './billing.service';
 import { invalidatePlanStatusCache } from './plan-status.service';
 import { subscriptionInvoiceService } from './subscription-invoice.service';
+import { eventInfo, eventNote, planLabel as ledgerPlanLabel, rowAmounts, testPaymentLabel } from './admin-billing.service';
 
 import { FREE_NOW, PAID_NOW } from '../lib/paid-now';
 import { dateOnly } from '../lib/date-only';
 import { firmHasUsers } from '../lib/firm-status';
-import { internalFirm, internalLists, paidNowReal } from '../lib/internal-accounts';
+import { internalFirm, internalLists, paidNowReal, realPlanPayment } from '../lib/internal-accounts';
 
 /** A plan that is paid for and still running (what MRR counts). */
 export { PAID_NOW };
@@ -37,7 +38,7 @@ export const firm360Service = {
     // Internal / test firms (lib/internal-accounts) are left out of every row;
     // their number comes back apart so the page can say so.
     // Firms with no users at all are left out too (counted apart, noUserFirms).
-    const [mix, ending, stuck, internal, noUsers] = await Promise.all([
+    const [mix, ending, stuck, internal, noUsers, suspended] = await Promise.all([
       // Free (complimentary) accounts running now (FREE_NOW) get their own row,
       // never mixed into a paid plan's count. Custom (Enterprise) plans count by
       // their stored monthly price (mrr_inr) like any paid plan.
@@ -66,6 +67,7 @@ export const firm360Service = {
         order by f.created_at desc limit 100`,
       sql<{ n: number }[]>`select count(*)::int as n from firms f where f.status = 'active' and ${internalFirm(sql, 'f', lists)}`,
       sql<{ n: number }[]>`select count(*)::int as n from firms f where f.status = 'active' and not ${internalFirm(sql, 'f', lists)} and not ${firmHasUsers(sql)}`,
+      sql<{ n: number }[]>`select count(*)::int as n from firms f where f.status <> 'active' and not ${internalFirm(sql, 'f', lists)} and ${firmHasUsers(sql)}`,
     ]);
     // Firms with no users are left out of the firm counts only; money still counts.
     const mixRows = mix.filter((r) => r.firms > 0 || r.paid > 0 || r.mrr > 0);
@@ -75,6 +77,7 @@ export const firm360Service = {
       arrInr: mrrInr * 12,
       internalFirms: internal[0]?.n ?? 0,
       noUserFirms: noUsers[0]?.n ?? 0,
+      suspendedFirms: suspended[0]?.n ?? 0,
       planMix: mixRows.map((r) => r.comp
         ? { plan: 'complimentary', label: 'Free account (given by DifAi)', firms: r.firms, paidFirms: 0, mrrInr: 0 }
         : { plan: r.free_plan ? 'free_launch' : r.selected_plan ?? 'none', label: !r.free_plan && !r.selected_plan ? 'No plan picked yet' : planName(r.selected_plan, null, r.free_plan), firms: r.firms, paidFirms: r.paid, mrrInr: r.mrr }),
@@ -87,8 +90,8 @@ export const firm360Service = {
   /** Activation funnel (activation-funnel.md): firms by sign-up week (IST,
    *  Monday start), newest first, always `weeks` rows. Internal / test firms
    *  (lib/internal-accounts), free-launch and free (complimentary) firms are
-   *  left out. "Paid" = a real payment (simulated provider 'test' payments
-   *  never count). "First draft" / "active in week 2" count AI drafting
+   *  left out. "Paid" = a real payment (realPlanPayment: more than ₹1, not a
+   *  simulated provider 'test' payment). "First draft" / "active in week 2" count AI drafting
    *  (ai_token_usage, feature 'drafting') as well as saved drafts. Week 2 =
    *  days 7–14 after the first payment, counted only once those days are over
    *  (`week2Due`). */
@@ -104,8 +107,8 @@ export const firm360Service = {
         select f.id, date_trunc('week', f.created_at at time zone 'Asia/Kolkata') as week,
                min(e.created_at) as paid_at, count(e.id)::int as payments
         from firms f
-        left join billing_events e on e.firm_id = f.id and e.kind in ('subscription_active', 'renewed', 'plan_changed')
-          and e.provider <> 'test'
+        -- "Paid" = the one real-payment rule (lib/internal-accounts realPlanPayment): more than ₹1, not provider 'test', not internal.
+        left join billing_events e on e.firm_id = f.id and ${realPlanPayment(sql, 'e', 'f', lists)}
         where f.created_at at time zone 'Asia/Kolkata' >= (select min(start) from wk)
           and not coalesce(f.free_plan, false) and not f.complimentary
           and not ${internalFirm(sql, 'f', lists)}
@@ -145,11 +148,24 @@ export const firm360Service = {
         from billing_events where firm_id = ${firmId}::uuid order by created_at desc limit 100`,
       subscriptionInvoiceService.listForFirm(firmId),
     ]);
+    // Same words and the same one amount (incl. GST) as the billing ledger and
+    // the firm's billing timeline (admin-billing.service).
+    const PAYMENT_KINDS = ['subscription_active', 'renewed', 'plan_changed', 'pack_bought', 'payment_failed', 'on_hold', 'payment_mismatch'];
     return {
-      events: events.map((e) => ({
-        id: e.id, kind: e.kind, plan: e.plan, cycle: e.cycle, provider: e.provider, providerRef: e.provider_ref, note: e.note,
-        amountInr: e.amount_paise != null ? Number(e.amount_paise) / 100 : e.amount_inr, createdAt: e.created_at.toISOString(),
-      })),
+      events: events.map((e) => {
+        const test = testPaymentLabel(e);
+        const isPayment = PAYMENT_KINDS.includes(e.kind);
+        const cycle = e.cycle && e.cycle !== 'one-time' ? (e.cycle === 'annual' ? 'yearly' : e.cycle) : null;
+        return {
+          id: e.id, kind: e.kind, plan: e.plan, cycle: e.cycle, provider: e.provider, providerRef: e.provider_ref, note: eventNote(e.note),
+          amountInr: e.amount_paise != null ? Number(e.amount_paise) / 100 : e.amount_inr, createdAt: e.created_at.toISOString(),
+          label: test ?? eventInfo(e.kind).label,
+          planLabel: [ledgerPlanLabel(e.plan), cycle].filter(Boolean).join(' · ') || null,
+          amountInclGstInr: rowAmounts(e).inclGstInr,
+          isPayment,
+          paidVia: !isPayment ? null : test ? 'Simulated (test)' : e.provider === 'razorpay' ? 'Razorpay' : e.provider === 'manual' || e.provider === 'admin' ? 'Recorded by hand' : e.provider,
+        };
+      }),
       invoices,
     };
   },

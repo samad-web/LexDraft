@@ -68,10 +68,19 @@ describe('buildOverview', () => {
     expect(o.kpis.demos).toEqual({ value: 1, previous: 0 });
     expect(o.kpis.paid).toEqual({ value: 1, previous: 0 });
     expect(o.kpis.revenueInr).toEqual({ value: 699, previous: 0 });
-    expect(o.kpis.conversionRate).toEqual({ value: 0.03, previous: 0.02 });
+    // Sign-up rate: only sign-ups whose browser was tracked as a visitor (1 of 3 here) over visitors.
+    expect(o.kpis.trackedSignups).toEqual({ value: 1, previous: 0 });
+    expect(o.kpis.conversionRate).toEqual({ value: 0.01, previous: 0 });
+    expect(o.signupRateKnown).toBe(true);
     expect(o.kpis.dau).toEqual({ value: 5, previous: 3 });
     expect(o.kpis.mau).toEqual({ value: 14, previous: 10 });
     expect(o.trackingSince).toBe('2026-11-01T00:00:00.000Z');
+  });
+
+  it('the sign-up rate is unknown when the period starts before visit tracking', () => {
+    const o = buildOverview(p, raw({ trackingSince: new Date('2026-12-03T16:34:00Z') }));
+    expect(o.signupRateKnown).toBe(false);
+    expect(buildOverview(p, raw({ trackingSince: null })).signupRateKnown).toBe(false);
   });
 
   it('a series point for every day of the period', () => {
@@ -86,7 +95,9 @@ describe('buildOverview', () => {
     const o = buildOverview(p, raw());
     const search = o.channels.find((c) => c.channel === 'organic_search')!;
     expect(search).toMatchObject({ label: 'Organic search', visitors: 70, signups: 1, paid: 1, revenueInr: 699, previousVisitors: 50, previousSignups: 1 });
-    expect(search.conversionRate).toBeCloseTo(1 / 70, 4);
+    // The Google sign-up came with no tracked visit: not in the rate.
+    expect(search).toMatchObject({ trackedSignups: 0, conversionRate: 0 });
+    expect(o.channels.find((c) => c.channel === 'whatsapp')!.conversionRate).toBeCloseTo(1 / 30, 4);
     expect(o.channels.find((c) => c.channel === 'whatsapp')).toMatchObject({ visitors: 30, signups: 1, leads: 1 });
     expect(o.channels.find((c) => c.channel === 'ai_assistant')).toMatchObject({ visitors: 0, demos: 1 });
     expect(o.channels[0]!.channel).toBe('organic_search');

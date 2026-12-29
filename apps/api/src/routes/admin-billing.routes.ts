@@ -20,6 +20,7 @@ const LedgerQuery = z.object({
   q: z.string().trim().max(120).optional(),
   before: z.string().max(80).optional(),
   limit: z.coerce.number().int().min(1).max(200).optional(),
+  internal: z.literal('show').optional(),
 }).strict();
 
 // Billing events, newest first, with totals for the filtered range.

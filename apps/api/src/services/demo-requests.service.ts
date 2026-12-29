@@ -2,6 +2,8 @@ import { salesHooks } from './sales/pipeline.service';
 import { db } from '../db/client';
 import { logger } from '../logger';
 import { ConflictError, NotFoundError } from '../lib/errors';
+import { internalDemo, internalDemoReason } from '../lib/internal-accounts';
+import { auditService } from './audit.service';
 
 /**
  * demo-requests.service — public capture of "show me the product" submissions
@@ -32,6 +34,12 @@ export interface DemoRequestAdminRow {
   isAdvocate: boolean | null;
   phoneVerified: boolean;
   meetUrl: string | null;
+  /** Internal / test booking (lib/internal-accounts internalDemo): marked by hand or a company / test address. */
+  internal: boolean;
+  /** Marked by hand (demo_requests.internal); false when only the rule makes it internal. */
+  internalMarked: boolean;
+  /** 'marked' | 'company_email' | 'test_list' | 'account', null when not internal. */
+  internalReason: string | null;
 }
 
 interface AdminRow {
@@ -51,6 +59,9 @@ interface AdminRow {
   is_advocate: boolean | null;
   phone_verified: boolean;
   meet_url: string | null;
+  internal?: boolean;
+  internal_marked?: boolean;
+  internal_reason?: string | null;
 }
 
 const iso = (d: string | Date | null) => (d instanceof Date ? d.toISOString() : d);
@@ -73,8 +84,18 @@ function fromAdminRow(r: AdminRow): DemoRequestAdminRow {
     isAdvocate: r.is_advocate,
     phoneVerified: r.phone_verified,
     meetUrl: r.meet_url,
+    internal: !!r.internal,
+    internalMarked: !!r.internal_marked,
+    internalReason: r.internal_reason ?? null,
   };
 }
+
+/** The admin list columns, on `demo_requests d`. */
+const adminColumns = (sql: NonNullable<ReturnType<typeof db>>) => sql`
+  d.id, d.submitted_at, d.name, d.email, d.firm_name, d.phone,
+  d.preferred_time, d.message, d.demo_type, d.status,
+  d.scheduled_at, d.city, d.practice_size, d.is_advocate, d.phone_verified, d.meet_url,
+  ${internalDemo(sql, 'd')} as internal, coalesce(d.internal, false) as internal_marked, ${internalDemoReason(sql, 'd')} as internal_reason`;
 
 export interface DemoRequestInput {
   name: string;
@@ -163,14 +184,28 @@ export const demoRequestsService = {
     const sql = db();
     if (!sql) return [];
     const rows = await sql<AdminRow[]>`
-      select id, submitted_at, name, email, firm_name, phone,
-             preferred_time, message, demo_type, status,
-             scheduled_at, city, practice_size, is_advocate, phone_verified, meet_url
-        from demo_requests
-       order by submitted_at desc
+      select ${adminColumns(sql)}
+        from demo_requests d
+       order by d.submitted_at desc
        limit ${limit}
     `;
     return rows.map(fromAdminRow);
+  },
+
+  /** Mark / unmark a booking "Internal / test": left out of every admin number.
+   *  Superadmin only; audited demo.internal with the value before. */
+  async setInternal(id: string, internal: boolean, actor: { id: string; email: string }): Promise<DemoRequestAdminRow> {
+    const sql = db();
+    if (!sql) throw new Error('DATABASE_URL not configured');
+    const [before] = await sql<{ internal: boolean }[]>`select coalesce(internal, false) as internal from demo_requests where id = ${id}::uuid`;
+    if (!before) throw new NotFoundError('Demo request not found');
+    await sql`update demo_requests set internal = ${internal}, internal_marked_by = ${actor.id}::uuid, internal_marked_at = now() where id = ${id}::uuid`;
+    await auditService.write({
+      actorUserId: actor.id, actorEmail: actor.email, action: 'demo.internal', targetType: 'demo_request', targetId: id,
+      payload: { internal, before: before.internal },
+    });
+    const [row] = await sql<AdminRow[]>`select ${adminColumns(sql)} from demo_requests d where d.id = ${id}::uuid`;
+    return fromAdminRow(row!);
   },
 
   /** Sales moves a request along: new -> contacted -> demoed -> won | lost. */
@@ -178,11 +213,8 @@ export const demoRequestsService = {
     const sql = db();
     if (!sql) throw new Error('DATABASE_URL not configured');
     const rows = await sql<AdminRow[]>`
-      update demo_requests set status = ${status}
-       where id = ${id}::uuid
-      returning id, submitted_at, name, email, firm_name, phone,
-                preferred_time, message, demo_type, status,
-                scheduled_at, city, practice_size, is_advocate, phone_verified, meet_url
+      with u as (update demo_requests set status = ${status} where id = ${id}::uuid returning *)
+      select ${adminColumns(sql)} from u d
     `.catch((err: { code?: string }) => {
       // Re-opening a 'lost' booking whose time someone else has since taken.
       if (err?.code === '23505') throw new ConflictError('Someone else has booked that time since. Leave this one as Lost.');

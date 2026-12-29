@@ -33,6 +33,8 @@ export interface BillingActivityQuery {
   /** Cursor: the `next` of the previous page. */
   before?: string;
   limit?: number;
+  /** 'show': internal / test accounts' rows too (hidden by default, like the counts). */
+  internal?: 'show';
 }
 
 /** One billing event, newest first. */
@@ -40,8 +42,9 @@ export interface AdminBillingActivityRow {
   id: string;
   kind: string;
   step: BillingStep;
-  /** paid | failed | review | checkout | signup | ended | free | info */
-  status: 'paid' | 'failed' | 'review' | 'checkout' | 'signup' | 'ended' | 'free' | 'info';
+  /** paid | failed | review | checkout | signup | ended | free | info, and test: a simulated
+   *  (provider 'test' or ₹0) or ₹1 test payment, never "Paid". */
+  status: 'paid' | 'failed' | 'review' | 'checkout' | 'signup' | 'ended' | 'free' | 'info' | 'test';
   label: string;
   plan: string | null;
   planLabel: string | null;
@@ -95,6 +98,8 @@ export interface BillingTotals {
    *  internal / test accounts left out, and "paid" = real money (not a
    *  simulated test payment, not ₹1 or less). */
   counts: Record<'paid' | 'failed' | 'review' | 'checkout' | 'signup' | 'ended' | 'free', number>;
+  /** Rows of internal / test accounts hidden from the list (0 when they are shown). Optional for older API builds. */
+  hiddenInternal?: number;
 }
 
 export interface AdminBillingActivityPage {

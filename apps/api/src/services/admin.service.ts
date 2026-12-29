@@ -38,7 +38,9 @@ import { assertSuperadminRemovable, dropSuperadminCache } from './superadmin.ser
 import { loadFreePlanSwitches } from './permissions.service';
 import { storageUsageService } from './storage-usage.service';
 import { FREE_PLAN_ENDS_AT, FREE_PLAN_SWITCHES, FREE_STORAGE_LIMIT_BYTES, type FreePlanSwitch } from '../lib/free-plan';
-import { internalFirm, internalFirmReason, internalLists, internalUser } from '../lib/internal-accounts';
+import { internalFirm, internalFirmReason, internalLists, internalUser, internalUserReason, realMoney } from '../lib/internal-accounts';
+import { firmLastActive, userLastActive } from '../lib/last-active';
+import { auditNamesService } from './audit-names.service';
 import { dateOnly } from '../lib/date-only';
 import { cameFromText, channelOfCameFrom } from '../lib/traffic-channel';
 import { firmCustomerStatus, firmHasUsers, firmOwnerJoin, firmStatusColumns } from '../lib/firm-status';
@@ -267,6 +269,14 @@ function rowToBranding(r: BrandingRow | undefined, fallbackName: string): FirmBr
   };
 }
 
+/** listUsers only: internal, last activity and the firm status inputs (lib/firm-status). */
+interface ListUserExtras {
+  internal: boolean; internal_reason: string | null; last_active_at: Date | null;
+  firm_status: string | null; mrr_inr: number | null; custom_plan_name: string | null; firm_internal: boolean;
+  complimentary: boolean | null; complimentary_until: Date | null; complimentary_ended_at: Date | null; complimentary_note: string | null;
+  user_count: number | null; owner_onboarded_at: Date | null; payment_problem: boolean | null; firm_created_at?: Date | null;
+}
+
 function rowToUserSummary(r: UserRow): AdminUserSummary {
   return {
     id: r.id,
@@ -329,12 +339,21 @@ function withDefaults(rows: FlagRow[]): FeatureFlag[] {
  *  money paid (GST invoices, before GST), drafts, last activity and the lead. */
 async function customerSummary(sql: NonNullable<ReturnType<typeof db>>, f: FirmRow): Promise<FirmCustomerSummary> {
   const [row] = await sql<{ came_from: CameFrom | null; last_active: Date | null; paid_paise: string | number; invoices: number;
-    drafts: number; lead_id: string | null }[]>`
+    uninvoiced: number; drafts: number; lead_id: string | null }[]>`
     select (select u.came_from from users u where u.id = ${f.owner_id ?? null}::uuid) as came_from,
-           (select max(u.last_seen_at) from users u where u.firm_id = ${f.id}::uuid) as last_active,
+           -- Latest sign-in, AI use or active day of any member (lib/last-active: tracking started 29 Dec 2026).
+           (select ${firmLastActive(sql, 'lf')} from firms lf where lf.id = ${f.id}::uuid) as last_active,
            (select coalesce(sum(i.taxable_paise), 0) from subscription_invoices i where i.firm_id = ${f.id}::uuid) as paid_paise,
            (select count(*) from subscription_invoices i where i.firm_id = ${f.id}::uuid)::int as invoices,
-           (select count(*) from drafts d where d.firm_id = ${f.id}::uuid and d.deleted_at is null)::int as drafts,
+           -- Real payments (not test, more than ₹1) with no GST invoice for their payment id, so "Paid in total"
+           -- never reads "Nothing yet" next to a paid row in Payments & invoices.
+           (select count(*) from billing_events e where e.firm_id = ${f.id}::uuid
+              and e.kind in ('subscription_active', 'renewed', 'plan_changed', 'pack_bought') and ${realMoney(sql, 'e')}
+              and not exists (select 1 from subscription_invoices ui where ui.razorpay_payment_id = e.provider_ref))::int as uninvoiced,
+           -- AI drafts: AI drafting requests (ai_token_usage feature 'drafting', one row a request; no request id is
+           -- stored), or saved drafts when there are more of those (the weekly funnel's "first draft" reads both).
+           greatest((select count(*) from drafts d where d.firm_id = ${f.id}::uuid and d.deleted_at is null),
+                    (select count(*) from ai_token_usage t where t.firm_id = ${f.id}::uuid and t.feature = 'drafting'))::int as drafts,
            (select l.id from crm_leads l where l.firm_id = ${f.id}::uuid or (${f.owner_id ?? null}::uuid is not null and l.user_id = ${f.owner_id ?? null}::uuid)
              order by l.created_at desc limit 1) as lead_id`;
   const came = cameFromText(storedCameFrom(row?.came_from ?? null));
@@ -347,6 +366,7 @@ async function customerSummary(sql: NonNullable<ReturnType<typeof db>>, f: FirmR
     lastActiveAt: row?.last_active ? row.last_active.toISOString() : null,
     paidTotalExGstInr: Math.round(Number(row?.paid_paise ?? 0)) / 100,
     invoices: row?.invoices ?? 0,
+    paymentsWithoutInvoice: row?.uninvoiced ?? 0,
     nextRenewal: paying ? dateOnly(f.renews_at) : null,
     aiDrafts: row?.drafts ?? 0,
     leadId: row?.lead_id ?? null,
@@ -410,7 +430,7 @@ export const adminService = {
         where u.firm_id = ${id}::uuid
         order by u.created_at asc
       `,
-      auditService.recentForFirm(id, 20),
+      auditService.recentForFirm(id, 20).then((e) => auditNamesService.decorate(e)),
       customerSummary(sql, firm),
     ]);
 
@@ -726,7 +746,8 @@ export const adminService = {
   async listUsers(filter: { firmId?: string | null; status?: UserStatus; q?: string } = {}): Promise<AdminUserSummary[]> {
     const sql = db();
     if (!sql) return [];
-    const rows = await sql<UserRow[]>`
+    const lists = internalLists();
+    const rows = await sql<(UserRow & ListUserExtras)[]>`
       select u.id, u.name, u.email, u.role, u.is_superadmin, u.firm_id,
              f.name as firm_name, u.status, u.created_at, u.last_seen_at,
              u.phone, u.phone_verified_at, u.google_sub,
@@ -737,9 +758,15 @@ export const adminService = {
              u.id_document_type, u.id_document_number, (u.id_document_key is not null) as has_id_document,
              u.bar_council, u.bar_verification_status,
              u.gstin, u.address_line, u.pincode,
-             (u.totp_secret is not null) as mfa_enrolled, u.sales_role
+             (u.totp_secret is not null) as mfa_enrolled, u.sales_role,
+             ${internalUser(sql, 'u', lists)} as internal, ${internalUserReason(sql, 'u', lists)} as internal_reason,
+             ${userLastActive(sql, 'u')} as last_active_at,
+             -- The firm's one status (lib/firm-status), for the Plan column.
+             f.status as firm_status, f.created_at as firm_created_at, f.mrr_inr, f.custom_plan_name, ${internalFirm(sql, 'f', lists)} as firm_internal,
+             ${firmStatusColumns(sql)}
       from users u
       left join firms f on f.id = u.firm_id
+      ${firmOwnerJoin(sql)}
       where (${filter.firmId ?? null}::uuid is null or u.firm_id = ${filter.firmId ?? null}::uuid)
         and (${filter.status ?? null}::user_status is null or u.status = ${filter.status ?? null}::user_status)
         and (
@@ -752,12 +779,27 @@ export const adminService = {
       limit 500
     `;
     const storage = await storageUsageService.bytesByFirm();
-    return rows.map((r) => ({
-      ...rowToUserSummary(r),
-      storageBytes: r.firm_id ? storage.get(r.firm_id) ?? 0 : 0,
-      storageLimitBytes: r.free_plan ? FREE_STORAGE_LIMIT_BYTES : null,
-      mfaEnrolled: r.mfa_enrolled === true,
-    }));
+    return rows.map((r) => {
+      const st = r.firm_id ? firmCustomerStatus({
+        internal: !!r.firm_internal, user_count: r.user_count ?? 0, status: r.firm_status ?? null, plan_status: r.plan_status ?? null,
+        free_plan: r.free_plan ?? null, complimentary: r.complimentary ?? null, complimentary_until: r.complimentary_until ?? null,
+        complimentary_ended_at: r.complimentary_ended_at ?? null, complimentary_note: r.complimentary_note ?? null,
+        renews_at: r.renews_at ?? null, mrr_inr: r.mrr_inr ?? null, trial_ends_at: r.trial_ends_at ?? null,
+        owner_onboarded_at: r.owner_onboarded_at ?? null, created_at: r.firm_created_at ?? r.created_at, payment_problem: r.payment_problem ?? false,
+      }) : null;
+      return {
+        ...rowToUserSummary(r),
+        storageBytes: r.firm_id ? storage.get(r.firm_id) ?? 0 : 0,
+        storageLimitBytes: r.free_plan ? FREE_STORAGE_LIMIT_BYTES : null,
+        mfaEnrolled: r.mfa_enrolled === true,
+        internal: !!r.internal,
+        internalReason: (r.internal_reason ?? null) as AdminUserSummary['internalReason'],
+        lastActiveAt: r.last_active_at ? r.last_active_at.toISOString() : null,
+        firmStatus: st?.status ?? null,
+        firmStatusLabel: st?.label ?? null,
+        planName: r.firm_id ? planName(r.selected_plan ?? null, r.custom_plan_name ?? null, r.free_plan ?? null) : null,
+      };
+    });
   },
 
   // ---- free launch plan switches -------------------------------------------
@@ -944,11 +986,12 @@ export const adminService = {
     const l = internalLists();
     // Firms with no users at all are left out of the firm totals (counted apart).
     const [firmCounts, userCounts, mrr, cases, recentAudit, aiUsage] = await Promise.all([
-      sql<Array<{ total: number; active: number; suspended: number; no_users: number }>>`
+      sql<Array<{ total: number; active: number; suspended: number; no_users: number; internal: number }>>`
         select (count(*) filter (where ${firmHasUsers(sql)}))::int as total,
                count(*) filter (where f.status = 'active' and ${firmHasUsers(sql)})::int as active,
                count(*) filter (where f.status = 'suspended' and ${firmHasUsers(sql)})::int as suspended,
-               (count(*) filter (where not ${firmHasUsers(sql)}))::int as no_users
+               (count(*) filter (where not ${firmHasUsers(sql)}))::int as no_users,
+               (select count(*) from firms fi where ${internalFirm(sql, 'fi', l)})::int as internal
         from firms f where not ${internalFirm(sql, 'f', l)}
       `,
       sql<Array<{ total: number; active: number; superadmins: number }>>`
@@ -963,12 +1006,14 @@ export const adminService = {
       // Matters that are not deleted, in real customers' firms.
       sql<Array<{ cases: number }>>`select count(*)::int as cases from cases c join firms f on f.id = c.firm_id
         where c.deleted_at is null and not ${internalFirm(sql, 'f', l)}`,
-      auditService.list({ limit: 10 }),
+      // With names (firm / user / template), like the Audit log page.
+      auditService.list({ limit: 10 }).then((e) => auditNamesService.decorate(e)),
       aiUsageReportService.summary(aiStart, aiEnd),
     ]);
     return {
       firms: { total: firmCounts[0]?.total ?? 0, active: firmCounts[0]?.active ?? 0, suspended: firmCounts[0]?.suspended ?? 0 },
       noUserFirms: firmCounts[0]?.no_users ?? 0,
+      internalFirms: firmCounts[0]?.internal ?? 0,
       users: userCounts[0] ?? { total: 0, active: 0, superadmins: 0 },
       mrrInr: mrr[0]?.mrr ?? 0,
       caseCount: cases[0]?.cases ?? 0,

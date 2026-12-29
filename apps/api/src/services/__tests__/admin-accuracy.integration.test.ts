@@ -18,7 +18,11 @@ import { adminAnalyticsService } from '../admin-analytics.service';
 import { adminBillingService } from '../admin-billing.service';
 import { adminCommandService } from '../admin-command.service';
 import { adminService } from '../admin.service';
-import { internalUser } from '../../lib/internal-accounts';
+import { internalDemo, internalLead, internalUser, realPlanPayment } from '../../lib/internal-accounts';
+import { userLastActive, firmLastActive } from '../../lib/last-active';
+import { leadNotContacted, personContactActivity } from '../../lib/sales/person-contact';
+import { getBoard, listLeads, logContact, setLeadInternal } from '../sales/pipeline.service';
+import { demoRequestsService } from '../demo-requests.service';
 import { billingService } from '../billing.service';
 import { firm360Service } from '../firm360.service';
 import { evaluatePlanState, getPlanState, invalidatePlanStatusCache } from '../plan-status.service';
@@ -255,7 +259,7 @@ describe('DifAi sales staff and firms with no users (admin polish)', () => {
     expect(list.get(paying.firmId)).toMatchObject({ customerStatus: 'paying', customerStatusLabel: 'Paying' });
     expect(list.get(paying.firmId)!.customerStatusUntil).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect(list.get(comp.id)).toMatchObject({ customerStatus: 'free', customerStatusLabel: 'Free account · Partner account', ownerName: 'Partner Owner', ownerEmail: owner.email });
-    expect(list.get(unpaid.id)).toMatchObject({ customerStatus: 'unpaid', customerStatusLabel: 'Signed up, not paid' });
+    expect(list.get(unpaid.id)).toMatchObject({ customerStatus: 'unpaid', customerStatusLabel: 'Never paid' });
     const detail = await adminService.getFirm(comp.id);
     expect(detail).toMatchObject({ customerStatus: 'free', customer: { complimentaryNote: 'Partner account', invoices: 0, nextRenewal: null } });
   });
@@ -304,6 +308,194 @@ describe('"Make free" (H47) and the plan form', () => {
     expect(await read()).toBe('2027-01-18');
     await adminService.updatePlan(f.firmId, { renewsAt: '2027-03-10' }, admin);
     expect(await read()).toBe('2027-03-10');
+  });
+});
+
+describe('"Leads nobody has contacted" (lib/sales/person-contact)', () => {
+  const phone = () => `+9193${String(10_000_000 + Math.floor(Math.random() * 89_999_999)).slice(0, 8)}`;
+  const lead = async (o: { stage?: string; ageHours?: number; lastContact?: Date | null; email?: string | null; userId?: string | null } = {}) => {
+    const [l] = await sql()<{ id: string }[]>`
+      insert into crm_leads (name, phone, email, source, stage, user_id, last_contact_at, created_at)
+      values (${`NC ${uniq()}`}, ${phone()}, ${o.email ?? null}, 'WHATSAPP', ${o.stage ?? 'NEW'}, ${o.userId ?? null},
+              ${o.lastContact ?? null}, ${new Date(Date.now() - (o.ageHours ?? 48) * 3600_000)})
+      returning id`;
+    return l!.id;
+  };
+  const counts = async () => {
+    const cc = await adminCommandService.overview();
+    return { bucket: cc.buckets.find((b) => b.key === 'leads_uncontacted')!.count, waiting: cc.responseTime?.waiting ?? 0 };
+  };
+
+  it('an open lead (PLAN_CHOSEN too) over 24 h old with no contact by a person; a no-answer call does not count', async () => {
+    const before = await counts();
+    const planChosen = await lead({ stage: 'PLAN_CHOSEN' });
+    const noAnswer = await lead();
+    await logContact(noAnswer, '', admin.id, { outcome: 'no_answer' });
+    const spoke = await lead();
+    await logContact(spoke, '', admin.id, { outcome: 'spoke' });
+    const young = await lead({ ageHours: 2 });
+    const lost = await lead({ stage: 'LOST' });
+    const after = await counts();
+    expect(after.bucket - before.bucket).toBe(2); // PLAN_CHOSEN and the no-answer call
+    expect(after.waiting - before.waiting).toBe(2); // the response-time "waiting" is the same rule
+    // The Leads list with ?contact=none shows the same leads.
+    const list = await listLeads({ stage: 'all', contact: 'none', pageSize: 200 }, admin.id);
+    const ids = new Set(list.leads.map((l) => l.id));
+    expect([planChosen, noAnswer, spoke, young, lost].map((id) => ids.has(id))).toEqual([true, true, false, false, false]);
+    // SQL rule and the person-contact helper, row by row.
+    const rows = await sql()<{ id: string; nc: boolean }[]>`
+      select l.id, ${leadNotContacted(sql() as never, 'l')} as nc from crm_leads l where l.id = any(${[planChosen, noAnswer, spoke, young, lost]}::uuid[])`;
+    expect(new Map(rows.map((r) => [r.id, r.nc]))).toEqual(new Map([[planChosen, true], [noAnswer, true], [spoke, false], [young, false], [lost, false]]));
+    const acts = await sql()<{ title: string; c: boolean }[]>`
+      select a.title, ${personContactActivity(sql() as never, 'a')} as c from crm_activities a
+      where a.lead_id = any(${[noAnswer, spoke]}::uuid[]) and a.type = 'CALL' order by a.title`;
+    expect(acts).toEqual([{ title: 'Call: No answer', c: false }, { title: 'Call: Spoke to them', c: true }]);
+  });
+});
+
+describe('internal leads and demo bookings', () => {
+  const phone = () => `+9192${String(10_000_000 + Math.floor(Math.random() * 89_999_999)).slice(0, 8)}`;
+  const lead = async (o: { email?: string | null; demoId?: string | null } = {}) => {
+    const [l] = await sql()<{ id: string }[]>`
+      insert into crm_leads (name, phone, email, source, stage, demo_request_id, created_at)
+      values (${`IL ${uniq()}`}, ${phone()}, ${o.email ?? null}, 'WHATSAPP', 'NEW', ${o.demoId ?? null}, ${new Date(Date.now() - 2 * DAY)})
+      returning id`;
+    return l!.id;
+  };
+  const demo = async (email: string) => {
+    const [d] = await sql()<{ id: string }[]>`
+      insert into demo_requests (name, email, demo_type, scheduled_at, status)
+      values ('Demo person', ${email}, 'schedule', now() + interval '2 days', 'new') returning id`;
+    return d!.id;
+  };
+  const flags = async (table: 'crm_leads' | 'demo_requests', ids: string[]) => {
+    const rows = table === 'crm_leads'
+      ? await sql()<{ id: string; i: boolean }[]>`select l.id, ${internalLead(sql() as never, 'l')} as i from crm_leads l where l.id = any(${ids}::uuid[])`
+      : await sql()<{ id: string; i: boolean }[]>`select d.id, ${internalDemo(sql() as never, 'd')} as i from demo_requests d where d.id = any(${ids}::uuid[])`;
+    const m = new Map(rows.map((r) => [r.id, r.i]));
+    return ids.map((id) => m.get(id));
+  };
+
+  it('by company domain (difai.in, sirahdigital.in, sub-domains) and by the flag; a look-alike domain is not internal', async () => {
+    const dReal = await demo(`client-${uniq()}@example.test`);
+    const dCompany = await demo(`qa-${uniq()}@difai.in`);
+    const dSirah = await demo(`ops-${uniq()}@mail.sirahdigital.in`);
+    const dLookAlike = await demo(`x-${uniq()}@notdifai.in`);
+    expect(await flags('demo_requests', [dReal, dCompany, dSirah, dLookAlike])).toEqual([false, true, true, false]);
+
+    const lReal = await lead({ email: `client-${uniq()}@example.test` });
+    const lCompany = await lead({ email: `Sales-${uniq()}@DifAi.in` });
+    const lViaDemo = await lead({ demoId: dCompany });
+    expect(await flags('crm_leads', [lReal, lCompany, lViaDemo])).toEqual([false, true, true]);
+
+    // By the flag, audited, with the reason "marked"; unmarking puts it back.
+    const before = await demoRequestsService.setInternal(dReal, true, admin);
+    expect(before).toMatchObject({ internal: true, internalMarked: true, internalReason: 'marked' });
+    await setLeadInternal(lReal, true, admin);
+    expect(await flags('demo_requests', [dReal])).toEqual([true]);
+    expect(await flags('crm_leads', [lReal])).toEqual([true]);
+    const audits = await sql()<{ action: string; target_type: string }[]>`
+      select action, target_type from audit_log where target_id = any(${[dReal, lReal]}::uuid[]) order by action`;
+    expect(audits).toEqual([{ action: 'demo.internal', target_type: 'demo_request' }, { action: 'lead.internal', target_type: 'lead' }]);
+    await demoRequestsService.setInternal(dReal, false, admin);
+    await setLeadInternal(lReal, false, admin);
+    expect(await flags('demo_requests', [dReal])).toEqual([false]);
+    expect(await flags('crm_leads', [lReal])).toEqual([false]);
+    // The admin list says why.
+    const list = new Map((await demoRequestsService.list(500)).map((d) => [d.id, d]));
+    expect(list.get(dCompany)).toMatchObject({ internal: true, internalMarked: false, internalReason: 'company_email' });
+    expect(list.get(dReal)).toMatchObject({ internal: false, internalReason: null });
+  });
+
+  it('internal demo bookings add nothing to the "Demos" bucket or the analytics demo count', async () => {
+    const today = istToday();
+    const read = async () => {
+      const [cc, an] = await Promise.all([
+        adminCommandService.overview(),
+        adminAnalyticsService.overview(parsePeriod({ from: today, to: today }, today)),
+      ]);
+      return { bucket: cc.buckets.find((b) => b.key === 'demos')!.count, demos: an.kpis.demos.value };
+    };
+    const before = await read();
+    await demo(`qa-${uniq()}@difai.in`);
+    const marked = await demo(`client-${uniq()}@example.test`);
+    await sql()`update demo_requests set internal = true where id = ${marked}::uuid`;
+    await demo(`client-${uniq()}@example.test`);
+    const after = await read();
+    expect(after.bucket - before.bucket).toBe(1);
+    expect(after.demos - before.demos).toBe(1);
+  });
+
+  it('the board and the Leads list leave internal leads out of cards and counts unless "Show internal" is on', async () => {
+    const boardNew = async (showInternal?: boolean) => (await getBoard({ showInternal })).find((c) => c.stage === 'NEW')!;
+    const listOpen = (internal?: 'show') => listLeads({ stage: 'open', pageSize: 200, internal }, admin.id);
+    const [b0, bi0, l0, li0] = await Promise.all([boardNew(), boardNew(true), listOpen(), listOpen('show')]);
+    const real = await lead({ email: `client-${uniq()}@example.test` });
+    const company = await lead({ email: `qa-${uniq()}@sirahdigital.in` });
+    const marked = await lead();
+    await setLeadInternal(marked, true, admin);
+    const [b1, bi1, l1, li1] = await Promise.all([boardNew(), boardNew(true), listOpen(), listOpen('show')]);
+    expect(b1.count - b0.count).toBe(1);
+    expect(bi1.count - bi0.count).toBe(3);
+    expect(l1.total - l0.total).toBe(1);
+    expect(l1.counts.new - l0.counts.new).toBe(1);
+    expect((l1.hiddenInternal ?? 0) - (l0.hiddenInternal ?? 0)).toBe(2);
+    expect(li1.total - li0.total).toBe(3);
+    expect(l1.leads.some((l) => l.id === company || l.id === marked)).toBe(false);
+    expect(li1.leads.find((l) => l.id === company)).toMatchObject({ internal: true });
+    expect(l1.leads.find((l) => l.id === real)?.internal).toBeFalsy(); // the badge field is only set on internal rows
+  });
+});
+
+describe('real payment helper (lib/internal-accounts realPlanPayment)', () => {
+  it('a plan payment with real money, by a real firm; never ₹1, provider "test", a top-up kind or an internal firm', async () => {
+    const real = await payingFirm('real');
+    const marked = await payingFirm('marked');
+    await payment(real.firmId);                                   // real
+    await payment(real.firmId, { paise: 100 });                   // ₹1 test code
+    await payment(real.firmId, { provider: 'test', paise: 82_482 }); // simulated
+    await payment(real.firmId, { kind: 'pack_bought' });          // not a plan payment
+    await payment(real.firmId, { kind: 'renewed' });              // real renewal
+    await payment(marked.firmId);                                 // internal firm
+    const rows = await sql()<{ firm_id: string; kind: string; provider: string; amount_paise: number; real: boolean }[]>`
+      select e.firm_id, e.kind, e.provider, e.amount_paise, ${realPlanPayment(sql() as never, 'e', 'f')} as real
+      from billing_events e join firms f on f.id = e.firm_id
+      where e.firm_id = any(${[real.firmId, marked.firmId]}::uuid[]) order by e.created_at, e.id`;
+    const realOnes = rows.filter((r) => r.real);
+    expect(realOnes.map((r) => [r.firm_id, r.kind, Number(r.amount_paise)])).toEqual([
+      [real.firmId, 'subscription_active', 82_482], [real.firmId, 'renewed', 82_482],
+    ]);
+    expect(rows.length).toBe(6);
+  });
+});
+
+describe('last active (lib/last-active)', () => {
+  it('the latest of sign-in, AI use and an activity day; null when nothing is recorded', async () => {
+    const f = await seedFirm(`Acc active ${uniq()}`, 'Solo');
+    const seen = await seedUser(f.id);
+    const ai = await seedUser(f.id);
+    const day = await seedUser(f.id);
+    const none = await seedUser(f.id);
+    const t0 = new Date(Date.now() - 10 * DAY);
+    const t1 = new Date(Date.now() - 3 * DAY);
+    await sql()`update users set last_seen_at = ${t0} where id = any(${[seen.id, ai.id, day.id]}::uuid[])`;
+    await sql()`update users set last_seen_at = null where id = ${none.id}::uuid`;
+    await sql()`insert into ai_token_usage (firm_id, user_id, feature, tokens_in, tokens_out, created_at) values (${f.id}::uuid, ${ai.id}::uuid, 'drafting', 1, 1, ${t1})`;
+    await sql()`insert into user_activity_days (user_id, day, platform) values (${day.id}::uuid, '2026-12-29', 'web')`;
+    const rows = await sql()<{ id: string; at: Date | null }[]>`
+      select u.id, ${userLastActive(sql() as never, 'u')} as at from users u where u.id = any(${[seen.id, ai.id, day.id, none.id]}::uuid[])`;
+    const at = new Map(rows.map((r) => [r.id, r.at?.getTime() ?? null]));
+    expect(at.get(seen.id)).toBe(t0.getTime());
+    expect(at.get(ai.id)).toBe(t1.getTime());
+    // An activity day is midnight IST of that day.
+    expect(at.get(day.id)).toBe(Math.max(t0.getTime(), Date.parse('2026-12-28T18:30:00Z')));
+    expect(at.get(none.id)).toBeNull();
+    const [firm] = await sql()<{ at: Date }[]>`select ${firmLastActive(sql() as never, 'f')} as at from firms f where f.id = ${f.id}::uuid`;
+    expect(firm!.at.getTime()).toBe(Math.max(t1.getTime(), Date.parse('2026-12-28T18:30:00Z')));
+    // The Users list reads the same rule.
+    const users = new Map((await adminService.listUsers({})).map((u) => [u.id, u]));
+    expect(users.get(ai.id)?.lastActiveAt ? Date.parse(users.get(ai.id)!.lastActiveAt!) : null).toBe(t1.getTime());
+    expect(users.get(none.id)?.lastActiveAt ?? null).toBeNull();
   });
 });
 

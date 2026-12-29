@@ -191,6 +191,10 @@ export interface SalesLeadListQuery {
   assigned?: string;
   followUp?: 'overdue' | 'today' | 'due' | 'none';
   optIn?: 'yes' | 'no';
+  /** 'none': open leads over 24 hours old that nobody at DifAi has contacted (the Overview bucket rule). */
+  contact?: 'none';
+  /** 'show': internal / test leads too (hidden, and left out of the total and counts, by default). */
+  internal?: 'show';
   sort?: SalesLeadSort;
   page?: number;
   pageSize?: number;
@@ -204,6 +208,8 @@ export interface SalesLeadList {
   pageSize: number;
   /** Over the filtered leads, before the follow-up filter: for the quick chips. */
   counts: { overdue: number; today: number; hot: number; new: number };
+  /** Internal / test leads matching the filters that are hidden (0 when "Show internal" is on). */
+  hiddenInternal?: number;
 }
 
 /** A template or text filled in for one lead, and whether it can be sent now. */
@@ -256,8 +262,14 @@ export interface SalesLeadOrigin {
   firstSeen: string | null;
 }
 
+/** Why a lead is left out of the admin numbers: marked by hand, linked to an internal account,
+ *  a company address (difai.in, sirahdigital.in), on the test lists, or booked through an internal demo. */
+export type SalesLeadInternalReason = 'marked' | 'account' | 'company_email' | 'test_list' | 'demo';
+
 export interface SalesLeadDetail {
   lead: SalesLead;
+  /** Internal / test (left out of every admin number). Optional for older API builds. */
+  internal?: { internal: boolean; marked: boolean; reason: SalesLeadInternalReason | null };
   origin: SalesLeadOrigin | null;
   activities: SalesActivity[];
   messages: SalesMessage[];

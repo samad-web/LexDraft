@@ -25,7 +25,7 @@ import { CHANNELS, CHANNEL_LABELS, channelOfCameFrom, sourceName } from '../lib/
 import { cleanPath } from '../lib/track-beacon';
 import { storedCameFrom } from '../lib/came-from';
 import { addDays, periodOfInstant, type Period } from '../lib/analytics-period';
-import { internalContact, internalFirm, internalLead, internalLists, internalUser } from '../lib/internal-accounts';
+import { internalDemo, internalFirm, internalLead, internalLists, internalUser, realPlanPayment } from '../lib/internal-accounts';
 
 // ---- raw rows ------------------------------------------------------------------
 
@@ -75,6 +75,8 @@ export interface OverviewRaw {
   activeByPlatform: { key: string; n: number }[];
   activeByDevice: { key: string; n: number }[];
   trackingSince: Date | null;
+  /** First signed-in day recorded in user_activity_days (activity tracking start). */
+  activitySince?: string | null;
 }
 
 // ---- attribution ---------------------------------------------------------------
@@ -164,9 +166,13 @@ export function buildOverview(p: Period, raw: OverviewRaw): AdminAnalyticsOvervi
   const pc = (kind: PersonKind) => metric(count('cur', kind), compare ? count('prev', kind) : null);
 
   const visitors = cur?.visitors ?? 0;
-  const signups = count('cur', 'signup');
   const prevVisitors = prevTracked ? prev?.visitors ?? 0 : null;
-  const prevSignups = compare ? count('prev', 'signup') : null;
+  // Sign-up rate: only sign-ups whose browser was tracked as a visitor (came_from.vid
+  // matches a tracked visit) over visitors; unknown when the period starts before tracking.
+  const tracked = (x: (typeof people)[number]) => !!x.row.cf?.vid && visitByVid.has(x.row.cf.vid);
+  const signupRateKnown = !!raw.trackingSince && raw.trackingSince.getTime() <= p.curStart.getTime();
+  const trackedSignups = count('cur', 'signup', tracked);
+  const prevTrackedSignups = prevTracked ? count('prev', 'signup', tracked) : null;
 
   const kpis: AdminAnalyticsOverview['kpis'] = {
     visitors: metric(visitors, prevVisitors),
@@ -177,7 +183,8 @@ export function buildOverview(p: Period, raw: OverviewRaw): AdminAnalyticsOvervi
     demos: pc('demo'),
     paid: pc('paid'),
     revenueInr: metric(revenue('cur'), compare ? revenue('prev') : null),
-    conversionRate: metric(rate(signups, visitors), prevVisitors != null && prevSignups != null ? rate(prevSignups, prevVisitors) : null),
+    conversionRate: metric(rate(trackedSignups, visitors), prevVisitors != null && prevTrackedSignups != null ? rate(prevTrackedSignups, prevVisitors) : null),
+    trackedSignups: metric(trackedSignups, prevTrackedSignups),
     dau: metric(raw.activity.dau, compare ? raw.activity.pdau : null),
     wau: metric(raw.activity.wau, compare ? raw.activity.pwau : null),
     mau: metric(raw.activity.mau, compare ? raw.activity.pmau : null),
@@ -202,12 +209,14 @@ export function buildOverview(p: Period, raw: OverviewRaw): AdminAnalyticsOvervi
     const pv = byChannel('prev').find((r) => r.channel === channel);
     const is = (x: (typeof people)[number]) => x.a.channel === channel;
     const su = count('cur', 'signup', is);
+    const tsu = count('cur', 'signup', (x) => is(x) && tracked(x));
     return {
       channel, label: CHANNEL_LABELS[channel],
       visitors: v?.visitors ?? 0, sessions: v?.sessions ?? 0,
       signups: su, leads: count('cur', 'lead', is), demos: count('cur', 'demo', is), paid: count('cur', 'paid', is),
       revenueInr: revenue('cur', is),
-      conversionRate: rate(su, v?.visitors ?? 0),
+      conversionRate: rate(tsu, v?.visitors ?? 0),
+      trackedSignups: tsu,
       previousVisitors: prevTracked ? pv?.visitors ?? 0 : null,
       previousSignups: compare ? count('prev', 'signup', is) : null,
     };
@@ -262,6 +271,8 @@ export function buildOverview(p: Period, raw: OverviewRaw): AdminAnalyticsOvervi
   return {
     filter: f,
     trackingSince: raw.trackingSince ? raw.trackingSince.toISOString() : null,
+    signupRateKnown,
+    activityTrackingSince: raw.activitySince ?? null,
     kpis, series, channels, sources: sourceList, landingPages, devices, platforms, funnel,
     unattributed: { signups: unknown('signup'), leads: unknown('lead'), demos: unknown('demo'), paid: unknown('paid'),
       revenueInr: revenue('cur', (x) => !x.a.channel) },
@@ -296,8 +307,6 @@ export function buildFunnel(i: {
 
 type Sql = NonNullable<ReturnType<typeof db>>;
 
-/** Billing event kinds that are a payment for a plan. */
-const PLAN_PAID = ['subscription_active', 'renewed', 'plan_changed'];
 
 async function loadRaw(sql: Sql, p: Period): Promise<OverviewRaw> {
   const f = p.filter;
@@ -320,6 +329,16 @@ async function loadRaw(sql: Sql, p: Period): Promise<OverviewRaw> {
       and not exists (select 1 from web_sessions s2 join users u2 on u2.id = s2.user_id
                       where s2.vid = s.vid and (${internal('u2')} or u2.created_at < s.started_at - interval '1 minute'))`;
   const platformA = f.platform ? sql`and a.platform = ${f.platform}` : sql``;
+  // Active users: signed-in days (user_activity_days only started on 29 Dec 2026)
+  // plus every India day someone used AI (ai_token_usage), so earlier days are not 0.
+  // AI rows have no platform: with a platform filter only the signed-in days count.
+  const activeDays = (fromDay: string, toDay: string) => sql`
+    select a.user_id, a.day, a.platform from user_activity_days a
+      where a.day >= ${fromDay}::date - 1 and a.day <= ${toDay}::date
+    union
+    select t.user_id, (t.created_at at time zone 'Asia/Kolkata')::date as day, null as platform from ai_token_usage t
+      where t.user_id is not null and t.created_at >= (${fromDay}::date - 1)::timestamp at time zone 'Asia/Kolkata'
+        and t.created_at < (${toDay}::date + 1)::timestamp at time zone 'Asia/Kolkata'`;
   const lastDay = f.to;
   const prevLast = p.prevTo ?? f.to;
   const firstActDay = addDays(prevLast < lastDay ? prevLast : lastDay, -30);
@@ -351,8 +370,7 @@ async function loadRaw(sql: Sql, p: Period): Promise<OverviewRaw> {
               or exists (select 1 from drafts d where d.firm_id = u.firm_id)) as has_draft,
              (exists (select 1 from demo_requests d where lower(d.email) = lower(u.email))
               or exists (select 1 from crm_leads dl where dl.user_id = u.id and dl.demo_request_id is not null)) as booked_demo,
-             exists (select 1 from billing_events e where e.firm_id = u.firm_id and e.kind = any(${PLAN_PAID}::text[])
-                     and e.provider <> 'test' and coalesce(e.amount_paise, e.amount_inr * 100, 101) > 100) as has_paid
+             exists (select 1 from billing_events e where e.firm_id = u.firm_id and ${realPlanPayment(sql, 'e', 'f', lists)}) as has_paid
       from users u join firms f on f.id = u.firm_id
       where u.created_at >= ${p.start} and u.created_at < ${p.end}
         and not coalesce(f.free_plan, false) and not coalesce(f.complimentary, false)
@@ -369,13 +387,12 @@ async function loadRaw(sql: Sql, p: Period): Promise<OverviewRaw> {
     sql<{ at: Date; cf: CameFrom | null }[]>`
       select d.submitted_at as at, d.came_from as cf from demo_requests d
       where d.submitted_at >= ${p.start} and d.submitted_at < ${p.end}
-        and not ${internalContact(sql, sql`d.email`, sql`d.phone`, lists)}`,
+        and not ${internalDemo(sql, 'd', lists)}`,
     sql<{ at: Date; cf: CameFrom | null; taxable_paise: string | number | null }[]>`
       with fp as (
         select distinct on (e.firm_id) e.firm_id, e.created_at, e.amount_paise, e.amount_inr, e.provider_ref
-        from billing_events e
-        where e.kind = any(${PLAN_PAID}::text[]) and e.provider <> 'test'
-          and coalesce(e.amount_paise, e.amount_inr * 100, 101) > 100
+        from billing_events e join firms f on f.id = e.firm_id
+        where ${realPlanPayment(sql, 'e', 'f', lists)}
         order by e.firm_id, e.created_at
       )
       select fp.created_at as at, ou.came_from as cf,
@@ -387,17 +404,18 @@ async function loadRaw(sql: Sql, p: Period): Promise<OverviewRaw> {
       where fp.created_at >= ${p.start} and fp.created_at < ${p.end}
         and not coalesce(f.free_plan, false) and not ${internalFirm(sql, 'f', lists)}`,
     sql<OverviewRaw['activity'][]>`
+      with a as (${activeDays(firstActDay, lastDay)})
       select count(distinct a.user_id) filter (where a.day = ${lastDay}::date)::int as dau,
              count(distinct a.user_id) filter (where a.day > ${lastDay}::date - 7 and a.day <= ${lastDay}::date)::int as wau,
              count(distinct a.user_id) filter (where a.day > ${lastDay}::date - 30 and a.day <= ${lastDay}::date)::int as mau,
              count(distinct a.user_id) filter (where a.day = ${prevLast}::date)::int as pdau,
              count(distinct a.user_id) filter (where a.day > ${prevLast}::date - 7 and a.day <= ${prevLast}::date)::int as pwau,
              count(distinct a.user_id) filter (where a.day > ${prevLast}::date - 30 and a.day <= ${prevLast}::date)::int as pmau
-      from user_activity_days a join users u on u.id = a.user_id
+      from a join users u on u.id = a.user_id
       where a.day > ${firstActDay}::date and a.day <= ${lastDay}::date and not ${internal('u')} ${platformA}`,
     sql<{ kind: 'day' | 'platform' | 'device'; key: string; n: number }[]>`
       select 'day' as kind, to_char(a.day, 'YYYY-MM-DD') as key, count(distinct a.user_id)::int as n
-        from user_activity_days a join users u on u.id = a.user_id
+        from (${activeDays(f.from, lastDay)}) a join users u on u.id = a.user_id
         where a.day >= ${f.from}::date and a.day <= ${lastDay}::date and not ${internal('u')} ${platformA}
         group by a.day
       union all
@@ -411,7 +429,8 @@ async function loadRaw(sql: Sql, p: Period): Promise<OverviewRaw> {
         where s.started_at >= ${p.curStart} and s.started_at < ${p.end} and s.device is not null
           and not ${internal('u')} ${f.platform ? sql`and s.platform = ${f.platform}` : sql``} ${f.device ? sql`and s.device = ${f.device}` : sql``}
         group by s.device`,
-    sql<{ t: Date | null }[]>`select min(started_at) as t from web_sessions`,
+    sql<{ t: Date | null; a: string | null }[]>`select (select min(started_at) from web_sessions) as t,
+      (select to_char(min(day), 'YYYY-MM-DD') from user_activity_days) as a`,
   ]);
 
   const people: PersonRow[] = [
@@ -438,6 +457,7 @@ async function loadRaw(sql: Sql, p: Period): Promise<OverviewRaw> {
     activeByPlatform: active.filter((r) => r.kind === 'platform'),
     activeByDevice: active.filter((r) => r.kind === 'device'),
     trackingSince: since[0]?.t ?? null,
+    activitySince: since[0]?.a ?? null,
   };
 }
 

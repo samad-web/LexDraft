@@ -77,6 +77,8 @@ export interface UnpaidSignup {
   /** Last time a person at DifAi called or messaged them (a message from them
    *  does not count); null = never contacted. */
   lastContactAt: string | null;
+  /** The firm's one status (lib/firm-status): never paid, trial running, trial ended or payment failed. */
+  status?: 'unpaid' | 'trial' | 'trial_ended' | 'past_due';
 }
 
 /** How fast leads get a first human call or message (automated sends do not count). */
@@ -93,6 +95,9 @@ export interface LeadResponseTime {
   within24hRate: number;
   /** Leads in the window at least 24 hours old (the base of within24hRate). Optional for older API builds. */
   leadsOver24h?: number;
+  /** Open leads more than 24 hours old that nobody at DifAi has contacted (the
+   *  "Leads nobody has contacted" bucket rule, all open leads, not only the window). */
+  waiting?: number;
 }
 
 /** Meta (Instagram / Facebook) ad spend, typed in by hand on the Overview (platform_settings 'meta_ads_spend'). */
@@ -115,8 +120,14 @@ export interface MetaAdsSpendInput {
 export interface AdminCommandCenter {
   at: string;
   buckets: CommandBucket[];
-  /** Sign-ups of the last 90 days that never paid, newest first (up to 25). */
-  unpaidSignups: { total: number; uncontacted: number; items: UnpaidSignup[] } | null;
+  /** "Not paid yet": real firms that signed up in the last `days` days whose status is
+   *  never paid, trial running, trial ended or payment failed (newest 25 as items).
+   *  `uncontacted` uses the "Leads nobody has contacted" rule on each sign-up's lead. */
+  unpaidSignups: {
+    total: number; uncontacted: number; items: UnpaidSignup[];
+    days?: number;
+    byStatus?: { unpaid: number; trial: number; trial_ended: number; past_due: number };
+  } | null;
   responseTime: LeadResponseTime | null;
   metaAds: MetaAdsSpend | null;
   leads: {

@@ -79,7 +79,7 @@ on('patch', '/settings', async (req) => {
 
 // ---- board + leads ------------------------------------------------------------
 
-on('get', '/board', (req) => pipeline.getBoard({ assignedToId: req.query.mine === '1' ? req.user!.id : null }));
+on('get', '/board', (req) => pipeline.getBoard({ assignedToId: req.query.mine === '1' ? req.user!.id : null, showInternal: req.query.internal === 'show' }));
 const LeadListQuery = z.object({
   q: z.string().max(100).optional(),
   stage: z.union([z.enum(STAGE_KEYS), z.literal('open'), z.literal('all')]).optional(),
@@ -89,6 +89,10 @@ const LeadListQuery = z.object({
   assigned: z.union([z.string().uuid(), z.literal('me'), z.literal('none')]).optional(),
   followUp: z.enum(['overdue', 'today', 'due', 'none']).optional(),
   optIn: z.enum(['yes', 'no']).optional(),
+  /** 'none': the "Leads nobody has contacted" rule (open, over 24 h old, never contacted by a person). */
+  contact: z.literal('none').optional(),
+  /** 'show': internal / test leads too (hidden by default). */
+  internal: z.literal('show').optional(),
   sort: z.enum(['next', 'newest', 'oldest', 'followup', 'name', 'value']).optional(),
   page: z.coerce.number().int().min(1).max(1000).optional(),
   pageSize: z.coerce.number().int().min(1).max(200).optional(),
@@ -110,6 +114,11 @@ on('patch', '/leads/:id', async (req) => {
   const lead = await pipeline.updateLead(idOf(req), patch as never, req.user!.id);
   await audit(req, 'sales.lead.update', lead.id, { fields: Object.keys(patch) });
   return lead;
+});
+/** Internal / test lead switch (admin accuracy): left out of every admin number. Audited lead.internal. */
+on('patch', '/leads/:id/internal', (req) => {
+  const b = z.object({ internal: z.boolean() }).strict().parse(req.body);
+  return pipeline.setLeadInternal(idOf(req), b.internal, actor(req));
 });
 on('delete', '/leads/:id', async (req) => {
   await pipeline.deleteLead(idOf(req));

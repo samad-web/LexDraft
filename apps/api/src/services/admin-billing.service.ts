@@ -15,7 +15,8 @@ import type {
 } from '@lexdraft/types';
 import { db } from '../db/client';
 import { BadRequestError, NotFoundError } from '../lib/errors';
-import { internalFirm, internalLists } from '../lib/internal-accounts';
+import { internalFirm, internalLists, realMoney } from '../lib/internal-accounts';
+import { firmHasUsers } from '../lib/firm-status';
 import { dateOnly, istDateOnly } from '../lib/date-only';
 import { GST_PCT } from '../lib/plans';
 import { planName } from './firm360.service';
@@ -25,7 +26,7 @@ import { planName } from './firm360.service';
 type RowStatus = AdminBillingActivityRow['status'];
 
 /** Every billing event kind: its step in the account's life, status and plain-words label. */
-export const EVENT_INFO: Record<string, { step: BillingStep; status: RowStatus; label: string }> = {
+export const EVENT_INFO: Record<string, { step: BillingStep; status: Exclude<RowStatus, 'test'>; label: string }> = {
   signup: { step: 'signed_up', status: 'signup', label: 'Signed up' },
   checkout_started: { step: 'plan_chosen', status: 'checkout', label: 'Opened the payment page' },
   subscription_active: { step: 'payment', status: 'paid', label: 'Paid · plan started' },
@@ -34,14 +35,14 @@ export const EVENT_INFO: Record<string, { step: BillingStep; status: RowStatus; 
   pack_bought: { step: 'payment', status: 'paid', label: 'Bought credits' },
   renewed: { step: 'renewal', status: 'paid', label: 'Paid · renewed' },
   plan_changed: { step: 'renewal', status: 'paid', label: 'Paid · changed plan' },
-  on_hold: { step: 'renewal', status: 'failed', label: 'Renewal payment on hold' },
+  on_hold: { step: 'renewal', status: 'failed', label: 'Payment failed · renewal on hold' },
   expired: { step: 'ended', status: 'ended', label: 'Plan expired' },
   cancelled: { step: 'ended', status: 'ended', label: 'Cancelled' },
   complimentary: { step: 'free', status: 'free', label: 'Free account given' },
   complimentary_ended: { step: 'ended', status: 'ended', label: 'Free account ended' },
 };
 
-export function eventInfo(kind: string): { step: BillingStep; status: RowStatus; label: string } {
+export function eventInfo(kind: string): { step: BillingStep; status: Exclude<RowStatus, 'test'>; label: string } {
   return EVENT_INFO[kind] ?? { step: 'payment', status: 'info', label: kind.replace(/_/g, ' ') };
 }
 
@@ -84,7 +85,7 @@ export function nowOn(f: FirmNow, now = new Date()): string {
     if (renews) return `${name} · ended ${fmtDay(renews)}`;
     return `${name} · active`;
   }
-  if (f.plan_status === 'past_due') return `${name} · payment on hold`;
+  if (f.plan_status === 'past_due') return `${name} · payment failed`;
   if (f.plan_status === 'cancelled') return `${name} · cancelled`;
   return f.selected_plan && f.selected_plan !== 'free' ? `Picked ${name} · not paid yet` : 'Not paid yet';
 }
@@ -164,8 +165,25 @@ export function expectsInvoice(r: Pick<EventRow, 'kind' | 'provider' | 'provider
     && now.getTime() - new Date(r.created_at).getTime() > 10 * 60_000;
 }
 
+/** The note to show: free account events are stored as "complimentary · <note>" (complimentary.service);
+ *  the event label already says "Free account given", so the raw word is dropped. */
+export function eventNote(note: string | null): string | null {
+  const n = (note ?? '').replace(/^complimentary(_ended)?\s*·\s*/i, '').trim();
+  return n || null;
+}
+
+/** A payment row that is not real money: simulated (provider 'test' or ₹0), or a ₹1 test. Never "Paid". */
+export function testPaymentLabel(r: Pick<EventRow, 'kind' | 'provider' | 'amount_paise' | 'amount_inr'>): string | null {
+  if (!PAID_KINDS.includes(r.kind)) return null;
+  const paise = r.amount_paise != null ? Number(r.amount_paise) : r.amount_inr != null ? r.amount_inr * 100 : null;
+  if (r.provider === 'test' || paise === 0) return 'Simulated (test)';
+  if (paise != null && paise <= 100) return 'Test payment (₹1)';
+  return null;
+}
+
 function toRow(r: EventRow, now = new Date()): AdminBillingActivityRow {
-  const info = eventInfo(r.kind);
+  const test = testPaymentLabel(r);
+  const info = test ? { ...eventInfo(r.kind), status: 'test' as const, label: test } : eventInfo(r.kind);
   const amountInr = r.amount_paise != null ? rupees(r.amount_paise) : r.amount_inr;
   const money = rowAmounts(r);
   return {
@@ -174,7 +192,7 @@ function toRow(r: EventRow, now = new Date()): AdminBillingActivityRow {
     amountInr: amountInr ?? null,
     amountInclGstInr: money.inclGstInr, amountExGstInr: money.exGstInr, amountExGstExact: money.exGstExact,
     expectedInr: r.expected_paise == null ? null : rupees(r.expected_paise),
-    provider: r.provider, note: r.note, createdAt: r.created_at.toISOString(),
+    provider: r.provider, note: eventNote(r.note), createdAt: r.created_at.toISOString(),
     firmId: r.firm_id, firmName: r.firm_name, userName: r.user_name, email: r.email, phone: r.phone,
     invoice: r.invoice_id ? { id: r.invoice_id, invoiceNo: r.invoice_no! } : null,
     invoiceMissing: !r.invoice_id && expectsInvoice(r, now),
@@ -215,6 +233,15 @@ export const adminBillingService = {
            or (${digits}::text is not null and (o.phone like '%' || ${digits} || '%' or u.phone like '%' || ${digits} || '%')))`;
     const owner = sql`left join lateral (select name, email, phone from users where firm_id = e.firm_id order by created_at limit 1) o on true`;
     const byHand = sql`(e.provider in ('manual', 'admin') or coalesce(u.is_superadmin, false))`;
+    const lists = internalLists();
+    const showInternal = q.internal === 'show';
+    // What a chip counts, and so what its list shows (a chip always equals its rows):
+    // "paid" = real money (lib/internal-accounts realMoney: not a simulated provider
+    // 'test' payment, more than ₹1); "signed up" = the Overview's sign-ups (not a free
+    // account, not the free launch plan, the firm has users). Internal / test firms are
+    // left out of the counts, and of the list unless "Show internal" is on.
+    const counted = sql`(e.kind <> all(${PAID_KINDS}::text[]) or ${realMoney(sql, 'e')})
+      and (e.kind <> 'signup' or (not coalesce(f.complimentary, false) and not coalesce(f.free_plan, false) and ${firmHasUsers(sql)}))`;
 
     const [rows, counts, money] = await Promise.all([
       sql<EventRow[]>`
@@ -229,14 +256,15 @@ export const adminBillingService = {
                         case when e.kind = 'complimentary' then (select g.name from users g where g.id = f.complimentary_granted_by) end) as by_admin,
                i.taxable_paise as invoice_taxable_paise, i.total_paise as invoice_total_paise,
                f.selected_plan, f.custom_plan_name, f.plan_status, f.free_plan, f.complimentary, f.complimentary_until,
-               f.renews_at, f.mrr_inr, i.id as invoice_id, i.invoice_no, ${internalFirm(sql, 'f')} as internal
+               f.renews_at, f.mrr_inr, i.id as invoice_id, i.invoice_no, ${internalFirm(sql, 'f', lists)} as internal
         from billing_events e
         join firms f on f.id = e.firm_id
         left join users u on u.id = e.user_id
         ${owner}
         left join subscription_invoices i on i.razorpay_payment_id = e.provider_ref
         where ${where}
-          and (${kinds}::text[] is null or e.kind = any(${kinds}::text[]))
+          and (${kinds}::text[] is null or (e.kind = any(${kinds}::text[]) and ${counted}))
+          and (${showInternal} or not ${internalFirm(sql, 'f', lists)})
           and (${cursor?.at ?? null}::timestamptz is null
                or (e.created_at, e.id) < (${cursor?.at ?? null}::timestamptz, ${cursor?.id ?? null}::uuid))
         order by e.created_at desc, e.id desc
@@ -244,20 +272,25 @@ export const adminBillingService = {
       // Counts of real customers' events: internal / test firms are left out,
       // and a "paid" event only counts when it is real money (not a simulated
       // provider 'test' payment, not ₹1 or less). The list itself shows every row.
-      sql<{ kind: string; n: number }[]>`
-        select e.kind, count(*)::int as n
+      sql<{ kind: string; n: number; internal: boolean; counted: boolean }[]>`
+        select e.kind, ${internalFirm(sql, 'f', lists)} as internal, coalesce(${counted}, false) as counted, count(*)::int as n
         from billing_events e join firms f on f.id = e.firm_id left join users u on u.id = e.user_id ${owner}
-        where ${where} and not ${internalFirm(sql, 'f')}
-          and (e.kind <> all(${PAID_KINDS}::text[])
-               or (e.provider <> 'test' and coalesce(e.amount_paise, e.amount_inr * 100, 101) > 100))
-        group by e.kind`,
+        where ${where}
+        group by 1, 2, 3`,
       this.invoiceTotals({ plan: plan ?? undefined, from: from ?? undefined, to: to ?? undefined, q: q.q }),
     ]);
 
     const page = rows.slice(0, limit);
     const last = page[page.length - 1];
     const tally = { ...EMPTY_COUNTS };
+    let hiddenInternal = 0;
     for (const c of counts) {
+      if (c.internal) {
+        // Internal rows the list hides: every one for "All", else those the chosen chip would show.
+        if (!showInternal && (!kinds || (kinds.includes(c.kind) && c.counted))) hiddenInternal += c.n;
+        continue;
+      }
+      if (!c.counted) continue;
       const s = eventInfo(c.kind).status;
       if (s !== 'info') tally[s] += c.n;
     }
@@ -265,7 +298,7 @@ export const adminBillingService = {
     return {
       items: page.map((r) => toRow(r, now)),
       next: rows.length > limit && last ? `${last.created_at.toISOString()}_${last.id}` : null,
-      totals: { ...money, counts: tally },
+      totals: { ...money, counts: tally, hiddenInternal },
     };
   },
 
@@ -378,7 +411,7 @@ export const adminBillingService = {
       const info = eventInfo(e.kind);
       const plan = planLabel(e.plan);
       const detail = [plan, e.cycle && e.cycle !== 'one-time' ? (e.cycle === 'annual' ? 'yearly' : e.cycle) : null,
-        e.kind === 'payment_mismatch' || e.provider === 'manual' || e.kind.startsWith('complimentary') ? e.note : null]
+        e.kind === 'payment_mismatch' || e.provider === 'manual' || e.kind.startsWith('complimentary') ? eventNote(e.note) : null]
         .filter(Boolean).join(' · ') || null;
       items.push({
         at: e.created_at.toISOString(), step: info.step, label: info.label, detail,

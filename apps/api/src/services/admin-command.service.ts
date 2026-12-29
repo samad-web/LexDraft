@@ -16,7 +16,9 @@ import { logger } from '../logger';
 import { FREE_NOW } from '../lib/paid-now';
 import { dateOnly, istDateOnly } from '../lib/date-only';
 import { serverFaultSql } from './error-log.service';
-import { internalContact, internalFirm, internalLead, internalLists, internalUser, paidNowReal } from '../lib/internal-accounts';
+import { internalDemo, internalFirm, internalLead, internalLists, internalUser, paidNowReal } from '../lib/internal-accounts';
+import { leadNotContacted, personContactActivity } from '../lib/sales/person-contact';
+import { firmCustomerStatus, firmOwnerJoin, firmStatusColumns } from '../lib/firm-status';
 import { CHANNEL_LABELS, channelOfCameFrom } from '../lib/traffic-channel';
 import { BOARD_STAGES, CLOSED_STAGES, STAGES } from '../lib/sales/stages';
 import { planName } from './firm360.service';
@@ -42,7 +44,7 @@ interface BucketMeta { label: string; hint: string; to: string; severity: Comman
 /** Fixed order on screen: money and people first, housekeeping last. */
 export const BUCKETS: Record<CommandBucketKey, BucketMeta> = {
   payment_problems:     { label: 'Payment problems', hint: 'Failed, on hold or wrong amount, not paid since.', to: '/admin/billing', severity: 'urgent' },
-  leads_uncontacted:    { label: 'New leads not contacted', hint: 'Came in over 24 hours ago and nobody at DifAi has called or messaged them (a message from them does not count).', to: '/admin/sales/leads', severity: 'urgent' },
+  leads_uncontacted:    { label: 'Leads nobody has contacted', hint: 'Open leads (any stage before Paid) that came in over 24 hours ago and nobody at DifAi has reached by a call or a message (a message from them, an automated send or a call with no answer does not count).', to: '/admin/sales/leads?contact=none', severity: 'urgent' },
   followups_due:        { label: 'Follow-ups due', hint: 'Lead follow-ups that are overdue or due today.', to: '/admin/sales/leads', severity: 'today' },
   sales_tasks:          { label: 'Sales tasks due', hint: 'Open tasks that are overdue or due today.', to: '/admin/sales/tasks', severity: 'today' },
   demos:                { label: 'Demo calls', hint: 'Booked demos today and in the next 7 days.', to: '/admin/demo-requests', severity: 'today' },
@@ -63,6 +65,13 @@ export function endOfTodayIst(now = new Date()): Date {
   return new Date(end - IST);
 }
 
+/** Start of an India calendar day, `offsetDays` from today (0 = today 00:00 IST). */
+export function istDayStart(offsetDays = 0, now = new Date()): Date {
+  const IST = 5.5 * 3600_000;
+  const local = new Date(now.getTime() + IST);
+  return new Date(Date.UTC(local.getUTCFullYear(), local.getUTCMonth(), local.getUTCDate() + offsetDays) - IST);
+}
+
 const total = (rows: Array<{ total?: number }>) => (rows.length ? Number(rows[0]!.total ?? 0) : 0);
 
 async function attempt<T>(what: string, fn: () => Promise<T>): Promise<T | null> {
@@ -81,8 +90,7 @@ const readers: Record<CommandBucketKey, (sql: Sql, endOfToday: Date) => Promise<
     const rows = await sql<{ id: string; name: string; source: string; city: string | null; created_at: Date; total: number }[]>`
       select l.id, l.name, l.source, l.city, l.created_at, count(*) over()::int as total
       from crm_leads l
-      where l.stage = 'NEW' and l.last_contact_at is null and l.created_at < now() - interval '24 hours'
-        and not ${internalLead(sql, 'l')}
+      where ${leadNotContacted(sql, 'l')} and not ${internalLead(sql, 'l')}
       order by l.created_at asc limit 5`;
     return {
       count: total(rows),
@@ -120,6 +128,9 @@ const readers: Record<CommandBucketKey, (sql: Sql, endOfToday: Date) => Promise<
       select t.id, t.title, t.due_at, t.priority, t.lead_id, l.name as lead_name, count(*) over()::int as total
       from crm_tasks t left join crm_leads l on l.id = t.lead_id
       where not t.done and t.due_at < ${endOfToday}
+        -- Tasks for internal / test leads or firms are left out (lib/internal-accounts).
+        and (l.id is null or not ${internalLead(sql, 'l')})
+        and not exists (select 1 from firms tf where tf.id = t.firm_id and ${internalFirm(sql, 'tf')})
       order by (t.priority = 'HIGH') desc, t.due_at asc limit 5`;
     return {
       count: total(rows),
@@ -139,7 +150,7 @@ const readers: Record<CommandBucketKey, (sql: Sql, endOfToday: Date) => Promise<
       from demo_requests d
       where d.scheduled_at is not null and d.scheduled_at >= now() - interval '1 hour'
         and d.scheduled_at < now() + interval '7 days' and d.status in ('new', 'contacted')
-        and not ${internalContact(sql, sql`d.email`, sql`d.phone`)}
+        and not ${internalDemo(sql, 'd')}
       order by d.scheduled_at asc limit 5`;
     const today = rows.length ? Number(rows[0]!.today) : 0;
     const count = total(rows);
@@ -235,7 +246,8 @@ const readers: Record<CommandBucketKey, (sql: Sql, endOfToday: Date) => Promise<
       order by t.name asc limit 5`;
     return {
       count: total(rows),
-      items: rows.map((r) => ({ id: r.id, title: r.name, detail: r.key, at: null, to: '/admin/sales/templates' })),
+      // The template's name only: its key (signup_day0) means nothing to a person.
+      items: rows.map((r) => ({ id: r.id, title: r.name, detail: null, at: null, to: '/admin/sales/templates' })),
     };
   },
 
@@ -270,7 +282,8 @@ async function readLeads(sql: Sql): Promise<AdminCommandCenter['leads']> {
       select l.stage, count(*)::int as n, coalesce(sum(l.value), 0)::float8 as value from crm_leads l where ${real} group by l.stage`,
     sql<{ total: number; new7: number }[]>`
       select (count(*) filter (where l.stage <> 'DISQUALIFIED'))::int as total,
-             (count(*) filter (where l.created_at > now() - interval '7 days' and l.stage <> 'DISQUALIFIED'))::int as new7
+             -- The last 7 India calendar days, today included (like every other day count).
+             (count(*) filter (where l.created_at >= ${istDayStart(-6)} and l.stage <> 'DISQUALIFIED'))::int as new7
       from crm_leads l where ${real}`,
   ]);
   const stageRow = new Map(byStage.map((r) => [r.stage, r]));
@@ -326,41 +339,53 @@ export function istDaysBetween(from: Date, to: Date): number {
   return Math.max(0, day(to) - day(from));
 }
 
+/** Firm statuses that count as "Not paid yet" (lib/firm-status): never paid,
+ *  trial running, trial ended, payment failed. Same set on the Overview tile,
+ *  its breakdown, the Firms list link and the call list. */
+export const NOT_PAID_STATUSES = ['unpaid', 'trial', 'trial_ended', 'past_due'] as const;
+export type NotPaidStatus = (typeof NOT_PAID_STATUSES)[number];
+
 async function readUnpaidSignups(sql: Sql, now: Date, days = 90): Promise<AdminCommandCenter['unpaidSignups']> {
-  // The first user of each firm signed it up. Paid = any successful plan payment
-  // with real money (not a simulated test payment or ₹1 test); plan_status
-  // 'active' without one is a complimentary / custom account. Internal / test
-  // accounts are left out (lib/internal-accounts).
+  // "Not paid yet": real firms (internal / test left out, lib/internal-accounts)
+  // that signed up in the last 90 days and whose one status (lib/firm-status,
+  // the Firms list rule) is never paid, trial running, trial ended or payment
+  // failed. Free accounts, the free launch plan, paying firms, ended plans,
+  // suspended firms and firms with no users are not in it. The first user of
+  // each firm signed it up.
   const lists = internalLists();
   const rows = await sql<{
-    user_id: string; firm_id: string; name: string; email: string; phone: string | null; selected_plan: string | null;
-    custom_plan_name: string | null; created_at: Date; checkout_started: boolean; lead_id: string | null;
-    last_contact_at: Date | null; total: number; uncontacted: number;
+    firm_id: string; status: string | null; plan_status: string | null; free_plan: boolean | null; complimentary: boolean | null;
+    complimentary_until: Date | null; complimentary_ended_at: Date | null; complimentary_note: string | null; renews_at: Date | null;
+    mrr_inr: number | null; trial_ends_at: Date | null; owner_onboarded_at: Date | null; created_at: Date; payment_problem: boolean;
+    user_count: number; internal: boolean;
+    user_id: string | null; name: string | null; email: string | null; phone: string | null; selected_plan: string | null;
+    custom_plan_name: string | null; checkout_started: boolean; lead_id: string | null; last_contact_at: Date | null; not_contacted: boolean;
   }[]>`
-    with s as (
-      select u.id as user_id, f.id as firm_id, u.name, u.email, coalesce(u.phone, l.phone) as phone,
-             f.selected_plan, f.custom_plan_name, f.created_at, l.id as lead_id, l.last_contact_at,
-             exists (select 1 from billing_events e where e.firm_id = f.id and e.kind = 'checkout_started') as checkout_started
-      from firms f
-      join lateral (select u.* from users u where u.firm_id = f.id order by u.created_at asc limit 1) u on true
-      left join crm_leads l on l.user_id = u.id
-      where f.status = 'active' and not coalesce(f.free_plan, false) and f.plan_status <> 'active'
-        and f.created_at > now() - make_interval(days => ${days})
-        and not ${internalFirm(sql, 'f', lists)}
-        and not exists (select 1 from billing_events e where e.firm_id = f.id and e.kind in ('subscription_active', 'renewed', 'plan_changed')
-                        and e.provider <> 'test' and coalesce(e.amount_paise, e.amount_inr * 100, 101) > 100)
-    )
-    select s.*, count(*) over()::int as total,
-           (count(*) filter (where s.last_contact_at is null) over())::int as uncontacted
-    from s order by s.created_at desc limit 25`;
+    select f.id as firm_id, f.status, f.plan_status, f.free_plan, f.renews_at, f.mrr_inr, f.created_at,
+           f.selected_plan, f.custom_plan_name, ${firmStatusColumns(sql)}, ${internalFirm(sql, 'f', lists)} as internal,
+           su.id as user_id, su.name, su.email, coalesce(su.phone, l.phone) as phone,
+           l.id as lead_id, l.last_contact_at, coalesce(${leadNotContacted(sql, 'l')}, false) as not_contacted,
+           exists (select 1 from billing_events e where e.firm_id = f.id and e.kind = 'checkout_started') as checkout_started
+    from firms f ${firmOwnerJoin(sql)}
+    left join lateral (select u.id, u.name, u.email, u.phone from users u where u.firm_id = f.id order by u.created_at asc limit 1) su on true
+    left join lateral (select l.* from crm_leads l where l.user_id = su.id order by l.created_at desc limit 1) l on true
+    where f.created_at > ${new Date(now.getTime() - days * 86_400_000)}
+    order by f.created_at desc`;
+  const notPaid = rows
+    .map((r) => ({ r, st: firmCustomerStatus({ ...r, internal: r.internal }, now).status }))
+    .filter((x): x is { r: (typeof rows)[number]; st: NotPaidStatus } => (NOT_PAID_STATUSES as readonly string[]).includes(x.st) && !!x.r.user_id);
+  const byStatus = Object.fromEntries(NOT_PAID_STATUSES.map((k) => [k, notPaid.filter((x) => x.st === k).length])) as Record<NotPaidStatus, number>;
   return {
-    total: total(rows),
-    uncontacted: rows.length ? Number(rows[0]!.uncontacted) : 0,
-    items: rows.map((r): UnpaidSignup => ({
-      userId: r.user_id,
+    days,
+    total: notPaid.length,
+    // The "Leads nobody has contacted" rule (lib/sales/person-contact) on each sign-up's lead.
+    uncontacted: notPaid.filter((x) => x.r.not_contacted).length,
+    byStatus,
+    items: notPaid.slice(0, 25).map(({ r, st }): UnpaidSignup => ({
+      userId: r.user_id!,
       firmId: r.firm_id,
-      name: r.name,
-      email: r.email,
+      name: r.name ?? '',
+      email: r.email ?? '',
       phone: r.phone,
       planPicked: r.selected_plan && PAID_PLANS.has(r.selected_plan) ? planName(r.selected_plan, r.custom_plan_name, false) : null,
       checkoutStarted: !!r.checkout_started,
@@ -368,17 +393,20 @@ async function readUnpaidSignups(sql: Sql, now: Date, days = 90): Promise<AdminC
       daysSince: istDaysBetween(new Date(r.created_at), now),
       leadId: r.lead_id,
       lastContactAt: iso(r.last_contact_at),
+      status: st,
     })),
   };
 }
 
-/** Hours from a lead coming in to the first call or message by a person (automated sends do not count). */
+/** Hours from a lead coming in to the first call or message by a person (lib/sales/person-contact: automated
+ *  sends and calls with no answer do not count). "Waiting" = the "Leads nobody has contacted" rule, all open leads. */
 async function readResponseTime(sql: Sql, days = 90): Promise<LeadResponseTime> {
-  const [r] = await sql<{ leads: number; contacted: number; median_hours: number | null; within24: number; aged24: number }[]>`
+  const [[r], [w]] = await Promise.all([
+    sql<{ leads: number; contacted: number; median_hours: number | null; within24: number; aged24: number }[]>`
     with l as (
       select l.created_at,
              (select min(a.created_at) from crm_activities a
-               where a.lead_id = l.id and a.user_id is not null and a.type in ('CALL', 'MESSAGE')) as first_at
+               where a.lead_id = l.id and ${personContactActivity(sql, 'a')}) as first_at
       from crm_leads l
       where l.created_at > now() - make_interval(days => ${days}) and l.stage <> 'DISQUALIFIED'
         and not ${internalLead(sql, 'l')}
@@ -389,8 +417,11 @@ async function readResponseTime(sql: Sql, days = 90): Promise<LeadResponseTime> 
            (count(*) filter (where created_at <= now() - interval '24 hours'
                              and first_at is not null and first_at - created_at <= interval '24 hours'))::int as within24,
            (count(*) filter (where created_at <= now() - interval '24 hours'))::int as aged24
-    from l`;
-  return responseTimeOf(days, r);
+    from l`,
+    sql<{ waiting: number }[]>`
+      select count(*)::int as waiting from crm_leads l where ${leadNotContacted(sql, 'l')} and not ${internalLead(sql, 'l')}`,
+  ]);
+  return { ...responseTimeOf(days, r), waiting: Number(w?.waiting ?? 0) };
 }
 
 /** Pure: "within 24 h" is a share of the leads at least 24 hours old (a lead

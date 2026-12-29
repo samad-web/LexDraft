@@ -18,7 +18,7 @@ vi.mock('../../db/client', () => {
   return { db: () => sql };
 });
 
-import { adminBillingService, eventInfo, expectsInvoice, nowOn, rowAmounts, STATUS_KINDS } from '../admin-billing.service';
+import { adminBillingService, eventInfo, eventNote, expectsInvoice, nowOn, rowAmounts, STATUS_KINDS, testPaymentLabel } from '../admin-billing.service';
 
 const NOW = new Date('2026-12-29T06:00:00Z');
 const FIRM = '00000000-0000-4000-8000-0000000000f1';
@@ -48,6 +48,23 @@ describe('lifecycle classification', () => {
     expect(nowOn({ ...f, complimentary: true, mrr_inr: 0 }, NOW)).toMatch(/^Free account/);
   });
 
+  it('a simulated (provider test or ₹0) or ₹1 payment reads as a test, never "Paid"', () => {
+    const pay = { kind: 'subscription_active', provider: 'razorpay', amount_paise: 82482, amount_inr: 825 };
+    expect(testPaymentLabel(pay)).toBeNull();
+    expect(testPaymentLabel({ ...pay, provider: 'test' })).toBe('Simulated (test)');
+    expect(testPaymentLabel({ ...pay, amount_paise: 0 })).toBe('Simulated (test)');
+    expect(testPaymentLabel({ ...pay, amount_paise: 100 })).toBe('Test payment (₹1)');
+    expect(testPaymentLabel({ ...pay, kind: 'checkout_started', provider: 'test' })).toBeNull();
+  });
+
+  it('a free account note drops the stored "complimentary ·" prefix', () => {
+    expect(eventNote('complimentary · Partner account')).toBe('Partner account');
+    expect(eventNote('complimentary_ended · Ended early')).toBe('Ended early');
+    expect(eventNote('complimentary · ')).toBeNull();
+    expect(eventNote('UPI · Ref 1')).toBe('UPI · Ref 1');
+    expect(eventNote(null)).toBeNull();
+  });
+
   it('a paid Razorpay order without a GST invoice is flagged; old Autopay events and ₹0 rows are not', () => {
     const base = { kind: 'subscription_active', provider: 'razorpay', provider_ref: 'pay_1', amount_paise: 82482, amount_inr: 825, created_at: new Date('2026-12-28T00:00:00Z') };
     expect(expectsInvoice(base, NOW)).toBe(true);
@@ -62,7 +79,13 @@ describe('activity list', () => {
     const rows = [3, 2, 1].map((n) => ({ ...ev(n, 'subscription_active', '2026-12-28T10:00:00Z', { amount_paise: 82482 }), firm_id: FIRM, firm_name: 'F',
       user_name: 'A', email: 'a@x', phone: null, selected_plan: 'advocate', custom_plan_name: null, plan_status: 'active',
       free_plan: false, complimentary: false, complimentary_until: null, renews_at: new Date('2027-01-28'), mrr_inr: 699 }));
-    h.answers.push(['group by e.kind', [{ kind: 'subscription_active', n: 3 }, { kind: 'complimentary', n: 1 }]]);
+    h.answers.push(['group by 1, 2, 3', [
+      { kind: 'subscription_active', internal: false, counted: true, n: 3 },
+      { kind: 'complimentary', internal: false, counted: true, n: 1 },
+      // A simulated test payment is not counted as paid; an internal firm's rows are hidden and counted apart.
+      { kind: 'subscription_active', internal: false, counted: false, n: 2 },
+      { kind: 'signup', internal: true, counted: true, n: 4 },
+    ]]);
     h.answers.push(['order by e.created_at desc', rows]);
     const page = await adminBillingService.activity({ limit: 2 });
     const list = h.queries.find((q) => q.includes('order by e.created_at desc, e.id desc'));
@@ -71,7 +94,8 @@ describe('activity list', () => {
     expect(page.items.map((r) => r.id)).toEqual([id(3), id(2)]);
     expect(page.next).toBe(`2026-12-28T10:00:00.000Z_${id(2)}`);
     expect(page.items[0]!.invoiceMissing).toBe(true);
-    expect(page.totals.counts).toMatchObject({ paid: 3, free: 1 });
+    expect(page.totals.counts).toMatchObject({ paid: 3, free: 1, signup: 0 });
+    expect(page.totals.hiddenInternal).toBe(4);
   });
 
   it('rejects a bad cursor and a reversed date range', async () => {

@@ -1260,6 +1260,8 @@ export interface FirmCustomerSummary {
   /** Sum of the firm's GST invoices before GST (₹). */
   paidTotalExGstInr: number;
   invoices: number;
+  /** Real payments (not test, more than ₹1) that have no GST invoice (not in paidTotalExGstInr). */
+  paymentsWithoutInvoice?: number;
   /** Next renewal day, "YYYY-MM-DD" (paying firms only). */
   nextRenewal: string | null;
   /** Drafts made (not deleted). */
@@ -1348,6 +1350,15 @@ export interface AdminUserSummary {
   storageLimitBytes?: number | null;
   /** Two-step login is set up (users list only). */
   mfaEnrolled?: boolean;
+  /** Internal / test (lib/internal-accounts): left out of every user number. Users list only. */
+  internal?: boolean;
+  internalReason?: 'superadmin' | 'sales_team' | 'company_email' | 'test_list' | 'firm' | null;
+  /** Latest of last_seen_at, AI use and active days (tracking started 29 Dec 2026). Users list only. */
+  lastActiveAt?: string | null;
+  /** The firm's one status (lib/firm-status) and plan name, for the Plan column. Users list only. */
+  firmStatus?: FirmCustomerStatus | null;
+  firmStatusLabel?: string | null;
+  planName?: string | null;
 }
 
 // ---- Self-serve billing (Razorpay, migrations 0096 + 0105 + 0107) --------------------
@@ -1617,6 +1628,8 @@ export type AuditAction =
   | 'firm.plan.extend'
   // Internal / test account switch (admin accuracy, migration 0162).
   | 'firm.internal'
+  // Internal / test lead and demo booking switches (admin accuracy, migration 0162).
+  | 'lead.internal' | 'demo.internal'
   | 'firm.land_records.set'
   | 'invoice.whatsapp.resend'
   // Terms + Privacy PDF by email, "Send again" (legal-pack-email.md).
@@ -1699,6 +1712,7 @@ export type AuditAction =
 
 export type AuditTargetType =
   | 'firm' | 'user' | 'template' | 'platform'
+  | 'demo_request'
   | 'case' | 'client' | 'invoice' | 'lead' | 'hearing' | 'document' | 'limitation'
   | 'expense'
   | 'case_note'
@@ -1755,6 +1769,8 @@ export interface PlatformStats {
   firms: { total: number; active: number; suspended: number };
   /** Firms with no users at all, left out of `firms` (optional for older API builds). */
   noUserFirms?: number;
+  /** Internal / test firms, left out of `firms` (optional for older API builds). */
+  internalFirms?: number;
   users: { total: number; active: number; superadmins: number };
   /** Sum of mrrInr across all active firms. */
   mrrInr: number;
@@ -1859,6 +1875,8 @@ export interface AdminBusinessOverview {
   internalFirms?: number;
   /** Firms with no users at all, left out of every row above. */
   noUserFirms?: number;
+  /** Suspended firms (not internal, with users), left out of the plan table. Optional for older API builds. */
+  suspendedFirms?: number;
 }
 
 /** GET /admin/business/funnel (activation-funnel): firms by sign-up week (IST, Monday), newest first. */
@@ -1881,7 +1899,17 @@ export interface AdminActivationFunnel {
 
 export interface AdminFirmPayments {
   events: Array<{ id: ID; kind: string; plan: string | null; cycle: string | null; provider: string; providerRef: string | null;
-    note: string | null; amountInr: number | null; createdAt: string }>;
+    note: string | null; amountInr: number | null; createdAt: string;
+    /** Plain words, the billing ledger's label ("Opened the payment page", "Paid · plan started", "Simulated (test)"). Optional for older API builds. */
+    label?: string;
+    /** "Advocate · monthly", the billing ledger's plan name. */
+    planLabel?: string | null;
+    /** One amount, GST included (like the billing timeline and ledger). */
+    amountInclGstInr?: number | null;
+    /** A payment of money (paid, failed, wrong amount): only then "Paid via" means something. */
+    isPayment?: boolean;
+    /** "Razorpay", "Recorded by hand", "Simulated (test)". */
+    paidVia?: string | null }>;
   invoices: SubscriptionInvoice[];
 }
 
@@ -1928,7 +1956,12 @@ export interface AdminAiUsageResponse {
   usdInr: number;
   byFeature: AiUsageByFeature[];
   byFirm: AiUsageByFirm[];
+  /** One point per India day. */
   trend: AiUsageTrendPoint[];
+  /** Internal / test accounts' use is in the numbers above (false = left out, the default). Optional for older API builds. */
+  includeInternal?: boolean;
+  /** What was left out for internal / test accounts (zero when included). */
+  internalLeftOut?: AiUsageSummary;
 }
 
 export interface AdminCreateFirmRequest {

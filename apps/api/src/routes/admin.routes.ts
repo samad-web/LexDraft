@@ -63,6 +63,8 @@ adminRouter.get('/stats', async (_req, res, next) => {
 const AiUsageQuery = z.object({
   days: z.coerce.number().int().min(1).max(365).optional(),
   from: z.string().datetime().optional(),
+  /** 'show': internal / test accounts' AI use too (left out by default). */
+  internal: z.literal('show').optional(),
 });
 
 /** [start, now) for an AI usage query: `from` (clamped to the last year) or the last `days`. */
@@ -77,8 +79,9 @@ function aiUsageWindow(q: { days?: number; from?: string }): { start: Date; end:
 
 adminRouter.get('/ai-usage', async (req, res, next) => {
   try {
-    const { start, end } = aiUsageWindow(AiUsageQuery.parse(req.query));
-    res.json(await aiUsageReportService.report(start, end));
+    const q = AiUsageQuery.parse(req.query);
+    const { start, end } = aiUsageWindow(q);
+    res.json(await aiUsageReportService.report(start, end, { includeInternal: q.internal === 'show' }));
   } catch (err) {
     next(err);
   }
@@ -89,7 +92,7 @@ adminRouter.get('/ai-usage/users', async (req, res, next) => {
   try {
     const q = AiUsageQuery.extend({ firmId: z.string().uuid().optional() }).parse(req.query);
     const { start, end } = aiUsageWindow(q);
-    res.json({ items: await aiUsageReportService.byUser(start, end, q.firmId) });
+    res.json({ items: await aiUsageReportService.byUser(start, end, q.firmId, { includeInternal: q.internal === 'show' }) });
   } catch (err) { next(err); }
 });
 
@@ -543,6 +546,15 @@ adminRouter.patch('/demo-requests/:id', async (req, res, next) => {
   try {
     const { status } = DemoStatusPatch.parse(req.body);
     res.json(await demoRequestsService.setStatus(req.params.id!, status));
+  } catch (err) { next(err); }
+});
+
+/** Internal / test booking switch (admin accuracy): left out of every admin number. Audited demo.internal. */
+adminRouter.patch('/demo-requests/:id/internal', async (req, res, next) => {
+  try {
+    const body = SetInternal.parse(req.body);
+    const id = z.string().uuid().parse(req.params.id);
+    res.json(await demoRequestsService.setInternal(id, body.internal, actor(req)));
   } catch (err) { next(err); }
 });
 

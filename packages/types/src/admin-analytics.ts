@@ -62,8 +62,11 @@ export interface AnalyticsChannelRow {
   demos: number;
   paid: number;
   revenueInr: number;    // ex-GST, first payments of users from this channel in the period
-  /** signups / visitors, 0..1 (0 when no visitors). */
+  /** Tracked sign-ups / visitors, 0..1 (0 when no visitors). Only sign-ups whose browser
+   *  was tracked as a visitor count, so it never mixes people visits could not see. */
   conversionRate: number;
+  /** Sign-ups in this channel that came from a tracked visit (the rate's top). Optional for older API builds. */
+  trackedSignups?: number;
   previousVisitors: number | null;
   previousSignups: number | null;
 }
@@ -111,6 +114,12 @@ export interface AdminAnalyticsOverview {
   filter: Required<Pick<AnalyticsFilter, 'from' | 'to' | 'compare'>> & Omit<AnalyticsFilter, 'from' | 'to' | 'compare'>;
   /** When page-view tracking started; visits before this are unknown (sign-ups still have came_from). */
   trackingSince: string | null;
+  /** False when the period starts before trackingSince: then a sign-up rate means nothing
+   *  (show "—", "visit tracking started …"). Optional for older API builds. */
+  signupRateKnown?: boolean;
+  /** "Active users" counts signed-in days (user_activity_days, from 29 Dec 2026) and,
+   *  for every day, people who used AI that India day. Optional for older API builds. */
+  activityTrackingSince?: string | null;
   kpis: {
     visitors: AnalyticsMetric;
     sessions: AnalyticsMetric;
@@ -120,8 +129,10 @@ export interface AdminAnalyticsOverview {
     demos: AnalyticsMetric;
     paid: AnalyticsMetric;
     revenueInr: AnalyticsMetric;
-    /** signups / visitors for the period, 0..1. */
+    /** Tracked sign-ups / visitors for the period, 0..1 (see signupRate). */
     conversionRate: AnalyticsMetric;
+    /** Sign-ups whose browser was tracked as a visitor (came_from.vid matches a tracked visit). */
+    trackedSignups?: AnalyticsMetric;
     /** Signed-in users active on the last day of the period / 7 days / 30 days ending `to`. */
     dau: AnalyticsMetric;
     wau: AnalyticsMetric;

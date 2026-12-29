@@ -24,6 +24,7 @@ import type {
 import { db } from '../db/client';
 import { isFreeNow } from '../lib/paid-now';
 import { internalFirm } from '../lib/internal-accounts';
+import { firmLastActive } from '../lib/last-active';
 import { env } from '../env';
 import { logger } from '../logger';
 import { BadRequestError, ConflictError, HttpError, NotFoundError } from '../lib/errors';
@@ -419,7 +420,7 @@ export const complimentaryService = {
              f.complimentary_granted_at, f.complimentary_note, f.complimentary_requested_by, f.complimentary_until, f.complimentary_ended_at,
              coalesce(g.name, g.email) as granted_by,
              o.id as owner_id, o.name as owner_name, o.email as owner_email, o.phone as owner_phone,
-             (select max(x.last_seen_at) from users x where x.firm_id = f.id) as last_active,
+             ${firmLastActive(sql, 'f')} as last_active, -- sign-in, AI use or active day (lib/last-active)
              coalesce((select sum(c.amount - c.remaining) from credit_grants c
                        where c.firm_id = f.id and c.source = 'plan' and c.expires_at > now()), 0) as used,
              (select l.id from crm_leads l where l.firm_id = f.id or (o.id is not null and l.user_id = o.id)
