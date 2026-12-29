@@ -46,7 +46,7 @@ export function OfflineDialog() {
     >
       <p className="body-sm" style={{ margin: 0 }}>
         Still available offline: Court Mode with your saved cases and documents, notes, next dates,
-        reminders, handwritten notes, bare acts, formats and calculators. What you write sends itself
+        reminders, handwritten notes, My notes, bare acts, formats and calculators. What you write sends itself
         when the signal is back. AI, eCourts, payments and sharing need the internet.
       </p>
     </Modal>

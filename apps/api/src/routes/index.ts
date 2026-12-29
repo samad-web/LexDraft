@@ -201,7 +201,7 @@ apiRouter.use('/hearings', requireAuth, requireActivePlan, idempotency, hearings
 apiRouter.use('/tasks', requireAuth, requireActivePlan, idempotency, tasksRouter);
 apiRouter.use('/documents', requireAuth, requireActivePlan, idempotency, documentsRouter);
 apiRouter.use('/drafting', requireAuth, requireActivePlan, draftingRouter);
-apiRouter.use('/handwriting', requireAuth, requireActivePlan, handwritingRouter); // handwritten-notes
+apiRouter.use('/handwriting', requireAuth, requireActivePlan, idempotency, handwritingRouter); // handwritten-notes
 apiRouter.use('/draft-templates', requireAuth, requireActivePlan, draftTemplatesRouter);
 apiRouter.use('/firm-formats', requireAuth, requireActivePlan, firmFormatsRouter);
 apiRouter.use('/drafts',   requireAuth, requireActivePlan, draftsRouter);

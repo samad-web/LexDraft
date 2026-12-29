@@ -106,6 +106,8 @@ export function CourtBoardView() {
         <Link to="/app/limitation" className="btn btn-sm"><Icon name="limitation" size={14} /> Limitation & s.138</Link>
         <Link to="/app/calculators" className="btn btn-sm"><Icon name="calculator" size={14} /> Court fee & stamp duty</Link>
         <Link to="/app/formats" className="btn btn-sm"><Icon name="file" size={14} /> Formats</Link>
+        {/* my-notes: notes not on a case yet (written here with no signal too). */}
+        <Link to="/app/notes" className="btn btn-sm"><Icon name="edit" size={14} /> My notes</Link>
       </div>
       <label className="col" style={{ gap: 6, maxWidth: 480 }}>
         <span className="sr-only">Search saved cases</span>

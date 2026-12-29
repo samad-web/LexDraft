@@ -40,6 +40,7 @@ import { NeededFieldsPanel, neededFields } from './NeededFieldsPanel';
 import { Modal } from '../Modal';
 import { draftErrorMessage } from '../../lib/draft-error';
 import { QuestionAnswerNote } from './QuestionAnswerNote';
+import { MyNotesButton } from '../notes/MyNotesButton';
 import { CreditMeter } from '../DraftMeter';
 import { CREDIT_COSTS, creditLabel } from '../../lib/credit-costs';
 import { DRAFT_LANGUAGES, draftLanguageLabel, type DraftLang } from '../../lib/draftLanguages';
@@ -714,6 +715,7 @@ export function DraftBotModal({ open, onClose, inline, docLabel, preset, selecte
             hint={caseContext?.title}
             useLabel="Add to my request"
           />
+          <MyNotesButton onText={(text) => setPrompt((prev) => (prev.trim() ? `${prev.trimEnd()}\n\n${text}` : text))} />
         </div>
         <textarea
           className="draftbot-modal__prompt"
@@ -955,6 +957,7 @@ export function DraftBotModal({ open, onClose, inline, docLabel, preset, selecte
               hint={caseContext?.title}
               useLabel="Add to my request"
             />
+            <MyNotesButton onText={(text) => setPrompt((prev) => (prev.trim() ? `${prev.trimEnd()}\n\n${text}` : text))} />
             <span className="spacer" />
             <div className="dc-checks-wrap">
               <span className="dc-checks-label">Covers</span>

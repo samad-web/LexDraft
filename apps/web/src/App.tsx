@@ -74,6 +74,8 @@ const ClientDetailView = lazy(() => import('@/views/ClientDetailView').then((m) 
 const LeadsView = lazy(() => import('@/views/LeadsView').then((m) => ({ default: m.LeadsView })));
 const ClausesView = lazy(() => import('@/views/ClausesView').then((m) => ({ default: m.ClausesView })));
 const FormatsView = lazy(() => import('@/views/FormatsView').then((m) => ({ default: m.FormatsView })));
+// my-notes (2026-12-29): the advocate's own notes, on a case or not yet.
+const NotesView = lazy(() => import('@/views/NotesView').then((m) => ({ default: m.NotesView })));
 const InvoicesView = lazy(() => import('@/views/InvoicesView').then((m) => ({ default: m.InvoicesView })));
 const ExpensesView = lazy(() => import('@/views/ExpensesView').then((m) => ({ default: m.ExpensesView })));
 const LimitationView = lazy(() => import('@/views/LimitationView').then((m) => ({ default: m.LimitationView })));
@@ -432,6 +434,7 @@ export function App() {
               <Route path="/app/matter-intel"          element={<ComingSoon feature="Matter Intelligence" always><MatterIntelView /></ComingSoon>} />
               <Route path="/app/matter-intel/:caseId" element={<ComingSoon feature="Matter Intelligence" always><MatterIntelView /></ComingSoon>} />
               <Route path="/app/tasks" element={<TasksView />} />
+              <Route path="/app/notes" element={<Gate feature="matter.notes.view" fallback={<p className="body-sm muted" style={{ padding: 24 }}>Notes are not turned on for your account. Ask the person who runs your firm's DifAi account.</p>}><NotesView /></Gate>} />
               <Route path="/app/documents" element={<DocumentsView />} />
               <Route path="/app/research" element={<ResearchView />} />
               <Route path="/app/settings" element={<SettingsView />} />

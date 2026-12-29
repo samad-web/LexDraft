@@ -26,6 +26,13 @@ interface UploadUrlResponse {
   requiredContentType: string;
 }
 
+/** my-notes: a case note also shows on the Notes page (list and device copy). */
+function refreshNotes(qc: ReturnType<typeof useQueryClient>, caseId: string) {
+  void qc.invalidateQueries({ queryKey: ['my-notes'] });
+  void qc.invalidateQueries({ queryKey: ['my-notes-local'] });
+  return qc.invalidateQueries({ queryKey: ['case-notes', caseId] });
+}
+
 export function useCaseNotes(caseId: string | null | undefined) {
   return useQuery({
     queryKey: ['case-notes', caseId],
@@ -40,7 +47,7 @@ export function useCreateTypedNote(caseId: string) {
   return useMutation({
     mutationFn: (input: CreateTypedNoteRequest) =>
       api.post<CaseNote>('/case-notes', { caseId, ...input }),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['case-notes', caseId] }),
+    onSuccess: () => refreshNotes(qc, caseId),
   });
 }
 
@@ -49,7 +56,7 @@ export function useUpdateCaseNote(caseId: string) {
   return useMutation({
     mutationFn: ({ id, patch }: { id: string; patch: UpdateCaseNoteRequest }) =>
       api.patch<CaseNote>(`/case-notes/${id}`, patch),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['case-notes', caseId] }),
+    onSuccess: () => refreshNotes(qc, caseId),
   });
 }
 
@@ -57,7 +64,7 @@ export function useDeleteCaseNote(caseId: string) {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (id: string) => api.delete<void>(`/case-notes/${id}`),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['case-notes', caseId] }),
+    onSuccess: () => refreshNotes(qc, caseId),
   });
 }
 
@@ -102,6 +109,6 @@ export function useUploadCaseNote(caseId: string) {
       };
       return api.post<CaseNote>('/case-notes/finalize', finalizePayload);
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['case-notes', caseId] }),
+    onSuccess: () => refreshNotes(qc, caseId),
   });
 }

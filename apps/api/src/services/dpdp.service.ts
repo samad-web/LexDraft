@@ -542,6 +542,12 @@ export const dpdpService = {
     // Finally, the user rows themselves. We `on delete cascade` from FKs so
     // any rows we haven't already removed get swept away here.
     try {
+      // my-notes: notes on no case belong only to the person being erased.
+      await sql`
+        delete from case_notes
+        where case_id is null
+          and author_user_id in (select id from users where scheduled_purge_at is not null and scheduled_purge_at <= now())
+      `;
       const userRows = await sql<{ id: string; email: string }[]>`
         delete from users
         where scheduled_purge_at is not null and scheduled_purge_at <= now()

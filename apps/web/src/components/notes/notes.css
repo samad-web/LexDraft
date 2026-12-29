@@ -1,0 +1,39 @@
+/* my-notes (2026-12-29): Notes page, case picker and "from My notes" picker. */
+.notes-pick-row {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 2px;
+  width: 100%; min-height: 48px; padding: 10px 12px; text-align: left;
+  background: none; border: 0; border-bottom: 1px solid var(--border-subtle); color: inherit; cursor: pointer;
+}
+.notes-pick-row:hover { background: var(--bg-surface-2); }
+.notes-pick-row[data-on] { background: var(--bg-surface-2); box-shadow: inset 3px 0 0 var(--border-focus); }
+.notes-pick-row:focus-visible { outline: 2px solid var(--border-focus); outline-offset: -2px; }
+
+.notes-layout { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 960px) { .notes-layout[data-open] { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); } }
+
+.notes-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.notes-card {
+  display: flex; flex-direction: column; gap: 6px; width: 100%; text-align: left; cursor: pointer;
+  padding: 12px 14px; border: 1px solid var(--border-subtle); border-radius: 10px; background: var(--bg-surface); color: inherit;
+}
+.notes-card[data-on] { border-color: var(--border-focus); box-shadow: 0 0 0 1px var(--border-focus); }
+.notes-card:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 2px; }
+.notes-card-title { font-weight: 600; overflow-wrap: anywhere; }
+.notes-card-body { margin: 0; color: var(--text-secondary); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; white-space: pre-wrap; overflow-wrap: anywhere; }
+.notes-chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.notes-chip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; min-height: 24px; border-radius: 999px; font-size: 12px; border: 1px solid var(--border-subtle); color: var(--text-secondary); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.notes-chip[data-tone='wait'] { border-style: dashed; }
+.notes-chip[data-tone='bad'] { border-color: var(--danger, #c0392b); color: var(--danger, #c0392b); }
+
+.notes-panel { border: 1px solid var(--border-subtle); border-radius: 12px; padding: 16px; background: var(--bg-surface); display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+@media (min-width: 960px) { .notes-panel { position: sticky; top: 72px; max-height: calc(100vh - 96px); overflow-y: auto; } }
+.notes-body-text { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; line-height: 1.6; font-size: 16px; }
+.notes-editor { width: 100%; min-height: 220px; resize: vertical; font: inherit; font-size: 16px; line-height: 1.6; }
+.notes-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.notes-actions .btn { min-height: 40px; }
+.notes-tabs { display: inline-flex; flex-wrap: wrap; gap: 4px; }
+.notes-tabs button { min-height: 40px; }
+/* Phone / narrow: the open note or editor comes first, above the list. */
+@media (max-width: 959px) { .notes-layout[data-open] > .notes-panel { order: -1; } }
+/* A chip that is a link: big enough to tap with a finger. */
+a.notes-chip { min-height: 32px; padding: 4px 10px; text-decoration: none; }

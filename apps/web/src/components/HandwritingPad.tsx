@@ -54,9 +54,12 @@ export interface HandwritingPadProps {
   hint?: string;
   title?: string;
   useLabel?: string;
+  /** my-notes: the words on the save button and its tooltip. */
+  saveLabel?: string;
+  saveTitle?: string;
 }
 
-export function HandwritingPad({ open, onClose, onText, onSavePictures, hint, title = 'Write by hand', useLabel = 'Use this text' }: HandwritingPadProps) {
+export function HandwritingPad({ open, onClose, onText, onSavePictures, hint, title = 'Write by hand', useLabel = 'Use this text', saveLabel = 'Save as picture', saveTitle = 'Kept on this phone and filed in the case when there is signal' }: HandwritingPadProps) {
   const offline = useNet((s) => s.status === 'offline');
   // A sign-in that ran out can't read either (the server would refuse).
   const signInAgain = useAuthStore((s) => s.signInAgain);
@@ -255,8 +258,8 @@ export function HandwritingPad({ open, onClose, onText, onSavePictures, hint, ti
             <button type="button" className="btn" onClick={() => void tryClose()} disabled={!!busy}>Cancel</button>
             {onSavePictures && (
               <button type="button" className="btn" onClick={() => void save()} disabled={empty || !!busy}
-                title="Kept on this phone and filed in the case when there is signal">
-                {busy === 'save' ? 'Saving…' : 'Save as picture'}
+                title={saveTitle}>
+                {busy === 'save' ? 'Saving…' : saveLabel}
               </button>
             )}
             {onText && (
@@ -324,7 +327,7 @@ export function HandwritingPad({ open, onClose, onText, onSavePictures, hint, ti
           </div>
           {error && <p className="body-sm" role="alert" style={{ margin: 0 }}>{error}</p>}
           <span className="sr-only" aria-live="polite">{busy === 'read' ? 'Reading your writing…' : busy === 'save' ? 'Saving the pages…' : ''}</span>
-          {onText && offline && <p className="body-sm muted" style={{ margin: 0 }}>No signal: {onSavePictures ? 'save the pages as pictures now; ' : ''}reading the writing needs internet.</p>}
+          {onText && offline && <p className="body-sm muted" style={{ margin: 0 }}>No signal: {onSavePictures ? `tap “${saveLabel}” to keep the pages on this device; ` : ''}reading the writing needs internet.</p>}
         </div>
       )}
     </Modal>

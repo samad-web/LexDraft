@@ -542,6 +542,7 @@ async function replaceTestAccount(email: string): Promise<void> {
         if (u.is_superadmin) throw new ConflictError('This email belongs to a DifAi admin and cannot be reset.');
         const sole = !!u.firm_id && u.others === 0;
         if (sole) await tx`delete from subscription_invoices where firm_id = ${u.firm_id}::uuid`;
+        await tx`delete from case_notes where author_user_id = ${u.id}::uuid and case_id is null`; // my-notes
         await tx`delete from users where id = ${u.id}::uuid`;
         if (sole) await tx`delete from firms where id = ${u.firm_id}::uuid`;
         removed.push({ id: u.id, firmId: u.firm_id, firmDeleted: sole });

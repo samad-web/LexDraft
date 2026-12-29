@@ -16,6 +16,8 @@ import { Modal, Field } from './Modal';
 import { useConfirm } from './ConfirmDialog';
 import { HandwritingButton } from './HandwritingPad';
 import { DictateButton } from './DictateButton';
+import { MyNotesPicker } from './notes/MyNotesPicker';
+import { useUpdateMyNote } from '@/hooks/useMyNotes';
 
 // =============================================================================
 // CaseNotesPanel - inline section on CaseDetailView. Lists shared notes for
@@ -41,6 +43,19 @@ interface CaseNotesPanelProps {
 export function CaseNotesPanel({ caseId, matterTitle }: CaseNotesPanelProps) {
   const { data: notes, isLoading } = useCaseNotes(caseId);
   const [open, setOpen] = useState(false);
+  // my-notes: file notes written on the Notes page (not on a case yet) here.
+  const [fromMine, setFromMine] = useState(false);
+  const fileHere = useUpdateMyNote();
+  const showToast = useUIStore((s) => s.showToast);
+  const addMine = async (picked: Array<{ id: string }>) => {
+    try {
+      for (const n of picked) await fileHere.mutateAsync({ id: n.id, patch: { caseId, visibility: 'shared' }, fromCase: null });
+      showToast({ type: 'sage', text: picked.length > 1 ? `${picked.length} notes added to this case` : 'Note added to this case' });
+      setFromMine(false);
+    } catch (err) {
+      showToast({ type: 'vermillion', text: (err as { response?: { data?: { error?: string } } })?.response?.data?.error ?? 'The note could not be added' });
+    }
+  };
   // team-docs: while you write a note the team sees it; you see who else is.
   useWorkingOn(open ? [`case-notes:${caseId}`] : null);
   const firmWorking = useFirmWorking();
@@ -57,10 +72,25 @@ export function CaseNotesPanel({ caseId, matterTitle }: CaseNotesPanelProps) {
           <p className="cs-card-sub">{sharedCount} shared with the team · {privateCount} only you · AI drafting reads these</p>
           {writingNow && <p className="cs-card-sub" role="status"><strong>● {writingNow}</strong></p>}
         </div>
-        <button type="button" className="btn btn-sm" onClick={() => setOpen(true)}>
-          <Icon name="plus" size={12} /> Add note
-        </button>
+        <div className="row" style={{ gap: 8, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+          <button type="button" className="btn btn-sm" onClick={() => setFromMine(true)} title="Notes you wrote on the Notes page that are not on a case yet">
+            From my notes
+          </button>
+          <button type="button" className="btn btn-sm" onClick={() => setOpen(true)}>
+            <Icon name="plus" size={12} /> Add note
+          </button>
+        </div>
       </div>
+      <MyNotesPicker
+        open={fromMine}
+        onClose={() => setFromMine(false)}
+        onPick={addMine}
+        busy={fileHere.isPending}
+        filter="loose"
+        title={`Add my notes to ${matterTitle}`}
+        description="Notes you wrote without a case. Added here, they are shared with the team on this case and AI drafting reads them."
+        pickLabel="Add to this case"
+      />
 
       {isLoading ? (
         <p className="cs-muted">Loading notes…</p>

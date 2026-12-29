@@ -1737,6 +1737,7 @@ export function DraftingView() {
               provider={provider}
               caseContext={draftCase}
               onUseDraft={acceptModelDraft}
+              initialText={navState?.brief}
             />
           )}
           </div>

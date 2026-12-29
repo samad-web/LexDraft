@@ -4,6 +4,7 @@ import { Icon } from '@lexdraft/ui';
 import type { AutoDraftResponse, DraftChatResponse, DraftChatTurn } from '@lexdraft/types';
 import { useDraftChat, type LlmProvider } from '@/hooks/useDrafting';
 import { useDictation } from '@/hooks/useDictation';
+import { MyNotesButton } from '@/components/notes/MyNotesButton';
 import { contextToBriefPreamble, type DraftCaseContext } from '@/lib/draft-case-context';
 import { classifyQuestions } from '@/lib/draft-clarify';
 import {
@@ -26,11 +27,13 @@ interface Props {
   caseContext?: DraftCaseContext | null;
   /** Called when the advocate taps "Use this draft" on a drafted turn. */
   onUseDraft: (response: AutoDraftResponse) => void;
+  /** Text to start from (a note sent with "Use in a draft", a court request). */
+  initialText?: string;
 }
 
-export function DraftChatPanel({ provider, caseContext, onUseDraft }: Props) {
+export function DraftChatPanel({ provider, caseContext, onUseDraft, initialText }: Props) {
   const [turns, setTurns] = useState<ChatTurn[]>([]);
-  const [input, setInput] = useState('');
+  const [input, setInput] = useState(initialText ?? '');
   const chat = useDraftChat();
   const dictation = useDictation();
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -124,6 +127,8 @@ export function DraftChatPanel({ provider, caseContext, onUseDraft }: Props) {
             <Icon name={dictation.listening ? 'micOff' : 'mic'} size={16} />
           </button>
         )}
+        {/* my-notes: the text of notes from the Notes page goes into the request. */}
+        <MyNotesButton onText={(t) => setInput((cur) => (cur.trim() ? `${cur.trimEnd()}\n\n${t}` : t))} />
         <button type="button" className="btn btn-primary" onClick={onComposerSend} disabled={chat.isPending || !input.trim()}>
           <Icon name="arrow" size={14} /> Send
         </button>

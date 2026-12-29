@@ -10,6 +10,19 @@ import { isOffline, useNet } from '@/lib/connectivity';
 import { getStore, localDay, STATUS_KEY } from './store';
 import type { PrepStatus, PrepareApi } from './prepare';
 import { flush, listOutbox, useOutbox } from './outbox';
+import { MY_NOTES_KEEP, saveMyNotes } from '@/lib/my-notes';
+import type { CaseNote } from '@lexdraft/types';
+import type { CourtStore } from './store-types';
+
+/** my-notes: keep the person's own notes on the device (newest first). */
+export async function saveMyNotesCopy(store: CourtStore): Promise<void> {
+  const who = useAuthStore.getState().user?.id;
+  if (!who) return;
+  const r = await api.get<{ items: CaseNote[] }>('/case-notes/mine', { limit: MY_NOTES_KEEP });
+  // Someone else signed in while the list was coming: don't keep it as theirs.
+  if (useAuthStore.getState().user?.id !== who) return;
+  await saveMyNotes(store, r.items, Date.now(), who);
+}
 
 export const AUTO_EVERY_MS = 2 * 60 * 60_000;
 
@@ -78,6 +91,8 @@ export async function runPrepare(force = false): Promise<PrepStatus | null> {
       usePrep.setState({ last: status });
       // Formats open offline too: keep every one (only missing ones are fetched).
       await saveAllFormats(store, prepApi, () => !isOffline()).catch(() => undefined); // 403 for roles without drafting
+      // my-notes: the Notes page opens offline too.
+      await saveMyNotesCopy(store).catch(() => undefined); // 403 for roles without notes
       return status;
     } catch {
       return null; // signal dropped mid-way or the server is down: next trigger resumes
@@ -105,6 +120,11 @@ export function initAutoPrepare(): void {
   // Court Mode screens show the outbox: refresh them whenever it changes (device test 2026-12-02).
   useOutbox.subscribe((s, p) => {
     if (s.pending !== p.pending || s.failed !== p.failed || s.lastSent !== p.lastSent) void queryClient.invalidateQueries({ queryKey: ['court'] });
+    // my-notes: something left the device, so the server's Notes list is out of date.
+    if (s.pending < p.pending || (s.lastSent && s.lastSent !== p.lastSent)) {
+      void queryClient.invalidateQueries({ queryKey: ['my-notes'] });
+      void queryClient.invalidateQueries({ queryKey: ['case-notes'] });
+    }
   });
   // Writes made offline go out as soon as there is signal, also between saving runs.
   setInterval(() => { void sendWaiting(); }, 30_000);

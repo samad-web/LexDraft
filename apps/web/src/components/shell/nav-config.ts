@@ -121,6 +121,9 @@ export const NAV_GROUPS: NavGroup[] = [
   {
     title: 'Work',
     items: [
+      // my-notes (owner 2026-12-29): notes for a case, or on their own until
+      // they are added to one; usable for drafting. Works offline.
+      { id: 'notes',      label: 'Notes',      icon: 'edit',       to: '/app/notes',      requiresFeature: 'matter.notes.view' },
       { id: 'tasks',      label: 'Tasks',      icon: 'tasks',      to: '/app/tasks',      requiresFeature: 'matter.view' },
       { id: 'limitation', label: 'Limitation', icon: 'limitation', to: '/app/limitation', requiresFeature: 'limitation.use' },
       {
