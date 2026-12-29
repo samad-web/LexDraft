@@ -420,28 +420,30 @@ async function openHome(): Promise<HomePage> {
     //    {type:"cap:instr", blocked:true}, rewrite blocked→false via a Proxy
     //    so the widget's source-check (e.source === iframe.contentWindow) still
     //    passes.
-    await context.addInitScript(() => {
+    await context.addInitScript(`
       Object.defineProperty(navigator, 'webdriver', { get: () => undefined });
-      const origAEL = EventTarget.prototype.addEventListener;
-      EventTarget.prototype.addEventListener = function (type: string, fn: any, opts?: any) {
-        if (type === 'message') {
-          const origFn = fn;
-          fn = function (this: any, e: any) {
-            if (e.data?.type === 'cap:instr' && e.data.blocked) {
-              const p = new Proxy(e, {
-                get(t: any, k: string) {
-                  if (k === 'data') return { ...t.data, blocked: false, result: {} };
-                  const v = t[k]; return typeof v === 'function' ? v.bind(t) : v;
-                },
-              });
-              return origFn.call(this, p);
-            }
-            return origFn.call(this, e);
-          };
-        }
-        return origAEL.call(this, type, fn, opts);
-      };
-    });
+      (function () {
+        var origAEL = EventTarget.prototype.addEventListener;
+        EventTarget.prototype.addEventListener = function (type, fn, opts) {
+          if (type === 'message') {
+            var origFn = fn;
+            fn = function (e) {
+              if (e.data && e.data.type === 'cap:instr' && e.data.blocked) {
+                var p = new Proxy(e, {
+                  get: function (t, k) {
+                    if (k === 'data') return Object.assign({}, t.data, { blocked: false, result: {} });
+                    var v = t[k]; return typeof v === 'function' ? v.bind(t) : v;
+                  },
+                });
+                return origFn.call(this, p);
+              }
+              return origFn.call(this, e);
+            };
+          }
+          return origAEL.call(this, type, fn, opts);
+        };
+      })();
+    `);
     await context.route('**/*', (route) => {
       const req = route.request();
       let onHome = false;
