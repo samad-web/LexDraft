@@ -1,9 +1,10 @@
 import { useEffect, useRef } from 'react';
-import { NavLink, useLocation } from 'react-router-dom';
+import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { Icon } from '@lexdraft/ui';
 import { useAuthStore } from '@/store/auth';
 import { useUIStore } from '@/store/ui';
 import { useNavHighlighter } from '@/hooks/useNavHighlighter';
+import { useSignOut } from '@/hooks/useAuth';
 import { LogoMark, Wordmark } from '@/components/brand/Logo';
 import { ADMIN_NAV_GROUPS } from './nav';
 
@@ -15,6 +16,8 @@ export function AdminSidebar() {
   const location = useLocation();
   const sidebarOpen = useUIStore((s) => s.sidebarOpen);
   const toggleSidebar = useUIStore((s) => s.toggleSidebar);
+  const signOut = useSignOut();
+  const navigate = useNavigate();
 
   useEffect(() => {
     if (sidebarOpen) toggleSidebar(false);
@@ -105,18 +108,23 @@ export function AdminSidebar() {
         ))}
 
         <div className="nav-section">
-          <div className="nav-group-title">Switch context</div>
+          <div className="nav-group-title">The app</div>
           <NavLink to="/app/dashboard" className="nav-item">
-            <Icon name="arrow" className="nav-icon" />
-            <span className="nav-label" style={{ flex: 1 }}>Back to app</span>
+            <Icon name="external" className="nav-icon" />
+            <span className="nav-label" style={{ flex: 1 }}>Open DifAi app</span>
           </NavLink>
         </div>
       </nav>
 
-      <div style={{ padding: 16, borderTop: '1px solid var(--border-subtle)' }}>
-        <div className="mono" style={{ fontSize: 10, color: 'var(--text-tertiary)', letterSpacing: '0.12em' }}>
-          BUILD · {new Date().toISOString().slice(0, 10)}
-        </div>
+      <div className="acc-sidebar-foot">
+        <button
+          type="button"
+          className="nav-item acc-signout"
+          onClick={async () => { await signOut(); navigate('/admin'); }}
+        >
+          <Icon name="logout" className="nav-icon" />
+          <span className="nav-label" style={{ flex: 1, textAlign: 'left' }}>Sign out</span>
+        </button>
       </div>
     </aside>
     </>

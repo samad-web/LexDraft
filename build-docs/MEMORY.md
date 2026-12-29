@@ -81,7 +81,7 @@
 - 2026-11-13 — Owner: quit Dodo Payments, move to Razorpay (Dodo never went live). Razorpay is a gateway, not a Merchant of Record: DifAi must issue GST invoices with its own GSTIN. Design awaiting approval: features/razorpay-billing.md.
 - 2026-11-13 — GST invoices from DifAi (owner: Sirah is GST-registered, invoices in DifAi format). Seller = SIRAH DIGITAL, GSTIN 33CVVPM9805M1ZO (Tamil Nadu): TN buyers CGST+SGST, others IGST. SAC 998315 is a placeholder until the CA confirms. Refunds need a manual credit note (v1).
 
-- 2026-11-14 legal pages: the operator is Sirah Digital, a sole proprietorship of M Mohamed Riyaz (GSTIN 33CVVPM9805M1ZO, Chennai). Arbitration seat Chennai, Madras HC. Legal text must match the app (no consent boxes, analytics or in-app cancel today) and say nothing "free" (pricing v4). Details: features/legal-pages.md.
+- 2026-11-14 legal pages: the operator is Sirah Digital, a sole proprietorship (GSTIN 33CVVPM9805M1ZO, Chennai). Arbitration seat Chennai, Madras HC. Legal text must match the app (no consent boxes, analytics or in-app cancel today) and say nothing "free" (pricing v4). Details: features/legal-pages.md.
 
 - 2026-11-14 terms-consent: Terms + Privacy agreement is stored in the existing `consent_log` (type `terms_privacy`, version = api `TERMS_VERSION` = web `LEGAL_VERSION`). Bumping the version re-asks every user. Owner chose to gate existing users (disagree = sign-out). Details: features/terms-consent.md.
 
@@ -199,3 +199,5 @@
 - 2026-12-01 — Owner: target is 6,000 pages, do NOT pause for Search Console data ("you are been waited here"). Risk (scaled-content demotion) was explained; owner decided. Keep every page Gazette/official-text backed and every classification row hand-checked; extend the plan Act by Act (CPC Orders/Rules, Constitution, other central Acts, district courts) toward 6,000.
 - 2026-12-01 — Deploy gate: run `npx vitest run seo` and check its EXIT CODE before commit/deploy; piping through grep hid 4 failures once (dd22ac1).
 - 2026-12-03 — Owner: no more "Coming soon" — the five parked features open for everyone except Ananth's accounts (COMING_SOON_EMAILS=ananth@sirahdigital.in on prod; firm-wide).
+
+- 2026-12-29 legal: no person's name anywhere in the legal pages, invoices or docs (advocate's advice); Grievance Officer = "Grievance Officer, Sirah Digital". Terms + Privacy in one document at /legal, PDF at /legal/DifAi-Terms-and-Privacy.pdf (also apps/api/assets/legal/ for emails). After any legal text change run `node apps/web/scripts/build-legal-pdf.mjs` and commit the PDFs; legal-pdf.test.ts enforces it. LEGAL_VERSION unchanged (1.2).

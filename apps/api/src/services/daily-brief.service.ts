@@ -1,6 +1,7 @@
 import { db } from '../db/client';
 import { logger } from '../logger';
 import { notificationsStore, resolveCaseRecipients } from './notifications.service';
+import { caseVisible } from './case-access';
 
 // =============================================================================
 // Daily brief (build-docs/features/daily-brief.md). One notification a day per
@@ -82,7 +83,11 @@ export function composeEvening(b: UserBrief): BriefText | null {
   return { title: `Tomorrow: ${plural(b.tomorrow.length, 'hearing')}`, body: `${names(b.tomorrow, true)}. ${COURT_NUDGE}.` };
 }
 
-interface HearingRow { firm_id: string; case_id: string | null; label: string; day: string; time: string | null; court: string | null; owner: string | null }
+interface HearingRow {
+  firm_id: string; case_id: string | null; label: string; day: string; time: string | null; court: string | null; owner: string | null;
+  /** The case the row is about, when known (diary rows too) - for 0144 visibility. */
+  link_id: string | null;
+}
 interface UserRow { id: string; firm_id: string; daily_brief: boolean }
 
 const emptyBrief = (): UserBrief => ({ today: [], tomorrow: [], next: null, tasksDue: 0, tasksOverdue: 0, remindersToday: 0 });
@@ -112,18 +117,21 @@ export async function collectBriefs(today: string, horizonDays: number, withWork
       select distinct on (case_id) case_id, user_id from case_assignments where role_on_case = 'lead' order by case_id, user_id
     )
     select c.firm_id, c.id as case_id, coalesce(nullif(trim(c.title), ''), c.cnr) as label, c.next_hearing::text as day,
-           null::text as time, nullif(trim(c.court), '') as court, coalesce(l.user_id, c.created_by_user_id) as owner
+           null::text as time, nullif(trim(c.court), '') as court, coalesce(l.user_id, c.created_by_user_id) as owner,
+           c.id as link_id
     from cases c left join lead l on l.case_id = c.id
     where c.status in ('Active', 'Pending') and c.deleted_at is null
       and c.next_hearing between ${today}::date and ${until}::date
     union all
     select h.firm_id, h.case_id, coalesce(nullif(trim(c.title), ''), h.case_label), h.hearing_date::text,
-           nullif(trim(h.hearing_time), ''), nullif(trim(h.court), ''), coalesce(h.assigned_to_user_id, l.user_id, c.created_by_user_id)
+           nullif(trim(h.hearing_time), ''), nullif(trim(h.court), ''), coalesce(h.assigned_to_user_id, l.user_id, c.created_by_user_id),
+           h.case_id
     from hearings h left join cases c on c.id = h.case_id left join lead l on l.case_id = h.case_id
     where h.hearing_date between ${today}::date and ${until}::date and h.status <> 'past'
       and (c.id is null or (c.deleted_at is null and c.status in ('Active', 'Pending')))
     union all
-    select d.firm_id, null, d.case_label, d.next_hearing_date::text, null, nullif(trim(d.forum), ''), null
+    select d.firm_id, null, d.case_label, d.next_hearing_date::text, null, nullif(trim(d.forum), ''), null,
+           d.case_id
     from diary_entries d
     where d.firm_id is not null and d.next_hearing_date between ${today}::date and ${until}::date
     order by day, time nulls last`;
@@ -141,10 +149,38 @@ export async function collectBriefs(today: string, horizonDays: number, withWork
     return ids.map((id) => byId.get(id)).filter((u): u is UserRow => !!u && u.daily_brief);
   };
 
+  // 0144: a brief never names a case hidden from its reader. Only users a
+  // visibility rule applies to (none, by default) get a query: the firm's
+  // cases hidden from them, by id, and by title for rows named only by title.
+  const filtered = new Set((await sql<Array<{ id: string }>>`
+    select id from users
+    where firm_id is not null and (status is null or status = 'active')
+      and case_filter_applies(id)`).map((u) => u.id));
+  const hiddenCache = new Map<string, { ids: Set<string>; titles: Set<string> }>();
+  const hiddenFor = async (u: UserRow) => {
+    let h = hiddenCache.get(u.id);
+    if (!h) {
+      const rows = await sql<Array<{ id: string; title: string | null }>>`
+        select c.id, case when c.deleted_at is null then lower(trim(c.title)) end as title
+        from cases c
+        where c.firm_id = ${u.firm_id}::uuid and not ${caseVisible(sql, 'c', u.id)}`;
+      h = { ids: new Set(rows.map((x) => x.id)), titles: new Set(rows.map((x) => x.title ?? '').filter(Boolean)) };
+      hiddenCache.set(u.id, h);
+    }
+    return h;
+  };
+  const hiddenFrom = async (u: UserRow, r: HearingRow): Promise<boolean> => {
+    if (!filtered.has(u.id)) return false;
+    const h = await hiddenFor(u);
+    if (r.link_id) return h.ids.has(r.link_id);
+    return h.titles.has((r.label ?? '').trim().toLowerCase());
+  };
+
   const seen = new Set<string>();
   for (const r of rows) {
     const label = (r.label ?? '').trim() || 'Untitled matter';
     for (const u of await recipients(r)) {
+      if (await hiddenFrom(u, r)) continue;
       // Once per user per day per matter: by case, or by name for diary rows.
       const k1 = `${u.id}|${r.day}|${r.case_id ?? ''}`;
       const k2 = `${u.id}|${r.day}|${label.toLowerCase()}`;

@@ -1,6 +1,7 @@
 import PgBoss from 'pg-boss';
 import { env } from '../env';
 import { logger } from '../logger';
+import type { LegalPackJob } from './legal-pack-email.service';
 
 /**
  * Background job queue. Backed by pg-boss when DATABASE_URL is set; falls
@@ -526,6 +527,14 @@ jobs.register<{ invoiceId: string }>('invoice.email', async (data) => {
   await invoiceEmailService.send(data.invoiceId);
 });
 
+// Terms of Service + Privacy Policy PDF by email (legal-pack-email.md): the
+// firm's first payment, or a free account given. Throws only when the mail
+// server refuses it (pg-boss retries); every attempt is a legal_pack_emails row.
+jobs.register<LegalPackJob>('legal.pack_email', async (data) => {
+  const { legalPackEmailService } = await import('./legal-pack-email.service');
+  await legalPackEmailService.runJob(data);
+});
+
 // Renewal reminders on WhatsApp: 7 days, 1 day and the day the paid period ends.
 jobs.register('plan.renewal.reminders', async () => {
   const { planWhatsappService } = await import('./plan-whatsapp.service');
@@ -541,11 +550,17 @@ jobs.register('sales.run', async () => {
   const { syncRecentAccounts } = await import('./sales/pipeline.service');
   const { runScheduledAutomations } = await import('./sales/engine');
   const { continueDueRuns } = await import('./sales/flows.engine');
+  const { ensureDefaultsV2 } = await import('./sales/defaults-v2');
+  const { syncTemplateStatuses } = await import('./sales/admin.service');
   await ensureDefaults();
+  await ensureDefaultsV2();
   const synced = await syncRecentAccounts();
   const rules = await runScheduledAutomations();
   const flows = await continueDueRuns();
-  logger.info({ synced, ...rules, ...flows }, 'sales.run complete');
+  // Meta's verdict on submitted templates (whatsapp-nurture-v2.md): at most
+  // every 15 min, alerts the admins once when one is rejected or paused.
+  const templates = await syncTemplateStatuses(15).catch((err) => { logger.warn({ err }, 'sales: template status sync failed'); return null; });
+  logger.info({ synced, ...rules, ...flows, templates }, 'sales.run complete');
 }, { cron: '*/5 * * * *', tz: 'Asia/Kolkata' });
 
 // AI budget alerts to superadmins (admin-ai-spend-guard). Hourly; each threshold

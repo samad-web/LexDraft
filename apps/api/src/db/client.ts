@@ -30,7 +30,9 @@ export function db(): ReturnType<typeof postgres> | null {
   if (!client) {
     client = postgres(env.DATABASE_URL, {
       ssl: env.databaseSsl ? 'require' : false,
-      max: 4,
+      // DB_POOL_MAX: tests against the in-memory Postgres set 1 (it mixes up
+      // parallel queries on separate connections). Unset in production.
+      max: Number(process.env['DB_POOL_MAX']) || 4,
       // Keep the 4 connections warm: a fresh Supabase connect can take 10-20s
       // when the project is IO-throttled, and closing after 10s idle made the
       // first click after every pause pay that cost. keep_alive (default 60s)

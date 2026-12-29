@@ -23,6 +23,7 @@ import './styles/chambers/court.css';
 import './styles/chambers/clients.css';
 import './styles/chambers/ai.css';
 import './styles/chambers/firm.css';
+import './styles/chambers/admin.css';
 // iPhone app only (html.ios-app, lib/native.ts); loaded last.
 import './styles/ios-app.css';
 import './styles/ios-screens.css';

@@ -1,6 +1,7 @@
 import type { Expense } from '@lexdraft/types';
 import { db } from '../db/client';
 import { ConflictError } from '../lib/errors';
+import { linkedRowVisible } from './case-access';
 
 interface Row {
   id: string;
@@ -49,6 +50,7 @@ export const expensesService = {
              to_jsonb(e) ->> 'case_id' as case_id
       from expenses e
       where e.firm_id = ${firmId}::uuid
+        and ${linkedRowVisible(sql, { caseIdCol: 'e.case_id', labelCol: 'e.case_label', firmCol: 'e.firm_id' })}
       order by e.expense_date desc
     `;
     return rows.map(fromRow);
@@ -113,6 +115,7 @@ export const expensesService = {
           reimbursable = coalesce(${patch.reimbursable ?? null}::boolean, reimbursable),
           billable     = coalesce(${patch.billable ?? null}::boolean, billable)
         where e.id::text = ${id} and e.firm_id = ${firmId}::uuid
+          and ${linkedRowVisible(sql, { caseIdCol: 'e.case_id', labelCol: 'e.case_label', firmCol: 'e.firm_id' })}
         returning e.id, e.expense_no, e.expense_date, e.description, e.category, e.case_label,
                   e.amount_inr, e.status, e.reimbursable, e.billable,
                   to_jsonb(e) ->> 'case_id' as case_id
@@ -132,7 +135,8 @@ export const expensesService = {
     const sql = db();
     if (!sql) throw new Error('Database not configured');
     const rows = await sql<Array<{ id: string }>>`
-      delete from expenses where id::text = ${id} and firm_id = ${firmId}::uuid returning id
+      delete from expenses e where e.id::text = ${id} and e.firm_id = ${firmId}::uuid
+        and ${linkedRowVisible(sql, { caseIdCol: 'e.case_id', labelCol: 'e.case_label', firmCol: 'e.firm_id' })} returning e.id
     `;
     return rows.length > 0;
   },

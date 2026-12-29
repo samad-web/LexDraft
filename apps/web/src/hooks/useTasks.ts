@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import type { Task, TaskBoard, TaskColumn } from '@lexdraft/types';
+import type { Task, TaskBoard, TaskColumn, TaskEvent } from '@lexdraft/types';
 import { api } from '@/lib/api';
 
 export function useTaskBoard() {
@@ -84,4 +84,54 @@ export function useDeleteTask() {
     },
     onSettled: () => qc.invalidateQueries({ queryKey: ['tasks'] }),
   });
+}
+
+// ---- task-review (migration 0143) ---------------------------------------------
+
+/** One task with the signed-in user's review flags, and its history. */
+export interface TaskDetail { task: Task; history: TaskEvent[] }
+
+/** The server's own words for a refusal ("Only … can mark this task done"). */
+export function taskErrorText(err: unknown, fallback: string): string {
+  const e = err as { response?: { data?: { error?: string; code?: string } } };
+  const data = e?.response?.data;
+  if (data?.code === 'VALIDATION_ERROR') return fallback;
+  return data?.error || fallback;
+}
+
+export function useTaskDetail(id: string | null) {
+  return useQuery({
+    enabled: !!id,
+    queryKey: ['tasks', id, 'detail'],
+    queryFn: () => api.get<TaskDetail>(`/tasks/${id}/history`),
+  });
+}
+
+function useTaskAction<V extends { id: string }>(path: string, body: (v: V) => unknown) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (v: V) => api.post<TaskDetail>(`/tasks/${v.id}/${path}`, body(v)),
+    onSuccess: (detail, v) => {
+      qc.setQueryData(['tasks', v.id, 'detail'], detail);
+      void qc.invalidateQueries({ queryKey: ['tasks'] });
+      void qc.invalidateQueries({ queryKey: ['firm', 'team'] });
+    },
+  });
+}
+
+/** Hand the work in: note + documents already in Documents. */
+export function useSubmitTask() {
+  return useTaskAction<{ id: string; note: string; documentIds: string[] }>('submit', ({ note, documentIds }) => ({ note, documentIds }));
+}
+
+export function useApproveTask() {
+  return useTaskAction<{ id: string; note?: string }>('approve', ({ note }) => ({ note: note ?? '' }));
+}
+
+export function useSendBackTask() {
+  return useTaskAction<{ id: string; comment: string }>('send-back', ({ comment }) => ({ comment }));
+}
+
+export function useAddTaskComment() {
+  return useTaskAction<{ id: string; note: string }>('comments', ({ note }) => ({ note }));
 }

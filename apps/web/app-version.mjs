@@ -6,8 +6,9 @@ import { readdirSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
 /** The landing hero's clips and pictures: decoration, fetched from the network
- *  when needed. Not worth a place in every phone's offline copy. */
-const ONLINE_ONLY = /(^|\/)hero-clock-[\w-]+\.(mp4|webp)$/;
+ *  when needed. Not worth a place in every phone's offline copy. Same for the
+ *  Terms + Privacy PDF (the apps open it from the live site). */
+const ONLINE_ONLY = /(^|\/)hero-clock-[\w-]+\.(mp4|webp)$|^legal\/[^/]+\.pdf$/;
 
 /** Files to ship, sorted, without source maps, text files or online-only extras. The version is a
  *  hash of the file names (hashed names change with content); builtAt orders

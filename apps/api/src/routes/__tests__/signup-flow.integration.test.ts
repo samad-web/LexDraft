@@ -16,7 +16,7 @@ import { vi } from 'vitest';
 vi.hoisted(() => {
   Object.assign(process.env, {
     RAZORPAY_KEY_ID: 'rzp_test_signupflow', RAZORPAY_KEY_SECRET: 'rzp-secret-signupflow', RAZORPAY_WEBHOOK_SECRET: 'whsec-signupflow',
-    INVOICE_SELLER_LEGAL_NAME: 'M MOHAMED RIYAZ', INVOICE_SELLER_TRADE_NAME: 'SIRAH DIGITAL', INVOICE_SELLER_GSTIN: '33CVVPM9805M1ZO',
+    INVOICE_SELLER_LEGAL_NAME: 'TEST PROPRIETOR', INVOICE_SELLER_TRADE_NAME: 'SIRAH DIGITAL', INVOICE_SELLER_GSTIN: '33CVVPM9805M1ZO',
     INVOICE_SELLER_ADDRESS: 'Chennai, Tamil Nadu 600044', INVOICE_SAC: '998315', INVOICE_PREFIX: 'DIF',
     WEB_PUBLIC_BASE_URL: 'https://difai.example', GOOGLE_CLIENT_IDS: 'test-client',
     BILLING_TEST_COUPON: 'difaitest', BILLING_TEST_EMAILS: 'owner91@signupflow.test',
@@ -218,6 +218,8 @@ describe('sign-up -> onboarding -> payment -> app (Advocate)', () => {
     expect(inv).toMatchObject({ n: 1, total: 82482, taxable: 69900 });
     expect(queued.jobs.filter((j) => j.name === 'invoice.whatsapp')).toHaveLength(1);
     expect(queued.jobs.filter((j) => j.name === 'invoice.email')).toHaveLength(1);
+    // ...and the Terms + Privacy PDF email (legal-pack-email.md), checked as the first payment in the job.
+    expect(queued.jobs.filter((j) => j.name === 'legal.pack_email').map((j) => j.data)).toEqual([{ source: 'invoice', invoiceId: expect.any(String) }]);
     // 7. Credits appear on first use; app open.
     expect((await creditService.balance(f.id))).toMatchObject({ balance: 150, allowance: 150 });
     expect((await probe(tok)).status).toBe(200);

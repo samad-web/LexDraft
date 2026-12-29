@@ -9,7 +9,7 @@ import type {
 } from '@/lib/auth-types';
 
 /**
- * Three-step TOTP enrolment.
+ * Three-step set-up of two-step login (TOTP).
  *   1. SCAN     - display the server-rendered QR + manual base32 secret
  *   2. CONFIRM  - 6-digit code → POST /enroll/confirm
  *   3. BACKUP   - show the 8 one-time backup codes, force the user to ack
@@ -23,9 +23,12 @@ type Step = 'scan' | 'confirm' | 'backup';
 interface Props {
   open: boolean;
   onClose: () => void;
+  /** 'setup_required': opened because an admin feature was refused after the
+   *  14 days; the first step says why. */
+  intro?: 'setup_required';
 }
 
-export function MfaEnrollmentModal({ open, onClose }: Props) {
+export function MfaEnrollmentModal({ open, onClose, intro }: Props) {
   const enrollStart = useMfaEnrollStart();
   const enrollConfirm = useMfaEnrollConfirm();
   const showToast = useUIStore((s) => s.showToast);
@@ -49,7 +52,7 @@ export function MfaEnrollmentModal({ open, onClose }: Props) {
     enrollStart.mutate(undefined, {
       onSuccess: (data) => setStartData(data),
       onError: () => {
-        showToast({ type: 'vermillion', text: 'Could not start MFA enrolment' });
+        showToast({ type: 'vermillion', text: 'Could not start setting up two-step login. Try again.' });
       },
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -64,7 +67,7 @@ export function MfaEnrollmentModal({ open, onClose }: Props) {
         onSuccess: (data) => {
           setBackup(data);
           setStep('backup');
-          showToast({ type: 'sage', text: 'Two-factor authentication enabled' });
+          showToast({ type: 'sage', text: 'Two-step login is on' });
         },
       },
     );
@@ -84,18 +87,18 @@ export function MfaEnrollmentModal({ open, onClose }: Props) {
       onClose={handleClose}
       title={
         step === 'scan'
-          ? 'Set up two-factor authentication'
+          ? 'Set up two-step login'
           : step === 'confirm'
-            ? 'Enter the 6-digit code'
+            ? 'Enter the code from your authenticator app'
             : 'Save your backup codes'
       }
       eyebrow={`STEP ${step === 'scan' ? '1' : step === 'confirm' ? '2' : '3'} OF 3`}
       description={
         step === 'scan'
-          ? 'Open your authenticator app (Authy, 1Password, Google Authenticator) and scan the QR below.'
+          ? `${intro === 'setup_required' ? 'Admin features need two-step login now. Your other work is not affected. ' : ''}Open an authenticator app on your phone (Google Authenticator, Microsoft Authenticator, Authy or 1Password), add an account and scan this QR code.`
           : step === 'confirm'
-            ? 'Type the code your authenticator app shows right now to finish enrolment.'
-            : 'These backup codes let you sign in if you lose access to your authenticator. They are shown ONCE - save them somewhere safe.'
+            ? 'Type the 6-digit code your authenticator app shows for DifAi right now.'
+            : 'These backup codes let you sign in if you lose your phone. They are shown only once, so save them somewhere safe.'
       }
       width={520}
     >
@@ -175,7 +178,7 @@ function ScanStep({
       >
         <img
           src={data.qrCodeDataUrl}
-          alt="TOTP QR code"
+          alt="QR code for your authenticator app"
           width={192}
           height={192}
           style={{ display: 'block', imageRendering: 'pixelated' }}
@@ -251,7 +254,7 @@ function ConfirmStep({
   return (
     <form onSubmit={onSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
       <div>
-        <label className="label" htmlFor="mfa-confirm-code">Authenticator code</label>
+        <label className="label" htmlFor="mfa-confirm-code">Code from your authenticator app</label>
         <input
           id="mfa-confirm-code"
           className="input mono"
@@ -284,7 +287,7 @@ function ConfirmStep({
           className="btn btn-primary"
           disabled={isPending || code.length < 6}
         >
-          {isPending ? 'Verifying…' : 'Verify & enable'}
+          {isPending ? 'Checking…' : 'Turn on two-step login'}
         </button>
       </div>
     </form>
@@ -293,7 +296,7 @@ function ConfirmStep({
 
 // ---- Step 3: Backup codes -------------------------------------------------
 
-function BackupStep({
+export function BackupStep({
   codes,
   acked,
   setAcked,
@@ -312,7 +315,7 @@ function BackupStep({
   const handleDownload = () => {
     const blob = new Blob(
       [
-        'DifAi - Two-factor backup codes\n',
+        'DifAi - two-step login backup codes\n',
         'Each code can be used ONCE. Keep this file somewhere safe.\n',
         `Generated: ${new Date().toISOString()}\n\n`,
         allText,
@@ -323,7 +326,7 @@ function BackupStep({
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'lexdraft-backup-codes.txt';
+    a.download = 'difai-backup-codes.txt';
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);

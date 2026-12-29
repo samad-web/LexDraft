@@ -15,8 +15,9 @@ import { cleanCameFrom } from '../lib/came-from';
 const consentMeta = (req: Request) => ({
   ip: req.ip ?? null, userAgent: req.get('user-agent')?.slice(0, 512) ?? null,
 });
-/** The old "setup tips on WhatsApp" box (removed with the nurture flow,
- *  sales-pipeline.md). Older app builds still send it: accepted and ignored. */
+/** "Send me set-up tips on WhatsApp" (whatsapp-nurture-v2.md). The web forms
+ *  no longer show the box (owner 2026-12-25); when an API client or an older
+ *  app build sends true, consent_log 'whatsapp_updates' v1 is recorded. */
 const whatsappUpdates = z.boolean().optional();
 
 /** First visit's source from the browser; malformed parts are dropped, never refused. */

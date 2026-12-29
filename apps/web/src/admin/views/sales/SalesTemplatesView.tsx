@@ -5,9 +5,9 @@ import { Modal } from '@/components/Modal';
 import { useConfirm } from '@/components/ConfirmDialog';
 import { useUIStore } from '@/store/ui';
 import {
-  errorText, salesApi, salesKeys, useSalesMeta, useSalesMutation, useSalesSettings, useSalesTemplates, useWasiTemplates,
+  errorText, isNotFound, salesApi, salesKeys, useSalesMeta, useSalesMutation, useSalesSettings, useSalesTemplates, useWasiTemplates,
 } from '../../sales-queries';
-import { fmtDateTime } from '../../sales/describe';
+import { META_APPROVAL_LABEL, fmtDateTime, metaApproval } from '../../sales/describe';
 import { Switch } from '../../sales/editors';
 import { SalesHeader } from '../../sales/SalesHeader';
 
@@ -18,6 +18,8 @@ export default function SalesTemplatesView() {
   const templates = useSalesTemplates();
   const [editing, setEditing] = useState<SalesTemplate | 'new' | null>(null);
   const [testing, setTesting] = useState<SalesTemplate | null>(null);
+  // The Wasi list says which linked templates Meta has approved.
+  const wasi = useWasiTemplates(true);
 
   return (
     <div className="col" style={{ gap: 20 }}>
@@ -42,7 +44,9 @@ export default function SalesTemplatesView() {
                   {t.name} <span className="muted" style={{ fontWeight: 400, fontSize: 12 }}>· {t.key}</span>
                 </h2>
                 <span className="badge">{t.wasiTemplate ? `Wasi: ${t.wasiTemplate}` : 'No Wasi template (24h only)'}</span>
+                <ApprovalBadge template={t} wasi={wasi.data} />
                 {!t.active && <span className="badge">Off</span>}
+                <ApprovalAction template={t} wasi={wasi.data} />
                 <button type="button" className="btn btn-sm" onClick={() => setTesting(t)}>Send test</button>
                 <button type="button" className="btn btn-sm" onClick={() => setEditing(t)}>Edit</button>
               </div>
@@ -56,6 +60,52 @@ export default function SalesTemplatesView() {
       {editing && meta.data && <TemplateEditor template={editing === 'new' ? null : editing} meta={meta.data} onClose={() => setEditing(null)} />}
       {testing && <TestSend template={testing} onClose={() => setTesting(null)} />}
     </div>
+  );
+}
+
+function ApprovalBadge({ template, wasi }: { template: SalesTemplate; wasi: Array<{ name: string; status: string }> | undefined }) {
+  const a = metaApproval(template, wasi);
+  return (
+    <span className="badge" title="Meta approval: needed to send this template more than 24 hours after the customer last wrote"
+      style={a === 'approved' ? { background: 'var(--text-primary)', color: 'var(--bg-surface)', borderColor: 'var(--text-primary)' } : undefined}>
+      {META_APPROVAL_LABEL[a]}
+    </span>
+  );
+}
+
+/** Submit for approval (not submitted / rejected) or Refresh status (waiting). The endpoints come with the nurture v2 work. */
+function ApprovalAction({ template, wasi }: { template: SalesTemplate; wasi: Array<{ name: string; status: string }> | undefined }) {
+  const showToast = useUIStore((s) => s.showToast);
+  const confirm = useConfirm();
+  const a = metaApproval(template, wasi);
+  const submit = useSalesMutation(() => salesApi.submitApproval(template.id), [salesKeys.templates, salesKeys.wasiTemplates]);
+  const refresh = useSalesMutation(() => salesApi.approvalStatus(template.id), [salesKeys.templates, salesKeys.wasiTemplates]);
+  const onError = (err: unknown) => showToast({
+    type: isNotFound(err) ? 'amber' : 'vermillion',
+    text: isNotFound(err) ? 'Approval from this page is not switched on yet on the server. It comes with the next update.' : errorText(err, 'Couldn’t reach Wasi'),
+  });
+  if (a === 'approved') return null;
+  if (a === 'pending' || a === 'unknown') {
+    return (
+      <button type="button" className="btn btn-sm" disabled={refresh.isPending}
+        onClick={() => refresh.mutate(undefined, { onSuccess: () => showToast({ type: 'sage', text: 'Status updated' }), onError })}>
+        {refresh.isPending ? 'Checking…' : 'Refresh status'}
+      </button>
+    );
+  }
+  return (
+    <button type="button" className="btn btn-sm" disabled={submit.isPending || !template.active}
+      title={template.active ? 'Send this template to Meta for approval through Wasi' : 'Switch the template on first'}
+      onClick={async () => {
+        const ok = await confirm({
+          title: `Submit “${template.name}” for approval?`,
+          message: 'The message is sent to Meta through Wasi exactly as written. Approval usually takes from a few minutes to a day. Change the text first if needed: an approved template can’t be edited.',
+          confirmLabel: 'Submit for approval',
+        });
+        if (ok) submit.mutate(undefined, { onSuccess: () => showToast({ type: 'sage', text: 'Submitted: waiting for Meta' }), onError });
+      }}>
+      {submit.isPending ? 'Submitting…' : a === 'rejected' ? 'Submit again' : 'Submit for approval'}
+    </button>
   );
 }
 

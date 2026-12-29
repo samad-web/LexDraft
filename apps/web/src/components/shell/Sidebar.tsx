@@ -84,11 +84,15 @@ export function Sidebar() {
           </button>
         </div>
 
+        {/* Superadmins get a way back to the console from anywhere in the app,
+            on the phone too (the dock's More opens this drawer). */}
         {user?.isSuperadmin && (
-          <div style={{ padding: '0 20px 8px' }}>
-            <span className="badge badge-vermillion mono" style={{ fontSize: 10 }}>
-              SUPERADMIN
-            </span>
+          <div className="sidebar-admin-entry">
+            <NavLink to="/admin" className="nav-item sidebar-admin-link" aria-label="Admin console">
+              <Icon name="shield" className="nav-icon" />
+              <span className="nav-label" style={{ flex: 1 }}>Admin console</span>
+              <span className="badge mono nav-label" style={{ fontSize: 9.5 }}>SUPERADMIN</span>
+            </NavLink>
           </div>
         )}
 

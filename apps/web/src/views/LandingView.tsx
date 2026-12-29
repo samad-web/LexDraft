@@ -9,6 +9,7 @@ import { LandingArt } from '../components/LandingArt';
 import { IntroModal } from '../components/IntroModal';
 import { readIntro } from '../lib/intro';
 import { PLAY_STORE_URL } from '../lib/play-policy';
+import { OPERATOR } from '../lib/legal';
 
 // Header offset for scrollTo targeting — matches scrollMarginTop on each section.
 const SCROLL_OFFSET = -90;
@@ -127,6 +128,22 @@ const FOOTER_GROUPS: FooterGroup[] = [
       { label: 'Contract review', href: '/contract-review' },
       { label: 'Limitation calculator', href: '/limitation-calculator' },
       { label: 'Advocate diary', href: '/advocate-diary' },
+    ],
+  },
+  {
+    // The React page replaces the static link block in index.html, so Google's
+    // rendered homepage reaches the guides and sections through these.
+    h: 'Legal library',
+    l: [
+      { label: 'Legal guides', href: '/legal-guides' },
+      { label: 'Document formats', href: '/legal-formats' },
+      { label: 'BNS sections', href: '/bns-sections' },
+      { label: 'BNSS sections', href: '/bnss-sections' },
+      { label: 'BSA sections', href: '/bsa-sections' },
+      { label: 'Mediation Act sections', href: '/mediation-act-sections' },
+      { label: 'IPC to BNS table', href: '/ipc-to-bns-section-table' },
+      { label: 'CrPC to BNSS table', href: '/crpc-to-bnss-section-table' },
+      { label: 'Evidence Act to BSA table', href: '/evidence-act-to-bsa-section-table' },
     ],
   },
   {
@@ -997,7 +1014,7 @@ export function LandingView() {
           padding: '48px 48px 40px',
         }}
       >
-        {/* 5-column link grid */}
+        {/* 6-column link grid */}
         <div className="lex-footer-grid">
           {FOOTER_GROUPS.map((g) => (
             <div key={g.h} className="lex-footer-col">
@@ -1019,13 +1036,13 @@ export function LandingView() {
           ))}
         </div>
 
-        {/* Bottom strip - CIN + compliance */}
+        {/* Bottom strip - the operator named in the policy pages (lib/legal.ts) */}
         <div className="lex-footer-base">
           <span className="mono" style={{ fontSize: 12, color: 'var(--text-tertiary)' }}>
-            © 2026 DifAi Technologies Pvt Ltd · CIN U72900KA2024PTC987654
+            © 2026 DifAi · built and run by {OPERATOR.name}
           </span>
           <span className="mono" style={{ fontSize: 12, color: 'var(--text-tertiary)' }}>
-            SOC 2 Type II · ISO 27001 · DPDP Act 2023
+            DPDP Act 2023
           </span>
         </div>
       </footer>
@@ -1049,8 +1066,8 @@ export function LandingView() {
           max-width: 1320px;
           margin: 0 auto;
           display: grid;
-          grid-template-columns: repeat(5, 1fr);
-          gap: 48px;
+          grid-template-columns: repeat(6, 1fr);
+          gap: 40px;
           padding: 16px 0 56px;
         }
         .lex-footer-col { min-width: 0; }

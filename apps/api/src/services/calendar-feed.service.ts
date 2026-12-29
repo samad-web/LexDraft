@@ -7,6 +7,7 @@ import crypto from 'node:crypto';
 import type { CalendarHearing } from '@lexdraft/types';
 import { db } from '../db/client';
 import { env } from '../env';
+import { runAsViewer } from './case-access';
 import { hearingsService } from './hearings.service';
 import { firmIdForUser } from './tenant';
 
@@ -113,6 +114,9 @@ export const calendarFeedService = {
     const firmId = await firmIdForUser(userId);
     const from = new Date(now.getTime() - 30 * 86_400_000);
     const to = new Date(now.getTime() + 365 * 86_400_000);
-    return hearingsIcs(await hearingsService.listRange(firmId, iso(from), iso(to)), now);
+    // 0144: the link is fetched with a token, not a login - read as the feed's
+    // owner, so it never lists a hearing on a case hidden from them.
+    const hearings = await runAsViewer(userId, () => hearingsService.listRange(firmId, iso(from), iso(to)));
+    return hearingsIcs(hearings, now);
   },
 };

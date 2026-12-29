@@ -59,6 +59,14 @@ interface UIState {
    * /me + status fetch will refresh the true state).
    */
   forceMfaEnrollment: boolean;
+  /**
+   * Set by the api client when an admin route answers 403 with
+   * mfa_verification_required ('verify': ask for the code from the
+   * authenticator app) or mfa_setup_required ('setup': take them to set-up).
+   * MfaGateDialog reads it. Not persisted.
+   */
+  mfaGate: 'verify' | 'setup' | null;
+  setMfaGate: (v: 'verify' | 'setup' | null) => void;
   setLang: (l: Lang) => void;
   setTheme: (t: Theme) => void;
   toggleTheme: () => void;
@@ -98,6 +106,8 @@ export const useUIStore = create<UIState>()(
       toast: null,
       capPrompt: null,
       forceMfaEnrollment: false,
+      mfaGate: null,
+      setMfaGate: (mfaGate) => set({ mfaGate }),
       setLang: (lang) => set({ lang }),
       setForceMfaEnrollment: (forceMfaEnrollment) => set({ forceMfaEnrollment }),
       setTheme: (theme) => {

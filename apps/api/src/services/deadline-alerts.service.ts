@@ -56,15 +56,20 @@ export interface Alert {
   title: string;
   body: string;
   email: boolean;
+  /** The case the alert is about (0144: only people who may see it hear). */
+  caseId?: string | null;
+  caseLabel?: string;
 }
 
 export interface LimitationDue {
   id: string; firm_id: string; owner_user_id: string | null;
   case_label: string; filing_type: string; forum: string; deadline: string | Date; days_left: number;
+  case_id?: string | null;
 }
 export interface TaskDue {
   id: string; firm_id: string; owner_user_id: string | null;
   case_label: string; title: string; priority: string; due_date: string | Date; days_left: number;
+  case_id?: string | null;
 }
 
 export function limitationAlert(r: LimitationDue): Alert | null {
@@ -80,6 +85,8 @@ export function limitationAlert(r: LimitationDue): Alert | null {
     title: `Limitation ${r.days_left === 0 ? 'expires today' : `expires ${inDays(r.days_left)}`}: ${r.case_label}`,
     body: `${r.filing_type}${r.forum ? ` before ${r.forum}` : ''}. Last day: ${due}. Verify the period against the Act and file before it lapses.`,
     email: r.days_left <= 7,
+    caseId: r.case_id ?? null,
+    caseLabel: r.case_label,
   };
 }
 
@@ -103,6 +110,8 @@ export function taskAlert(r: TaskDue): Alert | null {
     title: overdue ? `Task overdue: ${r.title}` : `Task due ${inDays(r.days_left)}: ${r.title}`,
     body: `${r.case_label} · ${PRIORITY_LABEL[priority]} priority · due ${due}.`,
     email: priority === 'very_high' || priority === 'high',
+    caseId: r.case_id ?? null,
+    caseLabel: r.case_label,
   };
 }
 
@@ -115,7 +124,8 @@ export async function runDeadlineAlerts(now: Date = new Date()): Promise<number>
   const limitations = await sql<LimitationDue[]>`
     select l.id, l.firm_id, c.created_by_user_id as owner_user_id,
            l.case_label, l.filing_type, l.forum, l.deadline,
-           (l.deadline - ${today}::date)::int as days_left
+           (l.deadline - ${today}::date)::int as days_left,
+           c.id as case_id
     from limitations l
     left join cases c on c.id = (to_jsonb(l) ->> 'case_id')::uuid
     where l.firm_id is not null
@@ -126,7 +136,8 @@ export async function runDeadlineAlerts(now: Date = new Date()): Promise<number>
     select t.id, t.firm_id,
            coalesce((to_jsonb(t) ->> 'assignee_user_id')::uuid, c.created_by_user_id) as owner_user_id,
            t.case_label, t.title, t.priority::text as priority, t.due_date,
-           (t.due_date - ${today}::date)::int as days_left
+           (t.due_date - ${today}::date)::int as days_left,
+           c.id as case_id
     from tasks t
     left join cases c on c.id = (to_jsonb(t) ->> 'case_id')::uuid
     where t.firm_id is not null
@@ -142,7 +153,9 @@ export async function runDeadlineAlerts(now: Date = new Date()): Promise<number>
 
   let created = 0;
   for (const a of alerts) {
-    for (const r of await resolveCaseRecipients(a.firmId, a.ownerUserId)) {
+    // 0144: the owner if they may see the case, else the firm admins who may.
+    const link = { caseId: a.caseId ?? null, caseLabel: a.caseLabel ?? '' };
+    for (const r of await resolveCaseRecipients(a.firmId, a.ownerUserId, link)) {
       // Already raised by an earlier run today: no second bell, no second email.
       const seen = await sql<Array<{ one: number }>>`
         select 1 as one from notifications

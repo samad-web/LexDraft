@@ -11,6 +11,7 @@ const wa = vi.hoisted(() => ({
   calls: [] as Array<{ phone: string; msg: { type: string; body?: string; buttons?: string[]; template?: string; params?: Record<string, string> } }>,
   fail: null as string | null,
   templates: [] as Array<{ name: string; status: string; category: string | null; language: string | null; body: string | null; params: string[] }>,
+  consent: [] as Array<{ phone: string; status: string; method: string }>,
 }));
 vi.mock('../whatsapp.service', () => ({
   WindowClosedError: class extends Error {},
@@ -23,6 +24,7 @@ vi.mock('../whatsapp.service', () => ({
       return { id: `wasi-${wa.calls.length}`, wamid: `wamid.out.${wa.calls.length}.${Math.random()}` };
     },
     listTemplates: async () => wa.templates,
+    setConsent: async (phone: string, status: string, method: string) => { wa.consent.push({ phone, status, method }); },
   },
 }));
 vi.mock('../email.service', () => ({ emailService: { send: async () => true } }));
@@ -57,12 +59,16 @@ async function lead(data: Record<string, unknown> = {}) {
   n++;
   const row = {
     name: 'Ravi Kumar', phone: `+9198${String(10_000_000 + n).slice(-8)}`, source: 'MANUAL', stage: 'NEW', temperature: 'COLD',
+    // Nurture v2: no WhatsApp consent by default, as for almost every real lead. Tests that send
+    // automated MARKETING messages give it (consented()).
     message_opt_in: true, ...data,
   };
   const cols = Object.keys(row);
   const [r] = await sql()<{ id: string; phone: string }[]>`insert into crm_leads ${sql()(row as never, cols as never)} returning id, phone`;
   return r!;
 }
+/** A lead who said yes to WhatsApp tips (whatsapp_consent_at): automated MARKETING messages may go. */
+const consented = (data: Record<string, unknown> = {}) => lead({ whatsapp_consent_at: new Date(), ...data });
 const leadRow = async (id: string) => (await sql()<Record<string, unknown>[]>`select * from crm_leads where id = ${id}::uuid`)[0]!;
 const rule = (trigger: SalesTrigger, actions: SalesAction[], more: { conditions?: SalesCondition[]; delayMinutes?: number } = {}) =>
   createRule({ name: `Rule ${++n}`, trigger, actions, ...more });
@@ -115,6 +121,7 @@ beforeAll(async () => {
 
 beforeEach(async () => {
   wa.calls.length = 0;
+  wa.consent.length = 0;
   wa.fail = null;
   wa.templates = [{ name: 'difai_welcome', status: 'APPROVED', category: 'Marketing', language: 'en', body: 'Hi {{name}}', params: ['name'] }];
   vi.useRealTimers();
@@ -310,7 +317,7 @@ describe('scheduled rules', () => {
 describe('sending', () => {
   it('stores messages as simulated until the owner goes live, and going live needs a test first', async () => {
     await rule('LEAD_CREATED', [send('followup_nudge')]);
-    const l = await lead();
+    const l = await consented();
     await fireTrigger('LEAD_CREATED', { leadId: l.id, refKey: 'x' });
     expect((await messages(l.id))[0]!.status).toBe('SIMULATED');
     expect(wa.calls).toHaveLength(0);
@@ -319,7 +326,7 @@ describe('sending', () => {
 
   it('live: free text inside 24 hours of their last message, buttons when the step has them', async () => {
     await setLive(true);
-    const l = await lead({ last_inbound_at: ago(HOUR) });
+    const l = await consented({ last_inbound_at: ago(HOUR) });
     const f = await flow('MANUAL', [{ id: 'm', type: 'message', data: { templateKey: 'followup_nudge', buttons: ['Yes', 'No'] } }]);
     await startFlow(f.id, l.id, { refKey: 'k', replying: true });
     expect(wa.calls[0]!.msg).toMatchObject({ type: 'buttons', buttons: ['Yes', 'No'] });
@@ -331,14 +338,14 @@ describe('sending', () => {
     await setLive(true);
     await rule('LEAD_CREATED', [send('followup_nudge')]);
     const r2 = await rule('LEAD_CREATED', [send('welcome')]);
-    const l = await lead({ last_inbound_at: ago(2 * DAY) });
+    const l = await consented({ last_inbound_at: ago(2 * DAY) });
     await fireTrigger('LEAD_CREATED', { leadId: l.id, refKey: 'x' });
     const msgs = await messages(l.id);
     expect(msgs.find((m) => m.status === 'FAILED')!.error).toMatch(/no approved Wasi template/);
     expect(wa.calls).toEqual([{ phone: l.phone, msg: { type: 'template', template: 'difai_welcome', params: { name: 'Ravi' } } }]);
     // Wasi refuses: recorded on the message and on the rule.
     wa.fail = 'Wasi 400: template paused';
-    const l2 = await lead({ last_inbound_at: null });
+    const l2 = await consented({ last_inbound_at: null });
     await fireTrigger('LEAD_CREATED', { leadId: l2.id, refKey: 'y' });
     expect((await messages(l2.id)).map((m) => m.status)).toEqual(['FAILED', 'FAILED']);
     const [run] = await sql()<{ detail: string }[]>`select detail from automation_runs where rule_id = ${r2.id}::uuid and ref_key = 'y'`;
@@ -349,7 +356,7 @@ describe('sending', () => {
     const f = await flow('LEAD_CREATED', [{ id: 'm', type: 'message', data: { templateKey: 'whatsapp_welcome', buttons: [] } }]);
     await rule('LEAD_CREATED', [send('followup_nudge'), TASK]);
     await rule('APPOINTMENT_BOOKED', [send('followup_nudge')]);
-    const l = await lead();
+    const l = await consented();
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(ist(11));
     await fireTrigger('LEAD_CREATED', { leadId: l.id, refKey: 'x' });
@@ -371,7 +378,7 @@ describe('WhatsApp flows', () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(ist(11));
     await flow('LEAD_CREATED', [msgStep('m0', 'signup_day0'), waitStep('w', 1440), msgStep('m1', 'signup_day1')], [], { conditions: [{ field: 'source', op: 'eq', value: 'SIGNUP' }] });
-    const l = await lead({ source: 'SIGNUP' });
+    const l = await consented({ source: 'SIGNUP' });
     const other = await lead({ source: 'DEMO' });
     await fireTrigger('LEAD_CREATED', { leadId: l.id, refKey: `created:${l.id}` });
     await fireTrigger('LEAD_CREATED', { leadId: other.id, refKey: `created:${other.id}` });
@@ -396,7 +403,7 @@ describe('WhatsApp flows', () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(ist(22));
     const f = await flow('MANUAL', [msgStep('m', 'followup_nudge')]);
-    const l = await lead();
+    const l = await consented();
     await startFlow(f.id, l.id, { refKey: 'night' });
     expect(await outCount(l.id)).toBe(0);
     expect((await runOf(l.id))!.next_run_at!.getTime()).toBe(quietHoursEnd(ist(22)).getTime());
@@ -406,7 +413,7 @@ describe('WhatsApp flows', () => {
     expect(await outCount(l.id)).toBe(1);
     // A reply at night is answered at once.
     vi.setSystemTime(ist(23));
-    const l2 = await lead();
+    const l2 = await consented();
     await startFlow(f.id, l2.id, { refKey: 'reply', replying: true });
     expect(await outCount(l2.id)).toBe(1);
   });
@@ -430,7 +437,7 @@ describe('WhatsApp flows', () => {
     expect((await messages(a.id)).map((m) => m.body.slice(0, 22))).toEqual(['Hi Ravi, thank you for', '2', 'You can compare the Di']);
     expect((await runOf(a.id))!.status).toBe('COMPLETED');
 
-    const b = await lead();
+    const b = await consented(); // its timeout branch is a MARKETING message
     await startFlow(f.id, b.id, { refKey: 'b' });
     vi.setSystemTime(ist(12, 0));
     await continueDueRuns(new Date(ist(11).getTime() + 61 * MIN));
@@ -446,19 +453,23 @@ describe('WhatsApp flows', () => {
     expect(note!.body).toContain('What does it cost');
   });
 
-  it('STOP opts out and ends every run; START opts back in; duplicates are ignored', async () => {
+  it('STOP stops promotions and ends marketing runs; STOP ALL opts out; START opts back in; duplicates are ignored', async () => {
     const f = await flow('MANUAL', [{ id: 'pick', type: 'wait_reply', data: { options: ['Yes'], timeoutMinutes: 60 } }, { id: 'e', type: 'end', data: {} }], [['pick', 'e', 'timeout']], { noChain: ['pick'] });
     const l = await lead();
     await startFlow(f.id, l.id, { refKey: 'k' });
     const id = crypto.randomUUID();
     await inbound(l.phone, 'STOP', id);
     await inbound(l.phone, 'STOP', id); // Wasi redelivers
-    expect((await leadRow(l.id)).message_opt_in).toBe(false);
+    expect((await leadRow(l.id)).message_opt_in).toBe(true); // demo and payment messages still go
+    expect((await leadRow(l.id)).marketing_opt_out_at).not.toBeNull();
     expect(await runOf(l.id)).toMatchObject({ status: 'STOPPED', stop_reason: 'Customer sent STOP' });
     expect((await messages(l.id)).filter((m) => m.direction === 'IN')).toHaveLength(1);
+    await inbound(l.phone, 'stop all');
+    expect((await leadRow(l.id)).message_opt_in).toBe(false);
     expect(await startFlow(f.id, l.id, { refKey: 'k2' })).toBeNull();
     await inbound(l.phone, 'Start');
     expect((await leadRow(l.id)).message_opt_in).toBe(true);
+    expect((await leadRow(l.id)).marketing_opt_out_at).toBeNull();
   });
 
   it('a new number writing in becomes a WhatsApp lead, and the menu flow answers at once', async () => {
@@ -468,7 +479,7 @@ describe('WhatsApp flows', () => {
     await createFlow({ name: menu.name, graph: menu.graph, settings: { stopStages: menu.stopStages }, active: true });
     await rule('MESSAGE_RECEIVED', [TASK]);
     const phone = '+919812300001';
-    await inbound(phone, 'Hi, I saw your ad');
+    await inbound(phone, 'Hi DifAi, I saw your ad'); // a number DifAi does not know must name DifAi (shared WhatsApp number)
     const [l] = await sql()<{ id: string; source: string; last_inbound_at: Date | null }[]>`select id, source, last_inbound_at from crm_leads where phone = ${phone}`;
     expect(l!.source).toBe('WHATSAPP');
     expect((await messages(l!.id)).map((m) => m.direction)).toEqual(['IN', 'OUT']);
@@ -483,7 +494,7 @@ describe('WhatsApp flows', () => {
     vi.setSystemTime(ist(11));
     await flow('LEAD_CREATED', [msgStep('m', 'signup_day0'), waitStep('w', 1440), msgStep('m1', 'signup_day1')]);
     await flow('STAGE_CHANGED', [msgStep('p', 'paid_day0')], [], { conditions: [{ field: 'stage', op: 'eq', value: 'WON' }], stopStages: ['LOST', 'DISQUALIFIED'] });
-    const l = await lead();
+    const l = await consented();
     await fireTrigger('LEAD_CREATED', { leadId: l.id, refKey: 'c' });
     await moveStage({ leadId: l.id, to: 'WON' });
     const runs = await sql()<{ status: string; stop_reason: string | null }[]>`select status, stop_reason from wa_flow_runs where lead_id = ${l.id}::uuid order by started_at`;
@@ -524,7 +535,7 @@ describe('WhatsApp flows', () => {
   it('a failed message fails the run and tells a person', async () => {
     await setLive(true);
     const f = await flow('MANUAL', [msgStep('m', 'followup_nudge')]); // no Wasi template, window closed
-    const l = await lead();
+    const l = await consented();
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(ist(11));
     await startFlow(f.id, l.id, { refKey: 'k' });
@@ -532,6 +543,25 @@ describe('WhatsApp flows', () => {
     expect((await sql()<{ n: number }[]>`select count(*)::int as n from crm_notifications where lead_id = ${l.id}::uuid`)[0]!.n).toBeGreaterThan(0);
   });
 
+
+  it('an old flow without onSendFail: a MARKETING step for a lead without consent stops the run (no message, no alert); utility steps still go', async () => {
+    // The 4 old flows are unchanged, but in production almost no lead has consent: switched on, they stop at their
+    // first MARKETING step (signup_day0, paid_day0, student_day0...). See whatsapp-nurture-v2.md.
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(ist(11));
+    await flow('LEAD_CREATED', [msgStep('m0', 'signup_day0'), waitStep('w', 1440), msgStep('m1', 'signup_day1')]);
+    const l = await lead();
+    await fireTrigger('LEAD_CREATED', { leadId: l.id, refKey: `created:${l.id}` });
+    expect(await runOf(l.id)).toMatchObject({ status: 'STOPPED', stop_reason: 'Message not sent: No WhatsApp consent recorded for marketing messages' });
+    expect(await outCount(l.id)).toBe(0);
+    expect((await sql()<{ n: number }[]>`select count(*)::int as n from crm_notifications where lead_id = ${l.id}::uuid`)[0]!.n).toBe(0);
+    // A UTILITY step (the WhatsApp menu replies) needs no consent.
+    const u = await flow('MANUAL', [msgStep('w0', 'whatsapp_welcome')]);
+    const l2 = await lead();
+    await startFlow(u.id, l2.id, { refKey: 'u' });
+    expect((await runOf(l2.id))!.status).toBe('COMPLETED');
+    expect(await outCount(l2.id)).toBe(1);
+  });
   it('opting out by hand stops the lead\'s runs', async () => {
     const f = await flow('MANUAL', [{ id: 'pick', type: 'wait_reply', data: { options: ['Yes'], timeoutMinutes: 60 } }, { id: 'e', type: 'end', data: {} }], [['pick', 'e', 'timeout']], { noChain: ['pick'] });
     const l = await lead();

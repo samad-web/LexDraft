@@ -1,0 +1,59 @@
+/* Legal pages (views/LegalView.tsx): /terms, /privacy, /legal ...
+   On screen they use the app's tokens (light and dark). On paper, and in the
+   PDF of /legal (scripts/build-legal-pdf.mjs), they are plain black on white,
+   A4, without the site's links and buttons. */
+
+/* The app's reset removes list markers and paragraph gaps; legal text needs them. */
+.legal-page-body p { margin: 0 0 10px; }
+.legal-page-body ul { list-style: disc; padding-left: 22px; margin: 0 0 10px; }
+.legal-page-body ol { list-style: decimal; padding-left: 22px; margin: 0 0 10px; }
+.legal-page-body li { margin-bottom: 4px; }
+.legal-page-body .legal-toc ul { list-style: none; }
+/* Tables size their columns to whole words (they scroll sideways on a phone). */
+.legal-page-body table { overflow-wrap: break-word; }
+.legal-page-body th { overflow-wrap: normal; }
+
+.legal-doc-title { font-size: 24px; }
+.legal-doc-section:first-of-type .legal-doc-title { margin-top: 40px; }
+.legal-doc-title + .legal-part { margin-top: 20px !important; }
+.legal-toc a { text-decoration: none; }
+.legal-toc a:hover { text-decoration: underline; }
+
+@page {
+  size: A4;
+  margin: 18mm 16mm 20mm;
+}
+
+@media print {
+  html:has(.legal-page), html:has(.legal-page) body { background: #fff !important; }
+  .legal-page {
+    --bg-base: #fff;
+    --text-primary: #000;
+    --text-secondary: #1a1a1a;
+    --text-tertiary: #444;
+    --border-subtle: #c8c8c8;
+    --border-default: #999;
+    background: #fff !important;
+    color: #000 !important;
+    min-height: 0 !important;
+    color-scheme: light;
+  }
+  .legal-noprint { display: none !important; }
+  .legal-page-header { border-bottom: 0 !important; padding: 0 0 6mm !important; }
+  .legal-page-header > div, .legal-page-main { max-width: none !important; margin: 0 !important; }
+  .legal-page-main { padding: 0 !important; }
+  .legal-page-body { font-size: 10.5pt; line-height: 1.5 !important; }
+  .legal-page-body a { color: inherit !important; text-decoration: none; }
+  .legal-page h1 { font-size: 20pt; }
+  .legal-page h1, .legal-page h2, .legal-page h3, .legal-page h4 { break-after: avoid; page-break-after: avoid; }
+  .legal-page tr, .legal-page li, .legal-page p { break-inside: avoid; page-break-inside: avoid; orphans: 3; widows: 3; }
+  .legal-page-body p, .legal-page-body ul, .legal-page-body ol { margin-bottom: 2.5mm; }
+  .legal-page-body li { margin-bottom: 1mm; }
+  .legal-page table { font-size: 9.5pt !important; }
+  .legal-page-body > div[style*='overflow'], .legal-page-body div[style*='overflow'] { overflow: visible !important; }
+  .legal-doc-title { font-size: 18pt; margin-top: 0 !important; }
+  .legal-doc-section:first-of-type .legal-doc-title { margin-top: 10mm !important; }
+  .legal-page-break { break-before: page; page-break-before: always; }
+  .legal-part { font-size: 13pt; margin-top: 8mm !important; }
+  .legal-clause { font-size: 11pt !important; margin-top: 5mm !important; }
+}

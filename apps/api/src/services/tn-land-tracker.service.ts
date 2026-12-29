@@ -1,6 +1,7 @@
 import { db } from '../db/client';
 import { logger } from '../logger';
 import { HttpError } from '../lib/errors';
+import { caseIdVisible } from './case-access';
 import type { LandResult } from './tn-land-records.service';
 
 // =============================================================================
@@ -80,6 +81,8 @@ export async function listLandApplications(firmId: string, caseId?: string): Pro
       left join cases c on c.id = a.case_id and c.deleted_at is null
       where a.firm_id = ${firmId}::uuid
         ${caseId ? sql`and a.case_id = ${caseId}::uuid` : sql``}
+        -- 0144: an application filed under a case hidden from the user is left out.
+        and ${caseIdVisible(sql, 'a.case_id')}
       order by a.closed_at nulls first, a.created_at desc
     `;
     return rows.map(toDto);
@@ -132,6 +135,7 @@ export async function updateLandApplication(
         case_id = ${patch.caseId === undefined ? sql`case_id` : patch.caseId},
         updated_at = now()
       where id = ${id}::uuid and firm_id = ${firmId}::uuid
+        and ${caseIdVisible(sql, 'tn_land_applications.case_id')}
       returning id
     `;
     if (rows.length === 0) throw new HttpError(404, 'Application not found.');
@@ -144,7 +148,10 @@ export async function updateLandApplication(
 export async function removeLandApplication(firmId: string, id: string): Promise<void> {
   const sql = sqlOrThrow();
   try {
-    await sql`delete from tn_land_applications where id = ${id}::uuid and firm_id = ${firmId}::uuid`;
+    await sql`
+      delete from tn_land_applications
+      where id = ${id}::uuid and firm_id = ${firmId}::uuid
+        and ${caseIdVisible(sql, 'tn_land_applications.case_id')}`;
   } catch (err) {
     if (isMissingTable(err)) throw notMigrated();
     throw err;

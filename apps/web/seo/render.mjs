@@ -4,6 +4,7 @@
 
 import { OFFER } from './pages.mjs';
 import { CAME_FROM_SNIPPET } from './came-from.mjs';
+import { TRACK_SNIPPET } from './track.mjs';
 import { claritySnippet } from './clarity.mjs';
 
 export const ORIGIN = 'https://difai.in';
@@ -214,6 +215,7 @@ ${canonical ? `<meta property="og:url" content="${canonical}" />` : ''}
 ${schema ? `<script type="application/ld+json">${JSON.stringify(schema).replace(/</g, '\\u003c')}</script>` : ''}
 <style>${CSS}</style>
 <script>${CAME_FROM_SNIPPET}</script>
+<script>${TRACK_SNIPPET}</script>
 <script>${claritySnippet(false)}</script>
 </head>
 <body>
@@ -309,7 +311,7 @@ const sectionsIn = (page) =>
   ]);
 
 /** section slug -> the guides and formats that deal with it (worked out once per list of pages).
- * The old-to-new number tables name every section, so they are left out. */
+ * The old-to-new number tables are left out: they only give the number. */
 const guideMaps = new WeakMap();
 function guidesFor(page, published) {
   if (!guideMaps.has(published)) {
@@ -354,14 +356,59 @@ function linkSections(page, published) {
     .join('');
 }
 
+/** In an old-to-new table ("ipc-to-bns-section-table"), each new section number links to its page. */
+function linkTableNumbers(page, published) {
+  const act = page.slug.match(/-to-(bnss|bns|bsa)-section-table$/)?.[1];
+  if (!act) return page.body;
+  const live = new Set(published.filter((p) => p.kind === 'section' && !p.noindex).map((p) => p.slug));
+  return page.body.replace(/<td>([^<]*)<\/td><\/tr>/g, (_, cell) => {
+    const done = new Set();
+    const linked = cell.replace(/(?<![\w(])(\d{1,3})((?:\(\w+\))*)(?!\w)/g, (text, n) => {
+      const slug = `section-${n}-${act}`;
+      if (!live.has(slug) || done.has(slug)) return text;
+      done.add(slug);
+      return `<a href="/${slug}">${text}</a>`;
+    });
+    return `<td>${linked}</td></tr>`;
+  });
+}
+
+/** The app shell for a page React renders (/terms, /privacy ...), with its own title, description and
+ * address instead of the homepage's, and without the homepage's static text. */
+export function renderShell(indexHtml, { path, title, description }) {
+  const url = `${ORIGIN}/${path}`;
+  const put = (html, re, value) => {
+    if (!re.test(html)) throw new Error(`renderShell: ${re} not found in index.html`);
+    return html.replace(re, (_, before, after) => `${before}${value}${after}`);
+  };
+  let html = indexHtml;
+  html = put(html, /(<title>)[^<]*(<\/title>)/, esc(title));
+  html = put(html, /(<link rel="canonical" href=")[^"]*(")/, url);
+  html = put(html, /(<meta property="og:url" content=")[^"]*(")/, url);
+  for (const k of ['property="og:title"', 'name="twitter:title"']) html = put(html, new RegExp(`(<meta ${k} content=")[^"]*(")`), esc(title));
+  for (const k of ['name="description"', 'property="og:description"', 'name="twitter:description"'])
+    html = put(html, new RegExp(`(<meta ${k} content=")[^"]*(")`), esc(description));
+  return put(html, /(<main id="seo-static"[^>]*>)[\s\S]*?(<\/main>)/, `<h1>${esc(title.replace(/ \| DifAi$/, ''))}</h1><p>${esc(description)}</p>`);
+}
+
 /** A few pages of the same kind (the next ones, so links spread evenly) + the libraries.
  * Statute sections list the closest sections of their own Act instead. */
+/** Guides and formats whose text links to this guide or format, newest first, at most 3. So a page on
+ * divorce petitions points back to the guide on the grounds for divorce without a hand-kept list. */
+const isGuide = (p) => p.kind === 'guide' || p.kind === 'format';
+const linkBacks = (page, others) =>
+  isGuide(page)
+    ? others
+        .filter((p) => isGuide(p) && p.slug !== page.slug && p.body.includes(`href="/${page.slug}"`) && !page.body.includes(`href="/${p.slug}"`))
+        .sort((a, b) => (b.published ?? '').localeCompare(a.published ?? '') || a.slug.localeCompare(b.slug))
+        .slice(0, 3)
+    : [];
 function relatedHtml(page, others) {
   const same = others.filter((p) => p.kind === page.kind);
   const at = same.findIndex((p) => p.slug > page.slug);
   const next = page.kind === 'section'
     ? nearestSections(page, others)
-    : [...same.slice(Math.max(at, 0)), ...same.slice(0, Math.max(at, 0))].slice(0, 5); // 5 + 3 libraries + 2 hubs = 10
+    : [...new Set([...linkBacks(page, others), ...same.slice(Math.max(at, 0)), ...same.slice(0, Math.max(at, 0))])].slice(0, 5); // 5 + 3 libraries + 2 hubs = 10
   // Libraries: formats and guides everywhere; a statute index (BNS, BNSS ...) only on its own Act's pages.
   const hubs = others.filter(
     (p) => (p.kind === 'library' && (!p.listAct || p.listAct === page.act)) || p.slug === 'why-difai' || p.slug === 'pricing',
@@ -397,7 +444,7 @@ export function renderPage(page, published) {
       : '';
   // Tables scroll sideways inside their own box on phones; h2s get ids for "On this page".
   const { html: content, toc } = withIds(
-    `${tablesWrapped(linkSections(page, published))}${guidesHtml(page, published)}${page.kind === 'library' ? libraryHtml(page, published) : ''}${faq}${sources}`,
+    `${tablesWrapped(page.slug.endsWith('-section-table') ? linkTableNumbers(page, published) : linkSections(page, published))}${guidesHtml(page, published)}${page.kind === 'library' ? libraryHtml(page, published) : ''}${faq}${sources}`,
   );
   // Statute sections: the Act's text comes first, the plans box after the sources (review 2026-12-15).
   const whyLast = page.kind === 'section';

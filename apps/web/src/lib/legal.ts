@@ -4,12 +4,12 @@
 
 export const OPERATOR = {
   name: 'Sirah Digital',
-  form: 'a sole proprietorship of M Mohamed Riyaz',
+  form: 'a sole proprietorship',
   gstin: '33CVVPM9805M1ZO',
   address: 'SY No. 203/10B, Featherlite, 200 Feet Road, Zamin Pallavaram, Chennai 600044, Tamil Nadu, India',
   email: 'support@sirahdigital.in',
-  grievanceOfficer: 'M Mohamed Riyaz',
-  grievanceTitle: 'Proprietor, Sirah Digital',
+  // A designation, not a person's name (owner, on the advocate's advice, 2026-12-29).
+  grievanceOfficer: 'Grievance Officer, Sirah Digital',
   city: 'Chennai',
   highCourt: 'High Court of Judicature at Madras',
 } as const;

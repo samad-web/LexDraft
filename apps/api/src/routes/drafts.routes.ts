@@ -25,6 +25,8 @@ const SaveInput = z.object({
 });
 const EditedFileInput = z.object({ paragraphs: z.array(z.string().max(20_000)).min(1).max(5_000) });
 const MatterInput = z.object({ matter: z.string().max(300) });
+/** "Make a copy": no matter = the same case as the draft copied. */
+const CopyInput = z.object({ matter: z.string().max(300).optional() });
 
 /** Same moment written two ways (ISO strings from different clients) still matches. */
 export function draftChanged(currentUpdatedAt: string, baseUpdatedAt: string): boolean {
@@ -34,6 +36,21 @@ export function draftChanged(currentUpdatedAt: string, baseUpdatedAt: string): b
 async function ctxOf(req: { user?: { id: string } }) {
   const userId = req.user!.id;
   return { userId, firmId: await firmIdForUser(userId) };
+}
+/** review item 11: a change to a draft. Someone who can't see it gets 404 (as
+ *  if it didn't exist); a teammate who can only read it gets 403. True when
+ *  the caller may go on. */
+async function mayEdit(id: string, userId: string, res: import('express').Response): Promise<boolean> {
+  const access = await draftsService.access(id, { userId });
+  if (access === 'none') {
+    res.status(404).json({ error: 'Draft not found' });
+    return false;
+  }
+  if (access === 'read') {
+    res.status(403).json({ error: 'draft_read_only' });
+    return false;
+  }
+  return true;
 }
 function importErr(err: unknown, res: import('express').Response): boolean {
   if (!(err instanceof ImportError)) return false;
@@ -88,6 +105,7 @@ draftsRouter.put('/:id', requireFeature('drafting.basic'), async (req, res, next
     const { baseUpdatedAt, ...input } = SaveInput.extend({ baseUpdatedAt: z.string().max(40).optional() }).parse(req.body);
     assertNotLocked(input.bodyText, input.editedHtml);
     const id = String(req.params.id ?? '');
+    if (!(await mayEdit(id, userId, res))) return;
     // court-mode-draft-edit: an edit made offline says which version it started
     // from; if the draft changed since, never overwrite — the phone shows both.
     if (baseUpdatedAt) {
@@ -122,7 +140,7 @@ draftsRouter.put('/:id/edited-file', requireFeature('drafting.basic'), async (re
 
 draftsRouter.post('/:id/copy', requireFeature('drafting.basic'), async (req, res, next) => {
   try {
-    const { matter } = MatterInput.parse(req.body);
+    const { matter } = CopyInput.parse(req.body ?? {});
     res.status(201).json(await importedDocumentsService.copyToMatter(String(req.params.id ?? ''), matter, await ctxOf(req)));
   } catch (err) {
     if (!importErr(err, res)) next(err);
@@ -142,7 +160,9 @@ draftsRouter.delete('/:id', requireFeature('drafting.basic'), async (req, res, n
   try {
     const userId = req.user?.id;
     if (!userId) return res.status(401).json({ error: 'Authentication required' });
-    const ok = await draftsService.remove(String(req.params.id ?? ''), { userId });
+    const id = String(req.params.id ?? '');
+    if (!(await mayEdit(id, userId, res))) return;
+    const ok = await draftsService.remove(id, { userId });
     if (!ok) return res.status(404).json({ error: 'Draft not found' });
     res.status(204).end();
   } catch (err) {

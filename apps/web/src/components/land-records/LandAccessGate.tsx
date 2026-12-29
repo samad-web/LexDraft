@@ -4,13 +4,15 @@ import { INDIA_STATES } from '@/lib/india-states';
 import { useLandAccess, useSaveLandState } from '@/hooks/useLandAccess';
 
 /**
- * Land Records is coming soon for everyone (owner, 2026-12-22); firms the
- * superadmin turns on see `children`. Otherwise: coming soon / switched off.
+ * Land Records is for Tamil Nadu advocates (land-records-tn-gate.md). Renders
+ * `children` only when access is available; otherwise asks for the state once,
+ * or says Land Records for the advocate's state is coming soon / switched off.
  */
 export function LandAccessGate({ children }: { children: React.ReactNode }) {
   const access = useLandAccess();
   const save = useSaveLandState();
   const [state, setState] = useState('');
+  const [editing, setEditing] = useState(false);
 
   if (access.isLoading) return <div className="muted" aria-busy="true">Loading Land Records…</div>;
   if (access.isError || !access.data) return <div role="alert">Could not load Land Records. Please try again.</div>;
@@ -24,17 +26,17 @@ export function LandAccessGate({ children }: { children: React.ReactNode }) {
   if (access.data.status === 'disabled') {
     return box(<p className="body">Land Records is switched off for now. Please check back later.</p>);
   }
-  if (access.data.status === 'coming_soon') {
+  if (access.data.status === 'coming_soon' && !editing) {
     return box(
       <>
         <h2 className="heading-lg" style={{ marginBottom: 8 }}>Land Records is coming soon</h2>
-        <p className="body muted">We are getting it ready. We will let you know when it opens.</p>
+        <p className="body muted">We're finishing this feature. It will appear here as soon as it's ready.</p>
       </>,
     );
   }
   // state_required: ask once, saved to the profile.
   return box(
-    <form className="col" style={{ gap: 12 }} onSubmit={(e) => { e.preventDefault(); if (state) save.mutate(state); }}>
+    <form className="col" style={{ gap: 12 }} onSubmit={(e) => { e.preventDefault(); if (state) save.mutate(state, { onSuccess: () => setEditing(false) }); }}>
       <h2 className="heading-lg">Which state do you practise in?</h2>
       <p className="body-sm muted">Land Records is available for Tamil Nadu advocates today; other states are coming soon. We save this to your profile.</p>
       <label className="body-sm">State

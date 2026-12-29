@@ -10,7 +10,8 @@ export type IconName =
   | 'shield' | 'globe' | 'menu' | 'eye' | 'eyeOff'
   | 'mic' | 'micOff' | 'edit' | 'trash' | 'calculator'
   | 'gavel' | 'efiling' | 'handshake' | 'sparkle' | 'map' | 'box' | 'inbox'
-  | 'building' | 'key' | 'translate' | 'swap' | 'pie' | 'mail' | 'logout' | 'user';
+  | 'building' | 'key' | 'translate' | 'swap' | 'pie' | 'mail' | 'logout' | 'user'
+  | 'phone' | 'monitor' | 'pulse' | 'trend' | 'external';
 
 export interface IconProps extends Omit<SVGProps<SVGSVGElement>, 'name'> {
   name: IconName;
@@ -83,6 +84,11 @@ const PATHS: Record<IconName, ReactNode> = {
   mail: (<><rect x="2" y="4" width="20" height="16"/><path d="m2 6 10 7 10-7"/></>),
   logout: (<><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/></>),
   user: (<><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></>),
+  phone: (<><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/></>),
+  monitor: (<><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></>),
+  pulse: (<><path d="M2 12h4l3-8 6 16 3-8h4"/></>),
+  trend: (<><path d="m3 17 6-6 4 4 8-8"/><path d="M15 7h6v6"/></>),
+  external: (<><path d="M14 3h7v7M21 3l-9 9"/><path d="M19 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5"/></>),
 };
 
 export function Icon({ name, size = 16, className = '', ...rest }: IconProps) {

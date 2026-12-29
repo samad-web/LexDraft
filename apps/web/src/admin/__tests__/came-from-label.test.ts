@@ -53,16 +53,24 @@ describe('readCameFrom', () => {
   });
   afterEach(() => localStorage.clear());
 
-  it('reads what the page snippet saved (same key)', () => {
+  const vid = expect.stringMatching(/^[A-Za-z0-9_-]{8,64}$/);
+
+  it('reads what the page snippet saved (same key), plus the analytics visitor id', () => {
     localStorage.setItem(CAME_FROM_KEY, JSON.stringify({ ref: 'www.google.com', landing: '/faq' }));
-    expect(readCameFrom()).toEqual({ ref: 'www.google.com', landing: '/faq' });
+    expect(readCameFrom()).toEqual({ ref: 'www.google.com', landing: '/faq', vid });
+    expect(readCameFrom()!.vid).toBe(localStorage.getItem('difai-vid'));
   });
 
-  it('nothing saved or garbage -> undefined', () => {
-    expect(readCameFrom()).toBeUndefined();
+  it('nothing saved or garbage -> only the visitor id', () => {
+    expect(readCameFrom()).toEqual({ vid });
     localStorage.setItem(CAME_FROM_KEY, '{not json');
-    expect(readCameFrom()).toBeUndefined();
+    expect(readCameFrom()).toEqual({ vid });
     localStorage.setItem(CAME_FROM_KEY, '"text"');
+    expect(readCameFrom()).toEqual({ vid });
+  });
+
+  it('a browser marked internal (or opted out) sends no visitor id', () => {
+    localStorage.setItem('difai-track-off', '1');
     expect(readCameFrom()).toBeUndefined();
   });
 });

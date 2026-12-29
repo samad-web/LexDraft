@@ -12,6 +12,7 @@ import { notificationsStore } from './notifications.service';
 import { normalizePhone } from './phone-otp.service';
 import { generateId, generateToken, isoPlusDays } from './invitations.service';
 import { firmIdForUser } from './tenant';
+import { caseVisible } from './case-access';
 import type {
   AcceptHandoverByTokenInput,
   AcceptHandoverResult,
@@ -169,6 +170,7 @@ export const coCounselService = {
     const rows = await sql<HandoverRow[]>`
       ${sql.unsafe(HANDOVER_SELECT)}
       where hr.source_firm_id = ${firmId}::uuid
+        and ${caseVisible(sql, 'c')}
       order by
         case hr.status when 'pending' then 0 else 1 end,
         hr.created_at desc
@@ -188,7 +190,8 @@ export const coCounselService = {
     if (!sql) throw new UnprocessableEntityError('Database not configured');
 
     const [matter] = await sql<Array<{ id: string; title: string; cnr: string }>>`
-      select id, title, cnr from cases where id = ${caseId}::uuid and firm_id = ${firmId}::uuid limit 1
+      select c.id, c.title, c.cnr from cases c where c.id = ${caseId}::uuid and c.firm_id = ${firmId}::uuid
+        and ${caseVisible(sql, 'c')} limit 1
     `;
     if (!matter) throw new NotFoundError('Matter not found');
 
@@ -266,8 +269,10 @@ export const coCounselService = {
     if (!sql) throw new NotFoundError('Handover request not found');
 
     const [existing] = await sql<Array<{ requested_by: string; status: HandoverStatus }>>`
-      select requested_by, status from handover_requests
-      where id = ${id}::uuid and source_firm_id = ${firmId}::uuid limit 1
+      select hr.requested_by, hr.status from handover_requests hr
+      join cases c on c.id = hr.case_id
+      where hr.id = ${id}::uuid and hr.source_firm_id = ${firmId}::uuid
+        and ${caseVisible(sql, 'c')} limit 1
     `;
     if (!existing) throw new NotFoundError('Handover request not found');
     if (existing.status !== 'pending') {
@@ -306,7 +311,8 @@ export const coCounselService = {
     }>>`
       select hr.requested_by, hr.status, hr.target_kind, hr.target_user_id, hr.case_id, c.title as case_title
       from handover_requests hr join cases c on c.id = hr.case_id
-      where hr.id = ${id}::uuid and hr.source_firm_id = ${firmId}::uuid limit 1
+      where hr.id = ${id}::uuid and hr.source_firm_id = ${firmId}::uuid
+        and ${caseVisible(sql, 'c')} limit 1
     `;
     if (!existing) throw new NotFoundError('Handover request not found');
     if (existing.status !== 'accepted' || existing.target_kind === 'in_firm_user' || !existing.target_user_id) {

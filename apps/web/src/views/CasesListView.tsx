@@ -485,7 +485,7 @@ function CaseRow({ c, today, onOpen, onDelete }: { c: CaseListItem; today: strin
         </span>
 
         <span className="cs-row-main">
-          <span className="cs-row-title"><em className="case-name">{c.title}</em></span>
+          <span className="cs-row-title"><em className="case-name">{c.title}</em>{c.isPrivate && <span className="badge mono" style={{ marginLeft: 8, fontSize: 9 }} title="Only the people on this case can see it">PRIVATE</span>}</span>
           <span className="cs-row-sub">{sub}</span>
           <span className="cs-row-tags">
             <span className="cs-tag">{c.type}</span>

@@ -38,6 +38,8 @@ export interface Case {
   type: CaseType | string;
   /** Firm-side toggle: surface this matter in the client portal. */
   visibleToClient?: boolean;
+  /** Private case (migration 0144): only the people on it can see it. */
+  isPrivate?: boolean;
 
   // ---- eCourts identity (migration 0053) ----
   // All optional / nullable: rows pre-dating the eCourts sync have nothing
@@ -129,8 +131,11 @@ export interface DocumentRecord {
   /** Distinguishes uploaded physical documents from in-app drafts so the
    *  viewer can pick the right preview path. Optional for backwards-compat. */
   kind?: 'document' | 'draft';
-  /** An edited Word copy of the viewer's own imported draft: Edit opens this draft. */
+  /** An edited Word copy of an imported draft: Edit opens this draft. */
   draftId?: ID;
+  /** The draft behind this row (a `kind: 'draft'` row, or `draftId`) is a
+   *  teammate's, read-only to the viewer: open it, or "Make a copy". */
+  draftReadOnly?: boolean;
   /** review-copy: this PDF is a saved review; "Open review" opens it. */
   reviewId?: ID;
   /** True when an uploaded file is attached. Set by the list endpoint so the
@@ -212,6 +217,31 @@ export interface Task {
   assigneeName?: string | null;
   /** Who assigned it ("Assigned by me"). */
   createdByUserId?: ID | null;
+  /** Their name ("Waiting for review by …"). */
+  createdByName?: string | null;
+  /** task-review (migration 0143): someone else assigned it, so only they or a
+   *  firm admin can mark it done (approve) or send it back. False for a task
+   *  nobody assigned or one the assignee made for themselves. */
+  needsApproval?: boolean;
+  /** The signed-in user may approve / send back / mark this task done. */
+  canApprove?: boolean;
+  /** In Review and the signed-in user is one of the people asked to review it. */
+  awaitingMyReview?: boolean;
+}
+
+/** task-review: one entry in a task's history (migration 0143). */
+export type TaskEventKind = 'submitted' | 'approved' | 'sent_back' | 'comment';
+
+export interface TaskEvent {
+  id: ID;
+  kind: TaskEventKind;
+  /** The note, the send-back comment or the comment itself ('' when none). */
+  note: string;
+  actorUserId: ID | null;
+  actorName: string;
+  /** Work linked when it was submitted (documents still in Documents). */
+  documents: Array<{ id: ID; name: string; hasFile: boolean; inBin?: boolean }>;
+  createdAt: string;
 }
 
 /** One member's live workload on the Team page (GET /firm/team). */
@@ -335,6 +365,13 @@ export interface CameFrom {
   utm_campaign?: string;
   utm_term?: string;
   utm_content?: string;
+  /** The landing URL had fbclid / gclid (the ids themselves are never kept). */
+  fbclid?: boolean;
+  gclid?: boolean;
+  /** ?ref= on a colleague's invite link. */
+  refCode?: string;
+  /** Analytics visitor id (localStorage difai-vid): links the sign-up to its visits (admin-analytics.md). */
+  vid?: string;
 }
 
 export interface DashboardSummary {
@@ -360,7 +397,9 @@ export interface SearchResults {
   cases: Array<{ id: ID; title: string; cnr: string; court: string; client: string; matchedParty?: string }>;
   clients: Array<{ id: ID; name: string; type: string }>;
   leads: Array<{ id: ID; name: string; stage: string }>;
-  drafts: Array<{ id: ID; title: string; docType: string }>;
+  /** The viewer's own drafts and those filed to cases they can see.
+   *  `readOnly`: a teammate's (open from its case, `caseId`). */
+  drafts: Array<{ id: ID; title: string; docType: string; readOnly?: boolean; caseId?: ID | null }>;
   documents: Array<{ id: ID; name: string; caseId: ID | null; caseLabel: string }>;
 }
 
@@ -517,6 +556,10 @@ export interface DraftRequest {
   /** Optional whitelist - when present, only these note ids are folded in.
    *  When omitted, all notes the user can see for the case are included. */
   noteIds?: ID[];
+  /** A client-made uuid for this run, so a Stop can cancel it
+   *  (POST /drafting/cancel). Without one, a lost connection and a Stop look
+   *  the same: the draft carries on in the background. */
+  runId?: string;
 }
 
 // ---- Case Notes ------------------------------------------------------------
@@ -970,6 +1013,18 @@ export interface SavedDraft {
   editedDocumentId?: string | null;
   createdAt: string;
   updatedAt: string;
+  /** Who wrote it (review item 11: a draft filed to a case is visible to the
+   *  people who can see the case). Null when the author left. */
+  authorId?: string | null;
+  authorName?: string | null;
+  /** The viewer is its author. */
+  mine?: boolean;
+  /** The viewer may edit, rename, delete or re-file it (its author, or a firm
+   *  admin who can see its case). False = read-only: "Make a copy" to change it. */
+  canEdit?: boolean;
+  /** Its Word copy in Documents (the file saved with a case-linked draft, or an
+   *  imported draft's edited copy), for "Download Word copy". */
+  wordDocumentId?: string | null;
 }
 
 export interface SaveDraftRequest {
@@ -1228,6 +1283,8 @@ export interface AdminUserSummary {
    *  solo / free account), and its limit (null = unlimited). */
   storageBytes?: number;
   storageLimitBytes?: number | null;
+  /** Two-step login is set up (users list only). */
+  mfaEnrolled?: boolean;
 }
 
 // ---- Self-serve billing (Razorpay, migrations 0096 + 0105 + 0107) --------------------
@@ -1340,7 +1397,9 @@ export type BillingEventKind =
   | 'signup' | 'checkout_started' | 'subscription_active' | 'renewed'
   | 'plan_changed' | 'payment_failed' | 'on_hold' | 'cancelled' | 'expired' | 'pack_bought'
   /** Paid, but not the amount ordered: nothing granted, held for review (migration 0140). */
-  | 'payment_mismatch';
+  | 'payment_mismatch'
+  /** Free (complimentary) account given / ended from the admin, always ₹0 (migration 0147). */
+  | 'complimentary' | 'complimentary_ended';
 
 /** Brief Packs: one-time AI credit top-ups, valid 12 months (pricing v4 draft). */
 export type BriefPackId = 'pack_25' | 'pack_60' | 'pack_130' | 'pack_330';
@@ -1390,6 +1449,12 @@ export interface AdminBillingSummary {
   paymentsToReview?: number;
   /** Sign-ups by chosen plan, last 30 days. */
   signupsByPlan: Record<string, number>;
+  /** Free (complimentary) accounts now: never counted as paying (migration 0147). */
+  complimentaryFirms?: number;
+  /** Paid plans that end in the next 7 days (renewal due). */
+  renewalsDue?: number;
+  /** Paid plans that ended in the last 30 days and were not renewed. */
+  endedRecently?: number;
 }
 
 /** POST /onboarding/complete - the plan and practice details picked on
@@ -1471,6 +1536,10 @@ export type AuditAction =
   | 'user.reactivate'
   | 'user.delete'
   | 'user.password_reset'
+  // Two-step login (review item 18): a superadmin or the server script
+  // cleared it (reset), or the user turned their own off (disable).
+  | 'user.mfa.reset'
+  | 'user.mfa.disable'
   | 'user.impersonate.start'
   | 'user.impersonate.end'
   | 'superadmin.grant'
@@ -1485,10 +1554,14 @@ export type AuditAction =
   | 'firm.plan.extend'
   | 'firm.land_records.set'
   | 'invoice.whatsapp.resend'
+  // Terms + Privacy PDF by email, "Send again" (legal-pack-email.md).
+  | 'legal_pack.resend'
+  // Free (complimentary) accounts (complimentary-accounts.md).
+  | 'firm.complimentary.grant' | 'firm.complimentary.update' | 'firm.complimentary.end'
   // Sales pipeline (sales-pipeline.md).
   | 'sales.lead.create' | 'sales.lead.update' | 'sales.lead.delete' | 'sales.stage' | 'sales.message.send'
   | 'sales.rule.create' | 'sales.rule.update' | 'sales.rule.delete'
-  | 'sales.template.create' | 'sales.template.update' | 'sales.template.delete' | 'sales.template.test'
+  | 'sales.template.create' | 'sales.template.update' | 'sales.template.delete' | 'sales.template.test' | 'sales.template.submit'
   | 'sales.flow.create' | 'sales.flow.update' | 'sales.flow.delete' | 'sales.flow.start' | 'sales.flow.stop'
   | 'sales.settings.update'
   | 'platform.land_records.set'
@@ -1497,8 +1570,11 @@ export type AuditAction =
   | 'platform.ai.paused'
   | 'platform.ai.resumed'
   | 'platform.ai_spend.settings'
+  | 'platform.meta_ads.settings'
   // Tenant-scoped CRUD audit actions.
   | 'case.create'      | 'case.update'      | 'case.delete' | 'case.restore' | 'case.transition' | 'case.sync_from_ecourts' | 'case.ecourts_attach'
+  // Case visibility (migration 0144).
+  | 'case.people.add' | 'case.people.remove' | 'case.private.set' | 'firm.case_visibility.set'
   | 'case.pipeline.node.add'  | 'case.pipeline.node.update'  | 'case.pipeline.node.delete'
   | 'case.pipeline.edge.add'  | 'case.pipeline.edge.update'  | 'case.pipeline.edge.delete'
   | 'case.application.create' | 'case.application.update'    | 'case.application.delete'
@@ -1696,6 +1772,8 @@ export interface AdminBusinessOverview {
   endingSoon: Array<{ firmId: ID; name: string; plan: string; renewsAt: string }>;
   /** Picked a paid plan at sign-up, never paid (older than 30 minutes). */
   stuckSignups: Array<{ firmId: ID; name: string; plan: string; createdAt: string; ownerEmail: string | null }>;
+  /** Free (complimentary) accounts now, counted apart from paid plans. */
+  complimentaryFirms?: number;
 }
 
 /** GET /admin/business/funnel (activation-funnel): firms by sign-up week (IST, Monday), newest first. */
@@ -3301,3 +3379,7 @@ export interface DraftLock {
 }
 
 export * from './sales';
+export * from './admin-analytics';
+export * from './admin-command';
+export * from './admin-billing';
+export * from './legal-pack';

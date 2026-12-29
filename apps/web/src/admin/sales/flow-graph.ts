@@ -3,17 +3,17 @@
 // Handle ids must match the API: 'next'; 'yes' / 'no' for a check;
 // 'opt:<i>' / 'any' / 'timeout' for wait-for-reply.
 import type {
-  FlowActionData, FlowConditionData, FlowEdge, FlowMessageData, FlowNode, FlowNodeData, FlowNodeType, FlowStartData,
+  FlowActionData, FlowConditionData, FlowEdge, FlowManualData, FlowMessageData, FlowNode, FlowNodeData, FlowNodeType, FlowStartData,
   FlowWaitData, FlowWaitReplyData, SalesMeta, SalesTemplate,
 } from '@lexdraft/types';
 import { blankAction, conditionFor, describeAction, describeCondition, duration } from './describe';
 
 export const STEP_LABEL: Record<FlowNodeType, string> = {
-  start: 'Start', message: 'Send message', wait: 'Wait', wait_reply: 'Wait for reply', condition: 'Check', action: 'Do something', end: 'End',
+  start: 'Start', message: 'Send message', manual: 'Manual step', wait: 'Wait', wait_reply: 'Wait for reply', condition: 'Check', action: 'Do something', end: 'End',
 };
 
 /** Steps the palette offers (one Start per flow, made with the flow). */
-export const PALETTE: FlowNodeType[] = ['message', 'wait', 'wait_reply', 'condition', 'action', 'end'];
+export const PALETTE: FlowNodeType[] = ['message', 'manual', 'wait', 'wait_reply', 'condition', 'action', 'end'];
 
 export const MAX_BUTTONS = 3;
 export const MAX_BUTTON_LENGTH = 20;
@@ -25,6 +25,7 @@ export function outputsOf(type: FlowNodeType, data: FlowNodeData): StepOutput[] 
   switch (type) {
     case 'end': return [];
     case 'condition': return [{ id: 'yes', label: 'Yes' }, { id: 'no', label: 'No' }];
+    case 'manual': return [{ id: 'next', label: 'Done' }, { id: 'timeout', label: 'Not done in time' }];
     case 'wait_reply': {
       const options = (data as FlowWaitReplyData).options ?? [];
       return [...options.map((o, i) => ({ id: `opt:${i}`, label: o || `Option ${i + 1}` })), { id: 'any', label: 'Any other reply' }, { id: 'timeout', label: 'No reply' }];
@@ -38,6 +39,7 @@ export function blankStep(type: FlowNodeType, meta: SalesMeta, templates: SalesT
   switch (type) {
     case 'start': return { trigger: 'MANUAL', conditions: [] } satisfies FlowStartData;
     case 'message': return { templateKey: templates.find((t) => t.active)?.key ?? null, text: null, buttons: [] } satisfies FlowMessageData;
+    case 'manual': return { title: 'Send this on WhatsApp', templateKey: templates.find((t) => t.active)?.key ?? null, text: null, timeoutMinutes: 1440 } satisfies FlowManualData;
     case 'wait': return { minutes: 1440 } satisfies FlowWaitData;
     case 'wait_reply': return { options: [], timeoutMinutes: 1440 } satisfies FlowWaitReplyData;
     case 'condition': return { conditions: [conditionFor(meta, meta.conditionFields[0]?.key ?? 'stage')] } satisfies FlowConditionData;
@@ -69,6 +71,11 @@ export function summarizeStep(node: Pick<FlowNode, 'type' | 'data'>, meta: Sales
       const d = node.data as FlowMessageData;
       const what = d.templateKey ? `“${templates.find((t) => t.key === d.templateKey)?.name ?? d.templateKey}”` : d.text ? d.text : 'No message yet';
       return d.buttons?.length ? `${what} · buttons: ${d.buttons.join(', ')}` : what;
+    }
+    case 'manual': {
+      const d = node.data as FlowManualData;
+      const what = d.templateKey ? `“${templates.find((t) => t.key === d.templateKey)?.name ?? d.templateKey}”` : d.text || 'No message yet';
+      return `${d.title || 'A person sends it'} · ${what} · waits up to ${duration(d.timeoutMinutes || 0)}`;
     }
     case 'wait': return duration((node.data as FlowWaitData).minutes || 0);
     case 'wait_reply': return `Up to ${duration((node.data as FlowWaitReplyData).timeoutMinutes || 0)}`;
