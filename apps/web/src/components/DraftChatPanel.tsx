@@ -111,7 +111,7 @@ export function DraftChatPanel({ provider, caseContext, onUseDraft }: Props) {
           value={input}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={onKey}
-          placeholder={empty ? 'Tell me what happened, e.g. "bail for Ramesh, cheating, no prior record"' : 'Answer, or tell me what to change…'}
+          placeholder={empty ? 'Tell me what happened, e.g. "bail for Mr. A, cheating, no prior record"' : 'Answer, or tell me what to change…'}
           style={{ flex: 1, resize: 'none' }}
         />
         {dictation.supported && (

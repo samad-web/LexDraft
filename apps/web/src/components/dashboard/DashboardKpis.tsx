@@ -373,7 +373,7 @@ export function DashboardKpis({ data, today, week, groups, scope, org, plan, use
 function Kpi({ icon, label, value, unit, clue, cta, to, tone, alert }: KpiCard) {
   const mandatory = tone === 'rose';
   return (
-    <Link to={to} className="adv-kpi">
+    <Link to={to} className="adv-kpi" data-long={value.length > 4 ? '' : undefined}>
       <span className="adv-kpi-label">
         <span className="adv-kpi-icon"><Icon name={icon} size={16} /></span>
         <span className="adv-kpi-text">{label}</span>

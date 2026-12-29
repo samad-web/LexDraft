@@ -259,7 +259,7 @@ function SignupFormCard(props: { intent: 'trial' | 'paid' }): JSX.Element {
           </Labelled>
           {role === 'group' && (
             <Labelled label="Practice or firm name">
-              <input className="input" value={firm} onChange={(e) => setFirm(e.target.value)} placeholder="e.g. Mehta & Co." autoComplete="organization" />
+              <input className="input" value={firm} onChange={(e) => setFirm(e.target.value)} placeholder="e.g. ABC & Associates" autoComplete="organization" />
             </Labelled>
           )}
           <div style={{ marginTop: 8 }}>

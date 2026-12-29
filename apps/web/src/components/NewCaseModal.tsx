@@ -353,7 +353,7 @@ export function NewCaseModal({ open, onClose, defaultType, prefill }: NewCaseMod
             className="input"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            placeholder="e.g. Mehta v. Skyline Constructions"
+            placeholder="e.g. PQR Traders Pvt Ltd v. LMN Agencies"
             autoFocus
           />
         </Field>

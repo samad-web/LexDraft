@@ -107,7 +107,7 @@ export function NewLeadModal({ open, onClose }: Props) {
           className="input"
           value={name}
           onChange={(e) => setName(e.target.value)}
-          placeholder="e.g. Ramesh Kumar / ABC Industries Pvt. Ltd."
+          placeholder="e.g. ABC / PQR Traders Pvt. Ltd."
           required
           autoFocus
         />

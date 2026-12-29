@@ -103,7 +103,7 @@ export function DraftPromptPanel({ docType, schema, provider, onExtracted, onGen
             rows={6}
             value={brief}
             onChange={(e) => setBrief(e.target.value)}
-            placeholder="e.g. Acme Traders is suing Sundar Rao before the City Civil Court, Bangalore for ₹8,50,000 unpaid for goods supplied. Cause of action arose on 12 March 2026. We seek recovery with interest and costs."
+            placeholder="e.g. ABC Traders is suing XYZ before the City Civil Court, Bangalore for ₹8,50,000 unpaid for goods supplied. Cause of action arose on 12 March 2026. We seek recovery with interest and costs."
             aria-label="Matter brief"
           />
           {dictation.supported && (

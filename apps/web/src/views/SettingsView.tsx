@@ -517,6 +517,8 @@ function AppLockPanel() {
   const busy = useLockStore((s) => s.busy);
   const insecure = useLockStore((s) => s.insecureDevice);
   const showToast = useUIStore((s) => s.showToast);
+  // iPhone: Face ID and a passcode, not "fingerprint" and "Android settings".
+  const ios = Capacitor.getPlatform() === 'ios';
 
   const toggle = async () => {
     if (await setLockEnabled(!on)) setOn(!on);
@@ -527,13 +529,17 @@ function AppLockPanel() {
     <SettingsRow
       eyebrow="This phone"
       title="App lock"
-      description="Ask for your fingerprint, face or phone PIN when DifAi opens or returns after a minute away."
+      description={ios
+        ? 'Ask for Face ID or your iPhone passcode when DifAi opens or returns after a minute away.'
+        : 'Ask for your fingerprint, face or phone PIN when DifAi opens or returns after a minute away.'}
     >
       <div className="fm-status-line">
         <span className={`fm-status-mark${on ? '' : ' is-off'}`} aria-hidden><Icon name={on ? 'check' : 'shield'} size={16} /></span>
         <div>
           <div className="fm-status-title">{on ? 'App lock is on' : 'App lock is off'}</div>
-          {insecure && <div className="fm-status-sub">This phone has no screen lock. Set one in Android settings to protect client data.</div>}
+          {insecure && <div className="fm-status-sub">{ios
+            ? 'This iPhone has no passcode. Set one in Settings › Face ID & Passcode to protect client data.'
+            : 'This phone has no screen lock. Set one in Android settings to protect client data.'}</div>}
         </div>
       </div>
       <div className="fm-set-actions">

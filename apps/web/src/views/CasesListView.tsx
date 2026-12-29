@@ -434,6 +434,14 @@ export function CasesListView({ onOpen }: CasesListViewProps) {
         </div>
       )}
 
+      {/* iPhone app: "Recently Deleted" as a row under the list (Notes /
+          Photos pattern); the header button is hidden there. */}
+      <button type="button" className="ios-only ios-list-link" onClick={() => setTrashOpen(true)}>
+        <Icon name="trash" size={18} />
+        <span>Recently Deleted</span>
+        <Icon name="chevron" size={14} />
+      </button>
+
       <NewCaseModal
         open={intakeOpen}
         onClose={() => { setIntakeOpen(false); setMatterPrefill(undefined); }}

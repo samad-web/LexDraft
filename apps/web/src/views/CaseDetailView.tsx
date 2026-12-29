@@ -13,6 +13,8 @@ import {
   useSyncCaseFromEcourts,
   useCaseActs,
   useCaseParties,
+  useDeleteCase,
+  useRestoreCase,
   type CaseWithPipeline,
   type EcourtsSyncResult,
 } from '@/hooks/useCases';
@@ -35,6 +37,7 @@ import { Modal } from '@/components/Modal';
 import { useGenerateEngagementLetter } from '@/hooks/useEngagement';
 import { useTaskBoard } from '@/hooks/useTasks';
 import { useUIStore } from '@/store/ui';
+import { useConfirm } from '@/components/ConfirmDialog';
 import { useAuthStore } from '@/store/auth';
 import { caseUpdateMessage, openWhatsAppText } from '@/lib/whatsapp-share';
 import { useHasTeamChat } from '@/hooks/useTeamChat';
@@ -89,6 +92,14 @@ export function CaseDetailView() {
   const generateLetter = useGenerateEngagementLetter();
   const showToast = useUIStore((s) => s.showToast);
   const syncFromEcourts = useSyncCaseFromEcourts();
+  // iPhone app: the Cases list has no per-row trash button (not an iOS
+  // pattern), so "Delete case" sits in this page's ••• menu, behind a
+  // confirmation. Same soft delete + Undo as the list on the web.
+  const canDelete = useCan('matter.delete');
+  const deleteCase = useDeleteCase();
+  const restoreCase = useRestoreCase();
+  const confirm = useConfirm();
+  const iosApp = typeof document !== 'undefined' && document.documentElement.classList.contains('ios-app');
   // The sync mutation returns a rich diff payload we want to show *after* the
   // case row finishes updating — stash it in local state so the modal stays
   // mounted independent of the mutation lifecycle.
@@ -169,6 +180,33 @@ export function CaseDetailView() {
         ?.response?.data?.error ?? (err as Error).message ?? 'Could not generate engagement letter';
       showToast({ type: 'vermillion', text: msg });
     }
+  };
+
+  const handleDelete = async (): Promise<void> => {
+    const ok = await confirm({
+      title: 'Delete this case?',
+      message: `"${c.title}" moves to Recently Deleted and can be restored for 30 days.`,
+      confirmLabel: 'Delete case',
+      danger: true,
+    });
+    if (!ok) return;
+    deleteCase.mutate(c.id, {
+      onSuccess: () => {
+        navigate('/app/cases', { replace: true });
+        showToast({
+          type: 'sage',
+          text: `Deleted "${c.title}". Recoverable for 30 days.`,
+          action: {
+            label: 'Undo',
+            onClick: () => restoreCase.mutate(c.id, {
+              onSuccess: () => showToast({ type: 'sage', text: `Restored "${c.title}"` }),
+              onError: () => showToast({ type: 'vermillion', text: 'Could not restore' }),
+            }),
+          },
+        });
+      },
+      onError: () => showToast({ type: 'vermillion', text: 'Could not delete the case' }),
+    });
   };
 
   const handleSyncFromEcourts = async (): Promise<void> => {
@@ -296,6 +334,12 @@ export function CaseDetailView() {
                 disabled: generateLetter.isPending,
                 title: "Uses the firm's default template for this matter type",
               },
+              ...(iosApp && canDelete ? [{
+                label: 'Delete case',
+                icon: 'trash' as const,
+                onSelect: () => { void handleDelete(); },
+                disabled: deleteCase.isPending,
+              }] : []),
             ]}
             label="More actions"
           />

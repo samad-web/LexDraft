@@ -264,7 +264,7 @@ export function NewHearingModal({
               ? 'Loading your matters…'
               : matterOptions.length > 0
                 ? 'Pick a past or open matter, or type a new one'
-                : 'e.g. Mehta v. Skyline'
+                : 'e.g. ABC v. XYZ'
           }
           required
           autoFocus

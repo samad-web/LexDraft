@@ -89,7 +89,7 @@ export function EditDocumentModal({ doc, onClose }: Props) {
           className="input"
           value={name}
           onChange={(e) => setName(e.target.value)}
-          placeholder="e.g. Plaint - Mehta v. Skyline.pdf"
+          placeholder="e.g. Plaint - ABC v. XYZ.pdf"
           required
           autoFocus
         />

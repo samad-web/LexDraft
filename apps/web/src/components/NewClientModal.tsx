@@ -468,7 +468,7 @@ function ClientNameAutocomplete({ value, onChange, wonLeads, onPickLead }: Autoc
         onChange={(e) => { onChange(e.target.value); if (!open) setOpen(true); }}
         onFocus={() => { if (wonLeads.length > 0) setOpen(true); }}
         onKeyDown={handleKey}
-        placeholder="e.g. Mehta Enterprises Pvt. Ltd."
+        placeholder="e.g. PQR Traders Pvt. Ltd."
         required
         autoFocus
         autoComplete="off"

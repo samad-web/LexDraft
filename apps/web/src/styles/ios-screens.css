@@ -1,0 +1,1125 @@
+/* =================================================================
+   iPhone app only: the screens inside the frame (html.ios-app, set by
+   lib/native.ts on iOS). The website and the Android app never get the
+   class, so nothing here changes them.
+
+   Owner 2026-12-29: "make it iOS friendly so iPhone users can use it
+   easily". Apple HIG screen language on top of the existing views:
+   - one large title per page (34pt bold), no eyebrows or descriptions;
+   - summary tiles (Reminders-style) instead of wide stat cards;
+   - inset grouped lists: 12pt rounded sections, 44pt+ rows, hairline
+     separators inset from the leading edge, grey chevrons, no shadows;
+   - search field, segmented control, chip row and pull-down sort in the
+     system style; 50pt primary buttons; red only for destructive actions.
+   The frame (nav bar, tab bar, safe areas) lives in styles/ios-app.css.
+   ================================================================= */
+
+/* Helpers for markup that exists only on one side. */
+.ios-only { display: none !important; }
+html.ios-app .ios-hide { display: none !important; }
+html.ios-app .ios-only { display: revert !important; }
+html.ios-app .ios-only.ios-flex { display: flex !important; }
+
+/* ---------- System colours and control sizes ---------- */
+html.ios-app[data-ui='chambers'] {
+  /* Grouped background + white cells, as Settings / Reminders. */
+  --bg-base: #F2F2F7;
+  --bg-surface: #FFFFFF;
+  --bg-elevated: #FFFFFF;
+  --ios-label: #000000;
+  --ios-label-2: rgba(60, 60, 67, 0.6);
+  --ios-label-3: rgba(60, 60, 67, 0.3);
+  --ios-sep: rgba(60, 60, 67, 0.22);
+  --ios-fill: rgba(118, 118, 128, 0.12);
+  --ios-fill-2: rgba(118, 118, 128, 0.2);
+  --ios-seg-on: #FFFFFF;
+  --ios-red: #FF3B30;
+  --ios-cell-press: #E5E5EA;
+  /* Titles in San Francisco, not the website's serif. */
+  --font-title: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Helvetica Neue', sans-serif;
+  /* 44pt tap targets; 16pt+ text in fields (smaller makes iOS zoom in). */
+  --btn-h: 44px;
+  --btn-fs: 15px;
+  --btn-r: 12px;
+  --btn-px: 16px;
+  --btn-shadow: none;
+  --btn-primary-shadow: none;
+  /* --btn-sm-h stays 44px (chambers.css touch rules). */
+  --btn-sm-fs: 14px;
+  --btn-sm-r: 9px;
+  --btn-lg-h: 50px;
+  --btn-lg-fs: 17px;
+  --btn-lg-r: 12px;
+  --input-h: 44px;
+  --input-fs: 17px;
+  --input-shadow: none;
+  --card-shadow: none;
+  --shadow-card: none;
+}
+html.ios-app[data-ui='chambers'][data-theme='dark'] {
+  --bg-base: #000000;
+  --bg-surface: #1C1C1E;
+  --bg-surface-2: #2C2C2E;
+  --bg-elevated: #1C1C1E;
+  --ios-label: #FFFFFF;
+  --ios-label-2: rgba(235, 235, 245, 0.6);
+  --ios-label-3: rgba(235, 235, 245, 0.3);
+  --ios-sep: rgba(84, 84, 88, 0.6);
+  --ios-fill: rgba(118, 118, 128, 0.24);
+  --ios-fill-2: rgba(118, 118, 128, 0.32);
+  --ios-seg-on: #636366;
+  --ios-red: #FF453A;
+  --ios-cell-press: #2C2C2E;
+}
+
+/* Inputs: iOS fields never zoom and read at body size. */
+html.ios-app input:not([type='checkbox']):not([type='radio']):not([type='range']),
+html.ios-app select,
+html.ios-app textarea { font-size: max(16px, 1em); }
+html.ios-app .input,
+html.ios-app .select-trigger { font-size: 17px; }
+
+/* Case names: upright, as everywhere else on the phone. */
+html.ios-app em.case-name { font-style: normal; }
+
+/* ---------- Large title (components/PageHeader.tsx and friends) ---------- */
+html.ios-app .page-header { gap: 14px; margin-bottom: 4px; }
+html.ios-app .col > .page-header { margin-bottom: 0; }
+html.ios-app .page-header-row { flex-direction: column; align-items: stretch; gap: 14px; }
+html.ios-app .page-header-text { flex: 0 0 auto; }
+html.ios-app .page-header h1,
+html.ios-app [data-large-title] {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 34px;
+  line-height: 41px;
+  font-weight: 700;
+  font-style: normal;
+  letter-spacing: 0.01em;
+  color: var(--text-primary);
+}
+html.ios-app .page-header-desc { display: none; }
+html.ios-app .page-header-meta {
+  margin-top: 2px;
+  font-family: var(--font-sans);
+  font-size: 15px;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ios-label-2);
+}
+html.ios-app .page-header-back { display: none; } /* the nav bar has Back */
+/* Two buttons a row (2 = one row, 4 = a 2 × 2 grid), never squeezed. */
+html.ios-app .page-header-actions { width: 100%; display: flex; gap: 10px; flex-wrap: wrap; }
+html.ios-app .page-header-actions > .btn,
+html.ios-app .page-header-actions > .more-menu,
+html.ios-app .page-header-actions > [role='tablist'] { flex: 1 1 calc(50% - 5px); min-width: 0; }
+html.ios-app .page-header-actions > .more-menu > .btn { width: 100%; }
+html.ios-app .page-header-actions .btn { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html.ios-app .page-header-actions > .btn,
+html.ios-app .page-header-actions > * > .btn { height: 44px; font-size: 15px; font-weight: 600; }
+/* A plain button next to the primary one: iOS "gray" button. */
+html.ios-app .page-header-actions .btn:not(.btn-primary) {
+  background: var(--ios-fill);
+  border-color: transparent;
+  color: var(--text-primary);
+}
+
+/* ---------- Buttons ---------- */
+html.ios-app .btn { box-shadow: none; }
+html.ios-app .btn-primary { font-weight: 600; }
+html.ios-app .btn:active { transform: none; }
+
+/* ---------- Search field ---------- */
+html.ios-app .page-search { min-width: 0; }
+/* 36pt field drawn inside a 44pt tap box (transparent border). */
+html.ios-app .page-search .input {
+  height: 44px;
+  min-height: 44px;
+  padding: 0 10px 0 34px;
+  border: 4px solid transparent;
+  border-width: 4px 0;
+  border-radius: 14px;
+  background: var(--ios-fill);
+  background-clip: padding-box;
+  box-shadow: none;
+  font-size: 17px;
+  color: var(--text-primary);
+}
+html.ios-app .page-search .input::placeholder { color: var(--ios-label-2); }
+html.ios-app .page-search .input:focus { box-shadow: none; outline: 0; }
+html.ios-app .page-search-icon { left: 10px; width: 16px; height: 16px; color: var(--ios-label-2); }
+html.ios-app input[type='search']::-webkit-search-decoration { -webkit-appearance: none; }
+
+/* ---------- Chips: a horizontally scrolling row that bleeds to the edges ---------- */
+/* 36pt pill drawn inside the 44pt tap box (chambers.css touch rules). */
+html.ios-app .chip {
+  height: 44px;
+  padding: 0 14px;
+  border: 4px solid transparent;
+  border-width: 4px 0;
+  border-radius: 22px;
+  background: var(--ios-fill);
+  background-clip: padding-box;
+  color: var(--text-primary);
+  font-size: 15px;
+  font-weight: 500;
+  box-shadow: none;
+}
+html.ios-app .chip.active { background: var(--text-primary); color: var(--bg-surface); }
+
+/* Segmented control (≤4 options): the Hearings section tabs and the cause
+   list filters. */
+html.ios-app .section-tabs,
+html.ios-app[data-ui='chambers'] .section-tabs {
+  margin: 0 0 16px;
+  padding: 0;
+  border: 0;
+  overflow: visible;
+}
+html.ios-app .section-tabs .pill-nav,
+html.ios-app[data-ui='chambers'] .section-tabs .pill-nav {
+  display: flex;
+  width: 100%;
+  gap: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: var(--ios-fill);
+  box-shadow: none;
+}
+html.ios-app[data-ui='chambers'] .section-tabs .pill-nav button {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 44px;
+  padding: 0 6px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+html.ios-app[data-ui='chambers'] .section-tabs .pill-nav button.active { font-weight: 600; }
+/* The thumb sits 2pt inside the 44pt segment (transparent border). */
+html.ios-app[data-ui='chambers'] .section-tabs .pill-nav-indicator,
+html.ios-app[data-ui='chambers'] .fm-settings > .pill-nav .pill-nav-indicator {
+  box-sizing: border-box;
+  border: 2px solid transparent;
+  border-radius: 10px;
+  background: var(--ios-seg-on);
+  background-clip: padding-box;
+  box-shadow: none;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.12));
+}
+/* Hearings: large title first, then the segmented control, then the page. */
+html.ios-app .content:has(> .section-tabs + .ct) { display: flex; flex-direction: column; gap: 16px; }
+html.ios-app .content:has(> .section-tabs + .ct) > .ct { display: contents; }
+html.ios-app .content:has(> .section-tabs + .ct) > .ct > .page-header,
+html.ios-app .content:has(> .section-tabs + .ct) > .ct > .page-header > .page-header-row { display: contents; }
+html.ios-app .content:has(> .section-tabs + .ct) .page-header-text { order: -3; }
+html.ios-app .content:has(> .section-tabs + .ct) > .section-tabs { order: -2; margin: 0; padding: 0; }
+html.ios-app .content:has(> .section-tabs + .ct) .page-header-actions { order: -1; }
+
+/* ---------- Pull-down sort (Select) ---------- */
+html.ios-app .cs-sort .select-trigger {
+  height: 44px;
+  min-height: 44px;
+  padding: 0 4px 0 8px;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+/* ---------- Empty and error states ---------- */
+html.ios-app .empty-state--inline { padding: 40px 24px; text-align: center; }
+html.ios-app .empty-state-title { font-size: 20px; font-weight: 600; }
+html.ios-app .empty-state--inline .body-sm { font-size: 15px; color: var(--ios-label-2); }
+
+/* =================================================================
+   Home (AdvocateDashboardView + components/dashboard/DashboardKpis)
+   ================================================================= */
+html.ios-app .adv { gap: 22px; }
+html.ios-app .adv-head { flex-direction: column; align-items: stretch; gap: 16px; padding-top: 0; }
+html.ios-app .adv-head-text { flex: 0 0 auto; }
+html.ios-app .adv-date { display: none; } /* the date is in the line under the title */
+html.ios-app .adv-greet,
+html.ios-app[data-ui='chambers'] .adv-greet {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 34px;
+  line-height: 41px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: var(--text-primary);
+}
+html.ios-app .adv-name,
+html.ios-app[data-ui='chambers'] .adv-name { font-style: normal; font-weight: 700; }
+html.ios-app .adv-sub,
+html.ios-app[data-ui='chambers'] .adv-sub { margin-top: 4px; font-size: 15px; line-height: 20px; color: var(--ios-label-2); }
+html.ios-app .adv-sub-urgent { color: var(--ios-red); font-weight: 600; }
+html.ios-app .adv-sub-date { display: inline; }
+
+/* Actions: one full-width primary button and a "•••" menu beside it.
+   "All matters" is the Cases tab. */
+html.ios-app .adv-head-actions { display: flex; gap: 10px; width: 100%; flex-wrap: nowrap; }
+html.ios-app .adv-head-actions > a.btn { display: none; }
+html.ios-app .adv-head-actions .btn-primary { order: -1; flex: 1 1 auto; height: 50px; font-size: 17px; border-radius: 12px; }
+html.ios-app .adv-head-actions .more-menu { flex: 0 0 50px; width: 50px; }
+html.ios-app .adv-head-actions .more-menu > .btn {
+  width: 50px;
+  height: 50px;
+  padding: 0;
+  font-size: 0;
+  gap: 0;
+  border: 0;
+  border-radius: 12px;
+  background: var(--bg-surface);
+  color: var(--text-primary);
+}
+html.ios-app .adv-head-actions .more-menu > .btn svg { display: none; }
+html.ios-app .adv-head-actions .more-menu > .btn::before {
+  content: '';
+  width: 22px;
+  height: 22px;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='5' cy='12' r='2'/%3E%3Ccircle cx='12' cy='12' r='2'/%3E%3Ccircle cx='19' cy='12' r='2'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='5' cy='12' r='2'/%3E%3Ccircle cx='12' cy='12' r='2'/%3E%3Ccircle cx='19' cy='12' r='2'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+/* Section headers: iOS 17 style (bold, sentence case) with the action on the right. */
+html.ios-app .adv-kpi-wrap { gap: 8px; }
+html.ios-app .adv-kpi-bar { padding: 0 4px; min-height: 44px; }
+html.ios-app .adv-kpi-bar-label {
+  font-size: 22px;
+  line-height: 28px;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--text-primary);
+}
+html.ios-app .adv-kpi-bar .btn {
+  min-height: 44px;
+  padding: 0 4px;
+  font-size: 17px;
+  font-weight: 400;
+  color: var(--text-primary);
+  background: transparent;
+  border: 0;
+}
+html.ios-app .adv-kpi-bar .btn svg { display: none; }
+
+/* KPI cards become Reminders-style tiles in a 2-column grid: symbol top
+   left, count top right, name underneath. No sideways strip. */
+html.ios-app .adv-kpis,
+html.ios-app[data-ui='chambers'] .adv-kpis {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  overflow: visible;
+  padding: 0;
+  margin: 0;
+  scroll-snap-type: none;
+}
+html.ios-app .adv-kpis > *,
+html.ios-app[data-ui='chambers'] .adv-kpis > * { flex: none; min-width: 0; }
+html.ios-app .adv-kpi,
+html.ios-app[data-ui='chambers'] .adv-kpi {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas: 'icon value' 'label label';
+  align-items: start;
+  row-gap: 6px;
+  min-height: 0;
+  padding: 10px 12px 10px 10px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--bg-surface);
+  box-shadow: none;
+  text-decoration: none;
+}
+html.ios-app .adv-kpi:hover,
+html.ios-app[data-ui='chambers'] .adv-kpi:hover { background: var(--bg-surface); box-shadow: none; }
+html.ios-app .adv-kpi:active { background: var(--ios-cell-press); opacity: 1; }
+html.ios-app .adv-kpi-label { display: contents; }
+html.ios-app .adv-kpi-icon,
+html.ios-app[data-ui='chambers'] .adv-kpi-icon {
+  grid-area: icon;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--text-primary);
+  color: var(--bg-surface);
+}
+html.ios-app .adv-kpi-text {
+  grid-area: label;
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ios-label-2);
+  white-space: nowrap;
+}
+html.ios-app .adv-kpi-value,
+html.ios-app[data-ui='chambers'] .adv-kpi-value {
+  grid-area: value;
+  justify-self: end;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 28px;
+  line-height: 32px;
+  font-weight: 700;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+/* Never wider than the tile: long figures (₹12,50,000, "—") drop to
+   their own row at 22pt, and anything still too wide ends in "…". */
+html.ios-app .adv-kpi { min-width: 0; overflow: hidden; box-sizing: border-box; }
+html.ios-app .adv-kpi-value {
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+html.ios-app .adv-kpi[data-long],
+html.ios-app[data-ui='chambers'] .adv-kpi[data-long] {
+  grid-template-areas: 'icon .' 'value value' 'label label';
+  row-gap: 4px;
+}
+html.ios-app .adv-kpi[data-long] .adv-kpi-value,
+html.ios-app[data-ui='chambers'] .adv-kpi[data-long] .adv-kpi-value {
+  justify-self: start;
+  font-size: 22px;
+  line-height: 28px;
+}
+html.ios-app .adv-kpi-value small,
+html.ios-app[data-ui='chambers'] .adv-kpi-value small { display: none; }
+html.ios-app .adv-kpi-note,
+html.ios-app .adv-kpi-cta,
+html.ios-app .adv-kpi .adv-bar,
+html.ios-app .adv-kpi-dot { display: none; }
+/* A mandatory item (limitation, objection): red count and symbol. */
+html.ios-app .adv-kpi:has(.adv-alert-btn) .adv-kpi-value { color: var(--ios-red); }
+html.ios-app .adv-kpi:has(.adv-alert-btn) .adv-kpi-icon { background: var(--ios-red); color: #fff; }
+
+/* Needs attention / Upcoming hearings: a bold header over an inset grouped list. */
+html.ios-app .adv-split { gap: 22px; }
+html.ios-app .adv-card,
+html.ios-app[data-ui='chambers'] .adv-card {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+html.ios-app .adv-card-head { margin: 0 0 8px; padding: 0 4px; gap: 8px; flex-wrap: nowrap; }
+html.ios-app .adv-card-icon,
+html.ios-app .adv-card .adv-eyebrow { display: none; }
+html.ios-app .adv-card-title,
+html.ios-app[data-ui='chambers'] .adv-card-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 22px;
+  line-height: 28px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+html.ios-app .adv-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 17px;
+  font-weight: 400;
+  color: var(--text-primary);
+  text-decoration: none;
+  white-space: nowrap;
+}
+html.ios-app .adv-list {
+  background: var(--bg-surface);
+  border-radius: 12px;
+  overflow: hidden;
+}
+html.ios-app .adv-list > li { position: relative; }
+html.ios-app .adv-list > li + li { border-top: 0; }
+html.ios-app .adv-list > li + li::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 60px;
+  right: 0;
+  height: 0.5px;
+  background: var(--ios-sep);
+  z-index: 1;
+}
+html.ios-app .adv-row,
+html.ios-app[data-ui='chambers'] .adv-row {
+  width: 100%;
+  min-height: 60px;
+  gap: 12px;
+  padding: 10px 14px 10px 16px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  text-align: left;
+}
+html.ios-app .adv-row:hover { background: transparent; }
+html.ios-app .adv-row:active { background: var(--ios-cell-press); opacity: 1; }
+html.ios-app .adv-avatar,
+html.ios-app .adv-dateblock,
+html.ios-app[data-ui='chambers'] .adv-avatar,
+html.ios-app[data-ui='chambers'] .adv-dateblock {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--ios-fill);
+  font-family: var(--font-sans);
+  font-size: 14px;
+}
+html.ios-app .adv-dateblock,
+html.ios-app[data-ui='chambers'] .adv-dateblock { border-radius: 8px; width: 36px; height: 40px; }
+html.ios-app .adv-dateblock-m { font-size: 10px; letter-spacing: 0; }
+html.ios-app .adv-dateblock-d,
+html.ios-app[data-ui='chambers'] .adv-dateblock-d { font-family: var(--font-sans); font-size: 17px; line-height: 1.05; font-weight: 600; }
+html.ios-app .adv-row-main { gap: 2px; }
+html.ios-app .adv-row-title { font-size: 17px; line-height: 22px; font-weight: 400; color: var(--text-primary); }
+html.ios-app .adv-row-sub { font-size: 15px; line-height: 20px; color: var(--ios-label-2); }
+html.ios-app .adv-row .adv-pill:not(.adv-pill-time) { display: none; }
+html.ios-app .adv-pill-time,
+html.ios-app[data-ui='chambers'] .adv-pill-time {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-size: 15px;
+  font-weight: 400;
+  color: var(--ios-label-2);
+}
+html.ios-app .adv-alert-btn {
+  padding: 3px 9px;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 600;
+  background: var(--ios-red);
+  border-color: var(--ios-red);
+  color: #fff;
+  white-space: nowrap;
+}
+html.ios-app .adv-chev { width: 14px; height: 14px; color: var(--ios-label-3); }
+html.ios-app .adv-more {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  margin: 0;
+  padding: 0 16px;
+  font-size: 15px;
+  color: var(--ios-label-2);
+}
+html.ios-app .adv-empty {
+  gap: 6px;
+  padding: 28px 20px;
+  border-radius: 12px;
+  background: var(--bg-surface);
+}
+html.ios-app .adv-empty-icon { width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--ios-fill); }
+html.ios-app .adv-empty-title { font-size: 17px; font-weight: 600; }
+html.ios-app .adv-empty .adv-muted { font-size: 15px; color: var(--ios-label-2); }
+html.ios-app .adv-empty .btn { margin-top: 8px; }
+html.ios-app .adv-team { background: var(--bg-surface); border-radius: 12px; padding: 0 16px; grid-template-columns: minmax(0, 1fr); }
+html.ios-app .adv-team-row { border-top: 0.5px solid var(--ios-sep); }
+html.ios-app .adv-team-row:first-child { border-top: 0; }
+/* Copyright line: a website footer, not an app's. */
+html.ios-app .adv-foot { display: none; }
+
+/* =================================================================
+   Cases (CasesListView)
+   ================================================================= */
+html.ios-app .cs.col { gap: 16px; }
+/* "+ New case" is the nav bar's "+"; Recently Deleted sits under the list. */
+html.ios-app .cs .page-header-actions { display: none; }
+
+/* Quick filters: four Reminders tiles (2 × 2). */
+html.ios-app .cs-stats,
+html.ios-app[data-ui='chambers'] .cs-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+html.ios-app .cs-stat,
+html.ios-app[data-ui='chambers'] .cs-stat {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas: 'icon value' 'label label';
+  align-items: start;
+  row-gap: 6px;
+  min-height: 0;
+  padding: 10px 12px 10px 10px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--bg-surface);
+  box-shadow: none;
+  text-align: left;
+}
+html.ios-app .cs-stat:hover,
+html.ios-app[data-ui='chambers'] .cs-stat:hover { background: var(--bg-surface); box-shadow: none; }
+html.ios-app .cs-stat.is-on,
+html.ios-app[data-ui='chambers'] .cs-stat.is-on { background: var(--text-primary); box-shadow: none; }
+html.ios-app .cs-stat.is-on .cs-stat-text,
+html.ios-app .cs-stat.is-on .cs-stat-value { color: var(--bg-surface); }
+html.ios-app .cs-stat.is-on .cs-stat-icon { background: var(--bg-surface); color: var(--text-primary); }
+html.ios-app .cs-stat-label { display: contents; }
+html.ios-app .cs-stat-icon,
+html.ios-app[data-ui='chambers'] .cs-stat-icon {
+  grid-area: icon;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--text-primary);
+  color: var(--bg-surface);
+}
+html.ios-app .cs-stat-text {
+  grid-area: label;
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ios-label-2);
+}
+html.ios-app .cs-stat-value,
+html.ios-app[data-ui='chambers'] .cs-stat-value {
+  grid-area: value;
+  justify-self: end;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 28px;
+  line-height: 32px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+html.ios-app .cs-stat-note { display: none; }
+
+/* Search, then the type chips and the sort on one line. */
+html.ios-app .cs-toolbar,
+html.ios-app[data-ui='chambers'] .cs-toolbar { gap: 10px; flex-wrap: wrap; }
+html.ios-app .cs-toolbar .page-search { flex: 1 1 100%; max-width: none; }
+html.ios-app .cs-chips {
+  flex: 1 1 0;
+  min-width: 0;
+  margin-left: -16px;
+  padding-left: 16px;
+  scroll-padding-left: 16px;
+}
+html.ios-app .cs-sort { flex: 0 0 auto; }
+html.ios-app .cs-filter-note { padding: 0 4px; font-size: 15px; color: var(--ios-label-2); }
+
+/* The list: section headers over inset grouped sections. */
+html.ios-app .cs-list-card,
+html.ios-app[data-ui='chambers'] .cs-list-card {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+html.ios-app .cs-head { display: none; }
+html.ios-app .cs-section + .cs-section { margin-top: 22px; }
+html.ios-app .cs-section-head,
+html.ios-app[data-ui='chambers'] .cs-section-head {
+  display: flex;
+  gap: 6px;
+  padding: 0 16px 6px;
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: uppercase;
+  color: var(--ios-label-2);
+}
+html.ios-app[data-ui='chambers'] .cs-section-head > span:first-child { color: var(--ios-label-2); }
+html.ios-app .cs-section-count,
+html.ios-app[data-ui='chambers'] .cs-section-count { padding: 0; border: 0; background: transparent; font-size: 13px; color: var(--ios-label-2); }
+html.ios-app .cs-section-count::before { content: '· '; }
+html.ios-app .cs-rows { background: var(--bg-surface); border-radius: 12px; overflow: hidden; }
+html.ios-app .cs-rows > li { position: relative; }
+html.ios-app .cs-rows > li + li { border-top: 0; }
+html.ios-app .cs-rows > li + li::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 68px;
+  right: 0;
+  height: 0.5px;
+  background: var(--ios-sep);
+  z-index: 1;
+}
+html.ios-app .cs-row,
+html.ios-app[data-ui='chambers'] .cs-row {
+  grid-template-columns: 40px minmax(0, 1fr) auto;
+  column-gap: 12px;
+  align-items: center;
+  padding: 11px 12px 11px 16px;
+  border-radius: 0;
+}
+html.ios-app .cs-row:hover,
+html.ios-app[data-ui='chambers'] .cs-row:hover { background: transparent; }
+html.ios-app .cs-row:active { background: var(--ios-cell-press); }
+html.ios-app .cs-row:focus-visible { box-shadow: none; background: var(--ios-cell-press); }
+html.ios-app .cs-dateblock,
+html.ios-app[data-ui='chambers'] .cs-dateblock { width: 40px; height: 44px; align-self: start; }
+html.ios-app .cs-row-title,
+html.ios-app[data-ui='chambers'] .cs-row-title { font-size: 17px; line-height: 22px; font-weight: 600; }
+html.ios-app .cs-row-sub,
+html.ios-app[data-ui='chambers'] .cs-row-sub { font-size: 15px; line-height: 20px; color: var(--ios-label-2); }
+html.ios-app .cs-row-tags { display: none; }
+html.ios-app .cs-row-meta { margin-top: 4px; gap: 6px; }
+html.ios-app .cs-row-meta .adv-pill,
+html.ios-app .cs-row-meta .badge {
+  height: 22px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--ios-fill);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+html.ios-app .cs-when-inline { font-size: 13px; font-weight: 600; }
+html.ios-app .cs-row-delete { display: none; } /* swipe-free list: delete is inside the case */
+html.ios-app .cs-row-end .adv-chev { width: 14px; height: 14px; color: var(--ios-label-3); }
+
+/* "Recently Deleted" row under the list (Notes / Photos pattern). */
+html.ios-app .ios-list-link {
+  display: flex !important;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 12px 0 16px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--bg-surface);
+  font-size: 17px;
+  color: var(--text-primary);
+  text-align: left;
+}
+html.ios-app .ios-list-link > svg:first-child { color: var(--text-primary); }
+html.ios-app .ios-list-link > span { flex: 1; }
+html.ios-app .ios-list-link > svg:last-child { width: 14px; height: 14px; color: var(--ios-label-3); }
+html.ios-app .ios-list-link:active { background: var(--ios-cell-press); opacity: 1; }
+
+/* Pager */
+html.ios-app .pagination .btn { min-width: 44px; }
+
+/* =================================================================
+   Hearings: Cause List (CauseListView)
+   ================================================================= */
+/* The three count cards repeat the segmented control's counts. */
+html.ios-app .ct-causelist .ct-kpis { display: none; }
+html.ios-app .ct-toolbar,
+html.ios-app[data-ui='chambers'] .ct-toolbar {
+  display: flex;
+  gap: 0;
+  padding: 0;
+  border-radius: 10px;
+  background: var(--ios-fill);
+  flex-wrap: nowrap;
+}
+html.ios-app .ct-toolbar .chip,
+html.ios-app[data-ui='chambers'] .ct-toolbar .chip {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 44px;
+  padding: 0 4px;
+  gap: 5px;
+  justify-content: center;
+  border: 2px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  background-clip: padding-box;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+html.ios-app .ct-toolbar .chip.active,
+html.ios-app[data-ui='chambers'] .ct-toolbar .chip.active {
+  background: var(--ios-seg-on);
+  background-clip: padding-box;
+  color: var(--text-primary);
+  font-weight: 600;
+  box-shadow: none;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.12));
+}
+html.ios-app .ct-chip-count { font-size: 12px; font-weight: 500; color: var(--ios-label-2); opacity: 1; }
+html.ios-app .ct-toolbar-note { display: none; } /* "Click a hearing…" */
+
+/* Docket rows as an inset grouped list. */
+html.ios-app .ct-card,
+html.ios-app[data-ui='chambers'] .ct-card { border: 0; border-radius: 12px; box-shadow: none; background: var(--bg-surface); }
+html.ios-app[data-ui='chambers'] .ct-docket-head { display: none; }
+html.ios-app[data-ui='chambers'] .ct-drow {
+  position: relative;
+  grid-template-columns: 40px minmax(0, 1fr) auto;
+  grid-template-areas: 'date main status' 'date time sl';
+  column-gap: 12px;
+  row-gap: 4px;
+  align-items: start;
+  padding: 11px 14px 11px 16px;
+  border-bottom: 0;
+}
+html.ios-app[data-ui='chambers'] .ct-drow + .ct-drow::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 68px;
+  right: 0;
+  height: 0.5px;
+  background: var(--ios-sep);
+}
+html.ios-app[data-ui='chambers'] .ct-drow.is-link:hover { background: transparent; }
+html.ios-app[data-ui='chambers'] .ct-drow.is-link:active { background: var(--ios-cell-press); }
+html.ios-app[data-ui='chambers'] .ct-date {
+  width: 40px;
+  min-height: 48px;
+  padding: 4px 0;
+  border: 0;
+  border-radius: 8px;
+  background: var(--ios-fill);
+}
+html.ios-app[data-ui='chambers'] .ct-date.is-today { background: var(--text-primary); }
+html.ios-app[data-ui='chambers'] .ct-date-wd,
+html.ios-app[data-ui='chambers'] .ct-date-mo { font-size: 10px; letter-spacing: 0; }
+html.ios-app[data-ui='chambers'] .ct-date-d { font-family: var(--font-sans); font-size: 17px; font-weight: 600; margin: 1px 0; }
+html.ios-app[data-ui='chambers'] .ct-title { font-size: 17px; line-height: 22px; font-weight: 600; }
+html.ios-app[data-ui='chambers'] .ct-meta { font-size: 15px; line-height: 20px; color: var(--ios-label-2); }
+html.ios-app[data-ui='chambers'] .ct-time {
+  height: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-family: var(--font-sans);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+html.ios-app[data-ui='chambers'] .ct-drow-sl { font-size: 13px; color: var(--ios-label-2); align-self: center; }
+html.ios-app[data-ui='chambers'] .ct-drow-sl::before { content: 'No. '; }
+html.ios-app[data-ui='chambers'] .ct-pill {
+  height: 22px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--ios-fill);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+html.ios-app[data-ui='chambers'] .ct-pill.is-ink { background: var(--text-primary); color: var(--bg-surface); }
+html.ios-app[data-ui='chambers'] .ct-pill.is-quiet { color: var(--ios-label-2); }
+
+/* =================================================================
+   Everywhere: cards are grouped cells (no outline, no shadow)
+   ================================================================= */
+html.ios-app .card,
+html.ios-app[data-ui='chambers'] .cs .card {
+  border-color: transparent;
+  border-radius: 12px;
+  box-shadow: none;
+}
+html.ios-app .adv-eyebrow,
+html.ios-app .fm-eyebrow,
+html.ios-app .ct-eyebrow { letter-spacing: 0.02em; }
+
+/* =================================================================
+   Product tour (components/tour/ProductTour.tsx): a phone-sized card,
+   44pt buttons, a tap on the dimmed screen closes it.
+   ================================================================= */
+html.ios-app .tour-card {
+  padding: 20px 20px 16px;
+  border-radius: 14px;
+  border: 0;
+  /* Never taller than the screen between the status bar and home bar. */
+  max-height: calc(100vh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 24px);
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+html.ios-app .tour-title { font-size: 20px; line-height: 25px; }
+html.ios-app .tour-body { font-size: 15px; line-height: 21px; }
+html.ios-app .tour-count { font-size: 13px; letter-spacing: 0; text-transform: none; color: var(--ios-label-2); }
+html.ios-app .tour-actions .btn { min-height: 44px; height: 44px; padding: 0 14px; font-size: 15px; }
+html.ios-app .tour-actions .btn-ghost { padding: 0 6px; color: var(--ios-label-2); }
+
+/* =================================================================
+   Case detail (CaseDetailView)
+   ================================================================= */
+html.ios-app .cs-hero,
+html.ios-app[data-ui='chambers'] .cs-hero {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: 'main' 'next' 'actions';
+  gap: 14px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+html.ios-app .cs-hero .adv-eyebrow,
+html.ios-app[data-ui='chambers'] .cs-hero .adv-eyebrow {
+  font-size: 15px;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: capitalize;
+  color: var(--ios-label-2);
+}
+html.ios-app .cs-hero-title,
+html.ios-app[data-ui='chambers'] .cs-hero-title {
+  margin: 2px 0 0;
+  font-family: var(--font-display);
+  font-size: 28px;
+  line-height: 34px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+html.ios-app .cs-hero-sub,
+html.ios-app[data-ui='chambers'] .cs-hero-sub { margin-top: 6px; font-size: 15px; line-height: 20px; color: var(--ios-label-2); }
+html.ios-app .cs-hero-sub strong { color: var(--text-primary); font-weight: 500; }
+html.ios-app .cs-hero-tags,
+html.ios-app[data-ui='chambers'] .cs-hero-tags { margin-top: 10px; gap: 6px; }
+html.ios-app .cs-hero-tags .adv-pill,
+html.ios-app .cs-hero-tags .badge {
+  height: 26px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 13px;
+  background: var(--ios-fill);
+  font-size: 13px;
+}
+html.ios-app .cs-next,
+html.ios-app[data-ui='chambers'] .cs-next {
+  padding: 12px 16px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--bg-surface);
+}
+html.ios-app[data-ui='chambers'] .cs-next.is-today { background: var(--text-primary); }
+html.ios-app .cs-next-d,
+html.ios-app[data-ui='chambers'] .cs-next-d { font-family: var(--font-display); font-size: 34px; font-weight: 700; }
+html.ios-app[data-ui='chambers'] .cs-next-my,
+html.ios-app[data-ui='chambers'] .cs-next-none { font-family: var(--font-display); }
+html.ios-app .cs-hero-actions,
+html.ios-app[data-ui='chambers'] .cs-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-top: 0;
+  border-top: 0;
+}
+html.ios-app .cs-hero-actions > .btn-primary,
+html.ios-app[data-ui='chambers'] .cs-hero-actions > .btn-primary {
+  order: -1;
+  flex: 1 1 100%;
+  margin: 0;
+  height: 50px;
+  font-size: 17px;
+}
+html.ios-app .cs-hero-actions > .btn:not(.btn-primary),
+html.ios-app .cs-hero-actions > .more-menu { flex: 1 1 calc(50% - 5px); min-width: 0; }
+html.ios-app .cs-hero-actions > .more-menu > .btn { width: 100%; }
+html.ios-app .cs-hero-actions .btn:not(.btn-primary) { background: var(--ios-fill); border-color: transparent; }
+
+/* Section tabs: a chip row that scrolls sideways from edge to edge. */
+html.ios-app .cs-tabs,
+html.ios-app[data-ui='chambers'] .cs-tabs {
+  position: static;
+  margin: 0 -16px;
+  padding: 0 16px;
+  gap: 8px;
+  border: 0;
+  background: transparent;
+  overflow-x: auto;
+  scrollbar-width: none;
+  scroll-padding-left: 16px;
+}
+html.ios-app .cs-tabs::-webkit-scrollbar { display: none; }
+html.ios-app .cs-tabs .matter-intel-tab,
+html.ios-app[data-ui='chambers'] .cs-tabs .matter-intel-tab {
+  flex-shrink: 0;
+  min-height: 44px;
+  height: 44px;
+  margin: 0;
+  padding: 0 14px;
+  border: 4px solid transparent;
+  border-width: 4px 0;
+  border-radius: 22px;
+  background: var(--ios-fill);
+  background-clip: padding-box;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+html.ios-app[data-ui='chambers'] .cs-tabs .matter-intel-tab.is-active { background: var(--text-primary); color: var(--bg-surface); }
+html.ios-app[data-ui='chambers'] .cs-tabs .case-tab-count { border: 0; background: transparent; color: inherit; opacity: 0.7; }
+html.ios-app[data-ui='chambers'] .cs-tabs .matter-intel-tab.is-active .case-tab-count { background: transparent; color: inherit; }
+html.ios-app .cs-ov .card,
+html.ios-app[data-ui='chambers'] .cs .card { padding: 16px; }
+html.ios-app .cs-card-title,
+html.ios-app[data-ui='chambers'] .cs-card-title { font-family: var(--font-display); font-size: 20px; font-weight: 700; letter-spacing: 0; }
+html.ios-app .cs-fact,
+html.ios-app .cs-parties li,
+html.ios-app .cs-diary-row { border-top-width: 0.5px; border-top-color: var(--ios-sep); }
+html.ios-app .cs-fact dt { font-size: 15px; color: var(--ios-label-2); }
+html.ios-app .cs-fact dd { font-size: 15px; }
+
+/* =================================================================
+   Hearings: Calendar and Court Diary
+   ================================================================= */
+html.ios-app .ct-seg,
+html.ios-app[data-ui='chambers'] .ct-seg {
+  display: flex;
+  padding: 0;
+  gap: 0;
+  border: 0;
+  border-radius: 10px;
+  background: var(--ios-fill);
+  height: 44px;
+  align-items: stretch;
+}
+html.ios-app .ct-seg button,
+html.ios-app[data-ui='chambers'] .ct-seg button {
+  flex: 1 1 0;
+  height: auto;
+  border: 2px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  background-clip: padding-box;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+html.ios-app .ct-seg button[aria-selected='true'],
+html.ios-app[data-ui='chambers'] .ct-seg button[aria-selected='true'] {
+  background: var(--ios-seg-on);
+  background-clip: padding-box;
+  color: var(--text-primary);
+  font-weight: 600;
+  box-shadow: none;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.12));
+}
+html.ios-app[data-ui='chambers'] .ct-card-title { font-family: var(--font-display); font-size: 20px; font-weight: 700; letter-spacing: 0; }
+html.ios-app[data-ui='chambers'] .ct-card-sub { font-size: 15px; color: var(--ios-label-2); }
+html.ios-app[data-ui='chambers'] .ct-section-title { font-family: var(--font-display); font-size: 20px; font-weight: 700; letter-spacing: 0; }
+/* Court Diary: "New entry" is the nav bar's "+". */
+html.ios-app .ct-diary .page-header-actions > .btn-primary { display: none; }
+html.ios-app .ct-diary .page-header-actions > .btn { flex: 0 0 auto; padding: 0 16px; }
+html.ios-app[data-ui='chambers'] .ct-erow { border-bottom-width: 0.5px; border-bottom-color: var(--ios-sep); }
+html.ios-app[data-ui='chambers'] .ct-erow-detail { font-size: 15px; }
+html.ios-app[data-ui='chambers'] .ct-erow-actions .btn { min-width: 44px; min-height: 44px; }
+
+/* =================================================================
+   Settings (SettingsView): grouped sections, header above, note below
+   ================================================================= */
+html.ios-app .fm-settings > .pill-nav,
+html.ios-app[data-ui='chambers'] .fm-settings > .pill-nav {
+  display: flex;
+  width: 100%;
+  padding: 0;
+  gap: 0;
+  border: 0;
+  border-radius: 10px;
+  background: var(--ios-fill);
+  box-shadow: none;
+}
+html.ios-app[data-ui='chambers'] .fm-settings > .pill-nav button {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 44px;
+  padding: 0 4px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+html.ios-app[data-ui='chambers'] .fm-settings > .pill-nav button.active { font-weight: 600; color: var(--text-primary); }
+html.ios-app .fm-set-row,
+html.ios-app[data-ui='chambers'] .fm-set-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 0;
+  margin: 0 0 22px;
+  border: 0;
+}
+html.ios-app .fm-set-intro { display: contents; }
+html.ios-app .fm-set-row .fm-eyebrow { display: none; }
+html.ios-app .fm-set-title,
+html.ios-app[data-ui='chambers'] .fm-set-title {
+  order: 1;
+  margin: 0;
+  padding: 0 16px;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: uppercase;
+  color: var(--ios-label-2);
+}
+html.ios-app .fm-set-card,
+html.ios-app[data-ui='chambers'] .fm-set-card {
+  order: 2;
+  padding: 14px 16px;
+  gap: 12px;
+  border: 0;
+  border-radius: 12px;
+  box-shadow: none;
+}
+html.ios-app[data-ui='chambers'] .fm-set-card.is-flush { padding: 0; }
+html.ios-app .fm-set-desc,
+html.ios-app[data-ui='chambers'] .fm-set-desc {
+  order: 3;
+  margin: 0;
+  padding: 0 16px;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--ios-label-2);
+}
+html.ios-app[data-ui='chambers'] .fm-set-row.is-danger .fm-set-card { border: 0; }
+html.ios-app .fm-set-row.is-danger .btn-primary,
+html.ios-app .fm-set-row.is-danger .btn-danger { background: var(--ios-red); border-color: var(--ios-red); color: #fff; }
+html.ios-app[data-ui='chambers'] .fm-set-actions .btn { flex: 1 1 auto; min-height: 44px; }
+html.ios-app .fm-kv-row { min-height: 44px; }
+
+/* =================================================================
+   Draft (DraftingView composer)
+   ================================================================= */
+html.ios-app .dc-composer,
+html.ios-app .dc-card,
+html.ios-app[data-ui='chambers'] .dc-composer,
+html.ios-app[data-ui='chambers'] .dc-card {
+  padding: 16px;
+  border: 0;
+  border-radius: 12px;
+  box-shadow: none;
+}
+html.ios-app .dc-title { font-size: 20px; font-weight: 700; }
+html.ios-app .dc-sub { font-size: 15px; color: var(--ios-label-2); }
+html.ios-app .dc-input { border-radius: 10px; background: var(--ios-fill); border-color: transparent; }
+html.ios-app .dc-textarea { font-size: 17px; line-height: 1.45; min-height: 150px; }
+html.ios-app .dc-starters { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 0 16px; }
+html.ios-app .dc-starters::-webkit-scrollbar { display: none; }
+html.ios-app .dc-starter {
+  flex-shrink: 0;
+  height: 44px;
+  padding: 0 14px;
+  border: 4px solid transparent;
+  border-width: 4px 0;
+  border-radius: 22px;
+  background: var(--ios-fill);
+  background-clip: padding-box;
+  font-size: 15px;
+}
+html.ios-app .dc-starters-label { display: none; }
+html.ios-app .dc-input-bar .btn { min-height: 40px; }

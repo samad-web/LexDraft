@@ -290,7 +290,7 @@ function NewTitleReportModal({ onClose, onCreated, onError, submit, pending }: N
               className="input"
               value={applicantName}
               onChange={(e) => setApplicantName(e.target.value)}
-              placeholder="e.g. Ramesh Iyer"
+              placeholder="e.g. Mr. ABC"
               autoFocus
             />
           </Field>
