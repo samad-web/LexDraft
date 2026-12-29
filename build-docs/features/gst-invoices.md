@@ -75,9 +75,12 @@ Status: **built 2026-11-13** (approved; seller details from Sirah Digital's GST 
 6. Missing seller config → the plan still activates; the invoice is skipped with an error log.
 
 ## Seller (from the GST certificate, 2026-11-13)
-- SIRAH DIGITAL, proprietor M MOHAMED RIYAZ, GSTIN 33CVVPM9805M1ZO (letter O; checksum verified), SY NO 203/10B, Featherlite, 200 Feet Road, Zamin Pallavaram, Chennai, Tamil Nadu 600044. Set as `INVOICE_SELLER_*` env (local .env now; prod at deploy).
+- SIRAH DIGITAL (a sole proprietorship; legal name as on the GST certificate, kept in the server env only), GSTIN 33CVVPM9805M1ZO (letter O; checksum verified), SY NO 203/10B, Featherlite, 200 Feet Road, Zamin Pallavaram, Chennai, Tamil Nadu 600044. Set as `INVOICE_SELLER_*` env (local .env now; prod at deploy).
 
 ## Still from the owner
 - Sirah Digital's **legal name**, **GSTIN**, **registered address** (with state and PIN), invoice **contact email/phone**.
 - **SAC code** your CA wants: usually **998315** (hosting / IT infrastructure) or **997331** (software licence). Confirm with your CA.
 - **Invoice prefix** (default `DIF`).
+
+## No proprietor name on the invoice (owner 2026-12-29)
+- The Supplier block shows the trade name, address and GSTIN; the "(Proprietor: ...)" line was removed (no person's name on DifAi's legal documents). `INVOICE_SELLER_LEGAL_NAME` is still required by the env check and is used only when no trade name is set.

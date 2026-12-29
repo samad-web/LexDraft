@@ -24,7 +24,7 @@ const invoice = (over: Record<string, unknown> = {}) => ({
   id: '9b0ffda1-0f82-400f-8a65-ebdb96fcb5f7', invoice_no: 'DIF/26-27/000002', firm_id: 'f1', total_paise: 100,
   issued_at: new Date('2026-12-26T09:33:00Z'),
   buyer: { name: 'Asha Rao', email: 'asha@example.in' },
-  seller: { tradeName: 'SIRAH DIGITAL', legalName: 'M MOHAMED RIYAZ' },
+  seller: { tradeName: 'SIRAH DIGITAL', legalName: 'TEST PROPRIETOR' },
   ...over,
 });
 
