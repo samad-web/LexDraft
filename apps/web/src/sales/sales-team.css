@@ -392,7 +392,8 @@ html[data-sl-keyboard='open'] .sl-app[data-page='chat'] .sl-main { padding-top: 
 [data-c='none'] { --sl-pc: var(--sl-pnone); }
 
 .sl-cal-wide { display: none; }
-@media (min-width: 900px) {
+/* The grid from 1200 px: below that a day column is under ~120 px, two side by side split names mid-word. */
+@media (min-width: 1200px) {
   .sl-cal-phone { display: none; }
   .sl-cal-wide { display: block; }
 }
@@ -470,6 +471,8 @@ html[data-sl-keyboard='open'] .sl-app[data-page='chat'] .sl-main { padding-top: 
 }
 /* "+N more" says just "+N" when the lane is too narrow for the word. */
 @container sl-cal-col (max-width: 129px) { .sl-cal-more-word { display: none; } }
+/* The word is its own flex item, which drops its leading space. */
+.sl-cal-more-word { margin-left: 0.3em; }
 .sl-cal-block-meta { color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sl-cal-more {
   position: absolute; box-sizing: border-box; display: flex; align-items: flex-start; justify-content: center; min-height: 44px; overflow: hidden;

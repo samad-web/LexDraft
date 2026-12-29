@@ -359,7 +359,7 @@ describe('last polish: busy days, time off twice, cancel asks first, deal links'
     const late = meeting({ id: 'late', startsAt: '2026-12-29T14:26:00Z', durationMin: 45 }); // Tue 7:56 pm
     const long = meeting({ id: 'long', startsAt: '2026-12-31T05:30:00Z', durationMin: 90 });
     const one = render(<WeekGrid cal={{ ...cal, meetings: [late, long] }} meetings={[late, long]} me={me('manager', { id: 'u-mgr' })} monday="2026-12-28" who="all" now={NOW} />);
-    expect(one).toMatch(/data-short="true"[^>]*><span class="sl-cal-block-time">7:56 pm<\/span><span class="sl-cal-block-name">Advocate Ramesh<\/span><\/button>/);
+    expect(one).toMatch(/data-short="true"[^>]*><span class="sl-cal-block-time">7:56 pm<\/span><span class="sl-cal-block-name">Ramesh<\/span><\/button>/);
     expect(one.match(/sl-cal-block-meta/g)).toHaveLength(1);
     expect(blockLines({ meeting: late, lanes: 1 })).toBe(2);
     expect(blockLines({ meeting: long, lanes: 1 })).toBe(3);
@@ -373,6 +373,9 @@ describe('last polish: busy days, time off twice, cancel asks first, deal links'
     expect(css0).toMatch(/\.sl-cal-block \{[^}]*min-height: 44px/);
     expect(css0).toMatch(/\.sl-cal-more \{[^}]*min-height: 44px/);
     expect(css0).toMatch(/@container sl-cal-col \(max-width: 129px\) \{ \.sl-cal-more-word \{ display: none; \} \}/);
+    // "+2 more", not "+2more" (the word is a flex item), and the grid only where two lanes fit names.
+    expect(css0).toMatch(/\.sl-cal-more-word \{ margin-left: 0\.3em; \}/);
+    expect(css0).toMatch(/@media \(min-width: 1200px\) \{\s*\.sl-cal-phone \{ display: none; \}\s*\.sl-cal-wide \{ display: block; \}/);
     // Lines never shrink inside a block (a squeezed line clips its text).
     const css = readFileSync(resolve(__dirname, '../../sales-team.css'), 'utf8');
     expect(css).toMatch(/\.sl-cal-block > span \{[^}]*flex: none/);

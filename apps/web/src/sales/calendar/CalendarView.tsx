@@ -16,7 +16,7 @@ import {
 
 // Team calendar (sales-team.md Phase 2) at /sales/calendar.
 // Phone: a week strip, then that day's meetings (the Meetings list rows).
-// From 900 px: a week grid, one colour per person, with a legend.
+// From 1200 px: a week grid, one colour per person, with a legend.
 // Reps see their own; managers see everyone, or one person.
 
 export function CalendarView() {
@@ -54,7 +54,7 @@ export function CalendarView() {
   );
 }
 
-/** Both layouts; CSS shows the strip + agenda on phones and the grid from 900 px. */
+/** Both layouts; CSS shows the strip + agenda on phones and tablets, and the grid from 1200 px. */
 export function CalendarBody({ cal, me, day, onDay, who, onOutcome, now = new Date() }: {
   cal: SalesCalendar; me: SalesMe | undefined; day: string; onDay: (d: string) => void; who: string;
   onOutcome: (m: SalesMeeting) => void; now?: Date;
@@ -272,7 +272,7 @@ export function WeekGrid({ cal, meetings, me, monday, who, now = new Date(), onO
               // the grid gives the time), and the time under it when the block is tall enough.
               const narrow = p.lanes > 1;
               const time = <span className="sl-cal-block-time">{fmtTime(p.meeting.startsAt)}</span>;
-              const name = <span className="sl-cal-block-name">{narrow ? gridName(p.meeting.leadName) : p.meeting.leadName}</span>;
+              const name = <span className="sl-cal-block-name">{gridName(p.meeting.leadName)}</span>;
               return (
                 <button key={p.meeting.id} type="button" className="sl-cal-block" onClick={() => onOpen?.(p.meeting)}
                   data-c={colourOf(cal.people, p.meeting.assignedToId)} data-status={p.meeting.status}
