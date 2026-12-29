@@ -63,6 +63,31 @@ interface RunState {
 
 const runs = new Map<string, RunState>();
 const backgroundCount = new Map<string, number>();
+/**
+ * Stops that arrived before their draft request did (Stop pressed at once:
+ * the cancel and the draft travel on different connections, so either can
+ * reach us first). Kept briefly; the draft request then starts cancelled.
+ */
+const earlyCancels = new Map<string, number>();
+const EARLY_CANCEL_MS = 60_000;
+const EARLY_CANCEL_MAX = 5_000;
+
+function rememberEarlyCancel(key: string): void {
+  const now = Date.now();
+  for (const [k, at] of earlyCancels) {
+    if (now - at <= EARLY_CANCEL_MS && earlyCancels.size < EARLY_CANCEL_MAX) break;
+    earlyCancels.delete(k); // oldest first (Map keeps insertion order)
+  }
+  earlyCancels.set(key, now);
+}
+
+/** True (once) when a Stop for this run came in before the run started. */
+function takeEarlyCancel(key: string): boolean {
+  const at = earlyCancels.get(key);
+  if (at === undefined) return false;
+  earlyCancels.delete(key);
+  return Date.now() - at <= EARLY_CANCEL_MS;
+}
 
 const runKey = (userId: string, runId: string) => `${userId}:${runId}`;
 /** Notification dedupe key prefix of a finished background draft. */
@@ -134,7 +159,10 @@ export const backgroundDrafts = {
         return true;
       },
     };
-    if (key) runs.set(key, state);
+    if (key) {
+      runs.set(key, state);
+      if (takeEarlyCancel(key)) state.cancel();
+    }
 
     client.onGone(() => {
       if (ended || cancelled || background) return;
@@ -158,9 +186,14 @@ export const backgroundDrafts = {
     return run;
   },
 
-  /** The advocate pressed Stop. True when a running draft was found. */
+  /** The advocate pressed Stop. True when a running draft was found. A Stop
+   *  for a run not seen yet is remembered for a minute, in case it overtook
+   *  its draft request. */
   cancel(userId: string, runId: string): boolean {
-    return runs.get(runKey(userId, runId))?.cancel() ?? false;
+    const key = runKey(userId, runId);
+    const state = runs.get(key);
+    if (!state) { rememberEarlyCancel(key); return false; }
+    return state.cancel();
   },
 
   /** Waits for `work`, or for the run to be stopped (whichever comes first). */
