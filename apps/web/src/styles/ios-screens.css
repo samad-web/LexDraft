@@ -1131,3 +1131,18 @@ html.ios-app[data-ui] .ct-date-wd,
 html.ios-app[data-ui] .ct-date-mo,
 html.ios-app[data-ui] .ct-kpi-label,
 html.ios-app[data-ui] .ai-sec-act { font-size: 11px; }
+
+/* Disabled filled buttons look like iOS (system fill + tertiary label), not a
+   half-transparent white slab that glares in dark mode (iPhone check 2026-12-30). */
+html.ios-app .btn-primary[disabled],
+html.ios-app .btn-primary:disabled {
+  opacity: 1;
+  background: rgba(118, 118, 128, 0.12);
+  border-color: transparent;
+  color: rgba(60, 60, 67, 0.3);
+}
+html.ios-app[data-theme='dark'] .btn-primary[disabled],
+html.ios-app[data-theme='dark'] .btn-primary:disabled {
+  background: rgba(118, 118, 128, 0.24);
+  color: rgba(235, 235, 245, 0.3);
+}

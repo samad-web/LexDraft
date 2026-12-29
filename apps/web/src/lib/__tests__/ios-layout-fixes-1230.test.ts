@@ -59,3 +59,11 @@ describe('iPhone caption size (2026-12-30 round 2)', () => {
     expect(screens).toMatch(/html\.ios-app \.adv-dateblock-m,\s*\nhtml\.ios-app \.cs-diary-kind,/);
   });
 });
+
+describe('iPhone disabled buttons (2026-12-30 round 3)', () => {
+  it('disabled primary buttons use the iOS system fill in both themes', () => {
+    const screens = read('styles/ios-screens.css');
+    expect(screens).toMatch(/html\.ios-app \.btn-primary:disabled \{\s*opacity: 1;\s*background: rgba\(118, 118, 128, 0\.12\);/);
+    expect(screens).toMatch(/html\.ios-app\[data-theme='dark'\] \.btn-primary:disabled \{\s*background: rgba\(118, 118, 128, 0\.24\);/);
+  });
+});
