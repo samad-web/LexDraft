@@ -1,9 +1,11 @@
 /**
  * WhatsApp nurture v2 engine against real Postgres (whatsapp-nurture-v2.md):
  * consent gate, send windows, marketing caps, onSendFail skip, exclusive
- * groups, stopOnTriggers, pause on reply, STOP split, the reply router, the
- * shared-number filter and the sign-up / checkout / missed-demo hooks.
- * Wasi, email and Razorpay are mocked: nothing is sent anywhere.
+ * groups, stopOnTriggers, pause on reply, STOP split, the reply router (and
+ * its replyRouter switch), the shared-number filter, v2 templates always sent
+ * as their Wasi template, and the sign-up / checkout / missed-demo hooks.
+ * Wasi, email and Razorpay are mocked: nothing is sent anywhere. Phone numbers
+ * are dummies (+91000000xxxx), never real ones.
  */
 import { vi } from 'vitest';
 
@@ -40,11 +42,11 @@ import type { FlowGraph, FlowSettings, SalesTrigger } from '@lexdraft/types';
 import { getIntegrationSql } from '../../__tests__/integration-db';
 import { seedFirm, seedUser } from '../../__tests__/integration-fixtures';
 import { fireTrigger } from '../sales/engine';
-import { createFlow } from '../sales/admin.service';
+import { createFlow, updateSettings } from '../sales/admin.service';
 import { sendManual, syncAccountOwner, syncCheckoutStarted, syncDemoStatus, syncWhatsappConsent } from '../sales/pipeline.service';
 import { continueDueRuns, startFlow } from '../sales/flows.engine';
 import { handleWasiEvent, priceReply, REPLIES } from '../sales/inbound.service';
-import { askConsent, CONSENT_QUESTION, sendToLead } from '../sales/messaging';
+import { askConsent, CONSENT_QUESTION, readSettings, sendToLead } from '../sales/messaging';
 import { conditionContextFor, findLead } from '../sales/leads.repo';
 import { DEMO_STATUSES } from '../demo-requests.service';
 import { billingService } from '../billing.service';
@@ -70,7 +72,7 @@ let n = 0;
 
 async function lead(data: Record<string, unknown> = {}) {
   n++;
-  const row = { name: 'Ravi Kumar', phone: `+9195${String(10_000_000 + n).slice(-8)}`, source: 'MANUAL', stage: 'NEW', temperature: 'COLD', message_opt_in: true, ...data };
+  const row = { name: 'Ravi Kumar', phone: `+91000000${String(n).padStart(4, '0')}`, source: 'MANUAL', stage: 'NEW', temperature: 'COLD', message_opt_in: true, ...data };
   const [r] = await sql()<{ id: string; phone: string }[]>`insert into crm_leads ${sql()(row as never, Object.keys(row) as never)} returning id, phone`;
   return r!;
 }
@@ -87,6 +89,10 @@ const setLive = async (live: boolean) => {
   await sql()`delete from platform_settings where key = 'sales'`;
   if (live) await sql()`insert into platform_settings (key, value) values ('sales', ${sql().json({ sendMode: 'live' } as never)})`;
 };
+/** The sales setting replyRouter (off by default: setLive clears the settings row). */
+const setRouter = (mode: 'off' | 'tasks' | 'replies') => sql()`
+  insert into platform_settings (key, value) values ('sales', ${sql().json({ replyRouter: mode } as never)})
+  on conflict (key) do update set value = platform_settings.value || excluded.value`;
 const waitFor = async (check: () => Promise<boolean>, ms = 4000) => {
   const until = Date.now() + ms;
   while (Date.now() < until) { if (await check()) return; await new Promise((r) => setTimeout(r, 50)); }
@@ -191,7 +197,10 @@ describe('consent gate', () => {
 
   it('outside the 24-hour window a template Meta has not approved is skipped', async () => {
     at(next(1, 11));
+    // Approved when the flow was switched on (the switch-on check refuses a pending one), paused by Meta later.
+    await sql()`update crm_message_templates set wasi_status = 'approved' where key = 'pending_tpl'`;
     const f = await flow('MANUAL', [msg('m', 'pending_tpl', { onSendFail: 'skip' }), msg('u', 'utl_note')]);
+    await sql()`update crm_message_templates set wasi_status = 'pending' where key = 'pending_tpl'`;
     const l = await lead({ whatsapp_consent_at: new Date(), last_inbound_at: null });
     await startFlow(f.id, l.id, { refKey: 'k' });
     const run = (await runOf(l.id))!;
@@ -259,18 +268,24 @@ describe('send windows', () => {
     expect(await outMsgs(l.id)).toHaveLength(1);
   });
 
-  it('evening never on Sunday; instant goes at 23:00; utility waits for 09:00; a reply is never held', async () => {
+  it('evening never on Sunday; instant goes until 21:00 only; utility waits for 09:00; a reply is never held', async () => {
     at(next(0, 19, 30)); // Sunday
     const evening = await flow('MANUAL', [msg('m', 'utl_note', { window: 'evening' })]);
     const a = await lead();
     await startFlow(evening.id, a.id, { refKey: 'k' });
     expect((await runOf(a.id))!.next_run_at).toEqual(new Date(next(0, 19).getTime() + DAY));
 
-    at(next(2, 23));
+    at(next(2, 20, 30));
     const instant = await flow('MANUAL', [msg('m', 'utl_note', { window: 'instant' })]);
+    const b0 = await lead();
+    await startFlow(instant.id, b0.id, { refKey: 'k' });
+    expect(await outMsgs(b0.id)).toHaveLength(1);
+
+    at(next(2, 23));
     const b = await lead();
-    await startFlow(instant.id, b.id, { refKey: 'k' });
-    expect(await outMsgs(b.id)).toHaveLength(1); // the old 21:00 rule does not apply
+    await startFlow(instant.id, b.id, { refKey: 'k-late' });
+    expect(await outMsgs(b.id)).toHaveLength(0); // no marketing (or anything 'instant') after 21:00
+    expect((await runOf(b.id))!.next_run_at).toEqual(new Date(next(2, 7, 30).getTime() + DAY));
 
     const utility = await flow('MANUAL', [msg('m', 'utl_note', { window: 'utility' })]);
     const c = await lead();
@@ -377,6 +392,7 @@ describe('pause on reply', () => {
   ], { edges: [['pick', 'yes', 'opt:0'], ['pick', 'late', 'timeout']], noChain: ['pick', 'yes'], settings });
 
   it('waiting for a reply: an unexpected one pauses the run, makes a HIGH task and keeps the run', async () => {
+    await setRouter('replies');
     const f = await ask({ pauseOnReplyHours: 72 });
     const l = await lead({ last_inbound_at: new Date() });
     await startFlow(f.id, l.id, { refKey: 'k', replying: true });
@@ -408,6 +424,7 @@ describe('pause on reply', () => {
   });
 
   it('a reply during a wait pushes the next message back by the pause', async () => {
+    await setRouter('replies');
     const f = await flow('MANUAL', [wait('w', 60), msg('m', 'utl_note')], { settings: { pauseOnReplyHours: 72 } });
     const l = await lead();
     await startFlow(f.id, l.id, { refKey: 'k' });
@@ -423,7 +440,7 @@ describe('pause on reply', () => {
 
 // =============================================================================
 describe('STOP split, START and the reply router', () => {
-  it('STOP: no more marketing, utility runs go on; STOP ALL: nothing, Wasi opted out; START: back on with consent', async () => {
+  it('STOP: no more marketing, utility runs go on; STOP ALL: nothing, DifAi only (never Wasi opted_out); START: back on, the old consent kept', async () => {
     const utilityFlow = await flow('MANUAL', [wait('w', 60), msg('u', 'utl_note')]);
     const marketingFlow = await flow('MANUAL', [wait('w', 60), msg('m', 'mkt_tip')]);
     const l = await lead({ whatsapp_consent_at: new Date(), last_inbound_at: new Date() });
@@ -444,15 +461,40 @@ describe('STOP split, START and the reply router', () => {
     expect(row.message_opt_in).toBe(false);
     expect((await runOf(l.id, utilityFlow.id))!.status).toBe('STOPPED');
     expect((await outMsgs(l.id)).at(-1)!.body).toBe(REPLIES.stopAll);
-    expect(wa.consent.map((x) => x.status)).toEqual(['opted_out']);
+    expect(wa.consent).toEqual([]); // shared number: Wasi's opted_out would block the other product too
 
     await inbound(l.phone, 'START');
     row = await leadRow(l.id);
-    expect([row.message_opt_in, row.marketing_opt_out_at, row.whatsapp_consent_source]).toEqual([true, null, 'whatsapp_start']);
-    expect(wa.consent.map((x) => x.status)).toEqual(['opted_out', 'opted_in']);
+    expect([row.message_opt_in, row.marketing_opt_out_at, !!row.whatsapp_consent_at, row.whatsapp_consent_source]).toEqual([true, null, true, null]);
+    expect((await outMsgs(l.id)).at(-1)!.body).toBe(REPLIES.start);
+    expect(wa.consent).toEqual([]);
+  });
+
+  it('START only undoes a stop: never consent for someone who never gave it; without a stop it is an ordinary message', async () => {
+    const grants = async () => (await sql()<{ n: number }[]>`select count(*)::int as n from consent_log where user_agent = 'whatsapp' and granted`)[0]!.n;
+    const grantsBefore = await grants();
+    const l = await lead({ last_inbound_at: new Date() });
+    await inbound(l.phone, 'STOP');
+    await inbound(l.phone, 'START');
+    let row = await leadRow(l.id);
+    expect([row.message_opt_in, row.marketing_opt_out_at, row.whatsapp_consent_at]).toEqual([true, null, null]);
+    expect((await outMsgs(l.id)).at(-1)!.body).toBe(REPLIES.startNoTips);
+    // A bare START (a bot keyword on the shared number) from a lead who never stopped: nothing recorded, nothing sent.
+    const b = await lead({ last_inbound_at: new Date() });
+    await inbound(b.phone, 'START');
+    row = await leadRow(b.id);
+    expect([row.message_opt_in, row.whatsapp_consent_at, row.whatsapp_consent_source]).toEqual([true, null, null]);
+    expect(await outMsgs(b.id)).toEqual([]);
+    expect(await grants()).toBe(grantsBefore);
+    // With the router on it is a message for a person.
+    await setRouter('tasks');
+    await inbound(b.phone, 'Start');
+    expect((await tasksOf(b.id)).map((t) => t.title)).toEqual(['Reply on WhatsApp: "Start" · Ravi Kumar']);
+    expect(wa.consent).toEqual([]);
   });
 
   it('"cancel" is not a stop: it goes to a person', async () => {
+    await setRouter('replies');
     const l = await lead({ last_inbound_at: new Date() });
     await inbound(l.phone, 'cancel');
     expect((await leadRow(l.id)).message_opt_in).toBe(true);
@@ -460,7 +502,8 @@ describe('STOP split, START and the reply router', () => {
     expect((await tasksOf(l.id))[0]!.title).toContain('Reply on WhatsApp: "cancel"');
   });
 
-  it('price: the four prices and a task; who is this: the answer only; wrong number: STOP ALL and a task', async () => {
+  it('price: the four prices and a task; who is this: the answer only; wrong number: DifAi-only STOP ALL and a task', async () => {
+    await setRouter('replies');
     const a = await lead();
     await inbound(a.phone, 'kitna hai?');
     expect((await outMsgs(a.id)).map((m) => m.body)).toEqual([priceReply()]);
@@ -478,9 +521,17 @@ describe('STOP split, START and the reply router', () => {
     expect((await outMsgs(c.id)).map((m) => m.body)).toEqual([REPLIES.wrongNumber]);
     expect((await leadRow(c.id)).message_opt_in).toBe(false);
     expect(await tasksOf(c.id)).toHaveLength(1);
+    expect(wa.consent).toEqual([]); // never Wasi opted_out
+
+    // Inside a sentence it is not a wrong number: a person reads it.
+    const d = await lead();
+    await inbound(d.phone, 'not me, my junior booked it');
+    expect((await leadRow(d.id)).message_opt_in).toBe(true);
+    expect((await tasksOf(d.id)).map((t) => t.title)).toEqual(['Reply on WhatsApp: "not me, my junior booked it" · Ravi Kumar']);
   });
 
   it('a waiting step with an "any reply" output makes the one task; the router still answers the price', async () => {
+    await setRouter('replies');
     const f = await flow('MANUAL', [
       { id: 'pick', type: 'wait_reply', data: { options: ['Yes'], timeoutMinutes: 60 } },
       { id: 'act', type: 'action', data: { actions: [{ type: 'CREATE_TASK', title: 'Answer the reply', dueInHours: 4, priority: 'HIGH' }] } },
@@ -494,12 +545,26 @@ describe('STOP split, START and the reply router', () => {
 
   it('a question for a person gets one acknowledgement in 12 hours, with the reply-by time', async () => {
     at(next(1, 14, 30)); // Monday 14:30 -> "today 4:30 pm"
+    await setRouter('replies');
     const l = await lead({ name: 'adv meena' });
     await inbound(l.phone, 'Is my client data safe with you?');
     await inbound(l.phone, 'And where is it stored?');
     const out = await outMsgs(l.id);
     expect(out.map((m) => m.body)).toEqual(['Thank you, Meena. Someone from the DifAi team will reply here by today 4:30 pm.']);
     expect(await tasksOf(l.id)).toHaveLength(2);
+  });
+
+  it('two messages handled at the same moment send one acknowledgement; two consent asks at once ask once', async () => {
+    at(next(1, 14, 30));
+    await setRouter('replies');
+    const l = await lead({ name: 'adv meena' });
+    await Promise.all([inbound(l.phone, 'hi'), inbound(l.phone, 'Can you explain the drafting part?'), inbound(l.phone, 'call me at 5')]);
+    const acks = (await outMsgs(l.id)).filter((m) => m.body.includes('Someone from the DifAi team will reply here by'));
+    expect(acks).toHaveLength(1);
+    const c = await lead({ last_inbound_at: new Date() });
+    const asked = await Promise.all([askConsent(c.id), askConsent(c.id), askConsent(c.id)]);
+    expect(asked.filter((x) => x === 'sent')).toHaveLength(1);
+    expect((await outMsgs(c.id)).map((m) => m.body)).toEqual([CONSENT_QUESTION]);
   });
 
   it('consent buttons record or withdraw consent; the question is asked once, inside the window', async () => {
@@ -531,7 +596,7 @@ describe('STOP split, START and the reply router', () => {
 describe('shared WhatsApp number', () => {
   it('an unknown number that does not name DifAi is stored unrouted: no lead, no reply, no STOP', async () => {
     await flow('LEAD_CREATED', [msg('m', 'utl_note')]);
-    const phone = '+919812345001';
+    const phone = '+910000090001';
     await inbound(phone, 'Hello, is the shop open?');
     await inbound(phone, 'STOP');
     const rows = await sql()<{ lead_id: string | null; unrouted_reason: string | null }[]>`select lead_id, unrouted_reason from crm_messages where phone = ${phone}`;
@@ -540,21 +605,230 @@ describe('shared WhatsApp number', () => {
     expect(wa.consent).toEqual([]);
   });
 
+  it('an unrouted message keeps only the phone, time, reason and media type: never the text or the media id', async () => {
+    const phone = '+910000090004';
+    await inbound(phone, 'My order number is 4471, please send the invoice to my email');
+    await inbound(phone, '', { type: 'image', image: { id: 'media-of-another-product', mime_type: 'image/jpeg' } });
+    const rows = await sql()<{ body: string; media_type: string | null; media_ref: string | null; unrouted_reason: string; created_at: Date }[]>`
+      select body, media_type, media_ref, unrouted_reason, created_at from crm_messages where phone = ${phone} order by created_at, id`;
+    expect(rows.map((r) => [r.body, r.media_type, r.media_ref, r.unrouted_reason])).toEqual([
+      ['', null, null, 'unknown_number_shared_inbox'],
+      ['', 'image', null, 'unknown_number_shared_inbox'],
+    ]);
+    expect(rows.every((r) => r.created_at instanceof Date)).toBe(true);
+    // A redelivery is still recognised (the wamid is kept): no second row.
+    const again = { event: 'message.received', data: { message_id: 'wamid.fixed-unrouted', contact: { wa_id: phone.replace('+', '') }, message: { body: 'hello' } } };
+    await handleWasiEvent(again);
+    await handleWasiEvent(again);
+    expect(await sql()`select 1 from crm_messages where phone = ${phone}`).toHaveLength(3);
+  });
+
+  it('a bare WhatsApp lead (no account, no demo, never named DifAi) is not a known number: unrouted, no STOP, no reply', async () => {
+    await setRouter('replies');
+    // Made by the old webhook for a Wasi CRM customer who wrote after 2026-12-28.
+    const w = await lead({ source: 'WHATSAPP', last_inbound_at: new Date() });
+    await sql()`insert into crm_messages (lead_id, phone, direction, body, status, wamid) values (${w.id}::uuid, ${w.phone}, 'IN', 'Is my order shipped?', 'RECEIVED', ${`wamid.old.${w.id}`})`;
+    await inbound(w.phone, 'how much?');
+    await inbound(w.phone, 'STOP');
+    const row = await leadRow(w.id);
+    expect([row.message_opt_in, row.marketing_opt_out_at]).toEqual([true, null]);
+    expect(await outMsgs(w.id)).toEqual([]);
+    expect(await tasksOf(w.id)).toEqual([]);
+    const fresh = await sql()<{ lead_id: string | null; body: string; unrouted_reason: string | null }[]>`
+      select lead_id, body, unrouted_reason from crm_messages where phone = ${w.phone} and wamid not like 'wamid.old.%'`;
+    expect(fresh).toEqual([
+      { lead_id: null, body: '', unrouted_reason: 'unknown_number_shared_inbox' },
+      { lead_id: null, body: '', unrouted_reason: 'unknown_number_shared_inbox' },
+    ]);
+
+    // A WhatsApp lead whose earlier message named DifAi is known; so is one with a demo booking or an account.
+    const k = await lead({ source: 'WHATSAPP', last_inbound_at: new Date() });
+    await sql()`insert into crm_messages (lead_id, phone, direction, body, status, wamid) values (${k.id}::uuid, ${k.phone}, 'IN', 'Hi DifAi, I saw your ad', 'RECEIVED', ${`wamid.old.${k.id}`})`;
+    await inbound(k.phone, 'STOP');
+    expect((await leadRow(k.id)).marketing_opt_out_at).not.toBeNull();
+    const [d] = await sql()<{ id: string }[]>`insert into demo_requests (name, email, phone, demo_type) values ('Ravi', 'r2@example.com', '+910000090005', 'contact') returning id`;
+    const dl = await lead({ source: 'WHATSAPP', phone: '+910000090005', demo_request_id: d!.id });
+    await inbound(dl.phone, 'STOP');
+    expect((await leadRow(dl.id)).marketing_opt_out_at).not.toBeNull();
+    // "Difai" inside another word is not a mention.
+    const x = await lead({ source: 'WHATSAPP' });
+    await sql()`insert into crm_messages (lead_id, phone, direction, body, status, wamid) values (${x.id}::uuid, ${x.phone}, 'IN', 'mydifaipass reset', 'RECEIVED', ${`wamid.old.${x.id}`})`;
+    await inbound(x.phone, 'STOP');
+    expect((await leadRow(x.id)).marketing_opt_out_at).toBeNull();
+  });
+
   it('"Hi DifAi" from a new number makes a lead; so does a number with a DifAi account; media is stored', async () => {
     await flow('LEAD_CREATED', [msg('m', 'utl_note')]);
-    await inbound('+919812345002', 'Hi DifAi');
-    const [a] = await sql()<{ id: string }[]>`select id from crm_leads where phone = '+919812345002'`;
+    await inbound('+910000090002', 'Hi DifAi');
+    const [a] = await sql()<{ id: string }[]>`select id from crm_leads where phone = '+910000090002'`;
     expect(a).toBeDefined();
     expect(await outMsgs(a!.id)).toHaveLength(1);
 
     const firm = await seedFirm('Known firm', 'Solo');
     const user = await seedUser(firm.id);
-    await sql()`update users set phone = '+919812345003' where id = ${user.id}::uuid`;
-    await inbound('+919812345003', '', { type: 'audio', audio: { id: 'media-123', mime_type: 'audio/ogg' } });
+    await sql()`update users set phone = '+910000090003' where id = ${user.id}::uuid`;
+    await inbound('+910000090003', '', { type: 'audio', audio: { id: 'media-123', mime_type: 'audio/ogg' } });
     const [m] = await sql()<{ lead_id: string | null; body: string; media_type: string; media_ref: string }[]>`
-      select lead_id, body, media_type, media_ref from crm_messages where phone = '+919812345003'`;
+      select lead_id, body, media_type, media_ref from crm_messages where phone = '+910000090003'`;
     expect(m).toMatchObject({ body: '(media or unsupported message)', media_type: 'audio', media_ref: 'media-123' });
     expect(m!.lead_id).not.toBeNull();
+  });
+});
+
+// =============================================================================
+describe('the replyRouter switch', () => {
+  it('off (the default): as before v2: no answers, no acknowledgement, no router task; STOP, buttons and wait_reply options still work', async () => {
+    expect((await readSettings()).replyRouter).toBe('off');
+    const a = await lead({ last_inbound_at: new Date() });
+    for (const text of ['kitna hai?', 'Who is this?', 'wrong number', 'Is my client data safe?', 'call me']) await inbound(a.phone, text);
+    await inbound(a.phone, '', { type: 'audio', audio: { id: 'media-1' } });
+    expect(await outMsgs(a.id)).toEqual([]);
+    expect(await tasksOf(a.id)).toEqual([]);
+    expect((await leadRow(a.id)).message_opt_in).toBe(true); // "wrong number" does nothing by itself here
+
+    // A run waiting for a reply still takes its option.
+    const f = await flow('MANUAL', [
+      { id: 'pick', type: 'wait_reply', data: { options: ['Keep it open', 'Close it'], timeoutMinutes: 60 } },
+      msg('kept', 'utl_note'),
+    ], { edges: [['pick', 'kept', 'opt:0']], noChain: ['pick'] });
+    const b = await lead({ last_inbound_at: new Date() });
+    await startFlow(f.id, b.id, { refKey: 'k' });
+    await inbound(b.phone, 'Keep it open');
+    expect((await runOf(b.id))!.status).toBe('COMPLETED');
+    expect((await outMsgs(b.id)).map((m) => m.template_key)).toEqual(['utl_note']);
+
+    // The consent buttons, STOP and "Tell me first" are on whatever the setting.
+    const c = await lead({ last_inbound_at: new Date() });
+    await inbound(c.phone, 'Yes, send tips');
+    expect((await leadRow(c.id)).whatsapp_consent_source).toBe('whatsapp_reply');
+    await inbound(c.phone, 'Stop promotions');
+    expect((await leadRow(c.id)).marketing_opt_out_at).not.toBeNull();
+    await inbound(c.phone, 'Tell me first');
+    expect((await leadRow(c.id)).student_waitlist_at).not.toBeNull();
+  });
+
+  it('tasks: a task for a person and nothing sent to the customer; wrong number is only a task', async () => {
+    await setRouter('tasks');
+    expect((await readSettings()).replyRouter).toBe('tasks');
+    const a = await lead({ last_inbound_at: new Date() });
+    await inbound(a.phone, 'what is the price?');
+    await inbound(a.phone, 'Who is this?');
+    await inbound(a.phone, 'Can you explain the drafting part?');
+    await inbound(a.phone, 'Wrong number');
+    expect(await outMsgs(a.id)).toEqual([]);
+    expect((await tasksOf(a.id)).map((t) => t.title)).toEqual([
+      'Asked the price on WhatsApp: "what is the price?" · Ravi Kumar',
+      'Asked who we are on WhatsApp: "Who is this?" · Ravi Kumar',
+      'Reply on WhatsApp: "Can you explain the drafting part?" · Ravi Kumar',
+      'Wrong number: check this lead · Ravi Kumar',
+    ]);
+    expect((await leadRow(a.id)).message_opt_in).toBe(true);
+    expect(wa.consent).toEqual([]);
+  });
+
+  it('"Tell me first" (the student button) records the waitlist and answers once', async () => {
+    const l = await lead({ last_inbound_at: new Date(), account_type: 'student' });
+    await inbound(l.phone, 'Tell me first');
+    expect((await leadRow(l.id)).student_waitlist_at).not.toBeNull();
+    expect((await outMsgs(l.id)).map((m) => m.body)).toEqual([REPLIES.studentWaitlist]);
+    expect(REPLIES.studentWaitlist).toBe('Noted. We will message you once when a student plan opens.');
+    expect(await tasksOf(l.id)).toEqual([]);
+  });
+
+  it('the admin settings route keeps replyRouter; an unknown value reads as off', async () => {
+    const a = { id: (await sql()<{ id: string }[]>`select id from users where is_superadmin limit 1`)[0]!.id, email: 'admin@example.com' };
+    await updateSettings({ replyRouter: 'replies' }, a);
+    expect((await readSettings()).replyRouter).toBe('replies');
+    await updateSettings({ sendMode: 'simulated' }, a);
+    expect((await readSettings()).replyRouter).toBe('replies');
+    await sql()`update platform_settings set value = ${sql().json({ sendMode: 'simulated', replyRouter: 'everything' } as never)} where key = 'sales'`;
+    expect((await readSettings()).replyRouter).toBe('off');
+  });
+});
+
+// =============================================================================
+describe('v2 templates go as their approved Wasi template', () => {
+  beforeAll(async () => {
+    await sql()`insert into crm_message_templates (key, name, body, category, seed_key, wasi_template, wasi_status, footer, buttons)
+      values ('v2_test_tip', 'v2 test tip', 'Hi {{name}}, a v2 tip with a button below.', 'MARKETING', 'v2', 'difai_tip', 'approved', 'Reply STOP to opt out',
+              ${sql().json([{ type: 'QUICK_REPLY', text: 'Stop promotions' }] as never)}),
+             ('v2_test_pending', 'v2 test pending', 'Hi {{name}}, still with Meta.', 'UTILITY', 'v2', 'difai_v2_pending', null, null, '[]'::jsonb)
+      on conflict (key) do nothing`;
+  });
+
+  it('inside the 24-hour window too: the template (buttons and footer), never free text', async () => {
+    at(next(1, 11));
+    await setLive(true);
+    const l = await lead({ whatsapp_consent_at: new Date(), last_inbound_at: new Date() });
+    await sendToLead((await findLead(l.id))!, { templateKey: 'v2_test_tip', automated: true });
+    expect(wa.calls.map((c) => c.msg)).toEqual([{ type: 'template', template: 'difai_tip', params: { name: 'Ravi' } }]);
+    // An older template inside the window still goes as text, as today.
+    await sendToLead((await findLead(l.id))!, { templateKey: 'mkt_two', automated: true });
+    expect(wa.calls.at(-1)!.msg.type).toBe('text');
+  });
+
+  it('not approved (no status yet, or pending): skipped as template_not_approved, inside the window and in simulated mode', async () => {
+    at(next(1, 11));
+    const l = await lead({ last_inbound_at: new Date() });
+    await expect(sendToLead((await findLead(l.id))!, { templateKey: 'v2_test_pending', automated: true })).rejects.toMatchObject({ reason: 'template_not_approved' });
+    await setLive(true);
+    await expect(sendToLead((await findLead(l.id))!, { templateKey: 'v2_test_pending', automated: true })).rejects.toMatchObject({ reason: 'template_not_approved' });
+    // Approved in DifAi but not (yet) in Wasi's approved list: still a skip, nothing sent.
+    await sql()`update crm_message_templates set wasi_status = 'approved' where key = 'v2_test_pending'`;
+    try {
+      await expect(sendToLead((await findLead(l.id))!, { templateKey: 'v2_test_pending', automated: true })).rejects.toMatchObject({ reason: 'template_not_approved' });
+    } finally {
+      await sql()`update crm_message_templates set wasi_status = null where key = 'v2_test_pending'`;
+    }
+    expect(wa.calls).toEqual([]);
+  });
+});
+
+// =============================================================================
+describe('rules: only DifAi-side marketing skips are swallowed', () => {
+  const ruleRuns = async () => sql()<{ status: string; detail: string | null }[]>`select status, detail from automation_runs order by created_at`;
+  const sendRule = (templateKey: string) => sql()`insert into automation_rules (name, trigger, actions, active)
+    values (${`Send ${templateKey}`}, 'LEAD_CREATED', ${sql().json([{ type: 'SEND_MESSAGE', templateKey }] as never)}, true)`;
+
+  it('MARKETING without consent: skipped and logged, not an error', async () => {
+    at(next(1, 11));
+    await sendRule('mkt_tip');
+    const l = await lead();
+    await fireTrigger('LEAD_CREATED', { leadId: l.id, refKey: 'r1' });
+    expect((await ruleRuns()).at(-1)!.status).not.toBe('ERROR');
+    expect(await sql()`select 1 from crm_activities where lead_id = ${l.id}::uuid and title like 'Message "mkt_tip" skipped%'`).toHaveLength(1);
+  });
+
+  it('a Wasi refusal of a UTILITY message (the live demo messages) is an ERROR, as before v2', async () => {
+    at(next(1, 11));
+    await setLive(true);
+    await sql()`update crm_message_templates set wasi_template = 'difai_tip' where key = 'utl_note'`;
+    try {
+      await sendRule('utl_note');
+      wa.fail = 'Wasi 409: {"error":{"code":"template_not_approved"}}';
+      const l = await lead({ last_inbound_at: null });
+      await fireTrigger('LEAD_CREATED', { leadId: l.id, refKey: 'r2' });
+      const run = (await ruleRuns()).at(-1)!;
+      expect(run.status).toBe('ERROR');
+      expect(run.detail).toMatch(/SEND_MESSAGE/);
+    } finally {
+      await sql()`update crm_message_templates set wasi_template = null where key = 'utl_note'`;
+    }
+  });
+
+  it('a Wasi refusal of a MARKETING message with consent (consent_required) is an ERROR too', async () => {
+    at(next(1, 11));
+    await setLive(true);
+    await sql()`update crm_message_templates set wasi_template = 'difai_tip' where key = 'mkt_two'`;
+    try {
+      await sendRule('mkt_two');
+      wa.fail = 'Wasi 403: {"error":{"code":"consent_required"}}';
+      const l = await lead({ whatsapp_consent_at: new Date(), last_inbound_at: null });
+      await fireTrigger('LEAD_CREATED', { leadId: l.id, refKey: 'r3' });
+      expect((await ruleRuns()).at(-1)!.status).toBe('ERROR');
+    } finally {
+      await sql()`update crm_message_templates set wasi_template = null where key = 'mkt_two'`;
+    }
   });
 });
 
@@ -563,7 +837,7 @@ describe('hooks', () => {
   async function owner(opts: { phone?: string; cameFrom?: unknown; plan?: string } = {}) {
     const firm = await seedFirm(`Owner firm ${++n}`, 'Solo');
     const u = await seedUser(firm.id, { name: 'Priya Raman', role: 'Solo Advocate' });
-    const phone = opts.phone ?? `+9194${String(10_000_000 + n).slice(-8)}`;
+    const phone = opts.phone ?? `+91000001${String(n).padStart(4, '0')}`;
     await sql()`update users set phone = ${phone}, phone_verified_at = now(), account_type = 'advocate', came_from = ${opts.cameFrom === undefined ? null : sql().json(opts.cameFrom as never)} where id = ${u.id}::uuid`;
     await sql()`update firms set selected_plan = ${opts.plan ?? null}, plan_status = 'trial', free_plan = false, mrr_inr = 0, is_demo = false where id = ${firm.id}::uuid`;
     return { userId: u.id, firmId: firm.id, phone };
@@ -589,7 +863,7 @@ describe('hooks', () => {
 
   it('a demo lead who signs up gets SIGNED_UP when linked; drafts and CNR cases count for conditions', async () => {
     await flow('SIGNED_UP', [wait('w', 30), { id: 'e', type: 'end', data: {} }]);
-    const phone = '+919811177001';
+    const phone = '+910000080001';
     const [d] = await sql()<{ id: string }[]>`insert into demo_requests (name, email, phone, demo_type, scheduled_at) values ('Priya', 'p@example.com', ${phone}, 'schedule', ${new Date(Date.now() + 3 * DAY)}) returning id`;
     const pre = await lead({ phone, source: 'DEMO', demo_request_id: d!.id });
     const o = await owner({ phone });
@@ -625,8 +899,8 @@ describe('hooks', () => {
     expect(DEMO_STATUSES).toContain('missed');
     const f = await flow('DEMO_MISSED', [msg('m', 'missed_tpl')]);
     const when = next(1, 10);
-    const [d] = await sql()<{ id: string }[]>`insert into demo_requests (name, email, phone, demo_type, scheduled_at, status) values ('Ravi', 'r@example.com', '+919811177002', 'schedule', ${when}, 'missed') returning id`;
-    const l = await lead({ phone: '+919811177002', demo_request_id: d!.id });
+    const [d] = await sql()<{ id: string }[]>`insert into demo_requests (name, email, phone, demo_type, scheduled_at, status) values ('Ravi', 'r@example.com', '+910000080002', 'schedule', ${when}, 'missed') returning id`;
+    const l = await lead({ phone: '+910000080002', demo_request_id: d!.id });
     await syncDemoStatus(d!.id, 'missed');
     await syncDemoStatus(d!.id, 'missed');
     expect((await outMsgs(l.id)).map((m) => m.body)).toEqual(['Hi Ravi, we missed you at 10:00 am.']);
