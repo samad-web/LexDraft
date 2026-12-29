@@ -63,6 +63,23 @@ jobs:
           pnpm run build:mobile
           pnpm exec cap sync ios
 
+      # Owner test builds (branch release/ios-preview-*, 2026-12-29): the app
+      # normally swaps itself to the live site's newer web files. A preview
+      # build carries screens that are not live yet, so it must keep its own
+      # copy: a far-future builtAt means no live version ever counts as newer.
+      # Never submit a preview build for App Review.
+      - name: Preview build keeps its own screens
+        if: startsWith(github.ref_name, 'release/ios-preview-')
+        run: |
+          python3 - <<'PY'
+          import json
+          p = "apps/web/ios/App/App/public/app-version.json"
+          v = json.load(open(p))
+          v["builtAt"] = "2099-01-01T00:00:00.000Z"
+          json.dump(v, open(p, "w"))
+          print("preview build: self-update off")
+          PY
+
       - name: API key file
         env:
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
