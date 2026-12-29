@@ -12,7 +12,7 @@ import { validate, uuidParam } from '../middleware/validate';
 import { withAudit } from '../middleware/audit';
 import { requireFeature } from '../services/permissions.service';
 
-const Input = z.object({
+export const LimitationCreateBody = z.object({
   caseLabel: z.string().min(1),
   cnr: z.string().default(''),
   filingType: z.string().min(1),
@@ -25,13 +25,16 @@ const Input = z.object({
   basisStatute:  z.string().optional(),
   basisSection:  z.string().optional(),
   computedFrom:  z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'computedFrom must be ISO YYYY-MM-DD').optional(),
+  // A case picked from the advocate's cases: the deadline is filed to it by
+  // id. Optional - older apps send the case name (caseLabel) only.
+  caseId: z.string().uuid('Pick a case from the list').optional(),
 });
 
 // Edit: any subset of the create fields, with no defaults, so a field that
 // is left out keeps its stored value. The statute fields can be cleared
 // with null.
 const ISO = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Use a YYYY-MM-DD date');
-const UpdateInput = z
+export const LimitationUpdateBody = z
   .object({
     caseLabel: z.string().trim().min(1),
     cnr: z.string(),
@@ -43,6 +46,7 @@ const UpdateInput = z
     basisStatute: z.string().nullable(),
     basisSection: z.string().nullable(),
     computedFrom: ISO.nullable(),
+    caseId: z.string().uuid('Pick a case from the list'),
   })
   .partial();
 
@@ -77,7 +81,7 @@ limitationsRouter.get('/', requireFeature('matter.view'), async (req, res, next)
 limitationsRouter.post(
   '/',
   requireFeature('matter.create'),
-  validate({ body: Input }),
+  validate({ body: LimitationCreateBody }),
   withAudit({ action: 'limitation.create', targetType: 'limitation' }),
   async (req, res, next) => {
     try {
@@ -92,7 +96,7 @@ limitationsRouter.post(
 limitationsRouter.patch(
   '/:id',
   requireFeature('matter.create'),
-  validate({ params: uuidParam, body: UpdateInput }),
+  validate({ params: uuidParam, body: LimitationUpdateBody }),
   withAudit({ action: 'limitation.update', targetType: 'limitation' }),
   async (req, res, next) => {
     try {
