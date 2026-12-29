@@ -212,6 +212,31 @@ export interface Task {
   assigneeName?: string | null;
   /** Who assigned it ("Assigned by me"). */
   createdByUserId?: ID | null;
+  /** Their name ("Waiting for review by …"). */
+  createdByName?: string | null;
+  /** task-review (migration 0143): someone else assigned it, so only they or a
+   *  firm admin can mark it done (approve) or send it back. False for a task
+   *  nobody assigned or one the assignee made for themselves. */
+  needsApproval?: boolean;
+  /** The signed-in user may approve / send back / mark this task done. */
+  canApprove?: boolean;
+  /** In Review and the signed-in user is one of the people asked to review it. */
+  awaitingMyReview?: boolean;
+}
+
+/** task-review: one entry in a task's history (migration 0143). */
+export type TaskEventKind = 'submitted' | 'approved' | 'sent_back' | 'comment';
+
+export interface TaskEvent {
+  id: ID;
+  kind: TaskEventKind;
+  /** The note, the send-back comment or the comment itself ('' when none). */
+  note: string;
+  actorUserId: ID | null;
+  actorName: string;
+  /** Work linked when it was submitted (documents still in Documents). */
+  documents: Array<{ id: ID; name: string; hasFile: boolean; inBin?: boolean }>;
+  createdAt: string;
 }
 
 /** One member's live workload on the Team page (GET /firm/team). */
