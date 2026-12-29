@@ -46,7 +46,7 @@ describe('page views', () => {
     trackPageView('/pricing');
     await flush();
     expect(beacons).toHaveLength(2);
-    expect(beacons[0]!.url).toBe('/api/t');
+    expect(beacons[0]!.url).toMatch(/(^|\/\/[^/]+)\/api\/t$/);
     expect(beacons[0]!.body).toMatchObject({ type: 'page_view', path: '/', platform: 'web', w: 1280, ref: 'www.google.com',
       utm_source: 'whatsapp', utm_campaign: 'nurture', gclid: true });
     expect(JSON.stringify(beacons[0]!.body)).not.toContain('Cj0secret');
@@ -77,6 +77,44 @@ describe('page views', () => {
   });
 });
 
+describe('signed-in page views (the session is linked to the user, admin-accuracy fix round 3)', () => {
+  it('carry the Bearer header (fetch, not sendBeacon), from the app and the website', async () => {
+    env.platform = 'ios';
+    useAuthStore.setState({ user: { id: 'u1' } as User, token: 'tok' });
+    trackPageView('/app/cases');
+    await flush();
+    expect(beacons).toHaveLength(0);
+    expect(fetches).toHaveLength(1);
+    expect(fetches[0]!.url).toMatch(/\/api\/t$/);
+    const init = fetches[0]!.init;
+    expect((init.headers as Record<string, string>).authorization).toBe('Bearer tok');
+    expect((init.headers as Record<string, string>)['content-type']).toBe('text/plain');
+    expect(init.keepalive).toBeUndefined();
+    const body = JSON.parse(String(init.body));
+    expect(body).toMatchObject({ type: 'page_view', path: '/app/cases', platform: 'ios' });
+    // Nothing about the person in the body: the server reads who it is from the header.
+    expect(Object.keys(body).sort()).toEqual(expect.arrayContaining(['vid', 'sid', 'type', 'path', 'platform']));
+    expect(JSON.stringify(body)).not.toMatch(/u1|tok|@/);
+  });
+
+  it('fall back to the anonymous beacon when the signed-in request cannot go out', async () => {
+    vi.stubGlobal('fetch', (url: string, init: RequestInit) => { fetches.push({ url, init }); return Promise.reject(new TypeError('Load failed')); });
+    useAuthStore.setState({ user: { id: 'u1' } as User, token: 'tok' });
+    trackPageView('/app');
+    await flush();
+    expect(fetches).toHaveLength(1);
+    expect(beacons).toHaveLength(1);
+    expect(beacons[0]!.body).toMatchObject({ type: 'page_view', path: '/app' });
+  });
+
+  it('signed out: the anonymous beacon, no header', async () => {
+    trackPageView('/');
+    await flush();
+    expect(fetches).toHaveLength(0);
+    expect(beacons).toHaveLength(1);
+  });
+});
+
 describe('funnel events', () => {
   it('signup_started once a session; demo_opened every time', async () => {
     trackPageView('/signup');
@@ -102,10 +140,10 @@ describe('heartbeat', () => {
     useAuthStore.setState({ user: { id: 'u1' } as User, token: 'tok' });
     trackPageView('/app/cases');
     sendHeartbeat();
-    expect(fetches).toHaveLength(1);
-    expect(fetches[0]!.url).toBe('/api/t/active');
-    expect((fetches[0]!.init.headers as Record<string, string>).authorization).toBe('Bearer tok');
-    expect(JSON.parse(String(fetches[0]!.init.body))).toMatchObject({ path: '/app/cases', platform: 'web' });
+    const hb = fetches.filter((f) => f.url.endsWith('/api/t/active'));
+    expect(hb).toHaveLength(1);
+    expect((hb[0]!.init.headers as Record<string, string>).authorization).toBe('Bearer tok');
+    expect(JSON.parse(String(hb[0]!.init.body))).toMatchObject({ path: '/app/cases', platform: 'web' });
   });
 
   it('not when signed out, hidden, a superadmin, act-as, or on an admin page', () => {

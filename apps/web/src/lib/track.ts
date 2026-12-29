@@ -104,9 +104,13 @@ function landingSource(): Record<string, string | boolean> {
 const isAdminPath = (path: string) => /^\/admin(\/|$)/.test(path);
 const width = () => Math.min(20000, Math.round(window.innerWidth || 0));
 
-function send(body: object): void {
-  const url = `${apiBase()}/api/t`;
-  const json = JSON.stringify(body);
+/** The customer's session token for a beacon: null when signed out, for superadmins and act-as. */
+function beaconToken(): string | null {
+  const { token, user, actAs } = useAuthStore.getState();
+  return token && user && !user.isSuperadmin && !actAs ? token : null;
+}
+
+function sendBeacon(url: string, json: string): void {
   try {
     // text/plain: a "simple" request, no CORS preflight from the native apps.
     if (navigator.sendBeacon?.(url, new Blob([json], { type: 'text/plain' }))) return;
@@ -114,6 +118,25 @@ function send(body: object): void {
   try {
     void fetch(url, { method: 'POST', body: json, keepalive: true, headers: { 'content-type': 'text/plain' } }).catch(() => undefined);
   } catch { /* offline, blocked */ }
+}
+
+function send(body: object): void {
+  const url = `${apiBase()}/api/t`;
+  const json = JSON.stringify(body);
+  // Signed in: the usual Bearer header goes with it (sendBeacon cannot carry
+  // one), so the server links the session to this user (admin-accuracy.md,
+  // fix round 3). The apps' visits were anonymous when only the heartbeat
+  // linked them. No keepalive: a keepalive request may not be preflighted.
+  // If it cannot go out, the anonymous beacon still counts the visit.
+  const token = beaconToken();
+  if (token) {
+    try {
+      void fetch(url, { method: 'POST', body: json, headers: { 'content-type': 'text/plain', authorization: `Bearer ${token}` } })
+        .catch(() => sendBeacon(url, json));
+      return;
+    } catch { /* fall through */ }
+  }
+  sendBeacon(url, json);
 }
 
 function sendEvent(type: EventType, path: string): void {

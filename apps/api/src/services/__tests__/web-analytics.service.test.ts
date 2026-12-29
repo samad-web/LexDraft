@@ -29,12 +29,37 @@ describe('webAnalytics.beacon', () => {
     const [insert, event] = q.calls;
     expect(insert!.text).toContain('insert into web_sessions');
     expect(insert!.text).toContain('on conflict (sid)');
-    expect(insert!.values.slice(0, 7)).toEqual(['s_abcdefgh5678', 'v_abcdefgh1234', 'paid_social', 'instagram', 'paid', 'dec', null]);
+    expect(insert!.values.slice(0, 8)).toEqual(['s_abcdefgh5678', 'v_abcdefgh1234', null, 'paid_social', 'instagram', 'paid', 'dec', null]);
     expect(insert!.values).toContain('/pricing');
     expect(insert!.values).toContain('desktop');
     expect(insert!.values).not.toContain(CHROME);
     expect(event!.text).toContain('insert into web_events');
     expect(event!.values).toEqual(['s_abcdefgh5678', 'v_abcdefgh1234', null, 'page_view', '/pricing']);
+  });
+
+  it('anonymous: the session keeps any user it has and links nothing else', async () => {
+    await webAnalytics.beacon(beacon(), CHROME);
+    expect(q.calls[0]!.text).toContain('user_id = coalesce(web_sessions.user_id, excluded.user_id)');
+    expect(q.calls.map((c) => c.text).join('\n')).not.toContain('update web_sessions set user_id');
+  });
+
+  it('signed in (app or web): a new session is the user\'s, with the visitor\'s earlier anonymous visits', async () => {
+    const uid = '33333333-3333-4333-8333-333333333333';
+    q.rows = [{ channel: 'app', user_id: uid, created: true }];
+    await webAnalytics.beacon(beacon({ platform: 'ios' }), CHROME, uid);
+    const [insert, linkS, linkE, event] = q.calls;
+    expect(insert!.values[2]).toBe(uid);
+    expect(linkS!.text).toContain('update web_sessions set user_id');
+    expect(linkS!.values).toEqual([uid, 'v_abcdefgh1234']);
+    expect(linkE!.text).toContain('update web_events set user_id');
+    expect(event!.values).toEqual(['s_abcdefgh5678', 'v_abcdefgh1234', uid, 'page_view', '/pricing']);
+  });
+
+  it('signed in, session already known: no re-linking', async () => {
+    const uid = '33333333-3333-4333-8333-333333333333';
+    q.rows = [{ channel: 'app', user_id: uid, created: false }];
+    await webAnalytics.beacon(beacon(), CHROME, uid);
+    expect(q.calls).toHaveLength(2);
   });
 
   it('a heartbeat beacon moves the session along without an event row', async () => {
