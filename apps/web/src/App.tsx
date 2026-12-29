@@ -131,6 +131,7 @@ const FlowsView = lazy(() => import('@/admin/views/sales/FlowsView'));
 const FlowEditorView = lazy(() => import('@/admin/views/sales/FlowEditorView'));
 const SalesTemplatesView = lazy(() => import('@/admin/views/sales/SalesTemplatesView'));
 const WireflowView = lazy(() => import('@/admin/views/sales/WireflowView'));
+const SalesTeamView = lazy(() => import('@/admin/views/SalesTeamView').then((m) => ({ default: m.SalesTeamView })));
 const DemoRequestsView = lazy(() => import('@/admin/views/DemoRequestsView').then((m) => ({ default: m.DemoRequestsView })));
 const AdminTrafficView = lazy(() => import('@/admin/views/TrafficView').then((m) => ({ default: m.TrafficView })));
 const AdminLiveView = lazy(() => import('@/admin/views/LiveView').then((m) => ({ default: m.LiveView })));
@@ -351,6 +352,7 @@ export function App() {
               <Route path="templates" element={<TemplatesView />} />
               <Route path="errors" element={<ErrorLogView />} />
               <Route path="team" element={<TeamView />} />
+              <Route path="sales-team" element={<SalesTeamView />} />
               <Route path="sales" element={<SalesBoardView />} />
               <Route path="sales/leads" element={<SalesLeadsView />} />
               <Route path="sales/tasks" element={<SalesTasksView />} />
