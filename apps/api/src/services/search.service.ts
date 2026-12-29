@@ -75,12 +75,19 @@ export const searchService = {
         ? sql<Array<{ id: string; title: string; doc_type: string; mine: boolean; can_edit: boolean; case_id: string | null }>>`
             select d.id, d.title, d.doc_type, (d.user_id = ${userId}::uuid) as mine,
                    coalesce(d.user_id = ${userId}::uuid or (select user_is_case_admin(${userId}::uuid)), false) as can_edit,
-                   (select c.id from cases c
-                     where c.firm_id = d.firm_id and c.deleted_at is null
-                       and nullif(trim(d.matter), '') is not null
-                       and lower(trim(c.title)) = lower(trim(d.matter))
-                       and ${caseVisible(sql, 'c', userId)}
-                     order by c.updated_at desc limit 1) as case_id
+                   -- 0152: the linked case (if the caller sees it), else by title.
+                   case when d.case_id is not null then
+                     (select c.id from cases c
+                       where c.id = d.case_id and c.deleted_at is null
+                         and ${caseVisible(sql, 'c', userId)})
+                   else
+                     (select c.id from cases c
+                       where c.firm_id = d.firm_id and c.deleted_at is null
+                         and nullif(trim(d.matter), '') is not null
+                         and lower(trim(c.title)) = lower(trim(d.matter))
+                         and ${caseVisible(sql, 'c', userId)}
+                       order by c.updated_at desc limit 1)
+                   end as case_id
             from drafts d
             where d.firm_id = ${firmId}::uuid and d.title ilike ${like}
               and ${draftReadable(sql, userId)}

@@ -6,12 +6,15 @@
  * admins who can see the case. Unfiled drafts stay private. Someone who can't
  * see the draft always gets 404, never 403.
  */
+import { readFile } from 'node:fs/promises';
+import { resolve } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { SavedDraft } from '@lexdraft/types';
 import { documentsRouter } from '../../routes/documents.routes';
 import { draftsRouter } from '../../routes/drafts.routes';
 import { documentsService } from '../documents.service';
 import { draftsService } from '../drafts.service';
+import { casesService } from '../cases.service';
 import { creditService } from '../credit.service';
 import { searchService } from '../search.service';
 import { getIntegrationSql } from '../../__tests__/integration-db';
@@ -246,5 +249,161 @@ describe('the Word copy and "Make a copy"', () => {
     expect((await app.call(s.f.advA, 'GET', `/drafts/${s.dShared.id}`)).json.title).toBe('Shared notice');
     // Listed in advB's "My drafts".
     expect((await app.call(s.f.advB, 'GET', '/drafts')).json.items.map((d: SavedDraft) => d.id)).toContain(r.json.id);
+  });
+});
+
+// ---- 0152: drafts.case_id ------------------------------------------------------
+
+const caseIdOf = async (draftId: string) =>
+  (await getIntegrationSql()<Array<{ case_id: string | null; matter: string }>>`
+    select case_id, matter from drafts where id = ${draftId}::uuid`)[0];
+
+describe('drafts linked to their case by id (0152)', () => {
+  it('a draft is linked by its title when exactly one case has it; unfiled drafts are not', async () => {
+    const s = await setup('DraftLink');
+    expect(await caseIdOf(s.dShared.id)).toEqual({ case_id: s.shared.id, matter: s.shared.title });
+    expect((await caseIdOf(s.dLoose.id))!.case_id).toBeNull();
+    expect((await app.call(s.f.advA, 'GET', `/drafts/${s.dShared.id}`)).json.caseId).toBe(s.shared.id);
+    // The Documents list carries the id, so the case page matches by it.
+    const row = (await app.call(s.f.advB, 'GET', '/documents')).json.items.find((d: { id: string }) => d.id === s.dShared.id);
+    expect(row).toMatchObject({ caseId: s.shared.id, case: s.shared.title });
+  });
+
+  it('a rename keeps the link, even onto a title a private case has', async () => {
+    const s = await setup('DraftRename');
+    const newTitle = `DraftRename Renamed v State ${Date.now()}`;
+    const hidden = await newCase(s.f, newTitle, s.f.admin);
+    await setPrivate(hidden.id);
+    const renamed = await asUser(s.f.advA.id, () => casesService.update(s.shared.id, { title: newTitle }, s.f.firm.id));
+    expect(renamed?.title).toBe(newTitle);
+    expect(await caseIdOf(s.dShared.id)).toEqual({ case_id: s.shared.id, matter: newTitle });
+    // Still shared with everyone who sees the renamed case, though a hidden case
+    // has the same title (by title alone it would now be hidden from them).
+    for (const u of [s.f.advB, s.f.admin2]) {
+      const r = await app.call(u, 'GET', `/drafts/${s.dShared.id}`);
+      expect(r.status).toBe(200);
+      expect(r.json).toMatchObject({ matter: newTitle, caseId: s.shared.id });
+      expect((await listedDrafts(u)).map((d) => d.id)).toContain(s.dShared.id);
+    }
+    // A content save that sends the title again keeps it on the same case.
+    const put = await app.call(s.f.advA, 'PUT', `/drafts/${s.dShared.id}`, body('Shared notice v2', newTitle));
+    expect(put.status).toBe(200);
+    expect(put.json.caseId).toBe(s.shared.id);
+    // The private case's own drafts are untouched by the rename.
+    expect((await caseIdOf(s.dSecret.id))!.case_id).toBe(s.secret.id);
+  });
+
+  it('two cases with the same title: each draft stays with its own case', async () => {
+    const f = await seedAccessFirm('DraftTwin');
+    const title = `DraftTwin Same v State ${Date.now()}`;
+    const open = await newCase(f, title, f.advA);
+    const closed = await newCase(f, title, f.admin);
+    await setPrivate(closed.id);
+
+    // Picked by id on save: the title is the case's.
+    const a = await app.call(f.advA, 'POST', '/drafts', { ...body('Twin open notice', 'typo'), caseId: open.id });
+    expect(a.status).toBe(201);
+    expect(a.json).toMatchObject({ caseId: open.id, matter: title });
+    const b = await app.call(f.admin, 'POST', '/drafts', { ...body('Twin closed notice', title), caseId: closed.id });
+    expect(b.status).toBe(201);
+    expect(b.json.caseId).toBe(closed.id);
+    // By title alone the trigger can't tell them apart: no link, the title rule.
+    const t = await app.call(f.advA, 'POST', '/drafts', body('Twin title notice', title));
+    expect(t.status).toBe(201);
+    expect((await caseIdOf(t.json.id))!.case_id).toBeNull();
+
+    for (const u of [f.advB, f.admin2]) {
+      expect((await app.call(u, 'GET', `/drafts/${a.json.id}`)).status).toBe(200);
+      expect((await app.call(u, 'GET', `/drafts/${b.json.id}`)).status).toBe(404);
+      await expectNoChange(u, b.json, 404);
+      // Title-only draft: the hidden case has the title, so hidden (as before 0152).
+      expect((await app.call(u, 'GET', `/drafts/${t.json.id}`)).status).toBe(404);
+      const listed = (await listedDrafts(u)).map((d) => d.id);
+      expect(listed).toContain(a.json.id);
+      expect(listed).not.toContain(b.json.id);
+      expect(listed).not.toContain(t.json.id);
+      const found = await asUser(u.id, () => searchService.search(u.id, 'twin'));
+      expect(found.drafts.map((d) => d.id)).toEqual([a.json.id]);
+      expect(found.drafts[0]!.caseId).toBe(open.id);
+    }
+    expect((await app.call(f.advB, 'GET', `/drafts/${a.json.id}`)).json.canEdit).toBe(false);
+    expect((await app.call(f.admin2, 'GET', `/drafts/${a.json.id}`)).json.canEdit).toBe(true);
+    // The private case's lead (its creator) still has theirs.
+    expect((await app.call(f.admin, 'GET', `/drafts/${b.json.id}`)).json.caseId).toBe(closed.id);
+
+    // A hidden case can't be picked: 404, nothing saved or moved.
+    const before = (await getIntegrationSql()<Array<{ n: number }>>`
+      select count(*)::int as n from drafts where firm_id = ${f.firm.id}::uuid`)[0]!.n;
+    const sneak = await app.call(f.advB, 'POST', '/drafts', { ...body('Sneak', title), caseId: closed.id });
+    expect(sneak).toMatchObject({ status: 404, json: { error: 'case_not_found' } });
+    expect((await getIntegrationSql()<Array<{ n: number }>>`
+      select count(*)::int as n from drafts where firm_id = ${f.firm.id}::uuid`)[0]!.n).toBe(before);
+    expect((await app.call(f.advA, 'PATCH', `/drafts/${a.json.id}/matter`, { matter: title, caseId: closed.id })).status).toBe(404);
+    expect((await app.call(f.advA, 'PUT', `/drafts/${a.json.id}`, { ...body('Moved', title), caseId: closed.id })).status).toBe(404);
+    expect(await caseIdOf(a.json.id)).toEqual({ case_id: open.id, matter: title });
+
+    // "Make a copy" stays in the same case by id (the shared title no longer blocks it).
+    const copy = await app.call(f.advB, 'POST', `/drafts/${a.json.id}/copy`, {});
+    expect(copy.status).toBe(201);
+    expect(copy.json).toMatchObject({ caseId: open.id, matter: title });
+
+    // Unfile, then re-file by id.
+    const off = await app.call(f.advA, 'PATCH', `/drafts/${a.json.id}/matter`, { matter: '' });
+    expect(off.status).toBe(200);
+    expect(await caseIdOf(a.json.id)).toEqual({ case_id: null, matter: '' });
+    expect((await app.call(f.advB, 'GET', `/drafts/${a.json.id}`)).status).toBe(404);
+    const on = await app.call(f.advA, 'PATCH', `/drafts/${a.json.id}/matter`, { matter: title, caseId: open.id });
+    expect(on.status).toBe(200);
+    expect(on.json.caseId).toBe(open.id);
+    expect((await app.call(f.advB, 'GET', `/drafts/${a.json.id}`)).status).toBe(200);
+  });
+
+  it("the author's own draft on a case they were taken off shows no case id", async () => {
+    const s = await setup('DraftOffCase');
+    await setPrivate(s.secret.id);
+    await getIntegrationSql()`delete from case_assignments where case_id = ${s.secret.id}::uuid`;
+    await getIntegrationSql()`update cases set created_by_user_id = ${s.f.admin.id}::uuid where id = ${s.secret.id}::uuid`;
+    const r = await app.call(s.f.advA, 'GET', `/drafts/${s.dSecret.id}`);
+    expect(r.status).toBe(200);
+    expect(r.json.caseId).toBeNull();
+  });
+
+  it("a link to another firm's case is never kept", async () => {
+    const s = await setup('DraftXFirm');
+    const other = await seedAccessFirm('DraftXFirmOther');
+    const theirs = await newCase(other, s.shared.title, other.advA);
+    await getIntegrationSql()`update drafts set case_id = ${theirs.id}::uuid where id = ${s.dShared.id}::uuid`;
+    // Re-resolved within the draft's own firm instead.
+    expect((await caseIdOf(s.dShared.id))!.case_id).toBe(s.shared.id);
+    await getIntegrationSql()`update drafts set case_id = ${theirs.id}::uuid where id = ${s.dLoose.id}::uuid`;
+    expect((await caseIdOf(s.dLoose.id))!.case_id).toBeNull();
+  });
+
+  it('the migration backfills old drafts (unambiguous titles only, timestamps kept) and re-runs safely', async () => {
+    const s = await setup('DraftBackfill');
+    const twin = `DraftBackfill Twin v State ${Date.now()}`;
+    await newCase(s.f, twin, s.f.advA);
+    await newCase(s.f, twin, s.f.advB);
+    const sql = getIntegrationSql();
+    const dTwin = await draftsService.create(body('Twin notice', twin), { userId: s.f.advA.id });
+    // Make them look like drafts saved before 0152.
+    await sql`alter table drafts disable trigger trg_drafts_case_link`;
+    await sql`alter table drafts disable trigger trg_drafts_updated`;
+    await sql`update drafts set case_id = null, updated_at = '2026-01-02T03:04:05Z'
+              where id in (${s.dShared.id}::uuid, ${s.dSecret.id}::uuid, ${dTwin.id}::uuid, ${s.dLoose.id}::uuid)`;
+    await sql`alter table drafts enable trigger trg_drafts_updated`;
+    await sql`alter table drafts enable trigger trg_drafts_case_link`;
+    const file = await readFile(resolve(__dirname, '../../../migrations/0152_drafts_case_link_share_link_backfill.sql'), 'utf8');
+    await sql.unsafe(file);
+    await sql.unsafe(file);
+    const rows = await sql<Array<{ id: string; case_id: string | null; updated_at: Date }>>`
+      select id, case_id, updated_at from drafts
+      where id in (${s.dShared.id}::uuid, ${s.dSecret.id}::uuid, ${dTwin.id}::uuid, ${s.dLoose.id}::uuid)`;
+    const by = new Map(rows.map((r) => [r.id, r]));
+    expect(by.get(s.dShared.id)!.case_id).toBe(s.shared.id);
+    expect(by.get(s.dSecret.id)!.case_id).toBe(s.secret.id);
+    expect(by.get(dTwin.id)!.case_id).toBeNull();
+    expect(by.get(s.dLoose.id)!.case_id).toBeNull();
+    for (const r of rows) expect(r.updated_at.toISOString()).toBe('2026-01-02T03:04:05.000Z');
   });
 });

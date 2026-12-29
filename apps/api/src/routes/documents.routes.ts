@@ -123,6 +123,8 @@ export function listWithDrafts(
       // A draft filed against a matter reports that matter's label so it shows
       // under the case's Documents tab; unfiled drafts keep the '-' placeholder.
       case: d.matter?.trim() || '-',
+      // 0152: the case page matches by id first (two cases can share a title).
+      ...(d.caseId ? { caseId: d.caseId } : {}),
       updated: relativeFromIso(d.updatedAt),
       kind: 'draft',
       ...(d.authorName ? { createdByName: d.authorName } : {}),
