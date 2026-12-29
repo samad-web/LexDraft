@@ -1567,6 +1567,8 @@ export type AuditAction =
   | 'sales.template.create' | 'sales.template.update' | 'sales.template.delete' | 'sales.template.test' | 'sales.template.submit'
   | 'sales.flow.create' | 'sales.flow.update' | 'sales.flow.delete' | 'sales.flow.start' | 'sales.flow.stop'
   | 'sales.settings.update'
+  // Sales team (sales-team.md): a rep or manager opened a lead's full phone number.
+  | 'sales.phone.reveal'
   | 'platform.land_records.set'
   | 'user.credit_cap.set'
   | 'firm.ai.resumed'
