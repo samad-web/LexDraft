@@ -33,7 +33,7 @@ export function MeetingList({ meetings, me, onOutcome }: { meetings: SalesMeetin
                 <div className="sl-row-top">
                   <div className="sl-row-when">{fmtTime(m.startsAt)}</div>
                   <div className="sl-row-main">
-                    <div className="sl-row-title"><Link to={`/sales/leads/${m.leadId}`}>{m.leadName}</Link></div>
+                    <div className="sl-row-title"><Link to={`/sales/leads/${m.leadId}`} className="sl-tap-link">{m.leadName}</Link></div>
                     <div className="sl-meta">
                       <span>{modeLabel(me, m.mode)}</span><span>{m.durationMin} min</span>
                       <span className="sl-pill">{STATUS[m.status]}</span>

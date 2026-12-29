@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import type { SalesAvailability, SalesWorkHours } from '@lexdraft/types';
+import type { SalesAvailability, SalesTimeOff, SalesWorkHours } from '@lexdraft/types';
 import { useUIStore } from '@/store/ui';
 import { errorText } from '../api';
 import { Loading, LoadError } from '../components/bits';
@@ -58,6 +58,17 @@ export function timeOffDraftProblem(d: TimeOffDraft, today = todayYmd()): string
   if (end < today) return 'That time is already over.';
   if ((Date.parse(end) - Date.parse(d.startsOn)) / 86_400_000 > 90) return 'Time off can be at most 90 days at once.';
   return null;
+}
+
+/** The same check as the server's 409 time_off_overlap: "Priya already has time off on 31 Dec". */
+export function timeOffOverlap(d: TimeOffDraft, name: string, timeOff: SalesTimeOff[]): string | null {
+  if (!d.startsOn) return null;
+  const end = d.endsOn || d.startsOn;
+  const clash = timeOff.filter((t) => t.startsOn <= end && t.endsOn >= d.startsOn).sort((a, b) => a.startsOn.localeCompare(b.startsOn))[0];
+  if (!clash) return null;
+  const from = clash.startsOn > d.startsOn ? clash.startsOn : d.startsOn;
+  const to = clash.endsOn < end ? clash.endsOn : end;
+  return `${name} already has time off on ${rangeLabel(from, to)}`;
 }
 
 /** "2 Jan", "2–3 Jan", "30 Dec – 2 Jan". */
@@ -161,6 +172,8 @@ function HoursForm({ a, self }: { a: SalesAvailability; self: boolean }) {
 
 function TimeOffList({ a, canEdit }: { a: SalesAvailability; canEdit: boolean }) {
   const [adding, setAdding] = useState(false);
+  // The row asking "Cancel time off for 31 Dec?" (one at a time).
+  const [asking, setAsking] = useState<string | null>(null);
   const showToast = useUIStore((s) => s.showToast);
   const cancel = useAvailabilityAction((id: string) => calendarApi.cancelTimeOff(id));
   return (
@@ -173,34 +186,55 @@ function TimeOffList({ a, canEdit }: { a: SalesAvailability; canEdit: boolean })
       {a.timeOff.length > 0 && (
         <ul className="sl-list">
           {a.timeOff.map((t) => (
-            <li key={t.id} className="sl-timeoff-row">
-              <div className="sl-row-main">
-                <div className="sl-row-title">{rangeLabel(t.startsOn, t.endsOn)}</div>
-                {t.note && <div className="sl-row-sub">{t.note}</div>}
-              </div>
-              {canEdit && (
-                <button type="button" className="btn" disabled={cancel.isPending} aria-label={`Cancel time off ${rangeLabel(t.startsOn, t.endsOn)}`}
-                  onClick={() => cancel.mutate(t.id, {
-                    onSuccess: () => showToast({ type: 'sage', text: 'Time off cancelled' }),
-                    onError: (err) => showToast({ type: 'vermillion', text: errorText(err, 'Could not cancel.') }),
-                  })}>Cancel time off</button>
-              )}
-            </li>
+            <TimeOffRow key={t.id} t={t} canEdit={canEdit} asking={asking === t.id} pending={cancel.isPending}
+              onAsk={() => setAsking(t.id)} onNo={() => setAsking(null)}
+              onYes={() => cancel.mutate(t.id, {
+                onSuccess: () => { setAsking(null); showToast({ type: 'sage', text: 'Time off cancelled' }); },
+                onError: (err) => showToast({ type: 'vermillion', text: errorText(err, 'Could not cancel.') }),
+              })} />
           ))}
         </ul>
       )}
-      {canEdit && adding && <TimeOffForm userId={a.userId} onDone={() => setAdding(false)} />}
+      {canEdit && adding && <TimeOffForm userId={a.userId} name={a.name} timeOff={a.timeOff} onDone={() => setAdding(false)} />}
     </div>
   );
 }
 
-export function TimeOffForm({ userId, onDone }: { userId: string; onDone: () => void }) {
+/** One time off; "Cancel time off" asks first, in the row: "Cancel time off for 31 Dec? Yes / No". */
+export function TimeOffRow({ t, canEdit, asking, pending, onAsk, onYes, onNo }: {
+  t: SalesTimeOff; canEdit: boolean; asking: boolean; pending: boolean; onAsk: () => void; onYes: () => void; onNo: () => void;
+}) {
+  const label = rangeLabel(t.startsOn, t.endsOn);
+  return (
+    <li className="sl-timeoff-row" data-asking={asking || undefined}>
+      <div className="sl-row-main">
+        <div className="sl-row-title">{label}</div>
+        {t.note && <div className="sl-row-sub">{t.note}</div>}
+      </div>
+      {canEdit && !asking && (
+        <button type="button" className="btn" onClick={onAsk} aria-label={`Cancel time off ${label}`}>Cancel time off</button>
+      )}
+      {canEdit && asking && (
+        <div className="sl-timeoff-confirm" role="group" aria-label={`Cancel time off for ${label}?`}>
+          <span>Cancel time off for {label}?</span>
+          <button type="button" className="btn btn-primary" disabled={pending} onClick={onYes}>{pending ? 'Cancelling…' : 'Yes'}</button>
+          <button type="button" className="btn" disabled={pending} onClick={onNo}>No</button>
+        </div>
+      )}
+    </li>
+  );
+}
+
+export function TimeOffForm({ userId, name = 'This person', timeOff = [], onDone }: {
+  userId: string; name?: string; timeOff?: SalesTimeOff[]; onDone: () => void;
+}) {
   const today = todayYmd();
   const [d, setD] = useState<TimeOffDraft>({ startsOn: addDays(today, 1), endsOn: '', note: '' });
   const [tried, setTried] = useState(false);
   const showToast = useUIStore((s) => s.showToast);
   const add = useAvailabilityAction(() => calendarApi.addTimeOff(userId, { startsOn: d.startsOn, endsOn: d.endsOn || d.startsOn, note: d.note.trim() || null }));
-  const problem = timeOffDraftProblem(d, today);
+  // Time off already there for these days: said here, before the server's 409 says the same.
+  const problem = timeOffDraftProblem(d, today) ?? timeOffOverlap(d, name, timeOff);
   const submit = (e: FormEvent) => {
     e.preventDefault();
     setTried(true);
