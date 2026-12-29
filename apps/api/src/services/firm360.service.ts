@@ -15,6 +15,7 @@ import { subscriptionInvoiceService } from './subscription-invoice.service';
 
 import { FREE_NOW, PAID_NOW } from '../lib/paid-now';
 import { dateOnly } from '../lib/date-only';
+import { firmHasUsers } from '../lib/firm-status';
 import { internalFirm, internalLists, paidNowReal } from '../lib/internal-accounts';
 
 /** A plan that is paid for and still running (what MRR counts). */
@@ -31,17 +32,19 @@ export function planName(selected: string | null, custom: string | null, free: b
 export const firm360Service = {
   async overview(): Promise<AdminBusinessOverview> {
     const sql = db();
-    if (!sql) return { mrrInr: 0, arrInr: 0, planMix: [], endingSoon: [], stuckSignups: [], complimentaryFirms: 0, internalFirms: 0 };
+    if (!sql) return { mrrInr: 0, arrInr: 0, planMix: [], endingSoon: [], stuckSignups: [], complimentaryFirms: 0, internalFirms: 0, noUserFirms: 0 };
     const lists = internalLists();
     // Internal / test firms (lib/internal-accounts) are left out of every row;
     // their number comes back apart so the page can say so.
-    const [mix, ending, stuck, internal] = await Promise.all([
+    // Firms with no users at all are left out too (counted apart, noUserFirms).
+    const [mix, ending, stuck, internal, noUsers] = await Promise.all([
       // Free (complimentary) accounts running now (FREE_NOW) get their own row,
       // never mixed into a paid plan's count. Custom (Enterprise) plans count by
       // their stored monthly price (mrr_inr) like any paid plan.
       sql<{ selected_plan: string | null; free_plan: boolean | null; comp: boolean; firms: number; mrr: number; paid: number }[]>`
         select case when ${sql.unsafe(FREE_NOW)} then null else f.selected_plan end as selected_plan,
-               coalesce(f.free_plan, false) as free_plan, (${sql.unsafe(FREE_NOW)}) as comp, count(*)::int as firms,
+               coalesce(f.free_plan, false) as free_plan, (${sql.unsafe(FREE_NOW)}) as comp,
+               (count(*) filter (where ${firmHasUsers(sql)}))::int as firms,
                coalesce(sum(f.mrr_inr) filter (where ${sql.unsafe(PAID_NOW)}), 0)::int as mrr,
                (count(*) filter (where ${sql.unsafe(PAID_NOW)}))::int as paid
         from firms f where f.status = 'active' and not ${internalFirm(sql, 'f', lists)}
@@ -62,16 +65,20 @@ export const firm360Service = {
           and not ${internalFirm(sql, 'f', lists)}
         order by f.created_at desc limit 100`,
       sql<{ n: number }[]>`select count(*)::int as n from firms f where f.status = 'active' and ${internalFirm(sql, 'f', lists)}`,
+      sql<{ n: number }[]>`select count(*)::int as n from firms f where f.status = 'active' and not ${internalFirm(sql, 'f', lists)} and not ${firmHasUsers(sql)}`,
     ]);
+    // Firms with no users are left out of the firm counts only; money still counts.
+    const mixRows = mix.filter((r) => r.firms > 0 || r.paid > 0 || r.mrr > 0);
     const mrrInr = mix.reduce((n, r) => n + r.mrr, 0);
     return {
       mrrInr,
       arrInr: mrrInr * 12,
       internalFirms: internal[0]?.n ?? 0,
-      planMix: mix.map((r) => r.comp
+      noUserFirms: noUsers[0]?.n ?? 0,
+      planMix: mixRows.map((r) => r.comp
         ? { plan: 'complimentary', label: 'Free account (given by DifAi)', firms: r.firms, paidFirms: 0, mrrInr: 0 }
-        : { plan: r.free_plan ? 'free_launch' : r.selected_plan ?? 'none', label: planName(r.selected_plan, null, r.free_plan), firms: r.firms, paidFirms: r.paid, mrrInr: r.mrr }),
-      complimentaryFirms: mix.filter((r) => r.comp).reduce((n, r) => n + r.firms, 0),
+        : { plan: r.free_plan ? 'free_launch' : r.selected_plan ?? 'none', label: !r.free_plan && !r.selected_plan ? 'No plan picked yet' : planName(r.selected_plan, null, r.free_plan), firms: r.firms, paidFirms: r.paid, mrrInr: r.mrr }),
+      complimentaryFirms: mixRows.filter((r) => r.comp).reduce((n, r) => n + r.firms, 0),
       endingSoon: ending.map((r) => ({ firmId: r.id, name: r.name, plan: planName(r.selected_plan, r.custom_plan_name, false), renewsAt: dateOnly(r.renews_at)! })),
       stuckSignups: stuck.map((r) => ({ firmId: r.id, name: r.name, plan: planName(r.selected_plan, null, false), createdAt: r.created_at.toISOString(), ownerEmail: r.owner_email })),
     };

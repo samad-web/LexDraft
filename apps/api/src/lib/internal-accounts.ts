@@ -5,6 +5,8 @@
  *
  * An account is internal when ANY of these is true:
  *   - the user is a superadmin, or the firm has a superadmin member;
+ *   - the user is DifAi sales staff (users.sales_role 'rep' / 'manager',
+ *     migration 0170; they have no firm);
  *   - an email is on BILLING_TEST_EMAILS or SIGNUP_TEST_EMAILS (any member of the firm);
  *   - a phone is on SIGNUP_TEST_PHONES (any member of the firm; compared on the last 10 digits);
  *   - firms.is_demo (sample / demo firms);
@@ -49,7 +51,7 @@ const digits10 = (sql: Sql, expr: Frag) => sql`right(regexp_replace(coalesce(${e
 /** The person themself matches (superadmin, test email or test phone); no firm check. */
 function personMatch(sql: Sql, alias: string, l: InternalLists) {
   const a = sql(alias);
-  return sql`(coalesce(${a}.is_superadmin, false)
+  return sql`(coalesce(${a}.is_superadmin, false) or ${a}.sales_role is not null
     or lower(coalesce(${a}.email, '')) = any(${l.emails}::text[])
     or ${digits10(sql, sql`${a}.phone`)} = any(${l.phones}::text[]))`;
 }
@@ -108,13 +110,15 @@ export function paidNowReal(sql: Sql, l = internalLists()) {
 
 export interface InternalCheck {
   isSuperadmin?: boolean | null;
+  /** DifAi sales staff (users.sales_role): always internal. */
+  salesRole?: string | null;
   email?: string | null;
   phone?: string | null;
   firm?: { internal?: boolean | null; isDemo?: boolean | null; members?: Array<{ isSuperadmin?: boolean | null; email?: string | null; phone?: string | null }> } | null;
 }
 
-function personIsInternal(p: { isSuperadmin?: boolean | null; email?: string | null; phone?: string | null }, l: InternalLists): boolean {
-  if (p.isSuperadmin) return true;
+function personIsInternal(p: { isSuperadmin?: boolean | null; salesRole?: string | null; email?: string | null; phone?: string | null }, l: InternalLists): boolean {
+  if (p.isSuperadmin || p.salesRole) return true;
   if (p.email && l.emails.includes(p.email.trim().toLowerCase())) return true;
   const d = last10(p.phone);
   return d.length === 10 && l.phones.includes(d);

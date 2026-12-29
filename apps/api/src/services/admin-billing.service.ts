@@ -382,7 +382,9 @@ export const adminBillingService = {
         .filter(Boolean).join(' · ') || null;
       items.push({
         at: e.created_at.toISOString(), step: info.step, label: info.label, detail,
-        amountInr: e.amount_paise != null ? rupees(e.amount_paise) : e.amount_inr,
+        // Incl. GST, like the payments list (the payment page row holds the price before GST).
+        amountInr: e.amount_paise != null ? rupees(e.amount_paise)
+          : e.amount_inr != null && e.kind === 'checkout_started' ? Math.round(e.amount_inr * (100 + GST_PCT)) / 100 : e.amount_inr,
         invoice: e.invoice_id ? { id: e.invoice_id, invoiceNo: e.invoice_no! } : null, derived: false,
       });
     }

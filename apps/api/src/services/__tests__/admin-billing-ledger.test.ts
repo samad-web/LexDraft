@@ -97,7 +97,7 @@ describe('firm timeline', () => {
       ['from firms where id', [firm()]],
       ['from billing_events e left join subscription_invoices', [
         ev(1, 'signup', '2026-12-01T09:00:00Z'),
-        ev(2, 'checkout_started', '2026-12-01T09:05:00Z'),
+        ev(2, 'checkout_started', '2026-12-01T09:05:00Z', { amount_inr: 699 }),
         ev(3, 'payment_failed', '2026-12-01T09:06:00Z'),
         ev(4, 'subscription_active', '2026-12-28T10:00:00Z', { amount_paise: 82482, invoice_id: id(90), invoice_no: 'DIF/26-27/000007' }),
       ]],
@@ -112,6 +112,8 @@ describe('firm timeline', () => {
     ]);
     expect(t.items[4]!.invoice?.invoiceNo).toBe('DIF/26-27/000007');
     expect(t.items[4]!.amountInr).toBe(824.82);
+    // The payment page row holds ₹699 before GST; the timeline shows it incl. GST like the payments list.
+    expect(t.items[1]!.amountInr).toBe(824.82);
     expect(t.items.at(-1)!.step).toBe('next');
     const ats = t.items.slice(0, -1).map((i) => i.at);
     expect([...ats].sort()).toEqual(ats);

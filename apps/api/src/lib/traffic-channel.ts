@@ -98,3 +98,29 @@ export function sourceName(i: ChannelInput): string {
   if (ref) return ref;
   return i.platform === 'android' || i.platform === 'ios' ? `(${i.platform} app)` : '(direct)';
 }
+
+/** The channel name without its bracketed hint: "Meta ads (Instagram / Facebook)" → "Meta ads". */
+export function shortChannelLabel(c: TrafficChannel): string {
+  return CHANNEL_LABELS[c].replace(/\s*\(.*\)\s*$/, '');
+}
+
+/**
+ * "Came from" for people (Users list, lead panel, firm page): the channel and
+ * the campaign, e.g. "Meta ads · awareness_dec2026"; for referrals and unpaid
+ * social / AI the site instead ("Referrals & other websites · lawrato.com").
+ * `raw` holds the utm / referrer values for a tooltip. '' when not recorded.
+ */
+export function cameFromText(cf: CameFrom | null | undefined): { channel: TrafficChannel | null; label: string; raw: string } {
+  if (!cf) return { channel: null, label: '', raw: '' };
+  const channel = classifyChannel(cf);
+  const campaign = (cf.utm_campaign ?? '').trim();
+  const src = sourceName(cf);
+  const showSite = !campaign && !src.startsWith('(') && ['referral', 'organic_social', 'ai_assistant', 'organic_search'].includes(channel);
+  const detail = campaign || (showSite ? src : '');
+  const raw = [
+    ...(['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content'] as const).filter((k) => cf[k]).map((k) => `${k}=${cf[k]}`),
+    cf.ref ? `referrer: ${cf.ref}` : '',
+    cf.landing ? `first page: ${cf.landing}` : '',
+  ].filter(Boolean).join(' · ');
+  return { channel, label: detail ? `${shortChannelLabel(channel)} · ${detail}` : shortChannelLabel(channel), raw };
+}

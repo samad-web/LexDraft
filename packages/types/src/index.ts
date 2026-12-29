@@ -1,6 +1,7 @@
 // Shared domain types - the contract between apps/web and apps/api.
 // Mirrors the data shapes the design uses (see _design/lexdraft/project/data.jsx).
 
+import type { TrafficChannel } from './admin-analytics';
 export type ID = string;
 
 export type CaseType =
@@ -1228,9 +1229,49 @@ export interface FirmSummary {
   internalMarked?: boolean;
   /** Why it is internal; null when it is not. */
   internalReason?: 'marked' | 'demo' | 'superadmin' | 'test_list' | null;
+  /** One honest status (lib/firm-status on the API: PAID_NOW / FREE_NOW / internal rule). */
+  customerStatus?: FirmCustomerStatus;
+  /** "Trial (ends 7 Jan 2027)", "Free account · Partner account". */
+  customerStatusLabel?: string;
+  /** The day the status runs to (paid until, free until, trial end), "YYYY-MM-DD". */
+  customerStatusUntil?: string | null;
+  /** Members not deleted; 0 = "No users" (left out of firm totals). */
+  userCount?: number;
+  /** The owner: first Firm Admin, else the first member. */
+  ownerName?: string | null;
+  ownerEmail?: string | null;
+  ownerPhone?: string | null;
+}
+
+export type FirmCustomerStatus =
+  | 'paying' | 'free' | 'free_launch' | 'trial' | 'trial_ended' | 'past_due'
+  | 'unpaid' | 'plan_ended' | 'suspended' | 'internal' | 'no_users';
+
+/** The "Customer" summary at the top of a firm's page. */
+export interface FirmCustomerSummary {
+  ownerId: ID | null;
+  /** Where the owner first came from: channel name + campaign ("Meta ads · awareness_dec2026"), '' when not recorded. */
+  cameFromLabel: string;
+  /** The raw utm / referrer values, for a tooltip. */
+  cameFromRaw: string;
+  signedUpAt: string;
+  /** Last time any member was seen. */
+  lastActiveAt: string | null;
+  /** Sum of the firm's GST invoices before GST (₹). */
+  paidTotalExGstInr: number;
+  invoices: number;
+  /** Next renewal day, "YYYY-MM-DD" (paying firms only). */
+  nextRenewal: string | null;
+  /** Drafts made (not deleted). */
+  aiDrafts: number;
+  /** The sales lead for this firm or its owner, if any. */
+  leadId: ID | null;
+  /** Free account note as given (e.g. "Partner account"). */
+  complimentaryNote: string | null;
 }
 
 export interface FirmDetail extends FirmSummary {
+  customer?: FirmCustomerSummary;
   branding: FirmBranding;
   flags: FeatureFlag[];
   /** Last 20 audit log rows scoped to this firm. */
@@ -1287,6 +1328,10 @@ export interface AdminUserSummary {
   selectedPlan?: BillingPlanId | null;
   /** Where the sign-up first came from (migration 0131). Null on older accounts. */
   cameFrom?: CameFrom | null;
+  /** cameFrom as a traffic channel (same rule as Traffic & sources), null when not recorded. */
+  cameFromChannel?: TrafficChannel | null;
+  /** DifAi sales staff (users.sales_role, migration 0170): internal, no firm. */
+  salesRole?: 'rep' | 'manager' | null;
   /** Verification details from /onboarding (migration 0097). */
   idDocumentType?: string | null;
   idDocumentNumber?: string | null;
@@ -1708,6 +1753,8 @@ export interface ImpersonationGrant {
 /** Aggregate KPIs for the /admin home dashboard. */
 export interface PlatformStats {
   firms: { total: number; active: number; suspended: number };
+  /** Firms with no users at all, left out of `firms` (optional for older API builds). */
+  noUserFirms?: number;
   users: { total: number; active: number; superadmins: number };
   /** Sum of mrrInr across all active firms. */
   mrrInr: number;
@@ -1810,6 +1857,8 @@ export interface AdminBusinessOverview {
   complimentaryFirms?: number;
   /** Active internal / test firms left out of every row above (optional for older API builds). */
   internalFirms?: number;
+  /** Firms with no users at all, left out of every row above. */
+  noUserFirms?: number;
 }
 
 /** GET /admin/business/funnel (activation-funnel): firms by sign-up week (IST, Monday), newest first. */

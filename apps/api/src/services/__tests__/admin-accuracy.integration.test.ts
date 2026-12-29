@@ -18,11 +18,13 @@ import { adminAnalyticsService } from '../admin-analytics.service';
 import { adminBillingService } from '../admin-billing.service';
 import { adminCommandService } from '../admin-command.service';
 import { adminService } from '../admin.service';
+import { internalUser } from '../../lib/internal-accounts';
 import { billingService } from '../billing.service';
 import { firm360Service } from '../firm360.service';
 import { evaluatePlanState, getPlanState, invalidatePlanStatusCache } from '../plan-status.service';
 
 const sql = () => getIntegrationSql();
+const internalUserFrag = () => internalUser(sql() as never, 'u');
 const DAY = 86_400_000;
 const TEST_EMAIL = `tester-${Date.now()}@accuracy.test`;
 const TEST_PHONE = '+919811100042';
@@ -95,7 +97,7 @@ async function snapshot() {
     bizMrr: biz.mrrInr, bizPaid: biz.planMix.reduce((n, p) => n + p.paidFirms, 0), bizComp: biz.complimentaryFirms ?? 0,
     bizInternal: biz.internalFirms ?? 0,
     ending: bucket('plans_ending').count, endingFree: bucket('plans_ending').extra?.count ?? 0, free: bucket('free_accounts').count,
-    signups: analytics.kpis.signups.value, paid: analytics.kpis.paid.value,
+    signups: analytics.kpis.signups.value, paid: analytics.kpis.paid.value, dau: analytics.kpis.dau.value,
     cohortPaid: analytics.funnel.find((s) => s.key === 'paid')!.count, cohort: analytics.funnel.find((s) => s.key === 'signed_up')!.count,
     ledgerPaid: activity.totals.counts.paid, collected: activity.totals.totalInr, leftOut: activity.totals.leftOut?.totalInr ?? 0,
     leadsTotal: cc.leads?.total ?? 0, uncontacted: bucket('leads_uncontacted').count, unpaid: cc.unpaidSignups?.total ?? 0,
@@ -202,6 +204,60 @@ describe('one internal / test rule in every admin count', () => {
     await sql()`update cases set deleted_at = now() where id = ${gone!.id}::uuid`;
     await add(demo.firmId);
     expect((await adminService.platformStats()).caseCount - before).toBe(1);
+  });
+});
+
+describe('DifAi sales staff and firms with no users (admin polish)', () => {
+  it('sales staff (sales_role, no firm) are internal: in no user, sign-up or activity count, but listed with their role', async () => {
+    const before = await snapshot();
+    const [rep] = await sql()<{ id: string }[]>`
+      insert into users (firm_id, name, email, role, sales_role, password_hash, came_from)
+      values (null, 'Sales Rep', ${`rep-${uniq()}@difai.test`}, 'Sales rep', 'rep', 'x', ${sql().json({ utm_source: 'meta', utm_medium: 'paid_social' })})
+      returning id`;
+    await sql()`insert into user_activity_days (user_id, day, platform) values (${rep!.id}::uuid, ${istToday()}::date, 'web')`;
+    const after = await snapshot();
+    expect(after.users).toBe(before.users);
+    expect(after.signups).toBe(before.signups);
+    expect(after.firms).toBe(before.firms);
+    expect(after.dau).toBe(before.dau);
+    const users = await adminService.listUsers({});
+    expect(users.find((u) => u.id === rep!.id)).toMatchObject({ salesRole: 'rep', firmId: null, cameFromChannel: 'paid_social' });
+    const [row] = await sql()<{ internal: boolean }[]>`
+      select ${internalUserFrag()} as internal from users u where u.id = ${rep!.id}::uuid`;
+    expect(row?.internal).toBe(true);
+  });
+
+  it('a firm with no users is "No users" on the list and left out of firm totals and the plan table', async () => {
+    const before = await snapshot();
+    const empty = await seedFirm(`Acc empty ${uniq()}`, 'Solo');
+    await sql()`update firms set plan_status = 'trial' where id = ${empty.id}::uuid`;
+    const after = await snapshot();
+    expect(after.firms).toBe(before.firms);
+    const [stats, biz] = await Promise.all([adminService.platformStats(), firm360Service.overview()]);
+    expect(stats.noUserFirms).toBeGreaterThanOrEqual(1);
+    expect(biz.noUserFirms).toBeGreaterThanOrEqual(1);
+    const row = (await adminService.listFirms()).find((f) => f.id === empty.id)!;
+    expect(row).toMatchObject({ customerStatus: 'no_users', customerStatusLabel: 'No users', userCount: 0, ownerEmail: null });
+  });
+
+  it('one status per firm on the list and the firm page: paying, free account with its short note, signed up not paid', async () => {
+    const paying = await payingFirm('real', 20);
+    const comp = await seedFirm(`Acc partner ${uniq()}`, 'Solo');
+    const owner = await seedUser(comp.id, { name: 'Partner Owner' });
+    await sql()`
+      update firms set plan_status = 'active', selected_plan = 'advocate', mrr_inr = 0, complimentary = true,
+        complimentary_note = 'Partner account', complimentary_until = now() + interval '90 days', renews_at = now() + interval '90 days'
+      where id = ${comp.id}::uuid`;
+    const unpaid = await seedFirm(`Acc unpaid ${uniq()}`, 'Solo');
+    await seedUser(unpaid.id);
+    await sql()`update firms set plan_status = 'trial', selected_plan = 'advocate', trial_ends_at = now() - interval '1 hour' where id = ${unpaid.id}::uuid`;
+    const list = new Map((await adminService.listFirms()).map((f) => [f.id, f]));
+    expect(list.get(paying.firmId)).toMatchObject({ customerStatus: 'paying', customerStatusLabel: 'Paying' });
+    expect(list.get(paying.firmId)!.customerStatusUntil).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(list.get(comp.id)).toMatchObject({ customerStatus: 'free', customerStatusLabel: 'Free account · Partner account', ownerName: 'Partner Owner', ownerEmail: owner.email });
+    expect(list.get(unpaid.id)).toMatchObject({ customerStatus: 'unpaid', customerStatusLabel: 'Signed up, not paid' });
+    const detail = await adminService.getFirm(comp.id);
+    expect(detail).toMatchObject({ customerStatus: 'free', customer: { complimentaryNote: 'Partner account', invoices: 0, nextRenewal: null } });
   });
 });
 

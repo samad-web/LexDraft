@@ -24,6 +24,7 @@ describe('internal / test account rule', () => {
 
   it.each([
     ['a superadmin', { isSuperadmin: true }],
+    ['DifAi sales staff (sales_role, no firm)', { email: 'rep@example.test', salesRole: 'rep', firm: null }],
     ['a billing test email (any case)', { email: 'Owner-Test@DifAi.test' }],
     ['a sign-up test email', { email: 'signup-test@difai.test' }],
     ['a test phone typed with spaces', { phone: '98000 11111' }],

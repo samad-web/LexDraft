@@ -14,6 +14,7 @@ import type {
   FeatureFlag,
   FeatureModule,
   FirmBranding,
+  FirmCustomerSummary,
   FirmDetail,
   FirmPlan,
   FirmStatus,
@@ -39,6 +40,8 @@ import { storageUsageService } from './storage-usage.service';
 import { FREE_PLAN_ENDS_AT, FREE_PLAN_SWITCHES, FREE_STORAGE_LIMIT_BYTES, type FreePlanSwitch } from '../lib/free-plan';
 import { internalFirm, internalFirmReason, internalLists, internalUser } from '../lib/internal-accounts';
 import { dateOnly } from '../lib/date-only';
+import { cameFromText, channelOfCameFrom } from '../lib/traffic-channel';
+import { firmCustomerStatus, firmHasUsers, firmOwnerJoin, firmStatusColumns } from '../lib/firm-status';
 
 /** HTTP-aware error for guard-rail failures. The Express error middleware
  *  reads `.status` and forwards it to the client. */
@@ -123,6 +126,19 @@ interface FirmRow {
   internal?: boolean;
   internal_marked?: boolean;
   internal_reason?: string | null;
+  // One honest status (lib/firm-status): firmStatusColumns + firmOwnerJoin.
+  trial_ends_at?: Date | null;
+  complimentary?: boolean | null;
+  complimentary_until?: Date | null;
+  complimentary_ended_at?: Date | null;
+  complimentary_note?: string | null;
+  user_count?: number;
+  owner_id?: string | null;
+  owner_name?: string | null;
+  owner_email?: string | null;
+  owner_phone?: string | null;
+  owner_onboarded_at?: Date | null;
+  payment_problem?: boolean;
 }
 
 interface BrandingRow {
@@ -174,6 +190,8 @@ interface UserRow {
   selected_plan?: BillingPlanId | null;
   /** Migration 0131. */
   came_from?: CameFrom | null;
+  /** DifAi sales staff (migration 0170), listUsers only. */
+  sales_role?: 'rep' | 'manager' | null;
   id_document_type?: string | null;
   id_document_number?: string | null;
   has_id_document?: boolean | null;
@@ -214,6 +232,23 @@ function rowToFirmSummary(r: FirmRow): FirmSummary {
     internal: !!r.internal,
     internalMarked: !!r.internal_marked,
     internalReason: (r.internal_reason ?? null) as FirmSummary['internalReason'],
+    ...customerStatusOf(r),
+  };
+}
+
+/** Status, owner and member count for the Firms list and the firm page (lib/firm-status). */
+function customerStatusOf(r: FirmRow): Partial<FirmSummary> {
+  if (r.user_count === undefined) return {};
+  const st = firmCustomerStatus({
+    internal: !!r.internal, user_count: r.user_count, status: r.status, plan_status: r.plan_status,
+    free_plan: r.free_plan, complimentary: r.complimentary ?? null, complimentary_until: r.complimentary_until ?? null,
+    complimentary_ended_at: r.complimentary_ended_at ?? null, complimentary_note: r.complimentary_note ?? null,
+    renews_at: r.renews_at, mrr_inr: r.mrr_inr, trial_ends_at: r.trial_ends_at ?? null,
+    owner_onboarded_at: r.owner_onboarded_at ?? null, created_at: r.created_at, payment_problem: r.payment_problem ?? false,
+  });
+  return {
+    customerStatus: st.status, customerStatusLabel: st.label, customerStatusUntil: st.until,
+    userCount: r.user_count, ownerName: r.owner_name ?? null, ownerEmail: r.owner_email ?? null, ownerPhone: r.owner_phone ?? null,
   };
 }
 
@@ -265,6 +300,8 @@ function rowToUserSummary(r: UserRow): AdminUserSummary {
     selectedPlan: r.selected_plan ?? null,
     // Tolerates the double-encoded rows from before migration 0142.
     cameFrom: storedCameFrom(r.came_from),
+    cameFromChannel: channelOfCameFrom(storedCameFrom(r.came_from)),
+    salesRole: r.sales_role ?? null,
     idDocumentType: r.id_document_type ?? null,
     idDocumentNumber: r.id_document_number ?? null,
     hasIdDocument: !!r.has_id_document,
@@ -288,6 +325,35 @@ function withDefaults(rows: FlagRow[]): FeatureFlag[] {
   });
 }
 
+/** The "Customer" card at the top of a firm's page: where the owner came from,
+ *  money paid (GST invoices, before GST), drafts, last activity and the lead. */
+async function customerSummary(sql: NonNullable<ReturnType<typeof db>>, f: FirmRow): Promise<FirmCustomerSummary> {
+  const [row] = await sql<{ came_from: CameFrom | null; last_active: Date | null; paid_paise: string | number; invoices: number;
+    drafts: number; lead_id: string | null }[]>`
+    select (select u.came_from from users u where u.id = ${f.owner_id ?? null}::uuid) as came_from,
+           (select max(u.last_seen_at) from users u where u.firm_id = ${f.id}::uuid) as last_active,
+           (select coalesce(sum(i.taxable_paise), 0) from subscription_invoices i where i.firm_id = ${f.id}::uuid) as paid_paise,
+           (select count(*) from subscription_invoices i where i.firm_id = ${f.id}::uuid)::int as invoices,
+           (select count(*) from drafts d where d.firm_id = ${f.id}::uuid and d.deleted_at is null)::int as drafts,
+           (select l.id from crm_leads l where l.firm_id = ${f.id}::uuid or (${f.owner_id ?? null}::uuid is not null and l.user_id = ${f.owner_id ?? null}::uuid)
+             order by l.created_at desc limit 1) as lead_id`;
+  const came = cameFromText(storedCameFrom(row?.came_from ?? null));
+  const paying = !!f.paying_now;
+  return {
+    ownerId: f.owner_id ?? null,
+    cameFromLabel: came.label,
+    cameFromRaw: came.raw,
+    signedUpAt: f.created_at.toISOString(),
+    lastActiveAt: row?.last_active ? row.last_active.toISOString() : null,
+    paidTotalExGstInr: Math.round(Number(row?.paid_paise ?? 0)) / 100,
+    invoices: row?.invoices ?? 0,
+    nextRenewal: paying ? dateOnly(f.renews_at) : null,
+    aiDrafts: row?.drafts ?? 0,
+    leadId: row?.lead_id ?? null,
+    complimentaryNote: f.complimentary_note ?? null,
+  };
+}
+
 // ---------- public API ------------------------------------------------------
 
 export const adminService = {
@@ -303,8 +369,8 @@ export const adminService = {
              coalesce((select sum(g.remaining) from credit_grants g where g.firm_id = f.id and g.expires_at > now()), 0) as credits_left,
              coalesce((select count(*) from cases c where c.firm_id = f.id and c.deleted_at is null), 0)::int as case_count,
              coalesce((select count(*) from users u where u.firm_id = f.id and u.status = 'active'), 0)::int as seats_used,
-             ${firmExtras(sql)}
-      from firms f
+             ${firmExtras(sql)}, ${firmStatusColumns(sql)}
+      from firms f ${firmOwnerJoin(sql)}
       order by f.created_at desc
     `;
     return rows.map(rowToFirmSummary);
@@ -320,13 +386,13 @@ export const adminService = {
              coalesce((select sum(g.remaining) from credit_grants g where g.firm_id = f.id and g.expires_at > now()), 0) as credits_left,
              coalesce((select count(*) from cases c where c.firm_id = f.id and c.deleted_at is null), 0)::int as case_count,
              coalesce((select count(*) from users u where u.firm_id = f.id and u.status = 'active'), 0)::int as seats_used,
-             ${firmExtras(sql)}
-      from firms f where f.id = ${id}::uuid limit 1
+             ${firmExtras(sql)}, ${firmStatusColumns(sql)}
+      from firms f ${firmOwnerJoin(sql)} where f.id = ${id}::uuid limit 1
     `;
     const firm = firmRows[0];
     if (!firm) return null;
 
-    const [brandingRows, flagRows, memberRows, recentAudit] = await Promise.all([
+    const [brandingRows, flagRows, memberRows, recentAudit, customer] = await Promise.all([
       sql<BrandingRow[]>`select firm_id, display_name, logo_url, accent_color from firm_branding where firm_id = ${id}::uuid limit 1`,
       sql<FlagRow[]>`select module, enabled, updated_at from feature_flags where firm_id = ${id}::uuid`,
       sql<UserRow[]>`
@@ -345,10 +411,12 @@ export const adminService = {
         order by u.created_at asc
       `,
       auditService.recentForFirm(id, 20),
+      customerSummary(sql, firm),
     ]);
 
     return {
       ...rowToFirmSummary(firm),
+      customer,
       branding: rowToBranding(brandingRows[0], firm.name),
       flags: withDefaults(flagRows),
       members: memberRows.map(rowToUserSummary),
@@ -669,7 +737,7 @@ export const adminService = {
              u.id_document_type, u.id_document_number, (u.id_document_key is not null) as has_id_document,
              u.bar_council, u.bar_verification_status,
              u.gstin, u.address_line, u.pincode,
-             (u.totp_secret is not null) as mfa_enrolled
+             (u.totp_secret is not null) as mfa_enrolled, u.sales_role
       from users u
       left join firms f on f.id = u.firm_id
       where (${filter.firmId ?? null}::uuid is null or u.firm_id = ${filter.firmId ?? null}::uuid)
@@ -874,11 +942,13 @@ export const adminService = {
     // Real customers only: internal / test firms and users (lib/internal-accounts)
     // are left out; the superadmin count stays as it is.
     const l = internalLists();
+    // Firms with no users at all are left out of the firm totals (counted apart).
     const [firmCounts, userCounts, mrr, cases, recentAudit, aiUsage] = await Promise.all([
-      sql<Array<{ total: number; active: number; suspended: number }>>`
-        select count(*)::int as total,
-               count(*) filter (where f.status = 'active')::int as active,
-               count(*) filter (where f.status = 'suspended')::int as suspended
+      sql<Array<{ total: number; active: number; suspended: number; no_users: number }>>`
+        select (count(*) filter (where ${firmHasUsers(sql)}))::int as total,
+               count(*) filter (where f.status = 'active' and ${firmHasUsers(sql)})::int as active,
+               count(*) filter (where f.status = 'suspended' and ${firmHasUsers(sql)})::int as suspended,
+               (count(*) filter (where not ${firmHasUsers(sql)}))::int as no_users
         from firms f where not ${internalFirm(sql, 'f', l)}
       `,
       sql<Array<{ total: number; active: number; superadmins: number }>>`
@@ -897,7 +967,8 @@ export const adminService = {
       aiUsageReportService.summary(aiStart, aiEnd),
     ]);
     return {
-      firms: firmCounts[0] ?? { total: 0, active: 0, suspended: 0 },
+      firms: { total: firmCounts[0]?.total ?? 0, active: firmCounts[0]?.active ?? 0, suspended: firmCounts[0]?.suspended ?? 0 },
+      noUserFirms: firmCounts[0]?.no_users ?? 0,
       users: userCounts[0] ?? { total: 0, active: 0, superadmins: 0 },
       mrrInr: mrr[0]?.mrr ?? 0,
       caseCount: cases[0]?.cases ?? 0,

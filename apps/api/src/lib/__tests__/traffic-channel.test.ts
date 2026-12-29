@@ -48,3 +48,14 @@ describe('classifyChannel', () => {
     expect(sourceName({ platform: 'android' })).toBe('(android app)');
   });
 });
+
+describe('cameFromText (friendly "Came from")', () => {
+  it('channel name without its hint, then the campaign; raw values for the tooltip', async () => {
+    const { cameFromText } = await import('../traffic-channel');
+    const r = cameFromText({ utm_source: 'meta', utm_medium: 'paid_social', utm_campaign: 'awareness_dec2026', landing: '/' });
+    expect(r).toEqual({ channel: 'paid_social', label: 'Meta ads · awareness_dec2026', raw: 'utm_source=meta · utm_medium=paid_social · utm_campaign=awareness_dec2026 · first page: /' });
+    expect(cameFromText({ ref: 'www.google.com' }).label).toBe('Organic search · google.com');
+    expect(cameFromText({ landing: '/' }).label).toBe('Direct');
+    expect(cameFromText(null)).toEqual({ channel: null, label: '', raw: '' });
+  });
+});
