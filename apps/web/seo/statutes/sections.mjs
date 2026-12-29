@@ -254,7 +254,7 @@ function bodyFor(A, s, prev, next, related, note) {
   const facts = [
     ['Act', `${A.name} (${A.actNo})`],
     ['Chapter', s.chapter],
-    ...(A.old ? [[`Old ${A.old} section`, s.old.length ? oldLong(s) : `Not shown: see the ${A.table.label}`]] : []),
+    ...(A.old && s.old.length ? [[`Old ${A.old} section`, oldLong(s)]] : []),
   ];
   if (s.schedule.length === 1) {
     const r = s.schedule[0];
@@ -269,7 +269,7 @@ function bodyFor(A, s, prev, next, related, note) {
   };
   const sched = s.schedule.length
     ? `<h2>${h.sched}</h2>
-<p>This comes from the First Schedule to the Bharatiya Nagarik Suraksha Sanhita, 2023, which classifies every BNS offence. The Schedule gives the substance of each section, not its exact words, so check the section text above for the precise terms.</p>
+<p>From the First Schedule to the BNSS. It summarises the section, so rely on the section text above for the exact words.</p>
 <table>
 <tr><th>Section</th><th>Offence</th><th>Punishment</th><th>Cognizable</th><th>Bailable</th><th>Triable by</th></tr>
 ${s.schedule
@@ -310,11 +310,9 @@ function upTo(parts, max) {
 }
 
 // FAQ answers say the facts in their own words: none repeats the answer at the top of the page.
+// No "What is Section N?" question: the answer at the top is that, and a section with nothing to add has no FAQ.
 function faqFor(A, s) {
-  const faq = [{
-    q: `What is Section ${s.n} of the ${A.short}?`,
-    a: `It is the section of the ${A.name} ${onHead(noDot(s.heading))}, in Chapter ${s.chapter} of the Act. Its full text, from the Gazette, is on this page.`,
-  }];
+  const faq = [];
   if (s.schedule.length) {
     const one = s.schedule.length === 1;
     const r = s.schedule[0];

@@ -130,6 +130,22 @@ const FOOTER_GROUPS: FooterGroup[] = [
     ],
   },
   {
+    // The React page replaces the static link block in index.html, so Google's
+    // rendered homepage reaches the guides and sections through these.
+    h: 'Legal library',
+    l: [
+      { label: 'Legal guides', href: '/legal-guides' },
+      { label: 'Document formats', href: '/legal-formats' },
+      { label: 'BNS sections', href: '/bns-sections' },
+      { label: 'BNSS sections', href: '/bnss-sections' },
+      { label: 'BSA sections', href: '/bsa-sections' },
+      { label: 'Mediation Act sections', href: '/mediation-act-sections' },
+      { label: 'IPC to BNS table', href: '/ipc-to-bns-section-table' },
+      { label: 'CrPC to BNSS table', href: '/crpc-to-bnss-section-table' },
+      { label: 'Evidence Act to BSA table', href: '/evidence-act-to-bsa-section-table' },
+    ],
+  },
+  {
     h: 'Company',
     l: [
       { label: 'About', href: '/about' },
@@ -997,7 +1013,7 @@ export function LandingView() {
           padding: '48px 48px 40px',
         }}
       >
-        {/* 5-column link grid */}
+        {/* 6-column link grid */}
         <div className="lex-footer-grid">
           {FOOTER_GROUPS.map((g) => (
             <div key={g.h} className="lex-footer-col">
@@ -1049,8 +1065,8 @@ export function LandingView() {
           max-width: 1320px;
           margin: 0 auto;
           display: grid;
-          grid-template-columns: repeat(5, 1fr);
-          gap: 48px;
+          grid-template-columns: repeat(6, 1fr);
+          gap: 40px;
           padding: 16px 0 56px;
         }
         .lex-footer-col { min-width: 0; }
