@@ -414,9 +414,14 @@ describe('pause, edit, remove', () => {
   });
 
   it('settings: read, write, refuse out of range, audit', async () => {
-    expect((await call('GET', '/admin/sales-team/settings', { token: ownerToken })).json).toEqual({ roundRobin: false, acceptMinutes: 10 });
+    const D = { matchCityLanguage: true, morningEmail: true };
+    expect((await call('GET', '/admin/sales-team/settings', { token: ownerToken })).json).toEqual({ roundRobin: false, acceptMinutes: 10, ...D });
     const w = await call('PUT', '/admin/sales-team/settings', { token: ownerToken, body: { roundRobin: true, acceptMinutes: 15 } });
-    expect(w.json).toEqual({ roundRobin: true, acceptMinutes: 15 });
+    expect(w.json).toEqual({ roundRobin: true, acceptMinutes: 15, ...D });
+    // Phase 2: a field left out keeps its value.
+    const p = await call('PUT', '/admin/sales-team/settings', { token: ownerToken, body: { morningEmail: false } });
+    expect(p.json).toEqual({ roundRobin: true, acceptMinutes: 15, matchCityLanguage: true, morningEmail: false });
+    await call('PUT', '/admin/sales-team/settings', { token: ownerToken, body: { morningEmail: true } });
     expect((await call('PUT', '/admin/sales-team/settings', { token: ownerToken, body: { roundRobin: true, acceptMinutes: 3 } })).status).toBe(400);
     expect((await call('GET', '/admin/sales-team/settings', { token: ownerToken })).json.acceptMinutes).toBe(15);
     await call('PUT', '/admin/sales-team/settings', { token: ownerToken, body: { roundRobin: false, acceptMinutes: 10 } });
