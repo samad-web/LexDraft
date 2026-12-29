@@ -1029,7 +1029,7 @@ export function AuthView() {
           lineHeight: 1.8,
         }}
       >
-        DPDP Act 2023 · Indian-server data residency · SOC 2 Type II
+        DPDP Act 2023 · Indian-server data residency
       </div>
     </div>
   );
