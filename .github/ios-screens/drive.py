@@ -37,7 +37,7 @@ print(f"{time.time() - t0:6.1f}s app launched", flush=True)
 # on the Intel runners); frames are picked from it afterwards. The launch can
 # itself take a minute on a cold runner, so count from when it returned.
 t0 = time.time()
-until(145)
+until(178)
 rec.send_signal(signal.SIGINT)
 try:
     rec.wait(timeout=30)

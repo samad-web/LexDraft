@@ -3,7 +3,8 @@ the app's copied web files so the app walks itself through the main screens.
 
 Usage: inject.py <ios public dir>. Reads DEMO_EMAIL / DEMO_PASSWORD.
 Timeline (seconds after the page starts): 14 tap Sign in, 26 sign in,
-46 skip the tour, 62 Hearings, 80 Draft, 98 Cases, 116 More.
+46 skip the tour, 56 scroll, 62 Hearings, 80 Draft, 98 Cases, 108 a case,
+126 back, 134 More, 152 bell sheet, 162 Home.
 """
 import json, os, sys
 
@@ -33,9 +34,20 @@ js = r"""
     }, 400);
   });
   at(46, function () { var b = byText('button', /^(skip tour|skip)$/i)[0]; if (b) b.click(); });
-  [['Hearings', 62], ['Draft', 80], ['Cases', 98], ['More', 116]].forEach(function (t) {
-    at(t[1], function () { var b = byText('.mobile-nav-item, .mobile-nav a, .mobile-nav button', new RegExp('^' + t[0] + '$', 'i'))[0]; if (b) b.click(); });
-  });
+  function tab(name) { var b = byText('.mobile-nav-item, .mobile-nav a, .mobile-nav button', new RegExp('^' + name + '$', 'i'))[0]; if (b) b.click(); }
+  function scrollDown() { var m = document.querySelector('#main-content') || document.scrollingElement; if (m) m.scrollBy({ top: 700, behavior: 'smooth' }); window.scrollBy({ top: 700, behavior: 'smooth' }); }
+  // v1.1 walk-through (2026-12-29): tabs, a case, the More page, the bell sheet.
+  at(56, scrollDown);
+  at(62, function () { tab('Hearings'); });
+  at(80, function () { tab('Draft'); });
+  at(98, function () { tab('Cases'); });
+  at(108, function () { var a = document.querySelector('a[href*="/app/cases/"]'); if (a) a.click(); });
+  at(118, scrollDown);
+  at(126, function () { history.back(); });
+  at(134, function () { tab('More'); });
+  at(144, scrollDown);
+  at(152, function () { var b = document.querySelector('[aria-label*="otification" i]'); if (b) b.click(); });
+  at(162, function () { document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); tab('Home'); });
 })();
 """ % (json.dumps(os.environ.get("DEMO_EMAIL", "")), json.dumps(os.environ.get("DEMO_PASSWORD", "")))
 with open(os.path.join(pub, "sim-drive.js"), "w") as f:
