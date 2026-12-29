@@ -36,6 +36,41 @@ export function meetingProblems(d: MeetingDraft, now = Date.now()): string[] {
 export const bookingError = (err: unknown) =>
   errorCode(err) === 'slot_taken' ? 'That time is already taken. Pick another time.' : errorText(err, 'Could not save the meeting.');
 
+/** Phase 2: 409 rep_away ("Priya is off that day", "That is outside Priya's working hours (10:00–19:00)"). */
+export const repAwayMessage = (err: unknown): string | null =>
+  errorCode(err) === 'rep_away' ? errorText(err, 'That person is away at that time.') : null;
+
+/** What goes to the API. allowAway = "Book anyway" after a rep_away answer. */
+export function meetingBody(d: MeetingDraft, o: { manager: boolean; allowAway?: boolean }): Omit<SalesMeetingInput, 'leadId'> {
+  return {
+    mode: d.mode,
+    startsAt: fromLocalInput(d.startsAt)!,
+    durationMin: d.durationMin,
+    address: d.mode === 'VISIT' ? d.address.trim() || null : null,
+    mapUrl: d.mode === 'VISIT' ? d.mapUrl.trim() || null : null,
+    joinUrl: d.mode === 'VIDEO' ? d.joinUrl.trim() || null : null,
+    note: d.note.trim() || null,
+    ...(o.manager && d.assignedToId ? { assignedToId: d.assignedToId } : {}),
+    ...(o.allowAway ? { allowAway: true } : {}),
+  };
+}
+
+/** Book a new meeting, or change one. */
+export function saveMeeting(d: MeetingDraft, o: { leadId: string; meeting?: SalesMeeting; manager: boolean; allowAway?: boolean }): Promise<SalesMeeting> {
+  const body = meetingBody(d, o);
+  return o.meeting ? salesTeamApi.updateMeeting(o.meeting.id, body) : salesTeamApi.bookMeeting({ leadId: o.leadId, ...body });
+}
+
+/** The person is off or outside their hours then: say so, and offer to book anyway. */
+export function AwayNotice({ message, pending, onBookAnyway }: { message: string; pending?: boolean; onBookAnyway: () => void }) {
+  return (
+    <div className="sl-banner sl-away" role="alert" style={{ margin: 0 }}>
+      <span><strong>{message}.</strong> Pick another time or person, or book it anyway.</span>
+      <button type="button" className="btn" disabled={pending} onClick={onBookAnyway}>{pending ? 'Booking…' : 'Book anyway'}</button>
+    </div>
+  );
+}
+
 /** Book a meeting for a lead, or change one (reschedule). */
 export function MeetingSheet({ leadId, leadName, me, meeting, onClose }: {
   leadId: string; leadName: string; me: SalesMe | undefined; meeting?: SalesMeeting; onClose: () => void;
@@ -51,39 +86,29 @@ export function MeetingSheet({ leadId, leadName, me, meeting, onClose }: {
     assignedToId: meeting?.assignedToId ?? '',
   }));
   const [tried, setTried] = useState(false);
+  const [away, setAway] = useState<string | null>(null);
   const qc = useQueryClient();
   const showToast = useUIStore((s) => s.showToast);
-  const up = <K extends keyof MeetingDraft>(k: K, v: MeetingDraft[K]) => setD({ ...d, [k]: v });
+  // A change to the form asks again (the new time or person may be fine).
+  const up = <K extends keyof MeetingDraft>(k: K, v: MeetingDraft[K]) => { setD({ ...d, [k]: v }); setAway(null); };
   const manager = isManager(me?.role);
 
   const save = useMutation({
-    mutationFn: async () => {
-      const common = {
-        mode: d.mode,
-        startsAt: fromLocalInput(d.startsAt)!,
-        durationMin: d.durationMin,
-        address: d.mode === 'VISIT' ? d.address.trim() || null : null,
-        mapUrl: d.mode === 'VISIT' ? d.mapUrl.trim() || null : null,
-        joinUrl: d.mode === 'VIDEO' ? d.joinUrl.trim() || null : null,
-        note: d.note.trim() || null,
-        ...(manager && d.assignedToId ? { assignedToId: d.assignedToId } : {}),
-      };
-      if (meeting) return salesTeamApi.updateMeeting(meeting.id, common);
-      const body: SalesMeetingInput = { leadId, ...common };
-      return salesTeamApi.bookMeeting(body);
-    },
+    mutationFn: (allowAway: boolean) => saveMeeting(d, { leadId, meeting, manager, allowAway }),
     onSuccess: () => {
+      setAway(null);
       refreshMeetings(qc, leadId);
       showToast({ type: 'sage', text: meeting ? 'Meeting moved' : 'Meeting booked' });
       onClose();
     },
+    onError: (err) => setAway(repAwayMessage(err)),
   });
 
   const problems = meetingProblems(d);
   const submit = (e: FormEvent) => {
     e.preventDefault();
     setTried(true);
-    if (!problems.length) save.mutate();
+    if (!problems.length) save.mutate(false);
   };
 
   return (
@@ -91,7 +116,8 @@ export function MeetingSheet({ leadId, leadName, me, meeting, onClose }: {
       footer={
         <div className="sl-stack" style={{ marginTop: 16 }}>
           {tried && problems.length > 0 && <div className="sl-error" role="alert">{problems.join(' ')}</div>}
-          {save.isError && <div className="sl-error" data-tone="danger" role="alert">{bookingError(save.error)}</div>}
+          {away ? <AwayNotice message={away} pending={save.isPending} onBookAnyway={() => save.mutate(true)} />
+            : save.isError && <div className="sl-error" data-tone="danger" role="alert">{bookingError(save.error)}</div>}
           <div className="sl-composer-row">
             <button type="button" className="btn" onClick={onClose}>Cancel</button>
             <button type="submit" className="btn btn-primary" disabled={save.isPending}>{save.isPending ? 'Saving…' : meeting ? 'Save' : 'Book'}</button>

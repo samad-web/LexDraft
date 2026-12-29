@@ -50,7 +50,7 @@ interface AlertRow {
   created_at: Date;
 }
 
-const KINDS: readonly SalesAlertKind[] = ['assigned', 'accept_timeout', 'returned', 'meeting_soon', 'lead_replied', 'task_overdue', 'info'];
+const KINDS: readonly SalesAlertKind[] = ['assigned', 'accept_timeout', 'returned', 'meeting_soon', 'lead_replied', 'task_overdue', 'time_off', 'info'];
 
 export function toAlert(r: AlertRow): SalesAlert {
   return {

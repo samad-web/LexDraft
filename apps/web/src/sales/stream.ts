@@ -55,6 +55,11 @@ export function handleSalesEvent(qc: QueryClient, e: SalesStreamEvent, h: Stream
     case 'meeting.updated':
       refreshMeetings(qc, e.leadId);
       break;
+    case 'availability.updated':
+      // Working hours or time off changed (Phase 2): the calendar and the person pages.
+      void qc.invalidateQueries({ queryKey: [...K.root, 'availability'] });
+      void qc.invalidateQueries({ queryKey: [...K.meetingsAll, 'calendar'] });
+      break;
     case 'message.created':
       void qc.invalidateQueries({ queryKey: K.thread(e.leadId) });
       void qc.invalidateQueries({ queryKey: K.lead(e.leadId) });
