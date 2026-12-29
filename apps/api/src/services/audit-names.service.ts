@@ -20,6 +20,17 @@ export interface AuditNameLookup {
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+/** Sales audit actions whose target id is a lead (fix round 4). Since then they are written with
+ *  target type 'lead'; flow / rule / template / run / settings rows stay 'platform'. */
+export const SALES_LEAD_ACTIONS: ReadonlySet<string> = new Set([
+  'sales.lead.create', 'sales.lead.update', 'sales.lead.delete', 'sales.stage', 'sales.message.send', 'sales.phone.reveal',
+]);
+export const salesAuditTargetType = (action: string): 'lead' | 'platform' => (SALES_LEAD_ACTIONS.has(action) ? 'lead' : 'platform');
+
+/** Rows written before fix round 4: every sales row had target type 'platform', a lead's id
+ *  as the target for lead actions. Their uuid is looked up against crm_leads (no match = no name). */
+const isLegacySalesRow = (e: AuditLogEntry) => e.targetType === 'platform' && typeof e.action === 'string' && e.action.startsWith('sales.');
+
 /** The ids to look up, by kind (only well-formed uuids). */
 export function auditIdsToResolve(entries: AuditLogEntry[]): { firmIds: string[]; userIds: string[]; templateIds: string[]; demoIds: string[]; leadIds: string[] } {
   const firm = new Set<string>(), user = new Set<string>(), template = new Set<string>(), demo = new Set<string>(), lead = new Set<string>();
@@ -30,7 +41,7 @@ export function auditIdsToResolve(entries: AuditLogEntry[]): { firmIds: string[]
     else if (e.targetType === 'user') user.add(e.targetId);
     else if (e.targetType === 'template') template.add(e.targetId);
     else if (e.targetType === 'demo_request') demo.add(e.targetId);
-    else if (e.targetType === 'lead') lead.add(e.targetId);
+    else if (e.targetType === 'lead' || isLegacySalesRow(e)) lead.add(e.targetId);
   }
   return { firmIds: [...firm], userIds: [...user], templateIds: [...template], demoIds: [...demo], leadIds: [...lead] };
 }
@@ -51,7 +62,7 @@ export function applyAuditNames(entries: AuditLogEntry[], lookup: AuditNameLooku
         const d = lookup.demos?.get(e.targetId);
         targetName = d?.name ?? null;
         targetFirmName = d?.firmName ?? null;
-      } else if (e.targetType === 'lead') targetName = lookup.leads?.get(e.targetId) ?? null;
+      } else if (e.targetType === 'lead' || isLegacySalesRow(e)) targetName = lookup.leads?.get(e.targetId) ?? null;
     }
     // A deleted firm/user has no row any more: fall back to a name the
     // payload carried (most admin writes include it).

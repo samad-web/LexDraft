@@ -175,7 +175,7 @@ function CustomerCard({ firm }: { firm: Firm }) {
         <div className="eyebrow">Customer</div>
         <h2 id="firm-customer-h" className="heading-lg" style={{ marginTop: 4 }}>{firm.ownerName ?? (firm.userCount === 0 ? 'No users yet' : 'Owner not found')}</h2>
         {firm.ownerEmail && <div className="body-sm acc-customer-line"><a href={`mailto:${firm.ownerEmail}`}>{firm.ownerEmail}</a></div>}
-        {firm.ownerPhone && <div className="body-sm acc-customer-line mono">{firm.ownerPhone}</div>}
+        {firm.ownerPhone && <div className="body-sm acc-customer-line tabular">{firm.ownerPhone}</div>}
         <div className="acc-customer-actions">
           {tel && <a href={tel} className="btn btn-sm no-underline"><Icon name="phone" size={14} /> Call</a>}
           {wa && <a href={wa} target="_blank" rel="noreferrer" className="btn btn-sm no-underline"><Icon name="chat" size={14} /> WhatsApp</a>}
@@ -353,8 +353,9 @@ function MembersCard({ firm }: { firm: NonNullable<ReturnType<typeof useFirm>['d
             <tbody>
               {firm.members.map((m) => (
                 <tr key={m.id}>
-                  <td><span className="firm-ellipsis" title={m.name}>{m.name}{m.isSuperadmin && <span className="badge badge-vermillion" style={{ marginLeft: 8, fontSize: 10 }}>Super</span>}</span></td>
-                  <td style={{ fontSize: 12 }}><span className="firm-ellipsis" title={m.email}>{m.email}</span></td>
+                  {/* Cut-off names / emails: the full text on hover, over the whole cell (fix round 4). */}
+                  <td title={m.name}><span className="firm-ellipsis" title={m.name}>{m.name}{m.isSuperadmin && <span className="badge badge-vermillion" style={{ marginLeft: 8, fontSize: 10 }}>Super</span>}</span></td>
+                  <td style={{ fontSize: 12 }} title={m.email}><span className="firm-ellipsis" title={m.email}>{m.email}</span></td>
                   <td><span className="firm-wrap">{m.role}</span></td>
                   <td>
                     <span className={`badge firm-nowrap ${m.status === 'active' ? 'badge-sage' : 'badge-vermillion'}`}>{memberStatus(m.status)}</span>
@@ -621,7 +622,7 @@ export function paidInTotalText(c: { paidTotalExGstInr: number; invoices: number
 function Field({ label, wide, children }: { label: string; wide?: boolean; children: React.ReactNode }) {
   return (
     <label style={{ display: 'flex', flexDirection: 'column', gap: 6, gridColumn: wide ? '1 / -1' : undefined }}>
-      <span className="mono" style={{ fontSize: 11, color: 'var(--text-tertiary)' }}>{label}</span>
+      <span style={{ fontSize: 12, fontWeight: 500, color: 'var(--text-tertiary)' }}>{label}</span>
       {children}
     </label>
   );

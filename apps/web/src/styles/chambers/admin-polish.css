@@ -120,3 +120,7 @@
   [data-ui='chambers'] .acc-customer .acc-firms-badge,
   [data-ui='chambers'] .acc-plan-facts .acc-firms-badge { white-space: normal; text-overflow: clip; line-height: 1.35; height: auto; }
 }
+
+/* Fix round 4 (A7): the Overview call list note as short lines instead of one sentence. */
+[data-ui='chambers'] .acc-note-line { display: block; }
+[data-ui='chambers'] .acc-note-why { font-size: 11.5px; }

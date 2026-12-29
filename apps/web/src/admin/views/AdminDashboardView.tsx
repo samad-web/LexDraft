@@ -81,7 +81,7 @@ export function AdminDashboardView() {
           <CallList
             data={command.data.unpaidSignups}
             limit={5}
-            note={<CallNote data={command.data} />}
+            note={(showing) => <CallNote data={command.data!} showing={showing} />}
           />
         )}
       </Section>
@@ -182,16 +182,28 @@ export function notPaidBreakdown(u: NonNullable<AdminCommandCenter['unpaidSignup
   return parts.length ? parts.join(' · ') : 'everyone who signed up is paying or on a free account';
 }
 
-/** One line over the call list: never contacted and how fast a person first replies. */
-function CallNote({ data }: { data: AdminCommandCenter }) {
+/** The call list's note in two short lines (fix round 4: it was one dense sentence):
+ *  who is not contacted yet, then the response time. Why the bucket differs, when it does,
+ *  is a third, smaller line. */
+export function CallNote({ data, showing }: { data: AdminCommandCenter; showing?: string | null }) {
   const u = data.unpaidSignups;
   const r = data.responseTime;
-  const parts = [
+  const first = [
+    'Newest first',
+    showing ? showing.replace(/\.$/, '') : null,
     u && u.total ? `${fmtNum(u.uncontacted)} of ${fmtNum(u.total)} not contacted by a person yet (open lead over 24 h old)` : null,
-    u ? offListText(u) : null,
-    r && r.leads > 0 ? `lead response time ${r.medianHours == null ? 'no calls yet' : hoursText(r.medianHours)} (median, first call or message) · ${responseShare(r)}` : null,
-  ].filter(Boolean);
-  return <>Newest first; a call in the first day is the best chance of a sale.{parts.length ? ` ${parts.join(' · ')}.` : ''}</>;
+  ].filter(Boolean).join(' · ');
+  const why = u ? offListText(u) : null;
+  const second = r && r.leads > 0
+    ? `Lead response time: ${r.medianHours == null ? 'no calls yet' : `${hoursText(r.medianHours)} median`} to the first call or message · ${responseShare(r)}`
+    : 'A call in the first day is the best chance of a sale';
+  return (
+    <>
+      <span className="acc-note-line">{first}.</span>
+      <span className="acc-note-line">{second}.</span>
+      {why && <span className="acc-note-line acc-note-why">{why}.</span>}
+    </>
+  );
 }
 
 // ---- where people come from (summary; the full report is Traffic & sources) ---------
@@ -209,7 +221,10 @@ function ChannelSummary({ analytics, command }: { analytics: ReturnType<typeof u
   if (analytics.isError) return <LoadFailed what="visitor numbers" onRetry={() => void analytics.refetch()} />;
   const d = analytics.data;
   if (!d) return <KpiSkeleton count={3} />;
-  const rows = topChannels(d.channels, 5);
+  const top = topChannels(d.channels, 5);
+  // Fix round 4: the rows add up to the header totals: the channels after the top 5 go in
+  // one "Other channels" row, people with no known channel in a "No source recorded" row.
+  const rows = [...top, ...channelRemainderRows(d.channels, top, d.unattributed)];
   const k = d.kpis;
   return (
     <div className="card acc-tablecard">
@@ -239,7 +254,7 @@ function ChannelSummary({ analytics, command }: { analytics: ReturnType<typeof u
             <tbody>
               {rows.map((c) => (
                 <tr key={c.channel}>
-                  <td className="acc-cell-title">{channelLabel(c.channel)}</td>
+                  <td className="acc-cell-title">{summaryRowLabel(c)}</td>
                   <td className="tabular" style={{ textAlign: 'right' }}>{fmtNum(c.signups)}</td>
                   <td className="tabular" style={{ textAlign: 'right' }}>{fmtNum(c.visitors)}</td>
                   <td className="tabular" style={{ textAlign: 'right' }}>{fmtNum(c.paid)}</td>
@@ -251,7 +266,7 @@ function ChannelSummary({ analytics, command }: { analytics: ReturnType<typeof u
           <ul className="acc-chsum-list">
             {rows.map((c) => (
               <li key={c.channel}>
-                <span className="acc-chsum-name">{channelLabel(c.channel)}</span>
+                <span className="acc-chsum-name">{summaryRowLabel(c)}</span>
                 <span className="acc-chsum-nums">{fmtNum(c.signups)} sign-up{c.signups === 1 ? '' : 's'} · {fmtNum(c.visitors)} visitors · {fmtNum(c.paid)} paid</span>
               </li>
             ))}
@@ -264,6 +279,32 @@ function ChannelSummary({ analytics, command }: { analytics: ReturnType<typeof u
     </div>
   );
 }
+
+type ChannelSummaryRow = { channel: string; label?: string; signups: number; visitors: number; paid: number };
+
+/** The rows under the top channels so the table adds up to its header (fix round 4):
+ *  "Other channels" = every channel not shown (sign-ups, visitors, paid summed), and
+ *  "No source recorded" = sign-ups / paid with no known channel. Rows that are all zero are left out. */
+export function channelRemainderRows(
+  all: ChannelSummaryRow[], shown: ChannelSummaryRow[],
+  unattributed?: { signups: number; paid: number } | null,
+): ChannelSummaryRow[] {
+  const out: ChannelSummaryRow[] = [];
+  const shownKeys = new Set(shown.map((r) => r.channel));
+  const rest = all.filter((r) => !shownKeys.has(r.channel));
+  const sum = (k: 'signups' | 'visitors' | 'paid') => rest.reduce((n, r) => n + (r[k] ?? 0), 0);
+  if (sum('signups') || sum('visitors') || sum('paid')) {
+    const n = rest.filter((r) => r.signups || r.visitors || r.paid).length;
+    out.push({ channel: '__other', label: `Other channels (${n})`, signups: sum('signups'), visitors: sum('visitors'), paid: sum('paid') });
+  }
+  if (unattributed && (unattributed.signups || unattributed.paid)) {
+    out.push({ channel: '__unknown', label: 'No source recorded', signups: unattributed.signups, visitors: 0, paid: unattributed.paid });
+  }
+  return out;
+}
+
+/** The two summed rows carry their own label; a channel reads as its channel name. */
+const summaryRowLabel = (c: ChannelSummaryRow) => (c.channel.startsWith('__') && c.label ? c.label : channelLabel(c.channel));
 
 /** Channels with any sign-ups or visitors, most sign-ups first (then visitors). */
 export function topChannels<T extends { channel: string; signups: number; visitors: number }>(rows: T[], n = 5): T[] {

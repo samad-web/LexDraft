@@ -63,8 +63,9 @@ export function responseShare(r: NonNullable<AdminCommandCenter['responseTime']>
 
 export const hoursText = (h: number) => (h < 1 ? `${Math.max(1, Math.round(h * 60))} min` : h < 48 ? `${Math.round(h)} h` : `${Math.round(h / 24)} days`);
 
-/** "Not paid yet: call them". `limit`: show the newest few with "See all N" (the Overview shows 5). */
-export function CallList({ data, limit, note }: { data: AdminCommandCenter['unpaidSignups']; limit?: number; note?: ReactNode }) {
+/** "Not paid yet: call them". `limit`: show the newest few with "See all N" (the Overview shows 5).
+ *  `note` may be a function: it gets "Showing 5 of 8." (or null) and places it itself (fix round 4). */
+export function CallList({ data, limit, note }: { data: AdminCommandCenter['unpaidSignups']; limit?: number; note?: ReactNode | ((showing: string | null) => ReactNode) }) {
   const [all, setAll] = useState(false);
   if (!data) return null;
   if (data.items.length === 0) {
@@ -76,14 +77,16 @@ export function CallList({ data, limit, note }: { data: AdminCommandCenter['unpa
   }
   const items = limit && !all ? data.items.slice(0, limit) : data.items;
   const more = data.items.length - items.length;
+  const showing = data.total > items.length ? `Showing ${items.length} of ${fmtNum(data.total)}.` : null;
   return (
     <div className="card acc-tablecard acc-calllist" id="acc-calls">
       <div className="acc-tablecard-head">
         <div>
           <h3 className="acc-card-title">Not paid yet: call them</h3>
           <div className="acc-card-note">
-            {note ?? 'Newest first. A call in the first day is the best chance of a sale.'}
-            {data.total > items.length ? ` Showing ${items.length} of ${fmtNum(data.total)}.` : ''}
+            {typeof note === 'function' ? note(showing) : (
+              <>{note ?? 'Newest first. A call in the first day is the best chance of a sale.'}{showing ? ` ${showing}` : ''}</>
+            )}
           </div>
         </div>
         <Link to="/admin/sales/leads" className="btn btn-sm no-underline">All leads</Link>

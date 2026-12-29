@@ -15,6 +15,7 @@ import { stopRun } from '../services/sales/flows.engine';
 import { ensureDefaults } from '../services/sales/defaults';
 import { ensureDefaultsV2 } from '../services/sales/defaults-v2';
 import { startFlowTestInBackground } from '../services/sales/flow-test';
+import { salesAuditTargetType } from '../services/audit-names.service';
 
 /**
  * Sales pipeline, automations and WhatsApp flows, superadmin only
@@ -28,8 +29,9 @@ type Handler = (req: Request) => Promise<unknown>;
 /** The :id path param (a uuid: rejectNonUuidParams checks it first). */
 const idOf = (req: Request) => String(req.params.id);
 const actor = (req: Request) => ({ id: req.user!.id, email: req.user!.email });
-const audit = (req: Request, action: Parameters<typeof auditService.write>[0]['action'], targetId?: string, payload?: object) =>
-  auditService.write({ actorUserId: req.user!.id, actorEmail: req.user!.email, action, targetType: 'platform', targetId, payload });
+type AuditAction = Parameters<typeof auditService.write>[0]['action'];
+const audit = (req: Request, action: AuditAction, targetId?: string, payload?: object) =>
+  auditService.write({ actorUserId: req.user!.id, actorEmail: req.user!.email, action, targetType: salesAuditTargetType(action), targetId, payload });
 
 function on(method: 'get' | 'post' | 'patch' | 'delete', path: string, handler: Handler) {
   adminSalesRouter[method](path, async (req, res, next) => {
@@ -121,8 +123,9 @@ on('patch', '/leads/:id/internal', (req) => {
   return pipeline.setLeadInternal(idOf(req), b.internal, actor(req));
 });
 on('delete', '/leads/:id', async (req) => {
-  await pipeline.deleteLead(idOf(req));
-  await audit(req, 'sales.lead.delete', idOf(req));
+  const gone = await pipeline.deleteLead(idOf(req));
+  // The lead row is gone: its name in the payload keeps the audit row readable.
+  await audit(req, 'sales.lead.delete', idOf(req), { name: gone.name });
 });
 on('post', '/leads/:id/stage', async (req) => {
   const b = z.object({ stage: z.enum(STAGE_KEYS), lostReason: z.string().max(500).nullish(), dealValue: z.number().positive().nullish() }).strict().parse(req.body);

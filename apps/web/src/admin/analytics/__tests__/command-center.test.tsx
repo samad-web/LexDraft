@@ -33,7 +33,7 @@ vi.mock('../../queries', () => ({
   useComposeQuality: () => ({ data: { rows: [] } }),
 }));
 
-import { AdminDashboardView, OVERVIEW_SECTIONS, auditTargetText, leadValueNote, notPaidBreakdown, topChannels } from '../../views/AdminDashboardView';
+import { AdminDashboardView, OVERVIEW_SECTIONS, auditTargetText, channelRemainderRows, leadValueNote, notPaidBreakdown, topChannels } from '../../views/AdminDashboardView';
 import { TrafficView } from '../../views/TrafficView';
 import { LiveView } from '../../views/LiveView';
 import { sortBuckets } from '../NeedsAttention';
@@ -72,11 +72,15 @@ describe('Overview', () => {
     expect(strip).toContain('up 89% on the previous period');
   });
 
-  it('call list shows the newest 5 with "See all", plus never contacted and response time in one line', () => {
-    const t = text(render(<AdminDashboardView />));
+  it('call list shows the newest 5 with "See all", plus never contacted and response time on two short lines', () => {
+    const html = render(<AdminDashboardView />);
+    const t = text(html);
     expect(t).toContain('Not paid yet: call them');
     expect(t).toMatch(/not contacted by a person yet \(open lead over 24 h old\)/);
-    expect(t).toContain('lead response time no calls yet');
+    expect(t).toContain('Lead response time: no calls yet');
+    // Fix round 4: counts on one line, the response time on the next.
+    const note = html.slice(html.indexOf('Not paid yet: call them'));
+    expect((note.match(/class="acc-note-line"/g) ?? []).length).toBeGreaterThanOrEqual(2);
   });
 
   it('channels are a short summary linking to Traffic & sources (no duplicated chart, table or filters)', () => {
@@ -111,6 +115,27 @@ describe('Overview', () => {
       { channel: 'c', signups: 0, visitors: 0 }, { channel: 'd', signups: 1, visitors: 1000 },
     ]);
     expect(rows.map((r) => r.channel)).toEqual(['b', 'd', 'a']);
+  });
+
+  it('top channels add up to the header: the rest in "Other channels", no source in its own row (fix round 4)', () => {
+    const all = [
+      { channel: 'a', signups: 9, visitors: 90, paid: 2 }, { channel: 'b', signups: 7, visitors: 80, paid: 1 },
+      { channel: 'c', signups: 5, visitors: 70, paid: 0 }, { channel: 'd', signups: 3, visitors: 60, paid: 1 },
+      { channel: 'e', signups: 2, visitors: 50, paid: 0 }, { channel: 'f', signups: 1, visitors: 40, paid: 1 },
+      { channel: 'g', signups: 0, visitors: 0, paid: 1 }, { channel: 'h', signups: 0, visitors: 0, paid: 0 },
+    ];
+    const top = topChannels(all, 5);
+    const extra = channelRemainderRows(all, top, { signups: 4, paid: 1 });
+    expect(extra).toEqual([
+      { channel: '__other', label: 'Other channels (2)', signups: 1, visitors: 40, paid: 2 },
+      { channel: '__unknown', label: 'No source recorded', signups: 4, visitors: 0, paid: 1 },
+    ]);
+    const rows = [...top, ...extra];
+    const total = (k: 'signups' | 'paid') => rows.reduce((n, r) => n + r[k], 0);
+    expect(total('signups')).toBe(27 + 4);
+    expect(total('paid')).toBe(6 + 1);
+    // Five channels or fewer and every source known: no extra rows.
+    expect(channelRemainderRows(all.slice(0, 5), topChannels(all.slice(0, 5)), { signups: 0, paid: 0 })).toEqual([]);
   });
 
   it('before tracking is live: friendly note, sign-ups by came-from, nothing broken', () => {

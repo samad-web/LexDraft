@@ -38,13 +38,13 @@ export function LegalPackEmailCard({ firmId }: { firmId: string }) {
       {isLoading ? <div className="muted">Loading…</div> : isError || !data ? <div role="alert">Could not load the Terms &amp; Privacy emails.</div> : (
         <div className="col" style={{ gap: 8 }}>
           <div className="body-sm">
-            To: {owner ? <span className="mono">{owner.email}</span> : <span className="muted">no active user</span>}
+            To: {owner ? <span>{owner.email}</span> : <span className="muted">no active user</span>}
           </div>
           {last ? (
             <div className="row" style={{ gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
               <Badge tone={STATUS_TONE[last.status]}>{last.status}</Badge>
               <span className="body-sm">v{last.version} · {REASON_LABEL[last.reason]}</span>
-              <span className="mono muted body-sm">{fmtWhen(last.sentAt ?? last.createdAt)}</span>
+              <span className="muted body-sm">{fmtWhen(last.sentAt ?? last.createdAt)}</span>
             </div>
           ) : <div className="muted body-sm">Not sent yet.</div>}
           {last?.error && <div className="body-sm muted">{last.error}</div>}

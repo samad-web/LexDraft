@@ -55,7 +55,7 @@ export function AiUsageUsersTable({ days, firmId, from, periodLabel, includeInte
               <tbody>
                 {items.map((u) => (
                   <tr key={u.userId}>
-                    <td style={compact ? { maxWidth: 200 } : undefined}>
+                    <td style={compact ? { maxWidth: 180 } : undefined}>
                       <div>{u.name}</div>
                       <div className="body-sm muted" style={compact ? { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } : undefined} title={u.email ?? undefined}>
                         {u.email ?? '—'}{u.role ? ` · ${u.role}` : ''}
@@ -76,7 +76,7 @@ export function AiUsageUsersTable({ days, firmId, from, periodLabel, includeInte
                     </td>
                     <td className="tabular" style={{ textAlign: 'right' }}>{u.creditsUsed}</td>
                     {!compact && <td>{aiFeatureLabel(u.topFeature)}</td>}
-                    <td className="ai-cap-col"><CapEditor user={u} /></td>
+                    <td className="ai-cap-col"><CapEditor user={u} stacked={compact} /></td>
                   </tr>
                 ))}
               </tbody>
@@ -87,7 +87,9 @@ export function AiUsageUsersTable({ days, firmId, from, periodLabel, includeInte
   );
 }
 
-function CapEditor({ user }: { user: AdminAiUsageUser }) {
+/** `stacked` (one firm's page, fix round 4): the Set button goes under the input, so the
+ *  table fits the firm page's narrower card at 1280 px without a sideways scroll. */
+function CapEditor({ user, stacked = false }: { user: AdminAiUsageUser; stacked?: boolean }) {
   const qc = useQueryClient();
   const showToast = useUIStore((s) => s.showToast);
   const [val, setVal] = useState(user.creditCapMonth == null ? '' : String(user.creditCapMonth));
@@ -102,7 +104,7 @@ function CapEditor({ user }: { user: AdminAiUsageUser }) {
     },
   });
   return (
-    <form className="row" style={{ gap: 6, alignItems: 'center', flexWrap: 'nowrap' }} onSubmit={(e) => { e.preventDefault(); if (valid && changed) m.mutate(); }}>
+    <form className={stacked ? 'ai-cap-form ai-cap-form--stacked' : 'row'} style={stacked ? undefined : { gap: 6, alignItems: 'center', flexWrap: 'nowrap' }} onSubmit={(e) => { e.preventDefault(); if (valid && changed) m.mutate(); }}>
       <input className="input ai-cap-input" type="text" inputMode="decimal" value={val} title="Credits a month; empty = no cap"
         placeholder="No cap" aria-label={`Monthly credit cap for ${user.name}`} onChange={(e) => setVal(e.target.value)} />
       <button type="submit" className="btn btn-sm" disabled={!valid || !changed || m.isPending}>{m.isPending ? '…' : 'Set'}</button>

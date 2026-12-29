@@ -2,7 +2,7 @@
 // names instead of `firm · 306bf575`.
 import { describe, expect, it } from 'vitest';
 import type { AuditLogEntry } from '@lexdraft/types';
-import { applyAuditNames, auditIdsToResolve } from '../audit-names.service';
+import { applyAuditNames, auditIdsToResolve, salesAuditTargetType } from '../audit-names.service';
 
 const F = '306bf575-0000-4000-8000-000000000001';
 const U = '529b8a38-0000-4000-8000-000000000002';
@@ -45,6 +45,41 @@ describe('audit names', () => {
     ], { ...lookup, demos: new Map([[D, { name: 'Test Booker', firmName: 'ABC Chambers' }]]), leads: new Map([[L, 'XYZ Lead']]) });
     expect(demo).toMatchObject({ targetName: 'Test Booker', targetFirmName: 'ABC Chambers' });
     expect(lead).toMatchObject({ targetName: 'XYZ Lead' });
+  });
+
+  it('sales rows on a lead are written as target type lead; flows, rules, templates stay platform (fix round 4)', () => {
+    for (const a of ['sales.lead.create', 'sales.lead.update', 'sales.lead.delete', 'sales.stage', 'sales.message.send', 'sales.phone.reveal']) {
+      expect(salesAuditTargetType(a)).toBe('lead');
+    }
+    for (const a of ['sales.flow.start', 'sales.flow.stop', 'sales.rule.create', 'sales.template.update', 'sales.settings.update']) {
+      expect(salesAuditTargetType(a)).toBe('platform');
+    }
+  });
+
+  it('older sales rows (target type platform, a lead uuid) resolve against the leads (fix round 4)', () => {
+    const L = 'eeeeeeee-0000-4000-8000-000000000007';
+    const FLOW = 'ffffffff-0000-4000-8000-000000000008';
+    const rows = [
+      entry({ action: 'sales.stage', targetType: 'platform', targetId: L, payload: { stage: 'CONTACTED' } }),
+      entry({ action: 'sales.rule.create', targetType: 'platform', targetId: FLOW, payload: { name: 'No reply in 2 days' } }),
+      entry({ action: 'sales.settings.update', targetType: 'platform', targetId: null, payload: { sendMode: 'live' } }),
+      entry({ action: 'platform.ai.paused', targetType: 'platform', targetId: F }),
+    ];
+    // Only sales.* rows with a uuid are looked up as leads; other platform rows are not.
+    expect(auditIdsToResolve(rows).leadIds).toEqual([L, FLOW]);
+    expect(auditIdsToResolve(rows).firmIds).toEqual([]);
+    const [stage, rule, settings, ai] = applyAuditNames(rows, { ...lookup, leads: new Map([[L, 'ABC Lead']]) });
+    expect(stage!.targetName).toBe('ABC Lead');
+    // No lead with that id: the payload name still applies, as before.
+    expect(rule!.targetName).toBe('No reply in 2 days');
+    expect(settings!.targetName).toBeNull();
+    expect(ai!.targetName).toBeNull();
+  });
+
+  it('a deleted lead keeps its name from the payload', () => {
+    const gone = '99999999-0000-4000-8000-00000000000a';
+    const [row] = applyAuditNames([entry({ action: 'sales.lead.delete', targetType: 'lead', targetId: gone, payload: { name: 'XYZ Lead' } })], { ...lookup, leads: new Map() });
+    expect(row!.targetName).toBe('XYZ Lead');
   });
 
   it('adds target, target firm and actor names', () => {

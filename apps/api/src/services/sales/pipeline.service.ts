@@ -196,10 +196,12 @@ export async function setLeadInternal(id: string, internal: boolean, actor: { id
   return toLead((await findLead(id))!);
 }
 
-export async function deleteLead(id: string): Promise<void> {
+/** Deletes the lead; returns its name so the audit row can still say who it was. */
+export async function deleteLead(id: string): Promise<{ name: string }> {
   const sql = sqlOrThrow();
-  const rows = await sql`delete from crm_leads where id = ${id}::uuid returning id`;
+  const rows = await sql<{ name: string }[]>`delete from crm_leads where id = ${id}::uuid returning name`;
   if (!rows.length) throw new NotFoundError('Lead not found');
+  return { name: rows[0]!.name };
 }
 
 export async function leadDetail(id: string): Promise<SalesLeadDetail> {
