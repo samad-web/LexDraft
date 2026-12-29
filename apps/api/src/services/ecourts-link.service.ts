@@ -389,3 +389,71 @@ export async function linkByCaseNumber(caseId: string, firmId: string, input: Ca
   await setCnr(caseId, firmId, only.cino);
   return linkNowOrQueue(caseId, firmId, only.cino, input.court);
 }
+
+// ---------------------------------------------------------------------------
+// Add an eCourts search / lookup result to an existing case
+// ---------------------------------------------------------------------------
+
+export type AttachOutcome = Exclude<LinkOutcome, { status: 'choose' }> & { alreadyLinked?: boolean };
+
+/**
+ * Code review item 25: the advocate found a case on eCourts that is already in
+ * DifAi as a case typed in by hand (no CNR yet). Instead of creating a second
+ * case, give the existing one the CNR; the link (linkByCnr) checks it on
+ * eCourts, fills the court details and syncs as usual.
+ *
+ * Only a live case of the firm that has no usable CNR (blank or a TEMP-…
+ * placeholder) can take it. A case already connected to another CNR is
+ * refused ('case_has_cnr') rather than re-pointed: that would swap its
+ * hearings, orders and parties for another case's. Fixing a wrong CNR stays
+ * on the case page ("Change CNR"), where the advocate sees what it replaces.
+ * A CNR already on another case of the firm is refused ('duplicate_cnr', or
+ * 'duplicate_cnr_deleted' with where to restore it).
+ */
+export async function attachToExistingCase(
+  caseId: string,
+  firmId: string,
+  rawCnr: string,
+  court?: Court,
+): Promise<AttachOutcome> {
+  const cnr = normaliseCnr(rawCnr);
+  if (!cnr) throw new BadRequestError('CNR must be 16 characters: 4 letters followed by 12 letters/digits.', { code: 'invalid_cnr' });
+  const sql = db();
+  if (!sql) throw new BadRequestError('Linking requires DATABASE_URL to be configured');
+
+  const [target] = await sql<Array<{ id: string; cnr: string | null; title: string }>>`
+    select id::text as id, cnr, title from cases
+    where id::text = ${caseId} and firm_id = ${firmId}::uuid and deleted_at is null and kind = 'matter'
+    limit 1
+  `;
+  if (!target) throw new NotFoundError('Case not found');
+  const current = normaliseCnr(target.cnr);
+  if (current && current !== cnr) {
+    throw new ConflictError(
+      `"${target.title || current}" is already connected to eCourts with CNR ${current}. Pick a case that has no CNR yet, or change the CNR on that case's page.`,
+      { code: 'case_has_cnr' },
+    );
+  }
+
+  const [other] = await sql<Array<{ title: string; deleted: boolean }>>`
+    select coalesce(nullif(trim(title), ''), cnr) as title, deleted_at is not null as deleted
+    from cases
+    where firm_id = ${firmId}::uuid and upper(trim(cnr)) = ${cnr} and id::text <> ${target.id}
+    order by deleted_at nulls first
+    limit 1
+  `;
+  if (other) {
+    if (other.deleted) {
+      throw new ConflictError(
+        `This CNR belongs to "${other.title}", which was deleted. Restore it from Cases → Recently deleted.`,
+        { code: 'duplicate_cnr_deleted' },
+      );
+    }
+    throw new ConflictError(`CNR ${cnr} is already on another case: "${other.title}".`, { code: 'duplicate_cnr' });
+  }
+
+  const outcome = await linkByCnr(target.id, firmId, cnr, court);
+  // linkByCnr never asks to choose when given a CNR.
+  if (outcome.status === 'choose') throw new BadRequestError('Pick the case on eCourts first');
+  return current === cnr ? { ...outcome, alreadyLinked: true } : outcome;
+}

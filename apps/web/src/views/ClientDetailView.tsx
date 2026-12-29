@@ -7,6 +7,7 @@ import type { Case, Client, ClientStatus, DocumentRecord } from '@lexdraft/types
 import { useClients } from '@/hooks/useClients';
 import { useCases } from '@/hooks/useCases';
 import { useDocuments, useDeleteDocument } from '@/hooks/useDocuments';
+import { BIN_REVOKES_LINKS } from '@/lib/share-link';
 import { casesForClient, normalizeClientName } from '@/lib/client-case-link';
 import { NewDocumentModal } from '@/components/NewDocumentModal';
 import { NewCaseModal } from '@/components/NewCaseModal';
@@ -88,7 +89,7 @@ export function ClientDetailView(): JSX.Element {
     if (!d.id) return;
     const ok = await confirm({
       title: 'Delete document?',
-      message: `"${d.name}" will move to the Bin in Documents, where you can restore it for 30 days.`,
+      message: `"${d.name}" will move to the Bin in Documents, where you can restore it for 30 days.${d.hasFile ? BIN_REVOKES_LINKS : ''}`,
       confirmLabel: 'Move to Bin',
       danger: true,
     });

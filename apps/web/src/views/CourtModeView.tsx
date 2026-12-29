@@ -196,7 +196,7 @@ export function CourtCaseView() {
       {problem && <p className="body-sm" role="alert">{problem}</p>}
       {s.state === 'partial' && <p className="body-sm muted">Partly saved: some items below couldn’t be saved.</p>}
 
-      <CourtWrite caseId={id} caseTitle={s.case.title} court={s.case.court} />
+      <CourtWrite caseId={id} caseTitle={s.case.title} court={s.case.court} hearings={s.hearings} />
       <CaseAiRequests caseId={id} savedCase={s.case} />
 
       <section className="card" style={{ padding: 16, marginTop: 12 }}>

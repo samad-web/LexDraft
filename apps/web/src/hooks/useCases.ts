@@ -252,6 +252,24 @@ export function useLinkCaseToEcourts() {
   });
 }
 
+export type AttachEcourtsResult =
+  | { status: 'linked'; cnr: string; case: CaseWithPipeline }
+  | { status: 'pending'; cnr: string; message: string; case: CaseWithPipeline };
+
+/**
+ * "Add to an existing case" on an eCourts result (code review item 25): the
+ * case (one with no CNR yet) gets the CNR and is linked and synced. 409s:
+ * case_has_cnr, duplicate_cnr, duplicate_cnr_deleted.
+ */
+export function useAttachEcourtsResult() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, cnr, court }: { id: string; cnr: string; court?: 'DC' | 'HC' }) =>
+      api.post<AttachEcourtsResult>(`/cases/${id}/ecourts/attach`, { cnr, ...(court ? { court } : {}) }),
+    onSuccess: () => refreshMatterData(qc),
+  });
+}
+
 // ---- Firm-level custom pipeline stages -------------------------------------
 // The pipeline catalog ships canonical stages (Filing → Summons → … → Appeal)
 // per matter type. Firms append their own here — IA, Mediation, Pre-filing

@@ -106,6 +106,8 @@ export function useDeleteDocument() {
     mutationFn: (id: string) => api.delete<void>(`/documents/${id}`),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: ['documents'] });
+      // Its secure links were revoked (migration 0141).
+      void qc.invalidateQueries({ queryKey: ['share-links'] });
       void qc.invalidateQueries({ queryKey: ['dashboard'] });
     },
   });

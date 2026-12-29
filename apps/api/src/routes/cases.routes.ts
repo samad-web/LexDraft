@@ -12,6 +12,7 @@ import {
 import { sendUpcomingHearingReminders, syncCaseFromEcourts } from '../services/case-sync.service';
 import { materializeCaseHearings } from '../services/hearings.service';
 import {
+  attachToExistingCase,
   classifySyncError,
   linkByCaseNumber,
   linkByCnr,
@@ -805,6 +806,52 @@ casesRouter.post(
         res.json({ status: 'choose', candidates: outcome.candidates });
         return;
       }
+      const c = await casesService.get(caseId, firmId);
+      res.json({
+        status: outcome.status,
+        cnr: outcome.cnr,
+        ...(outcome.status === 'pending' ? { message: outcome.reason } : {}),
+        case: c,
+      });
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
+// POST /cases/:id/ecourts/attach — "Add to an existing case" on an eCourts
+// search / lookup result (code review item 25). Gives a case of the firm that
+// has no CNR yet this CNR, then links and syncs it like /ecourts/link. A case
+// already connected to another CNR, or a CNR already on another case, is
+// refused (409 case_has_cnr / duplicate_cnr / duplicate_cnr_deleted).
+const AttachInput = z.object({
+  cnr: z.string().min(16).max(20),
+  court: CourtTier.optional(),
+}).strict();
+
+casesRouter.post(
+  '/:id/ecourts/attach',
+  requireFeature('matter.create'),
+  validate({ params: idParam, body: AttachInput }),
+  withAudit({
+    action: 'case.ecourts_attach',
+    targetType: 'case',
+    payload: (req, body) => ({
+      cnr: (req.body as { cnr?: string }).cnr,
+      court: (req.body as { court?: string }).court ?? null,
+      status: (body as { status?: string } | undefined)?.status ?? null,
+    }),
+  }),
+  async (req, res, next) => {
+    try {
+      const firmId = await firmIdForUser(req.user?.id);
+      if (!firmId) {
+        res.status(422).json({ error: 'No firm attached' });
+        return;
+      }
+      const caseId = strParam(req.params['id']);
+      const body = req.body as z.infer<typeof AttachInput>;
+      const outcome = await attachToExistingCase(caseId, firmId, body.cnr, body.court);
       const c = await casesService.get(caseId, firmId);
       res.json({
         status: outcome.status,

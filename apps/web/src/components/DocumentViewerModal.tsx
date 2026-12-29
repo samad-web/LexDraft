@@ -353,6 +353,7 @@ ${text}`);
         <div style={{ marginTop: 12, paddingTop: 12, borderTop: '1px solid var(--border-subtle)' }}>
           <SecureLinkShare
             disabled={isLoading}
+            documentId={doc.id}
             note={documentNote(doc.name, matter, me).replace('Please find attached', 'Please find')}
             getFile={async () => ({ blob: await readFile(), fileName: data?.fileName || doc.name })}
           />

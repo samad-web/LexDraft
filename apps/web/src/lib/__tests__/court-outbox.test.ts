@@ -73,15 +73,25 @@ describe('court-mode-outbox: kept on the phone, sent later', () => {
     expect(await listOutbox(store)).toEqual([]);
   });
 
-  it('next date = a hearing for that date (+ the note); status follows the date when sent', async () => {
-    await enqueue(store, { kind: 'next-date', caseId: 'A', caseTitle: 'Case A', date: '2099-01-15', time: '10:30', court: 'City Civil Court', purpose: 'Evidence', note: 'Adjourned at respondent’s request' });
+  it('next date = the day in court adjourned to that date (+ the note), as "Adjourned to" does (code review item 2)', async () => {
+    await enqueue(store, { kind: 'next-date', caseId: 'A', caseTitle: 'Case A', date: '2099-01-15', time: '10:30', court: 'City Civil Court', purpose: 'Evidence', note: 'Adjourned at respondent’s request', heardOn: '2099-01-02', hearingId: 'h-today' });
     const { calls, c } = client();
     await flush(store, c);
-    expect(calls.map((x) => x.path)).toEqual(['/api/hearings', '/api/case-notes']);
-    expect(calls[0]!.body).toMatchObject({ caseId: 'A', date: '2099-01-15', status: 'upcoming' });
+    expect(calls.map((x) => x.path)).toEqual(['/api/hearings/next-date', '/api/case-notes']);
+    expect(calls[0]!.body).toMatchObject({ caseId: 'A', to: '2099-01-15', heardOn: '2099-01-02', hearingId: 'h-today', time: '10:30', purpose: 'Evidence', note: 'Adjourned at respondent’s request' });
     expect(new Set(calls.map((x) => x.key)).size).toBe(2);
     expect(hearingStatus('2026-12-02', '2026-12-02')).toBe('today');
     expect(hearingStatus('2026-12-01', '2026-12-02')).toBe('past');
+  });
+
+  it('a next date queued before this change (no day in court) uses the day it was written', async () => {
+    const item = await enqueue(store, { kind: 'next-date', caseId: 'A', caseTitle: 'Case A', date: '2099-01-15', time: '10:30', court: 'Court', purpose: 'Hearing' });
+    const { calls, c } = client();
+    await flush(store, c);
+    const d = new Date(item.createdAt);
+    const day = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    expect(calls[0]!.body).toMatchObject({ caseId: 'A', to: '2099-01-15', heardOn: day });
+    expect(calls[0]!.body).not.toHaveProperty('hearingId');
   });
 
   it('task done = move to Done', async () => {

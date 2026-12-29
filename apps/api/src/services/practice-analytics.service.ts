@@ -90,7 +90,7 @@ interface MatterAggRow {
 }
 
 interface ExpenseAggRow {
-  case_label: string;
+  case_id: string;
   expense_inr: number | string | null;
 }
 
@@ -224,12 +224,15 @@ export const practiceAnalyticsService = {
   /**
    * Profitability-per-matter (light). Joins `cases` to two aggregates:
    *   - invoices linked to the case by `invoices.case_id` (migration 0137);
-   *   - expenses grouped by `cases.title` (matched against `expenses.case_label`).
+   *   - expenses linked to the case by `expenses.case_id` (migration 0089;
+   *     filled from the case name only when it names exactly one case).
    *
    * Invoices used to be matched by client name, so every case of a client
    * showed all of that client's invoices and the per-case figures added up
    * to a multiple of the real revenue. Now an invoice counts on its own case
-   * only; unlinked invoices count on no case.
+   * only; unlinked invoices count on no case. Expenses were matched by case
+   * name, so two cases with the same title each showed both cases' expenses;
+   * now an expense counts on its linked case only (code review item 4).
    *
    * Sorted by netInr ascending (worst first). `since` filters by
    * `cases.created_at` so the query window stays bounded - useful when
@@ -270,24 +273,24 @@ export const practiceAnalyticsService = {
       `,
       sql<ExpenseAggRow[]>`
         select
-          case_label,
+          case_id::text as case_id,
           coalesce(sum(amount_inr), 0)::bigint as expense_inr
         from expenses
         where firm_id = ${firmId}::uuid
-          and case_label <> ''
-        group by case_label
+          and case_id is not null
+        group by case_id
       `,
     ]);
 
-    const expenseByLabel = new Map<string, number>();
+    const expenseByCase = new Map<string, number>();
     for (const r of expenseRows) {
-      expenseByLabel.set(r.case_label, toNum(r.expense_inr));
+      expenseByCase.set(r.case_id, toNum(r.expense_inr));
     }
 
     const matters: ProfitabilityMatter[] = matterRows.map((r) => {
       const invoicedInr = toNum(r.invoiced_inr);
       const paidInr = toNum(r.paid_inr);
-      const expensesInr = expenseByLabel.get(r.title) ?? 0;
+      const expensesInr = expenseByCase.get(String(r.case_id)) ?? 0;
       const netInr = paidInr - expensesInr;
       const marginPct = paidInr > 0 ? Math.round((netInr / paidInr) * 100) : null;
       const lastInvoiceAt = r.last_invoice_at

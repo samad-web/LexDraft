@@ -26,7 +26,9 @@ function decodeHeader(v: string | undefined): string {
 export const shareLinksRouter: Router = Router();
 
 // Body = the file bytes (any type). Name URI-encoded in X-Share-Name, expiry in
-// X-Share-Days (1/7/30), optional password in X-Share-Password (redacted in logs).
+// X-Share-Days (1/7/30), optional password in X-Share-Password (redacted in logs),
+// optional X-Share-Document = the stored document's id, so binning that
+// document revokes the link (migration 0141).
 shareLinksRouter.post(
   '/',
   requireFeature('shared.documents'),
@@ -50,6 +52,7 @@ shareLinksRouter.post(
         contentType: (req.header('content-type') || 'application/octet-stream').split(';')[0]!.trim(),
         days: Number(req.header('x-share-days') || 7),
         password: req.header('x-share-password') || null,
+        documentId: req.header('x-share-document') || null,
       });
       res.status(201).json({ id: link.id, token: link.token, expiresAt: link.expiresAt });
     } catch (err) {
@@ -73,6 +76,7 @@ shareLinksRouter.get('/', requireFeature('shared.documents'), async (req, res, n
       hasPassword: r.has_password,
       expiresAt: r.expires_at,
       revokedAt: r.revoked_at,
+      revokedReason: r.revoked_reason ?? null,
       viewCount: r.view_count,
       lastViewedAt: r.last_viewed_at,
       createdAt: r.created_at,

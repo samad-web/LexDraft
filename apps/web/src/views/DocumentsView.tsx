@@ -7,6 +7,7 @@ import { useNavigate } from 'react-router-dom';
 import { Icon, EmptyState, ErrorState } from '@lexdraft/ui';
 import { FAB } from '@/components/FAB';
 import { useBinnedDocuments, useDeleteDocument, useDocuments, useRestoreDocument } from '@/hooks/useDocuments';
+import { BIN_REVOKES_LINKS } from '@/lib/share-link';
 import { DocumentsBin } from '@/components/DocumentsBin';
 import { useDeleteDraft } from '@/hooks/useDrafts';
 import type { DocumentRecord } from '@lexdraft/types';
@@ -107,7 +108,7 @@ export function DocumentsView() {
       title: `Delete ${isDraft ? 'draft' : 'document'}?`,
       message: isDraft
         ? `"${d.name}" will be permanently removed from your saved drafts. The AI quota credit isn't refunded.`
-        : `"${d.name}" will move to the Bin, where you can restore it for 30 days.${d.draftId ? ' Its editable draft is deleted.' : ''}`,
+        : `"${d.name}" will move to the Bin, where you can restore it for 30 days.${d.draftId ? ' Its editable draft is deleted.' : ''}${d.hasFile ? BIN_REVOKES_LINKS : ''}`,
       confirmLabel: isDraft ? 'Delete' : 'Move to Bin',
       danger: true,
     });

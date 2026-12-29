@@ -39,3 +39,12 @@ export function invoicesForMatter(
   }
   return { mine, unlinkedElsewhere };
 }
+
+/**
+ * The expenses of one case: the ones linked to it by caseId only (code review
+ * item 4). The case name is not used: when two cases share a title the 0089
+ * trigger leaves the expense unlinked, and matching by name showed it on both.
+ */
+export function expensesForMatter<T extends { caseId?: string | null }>(expenses: T[], caseId: string): T[] {
+  return expenses.filter((e) => !!e.caseId && e.caseId === caseId);
+}

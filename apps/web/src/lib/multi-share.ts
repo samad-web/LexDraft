@@ -87,7 +87,7 @@ export function prepareLinks(items: ShareItem[], days: ShareDays, password: stri
   const problem = shareProblem(items, 'link', password);
   if (problem) return Promise.reject(new Error(problem));
   return eachOrStop(items, async (it) => {
-    const l = await link(await getBlob(it.id), it.fileName, days, password ?? undefined);
+    const l = await link(await getBlob(it.id), it.fileName, days, password ?? undefined, it.id);
     return { name: it.name, url: l.url, expiresAt: l.expiresAt };
   });
 }

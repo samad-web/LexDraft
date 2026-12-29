@@ -12,7 +12,10 @@ import type { SavedDraft } from '@lexdraft/types';
 
 export type OutboxOp =
   | { kind: 'note'; caseId: string; body: string }
-  | { kind: 'next-date'; caseId: string; caseTitle: string; date: string; time: string; court: string; purpose: string; note?: string }
+  /** `heardOn`: the phone's date when it was written (the day in court);
+   *  `hearingId`: that day's hearing, when the saved case has it. Items queued
+   *  before these existed fall back to the day they were created. */
+  | { kind: 'next-date'; caseId: string; caseTitle: string; date: string; time: string; court: string; purpose: string; note?: string; heardOn?: string; hearingId?: string }
   | { kind: 'reminder'; caseId: string; title: string; remindAt: string; note?: string }
   | { kind: 'task-done'; caseId: string; taskId: string; title: string }
   | { kind: 'file'; caseId: string; caseTitle: string; name: string; mime: string; size: number; blobId: string }
@@ -85,9 +88,16 @@ async function send(item: OutboxItem, client: AxiosInstance, store: CourtStore):
       await post('n', '/case-notes', { caseId: op.caseId, body: op.body });
       return;
     case 'next-date':
-      // Status follows the date as of sending (the server checks they agree), so a
-      // next date written in court and sent days later is still accepted.
-      await post('h', '/hearings', { case: op.caseTitle, caseId: op.caseId, date: op.date, time: op.time, court: op.court, purpose: op.purpose, status: hearingStatus(op.date, localDay()) });
+      // Recorded as an adjournment of that day's hearing, as "Adjourned to"
+      // does (code review item 2): the hearing is marked adjourned, the next
+      // one added, the case's next date moved and the diary written. The
+      // server accepts a next date that has passed by the time it is sent.
+      await post('a', '/hearings/next-date', {
+        caseId: op.caseId, to: op.date, heardOn: op.heardOn ?? localDay(new Date(item.createdAt)),
+        ...(op.hearingId ? { hearingId: op.hearingId } : {}),
+        time: op.time, court: op.court, purpose: op.purpose,
+        ...(op.note ? { note: op.note } : {}),
+      });
       if (op.note) await post('n', '/case-notes', { caseId: op.caseId, body: op.note });
       return;
     case 'reminder':

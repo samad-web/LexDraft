@@ -43,6 +43,14 @@ describe('Secure share link (web)', () => {
     expect(h.posts[0]!.headers).not.toHaveProperty('X-Share-Password');
   });
 
+  it('names the stored document, so binning it revokes the link (code review item 3)', async () => {
+    await createShareLink(new Blob(['x']), 'a.pdf', 7, undefined, '7d1f6a2e-0000-4000-8000-000000000001');
+    expect(h.posts[0]!.headers['X-Share-Document']).toBe('7d1f6a2e-0000-4000-8000-000000000001');
+    h.posts.length = 0;
+    await createShareLink(new Blob(['x']), 'draft.pdf', 7);
+    expect(h.posts[0]!.headers).not.toHaveProperty('X-Share-Document');
+  });
+
   it('WhatsApp note carries the link and expiry, never the password', () => {
     const note = linkNote('Dear Sir/Madam,', 'https://x/s/abc', '2026-11-23T10:00:00.000Z', true);
     expect(note).toContain('https://x/s/abc');

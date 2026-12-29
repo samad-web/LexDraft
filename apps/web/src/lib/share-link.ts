@@ -17,6 +17,8 @@ export interface SharedLink {
   hasPassword: boolean;
   expiresAt: string;
   revokedAt: string | null;
+  /** 'document_binned' when the document it was made from went to the Bin. */
+  revokedReason?: string | null;
   viewCount: number;
   lastViewedAt: string | null;
   createdAt: string;
@@ -24,7 +26,14 @@ export interface SharedLink {
 
 export const shareUrl = (token: string, origin = publicOrigin()) => `${origin}/s#${token}`;
 
-export async function createShareLink(file: Blob, fileName: string, days: ShareDays, password?: string) {
+/** Added to the "move to the Bin" confirmation of a document with a file:
+ *  binning revokes its secure links (each holds its own copy of the file, so
+ *  they can't be paused and brought back on restore). */
+export const BIN_REVOKES_LINKS = ' Any secure links sent for it stop working, and restoring it does not bring them back.';
+
+/** `documentId`: the stored document the file came from, so moving that
+ *  document to the Bin revokes the link. */
+export async function createShareLink(file: Blob, fileName: string, days: ShareDays, password?: string, documentId?: string) {
   try {
     const res = await apiClient.post<{ id: string; token: string; expiresAt: string }>('/api/share-links', file, {
       headers: {
@@ -32,6 +41,7 @@ export async function createShareLink(file: Blob, fileName: string, days: ShareD
         'X-Share-Name': encodeURIComponent(fileName),
         'X-Share-Days': String(days),
         ...(password ? { 'X-Share-Password': password } : {}),
+        ...(documentId ? { 'X-Share-Document': documentId } : {}),
       },
     });
     return { ...res.data, url: shareUrl(res.data.token) };

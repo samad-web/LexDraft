@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Invoice } from '@lexdraft/types';
-import { invoicesForMatter } from '../matter-match';
+import { expensesForMatter, invoicesForMatter } from '../matter-match';
 
 const inv = (id: string, client: string, caseId: string | null): Invoice => ({
   id, invoiceNo: id, client, amountInr: 1000, issuedDate: '2026-12-01', dueDate: '2026-12-31',
@@ -30,5 +30,18 @@ describe("a case page's invoices", () => {
   it("never shows another case's invoice, or another client's", () => {
     const r = invoicesForMatter(list, { id: 'case-c', client: 'Other Client' }, 1);
     expect(r.mine.map((i) => i.id)).toEqual(['someone-else']);
+  });
+});
+
+describe("a case page's expenses (code review item 4)", () => {
+  it('counts only expenses linked to the case, never by matching the case name', () => {
+    const list = [
+      { id: 'linked-here', caseId: 'case-a', caseLabel: 'Rao v. State' },
+      { id: 'linked-other', caseId: 'case-b', caseLabel: 'Rao v. State' },
+      // Two cases are called "Rao v. State", so this one was left unlinked.
+      { id: 'same-name-unlinked', caseId: null, caseLabel: 'Rao v. State' },
+    ];
+    expect(expensesForMatter(list, 'case-a').map((e) => e.id)).toEqual(['linked-here']);
+    expect(expensesForMatter(list, 'case-b').map((e) => e.id)).toEqual(['linked-other']);
   });
 });

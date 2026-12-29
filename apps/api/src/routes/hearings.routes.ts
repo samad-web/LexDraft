@@ -210,6 +210,42 @@ hearingsRouter.post(
   },
 );
 
+// Court Mode's "Next date" (code review item 2): records the day's hearing as
+// adjourned to the next date, like "Adjourned to" above. Sent by the phone's
+// outbox with an Idempotency-Key, possibly days after it was written, so a
+// passed next date is still accepted and a repeat changes nothing.
+const NextDateInput = z.object({
+  caseId: z.string().uuid(),
+  to: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Expected date in YYYY-MM-DD format'),
+  heardOn: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Expected date in YYYY-MM-DD format'),
+  hearingId: z.string().uuid().optional(),
+  time: z.string().regex(/^\d{1,2}:\d{2}$/).optional(),
+  court: z.string().max(200).optional(),
+  purpose: z.string().max(200).optional(),
+  note: z.string().max(5000).optional(),
+});
+
+hearingsRouter.post(
+  '/next-date',
+  requireFeature('matter.create'),
+  validate({ body: NextDateInput }),
+  withAudit({
+    action: 'hearing.update',
+    targetType: 'hearing',
+    targetId: (_req, body) => (body as { hearing?: { id?: string } | null } | undefined)?.hearing?.id
+      ?? (body as { next?: { id?: string } | null } | undefined)?.next?.id ?? null,
+  }),
+  async (req, res, next) => {
+    try {
+      const firmId = await firmIdForUser(req.user?.id);
+      const { caseId, ...input } = req.body as z.infer<typeof NextDateInput>;
+      res.json(await hearingsService.recordNextDate(caseId, input, firmId));
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
 // Hand a single hearing to a colleague (or clear with userId=null). The
 // service enforces who may reassign (firm head, the matter lead, or the
 // current assignee), so the route only needs the matter feature gate.

@@ -1498,7 +1498,7 @@ export type AuditAction =
   | 'platform.ai.resumed'
   | 'platform.ai_spend.settings'
   // Tenant-scoped CRUD audit actions.
-  | 'case.create'      | 'case.update'      | 'case.delete' | 'case.restore' | 'case.transition' | 'case.sync_from_ecourts'
+  | 'case.create'      | 'case.update'      | 'case.delete' | 'case.restore' | 'case.transition' | 'case.sync_from_ecourts' | 'case.ecourts_attach'
   | 'case.pipeline.node.add'  | 'case.pipeline.node.update'  | 'case.pipeline.node.delete'
   | 'case.pipeline.edge.add'  | 'case.pipeline.edge.update'  | 'case.pipeline.edge.delete'
   | 'case.application.create' | 'case.application.update'    | 'case.application.delete'

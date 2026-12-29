@@ -12,11 +12,13 @@ import {
 
 /** "Send secure link on WhatsApp": the client gets a link that expires, can be
  *  revoked and can need a password, instead of the file (features/secure-share-link.md). */
-export function SecureLinkShare({ getFile, note, disabled }: {
+export function SecureLinkShare({ getFile, note, disabled, documentId }: {
   /** Produces the file at click time (draft PDF, stored document...). */
   getFile: () => Promise<{ blob: Blob; fileName: string }>;
   note: string;
   disabled?: boolean;
+  /** The stored document being shared: binning it revokes the link. */
+  documentId?: string;
 }) {
   const showToast = useUIStore((s) => s.showToast);
   const [days, setDays] = useState<ShareDays>(7);
@@ -35,7 +37,7 @@ export function SecureLinkShare({ getFile, note, disabled }: {
     setBusy(true);
     try {
       const { blob, fileName } = await getFile();
-      const link = await createShareLink(blob, fileName, days, lock.on ? lock.password : undefined);
+      const link = await createShareLink(blob, fileName, days, lock.on ? lock.password : undefined, documentId);
       setMade({ url: link.url, password: lock.on ? lock.password : null });
       void qc.invalidateQueries({ queryKey: ['share-links'] });
       openWhatsAppText(linkNote(note, link.url, link.expiresAt, lock.on));
@@ -127,7 +129,9 @@ export function SharedLinksModal({ open, onClose }: { open: boolean; onClose: ()
                   <td style={{ padding: 6, overflowWrap: 'anywhere' }}>{l.fileName}{l.hasPassword ? ' · password' : ''}</td>
                   <td style={{ padding: 6 }}>{l.viewCount === 0 ? 'Not yet' : `${l.viewCount}× · last ${fmt(l.lastViewedAt!)}`}</td>
                   <td style={{ padding: 6 }}>
-                    {st === 'active' ? `Until ${fmt(l.expiresAt)}` : st === 'revoked' ? 'Cancelled' : 'Expired'}
+                    {st === 'active' ? `Until ${fmt(l.expiresAt)}`
+                      : st === 'revoked' ? (l.revokedReason === 'document_binned' ? 'Cancelled: document moved to the Bin' : 'Cancelled')
+                      : 'Expired'}
                   </td>
                   <td style={{ padding: 6, textAlign: 'right' }}>
                     {st === 'active' && (

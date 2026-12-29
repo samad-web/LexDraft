@@ -54,13 +54,15 @@ describe('Share selected files on WhatsApp', () => {
   });
 
   it('links mode makes one password link per file with the same password', async () => {
-    const link = vi.fn(async (_b: Blob, name: string, _days: number, _pw?: string) => ({ id: name, token: 't', url: `https://x/s#${name}`, expiresAt: '2026-11-23T10:00:00.000Z' }));
+    const link = vi.fn(async (_b: Blob, name: string, _days: number, _pw?: string, _doc?: string) => ({ id: name, token: 't', url: `https://x/s#${name}`, expiresAt: '2026-11-23T10:00:00.000Z' }));
     const out = await prepareLinks([pdf('a'), docx('b')], 7, '482913', { getBlob: async (id) => blob(id), link });
     expect(link).toHaveBeenCalledTimes(2);
     for (const call of link.mock.calls) {
       expect(call[2]).toBe(7);
       expect(call[3]).toBe('482913');
     }
+    // Each link names its document, so binning the document revokes it.
+    expect(link.mock.calls.map((c) => c[4])).toEqual(['a', 'b']);
     expect(out.map((l) => l.url)).toEqual(['https://x/s#a.pdf', 'https://x/s#b.docx']);
   });
 

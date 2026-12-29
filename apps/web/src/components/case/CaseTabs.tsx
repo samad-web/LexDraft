@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router-dom';
-import { belongsToMatter, invoicesForMatter } from '@/lib/matter-match';
+import { belongsToMatter, expensesForMatter, invoicesForMatter } from '@/lib/matter-match';
 import { EmptyState, Icon } from '@lexdraft/ui';
 import { useState, type ReactNode } from 'react';
 import type { MatterTimelineEvent, Task } from '@lexdraft/types';
@@ -18,8 +18,9 @@ import { AdjournHearingModal, type AdjournTarget } from '@/components/AdjournHea
 // The matter-scoped tabs of CaseDetailView: Hearings, Filings, Tasks &
 // Deadlines, Billing. Each reads existing firm-wide data and narrows it to this
 // matter. Tasks, limitations and expenses carry `caseId` (migration 0089);
-// rows without one (unmatched, or DB not yet migrated) fall back to the old
-// title / CNR text match. Invoices carry `caseId` (migration 0137); see
+// tasks and limitations without one fall back to the old title / CNR text
+// match. Expenses count by `caseId` only (expensesForMatter), as in the
+// profitability report. Invoices carry `caseId` (migration 0137); see
 // invoicesForMatter for the ones without it.
 // Styles: .cs-* in styles/chambers/case.css.
 // =============================================================================
@@ -290,8 +291,7 @@ export function CaseBillingTab({ caseId, title, client }: { caseId: string; titl
   const { mine: clientInvoices, unlinkedElsewhere } = invoicesForMatter(
     invoices.data ?? [], { id: caseId, client }, clientCaseCount,
   );
-  const matterExpenses = (expenses.data ?? []).filter((e) =>
-    belongsToMatter({ caseId: e.caseId, label: e.caseLabel }, { id: caseId, title }));
+  const matterExpenses = expensesForMatter(expenses.data ?? [], caseId);
   const outstanding = clientInvoices.filter((i) => i.status !== 'paid').reduce((s, i) => s + i.amountInr, 0);
   const unbilled = matterExpenses.filter((e) => e.billable && e.status !== 'billed').reduce((s, e) => s + e.amountInr, 0);
   const spent = matterExpenses.reduce((s, e) => s + e.amountInr, 0);

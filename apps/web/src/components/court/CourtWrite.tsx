@@ -44,7 +44,15 @@ export async function write(op: OutboxOp): Promise<void> {
   void sendWaiting();
 }
 
-export function CourtWrite({ caseId, caseTitle, court }: { caseId: string; caseTitle: string; court: string }) {
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export function CourtWrite({ caseId, caseTitle, court, hearings = [] }: {
+  caseId: string;
+  caseTitle: string;
+  court: string;
+  /** The saved case's hearings: today's is the one a next date adjourns. */
+  hearings?: Array<{ id: string; date: string }>;
+}) {
   const qc = useQueryClient();
   const offline = useNet((s) => s.status === 'offline');
   const items = useCaseOutbox(caseId);
@@ -70,8 +78,15 @@ export function CourtWrite({ caseId, caseTitle, court }: { caseId: string; caseT
   const submit = (e: FormEvent) => {
     e.preventDefault();
     if (form === 'next-date') {
-      if (!f.date || f.date < localDay()) { setError('Pick the next date (today or later).'); return; }
-      void save({ kind: 'next-date', caseId, caseTitle, date: f.date, time: f.time || '10:30', court: court || 'Court', purpose: f.purpose.trim() || 'Hearing', ...(f.text.trim() ? { note: f.text.trim() } : {}) });
+      const today = localDay();
+      if (!f.date || f.date < today) { setError('Pick the next date (today or later).'); return; }
+      // Today's hearing is marked adjourned to this date when it is sent.
+      const heard = hearings.find((h) => h.date === today && UUID.test(h.id));
+      void save({
+        kind: 'next-date', caseId, caseTitle, date: f.date, time: f.time || '10:30', court: court || 'Court',
+        purpose: f.purpose.trim() || 'Hearing', heardOn: today, ...(heard ? { hearingId: heard.id } : {}),
+        ...(f.text.trim() ? { note: f.text.trim() } : {}),
+      });
     } else if (form === 'note') {
       if (!f.text.trim()) { setError('Write the note first.'); return; }
       void save({ kind: 'note', caseId, body: f.text.trim() });
@@ -184,6 +199,7 @@ export function CourtWrite({ caseId, caseTitle, court }: { caseId: string; caseT
               <label className="col" style={{ gap: 4 }}><span className="body-sm">Next date</span><input className="input" type="date" required value={f.date} min={localDay()} onChange={set('date')} /></label>
               <label className="col" style={{ gap: 4 }}><span className="body-sm">Time</span><input className="input" type="time" value={f.time} onChange={set('time')} /></label>
               <label className="col" style={{ gap: 4 }}><span className="body-sm">Purpose</span><input className="input" value={f.purpose} onChange={set('purpose')} placeholder="Evidence, Arguments…" /></label>
+              <p className="body-sm muted" style={{ margin: 0 }}>Today’s hearing is recorded as adjourned to this date, the case’s next date moves, and it goes in the case diary.</p>
             </>
           )}
           {form === 'reminder' && (

@@ -334,7 +334,8 @@ function ProfitabilityTab() {
 
           <p className="fm-footnote">
             Each invoice counts on the case it is linked to; invoices not linked to a
-            case are left out. Expenses are matched by case name.
+            case are left out. Expenses count the same way: only on the case they
+            are linked to.
           </p>
         </>
       )}

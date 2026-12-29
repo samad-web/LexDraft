@@ -13,6 +13,7 @@ import { useCases } from '@/hooks/useCases';
 import { useUIStore } from '@/store/ui';
 import { EcourtsWebSearchPanel } from '@/components/ecourts/EcourtsWebSearchPanel';
 import { NewHearingModal } from '@/components/NewHearingModal';
+import { AttachToCaseModal } from '@/components/ecourts/AttachToCaseModal';
 import { EMPTY_SCOPE, useEcourtsCourtStore } from '@/store/ecourtsCourt';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { AppSearchScreen } from '@/components/ecourts/app/AppSearchScreen';
@@ -626,6 +627,7 @@ function CaseCard({ h, court, onAdded, onBack, embedded }: { h: EcourtsCaseHisto
   const { data: myCases } = useCases();
   const inMyCases = myCases?.find((c) => (c.cnr ?? '').trim().toUpperCase() === h.cino.toUpperCase());
   const [added, setAdded] = useState(false);
+  const [attachOpen, setAttachOpen] = useState(false);
   // One LiveBusinessInline instance per case; the Daily Status purpose and
   // every hearing row trigger the same one.
   const liveBusinessRef = useRef<LiveBusinessInlineHandle>(null);
@@ -667,9 +669,17 @@ function CaseCard({ h, court, onAdded, onBack, embedded }: { h: EcourtsCaseHisto
               <Icon name="check" size={14} /> In {t(L.myCases, 'My Cases')} · Open
             </button>
           ) : (
-            <button type="button" className="btn btn-primary" onClick={() => { void handleAdd(); }} disabled={addToCases.isPending || added}>
-              {added ? <><Icon name="check" size={14} /> Added</> : addToCases.isPending ? <>Adding…</> : <>{t(L.addCase, 'Add Case')} <Icon name="plus" size={14} /></>}
-            </button>
+            <>
+              <button type="button" className="btn btn-primary" onClick={() => { void handleAdd(); }} disabled={addToCases.isPending || added}>
+                {added ? <><Icon name="check" size={14} /> Added</> : addToCases.isPending ? <>Adding…</> : <>{t(L.addCase, 'Add Case')} <Icon name="plus" size={14} /></>}
+              </button>
+              {!added ? (
+                <button type="button" className="btn" onClick={() => setAttachOpen(true)} disabled={addToCases.isPending}
+                  title="This case is already in DifAi without a CNR: give it this CNR instead of making a new case">
+                  Add to an existing case
+                </button>
+              ) : null}
+            </>
           )}
           {added || inMyCases ? (
             <button type="button" className="btn" onClick={() => setHearingOpen(true)} title="Add a hearing, deadline or reminder for this matter">
@@ -812,6 +822,16 @@ function CaseCard({ h, court, onAdded, onBack, embedded }: { h: EcourtsCaseHisto
         defaultCase={inMyCases?.title || caseTitle}
         defaultCourt={h.court_name}
       />
+      {!embedded ? (
+        <AttachToCaseModal
+          open={attachOpen}
+          onClose={() => setAttachOpen(false)}
+          cnr={h.cino}
+          court={court}
+          resultTitle={caseTitle}
+          onAttached={() => { setAdded(true); onAdded?.(); }}
+        />
+      ) : null}
     </div>
   );
 }

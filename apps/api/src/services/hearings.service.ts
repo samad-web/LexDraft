@@ -162,8 +162,8 @@ export async function advanceCaseNextHearing(tx: Tx, caseId: string, date: strin
 /**
  * Adds a hearing for a case on `date` unless the case already has one that
  * day (any source), the case is deleted / in another firm, or the date is
- * past. Returns the new row's id, or null when nothing was added. Does not
- * touch cases.next_hearing (see advanceCaseNextHearing).
+ * past (unless allowPast). Returns the new row's id, or null when nothing
+ * was added. Does not touch cases.next_hearing (see advanceCaseNextHearing).
  */
 export async function addHearingOnDate(tx: Tx, input: {
   firmId: string;
@@ -177,6 +177,9 @@ export async function addHearingOnDate(tx: Tx, input: {
    *  the eCourts sync, which only replaces 'ecourts' / 'next-date' rows. */
   source: 'diary' | 'manual';
   diaryEntryId?: string | null;
+  /** Add it even when the date has passed (a Court Mode next date sent from
+   *  the phone days later); it is stored with status 'past'. */
+  allowPast?: boolean;
 }): Promise<string | null> {
   const rows = await tx<Array<{ id: string }>>`
     insert into hearings (case_id, firm_id, case_label, hearing_time, court, purpose, status,
@@ -186,7 +189,9 @@ export async function addHearingOnDate(tx: Tx, input: {
            coalesce(nullif(trim(${input.time ?? ''}), ''), '10:30'),
            coalesce(nullif(trim(${input.court ?? ''}), ''), c.court, ''),
            coalesce(nullif(trim(${input.purpose ?? ''}), ''), nullif(trim(c.stage), ''), 'Hearing'),
-           (case when ${input.date}::date = current_date then 'today' else 'upcoming' end)::hearing_status,
+           (case when ${input.date}::date = current_date then 'today'
+                 when ${input.date}::date < current_date then 'past'
+                 else 'upcoming' end)::hearing_status,
            ${input.date}::date,
            nullif(trim(${input.judge ?? ''}), ''),
            ${input.source},
@@ -195,7 +200,7 @@ export async function addHearingOnDate(tx: Tx, input: {
     where c.id = ${input.caseId}::uuid
       and c.firm_id = ${input.firmId}::uuid
       and c.deleted_at is null
-      and ${input.date}::date >= current_date
+      and (${input.allowPast ?? false} or ${input.date}::date >= current_date)
       and not exists (
         select 1 from hearings h where h.case_id = c.id and h.hearing_date = ${input.date}::date
       )
@@ -312,6 +317,74 @@ async function ensureCaseId(
     throw Object.assign(new Error('Could not create matter for this hearing'), { status: 500 });
   }
   return created.id;
+}
+
+type AdjournRow = HearingDateRow & { case_id: string; cnr: string | null; title: string; today_iso: string };
+
+/** The case's live (not adjourned) hearing on a day, if any. */
+async function hearingOn(tx: Tx, caseId: string, date: string): Promise<CalendarHearing | null> {
+  const [next] = await tx<HearingDateRow[]>`
+    select id, case_id, case_label, hearing_time, court, purpose, status,
+           hearing_date, judge, outcome, adjourned_to, outcome_note
+    from hearings
+    where case_id = ${caseId}::uuid and hearing_date = ${date}::date
+      and outcome is distinct from 'adjourned'
+    order by created_at
+    limit 1
+  `;
+  return next ? fromDateRow(next) : null;
+}
+
+/**
+ * The "Adjourned to" write, on a hearing row already locked by the caller:
+ * mark it adjourned, add the hearing on the new date, move the case's next
+ * date, and log the diary entry. Shared by the "Adjourned to" action and
+ * Court Mode's next date. The caller checks the dates.
+ */
+async function adjournLocked(
+  tx: Tx,
+  firmId: string,
+  h: AdjournRow,
+  input: { to: string; reason?: string; time?: string; court?: string; purpose?: string },
+  opts: { allowPast?: boolean } = {},
+): Promise<{ hearing: CalendarHearing; next: CalendarHearing | null }> {
+  const reason = (input.reason ?? '').trim().slice(0, 500);
+  const heardOn = h.hearing_date ? dateOnly(h.hearing_date) : null;
+  const [marked] = await tx<HearingDateRow[]>`
+    update hearings set
+      outcome      = 'adjourned',
+      adjourned_to = ${input.to}::date,
+      outcome_note = ${reason || null},
+      source       = case when source in ('ecourts', 'next-date') then 'manual' else source end
+    where id = ${h.id}::uuid
+    returning id, case_id, case_label, hearing_time, court, purpose, status,
+              hearing_date, judge, outcome, adjourned_to, outcome_note
+  `;
+
+  await addHearingOnDate(tx, {
+    firmId, caseId: h.case_id, date: input.to,
+    time: input.time || h.hearing_time,
+    court: input.court?.trim() || h.court,
+    purpose: input.purpose?.trim() || h.purpose,
+    judge: h.judge,
+    source: 'manual',
+    allowPast: opts.allowPast,
+  });
+  await advanceCaseNextHearing(tx, h.case_id, input.to, heardOn ?? h.today_iso);
+
+  // The record on the case: a diary entry for the day of the hearing.
+  const cnr = (h.cnr ?? '').trim();
+  await tx`
+    insert into diary_entries
+      (firm_id, case_id, entry_date, entry_time, kind, case_label, cnr, detail, forum, bench, next_hearing_date)
+    values
+      (${firmId}::uuid, ${h.case_id}::uuid, ${heardOn ?? h.today_iso}::date, ${h.hearing_time ?? ''}, 'hearing',
+       ${h.title || h.case_label}, ${cnr.startsWith('TEMP-') ? '' : cnr},
+       ${`Adjourned to ${prettyDate(input.to)}${reason ? `. Reason: ${reason}` : ''}`},
+       ${h.court ?? ''}, ${h.judge ?? ''}, ${input.to}::date)
+  `;
+
+  return { hearing: fromDateRow(marked!), next: await hearingOn(tx, h.case_id, input.to) };
 }
 
 /**
@@ -677,14 +750,11 @@ export const hearingsService = {
     }
     const sql = db();
     if (!sql) throw Object.assign(new Error('Database not configured'), { status: 503 });
-    const reason = (input.reason ?? '').trim().slice(0, 500);
     return sql.begin(async (tx) => {
-      const [h] = await tx<Array<HearingDateRow & { case_id: string; cnr: string | null; title: string; past: boolean; today_iso: string }>>`
+      const [h] = await tx<AdjournRow[]>`
         select h.id, h.case_id, h.case_label, h.hearing_time, h.court, h.purpose, h.status,
                h.hearing_date, h.judge, h.outcome, h.adjourned_to, h.outcome_note,
-               c.cnr, c.title,
-               ${input.to}::date < current_date as past,
-               to_char(current_date, 'YYYY-MM-DD') as today_iso
+               c.cnr, c.title, to_char(current_date, 'YYYY-MM-DD') as today_iso
         from hearings h
         join cases c on c.id = h.case_id and c.deleted_at is null
         where h.id = ${id}::uuid and c.firm_id = ${firmId}::uuid
@@ -699,50 +769,84 @@ export const hearingsService = {
       if (heardOn && input.to <= heardOn) {
         throw Object.assign(new Error('The new date must be after the hearing date'), { status: 400 });
       }
-      if (h.past) {
+      if (input.to < h.today_iso) {
         throw Object.assign(new Error('The new date must be today or later'), { status: 400 });
       }
+      return adjournLocked(tx, firmId, h, input);
+    });
+  },
 
-      const [marked] = await tx<HearingDateRow[]>`
-        update hearings set
-          outcome      = 'adjourned',
-          adjourned_to = ${input.to}::date,
-          outcome_note = ${reason || null},
-          source       = case when source in ('ecourts', 'next-date') then 'manual' else source end
-        where id = ${id}::uuid
-        returning id, case_id, case_label, hearing_time, court, purpose, status,
-                  hearing_date, judge, outcome, adjourned_to, outcome_note
+  /**
+   * Court Mode's "Next date" (code review item 2): the advocate, in court,
+   * enters the next date for a case - often with no signal, so the phone's
+   * outbox sends it later, possibly days later. The hearing of the day in
+   * court (`heardOn`, the phone's date when it was written; or `hearingId`)
+   * is recorded as adjourned to that date, exactly as the "Adjourned to"
+   * action does (adjournLocked). Safe to send again:
+   *  - already adjourned to the same date: nothing changes ('already');
+   *  - no hearing that day, already adjourned to another date, or a next date
+   *    not after that day: the hearing on the next date is just added, as
+   *    Court Mode did before ('added').
+   * A next date that has passed by the time it is sent is still recorded.
+   */
+  async recordNextDate(
+    caseId: string,
+    input: {
+      to: string; heardOn: string; hearingId?: string | null;
+      time?: string; court?: string; purpose?: string; note?: string;
+    },
+    firmId: string | null,
+  ): Promise<{ mode: 'adjourned' | 'already' | 'added'; hearing: CalendarHearing | null; next: CalendarHearing | null }> {
+    if (!firmId) {
+      throw Object.assign(new Error('No firm attached - cannot update hearing'), { status: 422 });
+    }
+    const sql = db();
+    if (!sql) throw Object.assign(new Error('Database not configured'), { status: 503 });
+    const reason = (input.note ?? '').trim().slice(0, 500);
+    return sql.begin(async (tx) => {
+      const [c] = await tx<Array<{ id: string }>>`
+        select id from cases
+        where id::text = ${caseId} and firm_id = ${firmId}::uuid and deleted_at is null
       `;
+      if (!c) throw Object.assign(new Error('Case not found'), { status: 404 });
 
-      await addHearingOnDate(tx, {
-        firmId, caseId: h.case_id, date: input.to,
-        time: input.time || h.hearing_time, court: h.court, purpose: h.purpose, judge: h.judge,
-        source: 'manual',
-      });
-      await advanceCaseNextHearing(tx, h.case_id, input.to, heardOn ?? h.today_iso);
-
-      // The record on the case: a diary entry for the day of the hearing.
-      const cnr = (h.cnr ?? '').trim();
-      await tx`
-        insert into diary_entries
-          (firm_id, case_id, entry_date, entry_time, kind, case_label, cnr, detail, forum, bench, next_hearing_date)
-        values
-          (${firmId}::uuid, ${h.case_id}::uuid, ${heardOn ?? h.today_iso}::date, ${h.hearing_time ?? ''}, 'hearing',
-           ${h.title || h.case_label}, ${cnr.startsWith('TEMP-') ? '' : cnr},
-           ${`Adjourned to ${prettyDate(input.to)}${reason ? `. Reason: ${reason}` : ''}`},
-           ${h.court ?? ''}, ${h.judge ?? ''}, ${input.to}::date)
-      `;
-
-      const [next] = await tx<HearingDateRow[]>`
-        select id, case_id, case_label, hearing_time, court, purpose, status,
-               hearing_date, judge, outcome, adjourned_to, outcome_note
-        from hearings
-        where case_id = ${h.case_id}::uuid and hearing_date = ${input.to}::date
-          and outcome is distinct from 'adjourned'
-        order by created_at
+      // The hearing the advocate was in court for: the one named, else the
+      // case's hearing on that day (one not yet adjourned first).
+      const hearingId = input.hearingId ?? null;
+      const [h] = await tx<AdjournRow[]>`
+        select h.id, h.case_id, h.case_label, h.hearing_time, h.court, h.purpose, h.status,
+               h.hearing_date, h.judge, h.outcome, h.adjourned_to, h.outcome_note,
+               c.cnr, c.title, to_char(current_date, 'YYYY-MM-DD') as today_iso
+        from hearings h
+        join cases c on c.id = h.case_id
+        where h.case_id = ${c.id}::uuid
+          and ((${hearingId}::uuid is not null and h.id = ${hearingId}::uuid)
+               or h.hearing_date = ${input.heardOn}::date)
+        order by (h.id = ${hearingId}::uuid) desc nulls last,
+                 (h.outcome is not distinct from 'adjourned'),
+                 h.created_at
         limit 1
+        for update of h
       `;
-      return { hearing: fromDateRow(marked!), next: next ? fromDateRow(next) : null };
+      const heardOn = h?.hearing_date ? dateOnly(h.hearing_date) : null;
+      if (h && h.outcome !== 'adjourned' && (!heardOn || input.to > heardOn)) {
+        // The next hearing keeps this hearing's court (Court Mode only knows
+        // the case's court, or the placeholder 'Court').
+        const r = await adjournLocked(tx, firmId, h, {
+          to: input.to, reason, time: input.time, purpose: input.purpose,
+        }, { allowPast: true });
+        return { mode: 'adjourned' as const, ...r };
+      }
+      if (h && h.outcome === 'adjourned' && h.adjourned_to && dateOnly(h.adjourned_to) === input.to) {
+        return { mode: 'already' as const, hearing: fromDateRow(h), next: await hearingOn(tx, c.id, input.to) };
+      }
+      await addHearingOnDate(tx, {
+        firmId, caseId: c.id, date: input.to,
+        time: input.time, court: input.court, purpose: input.purpose,
+        source: 'manual', allowPast: true,
+      });
+      await advanceCaseNextHearing(tx, c.id, input.to, input.heardOn);
+      return { mode: 'added' as const, hearing: null, next: await hearingOn(tx, c.id, input.to) };
     });
   },
 };

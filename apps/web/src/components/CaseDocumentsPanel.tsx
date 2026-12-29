@@ -15,6 +15,7 @@ import { NewDocumentModal } from './NewDocumentModal';
 import { Gate } from './Gate';
 import { MultiShareDialog } from './MultiShareDialog';
 import { MAX_SHARE_FILES, type ShareItem } from '@/lib/multi-share';
+import { BIN_REVOKES_LINKS } from '@/lib/share-link';
 import { belongsToMatter } from '@/lib/matter-match';
 
 interface Props {
@@ -71,7 +72,7 @@ export function CaseDocumentsPanel({ matterTitle, matterId }: Props) {
   const handleDelete = (doc: DocumentRecord) => {
     if (!doc.id) return;
     const ok = window.confirm(
-      `Delete "${doc.name}"? It moves to the Bin in Documents, where you can restore it for 30 days.${doc.draftId ? ' Its editable draft is deleted.' : ''}`,
+      `Delete "${doc.name}"? It moves to the Bin in Documents, where you can restore it for 30 days.${doc.draftId ? ' Its editable draft is deleted.' : ''}${doc.hasFile ? BIN_REVOKES_LINKS : ''}`,
     );
     if (!ok) return;
     setDeletingId(doc.id);

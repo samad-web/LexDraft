@@ -404,16 +404,28 @@ export const documentsService = {
 
   /** Move a document to the Bin (migration 0139). Every read leaves binned
    *  rows out; the stored file stays until it is deleted forever (purge) or
-   *  the 30-day sweep (purgeExpired) removes it. Returns false if there is no
-   *  live document with this id in the caller's firm. */
+   *  the 30-day sweep (purgeExpired) removes it. Its secure links are revoked.
+   *  Returns false if there is no live document with this id in the caller's
+   *  firm. */
   async remove(id: string, firmId: string | null): Promise<boolean> {
     if (!firmId) return false;
     const sql = db();
     if (sql) {
+      // The same statement revokes the secure links made from this document
+      // (migration 0141): each holds its own copy of the file, so they would
+      // otherwise keep opening until they expired. Not undone by restore.
       const binned = await sql<Array<{ id: string }>>`
-        update documents set deleted_at = now()
-        where id::text = ${id} and firm_id = ${firmId}::uuid and deleted_at is null
-        returning id
+        with binned as (
+          update documents set deleted_at = now()
+          where id::text = ${id} and firm_id = ${firmId}::uuid and deleted_at is null
+          returning id, firm_id
+        ), revoked as (
+          update share_links s set revoked_at = now(), revoked_reason = 'document_binned'
+          from binned b
+          where s.document_id = b.id and s.firm_id = b.firm_id and s.revoked_at is null
+          returning s.id
+        )
+        select id::text as id from binned
       `;
       return binned.length > 0;
     }
