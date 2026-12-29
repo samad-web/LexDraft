@@ -10,7 +10,8 @@ import { ConflictError, NotFoundError } from '../lib/errors';
  */
 
 export type DemoType = 'contact' | 'schedule';
-export const DEMO_STATUSES = ['new', 'contacted', 'demoed', 'won', 'lost'] as const;
+// 'missed': a booked call nobody answered (nurture v2: fires DEMO_MISSED, migration 0146 frees the slot).
+export const DEMO_STATUSES = ['new', 'contacted', 'demoed', 'won', 'lost', 'missed'] as const;
 export type DemoStatus = (typeof DEMO_STATUSES)[number];
 
 /** One row of the admin "Demo requests" list. */
@@ -188,7 +189,7 @@ export const demoRequestsService = {
       throw err;
     });
     if (!rows[0]) throw new NotFoundError('Demo request not found');
-    salesHooks.demoStatus(id, status); // Demo done / Contacted on the lead (sales-pipeline.md)
+    salesHooks.demoStatus(id, status); // Demo done / Contacted / Missed on the lead (sales-pipeline.md)
     return fromAdminRow(rows[0]);
   },
 };

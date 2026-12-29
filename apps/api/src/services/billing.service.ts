@@ -558,6 +558,8 @@ export const billingService = {
       firmId: u.firm_id, userId: u.user_id, kind: 'checkout_started', plan, cycle,
       amountPaise: amount, providerRef: order.id,
     });
+    // Nurture v2: "payment pending" reminder if it is not paid (never for the ₹1 test order).
+    if (!realTest) salesHooks.checkoutStarted(u.user_id, { orderId: order.id, planName: PLANS[plan].name, amountPaise: amount });
     return { checkoutUrl: `${env.webPublicBaseUrl.replace(/\/$/, '')}/api/billing/pay/${order.id}` };
   },
 

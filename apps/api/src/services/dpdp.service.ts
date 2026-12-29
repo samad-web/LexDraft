@@ -25,6 +25,7 @@ import type { AuditAction, AuditTargetType } from '@lexdraft/types';
 import { db } from '../db/client';
 import { logger } from '../logger';
 import { auditService } from './audit.service';
+import { salesHooks } from './sales/pipeline.service';
 import { firmIdForUser, invalidateTenantCache } from './tenant';
 import { NotFoundError, ConflictError, UnprocessableEntityError } from '../lib/errors';
 import { decryptField } from '../lib/field-crypto';
@@ -47,6 +48,9 @@ interface ConsentRow {
   user_agent: string | null;
   created_at: Date;
 }
+
+/** consent_log.consent_type of the WhatsApp tips and updates choice. */
+export const WHATSAPP_UPDATES_CONSENT = 'whatsapp_updates';
 
 function consentRowToRecord(r: ConsentRow): ConsentRecord {
   return {
@@ -447,6 +451,9 @@ export const dpdpService = {
       returning id, user_id, firm_id, consent_type, consent_version, granted, ip, user_agent, created_at
     `;
     const record = consentRowToRecord(row!);
+    // WhatsApp tips and updates (whatsapp-nurture-v2.md): copied to the user's
+    // sales lead, and a yes recorded on Wasi. Fire-and-forget: never fails this.
+    if (input.consentType === WHATSAPP_UPDATES_CONSENT) salesHooks.whatsappConsent(input.userId, input.granted, 'settings');
 
     // Resolve the actor's email for the audit row. We do this AFTER the
     // ledger write so the consent record itself is durable even if the
