@@ -11,6 +11,10 @@ vi.stubGlobal('localStorage', { getItem: () => null, setItem: () => undefined, r
 import { getStore, cleanup, type CourtStore } from '../court/store';
 import { discard, enqueue, flush, hearingStatus, listOutbox, retry, useOutbox } from '../court/outbox';
 import { bannerText } from '../../components/OfflineBanner';
+import { useAuthStore } from '../../store/auth';
+import type { User } from '@lexdraft/types';
+
+const signIn = (id: string, token: string) => useAuthStore.getState().setSession({ id, email: `${id}@example.com`, name: id } as unknown as User, token);
 
 type Call = { path: string; body: unknown; key?: string };
 function client(behaviour: (c: Call) => unknown = () => ({ id: 'srv-1', uploadUrl: 'https://store/put', storageKey: 'k1' })) {
@@ -33,6 +37,64 @@ beforeEach(async () => {
   store = (await getStore())!;
   await store.clearAll();
   useOutbox.setState({ pending: 0, failed: 0, lastSent: 0 });
+  signIn('u1', 'tok-u1');
+});
+
+describe('court-mode-outbox: only with the writer\'s own sign-in (review 2026-12-29)', () => {
+  it('each item records who wrote it', async () => {
+    const item = await enqueue(store, { kind: 'note', caseId: 'A', body: 'x' });
+    expect(item.ownerId).toBe('u1');
+  });
+
+  it('another person signed in: the first person\'s notes are never sent with their sign-in', async () => {
+    await enqueue(store, { kind: 'note', caseId: 'A', body: 'written by u1' });
+    signIn('u2', 'tok-u2');
+    const { calls, c } = client();
+    expect(await flush(store, c)).toBe(0);
+    expect(calls).toEqual([]);
+  });
+
+  it('signed out (or someone else signed in) while sending: stops at once', async () => {
+    await enqueue(store, { kind: 'note', caseId: 'A', body: 'one' });
+    await enqueue(store, { kind: 'note', caseId: 'A', body: 'two' });
+    const { calls, c } = client(() => { useAuthStore.getState().clear(); return { id: 'x' }; });
+    expect(await flush(store, c)).toBe(1);
+    expect(calls).toHaveLength(1);
+    expect((await listOutbox(store)).map((i) => (i.op as { body: string }).body)).toEqual(['two']);
+  });
+
+  it('the sign-in changes between the steps of one item: the next step is not sent with the new sign-in', async () => {
+    await enqueue(store, { kind: 'next-date', caseId: 'A', date: '2027-01-15', note: 'Written arguments' } as never);
+    const { calls, c } = client(() => { signIn('u2', 'tok-u2'); return { id: 'x' }; });
+    expect(await flush(store, c)).toBe(0);
+    expect(calls).toHaveLength(1); // the note step never went out under u2
+    expect((await listOutbox(store))[0]?.state).toBe('waiting');
+  });
+
+  it('an item saved before owners were recorded goes only to the phone\'s owner', async () => {
+    await store.put({ key: 'setting:owner', kind: 'setting', caseId: null, value: 'u1' });
+    await store.put({ key: 'outbox:old', kind: 'outbox', caseId: 'A', value: { id: 'old', op: { kind: 'note', caseId: 'A', body: 'old' }, createdAt: 1, state: 'waiting' } });
+    signIn('u2', 'tok-u2');
+    const { calls, c } = client();
+    expect(await flush(store, c)).toBe(0);
+    expect(calls).toEqual([]);
+  });
+
+  it('the same person\'s token renewed while sending: everything still goes', async () => {
+    await enqueue(store, { kind: 'note', caseId: 'A', body: 'one' });
+    await enqueue(store, { kind: 'note', caseId: 'A', body: 'two' });
+    const { calls, c } = client(() => { useAuthStore.getState().renewToken('tok-u1-renewed'); return { id: 'x' }; });
+    expect(await flush(store, c)).toBe(2);
+    expect(calls).toHaveLength(2);
+  });
+
+  it('nobody signed in: nothing is sent', async () => {
+    await enqueue(store, { kind: 'note', caseId: 'A', body: 'x' });
+    useAuthStore.getState().clear();
+    const { calls, c } = client();
+    expect(await flush(store, c)).toBe(0);
+    expect(calls).toEqual([]);
+  });
 });
 
 describe('court-mode-outbox: kept on the phone, sent later', () => {

@@ -29,7 +29,8 @@ afterAll(() => new Promise<void>((r) => server.close(() => r())));
 
 describe('POST /session/renew', () => {
   it('returns a fresh token with the same identity and a new expiry', async () => {
-    const old = jwt.sign({ sub, email: 'a@example.com', role: 'advocate', isSuperadmin: false, mfaVerifiedAt: 1700000000, iat: Math.floor(Date.now() / 1000) - 5 * 86400 }, env.JWT_SECRET, { expiresIn: '7d' });
+    const signedInAt = Math.floor(Date.now() / 1000) - 5 * 86400;
+    const old = jwt.sign({ sub, email: 'a@example.com', role: 'advocate', isSuperadmin: false, mfaVerifiedAt: 1700000000, iat: signedInAt }, env.JWT_SECRET, { expiresIn: '7d' });
     const res = await renew(old);
     expect(res.status).toBe(200);
     const { token } = (await res.json()) as { token: string };
@@ -39,6 +40,22 @@ describe('POST /session/renew', () => {
     expect(c.mfaVerifiedAt).toBe(1700000000);
     expect(c.exp! - c.iat!).toBeGreaterThan(6 * 86400);
     expect(c.iat!).toBeGreaterThanOrEqual(Math.floor(Date.now() / 1000) - 5);
+    // The first sign-in time is carried over, so renewals can't run forever.
+    expect(c.authTime).toBe(signedInAt);
+    const again = (await (await renew(token)).json()) as { token: string };
+    expect((jwt.verify(again.token, env.JWT_SECRET) as jwt.JwtPayload).authTime).toBe(c.authTime);
+  });
+
+  it('stops renewing 30 days after the sign-in (the advocate signs in again)', async () => {
+    const res = await renew(sign({ authTime: Math.floor(Date.now() / 1000) - 31 * 86400 }));
+    expect(res.status).toBe(403);
+    expect(((await res.json()) as { code: string }).code).toBe('renew_limit');
+    expect((await renew(sign({ authTime: Math.floor(Date.now() / 1000) - 29 * 86400 }))).status).toBe(200);
+  });
+
+  it('an expired token says so with a code the app reads', async () => {
+    const res = await renew(sign({}, -10));
+    expect(((await res.json()) as { code: string }).code).toBe('session_expired');
   });
 
   it('refuses an expired token and no token (the app signs in again)', async () => {
@@ -48,6 +65,13 @@ describe('POST /session/renew', () => {
 
   it('never renews an admin impersonation session', async () => {
     const res = await renew(sign({ actAs: { adminId: 'x', adminEmail: 'admin@example.com' } }, '30m'));
+    expect(res.status).toBe(403);
+  });
+});
+
+describe('POST /session/renew: admin console', () => {
+  it('does not renew a superadmin session (fixed 7 days)', async () => {
+    const res = await renew(sign({ isSuperadmin: true }));
     expect(res.status).toBe(403);
   });
 });

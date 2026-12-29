@@ -16,6 +16,7 @@ describe('handwriting helpers', () => {
     const d = new Date(2026, 11, 29, 10, 5);
     expect(pictureName(d, 0, 1)).toBe('Handwritten note 29-12-2026 10.05.png');
     expect(pictureName(d, 1, 3)).toBe('Handwritten note 29-12-2026 10.05 (2).png');
+    expect(pictureName(d, 0, 1, 'image/jpeg')).toBe('Handwritten note 29-12-2026 10.05.jpg'); // a photo
   });
   it('explains [unclear] marks, nothing when there are none', () => {
     expect(unclearNote(0)).toBe('');

@@ -13,6 +13,7 @@ Hold the saved cases, documents and offline writes on the phone, unreadable to a
 - **Nightly cleanup** (owner approved, replacing the full end-of-day wipe): on start and on the first activity after midnight, delete every case not listed today or tomorrow, not "Keep for court", and with no limitation date within 7 days, plus its documents. Unsent outbox items are never deleted.
 - **Sign-out, 401/402 session clear, or a different user** → everything deleted (auth store subscription, the app-lock pattern), unsent outbox included. An "unsent changes" warning shows before a manual sign-out.
   - **Changed 2026-12-29 (court-mode-offline-checks-2026-12-29.md, awaiting owner):** a session that ran out (401, lapsed plan) keeps unsent outbox items, AI requests, their photos and settings for the same person's next sign-in; saved cases and files are removed. Manual sign-out, an account turned off, or another user still delete everything.
+  - **Round 2, 2026-12-29 (owner: "no need to sign in again in court"):** a 401 `session_expired` no longer signs the advocate out at all: user, saved cases and outbox stay (`signInAgain` bar); the keep-only-unsent rule above now applies only to a lapsed plan (402). Outbox items carry `ownerId` and are only ever sent with that person's sign-in.
 - `navigator.storage.persist()` on web. Settings → Court Mode shows space used + "Clear offline data".
 
 ## Impact map

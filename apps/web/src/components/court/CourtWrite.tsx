@@ -129,12 +129,30 @@ export function CourtWrite({ caseId, caseTitle, court, hearings = [] }: {
   const savePictures = async (pictures: Blob[]) => {
     const st = await storeOrThrow();
     const now = new Date();
-    for (const [i, b] of pictures.entries()) {
-      const blobId = `pending-file:${caseId}:${now.getTime()}-${i}`;
-      await st.putBlob({ id: blobId, caseIds: [], mime: b.type || 'image/png' }, new Uint8Array(await b.arrayBuffer()));
-      await write({ kind: 'file', caseId, caseTitle, name: pictureName(now, i, pictures.length), mime: b.type || 'image/png', size: b.size, blobId });
+    // All pictures are put on the phone first; if one can't be (phone full),
+    // none is queued, so trying again never files a page twice (review 2026-12-29).
+    const ids = pictures.map((_, i) => `pending-file:${caseId}:${now.getTime()}-${i}`);
+    const put: string[] = [];
+    try {
+      for (const [i, b] of pictures.entries()) {
+        await st.putBlob({ id: ids[i]!, caseIds: [], mime: b.type || 'image/png' }, new Uint8Array(await b.arrayBuffer()));
+        put.push(ids[i]!);
+      }
+    } catch (err) {
+      await st.removeBlobs(put).catch(() => undefined);
+      throw err;
     }
-    await refresh();
+    let queued = 0;
+    try {
+      for (const [i, b] of pictures.entries()) {
+        const mime = b.type || 'image/png';
+        await write({ kind: 'file', caseId, caseTitle, name: pictureName(now, i, pictures.length, mime), mime, size: b.size, blobId: ids[i]! });
+        queued += 1;
+      }
+    } finally {
+      if (queued < ids.length) await st.removeBlobs(ids.slice(queued)).catch(() => undefined); // never left behind unqueued
+      await refresh();
+    }
   };
   const saveReadNote = async (text: string) => {
     setError(null);

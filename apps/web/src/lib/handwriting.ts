@@ -12,7 +12,12 @@ export const EXPORT_W = 1240;
 export const EXPORT_ASPECT = 1.3;
 /** Longest side for photos sent to the reader (Claude scales larger ones down anyway). */
 export const PHOTO_MAX_SIDE = 2000;
-export const MAX_SEND_BYTES = 4.5 * 1024 * 1024; // under the 5 MB per-image limit
+/** Claude takes images up to 5 MB measured on the base64 text (4/3 of the
+ *  file), so one page stays under 3.6 MB as a file (4.8 MB as base64). */
+export const MAX_SEND_BYTES = 3.6 * 1024 * 1024;
+/** The server takes 16 MB of JSON per request: all pages together stay under
+ *  10.5 MB as files (14 MB as base64). */
+export const MAX_TOTAL_BYTES = 10.5 * 1024 * 1024;
 
 /** "2 words could not be read…" line shown above the text. */
 export function unclearNote(n: number): string {
@@ -30,20 +35,26 @@ function canvasBlob(c: HTMLCanvasElement, type: string, quality?: number): Promi
   return new Promise((ok, fail) => c.toBlob((b) => (b ? ok(b) : fail(new Error('Could not save the page.'))), type, quality));
 }
 
-/** A sheet as a PNG (white background, ink only); a photo scaled down as JPEG. */
-export async function exportPage(p: PadPage): Promise<Blob> {
+/** A sheet as a PNG (white background, ink only); a photo scaled down as JPEG,
+ *  smaller and smaller until it fits `maxBytes`. */
+export async function exportPage(p: PadPage, maxBytes = MAX_SEND_BYTES): Promise<Blob> {
   const c = document.createElement('canvas');
   const ctx = c.getContext('2d');
   if (!ctx) throw new Error('This device cannot save drawings.');
   if (p.photo) {
     const bmp = await createImageBitmap(p.photo);
-    const { w, h } = fitWithin(bmp.width, bmp.height);
-    c.width = w; c.height = h;
-    ctx.drawImage(bmp, 0, 0, w, h);
-    bmp.close?.();
-    for (const q of [0.85, 0.7, 0.55]) {
-      const b = await canvasBlob(c, 'image/jpeg', q);
-      if (b.size <= MAX_SEND_BYTES) return b;
+    try {
+      for (const side of [PHOTO_MAX_SIDE, 1500, 1100]) {
+        const { w, h } = fitWithin(bmp.width, bmp.height, side);
+        c.width = w; c.height = h;
+        ctx.drawImage(bmp, 0, 0, w, h);
+        for (const q of [0.85, 0.7, 0.55]) {
+          const b = await canvasBlob(c, 'image/jpeg', q);
+          if (b.size <= maxBytes) return b;
+        }
+      }
+    } finally {
+      bmp.close?.();
     }
     throw new Error('That photo is too large. Take it again a little further away.');
   }
@@ -72,11 +83,17 @@ export async function blobToBase64(b: Blob): Promise<string> {
 
 export type ReadPage = { mime: 'image/png' | 'image/jpeg' | 'image/webp'; dataBase64: string };
 
+/** One page at a time (memory on older iPads), each within its share of the
+ *  request size. */
 export async function pagesToRead(pages: PadPage[]): Promise<ReadPage[]> {
-  return Promise.all(pages.map(async (p) => {
-    const b = await exportPage(p);
-    return { mime: (b.type === 'image/jpeg' ? 'image/jpeg' : 'image/png') as ReadPage['mime'], dataBase64: await blobToBase64(b) };
-  }));
+  const each = Math.min(MAX_SEND_BYTES, Math.floor(MAX_TOTAL_BYTES / Math.max(1, pages.length)));
+  const out: ReadPage[] = [];
+  for (const p of pages) {
+    const b = await exportPage(p, each);
+    if (b.size > each) throw new Error('These pages are too large to read together. Read fewer pages at a time.');
+    out.push({ mime: (b.type === 'image/jpeg' ? 'image/jpeg' : 'image/png') as ReadPage['mime'], dataBase64: await blobToBase64(b) });
+  }
+  return out;
 }
 
 export interface ReadResult { text: string; unclear: number; pages: number; credits: number }
@@ -85,9 +102,9 @@ export function readHandwriting(pages: ReadPage[], hint?: string): Promise<ReadR
   return api.post<ReadResult>('/handwriting/read', { pages, ...(hint ? { hint: hint.slice(0, 500) } : {}) });
 }
 
-/** "Handwritten note 29-12-2026 10.42 (2).png" */
-export function pictureName(d: Date, index: number, count: number): string {
+/** "Handwritten note 29-12-2026 10.42 (2).png" (".jpg" for a photo). */
+export function pictureName(d: Date, index: number, count: number, mime = 'image/png'): string {
   const p = (n: number) => String(n).padStart(2, '0');
   const stamp = `${p(d.getDate())}-${p(d.getMonth() + 1)}-${d.getFullYear()} ${p(d.getHours())}.${p(d.getMinutes())}`;
-  return `Handwritten note ${stamp}${count > 1 ? ` (${index + 1})` : ''}.png`;
+  return `Handwritten note ${stamp}${count > 1 ? ` (${index + 1})` : ''}.${mime === 'image/jpeg' ? 'jpg' : 'png'}`;
 }

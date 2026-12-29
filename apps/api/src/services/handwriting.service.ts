@@ -49,9 +49,10 @@ Write out exactly what is written, nothing more:
 - Keep the advocate's own words, spelling of names and abbreviations (PW1, Ex.P3, u/s, r/w, O.39 R.1, CC No., IA, CMP). Do not expand, correct, summarise or add anything.
 - Keep the language as written: English, Tamil, Hindi or a mix. Do not translate.
 - Keep the layout: one line per written line, lists as lists, headings as their own lines. Notes written in columns (date | event, document | page, witness | point) become a table, one row per line, written as "| a | b |" with the first row as headings when there is one.
-- Arrows and connectors become words in brackets only where the meaning is plain, e.g. "(→ next date)".
+- A drawn arrow is written as →. Add no words of your own.
 - Crossed-out words are left out.
-- If a word, name, number, date, amount or section cannot be read with confidence, write [unclear] in its place, or [unclear: best reading] when you have a likely reading. Never guess a name, date, amount, case number or section number.
+- A name, date, amount, number, case number or section number that cannot be read with full confidence is written as [unclear], with no guess. Never guess these.
+- Any other word that cannot be read with confidence is written as [unclear], or as [unclear: likely word] when one reading is clearly most likely.
 - A page with no writing: reply with an empty line.
 
 Reply with the transcription only: no introduction, no comments, no code fences. Separate pages with a line containing only "---".`;
@@ -63,7 +64,9 @@ export function countUnclear(text: string): number {
 
 /** The model sometimes wraps the answer in a fence despite the instruction. */
 export function cleanTranscript(text: string): string {
-  return text.replace(/^\s*```[a-z]*\s*\n?/i, '').replace(/\n?```\s*$/i, '').trim();
+  const t = text.replace(/^\s*```[a-z]*\s*\n?/i, '').replace(/\n?```\s*$/i, '').trim();
+  // Only page separators (blank pages): nothing was read, so nothing is charged.
+  return /^(?:\s*-{3,}\s*)*$/.test(t) ? '' : t;
 }
 
 function blocksFor(pages: HandwritingPage[]): Anthropic.Beta.Messages.BetaContentBlockParam[] {
@@ -82,7 +85,7 @@ export const handwritingService = {
     if (pages.length > HANDWRITING_MAX_PAGES) throw new HandwritingReadError(`At most ${HANDWRITING_MAX_PAGES} pages at a time.`);
     const model = env.ANTHROPIC_MODEL;
     const ask = `Transcribe the handwritten ${pages.length === 1 ? 'page' : `${pages.length} pages`} above.`
-      + (input.hint ? `\nContext (do not copy it into the transcription; use it only to read names and terms): ${input.hint.slice(0, 500)}` : '');
+      + (input.hint ? `\nContext: ${input.hint.slice(0, 500)}\nUse the context only to recognise a name or term that is written clearly on the page. Never put a name or term from the context into the transcription unless it is written there.` : '');
     const blocks = blocksFor(pages);
 
     let text: string;

@@ -93,6 +93,15 @@ describe('court-mode-app-install: website offline copy (sw.js)', () => {
     expect(await res!.text()).toBe('APP v1');
   });
 
+  it('the sign-in page opens from the saved app too, so it can say what works offline', async () => {
+    const routes: Record<string, Route> = { '/app-version.json': manifest('aaa111', ['index.html']), '/index.html': page('APP v1') };
+    const h = harness(routes);
+    await h.dispatch('install');
+    routes['/auth'] = new TypeError('Failed to fetch');
+    expect(await (await h.navigate('/auth'))!.text()).toBe('APP v1');
+    expect(await h.navigate('/authors')).toBeUndefined();
+  });
+
   it('lag: no answer in 5 s opens the saved app instead of spinning', async () => {
     const routes: Record<string, Route> = { '/app-version.json': manifest('aaa111', ['index.html']), '/index.html': page('APP v1') };
     const h = harness(routes);

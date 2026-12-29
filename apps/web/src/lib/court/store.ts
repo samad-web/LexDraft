@@ -2,6 +2,7 @@
 // rules for removing them (nightly cleanup, sign-out, another user).
 import { Capacitor } from '@capacitor/core';
 import { useAuthStore } from '@/store/auth';
+import { isOffline } from '@/lib/connectivity';
 import type { CourtStore } from './store-types';
 
 export type { CourtStore, StoredRecord, BlobMeta } from './store-types';
@@ -14,7 +15,7 @@ export interface CaseMeta {
 }
 
 export const LIMITATION_DAYS = 7;
-const OWNER_KEY = 'setting:owner';
+export const OWNER_KEY = 'setting:owner';
 const CLEANUP_KEY = 'setting:last-cleanup';
 /** When cases were last saved for court (written by prepare.ts). */
 export const STATUS_KEY = 'prep:status';
@@ -116,6 +117,22 @@ let started = false;
 
 /** Wire-up for main.tsx: wipe on sign-out / forced sign-out / another user,
  *  and the nightly cleanup on start and on the first use after midnight. */
+/** Read from the phone instead of the server: no signal, or a sign-in that
+ *  ran out (the server would refuse; court-offline 2026-12-29). */
+export const savedOnly = (): boolean => isOffline() || useAuthStore.getState().signInAgain;
+
+/** A sign-in that ran out keeps saved cases readable for 7 days, then only
+ *  unsent work stays (privacy: a phone left unused; review 2026-12-29). */
+export const SIGN_IN_AGAIN_KEEP_MS = 7 * 86_400_000;
+export function staleSignIn(s: { signInAgain: boolean; signInAgainAt: number | null }, now = Date.now()): boolean {
+  return s.signInAgain && !!s.signInAgainAt && now - s.signInAgainAt > SIGN_IN_AGAIN_KEEP_MS;
+}
+async function dropStaleCases(): Promise<void> {
+  if (!staleSignIn(useAuthStore.getState())) return;
+  const st = await getStore();
+  if (st) await keepOnlyUnsent(st);
+}
+
 export function initCourtStore(): void {
   if (started) return;
   started = true;
@@ -127,9 +144,8 @@ export function initCourtStore(): void {
   });
   const user = useAuthStore.getState().user;
   if (user?.id) void getStore().then((st) => st && ensureOwner(st, user.id));
-  void cleanupIfNewDay().catch(() => undefined);
-  document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible') void cleanupIfNewDay().catch(() => undefined);
-  });
-  setInterval(() => { void cleanupIfNewDay().catch(() => undefined); }, 10 * 60_000);
+  const tidy = () => { void cleanupIfNewDay().catch(() => undefined); void dropStaleCases().catch(() => undefined); };
+  tidy();
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') tidy(); });
+  setInterval(tidy, 10 * 60_000);
 }

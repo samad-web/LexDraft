@@ -26,7 +26,8 @@ export const HandwritingBody = z.object({
   pages: z.array(z.object({
     mime: z.enum(HANDWRITING_MEDIA),
     dataBase64: z.string().min(16).refine(
-      (b) => Buffer.byteLength(b, 'base64') <= HANDWRITING_MAX_PAGE_BYTES,
+      // Claude's 5 MB image limit is measured on the base64 text itself.
+      (b) => b.length <= HANDWRITING_MAX_PAGE_BYTES,
       'each page must be at most 5 MB',
     ),
   })).min(1).max(HANDWRITING_MAX_PAGES),

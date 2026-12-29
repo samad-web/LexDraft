@@ -19,7 +19,8 @@ import { SectionTabs } from '@/components/shell/SectionTabs';
 import { KeyboardShortcuts } from '@/components/KeyboardShortcuts';
 import { OfflineBanner } from '@/components/OfflineBanner';
 import { UpdateReadyBanner } from '@/components/UpdateReadyBanner';
-import { OfflineGate } from '@/components/OfflineGate';
+import { AutoCourtSwitch, OfflineGate } from '@/components/OfflineGate';
+import { OfflineSignInNote, SignInAgainBanner } from '@/components/SignInAgainBanner';
 import { SharedDraftRoute } from '@/components/SharedDraftRoute';
 import { AiRequestsBar } from '@/components/court/AiRequests';
 import { SuperadminBanner } from '@/components/shell/SuperadminBanner';
@@ -162,6 +163,7 @@ function NotFoundView() {
 export function App() {
   const user = useAuthStore((s) => s.user);
   const actAs = useAuthStore((s) => s.actAs);
+  const signInAgain = useAuthStore((s) => s.signInAgain);
   const refreshUser = useAuthStore((s) => s.refreshUser);
   const location = useLocation();
   const navigate = useNavigate();
@@ -208,7 +210,7 @@ export function App() {
   const meQuery = useQuery({
     queryKey: ['me'],
     queryFn: () => api.get<User>('/me'),
-    enabled: !!user,
+    enabled: !!user && !signInAgain, // a sign-in that ran out: nothing to refresh until the next one
     staleTime: 60_000,
   });
   useEffect(() => {
@@ -216,7 +218,8 @@ export function App() {
   }, [meQuery.data, refreshUser]);
 
   // iPhone app: agree to the AI providers before anything else (App Store 5.1.2(i)).
-  const aiConsent = useAiConsentState(user?.id, !user || !!user.isSuperadmin || !!actAs);
+  // Not asked while the sign-in has run out: no AI can run then, and Court Mode must open.
+  const aiConsent = useAiConsentState(user?.id, !user || !!user.isSuperadmin || !!actAs || signInAgain);
 
   const isPublic =
     location.pathname === '/' ||
@@ -242,6 +245,7 @@ export function App() {
   if (isPublic) {
     return (
       <>
+        {location.pathname.startsWith('/auth') && <OfflineSignInNote />}
         <Suspense fallback={pageFallback}>
           <Routes>
             {/* The marketing page is for the website; the Android app opens
@@ -381,6 +385,8 @@ export function App() {
         <div className="main">
           {/* Banners sit over the content column, so the sidebar runs full height. */}
           <OfflineBanner />
+          <SignInAgainBanner />
+          <AutoCourtSwitch />
           <UpdateReadyBanner />
           <AiRequestsBar />
           <ImpersonationBanner />

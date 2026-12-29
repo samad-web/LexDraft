@@ -28,17 +28,20 @@ export function renewDue(token: string, now = Date.now()): boolean {
 }
 
 let running: Promise<void> | null = null;
+/** The token the server would not renew (30 days since the sign-in): no more asking with it. */
+let limitReached: string | null = null;
 
 export function renewSessionIfDue(): Promise<void> {
   if (running) return running;
-  const { token, actAs } = useAuthStore.getState();
-  if (!token || actAs || isOffline() || !renewDue(token)) return Promise.resolve();
+  const { token, actAs, signInAgain } = useAuthStore.getState();
+  if (!token || actAs || signInAgain || isOffline() || token === limitReached || !renewDue(token)) return Promise.resolve();
   running = (async () => {
     try {
       const r = await api.post<{ token?: string }>('/session/renew');
       // Only if the same session is still there (no sign-out meanwhile).
       if (r?.token && useAuthStore.getState().token === token) useAuthStore.getState().renewToken(r.token);
-    } catch {
+    } catch (err) {
+      if ((err as { response?: { status?: number } })?.response?.status === 403) limitReached = token;
       // No signal or server busy: try again next time. A 401 is handled by api.ts.
     } finally {
       running = null;

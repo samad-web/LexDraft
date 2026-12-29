@@ -34,6 +34,15 @@ interface AuthState {
   endedBy: 'expired' | null;
   /** session-renew: a fresh token for the same session (keeps user + impersonation state). */
   renewToken: (token: string) => void;
+  /** court-offline (owner 2026-12-29): the server said the sign-in ran out,
+   *  but the advocate stays in DifAi. Court Mode, saved cases and offline
+   *  writing keep working; pages that need the server ask to sign in again.
+   *  Cleared by the next sign-in (same person keeps everything, another
+   *  person's sign-in wipes the phone) or by signing out. */
+  signInAgain: boolean;
+  /** When the bar first showed (ms), for removing saved cases after 7 days. */
+  signInAgainAt: number | null;
+  markSignInAgain: () => void;
 }
 
 /** Decode a JWT payload without verification - for surfacing the actAs claim to the UI. */
@@ -59,23 +68,36 @@ export const useAuthStore = create<AuthState>()(
       actAs: null,
       previousSession: null,
       endedBy: null,
-      setSession: (user, token) => set({ user, token, actAs: decodeActAs(token), previousSession: null, endedBy: null }),
-      renewToken: (token) => set((state) => (state.token ? { ...state, token } : state)),
+      signInAgain: false,
+      signInAgainAt: null,
+      setSession: (user, token) => set({ user, token, actAs: decodeActAs(token), previousSession: null, endedBy: null, signInAgain: false, signInAgainAt: null }),
+      // No write when nothing changes: a stale tab must not save its old token
+      // over a sign-in made in another tab.
+      markSignInAgain: () => { const st = get(); if (st.user && !st.signInAgain) set({ signInAgain: true, signInAgainAt: Date.now() }); },
+      renewToken: (token) => { if (get().token) set({ token }); },
       refreshUser: (user) => set((state) => state.user ? { ...state, user } : state),
       startImpersonation: (target, token, actAs) => {
         const current = get();
         const prior = current.user && current.token
           ? { user: current.user, token: current.token }
           : null;
-        set({ user: target, token, actAs, previousSession: prior });
+        set({ user: target, token, actAs, previousSession: prior, signInAgain: false, signInAgainAt: null, endedBy: null });
       },
       endImpersonation: () => {
         const prior = get().previousSession;
         if (prior) set({ user: prior.user, token: prior.token, actAs: null, previousSession: null });
         else set({ actAs: null, previousSession: null });
       },
-      clear: (reason) => set({ user: null, token: null, actAs: null, previousSession: null, endedBy: reason ?? null }),
+      clear: (reason) => set({ user: null, token: null, actAs: null, previousSession: null, endedBy: reason ?? null, signInAgain: false, signInAgainAt: null }),
     }),
     { name: 'lexdraft-auth' },
   ),
 );
+
+// Several tabs (website): a sign-in, sign-out or renewal in one tab is picked
+// up by the others, so a stale tab never writes an old session back.
+if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+  window.addEventListener('storage', (e) => {
+    if (e.key === 'lexdraft-auth') void useAuthStore.persist.rehydrate();
+  });
+}

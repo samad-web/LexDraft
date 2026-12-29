@@ -28,3 +28,35 @@ Test notes: vite preview sends `Vary: Origin`, which stops the service worker's 
 
 ## Tests
 API session-renew (3). Web: session-renew (3), court-store keepOnlyUnsent + 401 wiring (2 new, 1 renamed), court-outbox 401 stays waiting (1).
+
+## Round 2 (owner 2026-12-29: "offline → Court Mode by itself; no sign-in again in court; add every offline feature"; then "validate with multiple agents and fix")
+1. **Court Mode by itself** (components/OfflineGate.tsx `AutoCourtSwitch`): the moment the signal goes, or the server says the sign-in ran out, DifAi moves to Court Mode from any page that needs the server, with a toast saying why. Never from a page with work in progress (typing, drawing on a canvas, dictation, a dropped/picked file, an open dialog); there the "You're offline" popup offers Court Mode. Signal steady again → "Back to <page>"; a page chosen that way is not switched away from again for 5 min (weak signal flips). Replaces the 15 s opening rule.
+2. **A sign-in that ran out never signs the advocate out** (store/auth.ts `signInAgain`, lib/api.ts): only a 401 with `code: 'session_expired'` (requireAuth's missing/invalid/expired token) counts; other 401s (wrong MFA code, share password) are left to the caller; late answers sent with an older token are ignored. User, saved cases and outbox stay; a bar says "Your sign-in ran out. Court Mode and saved cases still work. N changes will send after you sign in." with Sign in again (online only). Server pages say "Sign in again to open this page"; formats and the limitation calculator read the phone's copy (`savedOnly()`); saving runs, sending and renewal pause until the next sign-in, which sends what waited. Superadmin, impersonation, onboarding and terms screens still sign out as before. `account_inactive` still deletes everything.
+3. **Sign-in page with no signal** (SignInAgainBanner.tsx `OfflineSignInNote`, sw.js now also serves /auth from the saved copy): checks the signal on open; offline, the form is replaced by "You're offline": signed in before → "You don't need to sign in to use Court Mode" + Open Court Mode; never signed in → "Signing in needs internet the first time on this device".
+4. Court Mode shortcuts add Formats; the offline popup lists everything that works offline.
+
+### Review by 3 agents (sign-in/security, navigation, handwriting) — fixed
+- Renewal capped at 30 days from the sign-in (`authTime` claim carried through renewals; 403 `renew_limit`, then the token runs out within 7 days); /session/renew re-checks the account and answers 503, never a token, when the database can't.
+- Outbox items carry `ownerId`; flush stops if the signed-in person or token changes and never sends another person's item.
+- Outbox order kept for writes in the same millisecond (`nextCreatedAt`; was a flaky test and a real ordering bug).
+- Multi-tab: other tabs pick up sign-in/out (storage event → rehydrate); no-op writes removed.
+- iPhone AI-consent check no longer blocks Court Mode offline or with an expired sign-in.
+- Escape closes only the top dialog (components/Modal.tsx stack).
+- Handwriting: one pointer per stroke (palm/second finger ignored; Pencil replaces a palm line), photo picker keeps the 6-page cap, pages exported one at a time, per-image limit on the base64 size (3.6 MB file) and all pages under the 16 MB request, all-or-nothing picture save, .jpg names for photos, resize redraws the current page, prompt never allows a guessed name/date/amount/number even as [unclear: …], blank pages not charged, a11y labels.
+
+### Browser test round 2 (scratchpad switch.mjs + offline.mjs): all pass
+Signal drops on Cases → Court Mode + toast → back online → "Back to Cases" works; typing on a page → stays, popup offers Court Mode; sign-in ran out → Court Mode, bar, saved case, "Sign in again to open this page", note waits ("1 change will send after you sign in"), offline reopen → Court Mode with no sign-in, /auth offline → "You don't need to sign in", sign in again → note reaches the server, bar gone; never signed in + offline /auth → "Signing in needs internet the first time". Original flow (offline note, handwritten page offline → filed later, read online → case note, renewal) still passes.
+
+### Second review round (2 agents: one checked every fix above, one fresh review) — fixed
+- Pen pad sized only after a page switch (the dialog renders its content late): the first page was 300×150 and writing exported stretched. The canvas is now tracked as state; browser test checks the first page is A4-shaped (730×949).
+- A stray tap beside the pad, Escape or Cancel now asks before discarding written pages.
+- Online users are not moved by a blip: before switching, DifAi checks the network is really gone (any server answer, even a deploy's error page, means it isn't; then only the popup shows).
+- Dictation anywhere (useDictation, useSpeechToText) counts as work in progress (lib/work-guard.ts).
+- Outbox: the person is checked before every request inside one item (photo upload steps); old items without an owner go only to the phone's owner; a renewed token for the same person doesn't stop sending.
+- iPhone AI-consent check never blocks or swaps Court Mode offline or once opened.
+- One bar offline (the offline bar also says the sign-in ran out).
+- Read my writing disabled while the sign-in has run out.
+- After 7 days with a sign-in that ran out, saved cases are removed (unsent work kept).
+- Superadmin sessions are not renewed.
+Not changed (owner decisions): sign-out does not revoke a token on the server and a password change doesn't end other sessions (needs a token-version column, i.e. a migration); "Sign in again" lands on the dashboard (AuthView is the iOS session's file).
+

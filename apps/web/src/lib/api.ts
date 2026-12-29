@@ -77,13 +77,32 @@ apiClient.interceptors.response.use(
     ]);
 
     if (status === 401) {
-      // court-mode-store: a session that ran out keeps unsent offline work for
-      // the next sign-in; an account the firm turned off deletes everything.
-      useAuthStore.getState().clear(code === 'account_inactive' ? undefined : 'expired');
-      // phase3: an account the firm turned off says so on the sign-in page.
-      if (code === 'account_inactive' && typeof window !== 'undefined' && !window.location.pathname.startsWith('/auth')) {
-        window.location.assign('/auth?reason=account_inactive');
+      const auth = useAuthStore.getState();
+      const sentWith = String(err.config?.headers?.Authorization ?? '').replace(/^Bearer /, '');
+      // A late answer to a call made with an older token (before a new sign-in
+      // or a renewal) says nothing about the session now: ignore it.
+      const current = !!sentWith && sentWith === auth.token;
+      if (current && code === 'account_inactive') {
+        // An account the firm turned off deletes everything on the phone,
+        // and the sign-in page says why.
+        auth.clear();
+        if (typeof window !== 'undefined' && !window.location.pathname.startsWith('/auth')) {
+          window.location.assign('/auth?reason=account_inactive');
+        }
+      } else if (current && code === 'session_expired') {
+        const u = auth.user;
+        if (u && auth.token && !auth.actAs && !u.isSuperadmin && !u.needsTermsAcceptance && !u.needsOnboarding) {
+          // court-offline (owner 2026-12-29): a sign-in that ran out does not
+          // sign the advocate out. Saved cases and offline work stay; DifAi
+          // asks to sign in again.
+          auth.markSignInAgain();
+        } else {
+          // Admin console, impersonation, or set-up screens: sign in afresh.
+          auth.clear('expired');
+        }
       }
+      // Any other 401 (a wrong MFA code, a share-link password) is the
+      // caller's to show; the session is fine.
     } else if (status === 402 && code === 'seat_cap_exceeded') {
       // Seat cap reached on an invite/accept. Surface an upgrade prompt
       // modal; do NOT log the user out. The current session is still valid.

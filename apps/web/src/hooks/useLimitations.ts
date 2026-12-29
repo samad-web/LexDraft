@@ -8,6 +8,7 @@ import type {
 import { api } from '@/lib/api';
 import { localCalc } from '@/lib/court/calculators';
 import { refreshMatterData } from '@/lib/refresh';
+import { useAuthStore } from '@/store/auth';
 
 /**
  * Public shape of a saved limitation row. Mirrors @lexdraft/types' Limitation
@@ -49,11 +50,13 @@ export interface ComputeDeadlineResult {
 }
 
 export function useLimitations(opts: { enabled?: boolean } = {}) {
+  // A sign-in that ran out: the saved list can't load; the calculator still works.
+  const signInAgain = useAuthStore((s) => s.signInAgain);
   return useQuery({
     queryKey: ['limitations'],
     queryFn: () => api.get<{ items: LimitationRow[] }>('/limitations'),
     select: (r) => r.items,
-    enabled: opts.enabled ?? true,
+    enabled: (opts.enabled ?? true) && !signInAgain,
   });
 }
 
