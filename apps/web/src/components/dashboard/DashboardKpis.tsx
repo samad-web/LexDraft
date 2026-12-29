@@ -318,9 +318,10 @@ export function DashboardKpis({ data, today, week, groups, scope, org, plan, use
   plan: UserPlan;
   userId: string;
 }) {
-  // Only the firm view reads it, and only people with the right may ask.
-  const canFirmDashboard = useCan('firm.dashboard.view');
-  const firm = useFirmDashboard(scope === 'firm' && canFirmDashboard);
+  // Only the firm view reads it. scope is 'firm' only for people with
+  // firm.dashboard.view (AdvocateDashboardView: useCan or the server's
+  // canSeeFirm, the same check), so others never ask and get a 403.
+  const firm = useFirmDashboard(scope === 'firm');
   const canAnalytics = useCan('analytics.firm');
   const canLimitation = useCan('limitation.use');
   const ctx: Ctx = {

@@ -118,7 +118,7 @@ export function describeCap(cap: CapPromptModel): {
 function formatDate(iso: string): string {
   try {
     const d = new Date(iso);
-    return d.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
+    return d.toLocaleDateString('en-IN', { year: 'numeric', month: 'short', day: 'numeric' });
   } catch {
     return iso.slice(0, 10);
   }

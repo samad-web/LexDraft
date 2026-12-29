@@ -315,8 +315,10 @@ function CalcSheet({
 
         {lines.map((l) => (
           <div key={l.id} className="col" style={{ gap: 10, padding: 14, borderBottom: '1px solid var(--border-subtle)' }}>
-            <div className="row" style={{ gap: 8, alignItems: 'center' }}>
-              <div style={{ flex: 1, minWidth: 0 }}>
+            {/* Phones: the label gets the whole first line (it wrapped inside the
+                box beside the % / ₹ switch); the switch and delete drop below. */}
+            <div className="row calc-line-head" style={{ gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+              <div style={{ flex: '1 1 220px', minWidth: 0 }}>
                 <Select
                   value={l.custom ? OTHER_LABEL : l.label}
                   onChange={(v) =>
@@ -345,6 +347,7 @@ function CalcSheet({
                 className="btn btn-ghost btn-sm"
                 aria-label="Remove line"
                 title="Remove line"
+                style={{ marginLeft: 'auto' }}
                 onClick={() => editLines((ls) => ls.filter((x) => x.id !== l.id))}
               >
                 <Icon name="trash" size={13} />

@@ -61,6 +61,13 @@ function buildSparkline(data: MonthPoint[], width: number, height: number): Spar
   return { line, area, points };
 }
 
+/** The highest month, or null when there is no revenue at all. */
+export function revenuePeak<T extends { value: number }>(months: readonly T[]): T | null {
+  if (months.length === 0) return null;
+  const top = months.reduce<T>((a, b) => (b.value > a.value ? b : a), months[0]!);
+  return top.value > 0 ? top : null;
+}
+
 export function AnalyticsView() {
   const showToast = useUIStore((s) => s.showToast);
   const plan = useAuthStore((s) => s.user?.plan);
@@ -90,10 +97,9 @@ export function AnalyticsView() {
   const spark = useMemo(() => buildSparkline(REVENUE, sparkW, sparkH), [REVENUE]);
   const stageMax = useMemo(() => (STAGES.length === 0 ? 1 : Math.max(...STAGES.map((s) => s.count))), [STAGES]);
   const totalMatters = useMemo(() => STAGES.reduce((s, x) => s + x.count, 0), [STAGES]);
-  const peak = useMemo<MonthPoint | null>(
-    () => REVENUE.length === 0 ? null : REVENUE.reduce<MonthPoint>((a, b) => (b.value > a.value ? b : a), REVENUE[0]!),
-    [REVENUE],
-  );
+  // No peak (and no chart) when every month is zero: "peak ₹0L in Jan" read
+  // like a bug (iPhone check 2026-12-30).
+  const peak = useMemo<MonthPoint | null>(() => revenuePeak(REVENUE), [REVENUE]);
 
   if (isError) {
     return (

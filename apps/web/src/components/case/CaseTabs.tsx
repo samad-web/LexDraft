@@ -204,12 +204,12 @@ export function CaseWorkTab({
           sub={done.length > 0 ? `${done.length} done` : 'Also on the firm Tasks board.'}
           action={
             <button type="button" className="btn btn-primary btn-sm" onClick={onAddTask}>
-              <Icon name="plus" size={12} /> Add pending
+              <Icon name="plus" size={12} /> Add task
             </button>
           }
         />
         {tasksLoading ? (
-          <p className="cs-muted">Loading pendings…</p>
+          <p className="cs-muted">Loading tasks…</p>
         ) : tasks.length === 0 ? (
           <EmptyState variant="inline" title="No tasks" description="Things to do on this case appear here and on the Tasks board." />
         ) : (

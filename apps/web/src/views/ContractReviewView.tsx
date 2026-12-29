@@ -344,7 +344,7 @@ export function ContractReviewView() {
           >
             <span className="ai-drop-icon" aria-hidden><Icon name="upload" size={20} /></span>
             <div className="ai-drop-title">
-              {fileName ?? 'Drop a contract here'}
+              {fileName ?? 'Choose a contract file'}
             </div>
             <p className="ai-drop-hint">
               {fileName
@@ -373,7 +373,7 @@ export function ContractReviewView() {
               className="input ai-review-text"
               rows={10}
               value={sourceText}
-              placeholder="Paste the contract body here. The model reads up to ~120KB; longer documents are truncated."
+              placeholder="Paste the contract text here. For a very long contract, only the first part (about 20,000 words) is reviewed."
               onChange={(e) => setSourceText(e.target.value)}
             />
             <span className="ai-field-meta">

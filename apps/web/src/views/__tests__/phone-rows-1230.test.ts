@@ -13,6 +13,10 @@ describe('phone rows', () => {
     expect(calc).toMatch(/flex: '1 1 120px', minWidth: 120/);
     expect(calc).not.toMatch(/minWidth: 96, textAlign: 'right'/);
   });
+  it('calculator line label gets its own line on a phone, delete stays at the right', () => {
+    expect(calc).toMatch(/className="row calc-line-head" style=\{\{ gap: 8, alignItems: 'center', flexWrap: 'wrap' \}\}>\s*\n\s*<div style=\{\{ flex: '1 1 220px', minWidth: 0 \}\}>/);
+    expect(calc).toMatch(/title="Remove line"\s*\n\s*style=\{\{ marginLeft: 'auto' \}\}/);
+  });
   it('estimate note shrinks beside its flag', () => {
     expect(calc).toMatch(/lineHeight: 1\.5, flex: '1 1 0', minWidth: 0 \}\}>\s*\n\s*Indicative estimate/);
   });

@@ -149,8 +149,45 @@ html.ios-app.kb-open .modal-overlay {
 html.ios-app.kb-open .modal-shell {
   max-height: calc(var(--vv-height, 100vh) - var(--safe-top) - 8px);
 }
+/* Keyboard up: the sheet is short, so its Save / Cancel row scrolls with the
+   form instead of staying pinned over the field being typed in. */
+html.ios-app.kb-open .modal-footer {
+  position: static;
+  margin-bottom: 0;
+  padding-bottom: 0;
+}
+/* Wider than a phone (landscape, iPad) the overlay keeps its 16px padding. */
+@media (min-width: 641px) {
+  html.ios-app.kb-open .modal-shell {
+    max-height: calc(var(--vv-height, 100vh) - var(--safe-top) - 40px);
+  }
+}
+/* iOS gives date / time boxes a fixed native width that ignores the column
+   (Insights date filter ran 18px off a phone): never wider than their box. */
+html.ios-app input[type='date'],
+html.ios-app input[type='time'],
+html.ios-app input[type='datetime-local'],
+html.ios-app input[type='month'] { max-width: 100%; min-width: 0; box-sizing: border-box; }
+html.ios-app .fm-date-filter { display: flex; flex-direction: column; gap: 6px; min-width: 0; max-width: 100%; }
 /* Terms / Privacy / Refunds open outside the app frame: start below the clock. */
 html.ios-app .legal-page { padding-top: var(--safe-top); }
+/* With the Back bar above (App.tsx, LegalBackBar) the bar already clears the clock. */
+html.ios-app .legal-ios-bar ~ * .legal-page,
+html.ios-app .legal-ios-bar ~ .legal-page { padding-top: 0; }
+/* Their Back bar (LegalView LegalBackBar): sticks under the clock like the app's nav bar. */
+html.ios-app .legal-ios-bar {
+  position: sticky;
+  top: 0;
+  z-index: 41;
+  display: flex;
+  align-items: center;
+  height: calc(44px + var(--safe-top));
+  padding: var(--safe-top) 8px 0;
+  background: var(--ios-bar-bg);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+  border-bottom: 0.5px solid var(--ios-separator);
+}
 /* Search panel: no keyboard-key hints on a touch screen. */
 html.ios-app .cmdk-keyhint { display: none; }
 /* The offline strip sticks below the nav bar, never over the clock. */

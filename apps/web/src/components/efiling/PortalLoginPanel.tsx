@@ -102,6 +102,8 @@ export function PortalLoginPanel({ onConnected }: { onConnected?: () => void } =
     setLoadingCaptcha(true);
     try {
       const { sessionId: id } = await startSession.mutateAsync({ state: stateCode, userType });
+      // Never ask for a captcha on ".../session/undefined/..." if the portal sent no session.
+      if (!id) throw new Error('no session');
       setSessionId(id);
       const { captchaImageBase64 } = await refreshCaptcha.mutateAsync(id);
       setCaptchaImage(captchaImageBase64);
@@ -330,7 +332,7 @@ export function PortalLoginPanel({ onConnected }: { onConnected?: () => void } =
           {message ? <p className="body-sm" role="alert" style={{ margin: 0, fontWeight: 600 }}>{message}</p> : null}
           <div className="row" style={{ gap: '8px 16px', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', borderTop: '1px solid var(--border-subtle)', paddingTop: 12 }}>
             <span className="row body-sm" style={{ gap: 16, flexWrap: 'wrap' }}>
-              <a href={`${PORTAL}?p=registration`} target="_blank" rel="noreferrer">New User ? Register here ↗</a>
+              <a href={`${PORTAL}?p=registration`} target="_blank" rel="noreferrer">New user? Register here ↗</a>
               <a href={PORTAL} target="_blank" rel="noreferrer" title="Opens filing.ecourts.gov.in, where Forgot Password is">Forgot Password ↗</a>
             </span>
             <span className="row" style={{ gap: 8 }}>

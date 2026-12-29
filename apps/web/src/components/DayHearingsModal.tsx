@@ -28,7 +28,7 @@ interface Props {
 function formatDate(iso: string): string {
   if (!iso) return '';
   const dt = new Date(iso + 'T00:00:00');
-  return dt.toLocaleDateString(undefined, {
+  return dt.toLocaleDateString('en-IN', {
     weekday: 'long', day: '2-digit', month: 'long', year: 'numeric',
   });
 }

@@ -6,6 +6,7 @@ import type { ArchivedMatter, CaseOutcome } from '@lexdraft/types';
 import { useArchive } from '@/hooks/useArchive';
 import { Pagination } from '@/components/Pagination';
 import { usePagination } from '@/hooks/usePagination';
+import { shownCnr } from '@/lib/cnr';
 
 type Outcome = CaseOutcome;
 type FilterKey = 'all' | Outcome;
@@ -117,7 +118,7 @@ export function ArchiveView() {
                   onKeyDown={(e) => { if (e.key === 'Enter') navigate(`/app/cases/${m.id}`); }}
                 >
                   <td><em className="case-name fm-matter">{m.title}</em></td>
-                  <td><span className="fm-code">{m.cnr}</span></td>
+                  <td><span className="fm-code">{shownCnr(m.cnr) || '—'}</span></td>
                   <td>{m.client}</td>
                   <td className="muted">{m.court}</td>
                   <td><span className="fm-date">{formatClosed(m.closedDate)}</span></td>

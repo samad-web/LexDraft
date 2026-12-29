@@ -16,6 +16,7 @@ import { useConfirm } from '@/components/ConfirmDialog';
 import { useUIStore } from '@/store/ui';
 import { PageHeader } from '@/components/PageHeader';
 import { belongsToMatter } from '@/lib/matter-match';
+import { shownCnr } from '@/lib/cnr';
 
 // =============================================================================
 // ClientDetailView - /app/clients/:id
@@ -253,7 +254,7 @@ export function ClientDetailView(): JSX.Element {
                 >
                   <td>
                     <div className="cm-row-title">{m.title}</div>
-                    <div className="mono cm-row-cnr">{m.cnr}</div>
+                    {shownCnr(m.cnr) && <div className="mono cm-row-cnr">{shownCnr(m.cnr)}</div>}
                   </td>
                   <td className="cm-muted-cell col-hide-mobile">{m.court || '—'}</td>
                   <td className="cm-muted-cell col-hide-tablet">{m.stage || '—'}</td>

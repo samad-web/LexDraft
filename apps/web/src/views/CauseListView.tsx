@@ -57,7 +57,7 @@ export function CauseListView() {
   const showToast = useUIStore((s) => s.showToast);
   const navigate = useNavigate();
   const todayIso = localIso(new Date());
-  const todayLabel = new Date().toLocaleDateString(undefined, { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' });
+  const todayLabel = new Date().toLocaleDateString('en-IN', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' });
   const from = shiftDays(todayIso, -PAST_DAYS);
   const to = shiftDays(todayIso, AHEAD_DAYS);
   const { data: hearings = [], isLoading, isError, refetch } = useHearingsRange(from, to);

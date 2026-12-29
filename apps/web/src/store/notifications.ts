@@ -104,13 +104,20 @@ export function useUnreadCount(): number {
   return useNotificationsStore((s) => s.items.filter((n) => n.unread).length);
 }
 
-/** Format a created-at timestamp as a relative phrase ("2h ago", "Yesterday"). */
-export function formatRelativeTime(iso: string): string {
+/**
+ * Format a created-at timestamp as a relative phrase ("3 min ago", "2 hr ago",
+ * "4 days ago"). Not "3m ago": shown in capitals it read as "3M AGO", three
+ * months / million (iPhone check 2026-12-30).
+ */
+export function formatRelativeTime(iso: string, now: number = Date.now()): string {
   const t = new Date(iso).getTime();
-  const ms = Date.now() - t;
+  const ms = now - t;
   if (ms < 60_000) return 'just now';
-  if (ms < 3_600_000) return `${Math.floor(ms / 60_000)}m ago`;
-  if (ms < 86_400_000) return `${Math.floor(ms / 3_600_000)}h ago`;
-  if (ms < 7 * 86_400_000) return `${Math.floor(ms / 86_400_000)}d ago`;
+  if (ms < 3_600_000) return `${Math.floor(ms / 60_000)} min ago`;
+  if (ms < 86_400_000) return `${Math.floor(ms / 3_600_000)} hr ago`;
+  if (ms < 7 * 86_400_000) {
+    const d = Math.floor(ms / 86_400_000);
+    return d === 1 ? 'yesterday' : `${d} days ago`;
+  }
   return new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
 }

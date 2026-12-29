@@ -42,6 +42,13 @@ const config: CapacitorConfig = {
     // A notification that arrives while DifAi is open still shows as a
     // banner with sound (iOS hides it otherwise). The server sends no badge
     // number, so 'badge' never leaves a count on the icon (mobile-push.md).
+    // iOS keyboard (build >= 6): the WebView shrinks to the space above the
+    // keyboard, so sheets and forms stay in view and clear of the clock, and
+    // the plugin hides the web-style ^ v Done bar. lib/ios-ui.ts follows its
+    // keyboardWillShow / keyboardWillHide window events.
+    Keyboard: {
+      resize: 'native',
+    },
     PushNotifications: {
       presentationOptions: ['badge', 'sound', 'alert'],
     },

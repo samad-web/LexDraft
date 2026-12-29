@@ -15,6 +15,7 @@ import { Pagination } from '@/components/Pagination';
 import { usePagination } from '@/hooks/usePagination';
 import { useConfirm } from '@/components/ConfirmDialog';
 import { PageHeader } from '@/components/PageHeader';
+import { shownCnr } from '@/lib/cnr';
 
 /** Defaults handed to the coverage modal when a Diary hearing row asks for cover.
  *  Kept narrow so we don't import the modal's full prop type here. */
@@ -311,7 +312,7 @@ export function DiaryView() {
                       </div>
                       {e.detail && <div className="ct-erow-detail">{e.detail}</div>}
                       <div className="ct-meta">
-                        {e.cnr && <span className="ct-code">{e.cnr}</span>}
+                        {shownCnr(e.cnr) && <span className="ct-code">{shownCnr(e.cnr)}</span>}
                         {e.cnr && e.forum && <span className="ct-meta-dot" />}
                         {e.forum}
                         {e.bench && <><span className="ct-meta-dot" />{e.bench}</>}
