@@ -77,6 +77,8 @@ import { caseloadHealthRouter } from './caseload-health.routes';
 import { exportsRouter } from './exports.routes';
 import { adminErrorsRouter } from './admin-errors.routes';
 import { adminSalesRouter } from './admin-sales.routes';
+import { adminBillingRouter } from './admin-billing.routes';
+import { adminComplimentaryRouter } from './admin-complimentary.routes';
 import { surveyRouter } from './survey.routes';
 import { surveyDraftRouter } from './survey-draft.routes';
 import { calendarFeedLimiter, shareOpenLimiter, signUpLimiter, surveyDraftLimiter } from '../middleware/rateLimit';
@@ -269,3 +271,7 @@ apiRouter.use('/admin', requireAuth, requireSuperadmin, adminRouter);
 apiRouter.use('/admin/errors', requireAuth, requireSuperadmin, adminErrorsRouter);
 // Sales pipeline, automations and WhatsApp flows (sales-pipeline.md).
 apiRouter.use('/admin/sales', requireAuth, requireSuperadmin, adminSalesRouter);
+// Billing ledger + one firm's billing timeline (razorpay-billing.md).
+apiRouter.use('/admin/billing/ledger', requireAuth, requireSuperadmin, adminBillingRouter);
+// Free (complimentary) accounts (complimentary-accounts.md).
+apiRouter.use('/admin/complimentary', requireAuth, requireSuperadmin, adminComplimentaryRouter);

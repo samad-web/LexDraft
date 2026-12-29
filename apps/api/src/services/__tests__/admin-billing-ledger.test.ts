@@ -1,0 +1,140 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+// Billing in the correct order (razorpay-billing.md, "Admin billing page"):
+// lists newest first with a stable tie-break and a cursor; one firm's
+// timeline oldest first with what comes next last; plans that ran out are
+// shown as ended, not "active".
+
+const h = vi.hoisted(() => ({ queries: [] as string[], answers: [] as Array<[string, unknown[]]> }));
+vi.mock('../../db/client', () => {
+  const sql = (strings: TemplateStringsArray | string, ...vals: unknown[]) => {
+    const text = (typeof strings === 'string' ? strings : strings.join('?')).replace(/\s+/g, ' ').trim();
+    h.queries.push(text);
+    const hit = h.answers.find(([k]) => text.includes(k));
+    const p = Promise.resolve(hit ? hit[1] : []);
+    void vals;
+    return p;
+  };
+  return { db: () => sql };
+});
+
+import { adminBillingService, eventInfo, expectsInvoice, nowOn, STATUS_KINDS } from '../admin-billing.service';
+
+const NOW = new Date('2026-12-29T06:00:00Z');
+const FIRM = '00000000-0000-4000-8000-0000000000f1';
+const id = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
+const ev = (n: number, kind: string, at: string, over: Record<string, unknown> = {}) => ({
+  id: id(n), kind, plan: 'advocate', cycle: 'monthly', amount_inr: null, amount_paise: null, expected_paise: null,
+  provider: 'razorpay', provider_ref: `pay_${n}`, note: null, created_at: new Date(at), invoice_id: null, invoice_no: null, ...over,
+});
+
+beforeEach(() => { h.queries.length = 0; h.answers.length = 0; });
+
+describe('lifecycle classification', () => {
+  it('every stored event kind has a step and a plain label', () => {
+    for (const k of ['signup', 'checkout_started', 'subscription_active', 'payment_failed', 'payment_mismatch', 'pack_bought',
+      'renewed', 'plan_changed', 'on_hold', 'expired', 'cancelled', 'complimentary', 'complimentary_ended']) {
+      expect(eventInfo(k).status).not.toBe('info');
+    }
+    expect(eventInfo('complimentary')).toMatchObject({ step: 'free', status: 'free' });
+    expect(STATUS_KINDS.paid).not.toContain('complimentary'); // free accounts are never payments
+  });
+
+  it('a plan whose end date passed reads "ended", not active (one-time orders keep plan_status active)', () => {
+    const f = { selected_plan: 'advocate', custom_plan_name: null, plan_status: 'active', free_plan: false, complimentary: false,
+      complimentary_until: null, renews_at: new Date('2026-12-01T00:00:00Z'), mrr_inr: 699 };
+    expect(nowOn(f, NOW)).toMatch(/ended/);
+    expect(nowOn({ ...f, renews_at: new Date('2027-01-20T00:00:00Z') }, NOW)).toMatch(/paid until/);
+    expect(nowOn({ ...f, complimentary: true, mrr_inr: 0 }, NOW)).toMatch(/^Free account/);
+  });
+
+  it('a paid Razorpay order without a GST invoice is flagged; old Autopay events and ₹0 rows are not', () => {
+    const base = { kind: 'subscription_active', provider: 'razorpay', provider_ref: 'pay_1', amount_paise: 82482, amount_inr: 825, created_at: new Date('2026-12-28T00:00:00Z') };
+    expect(expectsInvoice(base, NOW)).toBe(true);
+    expect(expectsInvoice({ ...base, provider_ref: 'sub_ABC' }, NOW)).toBe(false);
+    expect(expectsInvoice({ ...base, kind: 'complimentary', amount_paise: 0 }, NOW)).toBe(false);
+    expect(expectsInvoice({ ...base, provider: 'test' }, NOW)).toBe(false);
+  });
+});
+
+describe('activity list', () => {
+  it('orders newest first with an id tie-break, pages by (created_at, id) cursor', async () => {
+    const rows = [3, 2, 1].map((n) => ({ ...ev(n, 'subscription_active', '2026-12-28T10:00:00Z', { amount_paise: 82482 }), firm_id: FIRM, firm_name: 'F',
+      user_name: 'A', email: 'a@x', phone: null, selected_plan: 'advocate', custom_plan_name: null, plan_status: 'active',
+      free_plan: false, complimentary: false, complimentary_until: null, renews_at: new Date('2027-01-28'), mrr_inr: 699 }));
+    h.answers.push(['group by e.kind', [{ kind: 'subscription_active', n: 3 }, { kind: 'complimentary', n: 1 }]]);
+    h.answers.push(['order by e.created_at desc', rows]);
+    const page = await adminBillingService.activity({ limit: 2 });
+    const list = h.queries.find((q) => q.includes('order by e.created_at desc, e.id desc'));
+    expect(list).toBeDefined();
+    expect(list).toContain('(e.created_at, e.id) <');
+    expect(page.items.map((r) => r.id)).toEqual([id(3), id(2)]);
+    expect(page.next).toBe(`2026-12-28T10:00:00.000Z_${id(2)}`);
+    expect(page.items[0]!.invoiceMissing).toBe(true);
+    expect(page.totals.counts).toMatchObject({ paid: 3, free: 1 });
+  });
+
+  it('rejects a bad cursor and a reversed date range', async () => {
+    await expect(adminBillingService.activity({ before: 'nope' })).rejects.toMatchObject({ status: 400 });
+    await expect(adminBillingService.activity({ from: '2026-12-10', to: '2026-12-01' })).rejects.toMatchObject({ status: 400 });
+  });
+
+  it('invoices are listed newest first with the same tie-break', async () => {
+    await adminBillingService.invoices({});
+    expect(h.queries.some((q) => q.includes('order by i.issued_at desc, i.id desc'))).toBe(true);
+  });
+});
+
+describe('firm timeline', () => {
+  const firm = (over: Record<string, unknown> = {}) => ({
+    selected_plan: 'advocate', custom_plan_name: null, plan_status: 'active', free_plan: false, complimentary: false,
+    complimentary_until: null, complimentary_ended_at: null, renews_at: new Date('2027-01-28T10:00:00Z'), mrr_inr: 699,
+    status: 'active', created_at: new Date('2026-12-01T09:00:00Z'), trial_ends_at: null, ...over,
+  });
+
+  it('oldest first; the invoice sits on its payment; an unlinked invoice gets its own row; "what next" is last', async () => {
+    h.answers.push(
+      ['from firms where id', [firm()]],
+      ['from billing_events e left join subscription_invoices', [
+        ev(1, 'signup', '2026-12-01T09:00:00Z'),
+        ev(2, 'checkout_started', '2026-12-01T09:05:00Z'),
+        ev(3, 'payment_failed', '2026-12-01T09:06:00Z'),
+        ev(4, 'subscription_active', '2026-12-28T10:00:00Z', { amount_paise: 82482, invoice_id: id(90), invoice_no: 'DIF/26-27/000007' }),
+      ]],
+      ['from subscription_invoices where firm_id', [
+        { id: id(90), invoice_no: 'DIF/26-27/000007', issued_at: new Date('2026-12-28T10:00:01Z'), total_paise: 82482, razorpay_payment_id: 'pay_4', plan: 'advocate' },
+        { id: id(91), invoice_no: 'DIF/26-27/000002', issued_at: new Date('2026-12-02T00:00:00Z'), total_paise: 11800, razorpay_payment_id: 'manual:x', plan: 'credits' },
+      ]],
+    );
+    const t = await adminBillingService.firmTimeline(FIRM, NOW);
+    expect(t.items.map((i) => i.label)).toEqual([
+      'Signed up', 'Opened the payment page', 'Payment failed', 'GST invoice DIF/26-27/000002', 'Paid · plan started', 'Paid until 28 Jan 2027',
+    ]);
+    expect(t.items[4]!.invoice?.invoiceNo).toBe('DIF/26-27/000007');
+    expect(t.items[4]!.amountInr).toBe(824.82);
+    expect(t.items.at(-1)!.step).toBe('next');
+    const ats = t.items.slice(0, -1).map((i) => i.at);
+    expect([...ats].sort()).toEqual(ats);
+  });
+
+  it('a one-time plan that ran out shows "Plan ended (not renewed)" at its end date; renewal due inside 7 days', async () => {
+    h.answers.push(['from firms where id', [firm({ renews_at: new Date('2026-12-20T00:00:00Z') })]],
+      ['from billing_events e left join', [ev(1, 'subscription_active', '2026-12-01T10:00:00Z')]]);
+    const t = await adminBillingService.firmTimeline(FIRM, NOW);
+    expect(t.items.map((i) => i.label)).toEqual(['Account created', 'Paid · plan started', 'Plan ended (not renewed)']);
+    expect(t.current).toMatch(/ended/);
+
+    h.answers.length = 0;
+    h.answers.push(['from firms where id', [firm({ renews_at: new Date('2027-01-02T00:00:00Z') })]]);
+    const soon = await adminBillingService.firmTimeline(FIRM, NOW);
+    expect(soon.items.at(-1)!.label).toBe('Renewal due 2 Jan 2027');
+  });
+
+  it('a free account ends with its free-until line', async () => {
+    h.answers.push(['from firms where id', [firm({ complimentary: true, mrr_inr: 0, complimentary_until: new Date('2027-03-31T18:29:59Z') })]],
+      ['from billing_events e left join', [ev(1, 'complimentary', '2026-12-28T00:00:00Z', { provider: 'manual', note: 'complimentary · pilot', amount_paise: 0 })]]);
+    const t = await adminBillingService.firmTimeline(FIRM, NOW);
+    expect(t.items.at(-1)!.label).toBe('Free access ends 31 Mar 2027');
+    expect(t.items[1]!.detail).toContain('pilot');
+  });
+});

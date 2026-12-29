@@ -8,6 +8,7 @@ import { db } from '../db/client';
 import { env } from '../env';
 import { logger } from '../logger';
 import { FREE_PLAN_ENDS_AT } from '../lib/free-plan';
+import { PAID_NOW } from '../lib/paid-now';
 import {
   BRIEF_PACK_DAYS, BRIEF_PACKS, isBriefPack, isPaidPlan, isV4Plan, MUNSHI, MUNSHI_ROLES, monthlyValueInr, periodPriceInr,
   PLANS, PRIOR_V5_PACK_PRICES, V4_PACK_PRICES, v4ChargePaise, v5PlanFor, withGstPaise,
@@ -367,7 +368,10 @@ async function applyPlanPayment(eventId: string, payment: { id: string; amount?:
         seats = ${seats},
         munshi_seats = ${munshi},
         credit_allowance = null,
-        razorpay_subscription_id = null
+        razorpay_subscription_id = null,
+        -- Paying ends a free (complimentary) account (complimentary-accounts.md).
+        complimentary_ended_at = case when complimentary then now() else complimentary_ended_at end,
+        complimentary = false
       where id = ${firmId}::uuid`;
     // A paying owner who never finished /onboarding (e.g. paid from the
     // sign-in renew screen) gets in now instead of being sent to pay again (F1).
@@ -797,7 +801,9 @@ else { document.getElementById('m').textContent = 'The payment page could not lo
             seats = ${seats},
             munshi_seats = ${munshi},
             razorpay_subscription_id = ${subscriptionId},
-            razorpay_customer_id = coalesce(${sub.customer_id ?? null}, razorpay_customer_id)
+            razorpay_customer_id = coalesce(${sub.customer_id ?? null}, razorpay_customer_id),
+            complimentary_ended_at = case when complimentary then now() else complimentary_ended_at end,
+            complimentary = false
           where id = ${firmId}::uuid
         `;
         void salesHooks.firmChanged(firmId); // lead moves to Paid (sales-pipeline.md)
@@ -898,10 +904,23 @@ else { document.getElementById('m').textContent = 'The payment page could not lo
   async adminSummary(): Promise<AdminBillingSummary> {
     const sql = db();
     if (!sql) return { payingFirms: 0, mrrInr: 0, trialsEndingSoon: 0, abandonedCheckouts: 0, signupsByPlan: {} };
+    // Same rule as the Overview's MRR (PAID_NOW): paid, still running, not a
+    // free (complimentary) account. Before, plans that had run out (one-time
+    // orders keep plan_status 'active' after renews_at) and ₹0 free accounts
+    // were counted as paying, and Enterprise plans were left out.
     const [paying] = await sql<{ n: number; mrr: number }[]>`
-      select count(*)::int n, coalesce(sum(mrr_inr), 0)::int mrr
-      from firms where plan_status = 'active' and not coalesce(free_plan, false)
-        and selected_plan in ('advocate', 'chambers', 'law_firm', 'sanad', 'vakalat', 'brief', 'associates')`;
+      select count(*)::int n, coalesce(sum(f.mrr_inr), 0)::int mrr
+      from firms f where ${sql.unsafe(PAID_NOW)}`;
+    const [comp] = await sql<{ n: number }[]>`
+      select count(*)::int n from firms f
+      where f.complimentary and f.status = 'active' and (f.complimentary_until is null or f.complimentary_until > now())`;
+    const [renewal] = await sql<{ due: number }[]>`
+      select count(*)::int as due from firms f
+      where ${sql.unsafe(PAID_NOW)} and f.renews_at <= now() + interval '7 days'`;
+    const [ended] = await sql<{ n: number }[]>`
+      select count(*)::int n from firms f
+      where f.status = 'active' and f.plan_status = 'active' and not coalesce(f.free_plan, false) and not f.complimentary
+        and coalesce(f.mrr_inr, 0) > 0 and f.renews_at <= now() and f.renews_at > now() - interval '30 days'`;
     const [trials] = await sql<{ n: number }[]>`
       select count(*)::int n from firms
       where plan_status = 'trial' and not coalesce(free_plan, false)
@@ -910,7 +929,7 @@ else { document.getElementById('m').textContent = 'The payment page could not lo
       select count(distinct e.firm_id)::int n
       from billing_events e join firms f on f.id = e.firm_id
       where e.kind = 'checkout_started' and e.created_at > now() - interval '30 days'
-        and not (f.plan_status = 'active' and not coalesce(f.free_plan, false))`;
+        and not (${sql.unsafe(PAID_NOW)}) and not f.complimentary`;
     const [review] = await sql<{ n: number }[]>`
       select count(*)::int n from billing_events
       where kind = 'payment_mismatch' and created_at > now() - interval '30 days'`;
@@ -925,6 +944,9 @@ else { document.getElementById('m').textContent = 'The payment page could not lo
       abandonedCheckouts: abandoned?.n ?? 0,
       paymentsToReview: review?.n ?? 0,
       signupsByPlan: Object.fromEntries(byPlan.map((r) => [r.plan ?? 'unknown', r.n])),
+      complimentaryFirms: comp?.n ?? 0,
+      renewalsDue: renewal?.due ?? 0,
+      endedRecently: ended?.n ?? 0,
     };
   },
 };

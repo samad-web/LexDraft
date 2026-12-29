@@ -258,6 +258,8 @@ export async function listRuns(f: { leadId?: string; flowId?: string; limit?: nu
 interface OwnerRow {
   user_id: string; firm_id: string; name: string; email: string; phone: string | null; city: string | null;
   account_type: string | null; selected_plan: string | null; paid: boolean; mrr_inr: number | null; created_at: Date; is_owner: boolean; excluded: boolean;
+  /** A free account given by DifAi (complimentary-accounts.md): never "Plan chosen" (that stage asks them to pay). */
+  complimentary?: boolean;
 }
 
 function accountTypeOf(o: Pick<OwnerRow, 'account_type' | 'selected_plan'>): LeadRow['account_type'] {
@@ -281,7 +283,8 @@ export async function syncAccountOwner(userId: string): Promise<void> {
     select u.id as user_id, u.firm_id, u.name, u.email, u.phone, u.city, u.account_type, f.selected_plan, f.mrr_inr, u.created_at,
       (f.plan_status = 'active' and not coalesce(f.free_plan, false) and coalesce(f.mrr_inr, 0) > 0) as paid,
       not exists (select 1 from users x where x.firm_id = u.firm_id and x.created_at < u.created_at) as is_owner,
-      (u.is_superadmin or coalesce(f.is_demo, false)) as excluded
+      (u.is_superadmin or coalesce(f.is_demo, false)) as excluded,
+      coalesce(f.complimentary, false) as complimentary
     from users u join firms f on f.id = u.firm_id where u.id = ${userId}::uuid`;
   if (!o || !o.is_owner || o.excluded || !o.phone || !/^\+[1-9]\d{7,14}$/.test(o.phone)) return;
 
@@ -306,7 +309,7 @@ export async function syncAccountOwner(userId: string): Promise<void> {
     await addActivity(lead.id, { type: 'SYSTEM', title: 'Signed up on difai.in' });
   }
   if (o.paid) await moveStage({ leadId: lead.id, to: 'WON', dealValue: o.mrr_inr, forwardOnly: true });
-  else if (o.selected_plan && o.selected_plan !== 'free') await moveStage({ leadId: lead.id, to: 'PLAN_CHOSEN', forwardOnly: true });
+  else if (o.selected_plan && o.selected_plan !== 'free' && !o.complimentary) await moveStage({ leadId: lead.id, to: 'PLAN_CHOSEN', forwardOnly: true });
 }
 
 /** A demo call booked on difai.in: the lead (new or not) moves to Demo booked. */
@@ -356,7 +359,8 @@ export async function syncRecentAccounts(now = new Date()): Promise<number> {
       and (u.created_at > ${new Date(now.getTime() - 2 * 86_400_000)} or f.updated_at > ${new Date(now.getTime() - 2 * 86_400_000)})
       and (l.id is null
         or (l.stage <> 'WON' and f.plan_status = 'active' and not coalesce(f.free_plan, false) and coalesce(f.mrr_inr, 0) > 0)
-        or (l.stage in ('NEW', 'CONTACTED', 'QUALIFIED', 'DEMO_BOOKED', 'DEMO_DONE') and f.selected_plan is not null and f.selected_plan <> 'free'))
+        or (l.stage in ('NEW', 'CONTACTED', 'QUALIFIED', 'DEMO_BOOKED', 'DEMO_DONE') and f.selected_plan is not null and f.selected_plan <> 'free'
+            and not coalesce(f.complimentary, false)))
     limit 200`;
   for (const r of rows) await syncAccountOwner(r.id).catch((err) => logger.error({ err, userId: r.id }, 'sales: sync failed'));
   return rows.length;
