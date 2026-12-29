@@ -465,7 +465,9 @@ html[data-sl-keyboard='open'] .sl-app[data-page='chat'] .sl-main { padding-top: 
 .sl-cal-block[data-short] .sl-cal-block-meta { display: none; }
 .sl-cal-block-name { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sl-cal-block[data-narrow] .sl-cal-block-time { font-weight: 500; color: var(--text-secondary); }
-/* A narrow block: the name may take two lines (broken anywhere if one word is longer than the lane). */
+/* A narrow block: less padding (room for a name like Lakshmi from 1260 px), and the name may take two lines
+   (broken inside a word only when one word is longer than the lane). */
+.sl-cal-block[data-narrow] { padding: 3px 3px 3px 5px; }
 .sl-cal-block[data-narrow] .sl-cal-block-name {
   white-space: normal; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2;
 }
