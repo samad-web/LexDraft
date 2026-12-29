@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { Select, Skeleton } from '@lexdraft/ui';
-import type { AdminCreateFirmResponse, FirmPlanTier, FirmSummary } from '@lexdraft/types';
+import { Link, useSearchParams } from 'react-router-dom';
+import { Badge, Select, Skeleton, type BadgeTone } from '@lexdraft/ui';
+import type { AdminCreateFirmResponse, FirmCustomerStatus, FirmPlanTier, FirmSummary } from '@lexdraft/types';
 import { Modal, Field } from '@/components/Modal';
 import { useUIStore } from '@/store/ui';
 import { useCreateFirm, useFirms } from '../queries';
@@ -9,6 +9,7 @@ import { Pagination } from '@/components/Pagination';
 import { usePagination } from '@/hooks/usePagination';
 import { passwordProblem, PASSWORD_RULE } from '@/lib/password';
 import { INTERNAL_REASON } from '../internal';
+import { fmtAdminDay } from '../dates';
 
 /**
  * Seat ranges per plan tier - mirrors PRICING_AND_TIERS.md §3.1.
@@ -24,7 +25,7 @@ const SEAT_RULES: Record<FirmPlanTier, { min: number; max: number; default: numb
 
 type FirmFilter = 'all' | 'paying' | 'ending' | 'unpaid' | 'custom' | string;
 
-/** Firms list filters (admin-firm-360): by plan name, paying now, ending soon, unpaid. */
+/** Firms list plan filters (admin-firm-360): by plan name, ending soon, custom. */
 export function matchesFilter(f: FirmSummary, filter: FirmFilter, now = Date.now()): boolean {
   if (filter === 'all') return true;
   // Paying now = PAID_NOW on the server (paid, running, real price, not a free account).
@@ -33,54 +34,121 @@ export function matchesFilter(f: FirmSummary, filter: FirmFilter, now = Date.now
     const t = f.plan.renewsAt ? Date.parse(f.plan.renewsAt) : NaN;
     return !!f.payingNow && t <= now + 7 * 86_400_000;
   }
-  if (filter === 'unpaid') return f.plan.status === 'trial' && f.planName !== 'Free launch';
+  if (filter === 'unpaid') return f.customerStatus ? f.customerStatus === 'unpaid' : f.plan.status === 'trial' && f.planName !== 'Free launch';
   if (filter === 'custom') return f.planName === 'Enterprise' || f.planName.endsWith('(custom)');
   return f.planName === filter;
 }
+
+// ---- one honest status per firm (worked out on the API: lib/firm-status) ----
+
+/** Chip order: money first, then people to chase, then the rest. */
+export const STATUS_ORDER: FirmCustomerStatus[] = [
+  'paying', 'free', 'trial', 'past_due', 'unpaid', 'trial_ended', 'plan_ended', 'free_launch', 'suspended', 'no_users', 'internal',
+];
+export const STATUS_NAMES: Record<FirmCustomerStatus, string> = {
+  paying: 'Paying', free: 'Free account', free_launch: 'Free launch', trial: 'Trial', trial_ended: 'Trial ended',
+  past_due: 'Payment failed / past due', unpaid: 'Signed up, not paid', plan_ended: 'Plan ended', suspended: 'Suspended',
+  internal: 'Internal', no_users: 'No users',
+};
+export const STATUS_TONE: Record<FirmCustomerStatus, BadgeTone> = {
+  paying: 'sage', free: 'cream', free_launch: 'cream', trial: 'cobalt', trial_ended: 'amber', past_due: 'vermillion',
+  unpaid: 'default', plan_ended: 'default', suspended: 'vermillion', internal: 'default', no_users: 'default',
+};
+
+/** The firm's status; older API builds without it fall back to a rough guess. */
+export function statusOf(f: FirmSummary): FirmCustomerStatus {
+  if (f.customerStatus) return f.customerStatus;
+  if (f.internal) return 'internal';
+  if (f.status === 'suspended') return 'suspended';
+  if (f.payingNow) return 'paying';
+  return f.plan.status === 'trial' ? 'unpaid' : 'plan_ended';
+}
+
+/** Firm name, owner name / email / phone, or the firm id. */
+export function matchesSearch(f: FirmSummary, q: string): boolean {
+  const t = q.trim().toLowerCase();
+  if (!t) return true;
+  const digits = t.replace(/\D/g, '');
+  return [f.name, f.ownerName, f.ownerEmail, f.id].some((v) => (v ?? '').toLowerCase().includes(t))
+    || (digits.length >= 4 && (f.ownerPhone ?? '').replace(/\D/g, '').includes(digits));
+}
+
+/** Count per status, for the chips. */
+export function statusCounts(firms: FirmSummary[]): Record<FirmCustomerStatus, number> {
+  const out = Object.fromEntries(STATUS_ORDER.map((k) => [k, 0])) as Record<FirmCustomerStatus, number>;
+  for (const f of firms) out[statusOf(f)] += 1;
+  return out;
+}
+
+const isStatus = (v: string | null): v is FirmCustomerStatus => !!v && (STATUS_ORDER as string[]).includes(v);
 
 export function FirmsView() {
   const { data: firms = [], isLoading } = useFirms();
   const [creating, setCreating] = useState(false);
   const [createdResult, setCreatedResult] = useState<AdminCreateFirmResponse | null>(null);
+  const [params, setParams] = useSearchParams();
+  const statusParam = params.get('status');
+  const status: FirmCustomerStatus | 'all' = isStatus(statusParam) ? statusParam : 'all';
   const [filter, setFilter] = useState<FirmFilter>('all');
-  // Internal / test accounts are hidden by default (they are in no admin number either).
+  const [q, setQ] = useState('');
+  // Internal / test accounts are hidden by default (they are in no admin number
+  // either); picking the "Internal" chip shows them.
   const [hideInternal, setHideInternal] = useState(true);
-  const internalCount = useMemo(() => firms.filter((f) => f.internal).length, [firms]);
+  const setStatus = (s: FirmCustomerStatus | 'all') => {
+    const next = new URLSearchParams(params);
+    if (s === 'all') next.delete('status'); else next.set('status', s);
+    setParams(next, { replace: true });
+  };
+
+  const base = useMemo(
+    () => firms.filter((f) => matchesFilter(f, filter) && matchesSearch(f, q)),
+    [firms, filter, q],
+  );
+  const counts = useMemo(() => statusCounts(base), [base]);
+  const internalCount = counts.internal;
+  const noUsers = useMemo(() => firms.filter((f) => statusOf(f) === 'no_users').length, [firms]);
   const shown = useMemo(
-    () => firms.filter((f) => (!hideInternal || !f.internal) && matchesFilter(f, filter)),
-    [firms, filter, hideInternal],
+    () => base.filter((f) => {
+      const st = statusOf(f);
+      if (status !== 'all') return st === status;
+      return !hideInternal || st !== 'internal';
+    }),
+    [base, status, hideInternal],
   );
   const pager = usePagination(shown);
+  const allCount = hideInternal ? base.length - internalCount : base.length;
 
   return (
-    <div className="col stagger" style={{ gap: 24 }}>
-      <header
-        style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'flex-end',
-          flexWrap: 'wrap',
-          gap: 16,
-        }}
-      >
+    <div className="col stagger" style={{ gap: 20 }}>
+      <header className="acc-firms-head">
         <div>
-          <div className="eyebrow" style={{ marginBottom: 8 }}>Tenants</div>
+          <div className="eyebrow" style={{ marginBottom: 8 }}>Clients</div>
           <h1 className="display-md">Firms · {shown.length}</h1>
-          {hideInternal && internalCount > 0 && (
-            <div className="muted body-sm" style={{ marginTop: 4 }}>{internalCount} internal / test firm{internalCount === 1 ? '' : 's'} hidden</div>
-          )}
+          <p className="muted body-sm" style={{ margin: '6px 0 0', maxWidth: 720 }}>
+            One status per firm, on the same rules as every number on the dashboard.
+            {noUsers > 0 && <> {noUsers} firm{noUsers === 1 ? ' has' : 's have'} no users at all: listed as “No users” and left out of firm totals.</>}
+            {hideInternal && status === 'all' && internalCount > 0 && <> {internalCount} internal / test firm{internalCount === 1 ? '' : 's'} hidden.</>}
+          </p>
         </div>
-        <label className="body-sm" style={{ display: 'flex', alignItems: 'center', gap: 8, alignSelf: 'flex-end', paddingBottom: 8 }}>
-          <input type="checkbox" checked={hideInternal} onChange={(e) => setHideInternal(e.target.checked)} />
-          Hide internal
-        </label>
-        <label className="body-sm" style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-          Show
-          <select className="input" value={filter} onChange={(e) => setFilter(e.target.value as FirmFilter)}>
-            <option value="all">All firms</option>
-            <option value="paying">Paying now</option>
+        <button type="button" className="btn btn-primary" onClick={() => setCreating(true)}>
+          + Create firm
+        </button>
+      </header>
+
+      <div className="acc-firms-tools">
+        <input
+          className="input acc-firms-search"
+          type="search"
+          value={q}
+          onChange={(e) => { setQ(e.target.value); pager.setPage(1); }}
+          placeholder="Search firm, owner name, email or phone"
+          aria-label="Search firms"
+        />
+        <label className="body-sm acc-firms-plan">
+          <span className="sr-only">Plan</span>
+          <select className="input" value={filter} onChange={(e) => { setFilter(e.target.value as FirmFilter); pager.setPage(1); }} aria-label="Plan">
+            <option value="all">Every plan</option>
             <option value="ending">Paid plan ends in 7 days</option>
-            <option value="unpaid">Picked a plan, not paid</option>
             <option value="Advocate">Advocate</option>
             <option value="Chambers">Chambers</option>
             <option value="Firm">Firm</option>
@@ -88,10 +156,22 @@ export function FirmsView() {
             <option value="Free launch">Free launch</option>
           </select>
         </label>
-        <button type="button" className="btn btn-primary" onClick={() => setCreating(true)}>
-          + Create firm
+        <label className="body-sm acc-firms-hide">
+          <input type="checkbox" checked={hideInternal} onChange={(e) => setHideInternal(e.target.checked)} />
+          Hide internal
+        </label>
+      </div>
+
+      <div className="acc-firms-chips" role="group" aria-label="Status">
+        <button type="button" className={`chip chip-sm${status === 'all' ? ' active' : ''}`} aria-pressed={status === 'all'} onClick={() => setStatus('all')}>
+          All · {allCount}
         </button>
-      </header>
+        {STATUS_ORDER.filter((k) => counts[k] > 0 || status === k).map((k) => (
+          <button key={k} type="button" className={`chip chip-sm${status === k ? ' active' : ''}`} aria-pressed={status === k} onClick={() => { setStatus(k); pager.setPage(1); }}>
+            {STATUS_NAMES[k]} · {counts[k]}
+          </button>
+        ))}
+      </div>
 
       {isLoading ? (
         <div className="card" style={{ padding: 0, overflow: 'hidden' }} aria-busy="true">
@@ -99,9 +179,9 @@ export function FirmsView() {
             <thead>
               <tr>
                 <th>Firm</th>
-                <th style={{ width: 140 }}>Plan</th>
-                <th>Members</th>
-                <th>Created</th>
+                <th style={{ width: 140 }}>Status</th>
+                <th>Owner</th>
+                <th>Signed up</th>
               </tr>
             </thead>
             <tbody>
@@ -109,7 +189,7 @@ export function FirmsView() {
                 <tr key={`sk-${i}`}>
                   <td><Skeleton width={180} height={14} /></td>
                   <td><Skeleton width={70} height={20} radius="pill" /></td>
-                  <td><Skeleton width={40} height={13} /></td>
+                  <td><Skeleton width={140} height={13} /></td>
                   <td><Skeleton width={100} height={12} /></td>
                 </tr>
               ))}
@@ -124,53 +204,33 @@ export function FirmsView() {
           </button>
         </div>
       ) : (
-        <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
-          <table className="tbl">
+        <div className="card acc-firms-card">
+          <table className="tbl acc-firms-tbl">
+            <colgroup>
+              <col className="acc-firms-c-firm" />
+              <col className="acc-firms-c-owner" />
+              <col className="acc-firms-c-status" />
+              <col className="acc-firms-c-plan" />
+              <col className="acc-firms-c-date" />
+              <col className="acc-firms-c-mrr" />
+              <col className="acc-firms-c-open" />
+            </colgroup>
             <thead>
               <tr>
                 <th>Firm</th>
-                <th style={{ width: 160 }}>Plan</th>
-                <th style={{ width: 110, textAlign: 'right' }}>Seats</th>
-                <th style={{ width: 100, textAlign: 'right' }}>Credits left</th>
-                <th style={{ width: 120 }}>Paid until</th>
-                <th style={{ width: 100, textAlign: 'right' }}>Matters</th>
-                <th style={{ width: 140, textAlign: 'right' }}>MRR</th>
-                <th style={{ width: 120 }}>Status</th>
-                <th style={{ width: 70 }} />
+                <th>Owner</th>
+                <th>Status</th>
+                <th>Plan</th>
+                <th>Signed up</th>
+                <th style={{ textAlign: 'right' }}>MRR</th>
+                <th><span className="sr-only">Open</span></th>
               </tr>
             </thead>
             <tbody>
-              {pager.slice.map((f) => (
-                <tr key={f.id}>
-                  <td>
-                    <Link to={`/admin/firms/${f.id}`} className="no-underline" style={{ fontWeight: 500 }}>
-                      {f.name}
-                    </Link>
-                    {f.internal && (
-                      <span className="badge badge-vermillion mono" style={{ marginLeft: 8, fontSize: 9 }}
-                        title={f.internalReason ? INTERNAL_REASON[f.internalReason] : 'Internal / test account'}>INTERNAL</span>
-                    )}
-                    <div className="mono muted" style={{ fontSize: 11, marginTop: 2 }}>{f.id.slice(0, 8)}</div>
-                  </td>
-                  <td><span className="badge">{f.planName}</span></td>
-                  <td className="mono tabular" style={{ textAlign: 'right' }}>{f.seatsUsed} / {f.seats}</td>
-                  <td className="mono tabular" style={{ textAlign: 'right' }}>{f.creditsLeft}</td>
-                  <td className="mono tabular">{f.plan.renewsAt ?? '—'}</td>
-                  <td className="mono tabular" style={{ textAlign: 'right' }}>{f.caseCount}</td>
-                  <td className="mono tabular" style={{ textAlign: 'right' }}
-                    title={f.payingNow ? 'Paid and running now' : 'Not paying now (no paid plan running), so no monthly revenue'}>
-                    {f.payingNow ? `₹${f.plan.mrrInr.toLocaleString('en-IN')}` : '—'}
-                  </td>
-                  <td>
-                    <span className={`badge ${f.status === 'active' ? 'badge-sage' : 'badge-vermillion'}`}>
-                      {f.status}
-                    </span>
-                  </td>
-                  <td style={{ textAlign: 'right' }}>
-                    <Link to={`/admin/firms/${f.id}`} className="no-underline">Open →</Link>
-                  </td>
-                </tr>
-              ))}
+              {pager.slice.map((f) => <FirmRow key={f.id} f={f} />)}
+              {shown.length === 0 && (
+                <tr><td colSpan={7} className="muted" style={{ textAlign: 'center', padding: 32 }}>No firms match.</td></tr>
+              )}
             </tbody>
           </table>
           <div style={{ padding: '0 var(--space-4) var(--space-4)' }}>
@@ -193,6 +253,51 @@ export function FirmsView() {
 
       <CreatedFirmDialog result={createdResult} onClose={() => setCreatedResult(null)} />
     </div>
+  );
+}
+
+/** The status pill: the API's label ("Trial (ends 7 Jan 2027)", "Free account · Partner account"). */
+export function FirmStatusBadge({ f }: { f: FirmSummary }) {
+  const st = statusOf(f);
+  const label = f.customerStatusLabel ?? STATUS_NAMES[st];
+  const reason = st === 'internal' && f.internalReason ? INTERNAL_REASON[f.internalReason] : undefined;
+  return <Badge tone={STATUS_TONE[st]} className="acc-firms-badge" title={reason ?? label}>{label}</Badge>;
+}
+
+function FirmRow({ f }: { f: FirmSummary }) {
+  const st = statusOf(f);
+  return (
+    <tr>
+      <td>
+        <Link to={`/admin/firms/${f.id}`} className="acc-firms-name no-underline" title={f.name}>{f.name}</Link>
+        <div className="acc-firms-sub">
+          {f.userCount === 0 ? 'No users' : `${f.seatsUsed} of ${f.seats} seat${f.seats === 1 ? '' : 's'}`} · {f.caseCount} matter{f.caseCount === 1 ? '' : 's'}
+        </div>
+      </td>
+      <td>
+        {f.ownerName || f.ownerEmail ? (
+          <div className="acc-firms-cell">
+            <div className="acc-firms-ellipsis" title={f.ownerName ?? undefined}>{f.ownerName ?? '-'}</div>
+            <div className="acc-firms-sub acc-firms-ellipsis" title={f.ownerEmail ?? undefined}>{f.ownerEmail ?? ''}</div>
+          </div>
+        ) : <span className="muted">-</span>}
+      </td>
+      <td><FirmStatusBadge f={f} /></td>
+      <td className="acc-firms-ellipsis" title={f.planName}>{f.planName}</td>
+      <td className="tabular acc-firms-nowrap">{fmtAdminDay(f.createdAt)}</td>
+      <td className="mono tabular" style={{ textAlign: 'right' }}
+        title={st === 'paying' ? `Paid and running now${f.customerStatusUntil ? `, until ${fmtAdminDay(f.customerStatusUntil)}` : ''}` : 'Not paying now, so no monthly revenue'}>
+        {st === 'paying' ? (
+          <>
+            ₹{f.plan.mrrInr.toLocaleString('en-IN')}
+            {f.customerStatusUntil && <div className="acc-firms-sub acc-firms-until">until {fmtAdminDay(f.customerStatusUntil)}</div>}
+          </>
+        ) : '—'}
+      </td>
+      <td style={{ textAlign: 'right' }}>
+        <Link to={`/admin/firms/${f.id}`} className="no-underline acc-firms-nowrap">Open →</Link>
+      </td>
+    </tr>
   );
 }
 

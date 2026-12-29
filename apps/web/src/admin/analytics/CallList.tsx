@@ -1,3 +1,4 @@
+import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { Icon } from '@lexdraft/ui';
 import type { AdminCommandCenter, UnpaidSignup } from '@lexdraft/types';
@@ -45,8 +46,9 @@ export function responseShare(r: NonNullable<AdminCommandCenter['responseTime']>
 
 export const hoursText = (h: number) => (h < 1 ? `${Math.max(1, Math.round(h * 60))} min` : h < 48 ? `${Math.round(h)} h` : `${Math.round(h / 24)} days`);
 
-/** "Signed up, not paid: call them" — the first thing on the Overview. */
-export function CallList({ data }: { data: AdminCommandCenter['unpaidSignups'] }) {
+/** "Signed up, not paid: call them". `limit`: show the newest few with "See all N" (the Overview shows 5). */
+export function CallList({ data, limit, note }: { data: AdminCommandCenter['unpaidSignups']; limit?: number; note?: ReactNode }) {
+  const [all, setAll] = useState(false);
   if (!data) return null;
   if (data.items.length === 0) {
     return (
@@ -55,14 +57,16 @@ export function CallList({ data }: { data: AdminCommandCenter['unpaidSignups'] }
       </div>
     );
   }
+  const items = limit && !all ? data.items.slice(0, limit) : data.items;
+  const more = data.items.length - items.length;
   return (
-    <div className="card acc-tablecard acc-calllist">
+    <div className="card acc-tablecard acc-calllist" id="acc-calls">
       <div className="acc-tablecard-head">
         <div>
           <h3 className="acc-card-title">Signed up, not paid: call them</h3>
           <div className="acc-card-note">
-            Newest first. A call in the first day is the best chance of a sale.
-            {data.total > data.items.length ? ` Showing ${data.items.length} of ${fmtNum(data.total)}.` : ''}
+            {note ?? 'Newest first. A call in the first day is the best chance of a sale.'}
+            {data.total > items.length ? ` Showing ${items.length} of ${fmtNum(data.total)}.` : ''}
           </div>
         </div>
         <Link to="/admin/sales/leads" className="btn btn-sm no-underline">All leads</Link>
@@ -80,10 +84,18 @@ export function CallList({ data }: { data: AdminCommandCenter['unpaidSignups'] }
             </tr>
           </thead>
           <tbody>
-            {data.items.map((s) => <CallRow key={s.userId} s={s} />)}
+            {items.map((s) => <CallRow key={s.userId} s={s} />)}
           </tbody>
         </table>
       </div>
+      {(more > 0 || all) && (
+        <div className="acc-tablecard-foot">
+          <button type="button" className="btn btn-sm" aria-expanded={all} onClick={() => setAll((v) => !v)}>
+            {all ? 'Show the newest 5' : `See all ${fmtNum(data.total > data.items.length ? data.items.length : data.total)}`}
+          </button>
+          {data.total > data.items.length && all && <span className="acc-card-note"> The newest {data.items.length} of {fmtNum(data.total)}; the rest are on the leads list.</span>}
+        </div>
+      )}
     </div>
   );
 }

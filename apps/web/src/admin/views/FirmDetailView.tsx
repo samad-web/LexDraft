@@ -4,8 +4,12 @@ import { ExtendPlanCard, FirmLandRecordsCard, FirmLedgerCard, FirmPaymentsCard }
 import { CustomPlanCard } from './CustomPlanCard';
 import { FirmBillingTimelineCard } from './FirmBillingTimelineCard';
 import { FirmAiPauseToggle } from './AiSpendCard';
-import { useNavigate, useParams } from 'react-router-dom';
-import { DatePicker, Select } from '@lexdraft/ui';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import { DatePicker, Icon, Select } from '@lexdraft/ui';
+import { FirmStatusBadge, statusOf } from './FirmsView';
+import { RowMenu, type RowMenuItem } from '../RowMenu';
+import { fmtAdminDateTime, fmtAdminDay } from '../dates';
+import { whatsappLink } from '../analytics/filters';
 import type {
   BillingStatus, FeatureFlag, FeatureModule, FirmPlanTier, FirmStatus,
 } from '@lexdraft/types';
@@ -36,6 +40,7 @@ export function FirmDetailView() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { data: firm, isLoading } = useFirm(id);
+  const [advancedOpen, setAdvancedOpen] = useState(false);
 
   if (isLoading || !firm) {
     return <div className="muted">Loading firm…</div>;
@@ -45,22 +50,38 @@ export function FirmDetailView() {
     <div className="col stagger" style={{ gap: 24 }}>
       <Header firm={firm} onBack={() => navigate('/admin/firms')} />
 
+      <CustomerCard firm={firm} />
+
       <div className="split-2-wide" style={{ gap: 24 }}>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
-          <BrandingCard firmId={firm.id} initial={firm.branding} />
-          <FlagsCard firmId={firm.id} initial={firm.flags} />
-          <MembersCard firm={firm} />
-          <AiUsageUsersTable days={30} firmId={firm.id} />
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 24, minWidth: 0 }}>
+          <PlanSummaryCard firm={firm} onAdvanced={() => setAdvancedOpen(true)} />
           <FirmBillingTimelineCard firmId={firm.id} />
           <FirmPaymentsCard firmId={firm.id} />
+          <MembersCard firm={firm} />
+          <AiUsageUsersTable days={30} firmId={firm.id} />
           <FirmLedgerCard firmId={firm.id} />
+          <BrandingCard firmId={firm.id} initial={firm.branding} />
+          <FlagsCard firmId={firm.id} initial={firm.flags} />
         </div>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 24, minWidth: 0 }}>
           <InternalCard firm={firm} />
-          <PlanCard firmId={firm.id} initial={firm.plan} seats={firm.seats} status={firm.status} />
           <FirmCreditsCard firmId={firm.id} />
-          <ExtendPlanCard firmId={firm.id} renewsAt={firm.plan.renewsAt} />
-          <CustomPlanCard firmId={firm.id} />
+          <div id="firm-extend" className="acc-anchor"><ExtendPlanCard firmId={firm.id} renewsAt={firm.plan.renewsAt} /></div>
+          <div id="firm-custom-plan" className="acc-anchor"><CustomPlanCard firmId={firm.id} /></div>
+          <details id="firm-advanced" className="card acc-collapsible acc-anchor" open={advancedOpen}
+            onToggle={(e) => setAdvancedOpen((e.target as HTMLDetailsElement).open)}>
+            <summary>
+              <span className="acc-collapsible-title">Advanced (manual correction)</span>
+              <span className="acc-collapsible-note muted">Tier, billing status, MRR, renewal date, seats, suspend</span>
+            </summary>
+            <div style={{ padding: '0 20px 20px' }}>
+              <p role="note" className="acc-warn">
+                Only to correct a mistake. These fields change what the firm can use and what the dashboard counts as revenue,
+                with no payment, invoice or message to the customer. To change a plan, use <strong>Change plan</strong> above.
+              </p>
+              <PlanCard firmId={firm.id} initial={firm.plan} seats={firm.seats} status={firm.status} />
+            </div>
+          </details>
           <LegalPackEmailCard firmId={firm.id} />
           <FirmAiPauseToggle firmId={firm.id} paused={firm.aiPaused} />
           <FirmLandRecordsCard firmId={firm.id} mode={firm.landRecords} />
@@ -74,27 +95,107 @@ export function FirmDetailView() {
 
 // ---------- header -----------------------------------------------------------
 
-function Header({ firm, onBack }: { firm: NonNullable<ReturnType<typeof useFirm>['data']>; onBack: () => void }) {
+type Firm = NonNullable<ReturnType<typeof useFirm>['data']>;
+
+function Header({ firm, onBack }: { firm: Firm; onBack: () => void }) {
   return (
     <div>
       <button type="button" className="btn btn-ghost btn-sm" onClick={onBack} style={{ marginBottom: 8 }}>
         ← All firms
       </button>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 16 }}>
-        <div>
+      <div className="acc-firm-head">
+        <div style={{ minWidth: 0 }}>
           <div className="eyebrow">Firm</div>
-          <h1 className="display-md" style={{ marginTop: 4 }}>{firm.name}</h1>
+          <h1 className="display-md" style={{ marginTop: 4, overflowWrap: 'anywhere' }}>{firm.name}</h1>
           <div className="mono muted" style={{ fontSize: 12, marginTop: 4 }}>{firm.id}</div>
         </div>
-        <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
-          {firm.internal && <span className="badge badge-vermillion">Internal</span>}
+        <div className="acc-firm-head-badges">
+          <FirmStatusBadge f={firm} />
           <span className="badge">{firm.planName}</span>
-          <span className={`badge ${firm.status === 'active' ? 'badge-sage' : 'badge-vermillion'}`}>{firm.status}</span>
           <span className="mono">{firm.seatsUsed} / {firm.seats} seats</span>
           <span className="mono">{firm.caseCount} matters</span>
         </div>
       </div>
     </div>
+  );
+}
+
+// ---------- customer summary (top of the page) -------------------------------
+
+/** Who the customer is and where they stand, before any setting. */
+function CustomerCard({ firm }: { firm: Firm }) {
+  const c = firm.customer;
+  const tel = firm.ownerPhone ? `tel:${firm.ownerPhone.replace(/[^\d+]/g, '')}` : null;
+  const wa = whatsappLink(firm.ownerPhone, firm.ownerName ? `Hello ${firm.ownerName.replace(/^(adv\.?|advocate)\s+/i, '').split(' ')[0]}, this is DifAi.` : undefined);
+  const st = statusOf(firm);
+  const rows: Array<[string, React.ReactNode]> = [
+    ['Status', <FirmStatusBadge key="s" f={firm} />],
+    ['Plan', firm.planName],
+    ['Monthly revenue', st === 'paying' ? `₹${firm.plan.mrrInr.toLocaleString('en-IN')} a month, ex-GST` : 'None (not paying now)'],
+    ['Paid in total', c ? (c.invoices ? `₹${Math.round(c.paidTotalExGstInr).toLocaleString('en-IN')} ex-GST · ${c.invoices} GST invoice${c.invoices === 1 ? '' : 's'}` : 'Nothing yet') : '…'],
+    ['Next renewal', c?.nextRenewal ? fmtAdminDay(c.nextRenewal) : st === 'free' && firm.customerStatusUntil ? `Free until ${fmtAdminDay(firm.customerStatusUntil)}` : '—'],
+    ['AI drafts made', c ? c.aiDrafts.toLocaleString('en-IN') : '…'],
+    ['Came from', c ? (c.cameFromLabel ? <span title={c.cameFromRaw || undefined}>{c.cameFromLabel}</span> : 'Not recorded') : '…'],
+    ['Signed up', fmtAdminDay(firm.createdAt)],
+    ['Last active', c?.lastActiveAt ? fmtAdminDateTime(c.lastActiveAt) : 'Never signed in'],
+  ];
+  return (
+    <section className="card acc-customer" aria-labelledby="firm-customer-h">
+      <div className="acc-customer-who">
+        <div className="eyebrow">Customer</div>
+        <h2 id="firm-customer-h" className="heading-lg" style={{ marginTop: 4 }}>{firm.ownerName ?? (firm.userCount === 0 ? 'No users yet' : 'Owner not found')}</h2>
+        {firm.ownerEmail && <div className="body-sm acc-customer-line"><a href={`mailto:${firm.ownerEmail}`}>{firm.ownerEmail}</a></div>}
+        {firm.ownerPhone && <div className="body-sm acc-customer-line mono">{firm.ownerPhone}</div>}
+        <div className="acc-customer-actions">
+          {tel && <a href={tel} className="btn btn-sm no-underline"><Icon name="phone" size={14} /> Call</a>}
+          {wa && <a href={wa} target="_blank" rel="noreferrer" className="btn btn-sm no-underline"><Icon name="chat" size={14} /> WhatsApp</a>}
+          {c?.leadId && <Link to={`/admin/sales?lead=${c.leadId}`} className="btn btn-sm no-underline">Open lead</Link>}
+        </div>
+      </div>
+      <dl className="acc-customer-facts">
+        {rows.map(([k, v]) => (
+          <div key={k}><dt>{k}</dt><dd>{v}</dd></div>
+        ))}
+      </dl>
+    </section>
+  );
+}
+
+// ---------- plan & billing summary ------------------------------------------
+
+/** Read-only plan facts and one "Change plan" action that leads to the right tool. */
+function PlanSummaryCard({ firm, onAdvanced }: { firm: Firm; onAdvanced: () => void }) {
+  const navigate = useNavigate();
+  const st = statusOf(firm);
+  const go = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  const items: RowMenuItem[] = [
+    { label: 'Extend the paid plan (free months)', onSelect: () => go('firm-extend'), hidden: st !== 'paying' },
+    { label: 'Record a custom or offline-paid plan', onSelect: () => go('firm-custom-plan') },
+    { label: st === 'free' ? 'Change or end the free account' : 'Give a free account', onSelect: () => navigate('/admin/complimentary') },
+    { label: 'Correct by hand (advanced)', onSelect: () => { onAdvanced(); setTimeout(() => go('firm-advanced'), 50); }, danger: true },
+  ];
+  return (
+    <section className="card" style={{ padding: 24 }} aria-labelledby="firm-plan-h">
+      <div className="row" style={{ alignItems: 'baseline', gap: 8, flexWrap: 'wrap' }}>
+        <h2 id="firm-plan-h" className="heading-lg">Plan &amp; billing</h2>
+        <span className="spacer" />
+        <RowMenu items={items} label="Change plan" ariaLabel={`Change the plan of ${firm.name}`} />
+      </div>
+      <dl className="acc-plan-facts">
+        <div><dt>Plan</dt><dd>{firm.planName} <span className="muted">· {firm.plan.tier}</span></dd></div>
+        <div><dt>Status</dt><dd><FirmStatusBadge f={firm} /></dd></div>
+        <div>
+          <dt>MRR</dt>
+          <dd title="Worked out, not typed: the plan's monthly price, counted only while it is paid and running (PAID_NOW).">
+            {st === 'paying' ? `₹${firm.plan.mrrInr.toLocaleString('en-IN')} a month` : '₹0'}
+            <span className="muted body-sm"> · {st === 'paying' ? 'paid and running, ex-GST' : 'not paying now'}</span>
+          </dd>
+        </div>
+        <div><dt>{st === 'free' ? 'Free until' : st === 'paying' ? 'Paid until' : 'Plan end date'}</dt><dd>{firm.customerStatusUntil && (st === 'paying' || st === 'free') ? fmtAdminDay(firm.customerStatusUntil) : firm.plan.renewsAt ? fmtAdminDay(firm.plan.renewsAt) : '—'}</dd></div>
+        <div><dt>Seats</dt><dd>{firm.seatsUsed} of {firm.seats} in use</dd></div>
+        <div><dt>AI credits left</dt><dd>{firm.creditsLeft.toLocaleString('en-IN')}{firm.plan.creditAllowance != null ? ` · ${firm.plan.creditAllowance.toLocaleString('en-IN')} a month (custom)` : ''}</dd></div>
+      </dl>
+    </section>
   );
 }
 
@@ -427,7 +528,7 @@ function RecentAuditCard({ entries }: { entries: NonNullable<ReturnType<typeof u
                 <div className="mono" style={{ fontSize: 11 }}>{e.action}</div>
                 <div className="muted" style={{ fontSize: 11 }}>{e.actorEmail}</div>
               </div>
-              <div className="mono muted" style={{ fontSize: 11 }}>{new Date(e.createdAt).toLocaleString()}</div>
+              <div className="mono muted" style={{ fontSize: 11 }}>{fmtAdminDateTime(e.createdAt)}</div>
             </li>
           ))}
         </ul>

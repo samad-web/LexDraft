@@ -111,14 +111,14 @@ export function ExtendPlanCard({ firmId, renewsAt }: { firmId: string; renewsAt:
     onSuccess: (r) => {
       setReason('');
       void qc.invalidateQueries({ queryKey: ['admin'] });
-      showToast({ type: 'sage', text: `Paid until ${fmtAdminDay(r.renewsAt)}` });
+      showToast({ type: 'sage', text: `Plan now runs until ${fmtAdminDay(r.renewsAt)}` });
     },
   });
   const valid = reason.trim().length >= 3;
   return (
     <section className="card" style={{ padding: 24 }}>
       <h2 className="heading-lg" style={{ marginBottom: 4 }}>Extend plan (no charge)</h2>
-      <p className="body-sm muted" style={{ marginBottom: 12 }}>Paid until {fmtAdminDay(renewsAt, '—')}. Adds whole months; no payment, no invoice, credits keep their monthly cycle.</p>
+      <p className="body-sm muted" style={{ marginBottom: 12 }}>Plan runs until {fmtAdminDay(renewsAt, '—')}. Adds whole months; no payment, no invoice, credits keep their monthly cycle.</p>
       <form className="col" style={{ gap: 8 }} onSubmit={(e) => {
         e.preventDefault();
         if (valid && window.confirm(`Extend this firm's plan by ${months} month(s) at no charge?`)) m.mutate();

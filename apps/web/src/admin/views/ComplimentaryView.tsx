@@ -6,6 +6,7 @@ import type { AdminComplimentaryAccount, ComplimentaryGrantResponse, Complimenta
 import { Field, Modal } from '@/components/Modal';
 import { useUIStore } from '@/store/ui';
 import { adminApi } from '../api';
+import { freeAccountLabel } from '../free-account';
 import {
   fmtDay, istDay, useCompTaskDone, useComplimentary, useEndComplimentary, useGrantComplimentary, useUpdateComplimentary,
 } from '../billing-queries';
@@ -147,6 +148,9 @@ function AccountRow({ a, onEdit }: { a: AdminComplimentaryAccount; onEdit: (k: '
     <tr>
       <td>
         <Link to={`/admin/firms/${a.firmId}`} style={{ fontWeight: 600 }}>{a.ownerName ?? a.firmName}</Link>
+        {freeAccountLabel(a.note) !== 'Free account' && (
+          <Badge tone="cream" style={{ marginLeft: 6, whiteSpace: 'nowrap' }}>{freeAccountLabel(a.note)}</Badge>
+        )}
         {a.ownerName && a.firmName !== a.ownerName && <div style={{ fontSize: 12 }}>{a.firmName}</div>}
         <div className="muted mono" style={{ fontSize: 11 }}>
           {a.ownerEmail}

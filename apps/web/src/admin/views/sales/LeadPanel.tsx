@@ -73,7 +73,13 @@ function LeadBody({ detail, meta, onDeleted }: { detail: SalesLeadDetail; meta: 
   const openTasks = detail.tasks.filter((t) => !t.done);
   const doneTasks = detail.tasks.filter((t) => t.done);
   const next = nextStepText(detail);
-  const came = channelLabel(meta, detail.origin?.channel ?? lead.channel);
+  // "Meta ads · awareness_dec2026": channel without its hint, then the campaign
+  // (or the site); the raw values in the tooltip.
+  const channelName = channelLabel(meta, detail.origin?.channel ?? lead.channel).replace(/\s*\(.*\)\s*$/, '');
+  const cameDetail = detail.origin?.campaign || detail.origin?.source || '';
+  const came = cameDetail ? `${channelName} · ${cameDetail}` : channelName;
+  const cameRaw = [detail.origin?.source ? `source: ${detail.origin.source}` : '', detail.origin?.campaign ? `campaign: ${detail.origin.campaign}` : '',
+    detail.origin?.landing ? `first page: ${detail.origin.landing}` : ''].filter(Boolean).join(' · ');
 
   return (
     <>
@@ -86,7 +92,7 @@ function LeadBody({ detail, meta, onDeleted }: { detail: SalesLeadDetail; meta: 
         </div>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
           <TempMark t={lead.temperature} />
-          <span className="badge">{came}</span>
+          <span className="badge" title={cameRaw || undefined}>{came}</span>
           {lead.accountType && <span className="badge">{accountLabel(lead.accountType)}</span>}
           {!lead.messageOptIn && <span className="badge">Said STOP on WhatsApp</span>}
         </div>
@@ -95,7 +101,7 @@ function LeadBody({ detail, meta, onDeleted }: { detail: SalesLeadDetail; meta: 
       <StageStepper lead={lead} meta={meta} />
 
       <dl className="lead-facts">
-        <div><dt>Came from</dt><dd>{came}{detail.origin?.source ? ` (${detail.origin.source})` : ''}</dd></div>
+        <div><dt>Came from</dt><dd title={cameRaw || undefined}>{came}</dd></div>
         {detail.origin?.campaign && <div><dt>Campaign</dt><dd>{detail.origin.campaign}</dd></div>}
         {detail.origin?.landing && <div><dt>First page</dt><dd>{detail.origin.landing}</dd></div>}
         <div><dt>Lead source</dt><dd>{sourceLabel(lead.source)}</dd></div>

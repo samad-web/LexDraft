@@ -4,7 +4,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { Select, Skeleton } from '@lexdraft/ui';
 import type { AdminUserSummary, UserStatus } from '@lexdraft/types';
 import { adminApi } from '../api';
-import { campaignText, cameFromLabel } from '../came-from-label';
+import { campaignText, cameFromLabel, cameFromRaw } from '../came-from-label';
 import { useAdminUsers, useDeleteUser, useResetMfa, useResetPassword, useSetFirmFreePlan, useUpdateUser } from '../queries';
 import { fmtAdminDate } from '../dates';
 import { RowMenu, type RowMenuItem } from '../RowMenu';
@@ -119,7 +119,7 @@ function detailRows(u: AdminUserSummary): [string, string][] {
     ['Storage used', formatBytes(u.storageBytes ?? 0)],
     ['Storage limit', u.storageLimitBytes ? formatBytes(u.storageLimitBytes) : 'Unlimited'],
     ['Sign-in method', u.signInMethod === 'google' ? 'Google' : 'Password'],
-    ['Came from', cameFromLabel(u.cameFrom)],
+    ['Came from', cameFromLabel(u.cameFrom, u.cameFromChannel)],
     ['Sent by website', u.cameFrom?.ref ?? ''],
     ['First page visited', u.cameFrom?.landing ?? ''],
     ['Campaign tags', campaignText(u.cameFrom)],
@@ -410,6 +410,9 @@ export function UsersView() {
                       {u.name}
                     </button>
                     {u.isSuperadmin && <span className="badge badge-vermillion acc-users-chip">Super</span>}
+                    {u.salesRole && (
+                      <span className="badge acc-users-chip" title={`DifAi sales team (${u.salesRole === 'manager' ? 'manager' : 'rep'}): internal, not in any customer number`}>DifAi sales team</span>
+                    )}
                   </div>
                   {sub && <div className="acc-users-sub" title={profileLine(u) ? `${sub}\n${profileLine(u)}` : sub}>{sub}</div>}
                 </td>
@@ -435,8 +438,8 @@ export function UsersView() {
                     )}
                   </div>
                 </td>
-                <td title={[cameFromLabel(u.cameFrom), u.cameFrom?.landing ? `First page: ${u.cameFrom.landing}` : ''].filter(Boolean).join('\n') || undefined}>
-                  <div className="acc-users-cell acc-users-clamp">{cameFromLabel(u.cameFrom) || '-'}</div>
+                <td title={[cameFromLabel(u.cameFrom, u.cameFromChannel), cameFromRaw(u.cameFrom)].filter(Boolean).join('\n') || undefined}>
+                  <div className="acc-users-cell acc-users-clamp">{cameFromLabel(u.cameFrom, u.cameFromChannel) || '-'}</div>
                 </td>
                 <td>
                   <div className="acc-users-cell">

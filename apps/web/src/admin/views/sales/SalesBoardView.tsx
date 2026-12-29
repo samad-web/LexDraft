@@ -144,7 +144,10 @@ export function Board({ columns: initial, meta, mine, onOpen }: { columns: Sales
               <h2>{stageLabel(meta, col.stage)}</h2>
               <span className="count">{col.count}</span>
             </div>
-            <p className="muted" style={{ fontSize: 12, margin: '-4px 4px 10px' }}>{col.value ? `${money(col.value)} a month` : 'No value yet'}</p>
+            <p className="muted" style={{ fontSize: 12, margin: '-4px 4px 10px' }}
+              title="The monthly value typed on the leads: what they would pay, not revenue (revenue is on Billing).">
+              {col.value ? stageValueText(col.stage, money(col.value)) : 'No value yet'}
+            </p>
             {col.leads.length === 0 ? (
               <p className="sales-col-empty">{over === col.stage ? 'Drop here' : 'No leads here'}</p>
             ) : (
@@ -222,4 +225,11 @@ export function AddLeadModal({ meta, onClose, onCreated }: { meta: SalesMeta; on
       </div>
     </Modal>
   );
+}
+
+/** Lead values are hopes, not money: "₹1,398 a month lost potential value". */
+export function stageValueText(stage: string, amount: string): string {
+  if (stage === 'LOST') return `${amount} a month lost potential value`;
+  if (stage === 'WON') return `${amount} a month in lead values`;
+  return `${amount} a month expected value`;
 }

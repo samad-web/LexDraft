@@ -33,7 +33,7 @@ vi.mock('../../queries', () => ({
   useComposeQuality: () => ({ data: { rows: [] } }),
 }));
 
-import { AdminDashboardView } from '../../views/AdminDashboardView';
+import { AdminDashboardView, OVERVIEW_SECTIONS, leadValueNote, topChannels } from '../../views/AdminDashboardView';
 import { TrafficView } from '../../views/TrafficView';
 import { LiveView } from '../../views/LiveView';
 import { sortBuckets } from '../NeedsAttention';
@@ -50,40 +50,67 @@ const text = (html: string) => html.replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '
 beforeEach(() => { state.analytics = 'data'; state.live = 'data'; state.command = 'data'; });
 
 describe('Overview', () => {
-  it('has each answer in its own titled row', () => {
+  it('follows the owner order: business today, to-do, channels, revenue, leads, activity, admin log last', () => {
     const t = text(render(<AdminDashboardView />));
-    for (const h of ['Live now', 'Today’s to-do', 'Where people come from', 'Leads by source and stage', 'Money coming in', 'Is DifAi being used', 'Recent admin activity']) {
-      expect(t).toContain(h);
-    }
+    const heads = OVERVIEW_SECTIONS.map(([, h]) => h);
+    expect(heads).toEqual(['Business today', 'Needs you today', 'Where people come from', 'Revenue & plans', 'Leads', 'Activity', 'Recent admin activity']);
+    // Section headings appear in that order (after the jump links, which repeat them).
+    const body = t.slice(t.indexOf('At a glance'));
+    const at = heads.map((h) => body.indexOf(h));
+    expect(at.every((i) => i >= 0)).toBe(true);
+    expect([...at].sort((a, b) => a - b)).toEqual(at);
     expect(t).toMatch(/Good (morning|afternoon|evening), Salman/);
   });
 
-  it('leads the to-do with the call list and the response-time figure', () => {
-    const t = text(render(<AdminDashboardView />));
-    expect(t.indexOf('Signed up, not paid: call them')).toBeLessThan(t.indexOf('New leads not contacted'));
-    expect(t).toContain('Lead response time');
-    expect(t).toContain('No calls yet');
-    expect(t).toContain('16 waiting');
-  });
-
-  it('shows the channel insight (AI assistants convert best) and marks the row', () => {
+  it('Business today: six tiles, each linked, MRR first', () => {
     const html = render(<AdminDashboardView />);
-    expect(text(html)).toMatch(/AI assistants \(ChatGPT etc\.\) turns 19% of visitors into sign-ups/);
-    expect(text(html)).toContain('Google search: 0.7%');
-    expect(html).toContain('Best sign-up rate');
+    const strip = html.slice(html.indexOf('acc-kpis--6'), html.indexOf('id="acc-todo-h"'));
+    for (const l of ['Monthly revenue', 'Paying firms', 'Sign-ups', 'Signed up, not paid', 'Free accounts', 'Active users today']) expect(text(strip)).toContain(l);
+    expect((strip.match(/class="acc-kpi acc-kpi--link/g) ?? []).length).toBe(6);
+    for (const to of ['/admin/billing', '/admin/firms?status=paying', '/admin/users', '#acc-calls', '/admin/complimentary', '/admin/live']) expect(strip).toContain(`href="${to}"`);
+    // Sign-ups compare with the previous period, in words.
+    expect(strip).toContain('up 89% on the previous period');
   });
 
-  it('Meta ads card works out the cost per sign-up from the typed-in spend', () => {
+  it('call list shows the newest 5 with "See all", plus never contacted and response time in one line', () => {
     const t = text(render(<AdminDashboardView />));
-    expect(t).toContain('Meta ads (Instagram / Facebook)');
-    expect(t).toMatch(/₹200 a day × \d+ days/);
-    expect(t).toContain('Cost per sign-up');
+    expect(t).toContain('Signed up, not paid: call them');
+    expect(t).toMatch(/never contacted by a person/);
+    expect(t).toContain('lead response time no calls yet');
   });
 
-  it('KPIs show change vs the previous period in words, not colour', () => {
+  it('channels are a short summary linking to Traffic & sources (no duplicated chart, table or filters)', () => {
     const html = render(<AdminDashboardView />);
-    expect(html).toContain('up 24% on the previous period');
-    expect(html).not.toMatch(/color:\s*(red|green|#[0-9a-f]{3,6})/i);
+    const t = text(html);
+    expect(t).toContain('Top channels');
+    expect(html).toContain('href="/admin/traffic"');
+    expect(t).not.toContain('Cost per sign-up');
+    expect(t).not.toContain('From first visit to paying');
+    expect(html).not.toContain('Came from</label>'); // no channel / platform / device filters on the Overview
+    expect(t).toContain('Compare with previous period'); // the period control stays in the header
+  });
+
+  it('money figures say what they are', () => {
+    const t = text(render(<AdminDashboardView />));
+    expect(t).toContain('MRR, ex-GST');
+    expect(t).toMatch(/expected monthly value of open leads \(not revenue\)/);
+    expect(t).toContain('not comparable with MRR');
+    expect(t).not.toContain('Land Records'); // moved to Configuration → Feature switches
+  });
+
+  it('lead values: lost is lost potential value', () => {
+    expect(leadValueNote('LOST', 1398)).toBe('₹1,398 a month lost potential value');
+    expect(leadValueNote('WON', 12087)).toBe('₹12,087 a month in lead values (not MRR)');
+    expect(leadValueNote('NEW', 699)).toBe('₹699 a month expected value');
+    expect(leadValueNote('NEW', 0)).toBeUndefined();
+  });
+
+  it('top channels: most sign-ups first, empty channels left out', () => {
+    const rows = topChannels([
+      { channel: 'a', signups: 1, visitors: 900 }, { channel: 'b', signups: 5, visitors: 10 },
+      { channel: 'c', signups: 0, visitors: 0 }, { channel: 'd', signups: 1, visitors: 1000 },
+    ]);
+    expect(rows.map((r) => r.channel)).toEqual(['b', 'd', 'a']);
   });
 
   it('before tracking is live: friendly note, sign-ups by came-from, nothing broken', () => {
@@ -99,7 +126,7 @@ describe('Overview', () => {
 
   it('jump links point at the section headings', () => {
     const html = render(<AdminDashboardView />);
-    for (const id of ['acc-todo', 'acc-acq', 'acc-leads', 'acc-rev', 'acc-users']) {
+    for (const [id] of OVERVIEW_SECTIONS) {
       expect(html).toContain(`href="#${id}-h"`);
       expect(html).toContain(`id="${id}-h"`);
     }

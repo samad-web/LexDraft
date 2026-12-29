@@ -56,13 +56,15 @@ export function DeltaBadge({ value, previous, goodWhenUp = true, vs = 'previous 
 }
 
 /** Stat tile: label, value, change vs the previous period, a short note. */
-export function KpiTile({ label, value, metric, goodWhenUp = true, note, to, icon }: {
+export function KpiTile({ label, value, metric, goodWhenUp = true, note, to, href, icon }: {
   label: string;
   value: string;
   metric?: AnalyticsMetric;
   goodWhenUp?: boolean;
   note?: ReactNode;
   to?: string;
+  /** A link on the same page (e.g. "#acc-calls"). */
+  href?: string;
   icon?: IconName;
 }) {
   const body = (
@@ -78,9 +80,9 @@ export function KpiTile({ label, value, metric, goodWhenUp = true, note, to, ico
       </div>
     </>
   );
-  return to
-    ? <Link to={to} className="acc-kpi acc-kpi--link no-underline">{body}</Link>
-    : <div className="acc-kpi">{body}</div>;
+  if (to) return <Link to={to} className="acc-kpi acc-kpi--link no-underline">{body}</Link>;
+  if (href) return <a href={href} className="acc-kpi acc-kpi--link no-underline">{body}</a>;
+  return <div className="acc-kpi">{body}</div>;
 }
 
 export function KpiSkeleton({ count = 4 }: { count?: number }) {

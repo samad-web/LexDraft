@@ -59,6 +59,7 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
     title: 'Configuration',
     items: [
       { id: 'free-plan', label: 'Free launch', icon: 'settings',  to: '/admin/free-plan' },
+      { id: 'switches',  label: 'Feature switches', icon: 'flag', to: '/admin/switches' },
       { id: 'templates', label: 'Document templates', icon: 'documents', to: '/admin/templates' },
       { id: 'team',      label: 'Team',        icon: 'members',   to: '/admin/team' },
     ],
