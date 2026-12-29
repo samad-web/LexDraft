@@ -2,7 +2,9 @@ import { useMemo, useState } from 'react';
 import { MatterLink } from '@/components/MatterLink';
 import { Icon, EmptyState, ErrorState, Skeleton } from '@lexdraft/ui';
 import { useUIStore } from '@/store/ui';
-import { useLimitations, type LimitationRow as LimitationRowType } from '@/hooks/useLimitations';
+import { useDeleteLimitation, useLimitations, type LimitationRow as LimitationRowType } from '@/hooks/useLimitations';
+import { useCan } from '@/hooks/useFirmAdmin';
+import { useConfirm } from '@/components/ConfirmDialog';
 import { NewLimitationModal } from '@/components/NewLimitationModal';
 import { LimitationCalculator } from '@/components/LimitationCalculator';
 import { Gate } from '@/components/Gate';
@@ -42,7 +44,27 @@ const FILTERS: ReadonlyArray<{ id: UrgencyId | 'all'; label: string }> = [
 export function LimitationView() {
   const [filter, setFilter] = useState<UrgencyId | 'all'>('all');
   const [modalOpen, setModalOpen] = useState(false);
+  const [editing, setEditing] = useState<LimitationRow | null>(null);
+  const canEdit = useCan('matter.create');
+  const del = useDeleteLimitation();
+  const confirm = useConfirm();
   const showToast = useUIStore((s) => s.showToast);
+  const onDelete = async (r: LimitationRow) => {
+    const ok = await confirm({
+      title: 'Delete this deadline?',
+      message: `${r.filingType} for ${r.caseLabel}, due ${fmtDeadline(r.deadline)}. This cannot be undone.`,
+      confirmLabel: 'Delete deadline',
+      danger: true,
+    });
+    if (!ok) return;
+    del.mutate(r.id, {
+      onSuccess: () => showToast({ type: 'sage', text: 'Deadline deleted' }),
+      onError: (err) => showToast({
+        type: 'vermillion',
+        text: (err as { response?: { data?: { error?: string } } })?.response?.data?.error ?? 'Could not delete the deadline',
+      }),
+    });
+  };
   const { data: rows = [], isLoading: loading, isError } = useLimitations();
   // court-mode-calculators: offline, the calculator below works; the saved list needs internet.
   const offline = useNet((st) => st.status === 'offline');
@@ -117,6 +139,7 @@ export function LimitationView() {
         </>}
       />
       <NewLimitationModal open={modalOpen} onClose={() => setModalOpen(false)} />
+      <NewLimitationModal open={editing !== null} limitation={editing} onClose={() => setEditing(null)} />
 
       <LimitationCalculator />
 
@@ -221,7 +244,19 @@ export function LimitationView() {
                 <b>{fmtDeadline(r.deadline)}</b>
                 <span className={`ct-pill${u.id === 'critical' ? ' is-ink' : u.id === 'warning' ? ' is-strong' : ''}`}>{u.label}</span>
               </span>
-              <span className="avatar" title={`Filed by ${r.filedBy}`}>{r.filedBy}</span>
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                {canEdit && (
+                  <>
+                    <button type="button" className="btn btn-ghost btn-sm" onClick={() => setEditing(r)} aria-label={`Edit deadline for ${r.caseLabel}`} title="Edit">
+                      <Icon name="edit" size={14} />
+                    </button>
+                    <button type="button" className="btn btn-ghost btn-sm" onClick={() => void onDelete(r)} aria-label={`Delete deadline for ${r.caseLabel}`} title="Delete" disabled={del.isPending}>
+                      <Icon name="trash" size={14} />
+                    </button>
+                  </>
+                )}
+                <span className="avatar" title={`Filed by ${r.filedBy}`}>{r.filedBy}</span>
+              </span>
             </div>
           );
         })}

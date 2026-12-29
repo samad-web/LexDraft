@@ -1,7 +1,7 @@
 import { useNavigate } from 'react-router-dom';
-import { belongsToMatter } from '@/lib/matter-match';
+import { belongsToMatter, invoicesForMatter } from '@/lib/matter-match';
 import { EmptyState, Icon } from '@lexdraft/ui';
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import type { MatterTimelineEvent, Task } from '@lexdraft/types';
 import { FilingsList } from '@/components/efiling/FilingsList';
 import { CaseFilingHistory } from '@/components/efiling/CaseFilingHistory';
@@ -9,6 +9,8 @@ import { ApplicationsPanel } from '@/components/ApplicationsPanel';
 import { useLimitations } from '@/hooks/useLimitations';
 import { useCan } from '@/hooks/useFirmAdmin';
 import { useInvoices } from '@/hooks/useInvoices';
+import { useCases } from '@/hooks/useCases';
+import { NewInvoiceModal } from '@/components/NewInvoiceModal';
 import { useExpenses } from '@/hooks/useExpenses';
 
 // =============================================================================
@@ -16,7 +18,8 @@ import { useExpenses } from '@/hooks/useExpenses';
 // Deadlines, Billing. Each reads existing firm-wide data and narrows it to this
 // matter. Tasks, limitations and expenses carry `caseId` (migration 0089);
 // rows without one (unmatched, or DB not yet migrated) fall back to the old
-// title / CNR text match. Invoices are per client, and the tab says so.
+// title / CNR text match. Invoices carry `caseId` (migration 0137); see
+// invoicesForMatter for the ones without it.
 // Styles: .cs-* in styles/chambers/case.css.
 // =============================================================================
 
@@ -252,7 +255,17 @@ export function CaseBillingTab({ caseId, title, client }: { caseId: string; titl
   const navigate = useNavigate();
   const invoices = useInvoices();
   const expenses = useExpenses();
-  const clientInvoices = (invoices.data ?? []).filter((i) => client && norm(i.client) === norm(client));
+  const cases = useCases();
+  const canInvoice = useCan('billing.invoice');
+  const [newInvoice, setNewInvoice] = useState(false);
+  // Live cases of this client (the list holds live cases only). Until it has
+  // loaded, count this one alone - and show no unlinked invoices.
+  const clientCaseCount = cases.data
+    ? cases.data.filter((c) => client && norm(c.client) === norm(client)).length
+    : 2;
+  const { mine: clientInvoices, unlinkedElsewhere } = invoicesForMatter(
+    invoices.data ?? [], { id: caseId, client }, clientCaseCount,
+  );
   const matterExpenses = (expenses.data ?? []).filter((e) =>
     belongsToMatter({ caseId: e.caseId, label: e.caseLabel }, { id: caseId, title }));
   const outstanding = clientInvoices.filter((i) => i.status !== 'paid').reduce((s, i) => s + i.amountInr, 0);
@@ -266,7 +279,7 @@ export function CaseBillingTab({ caseId, title, client }: { caseId: string; titl
         <div className="cs-money-tile">
           <span className="cs-count">Outstanding</span>
           <span className="cs-figure">{loading ? '…' : inr(outstanding)}</span>
-          <div className="cs-money-note">Unpaid invoices for {client || 'this client'}</div>
+          <div className="cs-money-note">Unpaid invoices for this case</div>
         </div>
         <div className="cs-money-tile">
           <span className="cs-count">Not yet billed</span>
@@ -283,13 +296,25 @@ export function CaseBillingTab({ caseId, title, client }: { caseId: string; titl
       <div className="case-body split-2-wide" style={{ gap: 24 }}>
         <section className="card">
           <SectionHead
-            title={`Invoices · ${client || 'client'}`}
+            title="Invoices for this case"
             count={clientInvoices.length}
-            sub={<>Invoices are raised per client, so this shows every invoice for {client || 'this client'}.</>}
-            action={<button type="button" className="btn btn-sm" onClick={() => navigate('/app/invoices')}>All invoices</button>}
+            sub={unlinkedElsewhere > 0 ? (
+              <>
+                {unlinkedElsewhere} {unlinkedElsewhere === 1 ? 'invoice' : 'invoices'} for {client || 'this client'} {unlinkedElsewhere === 1 ? 'is' : 'are'} not
+                linked to a case, so {unlinkedElsewhere === 1 ? 'it is' : 'they are'} not shown here. Open {unlinkedElsewhere === 1 ? 'it' : 'each one'} in
+                Invoices and pick the case.
+              </>
+            ) : undefined}
+            action={(
+              <span style={{ display: 'inline-flex', gap: 8 }}>
+                {canInvoice && <button type="button" className="btn btn-sm" onClick={() => setNewInvoice(true)}>New invoice</button>}
+                <button type="button" className="btn btn-sm" onClick={() => navigate('/app/invoices')}>All invoices</button>
+              </span>
+            )}
           />
+          {canInvoice && <NewInvoiceModal open={newInvoice} onClose={() => setNewInvoice(false)} defaultCaseId={caseId} />}
           {invoices.isLoading ? <p className="cs-muted">Loading invoices…</p> : clientInvoices.length === 0 ? (
-            <EmptyState variant="inline" title="No invoices for this client" />
+            <EmptyState variant="inline" title="No invoices for this case" />
           ) : (
             <ul className="cs-lines">
               {clientInvoices.map((i) => (

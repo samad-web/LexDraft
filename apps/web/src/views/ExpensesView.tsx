@@ -4,7 +4,9 @@ import { Icon, EmptyState, ErrorState, Skeleton } from '@lexdraft/ui';
 import { FAB } from '@/components/FAB';
 import type { Expense, ExpenseStatus } from '@lexdraft/types';
 import { useUIStore } from '@/store/ui';
-import { useExpenses } from '@/hooks/useExpenses';
+import { useDeleteExpense, useExpenses } from '@/hooks/useExpenses';
+import { useCan } from '@/hooks/useFirmAdmin';
+import { useConfirm } from '@/components/ConfirmDialog';
 import { NewExpenseModal } from '@/components/NewExpenseModal';
 import { exportPdf, escapeReportHtml } from '@/lib/export-doc';
 import { Gate } from '@/components/Gate';
@@ -46,6 +48,26 @@ function formatINR(value: number): string {
 export function ExpensesView() {
   const showToast = useUIStore((s) => s.showToast);
   const [modalOpen, setModalOpen] = useState(false);
+  const [editing, setEditing] = useState<Expense | null>(null);
+  const canEdit = useCan('billing.expense');
+  const del = useDeleteExpense();
+  const confirm = useConfirm();
+  const onDelete = async (row: Expense) => {
+    const ok = await confirm({
+      title: `Delete expense ${row.expenseNo}?`,
+      message: `${row.description} · ${formatINR(row.amountInr)}. This cannot be undone.`,
+      confirmLabel: 'Delete expense',
+      danger: true,
+    });
+    if (!ok) return;
+    del.mutate(row.id, {
+      onSuccess: () => showToast({ type: 'sage', text: `Expense ${row.expenseNo} deleted` }),
+      onError: (err) => showToast({
+        type: 'vermillion',
+        text: (err as { response?: { data?: { error?: string } } })?.response?.data?.error ?? 'Could not delete the expense',
+      }),
+    });
+  };
   const [exportingCsv, setExportingCsv] = useState(false);
   const [exportingPdf, setExportingPdf] = useState(false);
   const [filter, setFilter] = useSavedFilter<FilterId>('expenses.filter', 'all', (raw) =>
@@ -199,6 +221,7 @@ export function ExpensesView() {
         </>}
       />
       <NewExpenseModal open={modalOpen} onClose={() => setModalOpen(false)} />
+      <NewExpenseModal open={editing !== null} expense={editing} onClose={() => setEditing(null)} />
       <Gate feature="billing.expense">
         <FAB ariaLabel="Log expense" onClick={() => setModalOpen(true)}>
           <Icon name="plus" size={22} />
@@ -286,6 +309,7 @@ export function ExpensesView() {
                 <th>Case</th>
                 <th style={{ textAlign: 'right' }}>Amount</th>
                 <th>Status</th>
+                {canEdit && <th><span className="sr-only">Actions</span></th>}
               </tr>
             </thead>
             <tbody>
@@ -310,6 +334,16 @@ export function ExpensesView() {
                     </td>
                     <td className="cm-num cm-amount">{formatINR(row.amountInr)}</td>
                     <td><span className={badge.cls}>{badge.label}</span></td>
+                    {canEdit && (
+                      <td style={{ whiteSpace: 'nowrap', textAlign: 'right' }}>
+                        <button type="button" className="btn btn-ghost btn-sm" onClick={() => setEditing(row)} aria-label={`Edit expense ${row.expenseNo}`} title="Edit">
+                          <Icon name="edit" size={14} />
+                        </button>
+                        <button type="button" className="btn btn-ghost btn-sm" onClick={() => void onDelete(row)} aria-label={`Delete expense ${row.expenseNo}`} title="Delete" disabled={del.isPending}>
+                          <Icon name="trash" size={14} />
+                        </button>
+                      </td>
+                    )}
                   </tr>
                 );
               })}

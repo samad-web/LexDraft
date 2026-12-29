@@ -7,6 +7,7 @@ import type {
 } from '@lexdraft/types';
 import { api } from '@/lib/api';
 import { localCalc } from '@/lib/court/calculators';
+import { refreshMatterData } from '@/lib/refresh';
 
 /**
  * Public shape of a saved limitation row. Mirrors @lexdraft/types' Limitation
@@ -61,7 +62,34 @@ export function useCreateLimitation() {
   return useMutation({
     mutationFn: (input: CreateLimitationInput) =>
       api.post<LimitationRow>('/limitations', input),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['limitations'] }),
+    onSuccess: () => refreshMatterData(qc),
+  });
+}
+
+/** Edit a saved deadline. Statute fields can be cleared with null. */
+export type UpdateLimitationInput = Partial<
+  Omit<CreateLimitationInput, 'matterType' | 'basisStatute' | 'basisSection' | 'computedFrom'>
+> & {
+  matterType?: string | null;
+  basisStatute?: string | null;
+  basisSection?: string | null;
+  computedFrom?: string | null;
+};
+
+export function useUpdateLimitation() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, patch }: { id: string; patch: UpdateLimitationInput }) =>
+      api.patch<LimitationRow>(`/limitations/${id}`, patch),
+    onSuccess: () => refreshMatterData(qc),
+  });
+}
+
+export function useDeleteLimitation() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => api.delete<void>(`/limitations/${id}`),
+    onSuccess: () => refreshMatterData(qc),
   });
 }
 

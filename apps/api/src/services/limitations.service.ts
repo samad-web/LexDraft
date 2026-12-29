@@ -113,8 +113,52 @@ export const limitationsService = {
         ${input.basisSection  ?? null},
         ${input.computedFrom  ?? null}
       )
-      returning ${sql.unsafe(ROW_COLS)}
+      returning ${sql.unsafe(ROW_COLS)}, to_jsonb(limitations) ->> 'case_id' as case_id
     `;
     return fromRow(rows[0]!);
+  },
+
+  /**
+   * Edit a deadline of the firm. Fields left out are kept; the statute
+   * fields can be cleared with null. The case link (case_id) is re-worked
+   * out from the case name by the 0089 trigger when the name changes.
+   * Returns undefined when the deadline isn't the firm's.
+   */
+  async update(
+    id: string,
+    patch: Partial<CreateLimitationInput>,
+    firmId: string | null,
+  ): Promise<LimitationRow | undefined> {
+    if (!firmId) return undefined;
+    const sql = db();
+    if (!sql) throw new Error('Database not configured');
+    const has = (k: keyof CreateLimitationInput) => patch[k] !== undefined;
+    const rows = await sql<Row[]>`
+      update limitations set
+        case_label    = coalesce(${patch.caseLabel ?? null}, case_label),
+        cnr           = coalesce(${patch.cnr ?? null}, cnr),
+        filing_type   = coalesce(${patch.filingType ?? null}, filing_type),
+        forum         = coalesce(${patch.forum ?? null}, forum),
+        deadline      = coalesce(${patch.deadline ?? null}::date, deadline),
+        filed_by      = coalesce(${patch.filedBy ?? null}, filed_by),
+        matter_type   = case when ${has('matterType')}::boolean   then ${patch.matterType ?? null}   else matter_type end,
+        basis_statute = case when ${has('basisStatute')}::boolean then ${patch.basisStatute ?? null} else basis_statute end,
+        basis_section = case when ${has('basisSection')}::boolean then ${patch.basisSection ?? null} else basis_section end,
+        computed_from = case when ${has('computedFrom')}::boolean then ${patch.computedFrom ?? null}::date else computed_from end
+      where id::text = ${id} and firm_id = ${firmId}::uuid
+      returning ${sql.unsafe(ROW_COLS)}, to_jsonb(limitations) ->> 'case_id' as case_id
+    `;
+    return rows[0] ? fromRow(rows[0]) : undefined;
+  },
+
+  /** Delete a deadline of the firm. False when it isn't the firm's. */
+  async remove(id: string, firmId: string | null): Promise<boolean> {
+    if (!firmId) return false;
+    const sql = db();
+    if (!sql) throw new Error('Database not configured');
+    const rows = await sql<Array<{ id: string }>>`
+      delete from limitations where id::text = ${id} and firm_id = ${firmId}::uuid returning id
+    `;
+    return rows.length > 0;
   },
 };

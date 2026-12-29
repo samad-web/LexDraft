@@ -221,11 +221,20 @@ export const firmService = {
       `,
       // Revenue per practice_area for the current FY. Falls back to NULL
       // bucket (rendered as "Other") for cases that haven't been categorised.
+      // Each invoice counts once, under the case it is linked to (migration
+      // 0137); an unlinked invoice, or one whose case was deleted, goes to
+      // "Other". This used to join on the client's name, so an invoice of a
+      // client with three cases was counted three times and the areas added
+      // up to more than the firm's revenue. case_id via to_jsonb: safe before
+      // the migration runs.
       sql<{ area: string | null; total: bigint | string }[]>`
         select c.practice_area as area,
                coalesce(sum(i.amount_inr), 0)::bigint as total
         from invoices i
-        join cases c on c.firm_id = i.firm_id and c.client = i.client and c.deleted_at is null
+        left join cases c
+          on c.id = (to_jsonb(i) ->> 'case_id')::uuid
+         and c.firm_id = i.firm_id
+         and c.deleted_at is null
         where i.firm_id = ${firmId}
           and i.issued_date between ${fy.startCurrent} and ${fy.endCurrent}
         group by c.practice_area

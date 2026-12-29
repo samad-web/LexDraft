@@ -1,6 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { Expense } from '@lexdraft/types';
 import { api } from '@/lib/api';
+import { refreshBillingData } from '@/lib/refresh';
+
+export type ExpenseInput = Omit<Expense, 'id' | 'caseId'>;
 
 export function useExpenses() {
   return useQuery({
@@ -13,7 +16,24 @@ export function useExpenses() {
 export function useCreateExpense() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (input: Omit<Expense, 'id'>) => api.post<Expense>('/expenses', input),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['expenses'] }),
+    mutationFn: (input: ExpenseInput) => api.post<Expense>('/expenses', input),
+    onSuccess: () => refreshBillingData(qc),
+  });
+}
+
+export function useUpdateExpense() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, patch }: { id: string; patch: Partial<ExpenseInput> }) =>
+      api.patch<Expense>(`/expenses/${id}`, patch),
+    onSuccess: () => refreshBillingData(qc),
+  });
+}
+
+export function useDeleteExpense() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => api.delete<void>(`/expenses/${id}`),
+    onSuccess: () => refreshBillingData(qc),
   });
 }

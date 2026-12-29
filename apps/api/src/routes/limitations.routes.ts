@@ -8,7 +8,7 @@ import {
   getRules,
 } from '../services/limitations.calculator';
 import { firmIdForUser } from '../services/tenant';
-import { validate } from '../middleware/validate';
+import { validate, uuidParam } from '../middleware/validate';
 import { withAudit } from '../middleware/audit';
 import { requireFeature } from '../services/permissions.service';
 
@@ -26,6 +26,25 @@ const Input = z.object({
   basisSection:  z.string().optional(),
   computedFrom:  z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'computedFrom must be ISO YYYY-MM-DD').optional(),
 });
+
+// Edit: any subset of the create fields, with no defaults, so a field that
+// is left out keeps its stored value. The statute fields can be cleared
+// with null.
+const ISO = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Use a YYYY-MM-DD date');
+const UpdateInput = z
+  .object({
+    caseLabel: z.string().trim().min(1),
+    cnr: z.string(),
+    filingType: z.string().trim().min(1),
+    forum: z.string(),
+    deadline: ISO,
+    filedBy: z.string(),
+    matterType: z.string().nullable(),
+    basisStatute: z.string().nullable(),
+    basisSection: z.string().nullable(),
+    computedFrom: ISO.nullable(),
+  })
+  .partial();
 
 const CalculateInput = z.object({
   filingTypeId: z.string().min(1),
@@ -64,6 +83,48 @@ limitationsRouter.post(
     try {
       const firmId = await firmIdForUser(req.user?.id);
       res.status(201).json(await limitationsService.create(req.body, firmId));
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
+limitationsRouter.patch(
+  '/:id',
+  requireFeature('matter.create'),
+  validate({ params: uuidParam, body: UpdateInput }),
+  withAudit({ action: 'limitation.update', targetType: 'limitation' }),
+  async (req, res, next) => {
+    try {
+      const firmId = await firmIdForUser(req.user?.id);
+      const { id } = req.params as { id: string };
+      const updated = await limitationsService.update(id, req.body, firmId);
+      if (!updated) {
+        res.status(404).json({ error: 'Deadline not found' });
+        return;
+      }
+      res.json(updated);
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
+limitationsRouter.delete(
+  '/:id',
+  requireFeature('matter.create'),
+  validate({ params: uuidParam }),
+  withAudit({ action: 'limitation.delete', targetType: 'limitation' }),
+  async (req, res, next) => {
+    try {
+      const firmId = await firmIdForUser(req.user?.id);
+      const { id } = req.params as { id: string };
+      const ok = await limitationsService.remove(id, firmId);
+      if (!ok) {
+        res.status(404).json({ error: 'Deadline not found' });
+        return;
+      }
+      res.status(204).end();
     } catch (err) {
       next(err);
     }

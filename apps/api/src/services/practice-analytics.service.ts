@@ -223,13 +223,13 @@ export const practiceAnalyticsService = {
 
   /**
    * Profitability-per-matter (light). Joins `cases` to two aggregates:
-   *   - invoices grouped by `cases.client` (no `invoices.case_id` column);
+   *   - invoices linked to the case by `invoices.case_id` (migration 0137);
    *   - expenses grouped by `cases.title` (matched against `expenses.case_label`).
    *
-   * The invoice→case match is by client name, so a client with multiple
-   * matters will see invoices smeared across them. This is the same
-   * compromise the existing invoice list makes - fix lands when a real
-   * `invoices.case_id` column does. See agent report.
+   * Invoices used to be matched by client name, so every case of a client
+   * showed all of that client's invoices and the per-case figures added up
+   * to a multiple of the real revenue. Now an invoice counts on its own case
+   * only; unlinked invoices count on no case.
    *
    * Sorted by netInr ascending (worst first). `since` filters by
    * `cases.created_at` so the query window stays bounded - useful when
@@ -261,7 +261,7 @@ export const practiceAnalyticsService = {
         from cases c
         left join invoices i
           on i.firm_id = c.firm_id
-         and i.client  = c.client
+         and (to_jsonb(i) ->> 'case_id')::uuid = c.id
         where c.firm_id = ${firmId}::uuid
           and c.kind = 'matter'
           and c.deleted_at is null

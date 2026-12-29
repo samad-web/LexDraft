@@ -75,11 +75,16 @@ export function InvoicesView() {
   );
   const [q, setQ] = useState<string>('');
   const [modalOpen, setModalOpen] = useState(false);
-  const [selected, setSelected] = useState<Invoice | null>(null);
+  // Keep the id, not the row, so the detail shows fresh data after
+  // "Mark paid" or an edit (the list refetches).
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [editing, setEditing] = useState<Invoice | null>(null);
   const [exportingCsv, setExportingCsv] = useState(false);
   const [exportingPdf, setExportingPdf] = useState(false);
   const showToast = useUIStore((s) => s.showToast);
   const { data: invoices = [], isLoading, isError } = useInvoices();
+  const selected = useMemo(() => invoices.find((i) => i.id === selectedId) ?? null, [invoices, selectedId]);
+  const setSelected = (inv: Invoice | null) => setSelectedId(inv?.id ?? null);
 
   const stats = useMemo(() => {
     let billed = 0;
@@ -250,6 +255,7 @@ export function InvoicesView() {
         </>}
       />
       <NewInvoiceModal open={modalOpen} onClose={() => setModalOpen(false)} />
+      <NewInvoiceModal open={editing !== null} invoice={editing} onClose={() => setEditing(null)} />
       <Gate feature="billing.invoice">
         <FAB ariaLabel="New invoice" onClick={() => setModalOpen(true)}>
           <Icon name="plus" size={22} />
@@ -259,6 +265,7 @@ export function InvoicesView() {
         open={selected !== null}
         invoice={selected}
         onClose={() => setSelected(null)}
+        onEdit={(inv) => { setSelected(null); setEditing(inv); }}
       />
 
       <div className="cm-kpis" aria-label="Receivables summary">
