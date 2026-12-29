@@ -136,6 +136,8 @@ describe('v2 flows', () => {
     const g = flow('v2_demo_done').graph;
     expect(node(g, 'start').data).toEqual({ trigger: 'STAGE_CHANGED', conditions: [{ field: 'stage', op: 'eq', value: 'DEMO_DONE' }] });
     expect(keysOf(g)).toEqual(['demo_done_day0', 'demo_done_day2', 'demo_done_day5']);
+    // An admin marks the demo done (maybe late on a Sunday): day 0 waits for the evening window.
+    expect((node(g, 'd0').data as FlowMessageData).window).toBe('evening');
     expect((node(g, 'r5').data as FlowWaitReplyData).options).toHaveLength(5);
   });
 

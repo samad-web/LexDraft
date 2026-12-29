@@ -201,7 +201,8 @@ export const V2_FLOWS: SeedFlow[] = [
       const { node, edge } = g;
       node('start', 'start', start('STAGE_CHANGED', [is('stage', 'DEMO_DONE')]));
       node('w1h', 'wait', wait(1 * HOUR));
-      node('d0', 'message', msg('demo_done_day0', 'instant'));
+      // Started by an admin changing the stage, not by the lead: the evening window, never late on a Sunday.
+      node('d0', 'message', msg('demo_done_day0', 'evening'));
       node('w2', 'wait', wait(2 * DAY));
       node('d2', 'message', msg('demo_done_day2', 'evening'));
       node('w5', 'wait', wait(3 * DAY));
@@ -280,9 +281,11 @@ export async function ensureDefaultsV2(): Promise<void> {
       const [claimed] = await tx`insert into platform_settings (key, value) values (${SEEDED_V2_KEY}, ${tx.json({ at: new Date().toISOString(), templates: V2_TEMPLATES.length, flows: V2_FLOWS.length } as never)})
         on conflict (key) do nothing returning key`;
       if (!claimed) return;
+      // Every v2 template is already submitted to Meta through Wasi under its wasiName: the row carries
+      // that name, and the status sync (admin.service syncTemplateStatuses) links it. Never submitted again.
       for (const t of V2_TEMPLATES) {
         await tx`insert into crm_message_templates (key, name, body, category, footer, buttons, samples, seed_key, active, wasi_template)
-          values (${t.key}, ${t.name}, ${t.body}, ${t.category}, ${t.footer}, ${tx.json(t.buttons as never)}, ${tx.json(t.samples as never)}, ${SEED_V2}, true, null)
+          values (${t.key}, ${t.name}, ${t.body}, ${t.category}, ${t.footer}, ${tx.json(t.buttons as never)}, ${tx.json(t.samples as never)}, ${SEED_V2}, true, ${t.wasiName})
           on conflict (key) do nothing`;
       }
       for (const f of V2_FLOWS) {

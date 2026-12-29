@@ -147,7 +147,9 @@ describe('ensureDefaultsV2', () => {
   it('stores the Meta fields, inactive flows with their settings, and the flows pass the activation checks against the seeded templates', async () => {
     const t = await tplRow('notpaid_day7');
     const v = V2_TEMPLATES.find((x) => x.key === 'notpaid_day7')!;
-    expect(t).toMatchObject({ category: 'MARKETING', footer: v.footer, seed_key: 'v2', active: true, wasi_template: null, header_type: 'NONE', wasi_status: null });
+    // Already submitted to Meta through Wasi under its wasiName: the row carries the name, the status sync links it.
+    expect(t).toMatchObject({ category: 'MARKETING', footer: v.footer, seed_key: 'v2', active: true, wasi_template: v.wasiName, header_type: 'NONE', wasi_status: null });
+    expect(v.wasiName).toBe('difai_notpaid_day7');
     expect(t.buttons).toEqual(v.buttons);
     expect(t.samples).toEqual(v.samples);
     const flows = await sql()<{ seed_key: string; active: boolean; settings: Record<string, unknown>; graph: never }[]>`select seed_key, active, settings, graph from wa_flows where seed_key is not null order by seed_key`;
@@ -312,38 +314,49 @@ describe('syncTemplateStatuses (sales job)', () => {
   const notes = async () => (await sql()<{ title: string; body: string }[]>`select title, body from crm_notifications where user_id = ${admin.id}::uuid and title like 'WhatsApp template%' order by created_at`);
   const due = () => sql()`update platform_settings set value = ${sql().json({ at: '2000-01-01T00:00:00Z' } as never)} where key = 'sales_wasi_status_sync'`;
 
-  it('refreshes pending and paused templates at most every 15 min and alerts the admins once per change', async () => {
-    await sql()`update crm_message_templates set wasi_status = null where wasi_status is not null`;
+  it('refreshes pending, paused and approved templates, links named ones never linked, at most every 15 min, one list call, one alert per change', async () => {
+    await sql()`update crm_message_templates set wasi_status = null, wasi_template = null, wasi_template_id = null`;
     await sql()`update crm_message_templates set wasi_status = 'pending', wasi_template_id = 'id_a' where key = 'open_meta_v2'`;
     await sql()`update crm_message_templates set wasi_status = 'pending', wasi_template_id = 'id_b' where key = 'open_s138_v2'`;
     await sql()`update crm_message_templates set wasi_status = 'paused', wasi_template_id = 'id_c' where key = 'signup_day0_v2'`;
+    // Approved, then paused by Meta (quality rating): must be noticed.
+    await sql()`update crm_message_templates set wasi_status = 'approved', wasi_template_id = 'id_d' where key = 'paid_day3_v2'`;
+    // Named but never linked (the live v1 templates, and the v2 seed): linked by name.
+    await sql()`update crm_message_templates set wasi_template = 'difai_tip_cnr', wasi_status_at = null, wasi_category = null where key = 'tip_cnr'`;
     wasi.list = [
       { id: 'id_a', name: 'difai_open_meta_v2', status: 'REJECTED', category: 'MARKETING', rejected_reason: 'Promotional content in a utility template' },
       { id: 'id_b', name: 'difai_open_s138_v2', status: 'PENDING', category: 'MARKETING' },
       { id: 'id_c', name: 'difai_signup_day0_v2', status: 'APPROVED', category: 'MARKETING' },
+      { id: 'id_d', name: 'difai_paid_day3_v2', status: 'PAUSED', category: 'MARKETING' },
+      { id: 'id_e', name: 'difai_tip_cnr', status: 'APPROVED', category: 'MARKETING' },
     ];
     const before = (await notes()).length;
     await sql()`delete from platform_settings where key = 'sales_wasi_status_sync'`;
 
     const out = await syncTemplateStatuses(15);
-    expect(out).toEqual({ checked: 3, changed: 2, alerted: 1 });
+    expect(out).toEqual({ checked: 5, changed: 4, alerted: 2 });
     expect(wasiCalls('GET').filter((c) => c.path === '/api/v1/templates')).toHaveLength(1);
+    expect(wasiCalls('POST')).toHaveLength(0); // linking never submits
     expect((await tplRow('open_meta_v2'))).toMatchObject({ wasi_status: 'rejected', wasi_reason: 'Promotional content in a utility template' });
     expect((await tplRow('signup_day0_v2')).wasi_status).toBe('approved');
+    expect((await tplRow('paid_day3_v2')).wasi_status).toBe('paused');
+    const linked = await tplRow('tip_cnr');
+    expect(linked).toMatchObject({ wasi_template: 'difai_tip_cnr', wasi_template_id: 'id_e', wasi_status: 'approved', wasi_category: 'MARKETING' });
+    expect(linked.wasi_status_at).toBeTruthy();
     const n = await notes();
-    expect(n.length - before).toBe(1);
-    expect(n.at(-1)!.title).toMatch(/WhatsApp template rejected: /);
-    expect(n.at(-1)!.body).toMatch(/Promotional content/);
+    expect(n.length - before).toBe(2);
+    expect(n.map((x) => x.title).slice(-2).sort()).toEqual([expect.stringMatching(/WhatsApp template paused: /), expect.stringMatching(/WhatsApp template rejected: /)]);
+    expect(n.find((x) => x.title.includes('rejected'))!.body).toMatch(/Promotional content/);
 
     // Within 15 minutes: skipped.
     expect(await syncTemplateStatuses(15)).toBeNull();
-    // Due again: the rejected one is no longer checked, nothing new to alert.
+    // Due again: the rejected one is no longer checked; approved ones still are.
     await due();
     wasi.list[1] = { id: 'id_b', name: 'difai_open_s138_v2', status: 'PAUSED', category: 'MARKETING' };
-    expect(await syncTemplateStatuses(15)).toEqual({ checked: 1, changed: 1, alerted: 1 });
+    expect(await syncTemplateStatuses(15)).toEqual({ checked: 4, changed: 1, alerted: 1 });
     await due();
-    expect(await syncTemplateStatuses(15)).toEqual({ checked: 1, changed: 0, alerted: 0 });
-    expect((await notes()).length - before).toBe(2);
+    expect(await syncTemplateStatuses(15)).toEqual({ checked: 4, changed: 0, alerted: 0 });
+    expect((await notes()).length - before).toBe(3);
   });
 
   it('two workers at once: one runs, one is skipped; no Wasi: skipped', async () => {
@@ -389,5 +402,106 @@ describe('scripts/nurture-v2-submit', () => {
     const st: string[] = [];
     await runCli({ dryRun: false, status: true, force: false, keys: ['paid_day1_v2'], help: false }, (s) => st.push(s));
     expect(st.find((l) => l.startsWith('paid_day1_v2'))).toBe('paid_day1_v2 | difai_paid_day1_v2 | approved | MARKETING | - | -');
+  });
+});
+
+// ---- already on Wasi: link, never submit again ----------------------------------------
+
+describe('templates already on Wasi', () => {
+  it('submit-approval links a template Wasi already has under that name instead of POSTing it', async () => {
+    const id = await tplId('demo_done_day0');
+    await sql()`update crm_message_templates set wasi_status = null, wasi_template_id = null where id = ${id}::uuid`;
+    wasi.list = [{ id: 'wt_existing_dd0', name: 'difai_demo_done_day0', status: 'APPROVED', category: 'MARKETING' }];
+    const r = await call<SalesTemplate & { linked: boolean; warnings: string[] }>('POST', `/templates/${id}/submit-approval`, {});
+    expect(r.status).toBe(200);
+    expect(r.json).toMatchObject({ linked: true, wasiTemplate: 'difai_demo_done_day0', wasiStatus: 'approved', approvalStatus: 'approved', wasiCategory: 'MARKETING' });
+    expect(r.json.warnings.join(' ')).toMatch(/linked, not submitted again/);
+    expect(wasiCalls('POST')).toHaveLength(0);
+    expect(await tplRow('demo_done_day0')).toMatchObject({ wasi_template_id: 'wt_existing_dd0', wasi_status: 'approved' });
+    // Even with force: an existing name is linked, never a duplicate POST.
+    const forced = await call<{ linked: boolean }>('POST', `/templates/${id}/submit-approval`, { force: true });
+    expect(forced.json.linked).toBe(true);
+    expect(wasiCalls('POST')).toHaveLength(0);
+  });
+
+  it('the CLI links too: one line per template, nothing POSTed', async () => {
+    await sql()`update crm_message_templates set wasi_status = null, wasi_template_id = null where key = 'demo_done_day2'`;
+    wasi.list = [{ id: 'wt_existing_dd2', name: 'difai_demo_done_day2', status: 'PENDING', category: 'MARKETING' }];
+    const out: string[] = [];
+    expect(await runCli({ dryRun: false, status: false, force: false, keys: ['demo_done_day2'], help: false }, (s) => out.push(s))).toBe(0);
+    expect(wasiCalls('POST')).toHaveLength(0);
+    expect(out.find((l) => l.startsWith('demo_done_day2'))).toMatch(/^demo_done_day2 \| difai_demo_done_day2 \| pending \| MARKETING \| Already on Wasi as "difai_demo_done_day2" \(pending\): linked, not submitted again\. \| -$/);
+    expect((await tplRow('demo_done_day2')).wasi_template_id).toBe('wt_existing_dd2');
+  });
+
+  it('a Wasi list error stops the submit (no blind POST that could duplicate a template)', async () => {
+    const id = await tplId('demo_done_day5');
+    await sql()`update crm_message_templates set wasi_status = null where id = ${id}::uuid`;
+    const prev = globalThis.fetch;
+    globalThis.fetch = (async (input: string | URL | Request, init: RequestInit = {}) => {
+      const url = String(input instanceof Request ? input.url : input);
+      if (url === 'https://wasi.test/api/v1/templates' && (init.method ?? 'GET') === 'GET') return new Response('{"error":"down"}', { status: 502 });
+      return prev(input as never, init);
+    }) as typeof fetch;
+    try {
+      const r = await call<{ code: string }>('POST', `/templates/${id}/submit-approval`, {});
+      expect(r.status).toBe(400);
+      expect(wasiCalls('POST')).toHaveLength(0);
+      expect((await tplRow('demo_done_day5')).wasi_status).toBeNull();
+    } finally {
+      globalThis.fetch = prev;
+    }
+  });
+});
+
+// ---- switching a flow on, flow settings, sales settings ------------------------------------
+
+describe('flow switch-on checks Meta, and the routes use the engine bounds', () => {
+  const checkoutFlow = async () => (await sql()<{ id: string }[]>`select id from wa_flows where seed_key = 'v2_checkout'`)[0]!.id;
+
+  it('a v2 flow cannot be switched on while a v2 template is not linked or not approved', async () => {
+    const id = await checkoutFlow();
+    await sql()`update crm_message_templates set wasi_status = null where key = 'payment_pending'`;
+    let r = await call<{ error: string; details: { problems: string[] } }>('PATCH', `/flows/${id}`, { active: true });
+    expect(r.status).toBe(400);
+    expect(r.json.details.problems).toEqual(['A Message step uses the template "payment_pending", which Meta has not approved (not linked yet).']);
+    await sql()`update crm_message_templates set wasi_status = 'pending' where key = 'payment_pending'`;
+    r = await call('PATCH', `/flows/${id}`, { active: true });
+    expect(r.status).toBe(400);
+    expect(r.json.details.problems.join(' ')).toMatch(/not approved \(pending\)/);
+    expect((await call<{ problems: string[] }>('GET', `/flows/${id}/problems`)).json.problems).toHaveLength(1);
+    await sql()`update crm_message_templates set wasi_status = 'approved' where key = 'payment_pending'`;
+    const ok = await call<{ active: boolean }>('PATCH', `/flows/${id}`, { active: true });
+    expect(ok.status).toBe(200);
+    expect(ok.json.active).toBe(true);
+    await sql()`update wa_flows set active = false where id = ${id}::uuid`;
+    // An older template with no Meta status is sent as before: not a problem.
+    expect(flowProblems({ nodes: [
+      { id: 'start', type: 'start', position: { x: 0, y: 0 }, data: { trigger: 'MANUAL', conditions: [] } },
+      { id: 'm', type: 'message', position: { x: 0, y: 1 }, data: { templateKey: 'demo_reminder', buttons: [] } },
+    ], edges: [{ id: 'e', source: 'start', target: 'm', sourceHandle: 'next' }] }, new Set(['demo_reminder']), new Map([['demo_reminder', null]]))).toEqual([]);
+  });
+
+  it('flow settings: the same bounds as flowSettingsSchema (a clean 400), and a partial patch keeps the rest', async () => {
+    const id = await checkoutFlow();
+    expect((await call('PATCH', `/flows/${id}`, { settings: { pauseOnReplyHours: 0 } })).status).toBe(400);
+    expect((await call('PATCH', `/flows/${id}`, { settings: { exclusiveGroup: '' } })).status).toBe(400);
+    expect((await call('PATCH', `/flows/${id}`, { settings: { exclusiveGroup: '  ' } })).status).toBe(400);
+    expect((await call('PATCH', `/flows/${id}`, { settings: { stopOnTriggers: Array(11).fill('SIGNED_UP') } })).status).toBe(400);
+    const r = await call<{ settings: Record<string, unknown> }>('PATCH', `/flows/${id}`, { settings: { pauseOnReplyHours: 48 } });
+    expect(r.status).toBe(200);
+    expect(r.json.settings).toMatchObject({ pauseOnReplyHours: 48, stopStages: ['WON', 'LOST', 'DISQUALIFIED'] });
+  });
+
+  it('sales settings: replyRouter off | tasks | replies, off by default', async () => {
+    await sql()`delete from platform_settings where key = 'sales'`;
+    expect((await call<{ replyRouter: string }>('GET', '/settings')).json.replyRouter).toBe('off');
+    const r = await call<{ replyRouter: string; sendMode: string }>('PATCH', '/settings', { replyRouter: 'tasks' });
+    expect(r.status).toBe(200);
+    expect(r.json).toMatchObject({ replyRouter: 'tasks', sendMode: 'simulated' });
+    expect((await call<{ replyRouter: string }>('GET', '/settings')).json.replyRouter).toBe('tasks');
+    expect((await call('PATCH', '/settings', { replyRouter: 'everything' })).status).toBe(400);
+    expect((await call('PATCH', '/settings', {})).status).toBe(400);
+    await sql()`delete from platform_settings where key = 'sales'`;
   });
 });

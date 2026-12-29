@@ -11,7 +11,9 @@
 //
 // Runs inside the api container with its env (DATABASE_URL, WHATSAPP_PROVIDER,
 // WASI_API_KEY). Uses the same function as POST /admin/sales/templates/:id/
-// submit-approval, 400 ms apart. One line per template:
+// submit-approval, 400 ms apart. A template Wasi already has under that name
+// (all 28 v2 templates were submitted through Wasi) is linked, never POSTed
+// again; its warnings column says so. One line per template:
 //   key | wasi name | status | category | warnings | error
 // =============================================================================
 import { closeDb, db } from '../db/client';

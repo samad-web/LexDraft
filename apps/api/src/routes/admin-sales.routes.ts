@@ -3,7 +3,8 @@ import { z } from 'zod';
 import { rejectNonUuidParams } from '../middleware/validate';
 import { auditService } from '../services/audit.service';
 import { STAGE_KEYS } from '../lib/sales/stages';
-import { ACCOUNT_TYPES, SOURCES, TEMPERATURES, TRIGGER_KEYS } from '../lib/sales/rules';
+import { ACCOUNT_TYPES, SOURCES, TEMPERATURES } from '../lib/sales/rules';
+import { flowSettingsSchema } from '../lib/sales/schema';
 import * as pipeline from '../services/sales/pipeline.service';
 import * as admin from '../services/sales/admin.service';
 import { readSettings } from '../services/sales/messaging';
@@ -62,7 +63,11 @@ const LeadPatch = LeadInput.omit({ phone: true }).partial().extend({
 on('get', '/meta', async () => { await seedDefaults(); return admin.meta(); });
 on('get', '/settings', () => readSettings());
 on('patch', '/settings', async (req) => {
-  const patch = z.object({ sendMode: z.enum(['simulated', 'live']) }).strict().parse(req.body);
+  const patch = z.object({
+    sendMode: z.enum(['simulated', 'live']).optional(),
+    // Nurture v2 reply router (whatsapp-nurture-v2.md): off (default) | tasks | replies.
+    replyRouter: z.enum(['off', 'tasks', 'replies']).optional(),
+  }).strict().refine((p) => p.sendMode !== undefined || p.replyRouter !== undefined, 'Nothing to change').parse(req.body);
   const out = await admin.updateSettings(patch, actor(req));
   await audit(req, 'sales.settings.update', undefined, patch);
   return out;
@@ -192,7 +197,7 @@ on('delete', '/templates/:id', async (req) => {
 on('post', '/templates/:id/submit-approval', async (req) => {
   const { force } = z.object({ force: z.boolean().default(false) }).strict().parse(req.body ?? {});
   const t = await admin.submitTemplateForApproval(idOf(req), { force });
-  await audit(req, 'sales.template.submit', t.id, { key: t.key, wasiTemplate: t.wasiTemplate, status: t.wasiStatus, category: t.wasiCategory, force, warnings: t.warnings });
+  await audit(req, 'sales.template.submit', t.id, { key: t.key, wasiTemplate: t.wasiTemplate, status: t.wasiStatus, category: t.wasiCategory, force, linked: t.linked, warnings: t.warnings });
   return t;
 });
 on('get', '/templates/:id/approval-status', (req) => admin.refreshApprovalStatus(idOf(req)));
@@ -209,14 +214,8 @@ const FlowInput = z.object({
   name: z.string().trim().min(3).max(100),
   description: z.string().trim().max(300).nullish(),
   graph: z.unknown().optional(),
-  settings: z.object({
-    stopStages: z.array(z.enum(STAGE_KEYS)),
-    // Nurture v2 (FlowSettings): kept once lib/sales/schema.ts flowSettingsSchema knows them.
-    exclusiveGroup: z.string().trim().max(40),
-    priority: z.number().int().min(0).max(100),
-    pauseOnReplyHours: z.number().min(0).max(720),
-    stopOnTriggers: z.array(z.enum(TRIGGER_KEYS)),
-  }).partial().optional(),
+  // The engine's own schema (stopStages + the nurture v2 fields), so a bad value is a clean 400.
+  settings: flowSettingsSchema.partial().optional(),
   active: z.boolean().optional(),
 }).strict();
 

@@ -107,7 +107,7 @@ describe('validateForMeta', () => {
     expect(validateForMeta(base({ buttons: [link('https://difai.in/a'), link('https://difai.in/b'), link('https://difai.in/c')] })).join(' ')).toMatch(/At most 2 link/);
     expect(validateForMeta(base({ buttons: [link('http://difai.in/a')] })).join(' ')).toMatch(/https/);
     expect(validateForMeta(base({ buttons: [link('not a url')] })).join(' ')).toMatch(/https/);
-    expect(validateForMeta(base({ buttons: [link('https://wa.me/919999999999')] })).join(' ')).toMatch(/WhatsApp links/);
+    expect(validateForMeta(base({ buttons: [link('https://wa.me/910000000000')] })).join(' ')).toMatch(/WhatsApp links/);
     expect(validateForMeta(base({ buttons: [qr('Yes'), qr('yes ')] })).join(' ')).toMatch(/Two quick replies/);
     expect(validateForMeta(base({ buttons: [qr('')] })).join(' ')).toMatch(/no text/);
     expect(validateForMeta(base({ buttons: [{ type: 'PHONE_NUMBER', text: 'Call us', phone: 'abc' }] })).join(' ')).toMatch(/phone number/);

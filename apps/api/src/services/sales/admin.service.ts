@@ -3,7 +3,7 @@
  * templates, WhatsApp flows, settings and meta. Superadmin only (routes check).
  */
 import type {
-  AutomationRule, FlowGraph, FlowSettings, FlowStepRecord, SalesMeta, SalesNotification, SalesSettings, SalesTemplate,
+  AutomationRule, FlowGraph, FlowSettings, FlowStepRecord, SalesMeta, SalesNotification, SalesReplyRouter, SalesSettings, SalesTemplate,
   SalesTemplateButton, SalesTemplateCategory, SalesTemplateInput, WaFlow, WaFlowInput, WasiApprovalStatus, WasiTemplateInfo,
 } from '@lexdraft/types';
 import { BadRequestError, ConflictError, HttpError, NotFoundError } from '../../lib/errors';
@@ -18,6 +18,7 @@ import { toRuleDto, type RuleRow } from './engine';
 import { clearWasiCache, notifyUsers, readSettings, sendTest, writeSettings } from './messaging';
 import { startFlow } from './flows.engine';
 import { v2Template } from './templates-v2';
+import { SEED_V2 } from './defaults-v2';
 import {
   KNOWN_VARIABLES, bodyVariables, buttonProblems, createTemplate as createWasiTemplate, getTemplate as getWasiTemplate,
   listTemplates as listWasiTemplates, validateForMeta, wasiConfigured, type HeaderType, type MetaTemplateDraft, type WasiTemplateState,
@@ -253,13 +254,27 @@ async function templateRow(id: string): Promise<TemplateRow> {
  * Refused (409) while it is pending or approved, unless `force`. The same
  * function backs the admin endpoint and scripts/nurture-v2-submit.ts.
  */
-export async function submitTemplateForApproval(id: string, opts: { force?: boolean } = {}): Promise<SalesTemplate & { warnings: string[] }> {
+export async function submitTemplateForApproval(id: string, opts: { force?: boolean } = {}): Promise<SalesTemplate & { warnings: string[]; linked: boolean }> {
   const sql = sqlOrThrow();
   const cur = await templateRow(id);
   if (!opts.force && (cur.wasi_status === 'pending' || cur.wasi_status === 'approved')) {
     throw new ConflictError(`This template is already ${cur.wasi_status} on WhatsApp. Submit with force to send it again.`, { code: 'already_submitted' });
   }
   const draft = draftFor(cur);
+  // Already on Wasi under this name (all 28 v2 templates were submitted through Wasi by hand): link it, never POST it again.
+  if (wasiConfigured()) {
+    let existing: WasiTemplateState | undefined;
+    try {
+      existing = (await listWasiTemplates()).find((x) => x.name === draft.wasiName);
+    } catch (err) {
+      throw new BadRequestError(`Could not check Wasi for an existing "${draft.wasiName}": ${errText(err)}`, { code: 'wasi_unreachable' });
+    }
+    if (existing) {
+      const linked = await linkRow(cur, existing);
+      const note = `Already on Wasi as "${draft.wasiName}" (${existing.status}): linked, not submitted again.`;
+      return { ...toTemplate(linked), warnings: [note], linked: true };
+    }
+  }
   const problems = validateForMeta(draft);
   if (problems.length) throw new BadRequestError(`Meta would refuse this template: ${problems.join(' ')}`, { details: { problems } });
   if (!wasiConfigured()) throw notConfigured();
@@ -283,7 +298,20 @@ export async function submitTemplateForApproval(id: string, opts: { force?: bool
       wasi_category = ${res.category}, wasi_reason = ${reason}, wasi_submitted_at = now(), wasi_status_at = now()
     where id = ${id}::uuid returning *`;
   clearWasiCache();
-  return { ...toTemplate(row!), warnings: res.warnings };
+  return { ...toTemplate(row!), warnings: res.warnings, linked: false };
+}
+
+/** Stores what Wasi has for this template (id, name, status, category, reason, time). */
+async function linkRow(cur: TemplateRow, found: WasiTemplateState): Promise<TemplateRow> {
+  const sql = sqlOrThrow();
+  const draft = draftFor(cur);
+  const reason = found.reason ?? categoryNote(draft.category, found.category) ?? null;
+  const [row] = await sql<TemplateRow[]>`
+    update crm_message_templates set wasi_template = ${cur.wasi_template ?? draft.wasiName}, wasi_template_id = ${found.id ?? cur.wasi_template_id},
+      wasi_status = ${found.status}, wasi_category = ${found.category ?? cur.wasi_category}, wasi_reason = ${reason}, wasi_status_at = now()
+    where id = ${cur.id}::uuid returning *`;
+  clearWasiCache();
+  return row!;
 }
 
 /** Finds the template on Wasi: by id, else the newest with its name. */
@@ -336,8 +364,11 @@ const ALERT_STATUSES = new Set<WasiApprovalStatus>(['rejected', 'paused', 'disab
 
 /**
  * Job (sales.run): at most every `minIntervalMinutes`, refresh the templates
- * Meta has not decided on (pending) or paused, and tell the admins once when
- * one is rejected, paused or disabled. Null = skipped (not due, or no Wasi).
+ * Meta has not decided on (pending), paused, or approved (Meta can pause or
+ * disable an approved template later), plus the rows that name a Wasi template
+ * but were never linked (wasi_template set, wasi_status null: the live v1
+ * templates and the v2 seed), all from one list call. Tells the admins once
+ * when one is rejected, paused or disabled. Null = skipped (not due, or no Wasi).
  */
 export async function syncTemplateStatuses(minIntervalMinutes = 15): Promise<{ checked: number; changed: number; alerted: number } | null> {
   if (!wasiConfigured()) return null;
@@ -348,7 +379,10 @@ export async function syncTemplateStatuses(minIntervalMinutes = 15): Promise<{ c
       where coalesce((platform_settings.value->>'at')::timestamptz, '-infinity') < now() - make_interval(mins => ${minIntervalMinutes}::int)
     returning key`;
   if (!claim) return null;
-  const rows = await sql<TemplateRow[]>`select * from crm_message_templates where wasi_status in ('pending', 'paused') order by wasi_submitted_at nulls last limit 200`;
+  const rows = await sql<TemplateRow[]>`
+    select * from crm_message_templates
+    where wasi_status in ('pending', 'paused', 'approved') or (wasi_template is not null and wasi_status is null)
+    order by wasi_submitted_at nulls last, key limit 300`;
   const out = { checked: 0, changed: 0, alerted: 0 };
   if (!rows.length) return out;
   const list = await listWasiTemplates();
@@ -412,9 +446,10 @@ export async function testTemplate(id: string, rawPhone: string, asWasiTemplate:
 
 // ---- settings ----------------------------------------------------------------
 
-export async function updateSettings(patch: { sendMode?: 'simulated' | 'live' }, actor: Actor): Promise<SalesSettings> {
+export async function updateSettings(patch: { sendMode?: 'simulated' | 'live'; replyRouter?: SalesReplyRouter }, actor: Actor): Promise<SalesSettings> {
   const cur = await readSettings();
   const next = { ...cur };
+  if (patch.replyRouter) next.replyRouter = patch.replyRouter;
   if (patch.sendMode === 'live' && cur.sendMode !== 'live') {
     if (!cur.testPhone) throw new BadRequestError('Send yourself a test message first (Templates → Send test), then go live.');
     next.sendMode = 'live'; next.liveSince = new Date().toISOString(); next.liveBy = actor.email;
@@ -468,9 +503,23 @@ async function activeTemplateKeys(): Promise<Set<string>> {
   return new Set((await sql<{ key: string }[]>`select key from crm_message_templates where active`).map((r) => r.key));
 }
 
+/**
+ * Meta's status per active template, for flowProblems. A v2 row (always sent as
+ * its Wasi template) with no status yet counts as not approved ('not linked yet');
+ * an older row with no status is sent as before and is not a problem.
+ */
+async function templateWasiStatus(): Promise<Map<string, string | null>> {
+  const sql = sqlOrThrow();
+  const rows = await sql<{ key: string; wasi_status: string | null; seed_key: string | null }[]>`
+    select key, wasi_status, seed_key from crm_message_templates where active`;
+  return new Map(rows.map((r) => [r.key, r.wasi_status ?? (r.seed_key === SEED_V2 ? 'not linked yet' : null)]));
+}
+
+const problemsOf = async (graph: FlowGraph) => flowProblems(graph, await activeTemplateKeys(), await templateWasiStatus());
+
 /** A flow is checked when it is switched on, not while it is a draft. */
 async function assertActivatable(graph: FlowGraph) {
-  const problems = flowProblems(graph, await activeTemplateKeys());
+  const problems = await problemsOf(graph);
   if (problems.length) throw new BadRequestError(`Fix this before switching the flow on: ${problems.join(' ')}`, { details: { problems } });
 }
 
@@ -520,7 +569,7 @@ export async function deleteFlow(id: string): Promise<void> {
 
 export async function flowProblemsFor(id: string): Promise<string[]> {
   const f = await getFlow(id);
-  return flowProblems(f.graph, await activeTemplateKeys());
+  return problemsOf(f.graph);
 }
 
 /** Starts the flow for leads by hand. Returns how many started; the rest were already in it, opted out or at a stop stage. */
