@@ -452,3 +452,16 @@
 .sl-timeoff-row .btn { flex: none; min-height: 44px; }
 .sl-away { border-color: var(--text-primary); }
 .sl-away .btn { flex: 1 1 140px; }
+/* visits */
+.sl-visit { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.sl-visit-state { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.sl-visit-state li { display: inline-flex; align-items: center; min-height: 28px; padding: 2px 10px; border-radius: 999px; border: 1px solid var(--border-default); background: var(--bg-surface-2); font-size: 13px; overflow-wrap: anywhere; max-width: 100%; }
+.sl-visit-actions { display: flex; flex-wrap: wrap; gap: 8px; min-width: 0; }
+.sl-app .sl-visit-btn, .modal-shell .sl-visit-btn { flex: 1 1 140px; min-width: 0; min-height: 44px; justify-content: center; flex-direction: column; gap: 0; white-space: normal; text-align: center; line-height: 1.2; }
+.sl-visit-wait { display: block; font-size: 11.5px; font-weight: 400; color: var(--text-tertiary); }
+.sl-visit-help { padding: 10px 12px; border: 1px solid var(--border-strong); border-radius: var(--radius-md); background: var(--bg-surface-2); font-size: 13.5px; display: flex; flex-direction: column; gap: 6px; overflow-wrap: anywhere; }
+.sl-visit-help ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }
+.sl-visit-help .btn { align-self: flex-start; min-width: 88px; }
+.sl-visit-note { margin: 0 0 8px; padding: 10px 12px; border-left: 3px solid var(--text-primary); background: var(--bg-surface-2); border-radius: var(--radius-sm); font-size: 14px; font-weight: 600; }
+.sl-visit-dialog-actions { display: flex; flex-wrap: wrap; gap: 8px; width: 100%; }
+.sl-visit-dialog-actions > .btn { flex: 1 1 140px; min-height: 44px; justify-content: center; white-space: normal; }

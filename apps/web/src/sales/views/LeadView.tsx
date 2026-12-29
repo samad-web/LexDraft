@@ -11,7 +11,7 @@ import { OutcomeSheet } from '../components/OutcomeSheet';
 import { ReturnSheet } from '../components/AssignmentPopup';
 import { fmtWhen, fromLocalInput, isManager, modeLabel, stageLabel, TEMP_LABEL, toLocalInput } from '../format';
 import { refreshLead, refreshMeetings, useAccept, useLead, useSalesViewer } from '../queries';
-import { MeetingActions } from '../visits/MeetingActions';
+import { IntroduceButton, MeetingActions } from '../visits/MeetingActions';
 import { AskAboutDeal } from '../chat/AskAboutDeal';
 import { LeadLanguageSelect } from '../calendar/LanguageSelect';
 
@@ -59,6 +59,7 @@ export function LeadHeader({ lead, me, onReturn }: { lead: SalesTeamLeadDetail; 
         <CallButton leadId={lead.id} label="Reveal and call" />
         {!pending && lead.assignedToId === me?.id && <button type="button" className="btn" onClick={onReturn}>Give back</button>}
         {me && <AskAboutDeal lead={lead} me={me} />}
+        {!pending && <IntroduceButton lead={lead} me={me} />}
       </div>
       {isManager(me?.role) && me && (
         <div className="sl-field"><label htmlFor="lead-assign">Deal owner</label><AssignSelect lead={lead} team={me.team} /></div>
