@@ -5,6 +5,7 @@ import { api } from '@/lib/api';
 import { useUIStore } from '@/store/ui';
 import { aiFeatureLabel, fmtAiInr, fmtAiUsd } from '../ai-money';
 import './admin-ai.css';
+import './admin-fix2-b.css';
 
 const tokens = (n: number) => (n >= 1_000_000 ? `${(n / 1_000_000).toFixed(2)}M` : n >= 1_000 ? `${(n / 1_000).toFixed(1)}K` : String(n));
 
@@ -42,19 +43,19 @@ export function AiUsageUsersTable({ days, firmId, from, periodLabel, includeInte
         : items.length === 0 ? <div className="muted" style={{ padding: 24, textAlign: 'center' }}>No AI use in this period.</div>
         : (
           <div style={{ overflowX: 'auto' }}>
-            <table className="tbl" style={{ minWidth: compact ? 0 : 720, width: '100%' }}>
+            <table className={`tbl${compact ? ' ai-users-compact' : ''}`} style={{ minWidth: compact ? 0 : 720, width: '100%' }}>
               <thead>
                 <tr>
                   <th scope="col">User</th>{!firmId && <th scope="col">Firm</th>}
                   {!compact && <th scope="col" style={{ textAlign: 'right' }}>Calls</th>}<th scope="col" style={{ textAlign: 'right' }}>Tokens</th>
                   <th scope="col" style={{ textAlign: 'right' }}>Est. cost</th><th scope="col" style={{ textAlign: 'right' }}>Credits</th>
-                  {!compact && <th scope="col">Top feature</th>}<th scope="col">Monthly cap</th>
+                  {!compact && <th scope="col">Top feature</th>}<th scope="col" className="ai-cap-col">Monthly cap</th>
                 </tr>
               </thead>
               <tbody>
                 {items.map((u) => (
                   <tr key={u.userId}>
-                    <td style={compact ? { maxWidth: 220 } : undefined}>
+                    <td style={compact ? { maxWidth: 200 } : undefined}>
                       <div>{u.name}</div>
                       <div className="body-sm muted" style={compact ? { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } : undefined} title={u.email ?? undefined}>
                         {u.email ?? '—'}{u.role ? ` · ${u.role}` : ''}
@@ -75,7 +76,7 @@ export function AiUsageUsersTable({ days, firmId, from, periodLabel, includeInte
                     </td>
                     <td className="tabular" style={{ textAlign: 'right' }}>{u.creditsUsed}</td>
                     {!compact && <td>{aiFeatureLabel(u.topFeature)}</td>}
-                    <td><CapEditor user={u} /></td>
+                    <td className="ai-cap-col"><CapEditor user={u} /></td>
                   </tr>
                 ))}
               </tbody>
@@ -101,9 +102,9 @@ function CapEditor({ user }: { user: AdminAiUsageUser }) {
     },
   });
   return (
-    <form className="row" style={{ gap: 6, alignItems: 'center' }} onSubmit={(e) => { e.preventDefault(); if (valid && changed) m.mutate(); }}>
-      <input className="input" style={{ width: 76 }} type="number" min={0} max={100000} step={0.5} value={val}
-        placeholder="none" aria-label={`Monthly credit cap for ${user.name}`} onChange={(e) => setVal(e.target.value)} />
+    <form className="row" style={{ gap: 6, alignItems: 'center', flexWrap: 'nowrap' }} onSubmit={(e) => { e.preventDefault(); if (valid && changed) m.mutate(); }}>
+      <input className="input ai-cap-input" type="text" inputMode="decimal" value={val} title="Credits a month; empty = no cap"
+        placeholder="No cap" aria-label={`Monthly credit cap for ${user.name}`} onChange={(e) => setVal(e.target.value)} />
       <button type="submit" className="btn btn-sm" disabled={!valid || !changed || m.isPending}>{m.isPending ? '…' : 'Set'}</button>
       {m.isError && <span role="alert" className="body-sm">{m.error.message}</span>}
     </form>

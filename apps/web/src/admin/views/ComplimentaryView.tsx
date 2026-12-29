@@ -155,7 +155,7 @@ function AccountRow({ a, onEdit }: { a: AdminComplimentaryAccount; onEdit: (k: '
           <Badge tone="cream" style={{ marginLeft: 6, whiteSpace: 'nowrap' }}>{freeAccountLabel(a.note)}</Badge>
         )}
         {a.ownerName && a.firmName !== a.ownerName && <div style={{ fontSize: 12 }}>{a.firmName}</div>}
-        <div className="muted mono" style={{ fontSize: 11 }}>
+        <div className="muted" style={{ fontSize: 11 }}>
           {a.ownerEmail}
           {a.ownerPhone && <> · <a href={`https://wa.me/${a.ownerPhone.replace(/^\+/, '')}`} target="_blank" rel="noreferrer">{a.ownerPhone}</a></>}
         </div>
@@ -169,7 +169,7 @@ function AccountRow({ a, onEdit }: { a: AdminComplimentaryAccount; onEdit: (k: '
       </td>
       <td style={{ fontSize: 13 }}>{a.planLabel}</td>
       <td style={{ fontSize: 12, minWidth: 110 }}>
-        <span className="mono tabular">{a.creditsUsedThisMonth.toLocaleString('en-IN')}</span>
+        <span className="tabular">{a.creditsUsedThisMonth.toLocaleString('en-IN')}</span>
         <span className="muted"> of {credits(a.creditsPerMonth)}</span>
         {a.creditsPerMonth != null && a.creditsPerMonth < DEFAULT_CREDITS && (
           <div aria-hidden style={{ height: 4, borderRadius: 2, background: 'var(--border-subtle)', marginTop: 4 }}>

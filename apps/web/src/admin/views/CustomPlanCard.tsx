@@ -76,7 +76,7 @@ export function CustomPlanCard({ firmId }: { firmId: string }) {
           <label className="body-sm">Advocate seats<input className="input" type="number" min={1} max={500} value={f.seats} onChange={set('seats')} /></label>
           <label className="body-sm">Munshi seats<input className="input" type="number" min={0} max={100} value={f.munshiSeats} onChange={set('munshiSeats')} /></label>
           <label className="body-sm">AI credits a month<input className="input" type="number" min={0} max={100000} step={0.5} value={f.credits} onChange={set('credits')} /></label>
-          <label className="body-sm">Price for the period (₹, excl. GST)<input className="input" type="number" min={0} step={1} value={f.price} onChange={set('price')} placeholder="0 = complimentary" /></label>
+          <label className="body-sm">Price for the period (₹, excl. GST)<input className="input" type="number" min={0} step={1} value={f.price} onChange={set('price')} placeholder="0 = free" title="0 = a free (complimentary) plan" /></label>
         </div>
         <div className="body-sm muted" aria-live="polite">
           {price > 0 ? `GST 18%: ${inr(price * 0.18)} · Total to collect: ${inr(price * 1.18)}` : 'Complimentary: no invoice, MRR 0.'}

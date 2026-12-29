@@ -28,13 +28,16 @@ export function AdminSidebar() {
 
   // The menu is taller than a 900 px window: show a fade and a "More" cue
   // while items are hidden below (and a fade at the top once scrolled).
-  const [cue, setCue] = useState({ above: false, below: false });
+  // The "More" pill sits in its own row under the menu (never over an item);
+  // the row is there only while the menu is taller than its space.
+  const [cue, setCue] = useState({ above: false, below: false, overflows: false });
   const measureCue = useCallback(() => {
     const el = navRef.current;
     if (!el) return;
     const above = el.scrollTop > 4;
     const below = el.scrollTop + el.clientHeight < el.scrollHeight - 4;
-    setCue((c) => (c.above === above && c.below === below ? c : { above, below }));
+    const overflows = el.scrollHeight > el.clientHeight + 4;
+    setCue((c) => (c.above === above && c.below === below && c.overflows === overflows ? c : { above, below, overflows }));
   }, []);
   useEffect(() => {
     const el = navRef.current;
@@ -85,7 +88,7 @@ export function AdminSidebar() {
         </span>
       </div>
 
-      <div style={{ padding: '8px 20px 12px' }} className="wordmark-full">
+      <div style={{ padding: '8px 20px 12px' }} className="wordmark-full acc-sidebar-me">
         <div className="row" style={{ gap: 10 }}>
           <div className="avatar">{initials}</div>
           <div style={{ minWidth: 0, flex: 1 }}>
@@ -100,14 +103,14 @@ export function AdminSidebar() {
             >
               {user?.name || 'Platform admin'}
             </div>
-            <div className="mono" style={{ color: 'var(--text-tertiary)', fontSize: 10 }}>
+            <div className="acc-sidebar-email" title={user?.email ?? undefined}>
               {user?.email}
             </div>
           </div>
         </div>
       </div>
 
-      <div className={`acc-nav-wrap${cue.above ? ' has-above' : ''}${cue.below ? ' has-below' : ''}`}>
+      <div className={`acc-nav-wrap${cue.above ? ' has-above' : ''}${cue.below ? ' has-below' : ''}${cue.overflows ? ' has-more-row' : ''}`}>
       <nav ref={navRef} aria-label="Admin menu" style={{ flex: 1, overflowY: 'auto', position: 'relative' }}>
         <div
           className="nav-highlighter"
@@ -146,15 +149,19 @@ export function AdminSidebar() {
           </NavLink>
         </div>
       </nav>
-      {cue.below && (
-        <button
-          type="button"
-          className="acc-nav-more"
-          onClick={() => navRef.current?.scrollBy({ top: Math.round((navRef.current?.clientHeight ?? 300) * 0.7), behavior: 'smooth' })}
-          aria-label="Show more menu items"
-        >
-          More <Icon name="chevronD" size={12} />
-        </button>
+      {cue.overflows && (
+        <div className="acc-nav-more-row">
+          <button
+            type="button"
+            className="acc-nav-more"
+            disabled={!cue.below}
+            style={{ visibility: cue.below ? 'visible' : 'hidden' }}
+            onClick={() => navRef.current?.scrollBy({ top: Math.round((navRef.current?.clientHeight ?? 300) * 0.7), behavior: 'smooth' })}
+            aria-label="Show more menu items"
+          >
+            More <Icon name="chevronD" size={12} />
+          </button>
+        </div>
       )}
       </div>
 

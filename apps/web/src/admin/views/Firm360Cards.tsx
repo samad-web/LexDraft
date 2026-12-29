@@ -46,8 +46,8 @@ export function FirmPaymentsCard({ firmId }: { firmId: string }) {
         <>
           {data.events.length === 0 ? <div className="muted body-sm">No payments yet.</div> : (
             <div className="firm-tablewrap">
-              <table className="tbl firm-pay-tbl">
-                <thead><tr><th>When</th><th>What happened</th><th>Plan</th><th style={{ textAlign: 'right', whiteSpace: 'nowrap' }} title="What the customer pays, GST included">Amount incl. GST</th><th>Paid via</th></tr></thead>
+              <table className="tbl firm-pay-tbl firm-tbl-tight">
+                <thead><tr><th>When</th><th>What happened</th><th>Plan</th><th style={{ textAlign: 'right' }} title="What the customer pays, GST included">Amount incl. GST</th><th className="firm-col-via">Paid via</th></tr></thead>
                 <tbody>
                   {data.events.map((e) => {
                     const t = paymentRowText(e);
@@ -58,7 +58,7 @@ export function FirmPaymentsCard({ firmId }: { firmId: string }) {
                         <td>{t.plan}</td>
                         <td className={`tabular firm-nowrap${t.isPayment ? '' : ' muted'}`} style={{ textAlign: 'right' }}
                           title={t.isPayment || t.amount === '—' ? undefined : 'The amount on the payment page: not money received'}>{t.amount}</td>
-                        <td className="body-sm firm-nowrap">{t.paidVia}</td>
+                        <td className="body-sm firm-via">{t.paidVia}</td>
                       </tr>
                     );
                   })}

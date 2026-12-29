@@ -15,7 +15,6 @@
 [data-ui='chambers'] .acc-nav-wrap.has-above::before,
 [data-ui='chambers'] .acc-nav-wrap.has-below::after { opacity: 1; }
 [data-ui='chambers'] .acc-nav-more {
-  position: absolute; right: 14px; bottom: 6px; z-index: 3;
   display: inline-flex; align-items: center; gap: 4px;
   height: 24px; padding: 0 10px; border-radius: 999px;
   border: 1px solid var(--ink-line); background: var(--ink-active); color: var(--ink-text);
@@ -25,9 +24,19 @@
 @media (max-width: 1023px) {
   [data-ui='chambers'] .sidebar:not(.is-open) .acc-nav-more { padding: 0 6px; font-size: 0; gap: 0; }
 }
+/* Fix round 3 (P13): the More pill has its own row under the menu, so it never
+   covers the last item (Billing / Demo requests); the bottom fade stops above it,
+   and the top fade is short so the first group title is not hidden under the
+   account block. Everything but the menu keeps its height. */
+[data-ui='chambers'] .acc-nav-more-row { flex-shrink: 0; display: flex; justify-content: flex-end; padding: 3px 14px 3px; }
+[data-ui='chambers'] .acc-nav-wrap.has-more-row::after { bottom: 30px; height: 40px; }
+[data-ui='chambers'] .acc-nav-wrap::before { height: 16px; }
+[data-ui='chambers'] .acc-nav-wrap { border-top: 1px solid var(--ink-line); }
+[data-ui='chambers'] .sidebar > :not(.acc-nav-wrap) { flex-shrink: 0; }
+[data-ui='chambers'] .acc-sidebar-email { color: var(--text-tertiary); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* Long menus: keep the current item clear of the bottom fade / More pill. */
-[data-ui='chambers'] .acc-nav-wrap .nav-item { scroll-margin: 40px 0 52px; }
+[data-ui='chambers'] .acc-nav-wrap .nav-item { scroll-margin: 20px 0 44px; }
 
 /* ---------- Row "Manage" menu (admin/RowMenu.tsx) ---------- */
 [data-ui='chambers'] .acc-rowmenu-btn { gap: 4px; white-space: nowrap; }
