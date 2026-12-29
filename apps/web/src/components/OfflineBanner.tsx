@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Icon } from '@lexdraft/ui';
 import { useNet } from '@/lib/connectivity';
 import { useOutbox } from '@/lib/court/outbox';
+import { useAuthStore } from '@/store/auth';
 
 export const BACK_ONLINE_MS = 4_000;
 
@@ -31,7 +32,10 @@ export function OfflineBanner() {
     return () => clearTimeout(t);
   }, [status]);
 
-  const text = bannerText(status, justBack, waiting, sent);
+  const signInAgain = useAuthStore((s) => s.signInAgain);
+  const base = bannerText(status, justBack, waiting, sent);
+  // A sign-in that ran out, offline: one bar says both (court-offline).
+  const text = base && status === 'offline' && signInAgain ? `${base} Your sign-in ran out: sign in again when you have internet.` : base;
   if (!text) return null;
 
   return (

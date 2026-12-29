@@ -189,6 +189,24 @@ same submit function, so a template already on Wasi is linked ("linked, not subm
 
 After approval: check each template's Meta category in Wasi (Meta may move a Utility template to Marketing).
 
+## Testing a flow on your own phone
+
+Admin: Sales → Wireflow → open a flow → **Test on my phone** (POST /admin/sales/flows/:id/test-run).
+Script: `docker exec lexdraft-api-1 node dist/scripts/flow-test.js --flow v2_signup [--account chambers --channel paid_social ...]`.
+Both use services/sales/flow-test.ts:
+
+- the whole flow runs now on the number's lead (phones are unique; a new number becomes a "Flow test" lead without the new-lead automations);
+- waits are skipped and messages go as if replying (no send windows, quiet hours or caps), 5 s apart;
+- a wait-for-reply step waits up to 90 s (0-300) for a real tap from the phone, then takes "no reply";
+- the branch facts (office, came from, topic, demo, drafts) override the lead's own;
+- the admin ticks "this is my own number": the yes to tips is recorded (source admin_test);
+- the test run's next_run_at stays 30 days ahead, so the jobs worker never moves it; it refuses a lead that is in the flow for real, has sent STOP ALL, or is at a stop stage.
+
+Meta still applies its per-person limits: a burst of marketing templates to one number is refused with error 131049
+(first test 2026-12-29: 1 of 19 delivered). Test one flow at a time, a day apart, or read the copy in the bubble page.
+DifAi gets no delivery receipts for sales messages yet (all show "sent"): Wasi's per-message status
+(GET /api/v1/messages/:id/status) has the truth.
+
 ## Launch gates (from the review; the owner decides)
 
 Before any v2 **marketing** flow:

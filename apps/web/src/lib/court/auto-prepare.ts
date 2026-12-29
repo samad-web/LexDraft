@@ -2,9 +2,10 @@
 // (they open the app), the signal coming back when today isn't saved yet, and
 // the "Get ready for court" button. The advocate never has to remember.
 import { create } from 'zustand';
+import type { User } from '@lexdraft/types';
 import { api, apiClient } from '@/lib/api';
 import { queryClient } from '@/lib/queryClient';
-import { useAuthStore } from '@/store/auth';
+import { useAuthStore, type ActAs } from '@/store/auth';
 import { isOffline, useNet } from '@/lib/connectivity';
 import { getStore, localDay, STATUS_KEY } from './store';
 import type { PrepStatus, PrepareApi } from './prepare';
@@ -12,10 +13,23 @@ import { flush, listOutbox, useOutbox } from './outbox';
 
 export const AUTO_EVERY_MS = 2 * 60 * 60_000;
 
+/** The server answers 403 to a signed-in user who has not agreed to the
+ *  current Terms (terms_required) or not finished setup (onboarding_required).
+ *  Until then there is nothing to save, and an outbox item sent then would be
+ *  refused and kept as "failed": wait for the screen in front to be done. */
+export function canUseApp(s: { user: User | null; actAs: ActAs | null }): boolean {
+  const u = s.user;
+  if (!u) return false;
+  if (u.isSuperadmin || s.actAs) return true;
+  return !u.needsTermsAcceptance && !u.needsOnboarding;
+}
+
 /** Send what's waiting in the outbox (signed in, online). */
 export async function sendWaiting(): Promise<number> {
-  if (!useAuthStore.getState().token || isOffline()) return 0;
+  const { token, signInAgain } = useAuthStore.getState();
+  if (!token || signInAgain || isOffline()) return 0; // ran-out sign-in: it waits for the next one
   const store = await getStore();
+  if (!canUseApp(useAuthStore.getState())) return 0;
   return store ? flush(store, apiClient).catch(() => 0) : 0;
 }
 
@@ -43,14 +57,15 @@ export const prepApi: PrepareApi = {
 const onWifi = () => (navigator as Navigator & { connection?: { type?: string } }).connection?.type !== 'cellular';
 
 export async function runPrepare(force = false): Promise<PrepStatus | null> {
-  const { token, user } = useAuthStore.getState();
+  const { token, user, signInAgain } = useAuthStore.getState();
   if (!token || !user?.id) return null;
   const store = await getStore();
   if (!store) return null;
+  if (!canUseApp(useAuthStore.getState())) return null; // behind the Terms or setup screen
   // Always read when cases were last saved, offline too ("Ready for court · 8:40 AM").
   const last = (await store.get<PrepStatus>(STATUS_KEY))?.value ?? null;
   usePrep.setState({ last });
-  if (isOffline() || usePrep.getState().running) return last;
+  if (isOffline() || signInAgain || usePrep.getState().running) return last;
   if (!force && !isDue(last, Date.now(), localDay())) return last;
 
   const run = async () => {
@@ -85,6 +100,8 @@ export function initAutoPrepare(): void {
     if (prev.status === 'online' && s.status === 'offline') useOutbox.setState({ lastSent: 0 });
     if (prev.status === 'offline' && s.status === 'online') void sendWaiting().then(() => runPrepare());
   });
+  // Terms agreed or setup finished (same sign-in): save now.
+  useAuthStore.subscribe((s, prev) => { if (s.token && prev.token && canUseApp(s) && !canUseApp(prev)) void runPrepare(); });
   // Court Mode screens show the outbox: refresh them whenever it changes (device test 2026-12-02).
   useOutbox.subscribe((s, p) => {
     if (s.pending !== p.pending || s.failed !== p.failed || s.lastSent !== p.lastSent) void queryClient.invalidateQueries({ queryKey: ['court'] });
@@ -94,5 +111,8 @@ export function initAutoPrepare(): void {
   void getStore().then((st) => st && listOutbox(st).then((items) => useOutbox.setState({
     pending: items.filter((i) => i.state === 'waiting').length, failed: items.filter((i) => i.state === 'failed').length,
   })));
-  useAuthStore.subscribe((s, prev) => { if (s.token && !prev.token) void runPrepare(); });
+  // A sign-in (first, or again after one ran out): send what waited, then save cases.
+  useAuthStore.subscribe((s, prev) => {
+    if (s.token && !s.signInAgain && (!prev.token || prev.signInAgain)) void runPrepare(true);
+  });
 }

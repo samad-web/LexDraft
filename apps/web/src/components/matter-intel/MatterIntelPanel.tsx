@@ -695,7 +695,8 @@ function BulletList({ items }: { items: string[] }) {
 // Document detail panel
 // ---------------------------------------------------------------------------
 
-function DocumentDetailPanel({
+/** Exported for tests. */
+export function DocumentDetailPanel({
   caseId,
   matterDocumentId,
   onCitationClick,
@@ -759,7 +760,7 @@ function DocumentDetailPanel({
         >
           {resummarise.isPending ? (
             <><span className="lex-spinner" aria-hidden /> Summarising…</>
-          ) : 'Re-summarise'}
+          ) : summary ? 'Re-summarise' : 'Summarise'}
         </button>
       </div>
 
@@ -786,8 +787,10 @@ function DocumentDetailPanel({
 
       {!summary && (
         <div className="muted body-sm" style={{ padding: 16 }}>
+          {/* Also the state after the automatic summary failed: no summary row
+              is stored then (and nothing was charged), so offer to make one. */}
           {doc.status === 'ready'
-            ? 'No structured summary yet. Click "Re-summarise" to generate one.'
+            ? 'No summary yet. Click "Summarise" to make one.'
             : 'Summary will appear once extraction and indexing finish.'}
         </div>
       )}

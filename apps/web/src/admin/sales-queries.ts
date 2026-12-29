@@ -67,7 +67,21 @@ export const salesApi = {
   deleteFlow: (id: string) => api.delete<void>(`${B}/flows/${id}`),
   flowProblems: (id: string) => api.get<{ problems: string[] }>(`${B}/flows/${id}/problems`),
   startFlow: (id: string, leadIds: string[]) => api.post<{ started: number; skipped: number }>(`${B}/flows/${id}/start`, { leadIds }),
+  /** "Test on my phone": the whole flow on the admin's own number, now (it runs on in the background). */
+  testFlow: (id: string, body: { phone: string; ownNumber: true; facts?: FlowTestFacts; replyWaitSeconds?: number }) =>
+    api.post<FlowTestStart>(`${B}/flows/${id}/test-run`, body),
 };
+
+/** Which branches a flow test takes (overrides the lead's own facts). */
+export interface FlowTestFacts {
+  accountType?: 'advocate' | 'chambers' | 'firm' | 'student' | null;
+  channel?: string | null;
+  topic?: string | null;
+  hasDemo?: boolean;
+  drafts?: number;
+  draftsSincePaid?: number;
+}
+export interface FlowTestStart { runId: string; leadId: string; leadCode: string; leadCreated: boolean }
 
 const ROOT = ['admin', 'sales'] as const;
 export const salesKeys = {

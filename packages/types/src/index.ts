@@ -1007,6 +1007,10 @@ export interface SavedDraft {
   draftDate: string | null;
   /** Matter (case title) this draft is filed against, '' if unfiled. */
   matter?: string;
+  /** The case it is filed to, by id (migration 0152). Survives a rename and
+   *  tells apart two cases with the same title. Null when unfiled, when the
+   *  title names no single case, or when the viewer can't see the case. */
+  caseId?: string | null;
   /** import-edit-document: the advocate's own uploaded file (never changed). */
   sourceDocumentId?: string | null;
   /** import-edit-document: the Documents row holding the edited Word copy. */
@@ -1038,6 +1042,8 @@ export interface SaveDraftRequest {
   draftDate?: string;
   /** Matter (case title) to file this draft against. */
   matter?: string;
+  /** The case picked, by id: wins over `matter` and sets it to the case title. */
+  caseId?: string;
   /** import-edit-document: the uploaded original this draft was opened from. */
   sourceDocumentId?: string;
 }
@@ -1573,7 +1579,7 @@ export type AuditAction =
   | 'sales.lead.create' | 'sales.lead.update' | 'sales.lead.delete' | 'sales.stage' | 'sales.message.send'
   | 'sales.rule.create' | 'sales.rule.update' | 'sales.rule.delete'
   | 'sales.template.create' | 'sales.template.update' | 'sales.template.delete' | 'sales.template.test' | 'sales.template.submit'
-  | 'sales.flow.create' | 'sales.flow.update' | 'sales.flow.delete' | 'sales.flow.start' | 'sales.flow.stop'
+  | 'sales.flow.create' | 'sales.flow.update' | 'sales.flow.delete' | 'sales.flow.start' | 'sales.flow.stop' | 'sales.flow.test'
   | 'sales.settings.update'
   | 'platform.land_records.set'
   | 'user.credit_cap.set'

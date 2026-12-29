@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '@/lib/api';
+import { useNet } from '@/lib/connectivity';
 import { isIOSApp } from '@/lib/google';
 import { useSignOut } from '@/hooks/useAuth';
 import { Wordmark } from '@/components/brand/Logo';
@@ -31,6 +32,8 @@ export function useAiConsentState(userId: string | undefined, skip: boolean): 'o
   const ios = isIOSApp();
   const local = !!userId && ios && localStorage.getItem(localKey(userId)) === AI_CONSENT_VERSION;
   const enabled = ios && !!userId && !skip && !local;
+  const offline = useNet((s) => s.status === 'offline');
+  const openedRef = useRef(false);
   const q = useQuery({
     queryKey: ['ai-consent', userId],
     queryFn: () => api.get<{ items: ConsentRow[] }>('/me/dpdp/consents'),
@@ -39,7 +42,11 @@ export function useAiConsentState(userId: string | undefined, skip: boolean): 'o
     staleTime: Infinity,
   });
   if (!enabled) return 'ok';
-  if (q.isPending) return 'loading';
+  // No signal: no AI can run offline, so Court Mode opens; the question comes
+  // once the answer is in. Once the app has opened, a background check never
+  // swaps it for the loading screen (that would lose an open form or pad).
+  if (!q.data && (offline || q.fetchStatus === 'paused')) { openedRef.current = true; return 'ok'; }
+  if (q.isPending) return openedRef.current ? 'ok' : 'loading';
   if (q.data && hasAiConsent(q.data.items)) {
     localStorage.setItem(localKey(userId!), AI_CONSENT_VERSION);
     return 'ok';

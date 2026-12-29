@@ -1,6 +1,7 @@
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useNet } from '@/lib/connectivity';
 import { worksOffline } from '@/lib/court/board';
+import { useCourtSwitch } from './OfflineGate';
 import { canOpenNetworkSettings, openNetworkSettings } from '@/lib/network-settings';
 import { Modal } from './Modal';
 
@@ -14,7 +15,8 @@ export function OfflineDialog() {
   const { pathname } = useLocation();
   // Inside the app on a page that needs the server: go where saved cases are.
   const toCourt = pathname.startsWith('/app') && !worksOffline(pathname);
-  const openCourt = () => { close(); navigate('/app/court'); };
+  // Remember the page, so "Back to…" is offered when the signal returns.
+  const openCourt = () => { close(); useCourtSwitch.setState({ from: pathname + window.location.search }); navigate('/app/court'); };
 
   return (
     <Modal
@@ -43,8 +45,9 @@ export function OfflineDialog() {
       }
     >
       <p className="body-sm" style={{ margin: 0 }}>
-        Still available offline: your saved cases and documents, bare acts, calculators and notes.
-        AI, eCourts, payments and sharing need the internet.
+        Still available offline: Court Mode with your saved cases and documents, notes, next dates,
+        reminders, handwritten notes, bare acts, formats and calculators. What you write sends itself
+        when the signal is back. AI, eCourts, payments and sharing need the internet.
       </p>
     </Modal>
   );

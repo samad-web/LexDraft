@@ -11,7 +11,7 @@ import type { CourtStore } from '../court/store-types';
 vi.mock('@capacitor/core', () => ({ Capacitor: { isNativePlatform: () => false, isPluginAvailable: () => false } }));
 vi.stubGlobal('localStorage', { getItem: () => null, setItem: () => undefined, removeItem: () => undefined });
 
-import { addDays, cleanup, ensureOwner, shouldKeepCase, usage } from '../court/store';
+import { addDays, cleanup, ensureOwner, keepOnlyUnsent, shouldKeepCase, usage } from '../court/store';
 
 const require = createRequire(import.meta.url);
 let nodeSqlite: { DatabaseSync: new (p: string) => { exec(s: string): void; prepare(s: string): { run(...v: unknown[]): unknown; all(...v: unknown[]): unknown[] } } } | null = null;
@@ -90,6 +90,25 @@ describe.each(backends)('court-mode-store: %s', (_name, make) => {
     expect(raw).not.toContain(SECRET);
   });
 
+  it('session ran out: keeps unsent writes, their photos and settings; removes saved cases and files', async () => {
+    const { store } = await make();
+    await store.put({ key: 'setting:owner', kind: 'setting', caseId: null, value: 'u1' });
+    await store.put({ key: 'case:1', kind: 'case', caseId: '1', value: { title: SECRET } });
+    await store.put({ key: 'outbox:n', kind: 'outbox', caseId: '1', value: { op: { kind: 'note', body: 'heard in part' } } });
+    await store.put({ key: 'outbox:p', kind: 'outbox', caseId: '1', value: { op: { kind: 'file', blobId: 'photo:1' } } });
+    await store.put({ key: 'ai:1', kind: 'ai-request', caseId: '1', value: { text: 'draft a memo' } });
+    await store.putBlob({ id: 'photo:1', caseIds: ['1'], mime: 'image/png' }, PDF);
+    await store.putBlob({ id: 'doc:9', caseIds: ['1'], mime: 'application/pdf' }, PDF);
+
+    await keepOnlyUnsent(store);
+    expect((await store.list()).map((r) => r.key).sort()).toEqual(['ai:1', 'outbox:n', 'outbox:p', 'setting:owner']);
+    expect((await store.listBlobs()).map((b) => b.id)).toEqual(['photo:1']);
+    await ensureOwner(store, 'u1'); // the same person signs in again: nothing lost
+    expect((await store.list('outbox')).length).toBe(2);
+    await ensureOwner(store, 'u2'); // someone else: starts empty
+    expect(await store.list('outbox')).toEqual([]);
+  });
+
   it('nightly cleanup keeps today, tomorrow, kept and limitation-week cases and unsent writes', async () => {
     const { store } = await make();
     const today = '2026-12-02';
@@ -137,7 +156,7 @@ describe.each(backends)('court-mode-store: %s', (_name, make) => {
 });
 
 describe('court-mode-store: sign-out wiring', () => {
-  it('signing out (or a forced sign-out on 401) deletes everything saved', async () => {
+  it('signing out deletes everything saved', async () => {
     vi.stubGlobal('document', { addEventListener: () => undefined, visibilityState: 'visible' });
     const { useAuthStore } = await import('@/store/auth');
     const { getStore, initCourtStore } = await import('../court/store');
@@ -147,6 +166,18 @@ describe('court-mode-store: sign-out wiring', () => {
     await store.put({ key: 'case:1', kind: 'case', caseId: '1', value: SECRET });
     useAuthStore.getState().clear();
     await vi.waitFor(async () => expect(await store.get('case:1')).toBeNull());
+  });
+
+  it('a session that ran out (401) keeps unsent work and removes saved cases', async () => {
+    const { useAuthStore } = await import('@/store/auth');
+    const { getStore } = await import('../court/store');
+    useAuthStore.setState({ token: 't2', user: { id: 'u1' } as never });
+    const store = (await getStore())!;
+    await store.put({ key: 'case:2', kind: 'case', caseId: '2', value: SECRET });
+    await store.put({ key: 'outbox:x', kind: 'outbox', caseId: '2', value: { op: { kind: 'note', body: 'court note' } } });
+    useAuthStore.getState().clear('expired');
+    await vi.waitFor(async () => expect(await store.get('case:2')).toBeNull());
+    expect(await store.get('outbox:x')).not.toBeNull();
   });
 });
 

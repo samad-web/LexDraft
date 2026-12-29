@@ -187,6 +187,23 @@ async function consentViaWasi(phone: string, status: WasiConsentStatus, method: 
 }
 
 export const whatsappService = {
+  /**
+   * Where a sent message is now, from Wasi (GET /api/v1/messages/:id/status):
+   * queued / sent / delivered / read / failed, with Meta's error code when it
+   * failed. null when Wasi is not configured or did not answer (try later).
+   */
+  async messageStatus(wasiMessageId: string): Promise<{ status: string; metaErrorCode: number | null } | null> {
+    if (env.WHATSAPP_PROVIDER !== 'wasi' || !env.WASI_API_KEY) return null;
+    const res = await fetch(`${env.WASI_API_BASE_URL.replace(/\/$/, '')}/api/v1/messages/${encodeURIComponent(wasiMessageId)}/status`, {
+      headers: { Authorization: `Bearer ${env.WASI_API_KEY}` },
+      signal: AbortSignal.timeout(8_000),
+    }).catch(() => null);
+    if (!res?.ok) return null;
+    const j = (await res.json().catch(() => ({}))) as { status?: string; meta_error_code?: number | null };
+    if (!j.status) return null;
+    return { status: String(j.status).toLowerCase(), metaErrorCode: typeof j.meta_error_code === 'number' ? j.meta_error_code : null };
+  },
+
   /** Sends a sales message. Returns Wasi's ids; throws with the reason. */
   async sendSales(phone: string, msg: SalesWhatsApp, idempotencyKey: string): Promise<{ id: string | null; wamid: string | null }> {
     if (env.WHATSAPP_PROVIDER === 'wasi') return salesViaWasi(phone, msg, idempotencyKey);

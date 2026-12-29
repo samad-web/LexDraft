@@ -184,12 +184,20 @@ async function notices(): Promise<Array<{ title: string; body: string; view: str
   return getIntegrationSql()<Array<{ title: string; body: string; view: string; dedupe_key: string }>>`
     select title, body, view, dedupe_key from notifications where user_id = ${userId}::uuid order by created_at`;
 }
-/** Nothing saved, nothing charged, nobody told. */
-async function expectDropped(): Promise<void> {
+const UNFINISHED_BODY = 'A draft you left running could not be finished. Nothing was charged. Please draft it again.';
+/** Nothing saved, nothing charged. `told`: a background draft that ended
+ *  unsaved tells the advocate (migration 0154); anything else tells nobody. */
+async function expectDropped(told: 'could-not-finish' | 'nobody'): Promise<void> {
   expect(await savedDrafts()).toHaveLength(0);
-  expect(await notices()).toHaveLength(0);
+  const n = await notices();
+  if (told === 'nobody') expect(n).toHaveLength(0);
+  else expect(n).toEqual([expect.objectContaining({ title: 'Your draft could not finish', body: UNFINISHED_BODY, view: 'draft' })]);
   expect(await netCharged()).toBe(0);
   expect(await balance()).toBe(50);
+}
+async function runRows(): Promise<Array<{ outcome: string | null }>> {
+  return getIntegrationSql()<Array<{ outcome: string | null }>>`
+    select outcome from background_draft_runs where user_id = ${userId}::uuid order by started_at`;
 }
 async function spends(): Promise<number> {
   const [r] = await getIntegrationSql()<{ n: number }[]>`select count(*)::int as n from credit_ledger where firm_id = ${firmId}::uuid and kind = 'spend'`;
@@ -282,6 +290,7 @@ describe('POST /drafting/generate', () => {
     expect(n[0]!.view).toBe(`draft?draft=${drafts[0]!.id}`);
     expect(ai.pushes).toEqual([{ userId, title: 'Your draft is ready', view: `draft?draft=${drafts[0]!.id}` }]);
     expect(backgroundDrafts.running(userId)).toBe(0);
+    expect(await runRows()).toEqual([{ outcome: 'saved' }]);
     // The drafting page's "finished while you were away" prompt.
     const away = JSON.parse((await get('/drafting/away')).text) as { items: Array<{ draftId: string; docType: string }> };
     expect(away.items).toEqual([expect.objectContaining({ draftId: drafts[0]!.id, docType: 'Legal notice' })]);
@@ -289,19 +298,23 @@ describe('POST /drafting/generate', () => {
     expect(JSON.parse((await get('/drafting/away')).text).items).toEqual([]);
   });
 
-  it('a background draft is filed to the case the request named', async () => {
+  it('a background draft is filed to the case the request named (by id: another case has the same title)', async () => {
     const sql = getIntegrationSql();
-    const [c] = await sql<{ id: string }[]>`insert into cases (firm_id, cnr, title, court, stage, client, status, type)
-      values (${firmId}::uuid, ${`CNR-BG-${Math.random().toString(36).slice(2, 8)}`}, 'Kumar v State', 'Madras HC', 'Filing', 'Client', 'Active', 'Civil') returning id`;
+    const addCase = async () => (await sql<{ id: string }[]>`insert into cases (firm_id, cnr, title, court, stage, client, status, type)
+      values (${firmId}::uuid, ${`CNR-BG-${Math.random().toString(36).slice(2, 8)}`}, 'Kumar v State', 'Madras HC', 'Filing', 'Client', 'Active', 'Civil') returning id`)[0]!;
+    await addCase();
+    const c = await addCase();
     const g = gate<{ text: string }>();
     ai.generate = () => g.promise;
-    await postThenHangUp('/drafting/generate', { ...GEN, caseId: c!.id, includeNotes: false }, 200);
+    await postThenHangUp('/drafting/generate', { ...GEN, caseId: c.id, includeNotes: false }, 200);
     await sleep(300);
     g.resolve({ text: LONG });
     await handlerDone();
     const drafts = await savedDrafts();
     expect(drafts).toHaveLength(1);
     expect(drafts[0]!.matter).toBe('Kumar v State');
+    const [row] = await sql<{ case_id: string | null }[]>`select case_id from drafts where id = ${drafts[0]!.id}::uuid`;
+    expect(row!.case_id).toBe(c.id);
     expect(await netCharged()).toBe(3);
   });
 
@@ -312,7 +325,7 @@ describe('POST /drafting/generate', () => {
     await sleep(300);
     g.reject(new Error('provider 529 overloaded'));
     await handlerDone();
-    await expectDropped();
+    await expectDropped('could-not-finish');
     expect(backgroundDrafts.running(userId)).toBe(0);
   });
 
@@ -323,10 +336,10 @@ describe('POST /drafting/generate', () => {
     await sleep(300);
     g.resolve({ text: '  ' });
     await handlerDone();
-    await expectDropped();
+    await expectDropped('could-not-finish');
   });
 
-  it('the client hangs up, then saving the draft fails: not charged, nobody told', async () => {
+  it('the client hangs up, then saving the draft fails: not charged, the advocate told it could not finish', async () => {
     const g = gate<{ text: string }>();
     ai.generate = () => g.promise;
     await postThenHangUp('/drafting/generate', GEN, 150);
@@ -334,9 +347,10 @@ describe('POST /drafting/generate', () => {
     ai.saveFails = true;
     g.resolve({ text: LONG });
     await handlerDone();
-    await expectDropped();
+    await expectDropped('could-not-finish');
     expect(await spends()).toBe(0);
-    expect(ai.pushes).toEqual([]);
+    expect(ai.pushes).toEqual([{ userId, title: 'Your draft could not finish', view: 'draft' }]);
+    expect(await runRows()).toEqual([{ outcome: 'dropped' }]);
   });
 
   it('at most 2 background drafts per user: a third disconnect is dropped as before (not charged)', async () => {
@@ -371,7 +385,8 @@ describe('POST /drafting/generate', () => {
       expect(backgroundDrafts.running(userId)).toBe(0); // the slot is free again
       g.resolve({ text: LONG }); // the model finishing late changes nothing
       await handlerDone();
-      await expectDropped();
+      await expectDropped('could-not-finish');
+      expect(await runRows()).toEqual([{ outcome: 'dropped' }]);
     } finally {
       backgroundDraftLimits.timeLimitMs = before;
     }
@@ -385,6 +400,50 @@ describe('POST /drafting/generate', () => {
     expect(await savedDrafts()).toHaveLength(0);
     expect(await notices()).toHaveLength(0);
     expect(await netCharged()).toBe(3);
+    expect(await runRows()).toEqual([]);
+  });
+});
+
+describe('a background draft lost with its API process (migration 0154)', () => {
+  const LOST_BODY = 'A draft you left running stopped when DifAi restarted. Nothing was charged. Please draft it again.';
+
+  it('a run whose process stopped beating is marked lost and the advocate told, once', async () => {
+    const sql = getIntegrationSql();
+    await sql`insert into background_draft_runs (user_id, firm_id, instance_id, started_at, heartbeat_at)
+      values (${userId}::uuid, ${firmId}::uuid, 'a-process-that-crashed', now() - interval '6 minutes', now() - interval '5 minutes')`;
+    // Fresh heartbeat from another process (a deploy runs two): left alone.
+    await sql`insert into background_draft_runs (user_id, firm_id, instance_id)
+      values (${userId}::uuid, ${firmId}::uuid, 'the-other-process')`;
+    expect(await backgroundDrafts.sweep()).toBe(1);
+    const n = await notices();
+    expect(n).toEqual([expect.objectContaining({ title: 'Your draft could not finish', body: LOST_BODY, view: 'draft' })]);
+    expect((await runRows()).map((r) => r.outcome).sort()).toEqual(['lost', null].sort());
+    // A second sweep (or the other process's) finds nothing new.
+    expect(await backgroundDrafts.sweep()).toBe(0);
+    expect(await notices()).toHaveLength(1);
+    expect(await netCharged()).toBe(0);
+    await sql`update background_draft_runs set ended_at = now(), outcome = 'saved' where instance_id = 'the-other-process'`;
+  });
+
+  it('a draft this process is still running is never swept, even before its first heartbeat', async () => {
+    const g = gate<{ text: string }>();
+    ai.generate = () => g.promise;
+    await postThenHangUp('/drafting/generate', GEN, 150);
+    await sleep(300);
+    expect(backgroundDrafts.running(userId)).toBe(1);
+    expect(await backgroundDrafts.sweep(0)).toBe(0);
+    g.resolve({ text: LONG });
+    await handlerDone();
+    expect(await runRows()).toEqual([{ outcome: 'saved' }]);
+    expect((await notices()).map((x) => x.title)).toEqual(['Your draft is ready']);
+  });
+
+  it('rows older than 30 days are forgotten', async () => {
+    const sql = getIntegrationSql();
+    await sql`insert into background_draft_runs (user_id, firm_id, instance_id, started_at, heartbeat_at, ended_at, outcome)
+      values (${userId}::uuid, ${firmId}::uuid, 'old', now() - interval '31 days', now() - interval '31 days', now() - interval '31 days', 'saved')`;
+    await backgroundDrafts.sweep();
+    expect(await runRows()).toEqual([]);
   });
 });
 
@@ -430,7 +489,7 @@ describe('POST /drafting/generate/stream', () => {
     await sleep(300);
     g.resolve();
     await handlerDone();
-    await expectDropped();
+    await expectDropped('could-not-finish');
   });
 
   it('the client hangs up mid-stream, then the model fails: nothing saved, nothing charged', async () => {
@@ -440,7 +499,7 @@ describe('POST /drafting/generate/stream', () => {
     await sleep(300);
     g.resolve();
     await handlerDone();
-    await expectDropped();
+    await expectDropped('could-not-finish');
   });
 
   it('Stop (an explicit cancel) is not continued: charged only for the words already sent', async () => {
@@ -485,6 +544,32 @@ describe('POST /drafting/generate/stream', () => {
     expect(await savedDrafts()).toHaveLength(0);
   });
 
+  it('a Stop that overtakes its draft request: the draft starts stopped, is not continued in the background, charges nothing', async () => {
+    ai.stream = async function* () { yield LONG.slice(0, 3000); await sleep(200); yield LONG.slice(3000); };
+    const runId = crypto.randomUUID();
+    // The cancel reaches the server first (it came on another connection).
+    expect(JSON.parse((await post('/drafting/cancel', { runId })).text)).toEqual({ cancelled: false });
+    await postThenHangUp('/drafting/generate/stream', { ...GEN, runId }, 300);
+    await sleep(800);
+    await expectDropped('nobody');
+    expect(backgroundDrafts.running(userId)).toBe(0);
+  });
+
+  it('a remembered early Stop applies once, and only to its own run id and user', async () => {
+    const fake: ClientWatch = { gone: () => false, onGone: () => undefined };
+    const runId = crypto.randomUUID();
+    expect(backgroundDrafts.cancel(userId, runId)).toBe(false);
+    const other = backgroundDrafts.begin(crypto.randomUUID(), runId, fake);
+    expect(other.cancelled).toBe(false); // someone else's run with the same id
+    other.end();
+    const first = backgroundDrafts.begin(userId, runId, fake);
+    expect(first.cancelled).toBe(true);
+    first.end();
+    const again = backgroundDrafts.begin(userId, runId, fake);
+    expect(again.cancelled).toBe(false);
+    again.end();
+  });
+
   it('a cancel for an unknown run, or someone else\'s, does nothing', async () => {
     expect(JSON.parse((await post('/drafting/cancel', { runId: crypto.randomUUID() })).text)).toEqual({ cancelled: false });
     expect((await post('/drafting/cancel', { runId: 'not-a-uuid' })).status).toBe(400);
@@ -520,7 +605,7 @@ describe('POST /drafting/generate/stream', () => {
       expect(backgroundDrafts.running(userId)).toBe(0);
       g.resolve();
       await handlerDone();
-      await expectDropped();
+      await expectDropped('could-not-finish');
     } finally {
       backgroundDraftLimits.timeLimitMs = before;
     }
@@ -564,7 +649,7 @@ describe('POST /drafting/pipeline', () => {
     await sleep(300);
     g.resolve({ draft: { facts: LONG }, blocked: true });
     await handlerDone();
-    await expectDropped();
+    await expectDropped('could-not-finish');
   });
 
   it('a pipeline that produced no text (the orchestrator swallowed an AI failure) charges nothing', async () => {
@@ -605,7 +690,7 @@ describe('POST /drafting/auto', () => {
     await sleep(300);
     g.resolve({ triage: TRIAGE, pipeline: null, needsConfirmation: true });
     await handlerDone();
-    await expectDropped();
+    await expectDropped('could-not-finish');
   });
 });
 
