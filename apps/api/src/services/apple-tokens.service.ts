@@ -5,7 +5,7 @@ import { exchangeAppleCode, revokeAppleToken, siwaEnabled, type RevokeOutcome } 
 import { decryptField, encryptField } from '../lib/field-crypto';
 
 // The Apple refresh token kept per user (users.apple_refresh_token, migration
-// 0157) so account deletion can revoke it (App Store 5.1.1(v); lib/apple-siwa.ts).
+// 0162) so account deletion can revoke it (App Store 5.1.1(v); lib/apple-siwa.ts).
 // Stored encrypted (field-crypto v1:) when FIELD_ENCRYPTION_KEY is set.
 // Everything here is best-effort: it never throws and never blocks a sign-in
 // or a deletion.
