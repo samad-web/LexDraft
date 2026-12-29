@@ -139,6 +139,13 @@ html.ios-app .ios-navbar {
   border-bottom: 0.5px solid transparent;
   transition: background-color 200ms ease, border-color 200ms ease;
 }
+/* Phone sheets sit on the bottom edge (or on the keyboard). .modal-shell's
+   `margin: auto` centred them instead, overriding the overlay's flex-end:
+   the sign-out sheet floated mid-screen and, with the keyboard up, sheets
+   started under the clock with a gap above the keyboard (run 52613535853). */
+@media (max-width: 640px) {
+  html.ios-app .modal-shell { margin: auto 0 0; }
+}
 /* Keyboard open: the WebView does not shrink, so pin dialogs to the visible
    area above the keyboard and keep their title clear of the clock. */
 html.ios-app.kb-open .modal-overlay {

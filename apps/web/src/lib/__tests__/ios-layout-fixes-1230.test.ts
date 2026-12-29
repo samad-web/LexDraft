@@ -75,3 +75,9 @@ describe('Limitation filters on iPhone (run 52613535853)', () => {
     expect(v).toMatch(/\{ios \? f\.short : f\.label\}/);
   });
 });
+
+describe('iPhone sheets on the bottom edge (run 52613535853)', () => {
+  it('phone sheets are pushed to the bottom (margin-top auto), not centred', () => {
+    expect(iosCss).toMatch(/@media \(max-width: 640px\) \{\s*html\.ios-app \.modal-shell \{ margin: auto 0 0; \}/);
+  });
+});
