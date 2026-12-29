@@ -9,7 +9,7 @@ import { dayKey, fmtDay, fmtTime } from '../format';
 import { useLeadSearch, useSalesViewer } from '../queries';
 import { chatApi, messagesOf, refreshChat, useChatMessages, useChatThreads, useMarkRead, useSendChat } from './chatApi';
 import {
-  badgeText, chatPeople, enterSends, isDesktopKeyboard, leadChipLabel, leadFromState, resolveThreadId, roleLabel, threadPreview,
+  badgeText, chatPeople, enterSends, isDesktopKeyboard, keyboardOpen, leadChipLabel, leadFromState, resolveThreadId, roleLabel, threadPreview,
 } from './logic';
 
 // Team chat (Phase 2): the team room and two-person chats inside /sales.
@@ -145,7 +145,9 @@ export function MessageList({ messages, kind }: { messages: SalesChatMessage[]; 
             <div className="sl-chatx-bubble" data-mine={m.mine ? 'true' : 'false'}>
               {showName && <span className="sl-chatx-author">{m.authorName ?? 'Former member'}</span>}
               {m.lead && (
-                <Link className="sl-chatx-lead" to={`/sales/leads/${m.lead.id}`}><Icon name="leads" size={13} /> {leadChipLabel(m.lead)}</Link>
+                <Link className="sl-chatx-lead" to={`/sales/leads/${m.lead.id}`} title={leadChipLabel(m.lead)}>
+                  <Icon name="cases" size={14} /><span className="sl-chatx-lead-text">{leadChipLabel(m.lead)}</span>
+                </Link>
               )}
               <span className="sl-chatx-body">{m.body}</span>
               <span className="sl-chatx-time">{fmtTime(m.createdAt)}</span>
@@ -241,14 +243,14 @@ export function ChatComposer({ onSend, initialLead = null, desktop = isDesktopKe
       {picking && <DealPicker onPick={(l) => { setLead(l); setPicking(false); }} onClose={() => setPicking(false)} />}
       {lead && (
         <div className="sl-chatx-chip">
-          <Icon name="leads" size={13} /> <span>{leadChipLabel(lead)}</span>
+          <Icon name="cases" size={14} /><span>{leadChipLabel(lead)}</span>
           <button type="button" aria-label="Remove the deal" onClick={() => setLead(null)}><Icon name="close" size={14} /></button>
         </div>
       )}
       <div className="sl-chatx-row">
-        <button type="button" className="sl-icon-btn sl-chatx-deal" aria-label="About a deal" title="About a deal" aria-expanded={picking}
+        <button type="button" className="btn sl-chatx-deal" title="Add a deal to this message" aria-expanded={picking}
           onClick={() => setPicking((v) => !v)}>
-          <Icon name="leads" size={19} />
+          <Icon name="plus" size={14} /> Deal
         </button>
         <textarea ref={box} className="input sl-chatx-input" rows={1} aria-label="Message" placeholder="Write a message"
           value={text} maxLength={4500} enterKeyHint={desktop ? 'send' : 'enter'}
@@ -287,11 +289,26 @@ export function Conversation({ threadId, thread, initialLead }: { threadId: stri
     return () => document.removeEventListener('visibilitychange', go);
   }, [threadId, newestId, newestMine, markRead]);
 
-  // Keep the newest message in view.
+  // Open at the newest message, follow new ones, and stay there when the
+  // box changes size (keyboard, composer growing) unless they scrolled up.
+  const atBottom = useRef(true);
   useEffect(() => {
     const el = scroller.current;
-    if (el) el.scrollTop = el.scrollHeight;
+    if (!el) return;
+    atBottom.current = true;
+    el.scrollTop = el.scrollHeight;
+    const raf = requestAnimationFrame(() => { el.scrollTop = el.scrollHeight; });
+    return () => cancelAnimationFrame(raf);
   }, [newestId]);
+  useEffect(() => {
+    const el = scroller.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const onScroll = () => { atBottom.current = el.scrollHeight - el.scrollTop - el.clientHeight < 40; };
+    const ro = new ResizeObserver(() => { if (atBottom.current) el.scrollTop = el.scrollHeight; });
+    ro.observe(el);
+    el.addEventListener('scroll', onScroll, { passive: true });
+    return () => { ro.disconnect(); el.removeEventListener('scroll', onScroll); };
+  }, []);
 
   const gone = q.isError && errorStatus(q.error) === 404;
   const title = thread?.title ?? 'Chat';
@@ -329,7 +346,33 @@ export function Conversation({ threadId, thread, initialLead }: { threadId: stri
   );
 }
 
+/**
+ * The chat fills the visible screen. Phones shrink only the visual viewport
+ * when the keyboard opens, so its height goes into --sl-chat-vh, and
+ * data-sl-keyboard hides the bottom tabs while typing.
+ */
+export function useChatViewport(): void {
+  useEffect(() => {
+    const vv = window.visualViewport;
+    const root = document.documentElement;
+    if (!vv) return;
+    const update = () => {
+      root.style.setProperty('--sl-chat-vh', `${Math.round(vv.height)}px`);
+      if (keyboardOpen(vv.height, window.innerHeight)) root.dataset.slKeyboard = 'open';
+      else delete root.dataset.slKeyboard;
+    };
+    update();
+    vv.addEventListener('resize', update);
+    return () => {
+      vv.removeEventListener('resize', update);
+      root.style.removeProperty('--sl-chat-vh');
+      delete root.dataset.slKeyboard;
+    };
+  }, []);
+}
+
 export function ChatView() {
+  useChatViewport();
   const { threadId: param = null } = useParams();
   const location = useLocation();
   const me = useSalesViewer();

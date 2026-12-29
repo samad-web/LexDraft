@@ -35,7 +35,7 @@ import { handleSalesEvent } from '../../stream';
 import { appendMessage, chatKeys, messagesOf } from '../chatApi';
 import { ChatComposer, ChatView, MessageList, ThreadList } from '../ChatView';
 import {
-  askTarget, badgeText, chatPathThread, chatPeople, chatToast, enterSends, isOpenThread, leadChipLabel, leadFromState, resolveThreadId, threadPreview,
+  askTarget, badgeText, chatPage, keyboardOpen, chatPathThread, chatPeople, chatToast, enterSends, isOpenThread, leadChipLabel, leadFromState, resolveThreadId, threadPreview,
 } from '../logic';
 
 const client = (seed: Array<[readonly unknown[], unknown]> = []) => {
@@ -129,7 +129,10 @@ describe('the composer', () => {
     expect(desk).toContain('Enter to send');
     expect(desk).toContain('About: Advocate Ramesh');
     expect(desk).toContain('aria-label="Remove the deal"');
-    expect(desk).toContain('aria-label="About a deal"');
+    // "+ Deal" has visible text and is not styled like Send.
+    expect(desk).toMatch(/<button type="button" class="btn sl-chatx-deal"[^>]*>.*?<\/svg> Deal<\/button>/);
+    expect(desk).toContain('class="btn btn-primary sl-chatx-send"');
+    expect(desk).not.toContain('name="leads"');
     expect(desk).toMatch(/enterkeyhint="send"/i);
     const phone = render(<ChatComposer onSend={async () => undefined} desktop={false} />);
     expect(phone).not.toContain('Enter to send');
@@ -149,7 +152,9 @@ describe('messages and the deal link', () => {
     ]} />);
     expect(html).toContain('href="/sales/leads/l1"');
     expect(html).toContain('About: Advocate Ramesh');
-    expect(html.match(/sl-chatx-lead/g)).toHaveLength(1);
+    expect(html.match(/class="sl-chatx-lead"/g)).toHaveLength(1);
+    // The icon stays and the name sits in its own span, so a long name ends in "…".
+    expect(html).toMatch(/class="sl-chatx-lead"[^>]*><svg[^>]*>.*?<\/svg><span class="sl-chatx-lead-text">About: Advocate Ramesh<\/span><\/a>/);
     expect(html).toContain('Karthik');
     expect(html).not.toContain('>Priya<');
     expect(html).toContain('Former member');
@@ -249,5 +254,27 @@ describe('phone layout', () => {
     expect(chat).toMatch(/\.sl-chatx-input \{[^}]*min-height: 44px/);
     expect(chat).toMatch(/\.sl-chatx-chip button \{[^}]*width: 44px/);
     expect(chat).toMatch(/\.sl-chatx-body \{[^}]*overflow-wrap: anywhere/);
+    // Long deal names: ellipsis on the text, the icon never shrinks away.
+    expect(chat).toMatch(/\.sl-chatx-lead-text \{[^}]*min-width: 0;[^}]*overflow: hidden;[^}]*text-overflow: ellipsis;[^}]*white-space: nowrap/);
+    expect(chat).toMatch(/\.sl-chatx-lead svg, \.sl-chatx-chip svg \{ flex: none; \}/);
+  });
+
+  it('a chat page fills the visible screen: composer above the tabs, the list scrolls inside, no fixed 100vh on the chat', () => {
+    const css = readFileSync(resolve(__dirname, '../../sales-team.css'), 'utf8');
+    const chat = css.slice(css.indexOf('/* Team chat (Phase 2'), css.indexOf('/* numbers */'));
+    expect(chat).toMatch(/\.sl-app\[data-page='chat'\] \.sl-layout \{[^}]*height: var\(--sl-chat-vh, 100dvh\);[^}]*overflow: hidden/);
+    expect(chat).toMatch(/\.sl-app\[data-page='chat'\] \.sl-main \{[^}]*padding-bottom: calc\(64px \+ env\(safe-area-inset-bottom\)\)/);
+    expect(chat).toMatch(/\.sl-app\[data-page='chat'\] \.sl-main > \.sl-chatx \{ flex: 1 1 0; min-height: 0; \}/);
+    expect(chat).toMatch(/\.sl-chatx-convo \{[^}]*flex: 1 1 0;[^}]*min-height: 0/);
+    expect(chat).toMatch(/\.sl-chatx-scroll \{[^}]*flex: 1; min-height: 0; overflow-y: auto/);
+    expect(chat).toMatch(/\.sl-chatx-composer \{ flex: none;/);
+    expect(chat).toMatch(/html\[data-sl-keyboard='open'\] \.sl-app\[data-page='chat'\] \.sl-tabs \{ display: none; \}/);
+    expect(chat).not.toMatch(/\.sl-chatx-convo \{[^}]*100vh/);
+    expect(chatPage('/sales/chat')).toBe(true);
+    expect(chatPage('/sales/chat/t-dm')).toBe(true);
+    expect(chatPage('/sales/chatter')).toBe(false);
+    expect(chatPage('/sales/deals')).toBe(false);
+    expect(keyboardOpen(400, 780)).toBe(true);
+    expect(keyboardOpen(740, 780)).toBe(false);
   });
 });

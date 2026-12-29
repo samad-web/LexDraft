@@ -12,7 +12,7 @@ import { AssignmentPopup } from './components/AssignmentPopup';
 import { Bell } from './components/Bell';
 import { NotifyGate } from './components/NotifyGate';
 import { chatApi, chatKeys, useChatUnread } from './chat/chatApi';
-import { chatToast } from './chat/logic';
+import { chatPage, chatToast } from './chat/logic';
 import { useSetAvailable } from './queries';
 import { tabActive, tabBadge, tabsFor } from './routing';
 import { needsAck, useSalesStream } from './stream';
@@ -111,7 +111,7 @@ export function SalesShell({ me }: { me: SalesMe }) {
   useSalesStream(true, { onAlert, onChat });
 
   return (
-    <div className="sl-app" data-role={me.role}>
+    <div className="sl-app" data-role={me.role} data-page={chatPage(location.pathname) ? 'chat' : undefined}>
       <a href="#sales-main" className="skip-link">Skip to content</a>
       <div className="sl-layout">
         <aside className="sl-side" aria-label="Sales menu">
