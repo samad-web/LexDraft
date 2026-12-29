@@ -190,7 +190,7 @@ Output STRICT JSON - no prose, no markdown, no code fences - matching this shape
     {
       "severity": "Critical" | "High" | "Moderate" | "Missing" | "Negotiable" | "Standard",
       "title": "<short headline, under 80 chars>",
-      "excerpt": "<verbatim clause text from the contract - leave empty string for severity=Missing>",
+      "excerpt": "<verbatim clause text from the contract, at most 300 characters (end with … if cut) - leave empty string for severity=Missing>",
       "law": "<statute/section or leading case>",
       "suggestion": "<remediation: redline or counter-clause, under 200 chars>"
     }
@@ -248,8 +248,9 @@ async function callClaude(prompt: BuiltPrompt): Promise<LlmResult> {
   // NormalizedUsage the billing code reads. It throws HttpRetryError on API
   // errors so this withRetry() still triggers on 429/5xx.
   return withRetry(
-    // 8192: 12 findings quoting clauses verbatim can pass 4096 and cut the JSON.
-    () => claudeComplete({ system: prompt.system, user: prompt.user, maxTokens: 8192 }),
+    // 16000: live 2026-12-29 a 9-clause, 2 KB lease used all of 8192 and failed
+    // (a 5-clause one used 4476). Kept under the SDK's non-streaming ceiling.
+    () => claudeComplete({ system: prompt.system, user: prompt.user, maxTokens: 16000 }),
     {
       onRetry: (err, attempt, waitMs) =>
         logger.warn({ err, attempt, waitMs }, 'review Claude call retry'),

@@ -391,6 +391,9 @@
 [data-ui='chambers'] .fm-docs .fm-ellip { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text-secondary); }
 [data-ui='chambers'] .fm-doc-actions { display: flex; gap: 2px; justify-content: flex-end; }
 [data-ui='chambers'] .fm-doc-actions .btn { width: 32px; padding: 0; justify-content: center; color: var(--text-tertiary); }
+/* Bin: text buttons ("Restore", "Delete forever"), not 32px icons; they overlapped (QA 2026-12-29). */
+[data-ui='chambers'] .fm-doc-actions.is-text { gap: 6px; flex-wrap: wrap; }
+[data-ui='chambers'] .fm-doc-actions.is-text .btn { width: auto; padding: 0 10px; white-space: nowrap; }
 [data-ui='chambers'] .fm-doc-actions .btn:hover { color: var(--text-primary); background: var(--bg-surface-2); }
 [data-ui='chambers'] .fm-docs .docs-tbl th { white-space: nowrap; }
 [data-ui='chambers'] .fm-docs .docs-tbl .fm-pill { display: inline-block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; line-height: 20px; vertical-align: middle; }

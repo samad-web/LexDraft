@@ -113,7 +113,7 @@ export function DocumentsBin() {
                     <td><span className="fm-date">{timeAgo(d.deletedAt)}</span></td>
                     <td>
                       <Gate feature="drafting.basic">
-                        <div className="fm-doc-actions">
+                        <div className="fm-doc-actions is-text">
                           <button
                             type="button"
                             className="btn btn-sm"
