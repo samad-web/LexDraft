@@ -5,8 +5,10 @@
  * given to a free rep, who must accept the lead like any other hand-over.
  *
  * Phase 2 (0172): "free" also means working then: not on time off that day
- * and the whole call inside their hours (hours.ts). The lead's city and
- * language are preferred when the team setting is on.
+ * and the whole call inside their hours (hours.ts). When nobody works at a
+ * time the owner takes it (capacity 1, as with no staff), so difai.in never
+ * loses its slots. The lead's city and language are preferred when the team
+ * setting is on.
  */
 import type { SalesViewerRole } from '@lexdraft/types';
 import { logger } from '../../logger';
@@ -56,23 +58,32 @@ export async function availableStaffCount(tx?: Sql, slot?: { start: Date; end: D
 
 /**
  * Bookings one slot can take: one per staff member working then. `staff` is
- * everyone who takes demos (any time). No staff: 1 (the owner, as before).
+ * everyone who takes demos (any time). When nobody works then (no staff at
+ * all, or everyone off or outside their hours) the owner takes it: capacity
+ * 1, and `owner` is true so the owner's Google busy times count. Such a
+ * booking gets no rep and the managers are told (afterDemoBooked).
  * Without a slot: one per staff member, at least one.
  */
-export async function slotCapacity(tx?: Sql, slot?: { start: Date; end: Date }): Promise<{ staff: number; capacity: number }> {
+export async function slotCapacity(tx?: Sql, slot?: { start: Date; end: Date }): Promise<{ staff: number; capacity: number; owner: boolean }> {
   const now = new Date();
   const people = await freeStaff(tx ?? sqlOrThrow(), slot?.start ?? now, slot?.end ?? now);
   const staff = people.length;
-  if (!staff) return { staff, capacity: 1 };
-  if (!slot) return { staff, capacity: staff };
-  return { staff, capacity: people.filter((p) => worksDuring(p, slot.start, slot.end)).length };
+  if (!slot) return { staff, capacity: Math.max(1, staff), owner: !staff };
+  const working = people.filter((p) => worksDuring(p, slot.start, slot.end)).length;
+  return { staff, capacity: Math.max(1, working), owner: working === 0 };
 }
 
-/** For the slot list: one load for the whole range, then the capacity of each time. */
-export async function slotPlanner(from: Date, to: Date, tx?: Sql): Promise<{ staff: number; capacityAt: (start: Date, end: Date) => number }> {
+/** For the slot list: one load for the whole range, then the capacity of each time (same rule as slotCapacity). */
+export async function slotPlanner(from: Date, to: Date, tx?: Sql): Promise<{
+  staff: number; capacityAt: (start: Date, end: Date) => number; ownerAt: (start: Date, end: Date) => boolean;
+}> {
   const people = await freeStaff(tx ?? sqlOrThrow(), from, to);
-  const staff = people.length;
-  return { staff, capacityAt: (start, end) => (staff ? people.filter((p) => worksDuring(p, start, end)).length : 1) };
+  const working = (start: Date, end: Date) => people.filter((p) => worksDuring(p, start, end)).length;
+  return {
+    staff: people.length,
+    capacityAt: (start, end) => Math.max(1, working(start, end)),
+    ownerAt: (start, end) => working(start, end) === 0,
+  };
 }
 
 /** Reps before managers, then whoever had a new lead longest ago. */
@@ -116,7 +127,7 @@ export async function afterDemoBooked(demoRequestId: string, b: { start: Date; m
     } else if (placed.repId) {
       await alertSales([placed.repId], { kind: 'info', leadId: lead.id, meetingId: placed.meetingId, title: `Demo booked: ${lead.name}`, body: when });
     } else if (placed.staff > 0) {
-      // Staff exist but all are busy then: a manager must find someone.
+      // Staff exist but all are busy, off or outside their hours then: a manager must find someone.
       await alertSales(await salesManagerIds(), {
         kind: 'info', leadId: lead.id, meetingId: placed.meetingId, title: `Demo booked, nobody free: ${lead.name}`, body: `${when}. Give the meeting to someone.`,
       });

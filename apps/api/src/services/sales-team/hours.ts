@@ -203,17 +203,48 @@ export function matchOrder<T extends Candidate>(cands: T[], lead: { city: string
 }
 
 /**
- * Round-robin's pick: people working now; outside the company's hours
- * (night, Sunday) the people who start first next, so the lead is there
- * when they begin (the accept clock also starts at 10:00). During the
- * company's hours with nobody working, null: the lead waits and the sweep
- * tries again. Among those, the best city/language match, then the one
- * whose last new lead is the oldest. Never null just because nobody matches.
+ * Round-robin's pick: people working now; when nobody is (night, Sunday, a
+ * Saturday with a Mon-Fri team, everyone off today) the people who start
+ * first next, so the lead is waiting when they begin (their accept clock
+ * starts then too: addOwnWorkingMinutes). Nobody works in the next 14 days:
+ * everyone counts. Among those, the best city/language match, then the one
+ * whose last new lead is the oldest. Null only when there is nobody at all,
+ * never because nobody matches or nobody is working now.
  */
 export function pickRoundRobin(cands: Candidate[], lead: { city: string | null; language: string | null }, now: Date, match: boolean): Candidate | null {
+  if (!cands.length) return null;
   const tiers = cands.map((c) => ({ c, tier: readinessTier(c.workHours, c.timeOff, now) }));
   const best = Math.min(...tiers.map((t) => t.tier));
-  if (!Number.isFinite(best)) return null;
-  if (best > 0 && insideHours(COMPANY_HOURS, now)) return null;
-  return matchOrder(tiers.filter((t) => t.tier === best).map((t) => t.c), lead, match)[0] ?? null;
+  const pool = tiers.filter((t) => t.tier === best).map((t) => t.c);
+  return matchOrder(pool, lead, match)[0] ?? null;
+}
+
+/**
+ * `minutes` of this person's own working time after `now`: the clock stops
+ * outside their hours and on their days off. With company hours and no time
+ * off this is the same as working-hours.ts addWorkingMinutes. Used for the
+ * accept deadline, so a rep starting at 14:00 is not timed out at 10:10.
+ */
+export function addOwnWorkingMinutes(h: SalesWorkHours, timeOff: DayRange[], now: Date, minutes: number): Date {
+  const from = toMinutes(h.from) * 60_000;
+  const to = toMinutes(h.to) * 60_000;
+  let t = now.getTime();
+  let left = minutes * 60_000;
+  // A year of days at most (time off is at most 90 days at a time).
+  for (let guard = 0; guard < 400; guard++) {
+    const ymd = istDate(new Date(t));
+    const midnight = istMidnightOf(ymd).getTime();
+    const open = midnight + from;
+    const close = midnight + to;
+    if (!h.days.includes(istWeekday(new Date(t))) || isOffOn(timeOff, ymd) || t >= close) {
+      t = istMidnightOf(addDays(ymd, 1)).getTime();
+      continue;
+    }
+    if (t < open) t = open;
+    const use = Math.min(left, close - t);
+    t += use;
+    left -= use;
+    if (left <= 0) return new Date(t);
+  }
+  return new Date(t);
 }

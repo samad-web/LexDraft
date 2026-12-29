@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { addWorkingMinutes } from '../../lib/sales/working-hours';
 import {
-  awayReason, COMPANY_HOURS, dayRangeLabel, hoursLabel, hoursProblem, insideHours, istDate, isOffOn, parseWorkHours, pickRoundRobin,
+  addOwnWorkingMinutes, awayReason, COMPANY_HOURS, dayRangeLabel, hoursLabel, hoursProblem, insideHours, istDate, isOffOn, parseWorkHours, pickRoundRobin,
   readinessTier, timeOffProblem, type Candidate,
 } from '../sales-team/hours';
 
@@ -102,8 +103,19 @@ describe('round-robin pick', () => {
     const late = base('b', { workHours: { days: [1], from: '15:00', to: '19:00' } });
     const on = base('c', { lastAssignedAt: new Date('2026-12-28T00:00:00Z') });
     expect(pickRoundRobin([off, late, on], { city: null, language: null }, now, true)?.id).toBe('c');
-    // In the company's hours with nobody working: wait (the sweep tries again).
-    expect(pickRoundRobin([off, late], { city: null, language: null }, now, true)).toBeNull();
+    // Nobody working now, inside company hours too: whoever starts first next (late, at 15:00 today).
+    expect(pickRoundRobin([off, late], { city: null, language: null }, now, true)?.id).toBe('b');
+    expect(pickRoundRobin([], { city: null, language: null }, now, true)).toBeNull();
+  });
+
+  it('never strands a lead: a Saturday with a Mon-Fri team, a day everyone is off, nobody for weeks', () => {
+    const lead = { city: null, language: null };
+    const monFri = base('mf', { workHours: { days: [1, 2, 3, 4, 5], from: '10:00', to: '19:00' } });
+    expect(pickRoundRobin([monFri], lead, ist('2027-01-02', '12:00'), true)?.id).toBe('mf'); // Saturday noon
+    const offToday = (id: string, last?: string) => base(id, { timeOff: [{ startsOn: '2026-12-28', endsOn: '2026-12-28' }], lastAssignedAt: last ? new Date(last) : null });
+    expect(pickRoundRobin([offToday('x', '2026-12-27T00:00:00Z'), offToday('y')], lead, ist('2026-12-28', '11:00'), true)?.id).toBe('y');
+    const longOff = (id: string) => base(id, { timeOff: [{ startsOn: '2026-12-28', endsOn: '2027-03-01' }] });
+    expect(pickRoundRobin([longOff('p'), longOff('q')], lead, ist('2026-12-28', '11:00'), true)?.id).toBe('p');
   });
 
   it('at night, whoever works first next; fairness among them', () => {
@@ -124,5 +136,21 @@ describe('round-robin pick', () => {
     expect(pickRoundRobin([fresh, tamil], lead, now, true)?.id).toBe('tamil');
     expect(pickRoundRobin([fresh, tamil, chennai], lead, now, false)?.id).toBe('fresh');
     expect(pickRoundRobin([fresh, tamil], { city: 'Madurai', language: 'hi' }, now, true)?.id).toBe('fresh');
+  });
+});
+
+describe("the accept clock on the person's own hours", () => {
+  it('is the company clock for company hours and no time off', () => {
+    for (const at of [ist('2026-12-28', '09:00'), ist('2026-12-28', '11:00'), ist('2026-12-28', '18:55'), ist('2027-01-02', '20:00'), ist('2027-01-03', '12:00')]) {
+      expect(addOwnWorkingMinutes(COMPANY_HOURS, [], at, 10).toISOString()).toBe(addWorkingMinutes(at, 10).toISOString());
+    }
+  });
+  it('starts at their own next working minute and skips their days off', () => {
+    const afternoons = { days: [1, 2, 3, 4, 5], from: '14:00', to: '19:00' };
+    expect(addOwnWorkingMinutes(afternoons, [], ist('2026-12-28', '10:00'), 10)).toEqual(ist('2026-12-28', '14:10'));
+    expect(addOwnWorkingMinutes(afternoons, [], ist('2026-12-28', '18:55'), 10)).toEqual(ist('2026-12-29', '14:05'));
+    expect(addOwnWorkingMinutes(afternoons, [], ist('2027-01-01', '20:00'), 10)).toEqual(ist('2027-01-04', '14:10')); // Fri night -> Mon
+    const off = [{ startsOn: '2026-12-28', endsOn: '2026-12-29' }];
+    expect(addOwnWorkingMinutes(COMPANY_HOURS, off, ist('2026-12-28', '11:00'), 10)).toEqual(ist('2026-12-30', '10:10'));
   });
 });

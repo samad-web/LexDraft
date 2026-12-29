@@ -20,16 +20,28 @@ vi.mock('../../services/whatsapp.service', () => ({
   },
 }));
 vi.mock('../../services/email.service', () => ({ emailService: { send: async () => true } }));
+vi.mock('../../lib/google-calendar', () => ({
+  GoogleCalendarError: class extends Error { reconnect = false; },
+  calendarConfigured: () => false,
+  calendarAuthUrl: () => '',
+  exchangeCalendarCode: vi.fn(),
+  calendarAccessToken: vi.fn(),
+  calendarBusy: vi.fn(async () => []),
+  calendarInsertEvent: vi.fn(),
+}));
 
 import type { AddressInfo } from 'node:net';
 import type { Server } from 'node:http';
 import crypto from 'node:crypto';
 import express from 'express';
+import jwt from 'jsonwebtoken';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { SalesAvailability, SalesCalendar, SalesMeeting, SalesTeamLeadDetail, SalesTimeOff } from '@lexdraft/types';
 import { getIntegrationSql } from '../../__tests__/integration-db';
 import { seedFirm, seedUser } from '../../__tests__/integration-fixtures';
+import { env } from '../../env';
 import { errorHandler } from '../../middleware/error';
+import { demoBookingService } from '../../services/demo-booking.service';
 import { salesRouter } from '../sales.routes';
 import { listAlerts } from '../../services/sales-team/alerts';
 import { roundRobinAssign } from '../../services/sales-team/assignment';
@@ -300,11 +312,37 @@ describe('round-robin and demo slots skip people who are off', () => {
     // Outside hours (Monday 21:00): goes to whoever works first next; offRep is off Monday only, so may get it Tuesday.
     const l5 = await lead();
     expect(await roundRobinAssign(l5.id, at(MON, '21:00'))).toBeTruthy();
-    // Everyone working then is off: during the company's hours the lead waits.
+    // Everyone is off today, inside company hours: still given, to whoever works first next (never stranded).
     await Promise.all([far, near, tamil].map((id) => giveOff(id, WED)));
     await giveOff(offRep, WED);
     const l6 = await lead();
-    expect(await roundRobinAssign(l6.id, at(WED, '11:00'))).toBeNull();
+    expect([offRep, far, near, tamil]).toContain(await roundRobinAssign(l6.id, at(WED, '11:00')));
+    // Only when there is no available rep at all does it stay unassigned.
+    await onlyAvailable([]);
+    expect(await roundRobinAssign((await lead()).id, at(WED, '11:00'))).toBeNull();
+    await setTeam({ roundRobin: false });
+  });
+
+  it("a Saturday with a Mon-Fri rep: the lead is given at once, and the accept clock runs on the rep's own hours", async () => {
+    const asha = await staff('Asha Afternoon', 'rep');
+    await sql()`update sales_staff set work_hours = ${sql().json({ days: [1, 2, 3, 4, 5], from: '14:00', to: '19:00' } as never)} where user_id = ${asha}::uuid`;
+    await onlyAvailable([asha]);
+    await setTeam({ matchCityLanguage: true });
+    const sat = addDays(MON, 5);
+    const l1 = await lead();
+    expect(await roundRobinAssign(l1.id, at(sat, '12:00'))).toBe(asha);
+    const due = async (id: string) => (await sql()<{ accept_due_at: Date }[]>`select accept_due_at from crm_leads where id = ${id}::uuid`)[0]!.accept_due_at;
+    expect(await due(l1.id)).toEqual(at(addDays(MON, 7), '14:10')); // next Monday, 10 of her minutes
+    // Monday 10:00: she starts at 14:00, so she is not timed out at 10:10.
+    const l2 = await lead();
+    expect(await roundRobinAssign(l2.id, at(MON, '10:00'))).toBe(asha);
+    expect(await due(l2.id)).toEqual(at(MON, '14:10'));
+    // On company hours and no time off: the company clock, as before.
+    const ravi = await staff('Ravi Regular', 'rep');
+    await onlyAvailable([ravi]);
+    const l3 = await lead();
+    expect(await roundRobinAssign(l3.id, at(MON, '10:00'))).toBe(ravi);
+    expect(await due(l3.id)).toEqual(at(MON, '10:10'));
     await setTeam({ roundRobin: false });
   });
 
@@ -313,21 +351,52 @@ describe('round-robin and demo slots skip people who are off', () => {
     const d2 = await staff('Dinesh Demo', 'rep');
     await onlyAvailable([d1, d2]);
     const slot = (ymd: string, hhmm: string) => ({ start: at(ymd, hhmm), end: new Date(at(ymd, hhmm).getTime() + 45 * 60_000) });
-    expect(await slotCapacity(undefined, slot(MON, '11:00'))).toEqual({ staff: 2, capacity: 2 });
+    expect(await slotCapacity(undefined, slot(MON, '11:00'))).toEqual({ staff: 2, capacity: 2, owner: false });
     await giveOff(d1, MON);
-    expect(await slotCapacity(undefined, slot(MON, '11:00'))).toEqual({ staff: 2, capacity: 1 });
-    expect(await slotCapacity(undefined, slot(TUE, '11:00'))).toEqual({ staff: 2, capacity: 2 });
+    expect(await slotCapacity(undefined, slot(MON, '11:00'))).toEqual({ staff: 2, capacity: 1, owner: false });
+    expect(await slotCapacity(undefined, slot(TUE, '11:00'))).toEqual({ staff: 2, capacity: 2, owner: false });
     // d2 works mornings only.
     await sql()`update sales_staff set work_hours = ${sql().json({ days: [1, 2, 3, 4, 5], from: '10:00', to: '13:00' } as never)} where user_id = ${d2}::uuid`;
     expect((await slotCapacity(undefined, slot(TUE, '15:00'))).capacity).toBe(1);
-    expect((await slotCapacity(undefined, slot(MON, '15:00'))).capacity).toBe(0);
+    // Nobody works Monday 15:00 (d1 off, d2 mornings): the owner takes it, one booking, never 0.
+    expect(await slotCapacity(undefined, slot(MON, '15:00'))).toEqual({ staff: 2, capacity: 1, owner: true });
     const plan = await slotPlanner(at(MON, '00:00'), at(TUE, '23:00'));
     expect(plan.staff).toBe(2);
     expect(plan.capacityAt(slot(MON, '11:00').start, slot(MON, '11:00').end)).toBe(1);
     expect(plan.capacityAt(slot(TUE, '11:00').start, slot(TUE, '11:00').end)).toBe(2);
+    expect(plan.capacityAt(slot(MON, '15:00').start, slot(MON, '15:00').end)).toBe(1);
+    expect(plan.ownerAt(slot(MON, '15:00').start, slot(MON, '15:00').end)).toBe(true);
+    expect(plan.ownerAt(slot(MON, '11:00').start, slot(MON, '11:00').end)).toBe(false);
     // No staff at all: one booking per time (the owner), as before.
     await onlyAvailable([]);
-    expect(await slotCapacity(undefined, slot(MON, '15:00'))).toEqual({ staff: 0, capacity: 1 });
+    expect(await slotCapacity(undefined, slot(MON, '15:00'))).toEqual({ staff: 0, capacity: 1, owner: true });
+    await sql()`update sales_staff set available = true`;
+  });
+});
+
+describe('demo booking on a day everyone is off', () => {
+  it('difai.in still lists the times; a booking gets nobody and the managers are told; one booking per time', async () => {
+    const e1 = await staff('Esha Off', 'rep');
+    const e2 = await staff('Ezhil Off', 'rep');
+    await onlyAvailable([e1, e2]);
+    const thu = addDays(MON, 3);
+    await sql()`insert into sales_time_off (user_id, starts_on, ends_on) values (${e1}::uuid, ${thu}::date, ${thu}::date), (${e2}::uuid, ${thu}::date, ${thu}::date)`;
+    const listed = (await demoBookingService.slots()).days.find((d) => d.date === thu)?.slots ?? [];
+    expect(listed.length).toBeGreaterThan(4);
+    const start = listed[1]!;
+    const book = () => demoBookingService.book({
+      start, verifyToken: jwt.sign({ purpose: 'demo-phone', phone: phone(), wa: true }, env.JWT_SECRET, { expiresIn: '30m' }),
+      name: 'Adv. Off Day', email: `off${++n}@example.in`, city: 'Chennai', purpose: 'I want to see how drafting works for my district court cases.',
+    }, { ipAddress: '127.0.0.1', userAgent: 'test' });
+    await book();
+    await expect(book()).rejects.toMatchObject({ status: 409, code: 'slot_gone' });
+    await vi.waitFor(async () => {
+      const [m] = await sql()<{ assigned_to_id: string | null; lead_id: string }[]>`select assigned_to_id, lead_id from crm_meetings where starts_at = ${new Date(start)}`;
+      expect(m).toBeTruthy();
+      expect(m!.assigned_to_id).toBeNull();
+      const told = await sql()<{ title: string }[]>`select title from crm_notifications where user_id = ${manager}::uuid and lead_id = ${m!.lead_id}::uuid`;
+      expect(told.map((t) => t.title)).toContain('Demo booked, nobody free: Adv. Off Day');
+    }, { timeout: 10_000, interval: 100 });
     await sql()`update sales_staff set available = true`;
   });
 });

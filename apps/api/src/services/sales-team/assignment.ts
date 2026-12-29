@@ -13,7 +13,7 @@ import { STAGES } from '../../lib/sales/stages';
 import { addActivity, sqlOrThrow, type Sql } from '../sales/leads.repo';
 import { alertSales, publishSales, salesManagerIds } from './alerts';
 import { timeOffByPerson } from './availability';
-import { addDays, hoursOrCompany, istDate, pickRoundRobin } from './hours';
+import { addDays, addOwnWorkingMinutes, hoursOrCompany, istDate, parseWorkHours, pickRoundRobin } from './hours';
 import { readTeamSettings, type Viewer } from './scope';
 
 export type AssignReason = SalesAssignmentEntry['reason'];
@@ -63,6 +63,19 @@ async function moveOpenWork(tx: Sql, leadId: string, from: string | null, to: st
         select 1 from crm_meetings x where x.assigned_to_id = ${to}::uuid and x.starts_at = m.starts_at and x.status = 'SCHEDULED' and x.id <> m.id))`;
 }
 
+/**
+ * The accept deadline: `minutes` of the person's own working time, starting
+ * at their next working minute (their hours, skipping their days off). With
+ * company hours and no time off it is the company clock, as before.
+ */
+async function acceptDueAt(tx: Sql, userId: string, now: Date, minutes: number): Promise<Date> {
+  const [s] = await tx<{ work_hours: unknown }[]>`select work_hours from sales_staff where user_id = ${userId}::uuid`;
+  const today = istDate(now);
+  const off = (await timeOffByPerson([userId], today, addDays(today, 400), tx)).get(userId) ?? [];
+  if (!parseWorkHours(s?.work_hours) && !off.length) return addWorkingMinutes(now, minutes);
+  return addOwnWorkingMinutes(hoursOrCompany(s?.work_hours), off, now, minutes);
+}
+
 interface Applied { leadId: string; leadName: string; leadCode: string; toId: string | null; toName: string | null; dueAt: Date | null }
 
 /**
@@ -83,7 +96,7 @@ async function apply(tx: Sql, o: {
     if (!to) throw new BadRequestError('Choose an active member of the sales team.', { code: 'not_assignable' });
   }
   const needsAccept = !!to && to.staff && to.id !== o.byId;
-  const dueAt = needsAccept ? addWorkingMinutes(now, (await readTeamSettings()).acceptMinutes) : null;
+  const dueAt = needsAccept ? await acceptDueAt(tx, to!.id, now, (await readTeamSettings()).acceptMinutes) : null;
   await tx`
     update crm_leads set
       assigned_to_id = ${to?.id ?? null},
@@ -133,12 +146,12 @@ export async function assignLead(o: { leadId: string; toId: string | null; byId:
 /**
  * Round-robin (when switched on): an unassigned open lead goes to an
  * available rep. One at a time (advisory lock), so two new leads never pick
- * the same "next" rep. Phase 2: only people working now (not off, inside
- * their hours); outside everyone's hours (night, Sunday), whoever works
- * first next. Among those, with matchCityLanguage on, the same city first,
- * then the lead's language, then the rep whose last new lead is the oldest
- * (hours.ts pickRoundRobin). Returns the rep, or null (off, no rep free,
- * lead already taken).
+ * the same "next" rep. Phase 2: people working now first; when nobody is
+ * (night, Sunday, a day everyone is off), whoever works first next, whose
+ * accept clock starts when they begin. Among those, with matchCityLanguage
+ * on, the same city first, then the lead's language, then the rep whose last
+ * new lead is the oldest (hours.ts pickRoundRobin). Returns the rep, or null
+ * only when round-robin is off, the lead is taken, or no rep is available.
  */
 export async function roundRobinAssign(leadId: string, now = new Date()): Promise<string | null> {
   const settings = await readTeamSettings();
@@ -287,6 +300,9 @@ export async function expireAccepts(now = new Date()): Promise<number> {
  * Backstop for round-robin: new unassigned leads that nobody has handled yet
  * (WhatsApp first messages are created in inbound.service). Only leads from
  * the last 6 hours, so switching round-robin on never hands out the backlog.
+ * Phase 2: the pick no longer waits for someone to be working (nobody
+ * working now -> whoever starts first next), so a lead is only left here
+ * when no rep is available at all; managers see it in Unassigned.
  */
 export async function roundRobinSweep(now = new Date()): Promise<number> {
   if (!(await readTeamSettings()).roundRobin) return 0;
