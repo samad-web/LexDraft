@@ -280,6 +280,9 @@ export interface User {
   /** Plan tier of the user's firm. Absent for users not yet attached to a firm. */
   plan?: UserPlan;
   isSuperadmin?: boolean;
+  /** DifAi sales staff (sales-team.md): signs in at /sales and can use only
+   *  the sales dashboard. Absent for everyone else. */
+  salesRole?: 'rep' | 'manager';
   /** Bar Council enrolment number captured at sign-up. Surfaced so
    *  downstream UI (letterhead designer, profile cards) can avoid
    *  re-asking for it. */
@@ -3383,3 +3386,4 @@ export * from './admin-analytics';
 export * from './admin-command';
 export * from './admin-billing';
 export * from './legal-pack';
+export * from './sales-team';

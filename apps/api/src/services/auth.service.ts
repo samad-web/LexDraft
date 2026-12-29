@@ -81,6 +81,8 @@ interface UserRow {
   /** Migration 0094. */
   google_sub?: string | null;
   firm_id: string | null;
+  /** Migration 0170: DifAi sales staff (sales-team.md). */
+  sales_role?: 'rep' | 'manager' | null;
   firm_name: string | null;
   plan_tier: string | null;
   coming_soon: boolean | null;
@@ -196,6 +198,12 @@ interface ActAsClaim {
   adminEmail: string;
 }
 
+/** Session length for sales staff (sales-team.md). */
+export const SALES_TOKEN_TTL = '12h';
+
+/** Where a sign-in started: the app, the superadmin console or the sales login. */
+export type SignInChannel = 'app' | 'admin' | 'sales';
+
 interface IssueTokenOpts {
   /** When provided, embeds an `mfaVerifiedAt` claim (unix seconds) on the
    *  token. requireMfa middleware uses this claim to gate routes that
@@ -213,8 +221,12 @@ function issueToken(user: User, opts: IssueTokenOpts = {}): string {
   if (typeof opts.mfaVerifiedAt === 'number') {
     claims.mfaVerifiedAt = opts.mfaVerifiedAt;
   }
+  // Sales staff (sales-team.md): the claim keeps the session inside /sales
+  // even when the database can't be asked (requireAuth), and the session is
+  // a working day, not a week.
+  if (user.salesRole) claims.salesRole = user.salesRole;
   return jwt.sign(claims, env.JWT_SECRET, {
-    expiresIn: env.JWT_EXPIRES_IN as jwt.SignOptions['expiresIn'],
+    expiresIn: (user.salesRole ? SALES_TOKEN_TTL : env.JWT_EXPIRES_IN) as jwt.SignOptions['expiresIn'],
   });
 }
 
@@ -283,6 +295,12 @@ function rowToPublic(row: UserRow): User {
     : null;
   user.isDemo = !!row.is_demo;
   if (row.coming_soon) user.comingSoon = true;
+  if (row.sales_role) {
+    // Sales staff have no firm: no onboarding, no plan, no customer Terms gate
+    // (their confidentiality terms are part of the staff invite).
+    user.salesRole = row.sales_role;
+    return user;
+  }
   if (row.onboarded_at === null) user.needsOnboarding = true;
   if (row.terms_granted !== true) user.needsTermsAcceptance = true;
   return user;
@@ -295,6 +313,7 @@ const COMING_SOON_SQL = env.comingSoonEmails.length
 
 const USER_SELECT_WITH_FIRM = `
   select u.id, u.name, u.email, u.role, u.is_superadmin, u.password_hash, u.google_sub, u.firm_id,
+         u.sales_role,
          u.enrolment, u.primary_court, u.practice_areas, u.default_language_code, u.onboarded_at,
          f.name as firm_name, f.plan_tier,
          f.plan_status, f.trial_ends_at, f.is_demo,
@@ -611,10 +630,15 @@ async function recordWhatsappUpdates(user: User, wanted: boolean | undefined, me
 
 /** Post-authentication gate shared by password and Google sign-in: plan
  *  status check, then the MFA branches documented on authService.signIn. */
-async function completeSignIn(publicUser: User): Promise<SignInResult> {
+async function completeSignIn(publicUser: User, channel: SignInChannel = 'app'): Promise<SignInResult> {
   // phase3: a suspended, deactivated or removed account gets no token.
   if (env.hasDatabase && await accountIsOff(publicUser.id)) {
     throw new UnauthorizedError('Your access to DifAi has been turned off. Contact your firm admin.', { code: 'account_inactive' });
+  }
+  // Sales staff sign in only at /sales/login (sales-team.md), whatever the
+  // method (password, Google, Apple, any added later: they all end here).
+  if (publicUser.salesRole && channel !== 'sales') {
+    throw new UnauthorizedError('This is a DifAi Sales account. Sign in at difai.in/sales/login.', { code: 'use_sales_login' });
   }
   // Refuse to issue a token when the firm's plan is already inactive.
   // Mid-session enforcement is handled by the requireActivePlan middleware;
@@ -694,7 +718,21 @@ export const authService = {
     const ok = !!lookup && lookup.publicUser.isSuperadmin
       && await bcrypt.compare(password, lookup.passwordHash);
     if (!ok || !lookup) throw new UnauthorizedError('Invalid username or password');
-    return completeSignIn(lookup.publicUser);
+    return completeSignIn(lookup.publicUser, 'admin');
+  },
+
+  /**
+   * Sales dashboard sign-in (sales-team.md): sales staff, and superadmins who
+   * want the sales view. Anyone else gets the same answer as a wrong
+   * password. Two-step login applies as everywhere (completeSignIn).
+   */
+  async salesSignIn(email: string, password: string): Promise<SignInResult> {
+    if (!password) throw new UnauthorizedError('Invalid email or password');
+    const lookup = await findByEmail(email.trim());
+    const ok = !!lookup && (!!lookup.publicUser.salesRole || !!lookup.publicUser.isSuperadmin)
+      && await bcrypt.compare(password, lookup.passwordHash);
+    if (!ok || !lookup) throw new UnauthorizedError('Invalid email or password');
+    return completeSignIn(lookup.publicUser, 'sales');
   },
 
   async signIn({ email, password }: SignInRequest): Promise<SignInResult> {
@@ -1079,6 +1117,8 @@ export const authService = {
     isSuperadmin: boolean;
     actAs?: ActAsClaim;
     mfaVerifiedAt?: number;
+    /** Sales staff (sales-team.md). */
+    salesRole?: 'rep' | 'manager';
   } {
     return jwt.verify(token, env.JWT_SECRET) as ReturnType<typeof authService.verify>;
   },

@@ -57,6 +57,8 @@ export interface MfaPolicy {
 interface PolicyRow {
   email: string;
   is_superadmin: boolean;
+  /** Migration 0170: sales staff must use two-step login from day one. */
+  sales_role: string | null;
   firm_admin: boolean;
   totp_secret: string | null;
   mfa_enrolled_at: Date | null;
@@ -85,7 +87,7 @@ export async function mfaPolicyFor(userId: string): Promise<MfaPolicy | null> {
   const sql = db();
   if (!sql) return null;
   const [row] = await sql<PolicyRow[]>`
-    select u.email, u.is_superadmin, u.totp_secret, u.mfa_enrolled_at, u.mfa_required_at,
+    select u.email, u.is_superadmin, u.sales_role, u.totp_secret, u.mfa_enrolled_at, u.mfa_required_at,
            u.mfa_required_since,
            ${sql.unsafe(FIRM_ADMIN_PREDICATE)} as firm_admin
       from users u left join roles r on r.id = u.role_id
@@ -95,7 +97,8 @@ export async function mfaPolicyFor(userId: string): Promise<MfaPolicy | null> {
 
   const enrolled = !!row.totp_secret && !!row.mfa_enrolled_at;
   const exempt = isMfaExempt(row.email);
-  const admin = row.is_superadmin || !!row.firm_admin || !!row.mfa_required_at
+  const sales = !!row.sales_role;
+  const admin = row.is_superadmin || sales || !!row.firm_admin || !!row.mfa_required_at
     || await holdsAdminFeature(userId);
   const required = admin && !exempt;
 
@@ -113,7 +116,8 @@ export async function mfaPolicyFor(userId: string): Promise<MfaPolicy | null> {
   if (required) {
     if (enrolled) state = 'enrolled';
     else {
-      graceEndsAt = new Date(requiredSince!.getTime() + GRACE_MS);
+      // Sales staff get no 14 days (sales-team.md): /sales waits for the set-up.
+      graceEndsAt = new Date(requiredSince!.getTime() + (sales ? 0 : GRACE_MS));
       state = Date.now() < graceEndsAt.getTime() ? 'grace' : 'setup_required';
     }
   }

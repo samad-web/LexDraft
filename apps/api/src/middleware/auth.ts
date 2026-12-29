@@ -28,9 +28,34 @@ declare global {
          *  (either MFA isn't enrolled or hasn't been verified yet for this
          *  token). `requireMfa` middleware reads this. */
         mfaVerifiedAt?: number;
+        /** DifAi sales staff (sales-team.md): from the token claim, or from
+         *  the live account row when that says so. Such a session can reach
+         *  only SALES_ALLOWED_PATH. */
+        salesRole?: 'rep' | 'manager';
       };
+      /** Set by requireSalesAccess: who is calling /api/sales and as what. */
+      salesViewer?: { id: string; role: 'rep' | 'manager' | 'owner' };
     }
   }
+}
+
+/**
+ * The only API paths a sales staff session may use (sales-team.md): the
+ * sales dashboard, sign-in/out, two-step login set-up, GET /api/me and phone
+ * push registration. Everything else (cases, drafts, team chat, /admin, any
+ * route added later) answers 403 sales_only. Matched on baseUrl + path, so
+ * it holds wherever requireAuth is mounted.
+ */
+const SALES_ALLOWED_PATH = /^\/api\/(?:sales(?:\/|$)|auth(?:\/|$)|me\/mfa(?:\/|$)|notifications\/push(?:\/|$))/;
+
+export function salesSessionAllowed(req: Pick<Request, 'baseUrl' | 'path' | 'method'>): boolean {
+  const full = `${req.baseUrl}${req.path}`.replace(/\/+$/, '') || '/';
+  if (full === '/api/me' && req.method === 'GET') return true;
+  return SALES_ALLOWED_PATH.test(full);
+}
+
+function refuseSalesSession(res: Response): void {
+  res.status(403).json({ error: 'Sales accounts can use only the DifAi Sales dashboard.', code: 'sales_only' });
 }
 
 export function requireAuth(req: Request, res: Response, next: NextFunction): void {
@@ -59,7 +84,14 @@ export function requireAuth(req: Request, res: Response, next: NextFunction): vo
       isSuperadmin: claims.isSuperadmin,
       ...(claims.actAs ? { actAs: claims.actAs } : {}),
       ...(typeof claims.mfaVerifiedAt === 'number' ? { mfaVerifiedAt: claims.mfaVerifiedAt } : {}),
+      ...(claims.salesRole ? { salesRole: claims.salesRole } : {}),
     };
+    // A sales session never leaves /sales, even when the database is down
+    // (this check needs only the token).
+    if (claims.salesRole && !salesSessionAllowed(req)) {
+      refuseSalesSession(res);
+      return;
+    }
     // The rest of the request runs as this user, so every case-linked read
     // applies the case visibility rule (services/case-access.ts).
     const viewerId = claims.sub;
@@ -77,6 +109,18 @@ export function requireAuth(req: Request, res: Response, next: NextFunction): vo
         return;
       }
       user.role = live.role;
+      // Made sales staff after this token was issued: same rule.
+      if (live.salesRole) {
+        user.salesRole = live.salesRole;
+        if (!salesSessionAllowed(req)) {
+          refuseSalesSession(res);
+          return;
+        }
+      } else if (user.salesRole) {
+        // No longer sales staff: the old sales token keeps nothing.
+        res.status(401).json({ error: 'Your sales access has changed. Sign in again.', code: 'account_inactive' });
+        return;
+      }
       runAsViewer(viewerId, next);
     }, () => runAsViewer(viewerId, next));
   } catch {
@@ -98,6 +142,8 @@ export function optionalAuth(req: Request, _res: Response, next: NextFunction): 
         ...(claims.actAs ? { actAs: claims.actAs } : {}),
         ...(typeof claims.mfaVerifiedAt === 'number' ? { mfaVerifiedAt: claims.mfaVerifiedAt } : {}),
       };
+      // A sales session is anonymous outside /sales (sales-team.md).
+      if (claims.salesRole && !salesSessionAllowed(req)) req.user = undefined;
     } catch {
       // ignore - leave req.user undefined
     }
@@ -154,6 +200,62 @@ export async function requireSuperadmin(req: Request, res: Response, next: NextF
   }
   // The platform console reads across firms: no per-firm case visibility.
   runAsSystem(next);
+}
+
+/**
+ * Gate for /api/sales/* (sales-team.md). Must run AFTER requireAuth.
+ * Lets through: sales staff whose account row still says so (re-read, never
+ * the token alone), and active superadmins, who act as managers ('owner').
+ * Impersonation sessions are refused. Two-step login is required (no 14-day
+ * grace for staff: mfa-policy.service.ts). A database error is a 503, never
+ * a pass. Sets req.salesViewer for the scoping rules in services/sales-team.
+ */
+export async function requireSalesAccess(req: Request, res: Response, next: NextFunction): Promise<void> {
+  if (!req.user) {
+    res.status(401).json({ error: 'Authentication required' });
+    return;
+  }
+  if (req.user.actAs) {
+    res.status(403).json({ error: 'End impersonation before opening the sales dashboard' });
+    return;
+  }
+  if (!env.hasDatabase) {
+    res.status(503).json({ error: 'The sales dashboard needs the database.' });
+    return;
+  }
+  let role: 'rep' | 'manager' | 'owner' | null = null;
+  try {
+    const live = await liveUser(req.user.id);
+    if (live?.active && live.salesRole) role = live.salesRole;
+    else if (live?.active && req.user.isSuperadmin && await superadminService.isActiveSuperadmin(req.user.id)) role = 'owner';
+  } catch {
+    res.status(503).json({ error: 'Could not confirm sales access. Try again in a moment.' });
+    return;
+  }
+  if (!role) {
+    res.status(403).json({ error: 'Sales access required', code: 'sales_access_required' });
+    return;
+  }
+  let refusal: Awaited<ReturnType<typeof adminMfaRefusal>>;
+  try {
+    refusal = await adminMfaRefusal(req.user);
+  } catch {
+    res.status(503).json({ error: 'Could not confirm sales access. Try again in a moment.' });
+    return;
+  }
+  if (refusal) {
+    res.status(refusal.status).json(refusal.body);
+    return;
+  }
+  req.salesViewer = { id: req.user.id, role };
+  // CRM tables only (no case data): system context like /admin/sales.
+  runAsSystem(next);
+}
+
+/** The /sales caller, set by requireSalesAccess. Throws if the gate did not run. */
+export function salesViewerOf(req: Request): { id: string; role: 'rep' | 'manager' | 'owner' } {
+  if (!req.salesViewer) throw new Error('requireSalesAccess did not run');
+  return req.salesViewer;
 }
 
 /**
