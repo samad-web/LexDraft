@@ -228,6 +228,9 @@ export function App() {
     location.pathname.startsWith('/invite') ||
     location.pathname.startsWith('/survey') ||
     location.pathname.startsWith('/sign/') ||
+    // A client opening a secure share link (/s#<token>) is never signed in
+    // (fix 2026-12-29: /s was missing here, so it went to /auth).
+    location.pathname === '/s' ||
     location.pathname === '/privacy' ||
     location.pathname === '/terms' ||
     location.pathname === '/refund-policy' ||
