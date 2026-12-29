@@ -410,7 +410,7 @@ export function InvoicesView() {
                       title={invoices.length === 0 ? 'No invoices yet' : 'No invoices to show'}
                       description={
                         invoices.length === 0
-                          ? 'Bill a client to start tracking AR. New invoices appear here as drafts.'
+                          ? 'Bill a client to start tracking payments due. New invoices appear here as drafts.'
                           : 'Try a different search or filter.'
                       }
                     />

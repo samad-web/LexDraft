@@ -237,7 +237,7 @@ function CalNav({ label, onPrev, onToday, onNext, onExport }: {
         <Icon name="chevron" size={12} />
       </button>
       <button type="button" className="btn btn-sm ct-cal-export" onClick={onExport}>
-        <Icon name="download" size={12} /> Export ICS
+        <Icon name="download" size={12} /> Export to calendar
       </button>
       {/* hearings-calendar-feed: a live calendar instead of a one-off file */}
       <Link className="btn btn-sm" to="/app/settings#calendar" title="Hearings in Apple Calendar, Google Calendar or Outlook, kept up to date">

@@ -2620,6 +2620,9 @@ export interface AnalyticsSummary {
     revenueYtdInr: number;
     /** Win rate 0-100 over closed-with-outcome cases. */
     winRatePct: number;
+    /** Closed-with-outcome cases the win rate is over; 0 = no win rate yet.
+     *  Optional: older servers don't send it. */
+    decidedMatters?: number;
   };
   /** Stage distribution for currently-active cases. */
   stages: Array<{ label: string; count: number }>;
