@@ -100,7 +100,7 @@ function LeadBody({ detail, meta, onDeleted }: { detail: SalesLeadDetail; meta: 
         {detail.origin?.landing && <div><dt>First page</dt><dd>{detail.origin.landing}</dd></div>}
         <div><dt>Lead source</dt><dd>{sourceLabel(lead.source)}</dd></div>
         <div><dt>Next follow-up</dt><dd>{lead.nextFollowUpAt ? followUpText(lead.nextFollowUpAt) : 'Not set'}</dd></div>
-        <div><dt>Last spoken to</dt><dd>{fmtDateTime(lead.lastContactAt)}</dd></div>
+        <div><dt>Last call / message by us</dt><dd>{fmtDateTime(lead.lastContactAt)}</dd></div>
         <div><dt>Last WhatsApp from them</dt><dd>{fmtDateTime(lead.lastInboundAt)}</dd></div>
         <div><dt>Assigned to</dt><dd>{lead.assignedToId ? meta.team.find((m) => m.id === lead.assignedToId)?.name ?? 'Someone' : 'Nobody'}</dd></div>
         {lead.value ? <div><dt>Value</dt><dd>{moneyExact(lead.value)} a month</dd></div> : null}

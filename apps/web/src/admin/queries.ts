@@ -118,6 +118,15 @@ export function useUpdatePlan(id: string) {
   });
 }
 
+/** Mark / unmark a firm as an internal / test account. Every admin number changes, so refresh them all. */
+export function useSetFirmInternal(id: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (internal: boolean) => adminApi.setFirmInternal(id, internal),
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ['admin'] }); },
+  });
+}
+
 export function useUpdateFlags(id: string) {
   const qc = useQueryClient();
   return useMutation({

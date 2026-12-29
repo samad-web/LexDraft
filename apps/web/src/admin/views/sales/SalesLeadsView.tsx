@@ -165,6 +165,10 @@ export function LeadTable({ rows, meta, onOpen }: { rows: SalesLeadRow[]; meta: 
               <td>
                 <button type="button" className="btn btn-ghost" onClick={(e) => { e.stopPropagation(); onOpen(l.id); }}
                   style={{ padding: 0, height: 'auto', minHeight: 0, fontWeight: 600, fontSize: 14, textAlign: 'left', justifyContent: 'flex-start' }}>{l.name}</button>
+                {l.internal && (
+                  <span className="badge badge-vermillion mono" style={{ marginLeft: 8, fontSize: 9 }}
+                    title="Linked to an internal / test account: left out of the dashboard numbers">INTERNAL</span>
+                )}
                 <div className="muted" style={{ fontSize: 12 }}>
                   {[l.code, l.city, l.accountType ? accountLabel(l.accountType) : null].filter(Boolean).join(' · ')}
                   {!l.messageOptIn ? ' · said STOP' : ''}

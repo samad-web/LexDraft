@@ -34,6 +34,11 @@ export function BusinessOverview({ plansOnly = false }: { plansOnly?: boolean } 
             </tbody>
           </table>
         )}
+        {(data.internalFirms ?? 0) > 0 && (
+          <p className="muted body-sm" style={{ margin: '8px 0 0' }}>
+            {data.internalFirms} internal / test firm{data.internalFirms === 1 ? '' : 's'} left out.
+          </p>
+        )}
       </section>
   );
   if (plansOnly) return plans;

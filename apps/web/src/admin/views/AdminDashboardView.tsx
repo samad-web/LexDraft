@@ -22,7 +22,7 @@ import { MetaAdsCard } from '../analytics/MetaAdsCard';
 import { ChannelInsight } from '../analytics/Insight';
 import { Funnel } from '../analytics/Funnel';
 import { platformLabel } from '../analytics/channels';
-import { fmtInr, fmtInrCompact, fmtNum, fmtPct } from '../analytics/format';
+import { fmtInr, fmtInrCompact, fmtNum, fmtPct, fmtPer100 } from '../analytics/format';
 import { addDays, rangeText, todayIst } from '../analytics/filters';
 import { channelLabel } from '../analytics/channels';
 
@@ -155,7 +155,7 @@ function Acquisition({ analytics, compare, range, command }: {
       <div className="acc-kpis acc-kpis--7">
         <KpiTile label="Visitors" icon="globe" value={fmtNum(k.visitors.value)} metric={compare ? k.visitors : undefined} note={`${fmtNum(k.pageViews.value)} page views`} to="/admin/traffic" />
         <KpiTile label="Sign-ups" icon="user" value={fmtNum(k.signups.value)} metric={compare ? k.signups : undefined} to="/admin/users" />
-        <KpiTile label="Sign-up rate" icon="trend" value={fmtPct(k.conversionRate.value)} metric={compare ? k.conversionRate : undefined} note="of visitors" />
+        <KpiTile label="Sign-up rate" icon="trend" value={fmtPer100(k.signups.value, k.visitors.value)} metric={compare ? k.conversionRate : undefined} note="sign-ups per 100 visitors" />
         <KpiTile label="Leads" icon="leads" value={fmtNum(k.leads.value)} metric={compare ? k.leads : undefined} to="/admin/sales/leads" />
         <KpiTile label="Demos booked" icon="calendar" value={fmtNum(k.demos.value)} metric={compare ? k.demos : undefined} to="/admin/demo-requests" />
         <KpiTile label="Paid" icon="check" value={fmtNum(k.paid.value)} metric={compare ? k.paid : undefined} note="first payments" to="/admin/billing" />
@@ -186,7 +186,8 @@ function Acquisition({ analytics, compare, range, command }: {
             <div>
               <h3 className="acc-card-title">From first visit to paying</h3>
               <div className="acc-card-note">
-                {d.filter.channel ? `Only visitors from ${channelLabel(d.filter.channel)}.` : 'All channels. Pick one under “Came from” to see its own funnel.'}
+                The people who signed up in this period, and what they did since (shares of those sign-ups). Visitors are shown for context.{' '}
+                {d.filter.channel ? `Only people from ${channelLabel(d.filter.channel)}.` : 'All channels. Pick one under “Came from” to see its own funnel.'}
               </div>
             </div>
           </div>
@@ -237,7 +238,7 @@ function LeadsBlock({ data, loading, failed }: { data: AdminCommandCenter | unde
       <div className="acc-kpis">
         <KpiTile label="Leads in total" icon="leads" value={fmtNum(l.total)} note={`${fmtNum(l.newLast7Days)} new in 7 days`} to="/admin/sales/leads" />
         <KpiTile label="Open leads" icon="tasks" value={fmtNum(openCount)} note={openValue ? `${fmtInr(openValue)} a month if all pay` : 'not paid or lost yet'} to="/admin/sales" />
-        <KpiTile label="Won (paid)" icon="check" value={fmtNum(won?.count ?? 0)} note={won?.value ? `${fmtInr(won.value)} a month` : undefined} to="/admin/sales" />
+        <KpiTile label="Won (paid)" icon="check" value={fmtNum(won?.count ?? 0)} note={`all time${won?.value ? ` · ${fmtInr(won.value)} a month` : ''} (the pipeline board shows the last 30 days)`} to="/admin/sales" />
       </div>
       <div className="acc-grid-2">
         <div className="card acc-tablecard">
@@ -302,7 +303,7 @@ function UsersBlock({ analytics, compare }: { analytics: ReturnType<typeof useAn
           <KpiTile label="Active accounts" icon="user" value={s ? fmtNum(s.users.active) : '…'} note={s ? `of ${fmtNum(s.users.total)} accounts` : undefined} to="/admin/users" />
         )}
         <KpiTile label="Firms" icon="building" value={s ? fmtNum(s.firms.total) : '…'} note={s ? `${fmtNum(s.firms.active)} active · ${fmtNum(s.firms.suspended)} suspended` : undefined} to="/admin/firms" />
-        <KpiTile label="Matters" icon="cases" value={s ? fmtNum(s.caseCount) : '…'} note="active, all firms" />
+        <KpiTile label="Matters" icon="cases" value={s ? fmtNum(s.caseCount) : '…'} note="not deleted, real customers' firms" />
       </div>
       {analytics.data && analytics.data.platforms.length > 0 && (
         <div className="card acc-tablecard">

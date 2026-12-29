@@ -1,7 +1,7 @@
 import type { AnalyticsBreakdownRow, AnalyticsChannelRow, AnalyticsPageRow, AnalyticsSourceRow } from '@lexdraft/types';
 import { BarCell, DeltaBadge, TableCard } from './parts';
 import { CHANNEL_HINTS, channelLabel } from './channels';
-import { fmtInr, fmtNum, fmtPct } from './format';
+import { fmtInr, fmtNum, fmtPct, fmtPer100 } from './format';
 import { bestChannel } from './Insight';
 
 const R = { textAlign: 'right' as const };
@@ -50,7 +50,7 @@ export function ChannelTable({ rows, compare, full = false, range, limit, unattr
               <th scope="col">Channel</th>
               <th scope="col" style={R}>Visitors</th>
               <th scope="col" style={R}>Sign-ups</th>
-              <th scope="col" style={R} title="Sign-ups ÷ visitors">Sign-up rate</th>
+              <th scope="col" style={R} title="Sign-ups per 100 visitors from this channel">Sign-ups / 100 visitors</th>
               {full && <th scope="col" style={R}>Leads</th>}
               {full && <th scope="col" style={R}>Demos</th>}
               <th scope="col" style={R}>Paid</th>
@@ -75,7 +75,7 @@ export function ChannelTable({ rows, compare, full = false, range, limit, unattr
                   {fmtNum(r.signups)}
                   {compare && <div><DeltaBadge value={r.signups} previous={r.previousSignups} /></div>}
                 </td>
-                <td style={R} className="tabular">{r.visitors ? fmtPct(r.conversionRate) : '—'}</td>
+                <td style={R} className="tabular">{fmtPer100(r.signups, r.visitors)}</td>
                 {full && <td style={R} className="tabular">{fmtNum(r.leads)}</td>}
                 {full && <td style={R} className="tabular">{fmtNum(r.demos)}</td>}
                 <td style={R} className="tabular">{fmtNum(r.paid)}</td>

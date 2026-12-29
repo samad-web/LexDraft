@@ -75,7 +75,7 @@ export function BillingView() {
     // Follow-up list: the latest payment page per firm, only for people not paying now.
     const seen = new Set<string>();
     return all.filter((r) => {
-      if (seen.has(r.firmId) || /paid until|Free account/.test(r.nowOn)) return false;
+      if (seen.has(r.firmId) || r.internal || /paid until|Free account/.test(r.nowOn)) return false;
       seen.add(r.firmId);
       return true;
     });
@@ -84,11 +84,11 @@ export function BillingView() {
 
   const s = overview?.summary;
   const tiles: Array<{ label: string; value: string; hint: string; to?: string }> = s ? [
-    { label: 'Paying now', value: String(s.payingFirms), hint: 'Paid plans still running' },
+    { label: 'Paying now', value: String(s.payingFirms), hint: 'Paid plans still running · internal / test accounts left out' },
     { label: 'Monthly revenue', value: inr(s.mrrInr, false), hint: 'Ex-GST, yearly plans per month' },
     { label: 'Renewal due', value: String(s.renewalsDue ?? 0), hint: 'Paid plans ending in 7 days' },
     { label: 'Ended, not renewed', value: String(s.endedRecently ?? 0), hint: 'Paid plans that ran out (30 days)' },
-    { label: 'Free accounts', value: String(s.complimentaryFirms ?? 0), hint: 'Given by DifAi · not revenue', to: '/admin/complimentary' },
+    { label: 'Free accounts', value: String(s.complimentaryFirms ?? 0), hint: 'Given by DifAi, running now · not revenue', to: '/admin/complimentary' },
     { label: 'Follow up', value: String(s.abandonedCheckouts), hint: 'Opened payment page, not paying (30 days)' },
     ...((s.paymentsToReview ?? 0) > 0 ? [{ label: 'Payments to review', value: String(s.paymentsToReview), hint: 'Wrong amount: nothing applied (30 days)' }] : []),
   ] : [];
@@ -201,7 +201,8 @@ export function BillingView() {
           ['Collected (ex-GST)', inr(totals?.collectedExGstInr), `${totals?.invoices ?? 0} GST invoices in this period`],
           ['GST', inr(totals?.gstInr), 'CGST + SGST + IGST'],
           ['Total received', inr(totals?.totalInr), 'Including GST'],
-          ['Refunds', inr(totals?.refundsInr), 'Made in the Razorpay dashboard; not recorded here yet'],
+          // Refunds are not recorded in DifAi: never show ₹0 as if it were a fact.
+          ['Refunds', totals?.refundsTracked ? inr(totals.refundsInr) : 'Not tracked', 'Refunds are not tracked in DifAi yet: check the Razorpay dashboard'],
         ].map(([l, v, hint]) => (
           <div key={l} className="card" style={{ padding: 16 }}>
             <div className="eyebrow">{l}</div>
@@ -210,6 +211,13 @@ export function BillingView() {
           </div>
         ))}
       </section>
+
+      {totals?.leftOut && totals.leftOut.invoices > 0 && (
+        <p className="muted body-sm" role="note" style={{ margin: '-12px 0 0' }}>
+          Internal and test payments left out: {inr(totals.leftOut.totalInr)} on {totals.leftOut.invoices} GST invoice{totals.leftOut.invoices === 1 ? '' : 's'} (incl. GST).
+          These totals plus that amount match the GST invoice register. Payment counts above leave out test (₹1 or less, simulated) payments too.
+        </p>
+      )}
 
       <div className="row" style={{ gap: 6 }} role="tablist" aria-label="List">
         <button type="button" role="tab" aria-selected={tab === 'activity'} className={`chip${tab === 'activity' ? ' active' : ''}`} onClick={() => setTab('activity')}>Activity</button>
@@ -233,6 +241,7 @@ export function BillingView() {
                     <td className="mono" style={{ fontSize: 12, whiteSpace: 'nowrap' }}>{fmtWhen(e.createdAt)}</td>
                     <td>
                       <Link to={`/admin/firms/${e.firmId}`}>{e.firmName ?? e.userName ?? 'Firm'}</Link>
+                      {e.internal && <span className="badge badge-vermillion mono" style={{ marginLeft: 6, fontSize: 9 }} title="Internal / test account: not in the counts or totals">INTERNAL</span>}
                       {e.userName && e.userName !== e.firmName && <div style={{ fontSize: 12 }}>{e.userName}</div>}
                       <div className="muted mono" style={{ fontSize: 11 }}>
                         {e.email ?? ''}

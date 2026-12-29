@@ -8,6 +8,7 @@ import { useCreateFirm, useFirms } from '../queries';
 import { Pagination } from '@/components/Pagination';
 import { usePagination } from '@/hooks/usePagination';
 import { passwordProblem, PASSWORD_RULE } from '@/lib/password';
+import { INTERNAL_REASON } from '../internal';
 
 /**
  * Seat ranges per plan tier - mirrors PRICING_AND_TIERS.md §3.1.
@@ -21,14 +22,16 @@ const SEAT_RULES: Record<FirmPlanTier, { min: number; max: number; default: numb
   Firm:     { min: 9, max: 500, default: 12, locked: false, hint: 'Firm starts at nine seats; raise as needed.' },
 };
 
-type FirmFilter = 'all' | 'ending' | 'unpaid' | 'custom' | string;
+type FirmFilter = 'all' | 'paying' | 'ending' | 'unpaid' | 'custom' | string;
 
-/** Firms list filters (admin-firm-360): by plan name, ending soon, unpaid. */
+/** Firms list filters (admin-firm-360): by plan name, paying now, ending soon, unpaid. */
 export function matchesFilter(f: FirmSummary, filter: FirmFilter, now = Date.now()): boolean {
   if (filter === 'all') return true;
+  // Paying now = PAID_NOW on the server (paid, running, real price, not a free account).
+  if (filter === 'paying') return !!f.payingNow;
   if (filter === 'ending') {
     const t = f.plan.renewsAt ? Date.parse(f.plan.renewsAt) : NaN;
-    return f.plan.status === 'active' && f.planName !== 'Free launch' && t >= now - 86_400_000 && t <= now + 7 * 86_400_000;
+    return !!f.payingNow && t <= now + 7 * 86_400_000;
   }
   if (filter === 'unpaid') return f.plan.status === 'trial' && f.planName !== 'Free launch';
   if (filter === 'custom') return f.planName === 'Enterprise' || f.planName.endsWith('(custom)');
@@ -40,7 +43,13 @@ export function FirmsView() {
   const [creating, setCreating] = useState(false);
   const [createdResult, setCreatedResult] = useState<AdminCreateFirmResponse | null>(null);
   const [filter, setFilter] = useState<FirmFilter>('all');
-  const shown = useMemo(() => firms.filter((f) => matchesFilter(f, filter)), [firms, filter]);
+  // Internal / test accounts are hidden by default (they are in no admin number either).
+  const [hideInternal, setHideInternal] = useState(true);
+  const internalCount = useMemo(() => firms.filter((f) => f.internal).length, [firms]);
+  const shown = useMemo(
+    () => firms.filter((f) => (!hideInternal || !f.internal) && matchesFilter(f, filter)),
+    [firms, filter, hideInternal],
+  );
   const pager = usePagination(shown);
 
   return (
@@ -56,13 +65,21 @@ export function FirmsView() {
       >
         <div>
           <div className="eyebrow" style={{ marginBottom: 8 }}>Tenants</div>
-          <h1 className="display-md">Firms · {firms.length}</h1>
+          <h1 className="display-md">Firms · {shown.length}</h1>
+          {hideInternal && internalCount > 0 && (
+            <div className="muted body-sm" style={{ marginTop: 4 }}>{internalCount} internal / test firm{internalCount === 1 ? '' : 's'} hidden</div>
+          )}
         </div>
+        <label className="body-sm" style={{ display: 'flex', alignItems: 'center', gap: 8, alignSelf: 'flex-end', paddingBottom: 8 }}>
+          <input type="checkbox" checked={hideInternal} onChange={(e) => setHideInternal(e.target.checked)} />
+          Hide internal
+        </label>
         <label className="body-sm" style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
           Show
           <select className="input" value={filter} onChange={(e) => setFilter(e.target.value as FirmFilter)}>
             <option value="all">All firms</option>
-            <option value="ending">Plan ends in 7 days</option>
+            <option value="paying">Paying now</option>
+            <option value="ending">Paid plan ends in 7 days</option>
             <option value="unpaid">Picked a plan, not paid</option>
             <option value="Advocate">Advocate</option>
             <option value="Chambers">Chambers</option>
@@ -129,6 +146,10 @@ export function FirmsView() {
                     <Link to={`/admin/firms/${f.id}`} className="no-underline" style={{ fontWeight: 500 }}>
                       {f.name}
                     </Link>
+                    {f.internal && (
+                      <span className="badge badge-vermillion mono" style={{ marginLeft: 8, fontSize: 9 }}
+                        title={f.internalReason ? INTERNAL_REASON[f.internalReason] : 'Internal / test account'}>INTERNAL</span>
+                    )}
                     <div className="mono muted" style={{ fontSize: 11, marginTop: 2 }}>{f.id.slice(0, 8)}</div>
                   </td>
                   <td><span className="badge">{f.planName}</span></td>
@@ -136,8 +157,9 @@ export function FirmsView() {
                   <td className="mono tabular" style={{ textAlign: 'right' }}>{f.creditsLeft}</td>
                   <td className="mono tabular">{f.plan.renewsAt ?? '—'}</td>
                   <td className="mono tabular" style={{ textAlign: 'right' }}>{f.caseCount}</td>
-                  <td className="mono tabular" style={{ textAlign: 'right' }}>
-                    ₹{f.plan.mrrInr.toLocaleString('en-IN')}
+                  <td className="mono tabular" style={{ textAlign: 'right' }}
+                    title={f.payingNow ? 'Paid and running now' : 'Not paying now (no paid plan running), so no monthly revenue'}>
+                    {f.payingNow ? `₹${f.plan.mrrInr.toLocaleString('en-IN')}` : '—'}
                   </td>
                   <td>
                     <span className={`badge ${f.status === 'active' ? 'badge-sage' : 'badge-vermillion'}`}>

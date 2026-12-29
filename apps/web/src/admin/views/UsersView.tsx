@@ -255,7 +255,7 @@ export function UsersView() {
       <header>
         <div className="eyebrow" style={{ marginBottom: 8 }}>Users</div>
         <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 12 }}>
-          <h1 className="display-md">Cross-firm directory · {users.length}</h1>
+          <h1 className="display-md">Cross-firm directory · {users.length >= 500 ? 'newest 500' : users.length}</h1>
           <button type="button" className="btn btn-sm" disabled={users.length === 0} onClick={() => downloadCsv(users)}>
             Export CSV
           </button>

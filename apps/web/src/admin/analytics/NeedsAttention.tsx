@@ -15,10 +15,10 @@ const SEVERITY: Record<CommandSeverity, { label: string; rank: number }> = {
 export function sortBuckets(buckets: CommandBucket[]): { open: CommandBucket[]; clear: CommandBucket[] } {
   const open = buckets
     .map((b, i) => ({ b, i }))
-    .filter(({ b }) => b.count > 0 && !b.unavailable)
+    .filter(({ b }) => (b.count > 0 || (b.extra?.count ?? 0) > 0) && !b.unavailable)
     .sort((x, y) => SEVERITY[x.b.severity].rank - SEVERITY[y.b.severity].rank || x.i - y.i)
     .map(({ b }) => b);
-  const clear = buckets.filter((b) => b.count === 0 || b.unavailable);
+  const clear = buckets.filter((b) => (b.count === 0 && !(b.extra?.count ?? 0)) || b.unavailable);
   return { open, clear };
 }
 
@@ -83,6 +83,21 @@ function BucketCard({ b }: { b: CommandBucket }) {
           </li>
         ))}
       </ul>
+      {b.extra && b.extra.count > 0 && (
+        <div className="acc-todo-extra" style={{ borderTop: '1px solid var(--border-subtle)', marginTop: 8, paddingTop: 8 }}>
+          <p className="acc-todo-hint" style={{ margin: 0 }}><strong>{fmtNum(b.extra.count)}</strong> · {b.extra.label}</p>
+          <ul className="acc-todo-items">
+            {b.extra.items.slice(0, 3).map((it) => (
+              <li key={it.id}>
+                <Link to={it.to} className="acc-todo-item no-underline">
+                  <span className="acc-todo-item-title">{it.title}</span>
+                  <span className="acc-todo-item-meta">{[it.detail, it.at ? fmtWhen(it.at) : null].filter(Boolean).join(' · ')}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
       <Link to={b.to} className="acc-todo-all no-underline">
         {b.count > 3 ? `See all ${fmtNum(b.count)}` : 'Open'} <Icon name="arrow" size={13} />
       </Link>

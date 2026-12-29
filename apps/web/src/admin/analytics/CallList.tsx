@@ -15,13 +15,13 @@ export function CallFigures({ data }: { data: AdminCommandCenter }) {
         label="Signed up, not paid"
         icon="user"
         value={u ? fmtNum(u.total) : '—'}
-        note={u ? (u.total ? 'last 90 days, call them first' : 'everyone who signed up has paid') : 'not available'}
+        note={u ? (u.total ? 'last 90 days, call them first (internal / test accounts left out)' : 'everyone who signed up has paid') : 'not available'}
       />
       <KpiTile
         label="Never contacted"
         icon="chat"
         value={u ? fmtNum(u.uncontacted) : '—'}
-        note={u && u.total ? `of ${fmtNum(u.total)} unpaid sign-ups` : undefined}
+        note={u && u.total ? `of ${fmtNum(u.total)} unpaid sign-ups · no call or message by a person yet` : undefined}
       />
       <KpiTile
         label="Lead response time"
@@ -29,11 +29,18 @@ export function CallFigures({ data }: { data: AdminCommandCenter }) {
         value={!r ? '—' : r.medianHours == null ? 'No calls yet' : hoursText(r.medianHours)}
         note={!r ? 'not available'
           : r.leads === 0 ? 'no leads in the last 90 days'
-          : `median to first call · ${fmtPct(r.within24hRate)} within 24 h · ${fmtNum(r.uncontacted)} waiting`}
+          : `median to the first call or message by a person · ${responseShare(r)} · ${fmtNum(r.uncontacted)} waiting`}
         to="/admin/sales/leads"
       />
     </div>
   );
+}
+
+/** "40% within 24 h (of 10 leads at least a day old)": the share counts only leads that have had their 24 hours. */
+export function responseShare(r: NonNullable<AdminCommandCenter['responseTime']>): string {
+  if (r.leadsOver24h === 0) return 'no lead is a day old yet';
+  const of = r.leadsOver24h != null ? ` of ${fmtNum(r.leadsOver24h)} leads at least a day old` : '';
+  return `${fmtPct(r.within24hRate)} within 24 h${of}`;
 }
 
 export const hoursText = (h: number) => (h < 1 ? `${Math.max(1, Math.round(h * 60))} min` : h < 48 ? `${Math.round(h)} h` : `${Math.round(h / 24)} days`);

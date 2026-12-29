@@ -10,9 +10,10 @@ import type {
   BillingStatus, FeatureFlag, FeatureModule, FirmPlanTier, FirmStatus,
 } from '@lexdraft/types';
 import {
-  useDeleteFirm, useFirm, useUpdateBranding, useUpdateFirm,
+  useDeleteFirm, useFirm, useSetFirmInternal, useUpdateBranding, useUpdateFirm,
   useUpdateFlags, useUpdatePlan,
 } from '../queries';
+import { INTERNAL_REASON } from '../internal';
 import { useUIStore } from '@/store/ui';
 import { FirmCreditsCard } from './FirmCreditsCard';
 import { LegalPackEmailCard } from './LegalPackEmailCard';
@@ -55,6 +56,7 @@ export function FirmDetailView() {
           <FirmLedgerCard firmId={firm.id} />
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+          <InternalCard firm={firm} />
           <PlanCard firmId={firm.id} initial={firm.plan} seats={firm.seats} status={firm.status} />
           <FirmCreditsCard firmId={firm.id} />
           <ExtendPlanCard firmId={firm.id} renewsAt={firm.plan.renewsAt} />
@@ -85,6 +87,7 @@ function Header({ firm, onBack }: { firm: NonNullable<ReturnType<typeof useFirm>
           <div className="mono muted" style={{ fontSize: 12, marginTop: 4 }}>{firm.id}</div>
         </div>
         <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
+          {firm.internal && <span className="badge badge-vermillion">Internal</span>}
           <span className="badge">{firm.planName}</span>
           <span className={`badge ${firm.status === 'active' ? 'badge-sage' : 'badge-vermillion'}`}>{firm.status}</span>
           <span className="mono">{firm.seatsUsed} / {firm.seats} seats</span>
@@ -232,6 +235,47 @@ function MembersCard({ firm }: { firm: NonNullable<ReturnType<typeof useFirm>['d
   );
 }
 
+// ---------- internal / test account --------------------------------------------
+
+/** "Internal / test account": left out of every dashboard number (admin accuracy, migration 0162). */
+export function InternalCard({ firm }: { firm: NonNullable<ReturnType<typeof useFirm>['data']> }) {
+  const set = useSetFirmInternal(firm.id);
+  const showToast = useUIStore((s) => s.showToast);
+  const marked = !!firm.internalMarked;
+  // Internal by the rule without a mark: superadmin member, test email / phone list, demo firm.
+  const byRule = !!firm.internal && !marked;
+  return (
+    <section className="card" style={{ padding: 24 }} aria-labelledby="firm-internal-title">
+      <h2 id="firm-internal-title" className="heading-lg" style={{ marginBottom: 8 }}>Internal / test account</h2>
+      <label style={{ display: 'flex', alignItems: 'flex-start', gap: 12, cursor: set.isPending ? 'wait' : 'pointer' }}>
+        <input
+          type="checkbox"
+          role="switch"
+          aria-checked={marked}
+          checked={marked}
+          disabled={set.isPending}
+          onChange={(e) => set.mutate(e.target.checked, { onError: adminErrorToast(showToast, 'Couldn’t change the internal mark') })}
+          style={{ marginTop: 3 }}
+        />
+        <span>
+          <strong>Internal / test account: left out of all dashboard numbers</strong>
+          <span className="muted" style={{ display: 'block', fontSize: 13, marginTop: 4 }}>
+            Turn this on for DifAi’s own accounts, App Store / Play review accounts, developer tests and sample firms.
+            The firm keeps working as before; it is only left out of sign-ups, leads, demos, payments, revenue (MRR),
+            activity and the call lists, and shows an “Internal” badge. Free accounts given to real advocates are not internal.
+          </span>
+        </span>
+      </label>
+      {byRule && (
+        <p className="muted" role="note" style={{ fontSize: 13, marginTop: 12, marginBottom: 0 }}>
+          Already left out automatically: {firm.internalReason ? INTERNAL_REASON[firm.internalReason].toLowerCase() : 'internal by the rule'}.
+          This switch cannot count it back in.
+        </p>
+      )}
+    </section>
+  );
+}
+
 // ---------- plan -------------------------------------------------------------
 
 function PlanCard({ firmId, initial, seats: initialSeats, status }: { firmId: string; initial: { tier: FirmPlanTier; status: BillingStatus; mrrInr: number; renewsAt: string | null; creditAllowance: number | null }; seats: number; status: FirmStatus }) {
@@ -288,8 +332,11 @@ function PlanCard({ firmId, initial, seats: initialSeats, status }: { firmId: st
           type="button"
           className="btn btn-primary"
           onClick={() => {
+            // The renewal date goes back only when it was changed: the stored
+            // time is kept, so a paid plan is never cut short by up to a day.
+            const renewsChanged = renews !== (initial.renewsAt ?? '');
             update.mutate(
-              { tier, status: bs, mrrInr: mrr, renewsAt: renews || null, creditAllowance: creditsN },
+              { tier, status: bs, mrrInr: mrr, ...(renewsChanged ? { renewsAt: renews || null } : {}), creditAllowance: creditsN },
               { onError: adminErrorToast(showToast, 'Couldn’t save plan') },
             );
             if (seatsN !== initialSeats) {

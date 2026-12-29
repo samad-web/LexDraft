@@ -21,6 +21,18 @@ export function fmtPct(r: number): string {
   return `${p > 0 && p < 10 ? p.toFixed(1) : Math.round(p)}%`;
 }
 
+/**
+ * Sign-ups per 100 visitors, capped: "3.2", "100+" when there are more
+ * sign-ups than tracked visitors (some people sign up without a tracked
+ * visit, e.g. from the app), "—" with no visitors.
+ */
+export function fmtPer100(signups: number, visitors: number): string {
+  if (!visitors || !Number.isFinite(signups / visitors)) return '—';
+  const r = (signups / visitors) * 100;
+  if (r > 100) return '100+';
+  return r >= 10 ? String(Math.round(r)) : r.toFixed(1);
+}
+
 /** YYYY-MM-DD → "29 Dec" */
 export function fmtDay(d: string): string {
   const [y, m, day] = d.split('-').map(Number);

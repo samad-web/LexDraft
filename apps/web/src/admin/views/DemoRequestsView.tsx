@@ -63,6 +63,7 @@ export function DemoRequestsView() {
     onError: (err) => showToast({ type: 'vermillion', text: (err as Error)?.message || 'Couldn’t change the status' }),
   });
   const items = data?.items ?? [];
+  const DEMO_LIST_CAP = 200;
   const fresh = items.filter((r) => r.status === 'new').length;
 
   return (
@@ -74,6 +75,8 @@ export function DemoRequestsView() {
           Demo bookings go on your Google Calendar with a Meet link. Bookings made on DifAi’s own booking page
           also appear here, with the old form’s requests, newest first.
           {!isLoading && !isError && <> {fresh === 0 ? 'Nothing new.' : `${fresh} new, not contacted yet.`}</>}
+          {/* The server sends the newest 200 (demo-requests.service list): counts here are of those. */}
+          {items.length >= DEMO_LIST_CAP && <> Showing the newest {DEMO_LIST_CAP}; the counts are of these.</>}
         </p>
       </header>
 
