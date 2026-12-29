@@ -217,7 +217,7 @@ started = time.time()
 for p in PASSES:
     parts = p.split("-")
     phase, appearance, xxl = parts[0], parts[1], "xxl" in parts[2:]
-    tag = f"{DEVICE}-{appearance}{'-xxl' if xxl else ''}" + ("-signin" if phase == "pre" else "")
+    tag = f"{DEVICE}-{appearance}{'-xxl' if xxl else ''}" + {"pre": "-signin", "lock": "-applock"}.get(phase, "")
     d = os.path.join(OUT, tag)
     os.makedirs(d, exist_ok=True)
     state.update(dir=d, tag=tag, phase=phase, start=0, shotNo=0, t0=time.time())

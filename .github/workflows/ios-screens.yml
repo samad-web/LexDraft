@@ -28,7 +28,7 @@ jobs:
           - device: small
             passes: pre-dark full-light full-dark
           - device: pro
-            passes: pre-dark full-light full-dark full-light-xxl
+            passes: pre-dark full-light full-dark full-light-xxl lock-dark
           - device: promax
             passes: pre-dark full-light full-dark
     runs-on: macos-15-intel

@@ -25,6 +25,21 @@
   var channel = true; // drive.py reachable
   var shotNo = 0;
   var CFG = { phase: 'full', start: 0, tag: 'x' };
+  // Ask drive.py which pass this is BEFORE the app's own code starts (a
+  // synchronous request; this script runs first), because the app lock must
+  // be set up now: the walk passes turn it off on this test phone (the
+  // passcode sheet would cover every screen); the 'lock' pass turns it on.
+  var syncCfg = null;
+  try {
+    var sx = new XMLHttpRequest();
+    sx.open('GET', HOST + '/config', false);
+    sx.send(null);
+    if (sx.status === 200) syncCfg = JSON.parse(sx.responseText);
+  } catch (e) { /* no drive.py: walk with defaults */ }
+  try {
+    if (syncCfg && syncCfg.phase === 'lock') localStorage.removeItem('difai-app-lock');
+    else localStorage.setItem('difai-app-lock', 'off');
+  } catch (e) { /* */ }
 
   // ---------------------------------------------------------------- logging
   function mask(s) {
@@ -528,7 +543,7 @@
 
   // ------------------------------------------------------------------- run
   async function run() {
-    var cfg = await Promise.race([send('/config'), sleep(8000).then(function () { return null; })]);
+    var cfg = syncCfg || await Promise.race([send('/config'), sleep(8000).then(function () { return null; })]);
     if (cfg) CFG = cfg; else { channel = false; console.log('QA-LOG NOTE no drive.py channel; running the full walk with log-timed screenshots'); }
     shotNo = CFG.shotNo || 0;
     await waitFor(function () { return document.querySelector('#root *, #app *, body > div *'); }, 30000);
@@ -536,7 +551,14 @@
     var signedIn = location.pathname.indexOf('/app') === 0;
     var guard = function (fn) { return async function () { if (location.pathname.indexOf('/app') === 0) return; await fn(); }; };
     var steps = PRE.map(guard);
-    if (CFG.phase !== 'pre') steps = steps.concat(SIGNIN.map(guard), MAIN);
+    if (CFG.phase === 'lock') steps = [async function () {
+      screenName = 'app-lock';
+      await sleep(12000);
+      await shot('app-lock', { noSettle: true, bottom: false });
+      await sleep(4000);
+      await shot('app-lock-later', { noSettle: true, bottom: false });
+    }];
+    else if (CFG.phase !== 'pre') steps = steps.concat(SIGNIN.map(guard), MAIN);
     qlog('NOTE', 'walk start tag=' + CFG.tag + ' phase=' + CFG.phase + ' signedIn=' + signedIn + ' steps=' + steps.length + ' from=' + (CFG.start || 0) + ' ua=' + navigator.userAgent.replace(/\(.*?\)/, '').slice(0, 60) + ' viewport=' + innerWidth + 'x' + innerHeight + ' dpr=' + devicePixelRatio + ' dark=' + matchMedia('(prefers-color-scheme: dark)').matches + ' theme=' + document.documentElement.dataset.theme);
     for (var i = CFG.start || 0; i < steps.length; i++) {
       try { await steps[i](); } catch (e) { qlog('STEP-FAIL', 'step ' + i + ': ' + (e && e.message)); }
