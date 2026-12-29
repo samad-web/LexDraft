@@ -27,13 +27,18 @@ vi.mock('../../lib/anthropic-client', () => ({
 }));
 const charges: string[] = [];
 const amounts: number[] = [];
+const refunds: string[] = [];
 vi.mock('../credit.service', () => ({
   CreditsExhaustedError: class extends Error {},
-  creditService: { charge: async (_c: unknown, _a: string, n: number, ref: string) => { charges.push(ref); amounts.push(n); return {}; } },
+  creditService: {
+    charge: async (_c: unknown, _a: string, n: number, ref: string) => { charges.push(ref); amounts.push(n); return {}; },
+    refund: async (ref: string) => { refunds.push(ref); },
+  },
 }));
+let applyEdits: (lines: string[]) => Promise<string | null> = async () => 'DOCX-TA';
 const written: string[][] = [];
 vi.mock('../engine-client.service', () => ({
-  engineClient: { applyEdits: async (_d: string, lines: string[]) => { written.push(lines); return 'DOCX-TA'; } },
+  engineClient: { applyEdits: async (_d: string, lines: string[]) => { written.push(lines); return applyEdits(lines); } },
 }));
 vi.mock('../ai-usage.service', () => ({ aiUsageService: { recordAsync: () => {} } }));
 
@@ -49,13 +54,32 @@ const state = (lines: string[], matterId = 'm1'): IntakeState => ({
 } as unknown as IntakeState);
 
 beforeEach(() => {
-  calls.length = 0; charges.length = 0; amounts.length = 0; written.length = 0;
+  calls.length = 0; charges.length = 0; amounts.length = 0; written.length = 0; refunds.length = 0;
+  applyEdits = async () => 'DOCX-TA';
   reviews.length = 0; systems.length = 0;
   reply = (lines) => lines.map((l) => `TA:${l}`);
   review = () => [];
 });
 
 describe('regional languages', () => {
+  // Code review item 24: a translation the advocate never gets is not charged.
+  it('a translation that cannot be built (Word write-back fails) is refunded; the draft stays English', async () => {
+    applyEdits = async () => null;
+    const out = await draftTranslateService.intake(ctx, state(['1. The plaintiff paid.'], 'm-fail1'), 'TA');
+    expect(charges).toEqual(['translate:m-fail1:Written statement:TA']);
+    expect(refunds).toEqual(['translate:m-fail1:Written statement:TA']);
+    expect(out.draft!.blocks[0]!.text).toBe('1. The plaintiff paid.');
+    expect(out.draftNotes!.join(' ')).toMatch(/could not be built/);
+  });
+
+  it('a translation whose model call throws (e.g. a timeout) is refunded; the draft stays English', async () => {
+    reply = () => { throw new Error('Request timed out.'); };
+    applyEdits = async () => { throw new Error('engine timeout'); };
+    const out = await draftTranslateService.intake(ctx, state(['1. The defendant denies.'], 'm-fail2'), 'TA');
+    expect(refunds).toEqual(['translate:m-fail2:Written statement:TA']);
+    expect(out.draft!.blocks[0]!.text).toBe('1. The defendant denies.');
+  });
+
   it('invariants: figures, [placeholders] and table cells must survive', () => {
     expect(keepsInvariants('Rs. 3,00,000/- paid on 05.01.2026 [place to be provided]', 'ரூ. 3,00,000/- 05.01.2026 அன்று [place to be provided]')).toBe(true);
     expect(keepsInvariants('Rs. 3,00,000/- paid', 'ரூ. 30,000/- செலுத்தப்பட்டது')).toBe(false); // amount changed

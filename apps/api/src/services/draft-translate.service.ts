@@ -29,6 +29,7 @@ import { glossaryPrompt } from '../lib/legal-glossary';
 import { logger } from '../logger';
 import { aiUsageService } from './ai-usage.service';
 import { CreditsExhaustedError, creditService } from './credit.service';
+import { db } from '../db/client';
 import { engineClient } from './engine-client.service';
 
 export const DRAFT_LANGUAGES = {
@@ -299,6 +300,26 @@ async function translateDraft(
   };
 }
 
+/**
+ * The charge key for one document + language. Paid once: reopening and live
+ * edits reuse the paid key, so they are free. A translation that failed was
+ * refunded (code review item 24); the next try is then a new attempt with its
+ * own key (`#2`, `#3`, ...) and is charged again - else a refunded key would
+ * make every later translation of that document free.
+ */
+async function translateRefKey(key: string): Promise<{ refKey: string; paid: boolean }> {
+  const base = `translate:${key}`;
+  const sql = db();
+  if (!sql) return { refKey: base, paid: false };
+  const rows = await sql<{ ref_key: string; refunded: boolean }[]>`
+    select s.ref_key, exists (select 1 from credit_ledger r where r.ref_key = 'refund:' || s.ref_key) as refunded
+    from credit_ledger s
+    where s.kind = 'spend' and (s.ref_key = ${base} or left(s.ref_key, ${base.length + 1}) = ${`${base}#`})`;
+  const live = rows.find((r) => !r.refunded);
+  if (live) return { refKey: live.ref_key, paid: true };
+  return { refKey: rows.length ? `${base}#${rows.length + 1}` : base, paid: false };
+}
+
 const note = (state: IntakeState, text: string): IntakeState =>
   ({ ...state, draftNotes: [...(state.draftNotes ?? []), text] });
 
@@ -312,20 +333,34 @@ export const draftTranslateService = {
       return note(state, `This document is for the High Court or the Supreme Court, where filings must be in English, so it is drafted in English and not in ${name}.`);
     }
     const key = `${state.matterId}:${state.docLabel}:${lang}`;
+    let refKey: string;
+    let paidBefore: boolean;
     try {
       // Once per document and language, ½ credit a page; later
       // re-renders (live edits, reopening) only translate changed lines.
       const words = countWords([...lines, ...(state.companionDraft?.blocks ?? []).map((b) => b.text)].join('\n'));
-      await creditService.charge(ctx, 'revise', translateCredits(words), `translate:${key}`, { kind: 'translate', lang });
+      ({ refKey, paid: paidBefore } = await translateRefKey(key));
+      await creditService.charge(ctx, 'revise', translateCredits(words), refKey, { kind: 'translate', lang });
     } catch (err) {
       if (err instanceof CreditsExhaustedError) {
         return note(state, `Not enough AI credits to translate this document into ${name}; it is shown in English.`);
       }
       throw err;
     }
+    // No translation delivered (it failed or threw, incl. a model timeout): the
+    // credits this call took come back and the document stays in English
+    // (review item 24). A translation paid earlier (reopening) is not touched.
+    const refund = async () => {
+      if (paidBefore) return;
+      await creditService.refund(refKey)
+        .catch((err: unknown) => logger.error({ err, refKey }, 'draft-translate: refund failed'));
+    };
     try {
       const main = await translateDraft(key, state.draft, lang, ctx);
-      if (!main) return note(state, `The ${name} version could not be built, so the document is shown in English. Please try again.`);
+      if (!main) {
+        await refund();
+        return note(state, `The ${name} version could not be built, so the document is shown in English. Please try again.`);
+      }
       let out: IntakeState = { ...state, draft: main.draft };
       let kept = main.keptEnglish;
       if (state.companionDraft) {
@@ -340,6 +375,7 @@ export const draftTranslateService = {
         : out;
     } catch (err) {
       logger.warn({ err, lang }, 'draft-translate: failed; English kept');
+      await refund();
       return note(state, `The ${name} version could not be built, so the document is shown in English. Please try again.`);
     }
   },

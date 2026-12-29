@@ -331,6 +331,24 @@ export const creditService = {
   },
 
   /**
+   * Gives back everything a metered draft was charged (every `${draftKey}@n`
+   * spend, see meterDraft) and marks it unpaid. For a draft the advocate never
+   * received (the client left before the response was sent; review item 24).
+   * Idempotent: each spend is refunded at most once.
+   */
+  async refundDraft(draftKey: string): Promise<void> {
+    const sql = db();
+    if (!sql) return;
+    const prefix = `${draftKey}@`;
+    const spends = await sql<{ ref_key: string }[]>`
+      select ref_key from credit_ledger
+      where kind = 'spend' and left(ref_key, ${prefix.length}) = ${prefix}`;
+    for (const s of spends) await creditService.refund(s.ref_key);
+    await sql`update metered_drafts set paid = 0, payload = null, updated_at = now() where ref_key = ${draftKey}`;
+    if (spends.length) logger.info({ draftKey, spends: spends.length }, 'draft refunded: the client left before it was delivered');
+  },
+
+  /**
    * A drafted document, charged in credits (credits-not-pages.md). Re-rendering
    * the same draft is free; only growth past what it already paid costs.
    * - Enough credits: charged in full.

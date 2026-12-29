@@ -1293,6 +1293,10 @@ export interface BillingStateResponse {
   /** The owner's test WhatsApp number (SIGNUP_TEST_PHONES): plans apply
    *  without any payment (owner 2026-12-25). */
   noPayment?: boolean;
+  /** A payment from the latest checkout arrived with an amount that does not
+   *  match the order: nothing was applied and DifAi is checking it by hand.
+   *  The return-from-payment screens say so instead of waiting for ever. */
+  paymentReview?: { at: string } | null;
 }
 
 export interface BillingCheckoutRequest {
@@ -1334,7 +1338,9 @@ export interface SubscriptionInvoice {
 
 export type BillingEventKind =
   | 'signup' | 'checkout_started' | 'subscription_active' | 'renewed'
-  | 'plan_changed' | 'payment_failed' | 'on_hold' | 'cancelled' | 'expired' | 'pack_bought';
+  | 'plan_changed' | 'payment_failed' | 'on_hold' | 'cancelled' | 'expired' | 'pack_bought'
+  /** Paid, but not the amount ordered: nothing granted, held for review (migration 0140). */
+  | 'payment_mismatch';
 
 /** Brief Packs: one-time AI credit top-ups, valid 12 months (pricing v4 draft). */
 export type BriefPackId = 'pack_25' | 'pack_60' | 'pack_130' | 'pack_330';
@@ -1365,6 +1371,12 @@ export interface AdminBillingEvent {
   planTier: FirmPlanTier | null;
   planStatus: BillingStatus | null;
   freePlan: boolean;
+  /** Exact amount in paise (amountInr is whole rupees). */
+  amountPaise?: number | null;
+  /** payment_mismatch: what the order should have been paid. */
+  expectedPaise?: number | null;
+  /** Free-text detail (e.g. what a payment_mismatch was). */
+  note?: string | null;
 }
 
 export interface AdminBillingSummary {
@@ -1374,6 +1386,8 @@ export interface AdminBillingSummary {
   trialsEndingSoon: number;
   /** Started checkout in the last 30 days but are not paying. */
   abandonedCheckouts: number;
+  /** Payments with the wrong amount held for review (last 30 days). */
+  paymentsToReview?: number;
   /** Sign-ups by chosen plan, last 30 days. */
   signupsByPlan: Record<string, number>;
 }

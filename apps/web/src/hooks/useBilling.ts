@@ -6,6 +6,11 @@ import type {
 import { api } from '@/lib/api';
 import { useAuthStore } from '@/store/auth';
 
+/** Shown when a payment arrived with an amount that does not match the order
+ *  (billing state `paymentReview`): nothing was applied and DifAi checks it by
+ *  hand, so the return-from-payment screens stop waiting (review item 23). */
+export const PAYMENT_REVIEW_MESSAGE = "We received your payment and are checking it. We'll sort it out within one working day.";
+
 /** Current plan + the plans on offer (/api/billing). */
 export function useBilling(opts: { refetchInterval?: number | false } = {}) {
   return useQuery({

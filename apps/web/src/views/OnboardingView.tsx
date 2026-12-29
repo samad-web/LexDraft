@@ -7,7 +7,7 @@ import { Wordmark } from '@/components/brand/Logo';
 import { gstLine, MunshiPicker, planTotal, SIGNUP_PLANS, withGst } from '@/components/PlanCards';
 import { useCreateInvitation, useInvitations } from '@/hooks/useInvitations';
 import { publicOrigin } from '@/lib/origin';
-import { useBilling, useCompleteOnboarding, useOnboardingProfile, useSaveOnboardingProfile, useStartCheckout } from '@/hooks/useBilling';
+import { PAYMENT_REVIEW_MESSAGE, useBilling, useCompleteOnboarding, useOnboardingProfile, useSaveOnboardingProfile, useStartCheckout } from '@/hooks/useBilling';
 import { useGuestCases } from '@/hooks/useCoCounsel';
 import { useAuthStore } from '@/store/auth';
 import { useSignOut } from '@/hooks/useAuth';
@@ -473,7 +473,7 @@ export function OnboardingView({ mode = 'signup' }: { mode?: 'signup' | 'profile
       </aside>
 
       <main className="onb-main">
-        {!profileMode && (returned === 'done' || returned === 'paid') && !editing ? <ConfirmingPayment />
+        {!profileMode && (returned === 'done' || returned === 'paid') && !editing ? <ConfirmingPayment underReview={!!billing.data?.paymentReview} />
           : !profileMode && paymentPending && !editing ? <FinishPayment current={current!} cancelled={returned === 'cancelled'} onEdit={() => setEditing(true)} noPayment={!!billing.data?.noPayment} />
           : profileMode && profile.isLoading ? <div className="onb-body" role="status">Loading…</div>
           : <>
@@ -777,15 +777,27 @@ export function OnboardingView({ mode = 'signup' }: { mode?: 'signup' | 'profile
 }
 
 /** Back from Razorpay after paying: the webhook opens the app within seconds.
- *  Re-reads the account until it does (App then leaves /onboarding). */
-function ConfirmingPayment() {
+ *  Re-reads the account until it does (App then leaves /onboarding). A payment
+ *  held for review (amount did not match the order) stops the wait and says so. */
+export function ConfirmingPayment({ underReview = false }: { underReview?: boolean }) {
   const qc = useQueryClient();
   const [slow, setSlow] = useState(false);
   useEffect(() => {
+    if (underReview) return;
     const tick = setInterval(() => { void qc.invalidateQueries({ queryKey: ['me'] }); void qc.invalidateQueries({ queryKey: ['billing'] }); }, 3000);
     const late = setTimeout(() => setSlow(true), 60_000);
     return () => { clearInterval(tick); clearTimeout(late); };
-  }, [qc]);
+  }, [qc, underReview]);
+  if (underReview) {
+    return (
+      <div className="onb-body" role="status">
+        <h1 className="display-md" style={{ margin: 0 }}>Payment received</h1>
+        <p className="body" style={{ color: 'var(--text-secondary)', marginTop: 10, maxWidth: 620 }}>
+          {PAYMENT_REVIEW_MESSAGE} You do not need to pay again.
+        </p>
+      </div>
+    );
+  }
   return (
     <div className="onb-body" role="status">
       <h1 className="display-md" style={{ margin: 0 }}>Confirming your payment…</h1>
