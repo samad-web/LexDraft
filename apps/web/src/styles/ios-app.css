@@ -546,12 +546,23 @@ html.ios-app .notif-panel::before {
 }
 
 /* Reset password (iPhone check 12-30): a top-left "‹ Sign in", since the
-   bottom link hides under the keyboard. Fixed under the clock like a nav bar. */
-html.ios-app .auth-ios-back {
+   bottom link hides under the keyboard. A solid strip under the clock like a
+   nav bar (fields scroll under it, not through it); the head makes room. */
+html.ios-app .auth-ios-bar {
   position: fixed;
   top: var(--safe-top);
-  left: 8px;
+  left: 0;
+  right: 0;
+  height: 44px;
   z-index: 41;
+  display: flex;
+  align-items: center;
+  padding-left: max(8px, env(safe-area-inset-left, 0px));
+  background: var(--bg-base);
+}
+html.ios-app .auth-signin-head:has(> .auth-ios-bar) { padding-top: 44px; }
+html.ios-app .auth-ios-back:focus-visible { outline: 2px solid var(--ios-tint); outline-offset: 2px; border-radius: 8px; }
+html.ios-app .auth-ios-back {
   display: inline-flex;
   align-items: center;
   gap: 5px;

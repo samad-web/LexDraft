@@ -39,12 +39,14 @@ export function ForgotPassword({ email: startEmail, onBack }: { email: string; o
   const head = (sub: string) => (
     <div className="auth-signin-head">
       {isIOSUI() && (
-        <button type="button" className="auth-ios-back" onClick={goBack} aria-label="Back to sign in">
-          <svg width="13" height="21" viewBox="0 0 13 21" aria-hidden>
-            <path d="M11 1.75 2.25 10.5 11 19.25" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-          <span>Sign in</span>
-        </button>
+        <div className="auth-ios-bar">
+          <button type="button" className="auth-ios-back" onClick={goBack} aria-label="Back to sign in">
+            <svg width="13" height="21" viewBox="0 0 13 21" aria-hidden>
+              <path d="M11 1.75 2.25 10.5 11 19.25" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+            <span>Sign in</span>
+          </button>
+        </div>
       )}
       <span className="auth-signin-mark"><LogoMark size={44} title="" /></span>
       <h1 className="auth-title auth-title--long">Reset password</h1>
