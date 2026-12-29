@@ -222,8 +222,9 @@ export interface SalesMeeting {
 /** Taken once, when the rep presses Check in. Location is never tracked otherwise. */
 export interface SalesVisitCheckIn {
   at: string;
-  lat: number;
-  lng: number;
+  /** Null for a rep looking at someone else's visit (after a hand-over). */
+  lat: number | null;
+  lng: number | null;
   accuracyM: number | null;
   /** Metres from the meeting place; null when the place has no coordinates. */
   distanceM: number | null;

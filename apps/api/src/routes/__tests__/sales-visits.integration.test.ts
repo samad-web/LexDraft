@@ -303,6 +303,33 @@ describe('check out', () => {
     expect(after.body.meetings.find((x) => x.id === m)!.outcomeMissing).toBe(false);
     expect(after.body.outcomeMissing).toBe(false);
   });
+
+  it('a visit that has started cannot move to another time or person; notes and cancelling still work', async () => {
+    const l = await leadOf(repA);
+    const m = await visit(l.id, repA, { starts_at: new Date(Date.now() - 5 * MIN), duration_min: 60 });
+    await api(repA, 'POST', `/meetings/${m}/check-in`, north(30));
+    const moved = await api(manager, 'PATCH', `/meetings/${m}`, { startsAt: new Date(Date.now() + 24 * 60 * MIN).toISOString(), allowAway: true });
+    expect(moved.status).toBe(409);
+    expect(moved.body).toMatchObject({ code: 'visit_started' });
+    const given = await api(manager, 'PATCH', `/meetings/${m}`, { assignedToId: repB, allowAway: true });
+    expect(given.body).toMatchObject({ code: 'visit_started' });
+    expect((await api(repA, 'PATCH', `/meetings/${m}`, { note: 'Parking at the back' })).status).toBe(200);
+    expect((await meetingRow(m)).assigned_to_id).toBe(repA);
+    expect((await api(manager, 'PATCH', `/meetings/${m}`, { status: 'CANCELLED' })).status).toBe(200);
+  });
+
+  it("after a hand-over the next rep sees the visit, but not the earlier rep's check-in place", async () => {
+    const l = await leadOf(repA);
+    const m = await visit(l.id, repA, { starts_at: new Date(Date.now() - 5 * MIN), duration_min: 60 });
+    await api(repA, 'POST', `/meetings/${m}/check-in`, north(30));
+    await sql()`update crm_leads set assigned_to_id = ${repB}::uuid where id = ${l.id}::uuid`;
+    type Lead = { meetings: Array<{ id: string; checkIn: { lat: number | null; lng: number | null; distanceM: number | null } | null }> };
+    const theirs = (await api<Lead>(repB, 'GET', `/leads/${l.id}`)).body.meetings.find((x) => x.id === m)!;
+    expect(theirs.checkIn).toMatchObject({ lat: null, lng: null });
+    expect(theirs.checkIn!.distanceM).not.toBeNull();
+    const mgr = (await api<Lead>(manager, 'GET', `/leads/${l.id}`)).body.meetings.find((x) => x.id === m)!;
+    expect(mgr.checkIn!.lat).toEqual(expect.any(Number));
+  });
 });
 
 describe('On my way', () => {

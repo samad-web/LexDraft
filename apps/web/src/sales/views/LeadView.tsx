@@ -242,7 +242,7 @@ function Meetings({ lead, me, onBook, onChange, onOutcome }: {
               </div>
               <div className="sl-row-actions">
                 {m.outcomeMissing && <button type="button" className="btn btn-primary" onClick={() => onOutcome(m)}>Fill the meeting form</button>}
-                {m.status === 'SCHEDULED' && !m.outcomeMissing && (
+                {m.status === 'SCHEDULED' && !m.outcomeMissing && !m.checkIn && (
                   <>
                     <button type="button" className="btn" onClick={() => onChange(m)}>Change</button>
                     <button type="button" className="btn" disabled={cancel.isPending} onClick={() => cancel.mutate(m.id)}>Cancel meeting</button>

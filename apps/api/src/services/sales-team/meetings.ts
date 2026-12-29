@@ -84,11 +84,19 @@ export async function meetingsWhere(v: Viewer, cond: Frag, limit = 300): Promise
   return rows.map((r) => toMeeting(r));
 }
 
-/** Every meeting of one lead (the caller has already been allowed to see the lead), newest first. */
-export async function listMeetingsForLead(leadId: string): Promise<SalesMeeting[]> {
+/**
+ * Every meeting of one lead (the caller has already been allowed to see the
+ * lead), newest first. A rep sees the check-in place (coordinates) only of
+ * their own visits: after a hand-over, the earlier rep's location stays hidden.
+ */
+export async function listMeetingsForLead(leadId: string, v?: Viewer): Promise<SalesMeeting[]> {
   const sql = sqlOrThrow();
   const rows = await sql<MeetingRow[]>`${meetingSelect(sql)} where m.lead_id = ${leadId}::uuid order by m.starts_at desc, m.id limit 100`;
-  return rows.map((r) => toMeeting(r));
+  return rows.map((r) => {
+    const m = toMeeting(r);
+    if (m.checkIn && v?.role === 'rep' && m.assignedToId !== v.id) m.checkIn = { ...m.checkIn, lat: null, lng: null };
+    return m;
+  });
 }
 
 const IST_MS = 5.5 * 3_600_000;
@@ -173,6 +181,11 @@ export async function patchMeeting(v: Viewer, id: string, patch: SalesMeetingPat
   const start = has('startsAt') && patch.startsAt ? new Date(patch.startsAt) : new Date(m.startsAt);
   const moved = start.getTime() !== new Date(m.startsAt).getTime();
   const duration = has('durationMin') && patch.durationMin ? patch.durationMin : m.durationMin;
+  // A visit that has started (checked in) keeps its check-in: it cannot move to
+  // another time or person. Fill its form and book a new meeting instead.
+  if (m.checkIn && patch.status !== 'CANCELLED' && (moved || to !== m.assignedToId)) {
+    throw new ConflictError('This visit has started (checked in). Fill the meeting form, then book a new meeting.', { code: 'visit_started' });
+  }
   // Phase 2: a new time, length or person must not be on a day off or outside their hours.
   if (patch.status !== 'CANCELLED' && (moved || duration !== m.durationMin || to !== m.assignedToId)) {
     await assertNotAway(to, start, duration, patch.allowAway);

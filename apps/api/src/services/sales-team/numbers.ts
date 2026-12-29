@@ -155,7 +155,8 @@ async function metrics(sql: Sql, p: Period, ids: string[] | null): Promise<{ row
       select m.assigned_to_id as user_id, count(*)::int as booked,
         count(*) filter (where m.status = 'HELD')::int as held,
         count(*) filter (where m.status = 'NO_SHOW')::int as no_shows,
-        count(*) filter (where m.status = 'SCHEDULED' and m.outcome is null and m.starts_at + make_interval(mins => m.duration_min) < now())::int as forms_missing
+        count(*) filter (where m.status = 'SCHEDULED' and m.outcome is null
+          and (m.starts_at + make_interval(mins => m.duration_min) < now() or m.checkout_at is not null))::int as forms_missing
       from crm_meetings m
       where m.status = any(${BOOKED}::text[]) and m.starts_at >= ${p.start} and m.starts_at < ${p.end} and ${only(sql`m.assigned_to_id`)}
       group by 1),

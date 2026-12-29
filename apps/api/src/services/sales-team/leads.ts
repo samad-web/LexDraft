@@ -227,7 +227,7 @@ export async function leadDetail(v: Viewer, id: string): Promise<SalesTeamLeadDe
       select a.id, a.type, a.title, a.body, u.name as user_name, a.created_at
       from crm_activities a left join users u on u.id = a.user_id
       where a.lead_id = ${id}::uuid order by a.created_at desc, a.id limit 200`,
-    listMeetingsForLead(id),
+    listMeetingsForLead(id, v),
     tasksWhere({ id: v.id, role: 'owner' }, sql`t.lead_id = ${id}::uuid`, 100),
     assignmentHistory(id),
     facts(card),
