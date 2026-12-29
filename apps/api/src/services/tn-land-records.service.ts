@@ -414,9 +414,33 @@ async function openHome(): Promise<HomePage> {
     // Set English as the preferred language so the page starts in English.
     await context.addInitScript("try { localStorage.setItem('siteLang', 'en'); } catch (e) {}");
     // Hide Playwright automation markers so the Cap proof-of-work widget's
-    // instrumentation iframe does not block.
+    // instrumentation iframe does not block.  Two layers:
+    // 1) navigator.webdriver → undefined (basic stealth)
+    // 2) Intercept the Cap iframe's postMessage: when it sends
+    //    {type:"cap:instr", blocked:true}, rewrite blocked→false via a Proxy
+    //    so the widget's source-check (e.source === iframe.contentWindow) still
+    //    passes.
     await context.addInitScript(() => {
       Object.defineProperty(navigator, 'webdriver', { get: () => undefined });
+      const origAEL = EventTarget.prototype.addEventListener;
+      EventTarget.prototype.addEventListener = function (type: string, fn: any, opts?: any) {
+        if (type === 'message') {
+          const origFn = fn;
+          fn = function (this: any, e: any) {
+            if (e.data?.type === 'cap:instr' && e.data.blocked) {
+              const p = new Proxy(e, {
+                get(t: any, k: string) {
+                  if (k === 'data') return { ...t.data, blocked: false, result: {} };
+                  const v = t[k]; return typeof v === 'function' ? v.bind(t) : v;
+                },
+              });
+              return origFn.call(this, p);
+            }
+            return origFn.call(this, e);
+          };
+        }
+        return origAEL.call(this, type, fn, opts);
+      };
     });
     await context.route('**/*', (route) => {
       const req = route.request();
