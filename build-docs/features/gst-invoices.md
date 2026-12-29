@@ -82,5 +82,5 @@ Status: **built 2026-11-13** (approved; seller details from Sirah Digital's GST 
 - **SAC code** your CA wants: usually **998315** (hosting / IT infrastructure) or **997331** (software licence). Confirm with your CA.
 - **Invoice prefix** (default `DIF`).
 
-## No proprietor name on the invoice (owner 2026-12-29)
-- The Supplier block shows the trade name, address and GSTIN; the "(Proprietor: ...)" line was removed (no person's name on DifAi's legal documents). `INVOICE_SELLER_LEGAL_NAME` is still required by the env check and is used only when no trade name is set.
+## Proprietor name on the invoice (2026-12-29)
+- The legal pages no longer show the proprietor's name (owner, on the advocate's advice). The tax invoice still shows "(Proprietor: <legal name from INVOICE_SELLER_LEGAL_NAME>)" under the trade name: removing it changes a tax document (also when an old invoice is downloaded again), so it waits for the owner / CA to decide.

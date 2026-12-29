@@ -164,13 +164,11 @@ describe('AC4 the PDF carries every GST tax-invoice field', () => {
 
   it('has seller and buyer, GSTINs, number, date, SAC, place of supply, tax lines, total and words', () => {
     const html = inv.subscriptionInvoiceService.html(row as never);
-    for (const s of ['TAX INVOICE', 'DIF/26-27/000001', 'SIRAH DIGITAL', SIRAH, 'Unregistered', '998315',
+    for (const s of ['TAX INVOICE', 'DIF/26-27/000001', 'SIRAH DIGITAL', 'TEST PROPRIETOR', SIRAH, 'Unregistered', '998315',
       'Place of supply: <b>33-Tamil Nadu</b>', 'CGST @ 9%', 'SGST @ 9%', '₹3,898.00', '₹4,599.64', 'Sixty-Four Paise only', 'pay_9']) {
       expect(html).toContain(s);
     }
     expect(html).not.toContain('IGST');
-    // The supplier is shown by its trade name and GSTIN, not the proprietor's name (owner 2026-12-29).
-    expect(html).not.toContain('TEST PROPRIETOR');
   });
 
   it('new-logo: header carries the DifAi wordmark (vector, named; the symbol is its D), not the name typed in a font', () => {
