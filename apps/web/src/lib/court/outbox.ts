@@ -23,11 +23,11 @@ export type OutboxOp =
   | { kind: 'file'; caseId: string; caseTitle: string; name: string; mime: string; size: number; blobId: string }
   /** my-notes: a note from the Notes page. `caseId` is the case, or MY_NOTES
    *  for a note not on a case yet. */
-  | { kind: 'my-note'; caseId: string; title?: string; body: string; visibility?: CaseNoteVisibility }
+  | { kind: 'my-note'; caseId: string; caseTitle?: string; title?: string; body: string; visibility?: CaseNoteVisibility }
   /** my-notes: handwritten pages kept offline; when the signal is back they
    *  are read (½ credit a page, as online) and saved as a note. `text` is
    *  kept once read, so a retry never reads (or charges) twice. */
-  | { kind: 'my-note-pages'; caseId: string; title?: string; visibility?: CaseNoteVisibility; pages: Array<{ blobId: string; mime: string }>; text?: string }
+  | { kind: 'my-note-pages'; caseId: string; caseTitle?: string; title?: string; visibility?: CaseNoteVisibility; pages: Array<{ blobId: string; mime: string }>; text?: string }
   /** court-mode-draft-edit: `base` = the version the edit started from; null = keep mine over theirs. */
   | { kind: 'draft-edit'; caseId: string; draftId: string; title: string; base: string | null; draft: DraftFields; editedHtml: string; bodyText: string };
 
@@ -132,6 +132,8 @@ async function send(item: OutboxItem, client: AxiosInstance, store: CourtStore, 
         text = read.text?.trim() ?? '';
         if (!text) throw Object.assign(new Error('No writing could be read on these pages'), { response: { status: 422 } });
         // Kept before the note is written: a retry uses this text, never a second read.
+        // (Not if the advocate removed the item meanwhile: it must not come back.)
+        if (!(await store.get<OutboxItem>(keyOf(item.id)))) throw Object.assign(new Error('Removed from this device'), { response: { status: 410 } });
         await store.put({ key: keyOf(item.id), kind: 'outbox', caseId: op.caseId, value: { ...item, op: { ...op, text } } });
       }
       const note = await post<CaseNote>('m', '/case-notes', myNoteBody(op.caseId, op.title, text, op.visibility));
@@ -203,12 +205,14 @@ function bytesToBase64(bytes: Uint8Array): string {
 }
 
 /** Show a sent item on the saved case at once (the next saving run refreshes it). */
-async function reflect(store: CourtStore, op: OutboxOp, result?: unknown): Promise<void> {
+async function reflect(store: CourtStore, op: OutboxOp, result?: unknown, ownerId?: string): Promise<void> {
+  const rec = await store.get<SavedCase>(`case:${op.caseId}`);
   if (op.kind === 'my-note' || op.kind === 'my-note-pages') {
     const note = result as CaseNote | undefined;
-    if (note?.id) await addSavedMyNote(store, note);
+    // The server's answer carries no case name; the saved case or the hint does.
+    const caseTitle = note?.caseTitle ?? rec?.value.case.title ?? op.caseTitle;
+    if (note?.id) await addSavedMyNote(store, { ...note, ...(note.caseId && caseTitle ? { caseTitle } : {}) }, ownerId);
   }
-  const rec = await store.get<SavedCase>(`case:${op.caseId}`);
   if (!rec) return;
   const v = rec.value;
   if (op.kind === 'draft-edit') {
@@ -255,7 +259,7 @@ export function flush(store: CourtStore, client: AxiosInstance, online: () => bo
             const n = session();
             if (n.userId !== started.userId || !n.userId) throw new Error('The sign-in changed while sending'); // no response: stays waiting
           });
-          await reflect(store, item.op, result).catch(() => undefined);
+          await reflect(store, item.op, result, item.ownerId).catch(() => undefined);
           await store.remove([keyOf(item.id)]);
           sent += 1;
         } catch (err) {
@@ -267,8 +271,9 @@ export function flush(store: CourtStore, client: AxiosInstance, online: () => bo
           }
           if (retryable(err)) break;
           // The stored copy can be newer than `item` (handwriting already read).
-          const latest = (await store.get<OutboxItem>(keyOf(item.id)))?.value ?? item;
-          await store.put({ key: keyOf(item.id), kind: 'outbox', caseId: item.op.caseId, value: { ...latest, state: 'failed', error: reason(err) } });
+          // Removed meanwhile: leave it removed.
+          const latest = (await store.get<OutboxItem>(keyOf(item.id)))?.value;
+          if (latest) await store.put({ key: keyOf(item.id), kind: 'outbox', caseId: item.op.caseId, value: { ...latest, state: 'failed', error: reason(err) } });
         }
       }
     } finally {

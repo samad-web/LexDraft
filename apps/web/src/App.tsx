@@ -420,7 +420,7 @@ export function App() {
               <Route path="/app/matter-intel"          element={<ComingSoon feature="Matter Intelligence" always><MatterIntelView /></ComingSoon>} />
               <Route path="/app/matter-intel/:caseId" element={<ComingSoon feature="Matter Intelligence" always><MatterIntelView /></ComingSoon>} />
               <Route path="/app/tasks" element={<TasksView />} />
-              <Route path="/app/notes" element={<NotesView />} />
+              <Route path="/app/notes" element={<Gate feature="matter.notes.view" fallback={<p className="body-sm muted" style={{ padding: 24 }}>Notes are not turned on for your account. Ask the person who runs your firm's DifAi account.</p>}><NotesView /></Gate>} />
               <Route path="/app/documents" element={<DocumentsView />} />
               <Route path="/app/research" element={<ResearchView />} />
               <Route path="/app/settings" element={<SettingsView />} />

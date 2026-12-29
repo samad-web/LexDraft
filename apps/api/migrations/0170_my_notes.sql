@@ -16,11 +16,14 @@
 
 alter table case_notes alter column case_id drop not null;
 
+-- Added NOT VALID (no full-table check under the strongest lock), then
+-- validated with a lighter lock. Existing rows all have a case, so it passes.
 do $$ begin
   alter table case_notes
     add constraint case_notes_loose_private
-    check (case_id is not null or visibility = 'private');
+    check (case_id is not null or visibility = 'private') not valid;
 exception when duplicate_object then null; end $$;
+alter table case_notes validate constraint case_notes_loose_private;
 
 -- The "My notes" list: one author's notes, most recently changed first.
 create index if not exists case_notes_author_recent_idx

@@ -3,8 +3,8 @@
 // run out, it shows the saved copy. New notes always go through the court
 // outbox, so a note written with no signal (or when the signal drops mid-save)
 // is kept and sent exactly once.
-import { useEffect, useMemo } from 'react';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useEffect, useMemo, useState } from 'react';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { CaseNote, CaseNoteVisibility } from '@lexdraft/types';
 import { api } from '@/lib/api';
 import { useNet } from '@/lib/connectivity';
@@ -20,13 +20,27 @@ export type ListedNote = CaseNote & { waiting?: true; outboxId?: string; failed?
 
 /** Send now if there is signal; true when this item has left the device. A
  *  run already going may have started before the item was written, so a
- *  second run is tried once. */
+ *  second run is tried once. The server refusing it (kept as "failed") throws
+ *  with the reason, so the advocate is not told it is merely waiting. */
 async function sendNow(store: NonNullable<Awaited<ReturnType<typeof getStore>>>, itemId: string): Promise<boolean> {
-  const gone = async () => !(await listOutbox(store)).some((i) => i.id === itemId);
-  await sendWaiting();
-  if (await gone()) return true;
-  await sendWaiting();
-  return gone();
+  const state = async () => (await listOutbox(store)).find((i) => i.id === itemId);
+  for (let i = 0; i < 2; i++) {
+    await sendWaiting();
+    const it = await state();
+    if (!it) return true;
+    if (it.state !== 'waiting') throw new Error(`Kept on this device, the server refused it: ${it.error || 'could not be sent'}`);
+  }
+  return false;
+}
+
+/** The search sent to the server waits until typing pauses. */
+function useSettled(value: string, ms = 300): string {
+  const [v, setV] = useState(value);
+  useEffect(() => {
+    const t = setTimeout(() => setV(value), ms);
+    return () => clearTimeout(t);
+  }, [value, ms]);
+  return v;
 }
 
 /** Online reads are refused while the sign-in has run out; the copy is used. */
@@ -41,14 +55,20 @@ export function useMyNotes(filter: MyNotesFilter, q: string) {
   const user = useAuthStore((s) => s.user);
   const outbox = useOutbox();
   const qc = useQueryClient();
+  const sq = useSettled(q.trim());
 
   const live = useQuery({
-    queryKey: ['my-notes', filter, q],
-    queryFn: () => api.get<{ items: CaseNote[] }>('/case-notes/mine', { filter, ...(q.trim() ? { q: q.trim() } : {}) }),
+    queryKey: ['my-notes', filter, sq],
+    queryFn: () => api.get<{ items: CaseNote[] }>('/case-notes/mine', { filter, ...(sq ? { q: sq } : {}) }),
     select: (r) => r.items,
     enabled: !!user && !savedOnly,
     staleTime: 15_000,
+    placeholderData: keepPreviousData, // no blank list between key strokes
   });
+  // Server list not usable (no signal, sign-in ran out, or the read failed):
+  // the saved copy is shown instead.
+  const fromDevice = savedOnly || live.isError;
+  const serverList = !fromDevice && live.data && !live.isPlaceholderData && sq === q.trim() ? live.data : null;
 
   // The device copy and what is still waiting to be sent. Read again whenever
   // the outbox changes (a note written, sent or failed).
@@ -57,32 +77,37 @@ export function useMyNotes(filter: MyNotesFilter, q: string) {
     queryFn: async () => {
       const store = await getStore();
       if (!store) return { notes: [] as CaseNote[], savedAt: null as number | null, waiting: [] as OutboxItem[] };
-      const [{ notes, savedAt }, items] = await Promise.all([savedMyNotes(store), listOutbox(store)]);
+      const [{ notes, savedAt }, items] = await Promise.all([savedMyNotes(store, user?.id), listOutbox(store)]);
       return { notes, savedAt, waiting: items };
     },
     enabled: !!user,
+    networkMode: 'always', // the device copy: read with no signal too
   });
 
   // A full, unfiltered list from the server replaces the device copy.
   useEffect(() => {
-    if (filter !== 'all' || q.trim() || !live.data) return;
+    if (filter !== 'all' || sq || !live.data || live.isPlaceholderData || !user?.id) return;
     const items = live.data;
-    void getStore().then((store) => (store ? saveMyNotes(store, items) : undefined)).then(() => qc.invalidateQueries({ queryKey: ['my-notes-local'] }));
-  }, [live.data, filter, q, qc]);
+    const who = user.id;
+    void getStore()
+      .then((store) => (store && useAuthStore.getState().user?.id === who ? saveMyNotes(store, items, Date.now(), who) : undefined))
+      .then(() => qc.invalidateQueries({ queryKey: ['my-notes-local'] }));
+  }, [live.data, live.isPlaceholderData, filter, sq, qc, user?.id]);
 
   const notes: ListedNote[] = useMemo(() => {
     const titles: Record<string, string> = {};
     for (const n of [...(local.data?.notes ?? []), ...(live.data ?? [])]) if (n.caseId && n.caseTitle) titles[n.caseId] = n.caseTitle;
     const waiting = filterNotes(waitingAsNotes(local.data?.waiting ?? [], titles, { id: user?.id ?? '', name: user?.name ?? 'You' }), filter, q);
-    const base = !savedOnly && live.data ? live.data : filterNotes(local.data?.notes ?? [], filter, q);
+    // While a new search is on its way, the previous answer is narrowed on the device.
+    const base = serverList ?? filterNotes(!fromDevice && live.data ? live.data : local.data?.notes ?? [], filter, q);
     return [...waiting, ...base];
-  }, [live.data, local.data, savedOnly, filter, q, user?.id, user?.name]);
+  }, [live.data, local.data, serverList, fromDevice, filter, q, user?.id, user?.name]);
 
   return {
     notes,
-    fromDevice: savedOnly || (!live.data && !!local.data),
+    fromDevice: fromDevice || (!live.data && !!local.data),
     savedAt: local.data?.savedAt ?? null,
-    loading: savedOnly ? local.isLoading : live.isLoading && !local.data?.notes.length,
+    loading: fromDevice ? local.isLoading : live.isLoading && !local.data?.notes.length,
     error: !savedOnly && live.isError,
   };
 }
@@ -96,7 +121,7 @@ function useInvalidate() {
   };
 }
 
-export interface NewNote { title?: string; body: string; caseId: string | null; visibility?: CaseNoteVisibility }
+export interface NewNote { title?: string; body: string; caseId: string | null; caseTitle?: string; visibility?: CaseNoteVisibility }
 
 /** Save a typed note: kept on the device, sent now if there is signal. */
 export function useCreateMyNote() {
@@ -109,7 +134,7 @@ export function useCreateMyNote() {
         await api.post('/case-notes', { ...(n.caseId ? { caseId: n.caseId, ...(n.visibility ? { visibility: n.visibility } : {}) } : {}), ...(n.title?.trim() ? { title: n.title.trim() } : {}), body: n.body });
         return 'sent';
       }
-      const item = await enqueue(store, { kind: 'my-note', caseId: n.caseId ?? MY_NOTES, ...(n.title?.trim() ? { title: n.title.trim() } : {}), body: n.body, ...(n.visibility ? { visibility: n.visibility } : {}) });
+      const item = await enqueue(store, { kind: 'my-note', caseId: n.caseId ?? MY_NOTES, ...(n.caseId && n.caseTitle ? { caseTitle: n.caseTitle } : {}), ...(n.title?.trim() ? { title: n.title.trim() } : {}), body: n.body, ...(n.visibility ? { visibility: n.visibility } : {}) });
       return (await sendNow(store, item.id)) ? 'sent' : 'waiting';
     },
     onSettled: (_r, _e, n) => invalidate([n.caseId]),
@@ -121,7 +146,7 @@ export function useCreateMyNote() {
 export function useSaveNotePages() {
   const invalidate = useInvalidate();
   return useMutation({
-    mutationFn: async (input: { pictures: Blob[]; title?: string; caseId: string | null; visibility?: CaseNoteVisibility }): Promise<'sent' | 'waiting'> => {
+    mutationFn: async (input: { pictures: Blob[]; title?: string; caseId: string | null; caseTitle?: string; visibility?: CaseNoteVisibility }): Promise<'sent' | 'waiting'> => {
       const store = await getStore();
       if (!store) throw new Error('This browser cannot keep the pages. Read them now with signal instead.');
       const stamp = Date.now();
@@ -133,7 +158,7 @@ export function useSaveNotePages() {
           await store.putBlob({ id: pages[i]!.blobId, caseIds: [], mime: pages[i]!.mime }, new Uint8Array(await b.arrayBuffer()));
           put.push(pages[i]!.blobId);
         }
-        const item = await enqueue(store, { kind: 'my-note-pages', caseId: input.caseId ?? MY_NOTES, pages, ...(input.title?.trim() ? { title: input.title.trim() } : {}), ...(input.visibility ? { visibility: input.visibility } : {}) });
+        const item = await enqueue(store, { kind: 'my-note-pages', caseId: input.caseId ?? MY_NOTES, ...(input.caseId && input.caseTitle ? { caseTitle: input.caseTitle } : {}), pages, ...(input.title?.trim() ? { title: input.title.trim() } : {}), ...(input.visibility ? { visibility: input.visibility } : {}) });
         itemId = item.id;
       } catch (err) {
         await store.removeBlobs(put).catch(() => undefined); // never left behind unqueued

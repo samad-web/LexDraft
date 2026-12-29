@@ -15,22 +15,27 @@ export const MY_NOTES_KEEP = 300;
 
 export type MyNotesFilter = 'all' | 'loose' | 'on-case';
 
-interface SavedList { notes: CaseNote[]; savedAt: number }
+/** `ownerId`: whose list it is. A copy saved for someone else is never shown
+ *  (the store is cleared on a change of person, but that runs in the background). */
+interface SavedList { notes: CaseNote[]; savedAt: number; ownerId?: string }
 
-export async function savedMyNotes(store: CourtStore): Promise<{ notes: CaseNote[]; savedAt: number | null }> {
+export async function savedMyNotes(store: CourtStore, ownerId?: string): Promise<{ notes: CaseNote[]; savedAt: number | null }> {
   const rec = await store.get<SavedList>(MY_NOTES_KEY);
-  return { notes: rec?.value.notes ?? [], savedAt: rec?.value.savedAt ?? null };
+  if (!rec || (ownerId && rec.value.ownerId && rec.value.ownerId !== ownerId)) return { notes: [], savedAt: null };
+  return { notes: rec.value.notes ?? [], savedAt: rec.value.savedAt ?? null };
 }
 
 /** Replace the saved copy with the server's full list (newest first). */
-export async function saveMyNotes(store: CourtStore, notes: CaseNote[], now = Date.now()): Promise<void> {
-  await store.put<SavedList>({ key: MY_NOTES_KEY, kind: 'my-notes', caseId: null, value: { notes: notes.slice(0, MY_NOTES_KEEP), savedAt: now } });
+export async function saveMyNotes(store: CourtStore, notes: CaseNote[], now = Date.now(), ownerId?: string): Promise<void> {
+  await store.put<SavedList>({ key: MY_NOTES_KEY, kind: 'my-notes', caseId: null, value: { notes: notes.slice(0, MY_NOTES_KEEP), savedAt: now, ...(ownerId ? { ownerId } : {}) } });
 }
 
 /** One note was sent from the outbox: put it at the top of the saved copy. */
-export async function addSavedMyNote(store: CourtStore, note: CaseNote): Promise<void> {
-  const { notes, savedAt } = await savedMyNotes(store);
-  await saveMyNotes(store, [note, ...notes.filter((n) => n.id !== note.id)], savedAt ?? Date.now());
+export async function addSavedMyNote(store: CourtStore, note: CaseNote, ownerId?: string): Promise<void> {
+  const rec = await store.get<SavedList>(MY_NOTES_KEY);
+  const mine = !rec || !ownerId || !rec.value.ownerId || rec.value.ownerId === ownerId;
+  const notes = mine ? rec?.value.notes ?? [] : [];
+  await saveMyNotes(store, [note, ...notes.filter((n) => n.id !== note.id)], (mine ? rec?.value.savedAt : undefined) ?? Date.now(), ownerId ?? rec?.value.ownerId);
 }
 
 /** The same filter and search the server applies, for the saved copy. */
@@ -51,6 +56,7 @@ export function waitingAsNotes(items: OutboxItem[], caseTitles: Record<string, s
   for (const it of items) {
     const op = it.op;
     if (op.kind !== 'my-note' && op.kind !== 'my-note-pages') continue;
+    if (it.ownerId && me.id && it.ownerId !== me.id) continue; // someone else's, never shown
     const at = new Date(it.createdAt).toISOString();
     const caseId = op.caseId === MY_NOTES ? null : op.caseId;
     out.push({
@@ -59,7 +65,7 @@ export function waitingAsNotes(items: OutboxItem[], caseTitles: Record<string, s
       waiting: true,
       ...(it.state !== 'waiting' ? { failed: it.error || 'Could not be sent' } : {}),
       caseId,
-      ...(caseId && caseTitles[caseId] ? { caseTitle: caseTitles[caseId] } : {}),
+      ...(caseId && (caseTitles[caseId] || op.caseTitle) ? { caseTitle: caseTitles[caseId] || op.caseTitle } : {}),
       authorId: me.id,
       authorName: me.name,
       visibility: caseId ? op.visibility ?? 'shared' : 'private',

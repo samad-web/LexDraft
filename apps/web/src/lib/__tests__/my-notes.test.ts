@@ -186,6 +186,46 @@ describe('my-notes: saved copy and list helpers', () => {
     expect(noteHeading({ body: '' })).toBe('Untitled note');
   });
 
+  it('a saved copy or a waiting note of someone else on this device is never shown', async () => {
+    await saveMyNotes(store, [note({ id: 'theirs' })], 1000, 'u2');
+    expect((await savedMyNotes(store, 'u1')).notes).toEqual([]);
+    expect((await savedMyNotes(store, 'u2')).notes.map((n) => n.id)).toEqual(['theirs']);
+    // A note sent for u1 starts u1's own copy instead of joining u2's.
+    await addSavedMyNote(store, note({ id: 'mine' }), 'u1');
+    expect((await savedMyNotes(store, 'u1')).notes.map((n) => n.id)).toEqual(['mine']);
+    signIn('u2');
+    await enqueue(store, { kind: 'my-note', caseId: MY_NOTES, body: 'u2 wrote this' });
+    signIn('u1');
+    const mine = await enqueue(store, { kind: 'my-note', caseId: MY_NOTES, body: 'u1 wrote this' });
+    expect(waitingAsNotes(await listOutbox(store), {}, { id: 'u1', name: 'Me' }).map((n) => n.outboxId)).toEqual([mine.id]);
+  });
+
+  it('a waiting note shows its case name even when the case is not saved on the device', async () => {
+    await enqueue(store, { kind: 'my-note', caseId: 'c9', caseTitle: 'Raman v State', body: 'x' });
+    const [shown] = waitingAsNotes(await listOutbox(store), {}, { id: 'u1', name: 'Me' });
+    expect(shown!.caseTitle).toBe('Raman v State');
+    // Once sent, the saved copy keeps the name too (the server's answer has none).
+    const { c } = client(() => note({ id: 'srv-9', caseId: 'c9', visibility: 'shared', body: 'x' }));
+    await flush(store, c);
+    expect((await savedMyNotes(store, 'u1')).notes[0]).toMatchObject({ id: 'srv-9', caseTitle: 'Raman v State' });
+  });
+
+  it('a note removed while it was being sent does not come back as "not sent"', async () => {
+    await store.putBlob({ id: 'pg-r', caseIds: [], mime: 'image/png' }, new Uint8Array([1]));
+    const item = await enqueue(store, { kind: 'my-note-pages', caseId: MY_NOTES, pages: [{ blobId: 'pg-r', mime: 'image/png' }] });
+    const { c } = client((call) => {
+      if (call.path === '/api/handwriting/read') {
+        // The advocate presses Remove while the pages are being read.
+        return discard(store, item).then(() => ({ text: 'read text' }));
+      }
+      return note({ id: 'never' });
+    });
+    // (The fake client resolves the promise above before answering.)
+    const c2 = { post: async (path: string, body: unknown, cfg?: unknown) => { const r = await (c.post as unknown as (p: string, b: unknown, x: unknown) => Promise<{ data: unknown }>)(path, body, cfg); return { data: await r.data }; } } as unknown as AxiosInstance;
+    expect(await flush(store, c2)).toBe(0);
+    expect(await listOutbox(store)).toEqual([]);
+  });
+
   it('the Notes page opens with no signal', () => {
     expect(worksOffline('/app/notes')).toBe(true);
     expect(worksOffline('/app/notesx')).toBe(false);

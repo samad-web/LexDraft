@@ -154,6 +154,7 @@ async function caseBelongsToFirm(caseId: string, firmId: string, viewerUserId: s
   if (!sql) throw new Error('case-notes service requires DATABASE_URL');
   const rows = await sql<Array<{ id: string }>>`
     select c.id from cases c where c.id::text = ${caseId} and c.firm_id = ${firmId}::uuid
+      and c.deleted_at is null
       and ${caseVisible(sql, 'c', viewerUserId)} limit 1
   `;
   return rows.length > 0;
@@ -268,6 +269,10 @@ export const caseNotesService = {
     if (!sql) throw new Error('case-notes service requires DATABASE_URL');
     if (input.caseId && !(await caseBelongsToFirm(input.caseId, ctx.firmId, ctx.viewerUserId))) return undefined;
     if (!input.storageKey.startsWith(noteKeyPrefix(ctx.firmId, input.caseId, ctx.viewerUserId))) return undefined;
+    // my-notes review: a file already behind a note can't be claimed again
+    // (deleting the copy would delete the other person's file).
+    const [taken] = await sql<Array<{ id: string }>>`select id from case_notes where storage_key = ${input.storageKey} limit 1`;
+    if (taken) return undefined;
 
     const visibility = visibilityFor(input.caseId, input.visibility);
 
@@ -377,7 +382,7 @@ export const caseNotesService = {
              n.created_at, n.updated_at
       from case_notes n
       left join users u on u.id = n.author_user_id
-      left join cases c on c.id = n.case_id and c.firm_id = n.firm_id
+      left join cases c on c.id = n.case_id and c.firm_id = n.firm_id and c.deleted_at is null
       where n.firm_id = ${ctx.firmId}::uuid
         and n.author_user_id = ${ctx.viewerUserId}::uuid
         and (n.case_id is null or c.id is not null)

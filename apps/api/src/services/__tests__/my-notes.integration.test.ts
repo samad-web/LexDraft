@@ -131,6 +131,45 @@ describe('my notes', () => {
   });
 });
 
+describe('my notes: review fixes', () => {
+  it('a file already behind a note cannot be claimed by a second note', async () => {
+    const f = await seedAccessFirm('reuse');
+    const kase = await newCase(f, 'Reuse v X', f.advA);
+    await addToCase(kase.id, f.advB.id);
+    const key = `${noteKeyPrefix(f.firm.id, kase.id, f.advA.id)}abc_deed.pdf`;
+    const base = { caseId: kase.id, fileName: 'deed.pdf', fileMime: 'application/pdf', fileSize: 10, storageKey: key };
+    const first = await asUser(f.advA.id, () => caseNotesService.finalizeUpload(base, ctx(f.firm.id, f.advA)));
+    expect(first).toBeDefined();
+    expect(await asUser(f.advB.id, () => caseNotesService.finalizeUpload(base, ctx(f.firm.id, f.advB)))).toBeUndefined();
+  });
+
+  it('a note cannot be put on a case in the trash, and My notes does not name a trashed case', async () => {
+    const f = await seedAccessFirm('trash');
+    const kase = await newCase(f, 'Trash v Y', f.advA);
+    const c = ctx(f.firm.id, f.advA);
+    const onCase = await asUser(f.advA.id, () => caseNotesService.createTyped({ caseId: kase.id, body: 'before' }, c));
+    const loose = await asUser(f.advA.id, () => caseNotesService.createTyped({ body: 'loose' }, c));
+    await getIntegrationSql()`update cases set deleted_at = now() where id = ${kase.id}::uuid`;
+    expect(await asUser(f.advA.id, () => caseNotesService.update(loose!.id, { caseId: kase.id }, c))).toBeUndefined();
+    const mine = await asUser(f.advA.id, () => caseNotesService.mine(c));
+    expect(mine.map((n) => n.id)).toContain(loose!.id);
+    expect(mine.map((n) => n.id)).not.toContain(onCase!.id);
+  });
+
+  it('the case timeline lists my private notes to me only', async () => {
+    const f = await seedAccessFirm('timeline');
+    const kase = await newCase(f, 'Timeline v Z', f.advA);
+    await addToCase(kase.id, f.advB.id);
+    const priv = await asUser(f.advA.id, () => caseNotesService.createTyped({ caseId: kase.id, title: 'Settlement figure', body: 'x', visibility: 'private' }, ctx(f.firm.id, f.advA)));
+    const { casePipelineService } = await import('../case-pipeline.service');
+    const forB = await asUser(f.advB.id, () => casePipelineService.timeline(kase.id, f.firm.id));
+    const forA = await asUser(f.advA.id, () => casePipelineService.timeline(kase.id, f.firm.id));
+    expect(JSON.stringify(forB)).not.toContain('Settlement figure');
+    expect(JSON.stringify(forA)).toContain('Settlement figure');
+    expect(priv).toBeDefined();
+  });
+});
+
 describe('helpers', () => {
   it('likePattern escapes the LIKE wildcards', () => {
     expect(likePattern('18%')).toBe('%18\\%%');

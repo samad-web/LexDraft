@@ -21,7 +21,7 @@
 .notes-card-title { font-weight: 600; overflow-wrap: anywhere; }
 .notes-card-body { margin: 0; color: var(--text-secondary); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; white-space: pre-wrap; overflow-wrap: anywhere; }
 .notes-chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-.notes-chip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; font-size: 12px; border: 1px solid var(--border-subtle); color: var(--text-secondary); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.notes-chip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; min-height: 24px; border-radius: 999px; font-size: 12px; border: 1px solid var(--border-subtle); color: var(--text-secondary); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .notes-chip[data-tone='wait'] { border-style: dashed; }
 .notes-chip[data-tone='bad'] { border-color: var(--danger, #c0392b); color: var(--danger, #c0392b); }
 
@@ -35,3 +35,5 @@
 .notes-tabs button { min-height: 40px; }
 /* Phone / narrow: the open note or editor comes first, above the list. */
 @media (max-width: 959px) { .notes-layout[data-open] > .notes-panel { order: -1; } }
+/* A chip that is a link: big enough to tap with a finger. */
+a.notes-chip { min-height: 32px; padding: 4px 10px; text-decoration: none; }

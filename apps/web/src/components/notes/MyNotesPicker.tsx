@@ -7,7 +7,7 @@ import { useMyNotes, type ListedNote } from '@/hooks/useMyNotes';
 import { noteHeading, type MyNotesFilter } from '@/lib/my-notes';
 import './notes.css';
 
-export function MyNotesPicker({ open, onClose, onPick, title, description, pickLabel, filter = 'all', excludeCaseId, busy }: {
+type PickerProps = {
   open: boolean;
   onClose: () => void;
   onPick: (notes: ListedNote[]) => void | Promise<void>;
@@ -19,10 +19,18 @@ export function MyNotesPicker({ open, onClose, onPick, title, description, pickL
   /** Leave out notes already on this case. */
   excludeCaseId?: string;
   busy?: boolean;
-}) {
+};
+
+/** Mounted only while open: the list is read when the picker is opened, not
+ *  on every page that has the button. */
+export function MyNotesPicker(props: PickerProps) {
+  return props.open ? <PickerBody {...props} /> : null;
+}
+
+function PickerBody({ open, onClose, onPick, title, description, pickLabel, filter = 'all', excludeCaseId, busy }: PickerProps) {
   const [q, setQ] = useState('');
   const [chosen, setChosen] = useState<Set<string>>(new Set());
-  const { notes, loading, fromDevice } = useMyNotes(filter, q);
+  const { notes, loading, fromDevice, error } = useMyNotes(filter, q);
   // Notes still waiting on this device can't be moved yet (they have no id on the server).
   const list = notes.filter((n) => !n.waiting && (!excludeCaseId || n.caseId !== excludeCaseId));
   const toggle = (id: string) => setChosen((s) => { const t = new Set(s); if (t.has(id)) t.delete(id); else t.add(id); return t; });
@@ -53,7 +61,8 @@ export function MyNotesPicker({ open, onClose, onPick, title, description, pickL
         </div>
         {fromDevice && <p className="body-sm muted" style={{ margin: 0 }}>No signal: these are the notes saved on this device.</p>}
         {loading && <p className="body-sm muted">Loading your notes…</p>}
-        {!loading && list.length === 0 && (
+        {error && <p className="body-sm" role="alert" style={{ margin: 0 }}>Your notes could not be loaded just now{list.length ? '; showing the copy on this device' : ''}. Check the connection and try again.</p>}
+        {!loading && !error && list.length === 0 && (
           <p className="body-sm muted">{q.trim() ? `No note matches “${q.trim()}”.` : filter === 'loose' ? 'You have no notes waiting for a case. Write one on the Notes page.' : 'You have no notes yet. Write one on the Notes page.'}</p>
         )}
         <ul className="notes-list" style={{ maxHeight: 380, overflowY: 'auto' }}>

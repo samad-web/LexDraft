@@ -22,7 +22,7 @@ import type {
   ApplicationStatus,
 } from '@lexdraft/types';
 import { db } from '../db/client';
-import { caseIdVisible, caseVisible } from './case-access';
+import { caseIdVisible, caseVisible, currentViewerId } from './case-access';
 
 type DbHandle = NonNullable<ReturnType<typeof db>>;
 
@@ -736,6 +736,8 @@ export const casePipelineService = {
             from case_notes n
             left join users u on u.id = n.author_user_id
             where n.case_id = ${caseId}::uuid
+              -- my-notes review: someone else's private note is not listed.
+              and (n.visibility = 'shared' or n.author_user_id = ${currentViewerId() ?? null}::uuid)
             order by n.created_at desc
           `,
       sql<ApplicationRow[]>`

@@ -20,6 +20,7 @@ function useSavedCases(enabled: boolean) {
         .map((c) => ({ id: c.id, title: c.title, cnr: c.cnr, court: c.court, client: c.client, type: c.type, stage: c.stage }));
     },
     enabled,
+    networkMode: 'always', // saved court cases: read with no signal too
   });
 }
 

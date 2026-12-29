@@ -758,6 +758,8 @@ export const adminService = {
         }
         if (!soleMember) await assertNotLastFirmAdmin({ userId: id }, tx);
         await assertSuperadminRemovable(tx, id, actor.id);
+        // my-notes: notes on no case are only this person's; they go with them.
+        await tx`delete from case_notes where author_user_id = ${id}::uuid and case_id is null`;
         await tx`delete from users where id = ${id}::uuid`;
         if (soleMember) {
           await tx`delete from firms where id = ${u.firm_id}::uuid`;
