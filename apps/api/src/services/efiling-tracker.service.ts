@@ -3,6 +3,7 @@ import { logger } from '../logger';
 import { narrowCandidates, nameTokens } from '../lib/efiling/match';
 import type { CnrCandidateDto } from '../lib/efiling/types';
 import { jobs } from './jobs.service';
+import { hiddenCaseIds } from './case-access';
 import { classifySyncError, extractCnrCandidates, normaliseCnr } from './ecourts-link.service';
 import { searchByFilingNumber, searchByPartyName } from './ecourts.service';
 import { efilingFilingsService, recordFilingEvent } from './efiling-filings.service';
@@ -387,13 +388,16 @@ export interface EfilingTally {
 async function sendTrackingSummaries(slot: SyncSlot, runDate: string, cutoff: Date, state: { retrying: boolean }): Promise<void> {
   const sql = db();
   if (!sql) return;
+  // 0144: grouped per case too, so a recipient's summary leaves out the
+  // filings of cases hidden from them (private / "own cases only").
   const groups = await sql<Array<{
-    firm_id: string; created_by_user_id: string | null;
+    firm_id: string; created_by_user_id: string | null; case_id: string; last_registered_at: Date | string | null;
     open: number; registered_now: number; awaiting: number; needs_choice: number; needs_data: number;
     unreachable: number; objected: number; ready_not_submitted: number; stale: number;
     registered_titles: string[] | null;
   }>>`
-    select f.firm_id, f.created_by_user_id,
+    select f.firm_id, f.created_by_user_id, f.case_id,
+      max(f.registered_at) filter (where f.status = 'registered' and f.registered_at >= ${cutoff}) as last_registered_at,
       count(*) filter (where f.status not in ('registered', 'rejected', 'withdrawn'))::int as open,
       count(*) filter (where f.status = 'registered' and f.registered_at >= ${cutoff})::int as registered_now,
       count(*) filter (where f.kind = 'new_case' and f.status in ('submitted', 'refiled', 'accepted') and f.tracking_status in ('idle', 'not_found'))::int as awaiting,
@@ -407,13 +411,30 @@ async function sendTrackingSummaries(slot: SyncSlot, runDate: string, cutoff: Da
       (array_agg(c.title order by f.registered_at desc) filter (where f.status = 'registered' and f.registered_at >= ${cutoff}))[1:3] as registered_titles
     from efiling_filings f
     join cases c on c.id = f.case_id and c.deleted_at is null
-    group by f.firm_id, f.created_by_user_id
+    group by f.firm_id, f.created_by_user_id, f.case_id
   `;
+  // Newest registration first, as the single per-creator query ordered titles.
+  const at = (d: Date | string | null) => (d ? new Date(d).getTime() : 0);
+  groups.sort((a, b) => at(b.last_registered_at) - at(a.last_registered_at));
   const { notify, resolveCaseRecipients } = await import('./notifications.service');
   const perUser = new Map<string, { firmId: string; tally: EfilingTally }>();
+  const recipientsOf = new Map<string, Array<{ id: string; email: string }>>();
+  const hiddenFor = new Map<string, Set<string>>();
   for (const g of groups) {
     if (g.open === 0 && g.registered_now === 0) continue;
-    for (const r of await resolveCaseRecipients(g.firm_id, g.created_by_user_id)) {
+    const rKey = `${g.firm_id}:${g.created_by_user_id ?? ''}`;
+    let recipients = recipientsOf.get(rKey);
+    if (!recipients) {
+      recipients = await resolveCaseRecipients(g.firm_id, g.created_by_user_id);
+      recipientsOf.set(rKey, recipients);
+    }
+    for (const r of recipients) {
+      let hidden = hiddenFor.get(r.id);
+      if (!hidden) {
+        hidden = await hiddenCaseIds(g.firm_id, r.id);
+        hiddenFor.set(r.id, hidden);
+      }
+      if (hidden.has(g.case_id)) continue;
       const entry = perUser.get(r.id) ?? {
         firmId: g.firm_id,
         tally: { open: 0, registeredNow: 0, registeredTitles: [], awaiting: 0, needsChoice: 0, needsData: 0, unreachable: 0, objected: 0, readyNotSubmitted: 0, stale: 0 },

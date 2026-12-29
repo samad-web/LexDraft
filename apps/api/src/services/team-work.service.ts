@@ -3,6 +3,7 @@ import { db } from '../db/client';
 import { env } from '../env';
 import { BadRequestError } from '../lib/errors';
 import { logger } from '../logger';
+import { caseVisible, linkedRowVisible } from './case-access';
 import { notificationsStore } from './notifications.service';
 import { whatsappService } from './whatsapp.service';
 
@@ -73,16 +74,20 @@ export async function teamWorkload(firmId: string): Promise<TeamMemberWorkload[]
     select u.id, u.name, coalesce(r.name, u.role) as role,
       (select count(*)::int from case_assignments ca join cases c on c.id = ca.case_id
          where ca.user_id = u.id and ca.role_on_case = 'lead' and c.firm_id = ${firmId}::uuid
-           and c.deleted_at is null and c.status in ('Active', 'Pending')) as lead,
+           and c.deleted_at is null and c.status in ('Active', 'Pending')
+           and ${caseVisible(sql, 'c')}) as lead,
       (select count(*)::int from hearings h join cases hc on hc.id = h.case_id and hc.deleted_at is null
          where h.firm_id = ${firmId}::uuid and h.assigned_to_user_id = u.id
            and h.hearing_date between (now() at time zone 'Asia/Kolkata')::date
-                                  and (now() at time zone 'Asia/Kolkata')::date + 6) as hearings,
-      (select count(*)::int from tasks t
-         where t.firm_id = ${firmId}::uuid and t.assignee_user_id = u.id and t.column_name <> 'done') as open,
+                                  and (now() at time zone 'Asia/Kolkata')::date + 6
+           and ${caseVisible(sql, 'hc')}) as hearings,
       (select count(*)::int from tasks t
          where t.firm_id = ${firmId}::uuid and t.assignee_user_id = u.id and t.column_name <> 'done'
-           and t.due_date < (now() at time zone 'Asia/Kolkata')::date) as overdue
+           and ${linkedRowVisible(sql, { caseIdCol: 't.case_id', labelCol: 't.case_label', firmCol: 't.firm_id' })}) as open,
+      (select count(*)::int from tasks t
+         where t.firm_id = ${firmId}::uuid and t.assignee_user_id = u.id and t.column_name <> 'done'
+           and t.due_date < (now() at time zone 'Asia/Kolkata')::date
+           and ${linkedRowVisible(sql, { caseIdCol: 't.case_id', labelCol: 't.case_label', firmCol: 't.firm_id' })}) as overdue
     from users u left join roles r on r.id = u.role_id
     where u.firm_id = ${firmId}::uuid and u.status = 'active' and not u.is_superadmin
     order by u.created_at`;

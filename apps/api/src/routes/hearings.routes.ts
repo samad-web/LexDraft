@@ -258,7 +258,13 @@ hearingsRouter.get(
   async (req, res, next) => {
     try {
       const firmId = await firmIdForUser(req.user?.id);
-      const assignee = await assignmentsService.getHearingAssignee(String(req.params['id']), firmId);
+      const id = String(req.params['id']);
+      // 0144: a hearing on a case hidden from the user (or no such hearing) is 404.
+      if (!(await hearingsService.visibleCaseIdOf(id, firmId))) {
+        res.status(404).json({ error: 'Hearing not found' });
+        return;
+      }
+      const assignee = await assignmentsService.getHearingAssignee(id, firmId);
       res.json({ assignee });
     } catch (err) {
       next(err);

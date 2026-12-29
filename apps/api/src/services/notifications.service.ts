@@ -17,6 +17,7 @@
 import { db } from '../db/client';
 import { jobs } from './jobs.service';
 import { logger } from '../logger';
+import { linkedRowVisibleClause } from './case-access';
 import type { AppNotification, NotificationTone } from '@lexdraft/types';
 import type { AdvocateSyncTally } from './ecourts-sync-runs.service';
 import type { EfilingTally } from './efiling-tracker.service';
@@ -55,17 +56,74 @@ async function loadFirmRecipientUsers(firmId: string): Promise<Array<{ id: strin
     .map((r) => ({ id: r.id, email: r.email }));
 }
 
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/**
+ * 0144: which of these users may see the case - by its id, else (diary rows,
+ * filings named only by title) by its title, as linkedRowVisibleClause rules.
+ * One query for all of them. When no visibility rule applies in the firm (the
+ * default) every user passes, so recipients stay exactly as before. Jobs that
+ * tell a user about a case filter their recipients through this.
+ */
+export async function usersWhoSeeCase(
+  firmId: string,
+  userIds: readonly string[],
+  link: { caseId?: string | null; caseLabel?: string | null },
+): Promise<Set<string>> {
+  const ids = [...new Set(userIds)].filter((id) => UUID_RE.test(id));
+  const caseId = link.caseId && UUID_RE.test(link.caseId) ? link.caseId : null;
+  const label = (link.caseLabel ?? '').trim() || null;
+  const sql = db();
+  if (!sql || ids.length === 0 || (!caseId && !label) || !UUID_RE.test(firmId)) return new Set(ids);
+  const cols = ids.map((id, i) =>
+    `${linkedRowVisibleClause({ caseIdCol: 'x.case_id', labelCol: 'x.label', firmCol: 'x.firm_id' }, id)} as v${i}`,
+  ).join(', ');
+  try {
+    const rows = await sql.unsafe<Array<Record<string, boolean>>>(
+      `select ${cols} from (select $1::uuid as case_id, $2::text as label, $3::uuid as firm_id) x`,
+      [caseId, label, firmId],
+    );
+    const row = rows[0] ?? {};
+    return new Set(ids.filter((_id, i) => row[`v${i}`] === true));
+  } catch (err) {
+    // Fail closed: better a missed notification than one about a hidden case.
+    logger.warn({ err, firmId, caseId }, 'notifications: could not check who may see the case');
+    return new Set();
+  }
+}
+
+/** The recipients (in order) who may see the case; see usersWhoSeeCase. */
+export async function recipientsWhoSeeCase<T extends { id: string }>(
+  firmId: string,
+  recipients: readonly T[],
+  link: { caseId?: string | null; caseLabel?: string | null },
+): Promise<T[]> {
+  if (recipients.length === 0) return [];
+  const ok = await usersWhoSeeCase(firmId, recipients.map((r) => r.id), link);
+  return recipients.filter((r) => ok.has(r.id));
+}
+
 /** Who hears about a matter: its owner when they're still an active user,
- *  otherwise the firm admins (same rule every case event here follows). */
+ *  otherwise the firm admins (same rule every case event here follows).
+ *  0144: with `link` (the case id and/or title), only people who may see
+ *  that case - the owner if they can, else the firm admins who can. Without
+ *  a rule on in the firm this is exactly the list above. */
 export async function resolveCaseRecipients(
   firmId: string,
   ownerUserId: string | null | undefined,
+  link?: { caseId?: string | null; caseLabel?: string | null },
 ): Promise<Array<{ id: string; email: string }>> {
   if (ownerUserId) {
     const u = await loadUser(ownerUserId);
-    if (u) return [{ id: u.id, email: u.email }];
+    if (u) {
+      const owner = [{ id: u.id, email: u.email }];
+      if (!link) return owner;
+      const seen = await recipientsWhoSeeCase(firmId, owner, link);
+      if (seen.length > 0) return seen;
+    }
   }
-  return loadFirmRecipientUsers(firmId);
+  const firm = await loadFirmRecipientUsers(firmId);
+  return link ? recipientsWhoSeeCase(firmId, firm, link) : firm;
 }
 
 interface SendArgs {
@@ -260,12 +318,10 @@ export const notify = {
   ): Promise<void> {
     // Resolve recipient user rows: prefer the matter owner, else firm admins.
     // We need user *ids* (for the in-app row) as well as emails.
-    let recipients: Array<{ id: string; email: string }> = [];
-    if (summary.ownerUserId) {
-      const u = await loadUser(summary.ownerUserId);
-      if (u) recipients = [{ id: u.id, email: u.email }];
-    }
-    if (recipients.length === 0) recipients = await loadFirmRecipientUsers(firmId);
+    // 0144: never tell someone about a case hidden from them.
+    const recipients = await resolveCaseRecipients(firmId, summary.ownerUserId, {
+      caseId: summary.caseId, caseLabel: summary.matterTitle,
+    });
 
     const body = summary.changes.join(' · ');
     for (const r of recipients) {
@@ -376,7 +432,7 @@ export const notify = {
     firmId: string,
     info: { caseId: string; matterTitle: string; cnr: string; hearings: number; ownerUserId?: string | null },
   ): Promise<void> {
-    const recipients = await resolveCaseRecipients(firmId, info.ownerUserId);
+    const recipients = await resolveCaseRecipients(firmId, info.ownerUserId, { caseId: info.caseId });
     for (const r of recipients) {
       await notificationsStore.create({
         firmId,
@@ -396,7 +452,7 @@ export const notify = {
     firmId: string,
     info: { caseId: string; matterTitle: string; cnr: string; ownerUserId?: string | null },
   ): Promise<void> {
-    const recipients = await resolveCaseRecipients(firmId, info.ownerUserId);
+    const recipients = await resolveCaseRecipients(firmId, info.ownerUserId, { caseId: info.caseId });
     for (const r of recipients) {
       await notificationsStore.create({
         firmId,
@@ -416,7 +472,7 @@ export const notify = {
     firmId: string,
     info: { filingId: string; caseId: string; matterTitle: string; cnr: string; ownerUserId?: string | null },
   ): Promise<void> {
-    const recipients = await resolveCaseRecipients(firmId, info.ownerUserId);
+    const recipients = await resolveCaseRecipients(firmId, info.ownerUserId, { caseId: info.caseId });
     for (const r of recipients) {
       await notificationsStore.create({
         firmId,
@@ -436,7 +492,7 @@ export const notify = {
     firmId: string,
     info: { filingId: string; matterTitle: string; count: number; ownerUserId?: string | null },
   ): Promise<void> {
-    const recipients = await resolveCaseRecipients(firmId, info.ownerUserId);
+    const recipients = await resolveCaseRecipients(firmId, info.ownerUserId, { caseLabel: info.matterTitle });
     for (const r of recipients) {
       await notificationsStore.create({
         firmId,
@@ -456,7 +512,7 @@ export const notify = {
     firmId: string,
     info: { filingId: string; matterTitle: string; objections: string; ownerUserId?: string | null },
   ): Promise<void> {
-    const recipients = await resolveCaseRecipients(firmId, info.ownerUserId);
+    const recipients = await resolveCaseRecipients(firmId, info.ownerUserId, { caseLabel: info.matterTitle });
     for (const r of recipients) {
       await notificationsStore.create({
         firmId,
@@ -476,7 +532,7 @@ export const notify = {
     firmId: string,
     info: { filingId: string; matterTitle: string; ownerUserId?: string | null },
   ): Promise<void> {
-    const recipients = await resolveCaseRecipients(firmId, info.ownerUserId);
+    const recipients = await resolveCaseRecipients(firmId, info.ownerUserId, { caseLabel: info.matterTitle });
     for (const r of recipients) {
       await notificationsStore.create({
         firmId,
@@ -545,10 +601,14 @@ export const notify = {
    *  owner column, so the firm's people hear about it. */
   async diaryReminder(
     firmId: string,
-    entry: { id: string; caseLabel: string; hearingDate: string; daysUntil: number },
+    entry: { id: string; caseLabel: string; hearingDate: string; daysUntil: number; caseId?: string | null },
   ): Promise<void> {
     const when = entry.daysUntil <= 0 ? 'today' : entry.daysUntil === 1 ? 'tomorrow' : `in ${entry.daysUntil} days`;
-    for (const r of await loadFirmRecipientUsers(firmId)) {
+    // 0144: only people who may see the entry's case.
+    const recipients = await recipientsWhoSeeCase(firmId, await loadFirmRecipientUsers(firmId), {
+      caseId: entry.caseId ?? null, caseLabel: entry.caseLabel,
+    });
+    for (const r of recipients) {
       await notificationsStore.create({
         firmId,
         userId: r.id,
@@ -572,12 +632,10 @@ export const notify = {
       ownerUserId?: string | null;
     },
   ): Promise<void> {
-    let recipients: Array<{ id: string; email: string }> = [];
-    if (reminder.ownerUserId) {
-      const u = await loadUser(reminder.ownerUserId);
-      if (u) recipients = [{ id: u.id, email: u.email }];
-    }
-    if (recipients.length === 0) recipients = await loadFirmRecipientUsers(firmId);
+    // 0144: never remind someone of a hearing on a case hidden from them.
+    const recipients = await resolveCaseRecipients(firmId, reminder.ownerUserId, {
+      caseId: reminder.caseId, caseLabel: reminder.matterTitle,
+    });
 
     const when = reminder.daysUntil <= 0 ? 'today' : reminder.daysUntil === 1 ? 'tomorrow' : `in ${reminder.daysUntil} days`;
     for (const r of recipients) {

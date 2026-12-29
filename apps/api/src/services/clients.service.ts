@@ -2,6 +2,7 @@ import type { Client } from '@lexdraft/types';
 import { db } from '../db/client';
 import { logger } from '../logger';
 import { encryptField, decryptField, hmacEmailLookup } from '../lib/field-crypto';
+import { caseVisible } from './case-access';
 
 interface Row {
   id: string;
@@ -41,10 +42,11 @@ export const clientsService = {
              coalesce(m.open_count, 0) as matters_open
       from clients c
       left join (
-        select client, count(*) as open_count
-        from cases
-        where firm_id = ${firmId}::uuid and status = 'Active' and kind = 'matter' and deleted_at is null
-        group by client
+        select cs.client, count(*) as open_count
+        from cases cs
+        where cs.firm_id = ${firmId}::uuid and cs.status = 'Active' and cs.kind = 'matter' and cs.deleted_at is null
+          and ${caseVisible(sql, 'cs')}
+        group by cs.client
       ) m on m.client = c.name
       where c.firm_id = ${firmId}::uuid
       order by c.name
@@ -61,10 +63,11 @@ export const clientsService = {
              coalesce(m.open_count, 0) as matters_open
       from clients c
       left join (
-        select client, count(*) as open_count
-        from cases
-        where firm_id = ${firmId}::uuid and status = 'Active' and kind = 'matter' and deleted_at is null
-        group by client
+        select cs.client, count(*) as open_count
+        from cases cs
+        where cs.firm_id = ${firmId}::uuid and cs.status = 'Active' and cs.kind = 'matter' and cs.deleted_at is null
+          and ${caseVisible(sql, 'cs')}
+        group by cs.client
       ) m on m.client = c.name
       where c.id = ${id}::uuid and c.firm_id = ${firmId}::uuid
       limit 1
@@ -170,12 +173,13 @@ export const clientsService = {
         where id = ${id}::uuid and firm_id = ${firmId}::uuid
         returning id, name, type, status, last_contact, email, portal_enabled,
           coalesce((
-            select count(*) from cases
-            where firm_id = ${firmId}::uuid
-              and kind = 'matter'
-              and status = 'Active'
-              and deleted_at is null
-              and client = clients.name
+            select count(*) from cases cs
+            where cs.firm_id = ${firmId}::uuid
+              and cs.kind = 'matter'
+              and cs.status = 'Active'
+              and cs.deleted_at is null
+              and cs.client = clients.name
+              and ${caseVisible(tx, 'cs')}
           ), 0) as matters_open
       `;
     });

@@ -46,6 +46,7 @@ import { HttpError } from '../lib/errors';
 import { extractText, SUPPORTED_NOTE_MIME_TYPES } from '../lib/text-extraction';
 import { storage } from './storage.service';
 import { documentsService } from './documents.service';
+import { caseIdVisible, caseVisible, linkedRowVisible } from './case-access';
 import { auditService } from './audit.service';
 import { jobs } from './jobs.service';
 import { aiUsageService } from './ai-usage.service';
@@ -276,7 +277,8 @@ async function assertCaseInFirm(firmId: string, caseId: string): Promise<CaseGat
   const sql = db();
   if (!sql) return { ok: true }; // demo mode — no DB means no check
   const [row] = await sql<{ id: string }[]>`
-    select id from cases where id = ${caseId}::uuid and firm_id = ${firmId}::uuid limit 1
+    select c.id from cases c where c.id = ${caseId}::uuid and c.firm_id = ${firmId}::uuid
+      and ${caseVisible(sql, 'c')} limit 1
   `;
   return { ok: Boolean(row) };
 }
@@ -368,8 +370,9 @@ async function fetchMatterDocumentRow(firmId: string, id: string): Promise<Matte
   const sql = db();
   if (!sql) return null;
   const [row] = await sql<MatterDocumentRow[]>`
-    select * from matter_documents
-    where id = ${id}::uuid and firm_id = ${firmId}::uuid
+    select md.* from matter_documents md
+    where md.id = ${id}::uuid and md.firm_id = ${firmId}::uuid
+      and ${caseIdVisible(sql, 'md.case_id')}
     limit 1
   `;
   return row ?? null;
@@ -726,6 +729,7 @@ export const matterIntelService = {
       from matter_documents md
       left join matter_document_summaries s on s.matter_document_id = md.id
       where md.firm_id = ${firmId}::uuid and md.case_id = ${caseId}::uuid
+        and ${caseIdVisible(sql, 'md.case_id')}
       order by md.ingested_at desc
     `;
     return rows.map((r) => {
@@ -882,9 +886,10 @@ export const matterIntelService = {
       file_mime: string | null;
       file_size: string | number | null;
     }[]>`
-      select id, case_id, storage_key, file_name, file_mime, file_size
-      from documents
-      where id = ${input.documentId}::uuid and firm_id = ${input.firmId}::uuid and deleted_at is null
+      select d.id, d.case_id, d.storage_key, d.file_name, d.file_mime, d.file_size
+      from documents d
+      where d.id = ${input.documentId}::uuid and d.firm_id = ${input.firmId}::uuid and d.deleted_at is null
+        and ${linkedRowVisible(sql, { caseIdCol: 'd.case_id', labelCol: 'd.case_label', firmCol: 'd.firm_id' })}
       limit 1
     `;
     if (!src) throw new Error('Source document not found in this firm.');
@@ -1027,8 +1032,9 @@ export const matterIntelService = {
     const sql = db();
     if (!sql) return null;
     const [row] = await sql<BriefRow[]>`
-      select * from matter_briefs
-      where firm_id = ${firmId}::uuid and case_id = ${caseId}::uuid and superseded_at is null
+      select b.* from matter_briefs b
+      where b.firm_id = ${firmId}::uuid and b.case_id = ${caseId}::uuid and b.superseded_at is null
+        and ${caseIdVisible(sql, 'b.case_id')}
       limit 1
     `;
     return row ? toBrief(row) : null;
@@ -1050,8 +1056,9 @@ export const matterIntelService = {
     }>>`
       select id, case_id, matter_document_id, event_date, event_text,
              source_file_name, generated_at
-      from matter_facts
-      where firm_id = ${firmId}::uuid and case_id = ${caseId}::uuid
+      from matter_facts f
+      where f.firm_id = ${firmId}::uuid and f.case_id = ${caseId}::uuid
+        and ${caseIdVisible(sql, 'f.case_id')}
       order by event_date asc nulls last, generated_at asc
     `;
     return rows.map((r) => ({
@@ -1141,9 +1148,10 @@ export const matterIntelService = {
     const sql = db();
     if (!sql) return;
     const [row] = await sql<{ storage_ref: string | null; source_type: MatterDocumentSource }[]>`
-      delete from matter_documents
-      where id = ${input.id}::uuid and firm_id = ${input.firmId}::uuid
-      returning storage_ref, source_type
+      delete from matter_documents md
+      where md.id = ${input.id}::uuid and md.firm_id = ${input.firmId}::uuid
+        and ${caseIdVisible(sql, 'md.case_id')}
+      returning md.storage_ref, md.source_type
     `;
     if (!row) return;
     // Only delete the blob if we own it (source_type='upload'). For pulled

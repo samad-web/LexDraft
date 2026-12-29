@@ -5,6 +5,7 @@ import { BadRequestError, ConflictError, ForbiddenError, NotFoundError } from '.
 import { logger } from '../logger';
 import { notificationsStore } from './notifications.service';
 import { initialsOf, notifyAssigned, requireMember } from './team-work.service';
+import { linkedRowVisible } from './case-access';
 
 interface TaskRow {
   id: string;
@@ -139,6 +140,7 @@ async function selectTasks(firmId: string, taskId?: string): Promise<TaskRow[]> 
     left join users au on au.id::text = to_jsonb(t) ->> 'assignee_user_id'
     left join users cu on cu.id::text = to_jsonb(t) ->> 'created_by_user_id'
     where t.firm_id = ${firmId}::uuid ${taskId ? sql`and t.id::text = ${taskId}` : sql``}
+      and ${linkedRowVisible(sql, { caseIdCol: 't.case_id', labelCol: 't.case_label', firmCol: 't.firm_id' })}
     order by t.created_at
   `;
 }
@@ -156,6 +158,7 @@ async function loadReviewRow(taskId: string, firmId: string): Promise<ReviewRow 
     select t.id, t.title, t.column_name, t.assignee_user_id, t.created_by_user_id, cu.name as created_by_name
     from tasks t left join users cu on cu.id = t.created_by_user_id
     where t.id::text = ${taskId} and t.firm_id = ${firmId}::uuid
+      and ${linkedRowVisible(sql, { caseIdCol: 't.case_id', labelCol: 't.case_label', firmCol: 't.firm_id' })}
     limit 1`;
   return row;
 }
@@ -436,6 +439,8 @@ export const tasksService = {
   async history(taskId: string, firmId: string | null): Promise<TaskEvent[]> {
     const sql = db();
     if (!sql || !firmId) return [];
+    // A task on a case the viewer can't see has no history for them (case access, 0144).
+    if (!(await loadReviewRow(taskId, firmId))) return [];
     const rows = await sql<EventRow[]>`
       select e.id, e.kind, e.note, e.actor_user_id,
              coalesce(u.name, nullif(e.actor_name, ''), 'Someone') as actor_name,
@@ -447,8 +452,9 @@ export const tasksService = {
     const docs = new Map<string, { name: string; hasFile: boolean; inBin: boolean }>();
     if (allIds.length > 0) {
       const found = await sql<Array<{ id: string; name: string; has_file: boolean; in_bin: boolean }>>`
-        select id, name, (storage_key is not null) as has_file, (deleted_at is not null) as in_bin
-        from documents where firm_id = ${firmId}::uuid and id::text = any(${allIds}::text[])`;
+        select d.id, d.name, (d.storage_key is not null) as has_file, (d.deleted_at is not null) as in_bin
+        from documents d where d.firm_id = ${firmId}::uuid and d.id::text = any(${allIds}::text[])
+          and ${linkedRowVisible(sql, { caseIdCol: 'd.case_id', labelCol: 'd.case_label', firmCol: 'd.firm_id' })}`;
       for (const d of found) docs.set(d.id, { name: d.name, hasFile: !!d.has_file, inBin: !!d.in_bin });
     }
     return rows.map((r) => ({

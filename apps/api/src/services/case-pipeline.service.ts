@@ -22,6 +22,7 @@ import type {
   ApplicationStatus,
 } from '@lexdraft/types';
 import { db } from '../db/client';
+import { caseIdVisible, caseVisible } from './case-access';
 
 type DbHandle = NonNullable<ReturnType<typeof db>>;
 
@@ -417,13 +418,14 @@ export const pipelineGraph = {
     const sql = db();
     if (!sql) return null;
     const rows = await sql<NodeRow[]>`
-      update case_pipeline_nodes set
+      update case_pipeline_nodes pn set
         label          = coalesce(${patch.label ?? null}, label),
         pos_x          = coalesce(${patch.x ?? null}, pos_x),
         pos_y          = coalesce(${patch.y ?? null}, pos_y),
         application_id = ${patch.applicationId !== undefined ? sql`${patch.applicationId}::uuid` : sql`application_id`},
         updated_at     = now()
       where id::text = ${nodeId} and firm_id = ${firmId}::uuid
+        and ${caseIdVisible(sql, 'pn.case_id')}
       returning id, case_id, label, status, pos_x, pos_y, position, application_id
     `;
     return rows[0] ? nodeFromRow(rows[0]) : null;
@@ -433,9 +435,10 @@ export const pipelineGraph = {
     const sql = db();
     if (!sql) return false;
     const rows = await sql<Array<{ id: string }>>`
-      delete from case_pipeline_nodes
-      where id::text = ${nodeId} and firm_id = ${firmId}::uuid
-      returning id
+      delete from case_pipeline_nodes pn
+      where pn.id::text = ${nodeId} and pn.firm_id = ${firmId}::uuid
+        and ${caseIdVisible(sql, 'pn.case_id')}
+      returning pn.id
     `;
     return rows.length > 0;
   },
@@ -464,8 +467,9 @@ export const pipelineGraph = {
     const sql = db();
     if (!sql) return null;
     const rows = await sql<EdgeRow[]>`
-      update case_pipeline_edges set condition_label = ${conditionLabel}
+      update case_pipeline_edges pe set condition_label = ${conditionLabel}
       where id::text = ${edgeId} and firm_id = ${firmId}::uuid
+        and ${caseIdVisible(sql, 'pe.case_id')}
       returning id, case_id, from_node_id, to_node_id, condition_label
     `;
     return rows[0] ? edgeFromRow(rows[0]) : null;
@@ -475,9 +479,10 @@ export const pipelineGraph = {
     const sql = db();
     if (!sql) return false;
     const rows = await sql<Array<{ id: string }>>`
-      delete from case_pipeline_edges
-      where id::text = ${edgeId} and firm_id = ${firmId}::uuid
-      returning id
+      delete from case_pipeline_edges pe
+      where pe.id::text = ${edgeId} and pe.firm_id = ${firmId}::uuid
+        and ${caseIdVisible(sql, 'pe.case_id')}
+      returning pe.id
     `;
     return rows.length > 0;
   },
@@ -495,6 +500,7 @@ export const pipelineGraph = {
       from case_pipeline_nodes n
       join cases c on c.id = n.case_id
       where n.id::text = ${input.nodeId} and n.firm_id = ${input.firmId}::uuid
+        and ${caseVisible(sql, 'c')}
       limit 1
     `;
     if (!row) return null;

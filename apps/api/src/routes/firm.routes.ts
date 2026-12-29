@@ -5,7 +5,9 @@ import { firmAdminService } from '../services/firm-admin.service';
 import { assignmentsService } from '../services/assignments.service';
 import { auditService } from '../services/audit.service';
 import { firmIdForUser } from '../services/tenant';
-import { requireFeature } from '../services/permissions.service';
+import { requireFeature, userCan } from '../services/permissions.service';
+import { caseVisibilitySettings } from '../services/case-people.service';
+import { withAudit } from '../middleware/audit';
 import { firmStageAdmin } from '../services/case-pipeline.service';
 import { validate, idParam } from '../middleware/validate';
 import { requireMemberAdmin } from '../middleware/requireMemberAdmin';
@@ -40,6 +42,39 @@ firmRouter.get('/teammates', async (req, res, next) => {
     next(err);
   }
 });
+
+// ---- /firm/case-visibility (migration 0144) -------------------------------
+// "Advocates see only their own cases". Anyone in the firm can read it (the
+// web app explains why a case list is short); only admins change it.
+const CaseVisibilityInput = z.object({ ownCasesOnly: z.boolean() });
+
+firmRouter.get('/case-visibility', async (req, res, next) => {
+  try {
+    const firmId = await firmIdForUser(req.user?.id);
+    const [setting, canManage] = await Promise.all([
+      caseVisibilitySettings.get(firmId),
+      userCan(req.user!.id, 'matter.private'),
+    ]);
+    res.json({ ...setting, canManage });
+  } catch (err) {
+    next(err);
+  }
+});
+
+firmRouter.put(
+  '/case-visibility',
+  requireFeature('matter.private'),
+  validate({ body: CaseVisibilityInput }),
+  withAudit({ action: 'firm.case_visibility.set', targetType: 'firm', targetId: () => null }),
+  async (req, res, next) => {
+    try {
+      const firmId = await firmIdForUser(req.user?.id);
+      res.json({ ...(await caseVisibilitySettings.set(firmId, req.body.ownCasesOnly)), canManage: true });
+    } catch (err) {
+      next(err);
+    }
+  },
+);
 
 // ---- /firm/team (team-work.md) -------------------------------------------
 // Each active member's live workload for the Team page: lead cases, hearings

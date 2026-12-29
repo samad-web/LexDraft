@@ -1,5 +1,6 @@
 import { db } from '../db/client';
 import { BadRequestError, NotFoundError } from '../lib/errors';
+import { caseVisible } from './case-access';
 import type {
   CaseFact,
   FilingAct,
@@ -31,8 +32,9 @@ function need(): Sql {
 
 async function assertCase(sql: Sql, caseId: string, firmId: string): Promise<{ id: string; title: string }> {
   const rows = await sql<Array<{ id: string; title: string }>>`
-    select id, title from cases
-    where id::text = ${caseId} and firm_id = ${firmId}::uuid and deleted_at is null
+    select c.id, c.title from cases c
+    where c.id::text = ${caseId} and c.firm_id = ${firmId}::uuid and c.deleted_at is null
+      and ${caseVisible(sql, 'c')}
     limit 1
   `;
   if (!rows[0]) throw new NotFoundError('Case not found');

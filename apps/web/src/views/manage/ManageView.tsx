@@ -8,15 +8,17 @@ import { ManageInvitationsPanel } from './ManageInvitationsPanel';
 import { ManageRolesPanel } from './ManageRolesPanel';
 import { ManagePracticeGroupsPanel } from './ManagePracticeGroupsPanel';
 import { ManageAuditPanel } from './ManageAuditPanel';
+import { ManageCaseVisibilityPanel } from './ManageCaseVisibilityPanel';
 import { useUrlTab } from '@/hooks/useUrlTab';
 
-type TabId = 'users' | 'roles' | 'groups' | 'invitations' | 'audit';
+type TabId = 'users' | 'roles' | 'groups' | 'invitations' | 'visibility' | 'audit';
 
 const TABS: ReadonlyArray<{ id: TabId; label: string }> = [
   { id: 'users',       label: 'Users' },
   { id: 'roles',       label: 'Roles' },
   { id: 'groups',      label: 'Practice groups' },
   { id: 'invitations', label: 'Invitations' },
+  { id: 'visibility',  label: 'Case visibility' },
   { id: 'audit',       label: 'Audit' },
 ];
 const TAB_IDS: readonly TabId[] = TABS.map((t) => t.id);
@@ -42,7 +44,10 @@ export function ManageView() {
   }
 
   const canSeeAudit = granted.includes('admin.audit');
-  const visibleTabs = TABS.filter((t) => t.id !== 'audit' || canSeeAudit);
+  // Case visibility (migration 0144): admins with matter.private.
+  const canSetVisibility = granted.includes('matter.private');
+  const visibleTabs = TABS.filter((t) =>
+    (t.id !== 'audit' || canSeeAudit) && (t.id !== 'visibility' || canSetVisibility));
 
   return (
     <div className="col stagger fm-view fm-manage">
@@ -63,6 +68,7 @@ export function ManageView() {
         {tab === 'roles'       && <ManageRolesPanel />}
         {tab === 'groups'      && <ManagePracticeGroupsPanel />}
         {tab === 'invitations' && <ManageInvitationsPanel />}
+        {tab === 'visibility'  && canSetVisibility && <ManageCaseVisibilityPanel />}
         {tab === 'audit'       && canSeeAudit && <ManageAuditPanel />}
       </div>
     </div>

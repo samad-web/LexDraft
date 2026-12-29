@@ -1,10 +1,11 @@
+import { bindViewer } from '../services/case-access';
 import { Router, raw } from 'express';
 import { z } from 'zod';
 import crypto from 'node:crypto';
 import type { DocumentRecord, SavedDraft } from '@lexdraft/types';
 import { documentPreviewPdf, ImportError } from '../services/imported-documents.service';
 import { reviewsService } from '../services/reviews.service';
-import { BIN_DAYS, documentsService } from '../services/documents.service';
+import { BIN_DAYS, caseHiddenFromViewer, documentsService } from '../services/documents.service';
 import { draftsService } from '../services/drafts.service';
 import { firmIdForUser } from '../services/tenant';
 import { storage } from '../services/storage.service';
@@ -221,6 +222,11 @@ documentsRouter.post(
       const firmId = await firmIdForUser(req.user?.id);
       if (req.body.fileSize) await storageUsageService.assertRoom(firmId, req.body.fileSize);
       const { fromDraftId, ...body } = req.body as z.infer<typeof DocInput>;
+      // 0144: filing under a case the caller can't see answers as if it didn't exist.
+      if (await caseHiddenFromViewer(firmId, body.caseId)) {
+        res.status(404).json({ error: 'Case not found' });
+        return;
+      }
       // Who made it is the signed-in user; what it is a copy of is only set by the server.
       const input = { ...body, createdBy: req.user?.id ?? null, parentDocumentId: null, parentDraftId: null };
       if (fromDraftId && firmId && req.user?.id) {
@@ -255,6 +261,7 @@ documentsRouter.post(
   '/protect-pdf',
   requireFeature('shared.documents'),
   raw({ type: 'application/pdf', limit: MAX_PDF_BYTES }),
+  bindViewer, // the body parser resumes outside the request's viewer context
   async (req, res, next) => {
     try {
       if (!Buffer.isBuffer(req.body)) {
@@ -332,6 +339,11 @@ documentsRouter.patch(
   async (req, res, next) => {
     try {
       const firmId = await firmIdForUser(req.user?.id);
+      // 0144: moving a document onto a case the caller can't see: 404.
+      if (await caseHiddenFromViewer(firmId, (req.body as z.infer<typeof DocPatchInput>).caseId)) {
+        res.status(404).json({ error: 'Case not found' });
+        return;
+      }
       const updated = await documentsService.update(strParam(req.params['id']), firmId, req.body);
       if (!updated) {
         res.status(404).json({ error: 'Document not found' });

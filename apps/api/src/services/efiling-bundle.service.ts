@@ -4,6 +4,7 @@ import { BadRequestError, NotFoundError } from '../lib/errors';
 import { EFILING_MAX_UPLOAD_BYTES } from '../lib/efiling/readiness';
 import { logger } from '../logger';
 import { documentsService } from './documents.service';
+import { caseIdVisible } from './case-access';
 import { recordFilingEvent } from './efiling-filings.service';
 import { storage } from './storage.service';
 
@@ -176,7 +177,8 @@ export const efilingBundleService = {
     const sql = db();
     if (!sql) throw new BadRequestError('eFiling requires DATABASE_URL to be configured');
     const [filing] = await sql<Array<{ id: string; title: string; status: string }>>`
-      select id, title, status from efiling_filings where id::text = ${filingId} and firm_id = ${firmId}::uuid
+      select f.id, f.title, f.status from efiling_filings f where f.id::text = ${filingId} and f.firm_id = ${firmId}::uuid
+        and ${caseIdVisible(sql, 'f.case_id')}
     `;
     if (!filing) throw new NotFoundError('Filing not found');
     const docs = await sql<Array<{ id: string; label: string; source_kind: 'draft_render' | 'document'; source_id: string }>>`
@@ -222,7 +224,8 @@ export const efilingBundleService = {
     const sql = db();
     if (!sql) throw new BadRequestError('eFiling requires DATABASE_URL to be configured');
     const [f] = await sql<Array<{ bundle_key: string | null; efiling_no: string | null; title: string }>>`
-      select bundle_key, efiling_no, title from efiling_filings where id::text = ${filingId} and firm_id = ${firmId}::uuid
+      select f.bundle_key, f.efiling_no, f.title from efiling_filings f where f.id::text = ${filingId} and f.firm_id = ${firmId}::uuid
+        and ${caseIdVisible(sql, 'f.case_id')}
     `;
     if (!f) throw new NotFoundError('Filing not found');
     if (!f.bundle_key) throw new NotFoundError('No bundle has been built for this filing yet.');
