@@ -107,12 +107,11 @@ export function NotificationPanel({
             </div>
           </div>
           <button
-            className="btn btn-sm btn-ghost mono"
-            style={{ fontSize: 10, letterSpacing: '0.12em' }}
+            className="btn btn-sm btn-ghost"
             onClick={markAllRead}
             disabled={unreadCount === 0}
           >
-            MARK ALL READ
+            Mark all read
           </button>
         </div>
         <NotifyPrompt variant="row" />
@@ -224,11 +223,8 @@ export function NotificationPanel({
                   className="row"
                   style={{ marginTop: 6, justifyContent: 'space-between' }}
                 >
-                  <span
-                    className="mono"
-                    style={{ fontSize: 10, color: 'var(--text-tertiary)', letterSpacing: '0.1em' }}
-                  >
-                    {formatRelativeTime(n.createdAt).toUpperCase()}
+                  <span style={{ fontSize: 11, color: 'var(--text-tertiary)' }}>
+                    {formatRelativeTime(n.createdAt)}
                   </span>
                   <button
                     type="button"

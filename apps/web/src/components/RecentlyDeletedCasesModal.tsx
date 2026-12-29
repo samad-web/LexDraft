@@ -2,6 +2,7 @@ import { Icon, EmptyState } from '@lexdraft/ui';
 import { useDeletedCases, useRestoreCase } from '@/hooks/useCases';
 import { useUIStore } from '@/store/ui';
 import { Modal } from './Modal';
+import { shownCnr } from '@/lib/cnr';
 
 interface Props {
   open: boolean;
@@ -59,7 +60,7 @@ export function RecentlyDeletedCasesModal({ open, onClose }: Props) {
               <div className="cs-trash-main">
                 <div className="cs-trash-title">{c.title}</div>
                 <div className="cs-trash-meta">
-                  <span className="cs-code">{c.cnr}</span> · {c.court || 'court not set'} · {c.client}
+                  {shownCnr(c.cnr) && <><span className="cs-code">{shownCnr(c.cnr)}</span> · </>}{c.court || 'court not set'} · {c.client}
                 </div>
               </div>
               <span className="cs-trash-left" title="Days until permanent deletion">

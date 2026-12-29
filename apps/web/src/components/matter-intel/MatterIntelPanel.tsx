@@ -214,7 +214,7 @@ function DocumentsPane({ caseId, documents, isLoading, selectedDocId, onSelect }
         <Icon name="upload" size={18} />
         <div>
           <div className="body-sm" style={{ fontWeight: 500 }}>
-            {upload.isPending ? 'Uploading…' : 'Drop PDFs, DOCX, TXT, or MD here'}
+            {upload.isPending ? 'Uploading…' : 'Add PDF, Word, text or Markdown files'}
           </div>
           <div className="ai-field-meta">
             Up to 25 MB each · multiple files supported
@@ -955,7 +955,7 @@ function ThreadSwitcher({
           onClick={() => onChange(t.id)}
           title={t.title ?? new Date(t.createdAt).toLocaleString()}
         >
-          {t.title || `Thread · ${new Date(t.createdAt).toLocaleDateString()}`}
+          {t.title || `Thread · ${new Date(t.createdAt).toLocaleDateString('en-IN')}`}
         </button>
       ))}
     </div>
@@ -1136,7 +1136,8 @@ function ChatStream({
           disabled={Boolean(streaming)}
         />
         <div className="row" style={{ marginTop: 8 }}>
-          <span className="ai-field-meta">
+          {/* Keyboard shortcut: not shown in the iPhone app (ios-screens.css). */}
+          <span className="ai-field-meta keyhint">
             ⌘/Ctrl+Enter to send
           </span>
           <span className="spacer" />

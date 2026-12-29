@@ -1131,3 +1131,32 @@ html.ios-app[data-ui] .ct-date-wd,
 html.ios-app[data-ui] .ct-date-mo,
 html.ios-app[data-ui] .ct-kpi-label,
 html.ios-app[data-ui] .ai-sec-act { font-size: 11px; }
+
+/* =================================================================
+   round 3 screens (iPhone check 2026-12-30, run 52596870764)
+   ================================================================= */
+/* Segmented controls: labels stay on one line ("This week", "By matter type"). */
+html.ios-app .ct-seg button,
+html.ios-app[data-ui='chambers'] .ct-seg button { white-space: nowrap; flex: 1 1 auto; padding: 0 10px; }
+/* Filter chips never break inside ("Critical (≤7d)"). */
+html.ios-app .chip { white-space: nowrap; }
+/* Cases: the type chips get the full row; the sort sits on the next line at
+   the right, instead of chips sliding under "By next date". */
+html.ios-app .cs-toolbar .cs-chips { flex: 1 1 100%; }
+html.ios-app .cs-toolbar .cs-sort { margin-left: auto; }
+/* Insights KPIs: a two-column grid, not a sideways strip cut at the edge. */
+html.ios-app .fm-kpis,
+html.ios-app[data-ui='chambers'] .fm-kpis {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  overflow: visible;
+  margin: 0;
+  padding: 0;
+  gap: 10px;
+}
+html.ios-app .fm-kpis > *,
+html.ios-app[data-ui='chambers'] .fm-kpis > * { flex: none; min-width: 0; }
+html.ios-app[data-ui='chambers'] .fm-kpi { padding: 14px; }
+html.ios-app[data-ui='chambers'] .fm-kpi-value { font-size: 28px; }
+/* Keyboard-shortcut hints are for desktops. */
+html.ios-app .keyhint { display: none; }

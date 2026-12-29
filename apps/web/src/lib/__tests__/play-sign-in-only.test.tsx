@@ -216,7 +216,7 @@ describe('audit: other surfaces reachable in the app', () => {
     env.native = true;
     expect(statusLine(pending)).toBe('Advocate · Your plan isn’t active.');
     expect(statusLine(pastDue)).toBe('Advocate · Your plan isn’t active.');
-    expect(daysLeftNote(cancelled)).toBe('—');
+    expect(daysLeftNote(cancelled)).toBe(''); // no date: the column is hidden in the app
     env.native = false;
     expect(statusLine(pending)).toContain('Pay below');
     expect(statusLine(pastDue)).toContain('Update your payment');
@@ -227,9 +227,11 @@ describe('audit: other surfaces reachable in the app', () => {
     const b = src('views/BillingView.tsx');
     expect(b).toContain('{!native && <BriefPacks ');
     expect(b).toContain('{data.canManage && !native && <SubscriptionInvoices />}');
-    expect(b).toContain("{!native && <div className=\"cm-current-note\">UPI, cards and netbanking via Razorpay</div>}");
+    // The whole Billing column (cycle + Razorpay) is web-only (iPhone check 2026-12-30).
+    expect(b).toMatch(/\{!native && \(\s*<div>\s*<div className="cm-label">Billing<\/div>[\s\S]*?UPI, cards and netbanking via Razorpay/);
     expect(b).toMatch(/\{!native && \(<>\s+<div className="cm-plans-head">/);
-    expect(b).toContain("(native ? 'Ends' : 'Pay by')");
+    expect(b).toContain("return native ? 'Ends' : 'Pay by';");
+    expect(b).toContain("return native ? 'Active until' : 'Paid until';");
   });
 
   it('AC19: credit meter with no credits does not mention paying in the app', () => {

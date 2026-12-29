@@ -9,7 +9,28 @@ function shortDate(iso: string): string {
 const fmt = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(1).replace(/\.0$/, '').replace('.5', '½').replace(/^0½$/, '½'));
 
 /**
- * "42 credits left · 33 of 75 used this month · resets 1 Dec", with a notice
+ * The meter line, adding up on its face (iPhone check 2026-12-30: "190 credits
+ * left · 10 of 150 used this month" hid the 50 Brief Pack credits):
+ *   no extra credits  "140 credits left · 10 of 150 used this month · resets 1 Jan"
+ *   with extra        "190 credits left (140 of this month's 150 + 50 extra) · resets 1 Jan"
+ *   compact           "190 credits left · 10 used this month"
+ */
+export function creditMeterLabel(
+  d: { balance: number; allowance: number; usedThisCycle: number; topup: number; resetsAt: string | null },
+  compact = false,
+): string {
+  const left = `${fmt(d.balance)} credit${d.balance === 1 ? '' : 's'} left`;
+  if (compact) return `${left} · ${fmt(d.usedThisCycle)} used this month`;
+  const reset = d.resetsAt ? ` · resets ${shortDate(d.resetsAt)}` : '';
+  if (d.topup > 0) {
+    const monthLeft = Math.max(0, d.allowance - d.usedThisCycle);
+    return `${left} (${fmt(monthLeft)} of this month’s ${fmt(d.allowance)} + ${fmt(d.topup)} extra)${reset}`;
+  }
+  return `${left} · ${fmt(d.usedThisCycle)} of ${fmt(d.allowance)} used this month${reset}`;
+}
+
+/**
+ * The credit meter, with a notice
  * at 80% and at 100% of the month's credits. Advocates only ever see credits.
  * Shown on the plan page and in the composer, including in the Android app
  * (it has no buy buttons, so the notice never says "upgrade" there).
@@ -26,8 +47,7 @@ export function CreditMeter({ compact = false }: { compact?: boolean }) {
     );
   }
   const usedPct = data.allowance > 0 ? Math.min(100, Math.round((data.usedThisCycle / data.allowance) * 100)) : 100;
-  const reset = data.resetsAt ? ` · resets ${shortDate(data.resetsAt)}` : '';
-  const label = `${fmt(data.balance)} credit${data.balance === 1 ? '' : 's'} left · ${fmt(data.usedThisCycle)} of ${fmt(data.allowance)} used this month${reset}`;
+  const label = creditMeterLabel(data, compact);
   return (
     <div className={`cm-meter${compact ? ' cm-meter--compact' : ''}`}>
       <div className="cm-meter-row">

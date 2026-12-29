@@ -224,11 +224,14 @@ export function Combobox({
                   }}
                   style={{ padding: '8px 12px' }}
                 >
-                  <span style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                  {/* The title has priority; the hint (e.g. the court) takes at most
+                      45% and cuts with "…" (phones showed "AB…" next to a full
+                      court name in a code font, iPhone check 2026-12-30). */}
+                  <span className="combobox-option-label" style={{ flex: '1 1 auto', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                     {opt.label ?? opt.value}
                   </span>
                   {opt.hint && (
-                    <span className="mono" style={{ fontSize: 11, color: 'var(--text-tertiary)', marginLeft: 8 }}>
+                    <span className="combobox-option-hint" style={{ flex: '0 1 auto', maxWidth: '45%', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontSize: 12, color: 'var(--text-tertiary)', marginLeft: 8 }}>
                       {opt.hint}
                     </span>
                   )}

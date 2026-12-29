@@ -49,7 +49,8 @@ export function Pagination(props: PaginationProps) {
           {total === 0 ? '0 results' : `Showing ${start}-${end} of ${total}`}
         </span>
       )}
-      <div role="group" style={{ display: 'flex', gap: 4, alignItems: 'center' }}>
+      {/* Wraps on a phone instead of pushing "Next" off the card (iPhone check 2026-12-30). */}
+      <div role="group" className="pagination-pages" style={{ display: 'flex', gap: 4, alignItems: 'center', flexWrap: 'wrap', minWidth: 0 }}>
         <button
           type="button"
           className="btn btn-sm"

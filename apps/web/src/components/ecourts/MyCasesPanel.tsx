@@ -8,6 +8,7 @@ import { linkStatusDisplay } from './linkStatus';
 import { L, useEcourtsT } from '@/hooks/useEcourtsLabels';
 import { MyCasesImportExport } from './MyCasesImportExport';
 import { AnchoredMenu, SectionBar, TextSearchBox } from './app/AppUi';
+import { shownCnr } from '@/lib/cnr';
 
 // "My Cases" laid out like the eCourts app: a toolbar with [My Cases ▾]
 // (Date wise / District wise), the calendar with today's count, and refresh;
@@ -150,7 +151,7 @@ function CaseRows({ cases }: { cases: CaseListItem[] }) {
                   {c.title ? <em className="case-name">{c.title}</em> : <span className="muted">Awaiting eCourts details</span>}
                   {c.court ? <div className="body-sm muted">{c.court}</div> : null}
                 </td>
-                <td className="mono">{c.cnr}</td>
+                <td className="mono">{shownCnr(c.cnr)}</td>
                 <td>{c.stage || '—'}</td>
                 <td><span className={`badge ${d.badge}`}>{d.label.toUpperCase()}</span></td>
               </tr>

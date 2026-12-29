@@ -14,6 +14,7 @@ import { usePagination } from '@/hooks/usePagination';
 import { PageHeader, PageSearch } from '@/components/PageHeader';
 import { useAlert, useConfirm } from '@/components/ConfirmDialog';
 import { useUIStore } from '@/store/ui';
+import { shownCnr } from '@/lib/cnr';
 
 interface ClientRow extends Client {
   initials: string;
@@ -447,7 +448,7 @@ function ClientMattersPanel(props: {
           >
             <div style={{ minWidth: 0 }}>
               <div className="cm-matter-title">{m.title}</div>
-              <div className="mono cm-matter-cnr">{m.cnr}</div>
+              {shownCnr(m.cnr) && <div className="mono cm-matter-cnr">{shownCnr(m.cnr)}</div>}
             </div>
             <div className="cm-ellipsis cm-muted-cell">{m.court || '—'}</div>
             <div className="cm-ellipsis cm-muted-cell clients-cell-hide-tablet">{m.stage || '—'}</div>
