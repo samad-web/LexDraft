@@ -393,12 +393,22 @@ export function renderShell(indexHtml, { path, title, description }) {
 
 /** A few pages of the same kind (the next ones, so links spread evenly) + the libraries.
  * Statute sections list the closest sections of their own Act instead. */
+/** Guides and formats whose text links to this guide or format, newest first, at most 3. So a page on
+ * divorce petitions points back to the guide on the grounds for divorce without a hand-kept list. */
+const isGuide = (p) => p.kind === 'guide' || p.kind === 'format';
+const linkBacks = (page, others) =>
+  isGuide(page)
+    ? others
+        .filter((p) => isGuide(p) && p.slug !== page.slug && p.body.includes(`href="/${page.slug}"`) && !page.body.includes(`href="/${p.slug}"`))
+        .sort((a, b) => (b.published ?? '').localeCompare(a.published ?? '') || a.slug.localeCompare(b.slug))
+        .slice(0, 3)
+    : [];
 function relatedHtml(page, others) {
   const same = others.filter((p) => p.kind === page.kind);
   const at = same.findIndex((p) => p.slug > page.slug);
   const next = page.kind === 'section'
     ? nearestSections(page, others)
-    : [...same.slice(Math.max(at, 0)), ...same.slice(0, Math.max(at, 0))].slice(0, 5); // 5 + 3 libraries + 2 hubs = 10
+    : [...new Set([...linkBacks(page, others), ...same.slice(Math.max(at, 0)), ...same.slice(0, Math.max(at, 0))])].slice(0, 5); // 5 + 3 libraries + 2 hubs = 10
   // Libraries: formats and guides everywhere; a statute index (BNS, BNSS ...) only on its own Act's pages.
   const hubs = others.filter(
     (p) => (p.kind === 'library' && (!p.listAct || p.listAct === page.act)) || p.slug === 'why-difai' || p.slug === 'pricing',
