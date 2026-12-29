@@ -86,6 +86,7 @@ export function useNativePush(userId: string | undefined): void {
         const { PushNotifications } = await import('@capacitor/push-notifications');
         const platform = nativePlatform();
         const reg = await PushNotifications.addListener('registration', (t) => {
+          rememberNativePushToken(t.value);
           void api.post('/notifications/push/native', { token: t.value, platform }).catch(() => undefined);
         });
         const tap = await PushNotifications.addListener('pushNotificationActionPerformed', (a) => {
@@ -206,4 +207,19 @@ export function useNativePushStatus() {
   }, []);
 
   return { state, busy, enable, sendTest, platform: nativePlatform() };
+}
+
+
+const TOKEN_KEY = 'difai-native-push-token';
+/** The phone's push token, kept so sign-out can remove it from the server. */
+export function rememberNativePushToken(token: string): void {
+  try { localStorage.setItem(TOKEN_KEY, token); } catch { /* storage off: sign-out can't unregister */ }
+}
+/** Sign-out (useSignOut): stop this phone getting the account's notices.
+ *  Must run while the session is still valid. Never throws. */
+export async function forgetNativePushToken(): Promise<void> {
+  let token: string | null = null;
+  try { token = localStorage.getItem(TOKEN_KEY); localStorage.removeItem(TOKEN_KEY); } catch { /* ignore */ }
+  if (!token) return;
+  await api.post('/notifications/push/native/remove', { token }).catch(() => undefined);
 }

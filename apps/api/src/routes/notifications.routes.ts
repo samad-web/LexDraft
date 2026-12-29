@@ -115,6 +115,17 @@ notificationsRouter.post('/push/native', validate({ body: NativeToken }), async 
   }
 });
 
+// Sign-out in the apps: the phone stops getting this account's notices
+// (only the signed-in user's own token row is removed).
+notificationsRouter.post('/push/native/remove', validate({ body: NativeToken.pick({ token: true }) }), async (req, res, next) => {
+  try {
+    await pushService.unsubscribe(req.user!.id, req.body.token);
+    res.status(204).end();
+  } catch (err) {
+    next(err);
+  }
+});
+
 // "Send test notification" (Settings): pushes one notice to every device of
 // the signed-in user, with what is registered and which senders the server
 // has keys for, so a 0 can be explained. Own devices only; 5 per 15 min.

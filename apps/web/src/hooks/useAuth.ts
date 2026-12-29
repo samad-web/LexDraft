@@ -1,3 +1,4 @@
+import { forgetNativePushToken } from './useNativePush';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import type { AuthResponse, SignInRequest, SignUpRequest } from '@lexdraft/types';
 import { api } from '@/lib/api';
@@ -303,6 +304,8 @@ export function useSignOut() {
     const { pending, failed } = useOutbox.getState();
     const warning = unsentWarning(pending + failed);
     if (warning && !(await confirm(warning))) return;
+    // Unregister this phone's push token while the session still works.
+    await forgetNativePushToken();
     void api.post('/auth/sign-out').catch(() => undefined);
     qc.clear();
     clear();
