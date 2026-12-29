@@ -173,6 +173,15 @@ export function useResetPassword() {
   return useMutation({ mutationFn: (id: string) => adminApi.resetUserPassword(id) });
 }
 
+/** Clear a user's two-step login (lost phone + backup codes). Audit-logged. */
+export function useResetMfa() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => adminApi.resetUserMfa(id),
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ['admin', 'users'] }); },
+  });
+}
+
 export function useCreateTemplate() {
   const qc = useQueryClient();
   return useMutation({

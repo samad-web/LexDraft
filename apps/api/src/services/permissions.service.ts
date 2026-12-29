@@ -17,6 +17,7 @@ import { db } from '../db/client';
 import { authService } from './auth.service';
 import { cacheBroadcaster } from './cache-broadcaster';
 import { FREE_PLAN_SWITCHES, FREE_PLAN_SWITCH_FEATURES, type FreePlanSwitch } from '../lib/free-plan';
+import { adminMfaRefusal } from './mfa-policy.service';
 
 interface ResolverRow {
   user_id: string;
@@ -121,6 +122,8 @@ const FIRM_ADMIN_FEATURES: ReadonlyArray<FeatureKey> = [
   'reports.billing',
   // Sweep B Firm-tier additions
   'engagement.letters',
+  // Private cases + "own cases only" (migration 0144)
+  'matter.private',
 ];
 
 /** AI features a Munshi never gets, even where they are baseline for everyone. */
@@ -355,6 +358,15 @@ export function requireFeature(featureKey: FeatureKey) {
       if (!ok) {
         res.status(403).json({ error: `Forbidden: missing '${featureKey}'` });
         return;
+      }
+      // Two-step login for admins (review item 18): every admin.* feature,
+      // including routes added later. A no-op for non-admins.
+      if (featureKey.startsWith('admin.')) {
+        const refusal = await adminMfaRefusal(req.user);
+        if (refusal) {
+          res.status(refusal.status).json(refusal.body);
+          return;
+        }
       }
       next();
     } catch (err) {

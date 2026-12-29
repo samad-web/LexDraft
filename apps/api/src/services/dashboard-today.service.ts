@@ -5,6 +5,7 @@ import { firmIdForUser } from './tenant';
 import { resolveFeatures } from './permissions.service';
 import { fyBoundaries, inrLabel } from './firm.service';
 import { invoiceStatusSql } from './invoices.service';
+import { caseIdVisible, caseVisible, linkedRowVisible } from './case-access';
 
 // =============================================================================
 // dashboard-today.service
@@ -84,6 +85,7 @@ export const dashboardTodayService = {
       left join users au on au.id = a.assignee
       where c.firm_id = ${firmId}::uuid
         and c.deleted_at is null
+        and ${caseVisible(sql, 'c')}
         and h.hearing_date between ${todayIso}::date and ${weekEndIso}::date
       order by h.hearing_date, h.hearing_time
       limit 300
@@ -97,28 +99,33 @@ export const dashboardTodayService = {
       revenue_fy: number | string; open_leads: number;
     }>>`
       select
-        (select count(*) from limitations
-          where firm_id = ${firmId}::uuid
-            and deadline between ${todayIso}::date and ${soonIso}::date)::int as limitations,
-        (select count(*) from efiling_filings
-          where firm_id = ${firmId}::uuid and status = 'objected')::int as objections,
-        (select count(*) from cases
-          where firm_id = ${firmId}::uuid and kind = 'matter' and deleted_at is null
-            and status = 'Active'
-            and (next_hearing is null or next_hearing < ${todayIso}::date))::int as no_next_date,
+        (select count(*) from limitations l
+          where l.firm_id = ${firmId}::uuid
+            and l.deadline between ${todayIso}::date and ${soonIso}::date
+            and ${linkedRowVisible(sql, { caseIdCol: 'l.case_id', labelCol: 'l.case_label', firmCol: 'l.firm_id' })})::int as limitations,
+        (select count(*) from efiling_filings ef
+          where ef.firm_id = ${firmId}::uuid and ef.status = 'objected'
+            and ${caseIdVisible(sql, 'ef.case_id')})::int as objections,
+        (select count(*) from cases c
+          where c.firm_id = ${firmId}::uuid and c.kind = 'matter' and c.deleted_at is null
+            and c.status = 'Active'
+            and (c.next_hearing is null or c.next_hearing < ${todayIso}::date)
+            and ${caseVisible(sql, 'c')})::int as no_next_date,
         (select count(*) from contract_reviews
           where firm_id = ${firmId}::uuid and assigned_to = ${userId}::uuid
             and (decision is null or decision = 'pending'))::int as reviews,
         (select count(*) from esign_requests
           where firm_id = ${firmId}::uuid and status in ('sent', 'partially_signed'))::int as esign,
-        (select count(*) from tasks
-          where firm_id = ${firmId}::uuid and column_name <> 'done'
-            and due_date is not null and due_date < ${todayIso}::date)::int as overdue_tasks,
-        (select count(*) from cases
-          where firm_id = ${firmId}::uuid and kind = 'matter' and deleted_at is null
-            and status = 'Active')::int as active_matters,
-        (select count(*) from cases
-          where firm_id = ${firmId}::uuid and kind = 'matter' and deleted_at is null)::int as total_matters,
+        (select count(*) from tasks t
+          where t.firm_id = ${firmId}::uuid and t.column_name <> 'done'
+            and t.due_date is not null and t.due_date < ${todayIso}::date
+            and ${linkedRowVisible(sql, { caseIdCol: 't.case_id', labelCol: 't.case_label', firmCol: 't.firm_id' })})::int as overdue_tasks,
+        (select count(*) from cases c
+          where c.firm_id = ${firmId}::uuid and c.kind = 'matter' and c.deleted_at is null
+            and c.status = 'Active' and ${caseVisible(sql, 'c')})::int as active_matters,
+        (select count(*) from cases c
+          where c.firm_id = ${firmId}::uuid and c.kind = 'matter' and c.deleted_at is null
+            and ${caseVisible(sql, 'c')})::int as total_matters,
         (select count(*) from invoices i
           where i.firm_id = ${firmId}::uuid and ${sql.unsafe(invoiceStatusSql('i'))} = 'overdue')::int as overdue_inv_count,
         (select coalesce(sum(i.amount_inr), 0) from invoices i
@@ -161,10 +168,11 @@ export const dashboardTodayService = {
 
     if (matterOk && n(counts?.limitations) > 0) {
       slots.push(sql<Array<{ id: string; case_label: string; filing_type: string; deadline: string | Date }>>`
-        select id, case_label, filing_type, deadline from limitations
-        where firm_id = ${firmId}::uuid
-          and deadline between ${todayIso}::date and ${soonIso}::date
-        order by deadline limit ${ATTENTION_SAMPLE}
+        select l.id, l.case_label, l.filing_type, l.deadline from limitations l
+        where l.firm_id = ${firmId}::uuid
+          and l.deadline between ${todayIso}::date and ${soonIso}::date
+          and ${linkedRowVisible(sql, { caseIdCol: 'l.case_id', labelCol: 'l.case_label', firmCol: 'l.firm_id' })}
+        order by l.deadline limit ${ATTENTION_SAMPLE}
       `.then((rows) => ({
         key: 'limitations', count: n(counts?.limitations), to: '/app/limitation', tone: 'danger',
         items: rows.map((r) => ({
@@ -174,9 +182,10 @@ export const dashboardTodayService = {
     }
     if (matterOk && n(counts?.objections) > 0) {
       slots.push(sql<Array<{ id: string; title: string; objections_raised_at: string | Date | null }>>`
-        select id, title, objections_raised_at from efiling_filings
-        where firm_id = ${firmId}::uuid and status = 'objected'
-        order by objections_raised_at desc nulls last limit ${ATTENTION_SAMPLE}
+        select ef.id, ef.title, ef.objections_raised_at from efiling_filings ef
+        where ef.firm_id = ${firmId}::uuid and ef.status = 'objected'
+          and ${caseIdVisible(sql, 'ef.case_id')}
+        order by ef.objections_raised_at desc nulls last limit ${ATTENTION_SAMPLE}
       `.then((rows) => ({
         key: 'objections', count: n(counts?.objections), to: '/app/efiling?m=objections', tone: 'danger',
         items: rows.map((r) => ({
@@ -188,10 +197,11 @@ export const dashboardTodayService = {
     }
     if (matterOk && n(counts?.overdue_tasks) > 0) {
       slots.push(sql<Array<{ id: string; title: string; case_label: string; due_date: string | Date }>>`
-        select id, title, case_label, due_date from tasks
-        where firm_id = ${firmId}::uuid and column_name <> 'done'
-          and due_date is not null and due_date < ${todayIso}::date
-        order by due_date limit ${ATTENTION_SAMPLE}
+        select t.id, t.title, t.case_label, t.due_date from tasks t
+        where t.firm_id = ${firmId}::uuid and t.column_name <> 'done'
+          and t.due_date is not null and t.due_date < ${todayIso}::date
+          and ${linkedRowVisible(sql, { caseIdCol: 't.case_id', labelCol: 't.case_label', firmCol: 't.firm_id' })}
+        order by t.due_date limit ${ATTENTION_SAMPLE}
       `.then((rows) => ({
         key: 'overdueTasks', count: n(counts?.overdue_tasks), to: '/app/tasks', tone: 'warning',
         items: rows.map((r) => ({
@@ -201,11 +211,12 @@ export const dashboardTodayService = {
     }
     if (matterOk && n(counts?.no_next_date) > 0) {
       slots.push(sql<Array<{ id: string; title: string; court: string }>>`
-        select id, title, court from cases
-        where firm_id = ${firmId}::uuid and kind = 'matter' and deleted_at is null
-          and status = 'Active'
-          and (next_hearing is null or next_hearing < ${todayIso}::date)
-        order by updated_at desc limit ${ATTENTION_SAMPLE}
+        select c.id, c.title, c.court from cases c
+        where c.firm_id = ${firmId}::uuid and c.kind = 'matter' and c.deleted_at is null
+          and c.status = 'Active'
+          and (c.next_hearing is null or c.next_hearing < ${todayIso}::date)
+          and ${caseVisible(sql, 'c')}
+        order by c.updated_at desc limit ${ATTENTION_SAMPLE}
       `.then((rows) => ({
         key: 'noNextDate', count: n(counts?.no_next_date), to: '/app/cases', tone: 'warning',
         items: rows.map((r) => ({ id: r.id, label: r.title, detail: r.court || undefined, to: `/app/cases/${r.id}` })),

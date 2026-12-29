@@ -1,5 +1,10 @@
 import type { Limitation } from '@lexdraft/types';
 import { db } from '../db/client';
+import { linkedRowVisible } from './case-access';
+
+// 0144: a deadline whose case (by id, else by case name) is hidden from the
+// signed-in user is left out of lists and is "not found" by id.
+const VIS = { caseIdCol: 'limitations.case_id', labelCol: 'limitations.case_label', firmCol: 'limitations.firm_id' };
 
 interface Row {
   id: string;
@@ -84,6 +89,7 @@ export const limitationsService = {
       select ${sql.unsafe(ROW_COLS)}, to_jsonb(limitations) ->> 'case_id' as case_id
       from limitations
       where firm_id = ${firmId}::uuid
+        and ${linkedRowVisible(sql, VIS)}
       order by deadline asc
     `;
     return rows.map(fromRow);
@@ -146,6 +152,7 @@ export const limitationsService = {
         basis_section = case when ${has('basisSection')}::boolean then ${patch.basisSection ?? null} else basis_section end,
         computed_from = case when ${has('computedFrom')}::boolean then ${patch.computedFrom ?? null}::date else computed_from end
       where id::text = ${id} and firm_id = ${firmId}::uuid
+        and ${linkedRowVisible(sql, VIS)}
       returning ${sql.unsafe(ROW_COLS)}, to_jsonb(limitations) ->> 'case_id' as case_id
     `;
     return rows[0] ? fromRow(rows[0]) : undefined;
@@ -157,7 +164,9 @@ export const limitationsService = {
     const sql = db();
     if (!sql) throw new Error('Database not configured');
     const rows = await sql<Array<{ id: string }>>`
-      delete from limitations where id::text = ${id} and firm_id = ${firmId}::uuid returning id
+      delete from limitations
+      where id::text = ${id} and firm_id = ${firmId}::uuid and ${linkedRowVisible(sql, VIS)}
+      returning id
     `;
     return rows.length > 0;
   },

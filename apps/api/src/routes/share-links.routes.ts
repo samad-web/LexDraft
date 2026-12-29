@@ -3,6 +3,7 @@ import { firmIdForUser } from '../services/tenant';
 import { requireFeature } from '../services/permissions.service';
 import { MAX_SHARE_BYTES, ShareLinkError, shareLinksService } from '../services/share-links.service';
 import { mayShowInline } from '../lib/safe-inline';
+import { bindViewer } from '../services/case-access';
 
 // Secure share links (build-docs/features/secure-share-link.md).
 
@@ -33,6 +34,8 @@ shareLinksRouter.post(
   '/',
   requireFeature('shared.documents'),
   raw({ type: () => true, limit: MAX_SHARE_BYTES }),
+  // The body parser resumes outside the request's viewer context: re-bind it.
+  bindViewer,
   async (req, res, next) => {
     try {
       const firmId = await firmIdForUser(req.user?.id);

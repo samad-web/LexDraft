@@ -3,7 +3,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 
-const files = ['index.html', 'src/views/LandingView.tsx'].map((f) => [
+const files = ['index.html', 'src/views/LandingView.tsx', 'src/views/AuthView.tsx'].map((f) => [
   f,
   readFileSync(new URL(`../${f}`, import.meta.url), 'utf8'),
 ]);
@@ -15,6 +15,10 @@ const FALSE_CLAIMS = [
   ['tribunal case tracking', /Tribunal records/i],
   ['Supreme Court tracking', /or the Supreme Court/i],
   ['2026 language roadmap', /2026 roadmap/i],
+  // Owner 2026-12-29: no certificate or company is claimed that DifAi does not hold.
+  ['a SOC 2 certificate', /SOC ?2/i],
+  ['an ISO 27001 certificate', /ISO ?27001/i],
+  ['another company as its owner', /DifAi Technologies|\bCIN U\d/i],
 ];
 
 describe('landing claims', () => {

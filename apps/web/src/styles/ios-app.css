@@ -139,6 +139,23 @@ html.ios-app .ios-navbar {
   border-bottom: 0.5px solid transparent;
   transition: background-color 200ms ease, border-color 200ms ease;
 }
+/* Keyboard open: the WebView does not shrink, so pin dialogs to the visible
+   area above the keyboard and keep their title clear of the clock. */
+html.ios-app.kb-open .modal-overlay {
+  top: var(--vv-top, 0px);
+  bottom: auto;
+  height: var(--vv-height, 100%);
+}
+html.ios-app.kb-open .modal-shell {
+  max-height: calc(var(--vv-height, 100vh) - var(--safe-top) - 8px);
+}
+/* Terms / Privacy / Refunds open outside the app frame: start below the clock. */
+html.ios-app .legal-page { padding-top: var(--safe-top); }
+/* Search panel: no keyboard-key hints on a touch screen. */
+html.ios-app .cmdk-keyhint { display: none; }
+/* The offline strip sticks below the nav bar, never over the clock. */
+html.ios-app .offline-banner { top: var(--safe-top); z-index: 29; }
+html.ios-app .main:has(> .ios-navbar) > .offline-banner { top: calc(44px + var(--safe-top)); }
 html.ios-app .ios-navbar.is-scrolled {
   background: var(--ios-bar-bg);
   -webkit-backdrop-filter: saturate(180%) blur(20px);

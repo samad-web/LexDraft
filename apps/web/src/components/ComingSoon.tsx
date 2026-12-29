@@ -9,9 +9,9 @@ import { PageHeader } from './PageHeader';
  * open for every account except those the server marks `comingSoon`
  * (COMING_SOON_EMAILS: Ananth's firm); they still see this page.
  */
-export function ComingSoon({ feature, children }: { feature: string; children?: ReactNode }) {
+export function ComingSoon({ feature, children, always }: { feature: string; children?: ReactNode; always?: boolean }) {
   const parked = useAuthStore((s) => !!s.user?.comingSoon);
-  if (!parked) return <>{children}</>;
+  if (!parked && !always) return <>{children}</>;
   return (
     <div className="col" style={{ gap: 16 }}>
       <PageHeader title={feature} description="Coming soon to DifAi." />

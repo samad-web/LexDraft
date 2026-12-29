@@ -1,4 +1,4 @@
-import { useCallback, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '@/lib/api';
 import { DemoBooker } from '@/components/demo/DemoBooker';
@@ -10,6 +10,7 @@ import { useUIStore } from '@/store/ui';
 import { isMfaChallenge, type SignInResult } from '@/lib/auth-types';
 import { GoogleWhatsAppVerify, type VerifiedGoogleSignup } from '@/components/GoogleWhatsAppVerify';
 import { DEMO_CALENDAR_EMBED_URL, DEMO_CALENDAR_URL } from '@/lib/demo-calendar';
+import { trackEvent } from '@/lib/track';
 
 /**
  * SignupView — the new landing-funnel destination at `/signup?intent=…`.
@@ -182,6 +183,8 @@ function SignupFormCard(props: { intent: 'trial' | 'paid' }): JSX.Element {
   const [firm, setFirm] = useState('');
   const [agreedTerms, setAgreedTerms] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  // Analytics funnel (admin-analytics.md): the sign-up form opened, once a session.
+  useEffect(() => { trackEvent('signup_started'); }, []);
 
   const isTrial = props.intent === 'trial';
   const eyebrow = isTrial ? 'Plans from ₹699 + GST a month' : 'Create account';

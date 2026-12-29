@@ -4,6 +4,12 @@ import type {
   UpdatePhysicalDocumentRequest,
 } from '@lexdraft/types';
 import { db } from '../db/client';
+import { caseVisible, linkedRowVisible } from './case-access';
+
+/** 0144: the row (aliased `p`) is not on a case hidden from the viewer. */
+function physVisible(sql: NonNullable<ReturnType<typeof db>>) {
+  return linkedRowVisible(sql, { caseIdCol: 'p.case_id', labelCol: 'p.case_label', firmCol: 'p.firm_id' });
+}
 
 interface Row {
   id: string;
@@ -75,9 +81,10 @@ export const physicalDocumentsService = {
       select id, case_id, case_label, file_no, title, doc_type, location,
              custodian, status, notes, received_at, archived_at,
              created_at, updated_at
-      from physical_documents
+      from physical_documents p
       where firm_id = ${filter.firmId}::uuid
         and archived_at is null
+        and ${physVisible(sql)}
         and (${filter.status ?? null}::text is null or status = ${filter.status ?? null})
         and (
           ${filter.q ?? null}::text is null
@@ -99,8 +106,9 @@ export const physicalDocumentsService = {
       select id, case_id, case_label, file_no, title, doc_type, location,
              custodian, status, notes, received_at, archived_at,
              created_at, updated_at
-      from physical_documents
+      from physical_documents p
       where id = ${id}::uuid and firm_id = ${firmId}::uuid
+        and ${physVisible(sql)}
       limit 1
     `;
     const row = rows[0];
@@ -123,7 +131,8 @@ export const physicalDocumentsService = {
     const resolvedCaseId = input.caseId ?? null;
     if (resolvedCaseId) {
       const owned = await sql<Array<{ title: string }>>`
-        select title from cases where id = ${resolvedCaseId}::uuid and firm_id = ${firmId}::uuid limit 1
+        select c.title from cases c where c.id = ${resolvedCaseId}::uuid and c.firm_id = ${firmId}::uuid
+          and ${caseVisible(sql, 'c')} limit 1
       `;
       if (!owned.length) {
         throw Object.assign(new Error('Matter not found in this firm'), { status: 404 });
@@ -168,7 +177,8 @@ export const physicalDocumentsService = {
     let nextCaseLabel: string | undefined = patch.caseLabel?.trim();
     if (patch.caseId !== undefined && patch.caseId) {
       const owned = await sql<Array<{ title: string }>>`
-        select title from cases where id = ${patch.caseId}::uuid and firm_id = ${firmId}::uuid limit 1
+        select c.title from cases c where c.id = ${patch.caseId}::uuid and c.firm_id = ${firmId}::uuid
+          and ${caseVisible(sql, 'c')} limit 1
       `;
       if (!owned.length) {
         throw Object.assign(new Error('Matter not found in this firm'), { status: 404 });
@@ -177,7 +187,7 @@ export const physicalDocumentsService = {
     }
 
     const rows = await sql<Row[]>`
-      update physical_documents set
+      update physical_documents p set
         case_id      = coalesce(${patch.caseId ?? null}, case_id),
         case_label   = coalesce(${nextCaseLabel ?? null}, case_label),
         file_no      = coalesce(${patch.fileNo?.trim() || null}, file_no),
@@ -189,6 +199,7 @@ export const physicalDocumentsService = {
         notes        = coalesce(${patch.notes?.trim() || null}, notes),
         received_at  = coalesce(${patch.receivedAt || null}, received_at)
       where id = ${id}::uuid and firm_id = ${firmId}::uuid
+        and ${physVisible(sql)}
       returning id, case_id, case_label, file_no, title, doc_type, location,
                 custodian, status, notes, received_at, archived_at,
                 created_at, updated_at
@@ -204,8 +215,9 @@ export const physicalDocumentsService = {
     // Soft-delete: set archived_at, drop the unique-fileNo conflict for future
     // rows reusing the same file number.
     const rows = await sql<Array<{ id: string }>>`
-      update physical_documents set archived_at = now()
+      update physical_documents p set archived_at = now()
       where id = ${id}::uuid and firm_id = ${firmId}::uuid and archived_at is null
+        and ${physVisible(sql)}
       returning id
     `;
     return rows.length > 0;

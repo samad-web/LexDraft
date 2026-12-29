@@ -224,7 +224,7 @@ export function CauseListView() {
             {!isLoading && !isError && <span className="ct-chip-count">{chipCount(f.id)}</span>}
           </button>
         ))}
-        <span className="ct-toolbar-note">{syncing ? 'Refreshing as eCourts answers…' : 'Click a hearing to open its matter'}</span>
+        <span className="ct-toolbar-note">{syncing ? 'Refreshing as eCourts answers…' : 'Open a hearing to see its matter'}</span>
       </div>
 
       <div className="ct-card ct-docket" role="table" aria-label="Cause list">

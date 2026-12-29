@@ -23,6 +23,8 @@ import { authenticator } from 'otplib';
 import qrcode from 'qrcode';
 import { db } from '../db/client';
 import { NotFoundError, UnauthorizedError, UnprocessableEntityError } from '../lib/errors';
+import { mfaPolicyFor } from './mfa-policy.service';
+import { auditService } from './audit.service';
 import type {
   MfaEnrollStartResponse,
   MfaEnrollConfirmResponse,
@@ -43,12 +45,27 @@ const CHALLENGE_TTL_MS = 5 * 60 * 1000;
 const BACKUP_CODE_COUNT = 8;
 const BACKUP_CODE_LEN_BYTES = 8; // hex => 16 chars
 
-const ROLES_REQUIRING_MFA: ReadonlySet<string> = new Set(['Firm Admin']);
+// A sign-in challenge dies after this many wrong codes.
+const MAX_CHALLENGE_FAILURES = 5;
 
 function generateBackupCode(): string {
   // Hex is human-pasteable; format as XXXX-XXXX-XXXX-XXXX for legibility.
   const raw = crypto.randomBytes(BACKUP_CODE_LEN_BYTES).toString('hex').toUpperCase();
   return `${raw.slice(0, 4)}-${raw.slice(4, 8)}-${raw.slice(8, 12)}-${raw.slice(12, 16)}`;
+}
+
+/** A backup code as it was hashed: XXXX-XXXX-XXXX-XXXX in upper case. People
+ *  type them with or without the dashes, in any case, with spaces. */
+export function normaliseBackupCode(input: string): string {
+  const raw = input.replace(/[^0-9a-z]/gi, '').toUpperCase();
+  if (raw.length !== BACKUP_CODE_LEN_BYTES * 2) return input.trim().toUpperCase();
+  return `${raw.slice(0, 4)}-${raw.slice(4, 8)}-${raw.slice(8, 12)}-${raw.slice(12, 16)}`;
+}
+
+async function newBackupCodes(): Promise<{ plaintext: string[]; hashed: string[] }> {
+  const plaintext = Array.from({ length: BACKUP_CODE_COUNT }, generateBackupCode);
+  const hashed = await Promise.all(plaintext.map((c) => bcrypt.hash(c, 10)));
+  return { plaintext, hashed };
 }
 
 interface UserMfaRow {
@@ -73,13 +90,6 @@ async function loadUser(userId: string): Promise<UserMfaRow> {
   const row = rows[0];
   if (!row) throw new NotFoundError('User not found');
   return row;
-}
-
-function roleRequiresMfa(row: Pick<UserMfaRow, 'role' | 'is_superadmin' | 'mfa_required_at'>): boolean {
-  if (row.is_superadmin) return true;
-  if (ROLES_REQUIRING_MFA.has(row.role)) return true;
-  if (row.mfa_required_at) return true;
-  return false;
 }
 
 export const mfaService = {
@@ -131,22 +141,21 @@ export const mfaService = {
     `;
     const challenge = challengeRows[0];
     if (!challenge || !challenge.pending_secret) {
-      throw new UnauthorizedError('Invalid or expired enrolment challenge', { code: 'mfa_challenge_invalid' });
+      throw new UnprocessableEntityError('Invalid or expired enrolment challenge', { code: 'mfa_challenge_invalid' });
     }
     if (challenge.consumed_at) {
-      throw new UnauthorizedError('Enrolment challenge already used', { code: 'mfa_challenge_consumed' });
+      throw new UnprocessableEntityError('Enrolment challenge already used', { code: 'mfa_challenge_consumed' });
     }
     if (challenge.expires_at.getTime() < Date.now()) {
-      throw new UnauthorizedError('Enrolment challenge expired', { code: 'mfa_challenge_expired' });
+      throw new UnprocessableEntityError('Enrolment challenge expired', { code: 'mfa_challenge_expired' });
     }
 
     const ok = authenticator.check(code, challenge.pending_secret);
-    if (!ok) throw new UnauthorizedError('Invalid TOTP code', { code: 'mfa_code_invalid' });
+    if (!ok) throw new UnprocessableEntityError('That code is not right. Check your authenticator app and try again.', { code: 'mfa_code_invalid' });
 
     // Mint + hash backup codes BEFORE the commit so a hash failure can't
     // half-enrol the user.
-    const plaintextCodes = Array.from({ length: BACKUP_CODE_COUNT }, generateBackupCode);
-    const hashedCodes = await Promise.all(plaintextCodes.map((c) => bcrypt.hash(c, 10)));
+    const { plaintext: plaintextCodes, hashed: hashedCodes } = await newBackupCodes();
 
     await sql.begin(async (tx) => {
       await tx`
@@ -191,7 +200,7 @@ export const mfaService = {
 
     // Fall through to backup codes. Normalise: uppercase, accept w/ or
     // w/o the formatting dashes the user was originally shown.
-    const candidate = trimmed.toUpperCase();
+    const candidate = normaliseBackupCode(trimmed);
     const hashes = user.mfa_backup_codes ?? [];
     for (let i = 0; i < hashes.length; i += 1) {
       const hash = hashes[i]!;
@@ -209,17 +218,33 @@ export const mfaService = {
 
   async mfaStatus(userId: string): Promise<MfaStatusResponse> {
     const user = await loadUser(userId);
+    const policy = await mfaPolicyFor(userId);
     return {
       enrolled: !!user.totp_secret && !!user.mfa_enrolled_at,
-      required: roleRequiresMfa(user),
+      required: !!policy?.required,
       enrolledAt: user.mfa_enrolled_at ? user.mfa_enrolled_at.toISOString() : null,
+      state: policy?.state ?? 'not_required',
+      graceEndsAt: policy?.graceEndsAt ? policy.graceEndsAt.toISOString() : null,
+      backupCodesLeft: user.totp_secret ? (user.mfa_backup_codes ?? []).length : 0,
     };
   },
 
+  /** Replace the backup codes (the old ones stop working). Returns the new
+   *  codes in plain text: shown once, only hashes are kept. */
+  async regenerateBackupCodes(userId: string): Promise<{ backupCodes: string[] }> {
+    const sql = db();
+    if (!sql) throw new UnprocessableEntityError('Database not configured - MFA unavailable in in-memory mode');
+    const user = await loadUser(userId);
+    if (!user.totp_secret) throw new UnprocessableEntityError('Two-step login is not set up', { code: 'mfa_not_enrolled' });
+    const { plaintext, hashed } = await newBackupCodes();
+    await sql`update users set mfa_backup_codes = ${hashed} where id = ${userId}::uuid`;
+    return { backupCodes: plaintext };
+  },
+
   /**
-   * Strip MFA state from a user - used by admin-recovery flows (lost
-   * device, support intervention). Does NOT clear mfa_required_at, because
-   * the role still requires MFA - the user must enrol again.
+   * The user turns their own two-step login off (from a session that entered
+   * a code; the route checks). For an admin the 14 days are NOT restarted:
+   * if they already ran out, admin features stop until they set it up again.
    */
   async disableForUser(userId: string): Promise<void> {
     const sql = db();
@@ -233,6 +258,47 @@ export const mfaService = {
     `;
   },
 
+  /**
+   * Recovery (lost phone and no backup codes): clear the user's two-step
+   * login, cancel their open challenges, and restart the 14 days so an admin
+   * is not locked out while they set it up again. Writes an audit entry.
+   * Used by the superadmin console (POST /admin/users/:id/mfa/reset) and by
+   * the server script src/scripts/mfa-reset.ts (actor null).
+   */
+  async resetForUser(
+    userId: string,
+    actor: { id: string | null; email: string },
+    via: 'admin_console' | 'server_script',
+  ): Promise<{ email: string; wasEnrolled: boolean }> {
+    const sql = db();
+    if (!sql) throw new UnprocessableEntityError('Database not configured - MFA unavailable in in-memory mode');
+    const user = await loadUser(userId);
+    const wasEnrolled = !!user.totp_secret;
+    await sql.begin(async (tx) => {
+      await tx`
+        update users
+        set totp_secret        = null,
+            mfa_enrolled_at    = null,
+            mfa_backup_codes   = null,
+            mfa_required_since = null
+        where id = ${userId}::uuid
+      `;
+      await tx`
+        update mfa_pending_challenges set consumed_at = now()
+        where user_id = ${userId}::uuid and consumed_at is null
+      `;
+    });
+    await auditService.write({
+      actorUserId: actor.id,
+      actorEmail: actor.email,
+      action: 'user.mfa.reset',
+      targetType: 'user',
+      targetId: userId,
+      payload: { email: user.email, wasEnrolled, via },
+    });
+    return { email: user.email, wasEnrolled };
+  },
+
   // -- helpers used by auth.service.signIn ---------------------------------
 
   /**
@@ -241,11 +307,14 @@ export const mfaService = {
    * booleans to branch between "challenge for code", "force enrolment",
    * and "proceed normally".
    */
-  async signInGate(userId: string): Promise<{ enrolled: boolean; required: boolean }> {
+  async signInGate(userId: string): Promise<{ enrolled: boolean; required: boolean; graceEndsAt: string | null; setupRequired: boolean }> {
     const user = await loadUser(userId);
+    const policy = await mfaPolicyFor(userId);
     return {
       enrolled: !!user.totp_secret && !!user.mfa_enrolled_at,
-      required: roleRequiresMfa(user),
+      required: !!policy?.required,
+      graceEndsAt: policy?.graceEndsAt ? policy.graceEndsAt.toISOString() : null,
+      setupRequired: policy?.state === 'setup_required',
     };
   },
 
@@ -292,17 +361,27 @@ export const mfaService = {
     if (ch.pending_secret) throw new UnauthorizedError('Wrong challenge type', { code: 'mfa_challenge_wrong_type' });
 
     const ok = await mfaService.verifyTotp(ch.user_id, code);
-    if (!ok) throw new UnauthorizedError('Invalid TOTP code', { code: 'mfa_code_invalid' });
+    if (!ok) {
+      // Count the miss; the challenge dies after MAX_CHALLENGE_FAILURES.
+      const [after] = await sql<Array<{ failed_attempts: number }>>`
+        update mfa_pending_challenges
+           set failed_attempts = failed_attempts + 1,
+               consumed_at = case when failed_attempts + 1 >= ${MAX_CHALLENGE_FAILURES} then now() else consumed_at end
+         where id = ${challengeId}::uuid
+        returning failed_attempts`;
+      if ((after?.failed_attempts ?? 0) >= MAX_CHALLENGE_FAILURES) {
+        throw new UnauthorizedError('Too many wrong codes. Sign in again.', { code: 'mfa_challenge_consumed' });
+      }
+      throw new UnauthorizedError('That code is not right. Check your authenticator app and try again.', { code: 'mfa_code_invalid' });
+    }
 
-    await sql`
+    // Single use: only one request may turn this challenge into a session.
+    const claimed = await sql`
       update mfa_pending_challenges set consumed_at = now()
-      where id = ${challengeId}::uuid
+      where id = ${challengeId}::uuid and consumed_at is null
+      returning id
     `;
+    if (claimed.length === 0) throw new UnauthorizedError('Challenge already used', { code: 'mfa_challenge_consumed' });
     return ch.user_id;
   },
-
-  /** Used by auth-service signIn so it can attach `mustEnrollMfa` to the
-   *  response when the user's role mandates MFA but they haven't enrolled
-   *  yet. */
-  roleRequiresMfa,
 };

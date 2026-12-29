@@ -12,6 +12,7 @@ import type { Court } from '../lib/ecourts/types';
 import { casePipelineService, customStagesForFirm, kindForType, snapshotFor } from './case-pipeline.service';
 import { mapEcourtsPurposeToStage } from './ecourts-stage-map';
 import { fileNewOrders } from './ecourts-order-docs.service';
+import { caseVisible } from './case-access';
 
 // =============================================================================
 // case-sync.service
@@ -123,8 +124,11 @@ export async function syncCaseFromEcourts(
            outcome, closed_at, practice_area, visible_to_client,
            est_code, court_code, district_code, state_code, filing_no, efil_no,
            judge, fir_no, fir_year, police_st_code, fir_details, ecourts_court_tier
-    from cases
+    from cases c
     where id::text = ${caseId} and firm_id = ${firmId}::uuid
+      -- 0144: a case hidden from the signed-in user is "not found" (no filter
+      -- for the scheduled sync, which has no user).
+      and ${caseVisible(sql, 'c')}
     limit 1
   `;
   if (!pre) throw new NotFoundError('Case not found');
@@ -451,8 +455,8 @@ async function sendHearingWhatsApp(userId: string, title: string, date: string, 
 export async function sendDiaryReminders(): Promise<HearingReminderSummary> {
   const sql = db();
   if (!sql) return { scanned: 0, reminded: 0 };
-  const rows = await sql<Array<{ id: string; firm_id: string; case_label: string; next_hearing_date: string; reminder_offset_days: number }>>`
-    select id, firm_id, case_label, next_hearing_date::text, reminder_offset_days
+  const rows = await sql<Array<{ id: string; firm_id: string; case_id: string | null; case_label: string; next_hearing_date: string; reminder_offset_days: number }>>`
+    select id, firm_id, case_id, case_label, next_hearing_date::text, reminder_offset_days
     from diary_entries
     where firm_id is not null and next_hearing_date is not null and reminder_offset_days is not null
       and next_hearing_date - reminder_offset_days = (now() at time zone 'Asia/Kolkata')::date`;
@@ -460,7 +464,11 @@ export async function sendDiaryReminders(): Promise<HearingReminderSummary> {
   const { notify } = await import('./notifications.service');
   for (const row of rows) {
     try {
-      await notify.diaryReminder(row.firm_id, { id: row.id, caseLabel: row.case_label, hearingDate: row.next_hearing_date, daysUntil: row.reminder_offset_days });
+      // 0144: diaryReminder tells only the people who may see the case.
+      await notify.diaryReminder(row.firm_id, {
+        id: row.id, caseId: row.case_id, caseLabel: row.case_label,
+        hearingDate: row.next_hearing_date, daysUntil: row.reminder_offset_days,
+      });
       summary.reminded += 1;
     } catch (err) {
       logger.warn({ err, diaryId: row.id }, 'diary reminder failed');
@@ -495,7 +503,7 @@ export async function sendUpcomingHearingReminders(
   `;
 
   const summary: HearingReminderSummary = { scanned: rows.length, reminded: 0 };
-  const { notify } = await import('./notifications.service');
+  const { notify, usersWhoSeeCase } = await import('./notifications.service');
 
   for (const row of rows) {
     try {
@@ -512,7 +520,9 @@ export async function sendUpcomingHearingReminders(
       summary.reminded += 1;
       // WhatsApp once per hearing: the day before, from the daily run only
       // (on-save / per-firm calls are bell-only so nothing is sent twice).
-      if (daily && daysUntil === 1 && row.created_by_user_id) {
+      // (hearingReminder itself tells only people who may see the case - 0144.)
+      if (daily && daysUntil === 1 && row.created_by_user_id
+          && (await usersWhoSeeCase(row.firm_id, [row.created_by_user_id], { caseId: row.id })).has(row.created_by_user_id)) {
         await sendHearingWhatsApp(row.created_by_user_id, row.title, row.next_hearing, row.court);
       }
     } catch (err) {

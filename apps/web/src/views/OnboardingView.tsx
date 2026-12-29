@@ -15,6 +15,7 @@ import { api } from '@/lib/api';
 import { indiaStateOptions } from '@/lib/india-states';
 import { clearPlanPick, readIntro, readPlanPick } from '@/lib/intro';
 import { isNativeApp } from '@/lib/google';
+import { WhatsAppTipsCard } from '@/components/WhatsAppTipsCard';
 
 // =============================================================================
 // /onboarding - shown once, right after a new account is created: choose a
@@ -538,6 +539,8 @@ export function OnboardingView({ mode = 'signup' }: { mode?: 'signup' | 'profile
                 <button type="button" className="auth-link" onClick={() => navigate('/signup?intent=demo')}>Book a demo</button>
                 {' '}for custom pricing.
               </p>
+              {/* After sign-up only; off until WHATSAPP_TIPS_CARD_ENABLED (lib/feature-flags). */}
+              <WhatsAppTipsCard />
               {!practice && (
                 <div role="group" aria-label="I am" style={{ display: 'flex', gap: 8, alignItems: 'center', marginTop: 12 }}>
                   <span className="body-sm" style={{ color: 'var(--text-secondary)' }}>I am</span>

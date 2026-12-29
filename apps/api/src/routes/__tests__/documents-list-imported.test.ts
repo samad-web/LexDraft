@@ -35,4 +35,15 @@ describe('Documents list with imported drafts', () => {
     expect(items).toHaveLength(1);
     expect(items[0]!.draftId).toBeUndefined();
   });
+
+  it("review item 11: a teammate's shared draft is listed with its author and marked read-only", () => {
+    const items = listWithDrafts([doc('edited', 'Ravi petition')], [
+      draft({ id: 'd3', title: 'Notice', authorName: 'Priya', mine: false, canEdit: false }),
+      draft({ sourceDocumentId: 'orig', editedDocumentId: 'edited', mine: false, canEdit: false }),
+      draft({ id: 'd4', title: 'Mine', authorName: 'Me', mine: true, canEdit: true }),
+    ]);
+    expect(items.find((i) => i.id === 'd3')).toMatchObject({ kind: 'draft', createdByName: 'Priya', draftReadOnly: true });
+    expect(items.find((i) => i.id === 'edited')).toMatchObject({ draftId: 'd1', draftReadOnly: true });
+    expect(items.find((i) => i.id === 'd4')!.draftReadOnly).toBeUndefined();
+  });
 });

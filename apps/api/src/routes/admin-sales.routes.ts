@@ -3,12 +3,17 @@ import { z } from 'zod';
 import { rejectNonUuidParams } from '../middleware/validate';
 import { auditService } from '../services/audit.service';
 import { STAGE_KEYS } from '../lib/sales/stages';
+import type { SalesCallOutcome } from '@lexdraft/types';
 import { ACCOUNT_TYPES, SOURCES, TEMPERATURES } from '../lib/sales/rules';
+import { flowSettingsSchema } from '../lib/sales/schema';
+import { CALL_OUTCOMES } from '../lib/sales/follow-up';
+import { CHANNELS } from '../lib/traffic-channel';
 import * as pipeline from '../services/sales/pipeline.service';
 import * as admin from '../services/sales/admin.service';
 import { readSettings } from '../services/sales/messaging';
 import { stopRun } from '../services/sales/flows.engine';
 import { ensureDefaults } from '../services/sales/defaults';
+import { ensureDefaultsV2 } from '../services/sales/defaults-v2';
 
 /**
  * Sales pipeline, automations and WhatsApp flows, superadmin only
@@ -34,6 +39,9 @@ function on(method: 'get' | 'post' | 'patch' | 'delete', path: string, handler: 
   });
 }
 
+/** v1 defaults, then the nurture v2 templates and flows (each seeded once). */
+const seedDefaults = async () => { await ensureDefaults(); await ensureDefaultsV2(); };
+
 const Phone = z.string().trim().min(8).max(24);
 const Money = z.number().min(0).max(10_000_000).nullable();
 const LeadInput = z.object({
@@ -55,10 +63,14 @@ const LeadPatch = LeadInput.omit({ phone: true }).partial().extend({
 
 // ---- meta + settings ----------------------------------------------------------
 
-on('get', '/meta', async () => { await ensureDefaults(); return admin.meta(); });
+on('get', '/meta', async () => { await seedDefaults(); return admin.meta(); });
 on('get', '/settings', () => readSettings());
 on('patch', '/settings', async (req) => {
-  const patch = z.object({ sendMode: z.enum(['simulated', 'live']) }).strict().parse(req.body);
+  const patch = z.object({
+    sendMode: z.enum(['simulated', 'live']).optional(),
+    // Nurture v2 reply router (whatsapp-nurture-v2.md): off (default) | tasks | replies.
+    replyRouter: z.enum(['off', 'tasks', 'replies']).optional(),
+  }).strict().refine((p) => p.sendMode !== undefined || p.replyRouter !== undefined, 'Nothing to change').parse(req.body);
   const out = await admin.updateSettings(patch, actor(req));
   await audit(req, 'sales.settings.update', undefined, patch);
   return out;
@@ -67,6 +79,24 @@ on('patch', '/settings', async (req) => {
 // ---- board + leads ------------------------------------------------------------
 
 on('get', '/board', (req) => pipeline.getBoard({ assignedToId: req.query.mine === '1' ? req.user!.id : null }));
+const LeadListQuery = z.object({
+  q: z.string().max(100).optional(),
+  stage: z.union([z.enum(STAGE_KEYS), z.literal('open'), z.literal('all')]).optional(),
+  source: z.enum(SOURCES as [string, ...string[]]).optional(),
+  channel: z.union([z.enum(CHANNELS as [string, ...string[]]), z.literal('unknown')]).optional(),
+  temperature: z.enum(TEMPERATURES as [string, ...string[]]).optional(),
+  assigned: z.union([z.string().uuid(), z.literal('me'), z.literal('none')]).optional(),
+  followUp: z.enum(['overdue', 'today', 'due', 'none']).optional(),
+  optIn: z.enum(['yes', 'no']).optional(),
+  sort: z.enum(['next', 'newest', 'oldest', 'followup', 'name', 'value']).optional(),
+  page: z.coerce.number().int().min(1).max(1000).optional(),
+  pageSize: z.coerce.number().int().min(1).max(200).optional(),
+}).strip();
+const MessageInput = z.object({ templateKey: z.string().max(60).nullish(), text: z.string().trim().max(1024).nullish() })
+  .refine((v) => !!v.templateKey || !!v.text, 'Choose a template or write a message');
+
+/** The leads list (/admin/sales/leads): filters, and "what to do next" first. */
+on('get', '/lead-list', (req) => pipeline.listLeads(LeadListQuery.parse(req.query) as never, req.user!.id));
 on('get', '/leads', (req) => pipeline.searchLeads(z.string().max(100).catch('').parse(req.query.q), Number(req.query.limit) || 50));
 on('post', '/leads', async (req) => {
   const lead = await pipeline.createLead(LeadInput.parse(req.body) as never, req.user!.id);
@@ -90,14 +120,28 @@ on('post', '/leads/:id/stage', async (req) => {
   await audit(req, 'sales.stage', lead.id, { stage: b.stage });
   return lead;
 });
-on('post', '/leads/:id/contact', (req) =>
-  pipeline.logContact(idOf(req), z.object({ note: z.string().max(2000).default('') }).parse(req.body ?? {}).note, req.user!.id));
+on('post', '/leads/:id/contact', (req) => {
+  const b = z.object({
+    note: z.string().max(2000).default(''),
+    outcome: z.enum(Object.keys(CALL_OUTCOMES) as [SalesCallOutcome, ...SalesCallOutcome[]]).optional(),
+    nextFollowUpAt: z.string().datetime().nullish(),
+  }).parse(req.body ?? {});
+  return pipeline.logContact(idOf(req), b.note, req.user!.id, { outcome: b.outcome, nextFollowUpAt: b.nextFollowUpAt });
+});
+/** A template or own words filled in for this lead, and whether Send now works (24-hour rule). */
+on('post', '/leads/:id/preview', (req) => pipeline.previewMessage(idOf(req), MessageInput.parse(req.body)));
+/** Sent from someone's own phone (Open in WhatsApp): logged, nothing is sent. */
+on('post', '/leads/:id/sent-by-hand', async (req) => {
+  const b = z.object({ body: z.string().trim().min(1).max(2000), templateKey: z.string().max(60).nullish() }).strict().parse(req.body);
+  const lead = await pipeline.markSentByHand(idOf(req), b, req.user!.id);
+  await audit(req, 'sales.message.send', idOf(req), { template: b.templateKey ?? null, byHand: true });
+  return lead;
+});
 on('post', '/leads/:id/notes', async (req) => {
   await pipeline.addNote(idOf(req), z.object({ note: z.string().trim().min(1).max(2000) }).parse(req.body).note, req.user!.id);
 });
 on('post', '/leads/:id/messages', async (req) => {
-  const b = z.object({ templateKey: z.string().max(60).nullish(), text: z.string().trim().max(1024).nullish() })
-    .refine((v) => !!v.templateKey || !!v.text, 'Choose a template or write a message').parse(req.body);
+  const b = MessageInput.parse(req.body);
   const out = await pipeline.sendManual(idOf(req), b, req.user!.id);
   await audit(req, 'sales.message.send', idOf(req), { template: b.templateKey ?? null });
   return out;
@@ -113,7 +157,7 @@ on('post', '/leads/:id/flows', async (req) => {
 
 on('get', '/tasks', (req) => pipeline.listTasks({ assignedToId: req.query.mine === '1' ? req.user!.id : null, includeDone: req.query.done === '1' }));
 on('patch', '/tasks/:id', async (req) => {
-  await pipeline.setTaskDone(idOf(req), z.object({ done: z.boolean() }).strict().parse(req.body).done);
+  await pipeline.setTaskDone(idOf(req), z.object({ done: z.boolean() }).strict().parse(req.body).done, req.user!.id);
 });
 on('get', '/notifications', (req) => admin.listNotifications(req.user!.id));
 on('post', '/notifications/read', async (req) => {
@@ -130,7 +174,7 @@ on('post', '/runs/:id/stop', async (req) => {
 
 // ---- automations ------------------------------------------------------------------
 
-on('get', '/automations', async () => { await ensureDefaults(); return admin.listRules(); });
+on('get', '/automations', async () => { await seedDefaults(); return admin.listRules(); });
 on('post', '/automations', async (req) => {
   const rule = await admin.createRule(z.record(z.unknown()).parse(req.body));
   await audit(req, 'sales.rule.create', rule.id, { name: rule.name });
@@ -150,15 +194,25 @@ on('delete', '/automations/:id', async (req) => {
 
 // ---- templates --------------------------------------------------------------------
 
+const TemplateButton = z.discriminatedUnion('type', [
+  z.object({ type: z.literal('QUICK_REPLY'), text: z.string().trim().min(1).max(25) }).strict(),
+  z.object({ type: z.literal('URL'), text: z.string().trim().min(1).max(25), url: z.string().trim().url().max(2000) }).strict(),
+  z.object({ type: z.literal('PHONE_NUMBER'), text: z.string().trim().min(1).max(25), phone: z.string().trim().min(8).max(20) }).strict(),
+]);
 const TemplateInput = z.object({
   key: z.string().trim().min(1).max(60),
   name: z.string().trim().min(2).max(120),
   body: z.string().max(1024),
   wasiTemplate: z.string().trim().max(100).nullish(),
   active: z.boolean().optional(),
+  // Nurture v2: what Meta needs to review it (validated again in admin.service).
+  category: z.enum(['MARKETING', 'UTILITY']).nullish(),
+  footer: z.string().max(60).nullish(),
+  buttons: z.array(TemplateButton).max(10).optional(),
+  samples: z.record(z.string().regex(/^\w{1,40}$/), z.string().max(200)).optional(),
 }).strict();
 
-on('get', '/templates', async () => { await ensureDefaults(); return admin.listTemplates(); });
+on('get', '/templates', async () => { await seedDefaults(); return admin.listTemplates(); });
 on('get', '/wasi-templates', () => admin.wasiTemplates());
 on('post', '/templates', async (req) => {
   const t = await admin.createTemplate(TemplateInput.parse(req.body));
@@ -175,6 +229,13 @@ on('delete', '/templates/:id', async (req) => {
   await admin.deleteTemplate(idOf(req));
   await audit(req, 'sales.template.delete', idOf(req));
 });
+on('post', '/templates/:id/submit-approval', async (req) => {
+  const { force } = z.object({ force: z.boolean().default(false) }).strict().parse(req.body ?? {});
+  const t = await admin.submitTemplateForApproval(idOf(req), { force });
+  await audit(req, 'sales.template.submit', t.id, { key: t.key, wasiTemplate: t.wasiTemplate, status: t.wasiStatus, category: t.wasiCategory, force, linked: t.linked, warnings: t.warnings });
+  return t;
+});
+on('get', '/templates/:id/approval-status', (req) => admin.refreshApprovalStatus(idOf(req)));
 on('post', '/templates/:id/test', async (req) => {
   const b = z.object({ phone: Phone, asWasiTemplate: z.boolean().default(false) }).strict().parse(req.body);
   const out = await admin.testTemplate(idOf(req), b.phone, b.asWasiTemplate, actor(req));
@@ -188,11 +249,12 @@ const FlowInput = z.object({
   name: z.string().trim().min(3).max(100),
   description: z.string().trim().max(300).nullish(),
   graph: z.unknown().optional(),
-  settings: z.object({ stopStages: z.array(z.enum(STAGE_KEYS)) }).partial().optional(),
+  // The engine's own schema (stopStages + the nurture v2 fields), so a bad value is a clean 400.
+  settings: flowSettingsSchema.partial().optional(),
   active: z.boolean().optional(),
 }).strict();
 
-on('get', '/flows', async () => { await ensureDefaults(); return admin.listFlows(); });
+on('get', '/flows', async () => { await seedDefaults(); return admin.listFlows(); });
 on('post', '/flows', async (req) => {
   const f = await admin.createFlow(FlowInput.parse(req.body) as never);
   await audit(req, 'sales.flow.create', f.id, { name: f.name });

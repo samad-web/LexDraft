@@ -22,6 +22,7 @@ import type {
   ApplicationStatus,
 } from '@lexdraft/types';
 import { db } from '../db/client';
+import { caseIdVisible, caseVisible } from './case-access';
 
 type DbHandle = NonNullable<ReturnType<typeof db>>;
 
@@ -417,13 +418,14 @@ export const pipelineGraph = {
     const sql = db();
     if (!sql) return null;
     const rows = await sql<NodeRow[]>`
-      update case_pipeline_nodes set
+      update case_pipeline_nodes pn set
         label          = coalesce(${patch.label ?? null}, label),
         pos_x          = coalesce(${patch.x ?? null}, pos_x),
         pos_y          = coalesce(${patch.y ?? null}, pos_y),
         application_id = ${patch.applicationId !== undefined ? sql`${patch.applicationId}::uuid` : sql`application_id`},
         updated_at     = now()
       where id::text = ${nodeId} and firm_id = ${firmId}::uuid
+        and ${caseIdVisible(sql, 'pn.case_id')}
       returning id, case_id, label, status, pos_x, pos_y, position, application_id
     `;
     return rows[0] ? nodeFromRow(rows[0]) : null;
@@ -433,9 +435,10 @@ export const pipelineGraph = {
     const sql = db();
     if (!sql) return false;
     const rows = await sql<Array<{ id: string }>>`
-      delete from case_pipeline_nodes
-      where id::text = ${nodeId} and firm_id = ${firmId}::uuid
-      returning id
+      delete from case_pipeline_nodes pn
+      where pn.id::text = ${nodeId} and pn.firm_id = ${firmId}::uuid
+        and ${caseIdVisible(sql, 'pn.case_id')}
+      returning pn.id
     `;
     return rows.length > 0;
   },
@@ -464,8 +467,9 @@ export const pipelineGraph = {
     const sql = db();
     if (!sql) return null;
     const rows = await sql<EdgeRow[]>`
-      update case_pipeline_edges set condition_label = ${conditionLabel}
+      update case_pipeline_edges pe set condition_label = ${conditionLabel}
       where id::text = ${edgeId} and firm_id = ${firmId}::uuid
+        and ${caseIdVisible(sql, 'pe.case_id')}
       returning id, case_id, from_node_id, to_node_id, condition_label
     `;
     return rows[0] ? edgeFromRow(rows[0]) : null;
@@ -475,9 +479,10 @@ export const pipelineGraph = {
     const sql = db();
     if (!sql) return false;
     const rows = await sql<Array<{ id: string }>>`
-      delete from case_pipeline_edges
-      where id::text = ${edgeId} and firm_id = ${firmId}::uuid
-      returning id
+      delete from case_pipeline_edges pe
+      where pe.id::text = ${edgeId} and pe.firm_id = ${firmId}::uuid
+        and ${caseIdVisible(sql, 'pe.case_id')}
+      returning pe.id
     `;
     return rows.length > 0;
   },
@@ -495,6 +500,7 @@ export const pipelineGraph = {
       from case_pipeline_nodes n
       join cases c on c.id = n.case_id
       where n.id::text = ${input.nodeId} and n.firm_id = ${input.firmId}::uuid
+        and ${caseVisible(sql, 'c')}
       limit 1
     `;
     if (!row) return null;
@@ -579,6 +585,14 @@ interface DiaryRow {
 function ymd(v: string | Date | null): string | null {
   if (!v) return null;
   return v instanceof Date ? v.toISOString().slice(0, 10) : String(v).slice(0, 10);
+}
+
+/** "2027-01-08" -> "8 Jan 2027" for titles people read; data fields keep YYYY-MM-DD. */
+export function dayLabel(day: string | null): string | null {
+  if (!day || !/^\d{4}-\d{2}-\d{2}$/.test(day)) return day;
+  const d = new Date(`${day}T00:00:00Z`);
+  if (Number.isNaN(d.getTime())) return day;
+  return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 }
 
 interface DocumentRow {
@@ -770,12 +784,12 @@ export const casePipelineService = {
     for (const r of hearingRows) {
       const dateLabel = ymd(r.hearing_date);
       const adjournedTo = r.outcome === 'adjourned' ? ymd(r.adjourned_to) : null;
-      const base = dateLabel ? `Hearing — ${dateLabel}` : 'Hearing scheduled';
+      const base = dateLabel ? `Hearing — ${dayLabel(dateLabel)}` : 'Hearing scheduled';
       events.push({
         id: `hearing:${r.id}`,
         at: toIso(r.hearing_date ?? r.created_at),
         kind: 'hearing',
-        title: r.outcome === 'adjourned' ? `${base} · Adjourned${adjournedTo ? ` to ${adjournedTo}` : ''}` : base,
+        title: r.outcome === 'adjourned' ? `${base} · Adjourned${adjournedTo ? ` to ${dayLabel(adjournedTo)}` : ''}` : base,
         body: [
           r.court, r.purpose, r.hearing_time,
           // The reason is the advocate's note; the portal sees the date only.
@@ -795,7 +809,7 @@ export const casePipelineService = {
         id: `diary:${r.id}`,
         at: toIso(r.entry_date),
         kind: 'diary',
-        title: `Diary — ${kind}${next ? ` · next date ${next}` : ''}`,
+        title: `Diary — ${kind}${next ? ` · next date ${dayLabel(next)}` : ''}`,
         body: [r.detail, r.forum].filter(Boolean).join(' · '),
         visibleToPortal: false,
       });

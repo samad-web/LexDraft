@@ -29,6 +29,7 @@ import type {
 } from '../types/caseload-health.types';
 import { db } from '../db/client';
 import { invoiceStatusSql } from './invoices.service';
+import { caseIdVisible, caseVisible, linkedRowVisible } from './case-access';
 
 // ---- Threshold catalogue --------------------------------------------------
 // Centralised so the UI can render the same numbers in copy if needed, and
@@ -160,25 +161,29 @@ export const caseloadHealthService = {
     const [row] = await sql<CountsRow[]>`
       select
         (
-          select count(*) from cases
-          where firm_id = ${firmId}::uuid and status = 'Active' and kind = 'matter' and deleted_at is null
+          select count(*) from cases c
+          where c.firm_id = ${firmId}::uuid and c.status = 'Active' and c.kind = 'matter' and c.deleted_at is null
+            and ${caseVisible(sql, 'c')}
         )::int as open_matters,
         (
-          select count(*) from limitations
-          where firm_id = ${firmId}::uuid
-            and deadline >= current_date
-            and deadline <= current_date + interval '14 days'
+          select count(*) from limitations l
+          where l.firm_id = ${firmId}::uuid
+            and l.deadline >= current_date
+            and l.deadline <= current_date + interval '14 days'
+            and ${linkedRowVisible(sql, { caseIdCol: 'l.case_id', labelCol: 'l.case_label', firmCol: 'l.firm_id' })}
         )::int as imminent_limitations,
         (
-          select count(*) from tasks
-          where firm_id = ${firmId}::uuid
-            and column_name <> 'done'
-            and due_date is not null
-            and due_date < current_date
+          select count(*) from tasks t
+          where t.firm_id = ${firmId}::uuid
+            and t.column_name <> 'done'
+            and t.due_date is not null
+            and t.due_date < current_date
+            and ${linkedRowVisible(sql, { caseIdCol: 't.case_id', labelCol: 't.case_label', firmCol: 't.firm_id' })}
         )::int as tasks_overdue,
         (
           select count(*) from invoices i
           where i.firm_id = ${firmId}::uuid and ${sql.unsafe(invoiceStatusSql('i'))} = 'overdue'
+            and ${caseIdVisible(sql, 'i.case_id')}
         )::int as invoice_overdue,
         (
           select count(*) from hearings h
@@ -187,6 +192,7 @@ export const caseloadHealthService = {
             and h.hearing_date is not null
             and h.hearing_date >= current_date
             and h.hearing_date <= current_date + interval '7 days'
+            and ${caseVisible(sql, 'c')}
         )::int as unscheduled_hearings
     `;
 

@@ -6,7 +6,9 @@ import type { SalesBoardColumn, SalesLeadCard, SalesLeadInput, SalesMeta, SalesS
 import { Modal } from '@/components/Modal';
 import { useUIStore } from '@/store/ui';
 import { LEAD_VIEWS, errorText, salesApi, salesKeys, useBoard, useLeadSearch, useSalesMeta, useSalesMutation } from '../../sales-queries';
-import { accountLabel, money, planMove, sourceLabel, stageLabel, tempLabel } from '../../sales/describe';
+import { accountLabel, money, planMove, sourceLabel, stageLabel } from '../../sales/describe';
+import { channelLabel, followUpText, stagesInOrder } from '../../sales/leads';
+import { SalesViewToggle, TempMark } from '../../sales/lead-bits';
 import { SalesHeader } from '../../sales/SalesHeader';
 import { LeadPanel } from './LeadPanel';
 import { LostReasonModal } from './LostReasonModal';
@@ -40,7 +42,10 @@ export function SalesBoardView() {
         title="Pipeline"
         intro="Every sign-up, demo booking and WhatsApp enquiry is a lead. Move a card to change its stage; sign-ups, demo bookings and payments move on their own."
         onOpenLead={openLead}
-        actions={<button type="button" className="btn btn-primary btn-sm" onClick={() => setAdding(true)}>Add lead</button>}
+        actions={<>
+          <SalesViewToggle current="board" />
+          <button type="button" className="btn btn-primary btn-sm" onClick={() => setAdding(true)}>Add lead</button>
+        </>}
       />
 
       <div style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
@@ -128,39 +133,45 @@ export function Board({ columns: initial, meta, mine, onOpen }: { columns: Sales
   return (
     <>
       <p role="status" className="body-sm" style={{ minHeight: 18, margin: 0 }}>{status}</p>
-      <div style={{ display: 'flex', gap: 12, overflowX: 'auto', paddingBottom: 12, alignItems: 'flex-start' }}>
+      <div className="sales-board">
         {columns.map((col) => (
-          <section key={col.stage} aria-label={stageLabel(meta, col.stage)}
+          <section key={col.stage} aria-label={`${stageLabel(meta, col.stage)}, ${col.count} lead${col.count === 1 ? '' : 's'}`} className="sales-col"
+            data-over={over === col.stage ? 'true' : 'false'}
             onDragOver={(e) => { e.preventDefault(); setOver(col.stage); }}
             onDragLeave={() => setOver((o) => (o === col.stage ? null : o))}
-            onDrop={(e) => { e.preventDefault(); setOver(null); request(dragging, col.stage); setDragging(null); }}
-            style={{
-              width: 272, flexShrink: 0, borderRadius: 'var(--radius-md, 10px)', padding: 8,
-              border: `1px ${over === col.stage ? 'dashed var(--border-strong)' : 'solid var(--border-subtle)'}`,
-              background: over === col.stage ? 'var(--bg-surface)' : 'var(--bg-surface-2)',
-            }}>
-            <h2 style={{ fontSize: 13, fontWeight: 600, margin: '2px 4px 0' }}>{stageLabel(meta, col.stage)} ({col.count})</h2>
-            <p className="muted" style={{ fontSize: 12, margin: '2px 4px 8px' }}>{money(col.value)} a month</p>
-            <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: 8, maxHeight: '68vh', overflowY: 'auto' }}>
-              {col.leads.map((l) => (
-                <li key={l.id} draggable onDragStart={() => setDragging(l.id)} onDragEnd={() => setDragging(null)}
-                  className="card" style={{ padding: 10, opacity: dragging === l.id ? 0.4 : 1, cursor: 'grab' }}>
-                  <button type="button" className="btn btn-ghost" onClick={() => onOpen(l.id)}
-                    style={{ padding: 0, height: 'auto', fontWeight: 600, fontSize: 13, textAlign: 'left' }}>{l.name}</button>
-                  <div className="muted" style={{ fontSize: 12 }}>{[l.code, l.city].filter(Boolean).join(' · ')}</div>
-                  <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap', marginTop: 6 }}>
-                    <span className="badge" style={{ fontWeight: l.temperature === 'HOT' ? 700 : 500 }}>{tempLabel(l.temperature)}</span>
-                    <span className="badge">{l.accountType ? accountLabel(l.accountType) : sourceLabel(l.source)}</span>
-                    {l.value ? <span className="badge">{money(l.value)}</span> : null}
-                  </div>
-                  <select className="input" aria-label={`Move ${l.name} to`} value={l.stage}
-                    onChange={(e) => request(l.id, e.target.value as SalesStage)} style={{ marginTop: 8, width: '100%', fontSize: 12, minHeight: 30 }}>
-                    {meta.stages.map((s) => <option key={s.key} value={s.key}>{s.label}</option>)}
-                  </select>
-                </li>
-              ))}
-            </ul>
-            {col.count > col.leads.length && <p className="muted" style={{ fontSize: 12, margin: '8px 4px 0' }}>Showing the top {col.leads.length} of {col.count}</p>}
+            onDrop={(e) => { e.preventDefault(); setOver(null); request(dragging, col.stage); setDragging(null); }}>
+            <div className="sales-col-head">
+              <h2>{stageLabel(meta, col.stage)}</h2>
+              <span className="count">{col.count}</span>
+            </div>
+            <p className="muted" style={{ fontSize: 12, margin: '-4px 4px 10px' }}>{col.value ? `${money(col.value)} a month` : 'No value yet'}</p>
+            {col.leads.length === 0 ? (
+              <p className="sales-col-empty">{over === col.stage ? 'Drop here' : 'No leads here'}</p>
+            ) : (
+              <ul>
+                {col.leads.map((l) => {
+                  const due = followUpText(l.nextFollowUpAt);
+                  return (
+                    <li key={l.id} draggable onDragStart={() => setDragging(l.id)} onDragEnd={() => setDragging(null)}
+                      className="card row-clickable sales-card" style={{ opacity: dragging === l.id ? 0.4 : 1 }}>
+                      <button type="button" className="btn btn-ghost name" onClick={() => onOpen(l.id)}>{l.name}</button>
+                      <div className="meta">{[l.code, l.city, l.accountType ? accountLabel(l.accountType) : null].filter(Boolean).join(' · ')}</div>
+                      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+                        <TempMark t={l.temperature} />
+                        <span className="badge">{l.channel ? channelLabel(meta, l.channel) : sourceLabel(l.source)}</span>
+                        {l.value ? <span className="badge">{money(l.value)}</span> : null}
+                      </div>
+                      {due && <div className={due.startsWith('Overdue') ? 'sales-next' : 'meta'} data-next={due.startsWith('Overdue') ? 'overdue' : undefined} style={{ alignSelf: 'flex-start' }}>Follow-up: {due}</div>}
+                      <select className="input" aria-label={`Move ${l.name} to`} value={l.stage}
+                        onChange={(e) => request(l.id, e.target.value as SalesStage)} style={{ width: '100%', fontSize: 12, minHeight: 32 }}>
+                        {stagesInOrder(meta).map((s) => <option key={s.key} value={s.key}>{s.label}</option>)}
+                      </select>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+            {col.count > col.leads.length && <p className="muted" style={{ fontSize: 12, margin: '8px 4px 0' }}>Showing the top {col.leads.length} of {col.count}. Use the list to see all.</p>}
           </section>
         ))}
       </div>
@@ -169,7 +180,7 @@ export function Board({ columns: initial, meta, mine, onOpen }: { columns: Sales
   );
 }
 
-function AddLeadModal({ meta, onClose, onCreated }: { meta: SalesMeta; onClose: () => void; onCreated: (id: string) => void }) {
+export function AddLeadModal({ meta, onClose, onCreated }: { meta: SalesMeta; onClose: () => void; onCreated: (id: string) => void }) {
   const [f, setF] = useState<SalesLeadInput>({ name: '', phone: '', email: '', city: '', source: 'MANUAL', temperature: 'COLD', accountType: null, note: '' });
   const create = useSalesMutation((b: SalesLeadInput) => salesApi.createLead(b), LEAD_VIEWS);
   const set = <K extends keyof SalesLeadInput>(k: K, v: SalesLeadInput[K]) => setF((x) => ({ ...x, [k]: v }));

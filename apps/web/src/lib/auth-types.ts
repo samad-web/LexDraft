@@ -26,6 +26,10 @@ export interface AuthResponseWithMfa {
   /** True when the role requires MFA but the user has not yet enrolled.
    *  The UI shows a persistent banner + forces enrolment on first action. */
   mustEnrollMfa?: boolean;
+  /** Admins without two-step login: the end of their 14 days (ISO). */
+  mfaSetupBy?: string;
+  /** The 14 days are over: admin features are refused until it is set up. */
+  mfaSetupRequired?: boolean;
 }
 
 export interface MfaChallengeResponse {
@@ -49,6 +53,13 @@ export interface MfaStatus {
    *  server response; tolerated as optional here so older builds don't
    *  break the type check. */
   enrolledAt?: string | null;
+  /** not_required | enrolled | grace (14 days to set it up) | setup_required
+   *  (admin features refused until set up). Optional for older servers. */
+  state?: 'not_required' | 'enrolled' | 'grace' | 'setup_required';
+  /** When the 14 days end (admins without two-step login), else null. */
+  graceEndsAt?: string | null;
+  /** Unused backup codes left. */
+  backupCodesLeft?: number;
 }
 
 export interface MfaEnrollStartResponse {
@@ -63,8 +74,12 @@ export interface MfaEnrollConfirmResponse {
   /** Server returns the enrolment timestamp too - kept optional so the UI
    *  can read it without requiring it to be defined. */
   enrolledAt?: string;
+  /** A fresh token that says a code was entered (admin features work at once). */
+  token?: string;
 }
 
 export interface MfaVerifyResponse {
   token: string;
+  /** verify-challenge only. */
+  user?: User;
 }

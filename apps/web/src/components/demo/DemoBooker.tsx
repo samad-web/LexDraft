@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { api } from '@/lib/api';
+import { readCameFrom } from '@/lib/came-from';
+import { trackEvent } from '@/lib/track';
 import {
   dayCard, longDate, MIN_PURPOSE_WORDS, slotTime, todayIst, wordCount,
   type DemoBooked, type DemoSlots, type DemoVerified, type DemoVerifyStart,
@@ -29,6 +31,8 @@ export function DemoBooker(props: { minutes: number; meet: boolean; onUnavailabl
     retry: 1,
   });
   const { onUnavailable } = props;
+  // Analytics funnel (admin-analytics.md).
+  useEffect(() => { trackEvent('demo_opened'); }, []);
   useEffect(() => { if (slots.isError) onUnavailable(); }, [slots.isError, onUnavailable]);
 
   const days = useMemo(() => slots.data?.days ?? [], [slots.data]);
@@ -69,6 +73,8 @@ export function DemoBooker(props: { minutes: number; meet: boolean; onUnavailabl
       start, verifyToken: verified!.verifyToken,
       name: name.trim(), email: email.trim(), city: city.trim() || undefined,
       practiceSize: size, isAdvocate: advocate, purpose: purpose.trim(),
+      // Where the booker came from (came-from.md, admin-analytics.md).
+      cameFrom: readCameFrom(),
     }),
   });
 

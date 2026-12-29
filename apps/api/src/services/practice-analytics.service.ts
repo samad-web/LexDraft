@@ -20,6 +20,7 @@
  */
 
 import { db } from '../db/client';
+import { caseVisible, linkedRowVisible } from './case-access';
 import type {
   ProfitabilityMatter,
   ProfitabilityResponse,
@@ -131,11 +132,12 @@ export const practiceAnalyticsService = {
         `,
         sql<Array<{ n: number | string }>>`
           select count(*)::int as n
-          from cases
-          where firm_id = ${firmId}::uuid
-            and status = 'Active'
-            and kind = 'matter'
-            and deleted_at is null
+          from cases c
+          where c.firm_id = ${firmId}::uuid
+            and c.status = 'Active'
+            and c.kind = 'matter'
+            and c.deleted_at is null
+            and ${caseVisible(sql, 'c')}
         `,
         sql<Array<{ n: number | string }>>`
           select count(*)::int as n
@@ -144,6 +146,7 @@ export const practiceAnalyticsService = {
           where c.firm_id = ${firmId}::uuid
             and h.hearing_date >= ${thisStart}::date
             and h.hearing_date <  ${nextStart}::date
+            and ${caseVisible(sql, 'c')}
         `,
         sql<Array<{ n: number | string }>>`
           select count(*)::int as n
@@ -152,13 +155,15 @@ export const practiceAnalyticsService = {
           where c.firm_id = ${firmId}::uuid
             and h.hearing_date >= ${nextStart}::date
             and h.hearing_date <  ${afterStart}::date
+            and ${caseVisible(sql, 'c')}
         `,
         sql<TaskCountRow[]>`
-          select lower(assignee) as assignee, count(*)::int as open_count
-          from tasks
-          where firm_id = ${firmId}::uuid
-            and column_name <> 'done'
-          group by lower(assignee)
+          select lower(t.assignee) as assignee, count(*)::int as open_count
+          from tasks t
+          where t.firm_id = ${firmId}::uuid
+            and t.column_name <> 'done'
+            and ${linkedRowVisible(sql, { caseIdCol: 't.case_id', labelCol: 't.case_label', firmCol: 't.firm_id' })}
+          group by lower(t.assignee)
         `,
       ]);
 
@@ -269,6 +274,7 @@ export const practiceAnalyticsService = {
           and c.kind = 'matter'
           and c.deleted_at is null
           and (${sinceIso}::timestamptz is null or c.created_at >= ${sinceIso}::timestamptz)
+          and ${caseVisible(sql, 'c')}
         group by c.id, c.title, c.client
       `,
       sql<ExpenseAggRow[]>`

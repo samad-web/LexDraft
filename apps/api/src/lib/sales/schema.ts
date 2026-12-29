@@ -31,6 +31,7 @@ export const actionSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('NOTIFY_ASSIGNEE'), title }),
   z.object({ type: z.literal('NOTIFY_MANAGERS'), title }),
   z.object({ type: z.literal('SET_FOLLOW_UP'), inHours: z.number().min(0).max(2160) }),
+  z.object({ type: z.literal('SET_WHATSAPP_CONSENT'), granted: z.boolean(), source: z.string().trim().min(2).max(40) }),
 ]);
 
 export const flowActionSchema = z.union([
@@ -70,6 +71,15 @@ const nodeSchema = z.discriminatedUnion('type', [
     templateKey: z.string().max(60).nullish(),
     text: z.string().max(1024).nullish(),
     buttons: z.array(z.string().trim().min(1).max(MAX_BUTTON_LENGTH)).max(MAX_BUTTONS).default([]),
+    // Nurture v2: send window (lib/sales/send-window.ts) and what a message that can't go does.
+    window: z.enum(['instant', 'evening', 'utility']).optional(),
+    onSendFail: z.enum(['stop', 'skip']).optional(),
+  }) }),
+  z.object({ id, type: z.literal('manual'), position, data: z.object({
+    title: z.string().trim().min(2).max(120),
+    templateKey: z.string().max(60).nullish(),
+    text: z.string().max(1024).nullish(),
+    timeoutMinutes: z.number().int().min(60).max(60 * 24 * 30),
   }) }),
   z.object({ id, type: z.literal('wait'), position, data: z.object({ minutes: z.number().int().min(1).max(60 * 24 * 60) }) }),
   z.object({ id, type: z.literal('wait_reply'), position, data: z.object({
@@ -86,13 +96,21 @@ const edgeSchema = z.object({ id, source: id, target: id, sourceHandle: z.string
 /** Shape only: a draft may be unfinished. */
 export const graphSchema = z.object({ nodes: z.array(nodeSchema).max(200), edges: z.array(edgeSchema).max(400) });
 
-export const flowSettingsSchema = z.object({ stopStages: z.array(z.enum(STAGE_KEYS)).default(['WON', 'LOST', 'DISQUALIFIED']) });
+export const flowSettingsSchema = z.object({
+  stopStages: z.array(z.enum(STAGE_KEYS)).default(['WON', 'LOST', 'DISQUALIFIED']),
+  // Nurture v2 (flows.engine.ts): one flow of a group per lead, a reply pauses, triggers that stop the flow.
+  exclusiveGroup: z.string().trim().min(1).max(40).optional(),
+  priority: z.number().int().min(0).max(100).optional(),
+  pauseOnReplyHours: z.number().min(1).max(24 * 30).optional(),
+  stopOnTriggers: z.array(z.enum(TRIGGER_KEYS)).max(10).optional(),
+});
 
 /** The outputs a step offers: what each edge's sourceHandle may be. */
 export function handlesOf(node: Pick<FlowNode, 'type' | 'data'>): string[] {
   switch (node.type) {
     case 'end': return [];
     case 'condition': return ['yes', 'no'];
+    case 'manual': return ['next', 'timeout'];
     case 'wait_reply': return [...(node.data as { options: string[] }).options.map((_o, i) => `opt:${i}`), 'any', 'timeout'];
     default: return ['next'];
   }
@@ -100,9 +118,12 @@ export function handlesOf(node: Pick<FlowNode, 'type' | 'data'>): string[] {
 
 /**
  * Problems that stop a flow being switched on (a draft may have them).
- * `templateKeys` are the active message templates.
+ * `templateKeys` are the active message templates. `wasiStatus` (optional):
+ * each template's Meta review state (crm_message_templates.wasi_status); a
+ * message step whose template was sent to Meta and is not approved is flagged.
+ * Null = never submitted from DifAi (older templates approved in Wasi itself).
  */
-export function flowProblems(graph: FlowGraph, templateKeys: Set<string>): string[] {
+export function flowProblems(graph: FlowGraph, templateKeys: Set<string>, wasiStatus?: ReadonlyMap<string, string | null>): string[] {
   const problems: string[] = [];
   const byId = new Map(graph.nodes.map((n) => [n.id, n]));
   const starts = graph.nodes.filter((n) => n.type === 'start');
@@ -131,6 +152,15 @@ export function flowProblems(graph: FlowGraph, templateKeys: Set<string>): strin
       const text = String(d.text ?? '').trim();
       if (!key && !text) problems.push('A Message step has no template or text.');
       if (key && !templateKeys.has(key)) problems.push(`A Message step uses the template "${key}", which does not exist or is switched off.`);
+      const status = key ? wasiStatus?.get(key) : null;
+      if (key && templateKeys.has(key) && status && status !== 'approved') {
+        problems.push(`A Message step uses the template "${key}", which Meta has not approved (${status}).`);
+      }
+    }
+    if (n.type === 'manual') {
+      const key = String(d.templateKey ?? '').trim();
+      if (!key && !String(d.text ?? '').trim()) problems.push('A Manual step has no template or text.');
+      if (key && !templateKeys.has(key)) problems.push(`A Manual step uses the template "${key}", which does not exist or is switched off.`);
     }
     if (n.type === 'wait_reply' && !graph.edges.some((e) => e.source === n.id)) problems.push('Connect at least one output of each Wait-for-reply step.');
   }
@@ -148,17 +178,18 @@ export function flowProblems(graph: FlowGraph, templateKeys: Set<string>): strin
   }
 
   // A loop must pass a step that waits, or a run could message the customer endlessly.
-  if (hasLoopWithoutWait(graph)) problems.push('A loop must include a Wait or Wait-for-reply step.');
+  if (hasLoopWithoutWait(graph)) problems.push('A loop must include a Wait, Wait-for-reply or Manual step.');
   return [...new Set(problems)];
 }
 
 function label(n: FlowNode) {
-  return ({ start: 'Start', message: 'Message', wait: 'Wait', wait_reply: 'Wait for reply', condition: 'Condition', action: 'Action', end: 'End' } as const)[n.type];
+  return ({ start: 'Start', message: 'Message', manual: 'Manual step', wait: 'Wait', wait_reply: 'Wait for reply', condition: 'Condition', action: 'Action', end: 'End' } as const)[n.type];
 }
 
 /** A cycle through steps that never wait. */
 export function hasLoopWithoutWait(graph: FlowGraph): boolean {
-  const waits = new Set(graph.nodes.filter((n) => n.type === 'wait' || n.type === 'wait_reply').map((n) => n.id));
+  // A Manual step waits for a person, so it counts as a wait.
+  const waits = new Set(graph.nodes.filter((n) => n.type === 'wait' || n.type === 'wait_reply' || n.type === 'manual').map((n) => n.id));
   const next = new Map<string, string[]>();
   for (const e of graph.edges) if (!waits.has(e.source) && !waits.has(e.target)) next.set(e.source, [...(next.get(e.source) ?? []), e.target]);
   const state = new Map<string, 1 | 2>();

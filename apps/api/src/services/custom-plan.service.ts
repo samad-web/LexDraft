@@ -91,7 +91,14 @@ export const customPlanService = {
           renews_at = ${p.end}, billing_cycle = ${i.cycle === 'monthly' ? 'monthly' : 'annual'},
           selected_plan = 'enterprise', custom_plan_name = ${name}, mrr_inr = ${p.mrrInr},
           munshi_seats = ${i.munshiSeats}, credit_allowance = ${i.creditsPerMonth},
-          razorpay_subscription_id = null
+          razorpay_subscription_id = null,
+          -- A ₹0 custom plan is a free (complimentary) account; a paid one ends any free account.
+          complimentary_ended_at = case when complimentary and ${i.priceInr > 0} then now() else complimentary_ended_at end,
+          complimentary = ${i.priceInr === 0},
+          complimentary_granted_by = case when ${i.priceInr === 0} then ${actor.id}::uuid else complimentary_granted_by end,
+          complimentary_granted_at = case when ${i.priceInr === 0} then now() else complimentary_granted_at end,
+          complimentary_note = case when ${i.priceInr === 0} then ${`Custom plan ${name} at ₹0`} else complimentary_note end,
+          complimentary_until = case when ${i.priceInr === 0} then ${p.end}::timestamptz else complimentary_until end
         where id = ${firmId}::uuid`;
       // Seats in their own update: the seat-floor trigger raises seats to the
       // tier's floor (Firm = 8) only when the tier changes; a bare seats update
@@ -99,7 +106,7 @@ export const customPlanService = {
       await tx`update firms set seats = ${i.seats} where id = ${firmId}::uuid`;
       await tx`
         insert into billing_events (firm_id, user_id, kind, plan, cycle, amount_inr, amount_paise, provider, provider_ref, note)
-        values (${firmId}::uuid, ${actor.id}::uuid, ${wasActive ? 'plan_changed' : 'subscription_active'}, 'enterprise', ${i.cycle},
+        values (${firmId}::uuid, ${actor.id}::uuid, ${i.priceInr === 0 ? 'complimentary' : wasActive ? 'plan_changed' : 'subscription_active'}, 'enterprise', ${i.cycle},
           ${Math.round(totalPaise / 100)}, ${totalPaise}, 'manual', ${ref}, ${note})`;
       return 'ok' as const;
     });

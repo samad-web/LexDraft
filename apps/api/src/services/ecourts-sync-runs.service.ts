@@ -3,6 +3,7 @@ import { logger } from '../logger';
 import { jobs } from './jobs.service';
 import { humanizeChanges, syncCaseFromEcourts } from './case-sync.service';
 import { classifySyncError, recordSyncFailure } from './ecourts-link.service';
+import { caseVisible, hiddenCaseIds, runAsSystem } from './case-access';
 
 // =============================================================================
 // ecourts-sync-runs.service
@@ -337,6 +338,37 @@ export interface AdvocateSyncTally {
   changedTitles: string[];
 }
 
+type TallyGroup = {
+  firm_id: string; created_by_user_id: string | null;
+  total: number; synced: number; changed: number; not_found: number; errored: number;
+  changed_titles: string[] | null;
+};
+
+/** The same tally as sendRunSummaries' groups, for one (firm, owner) group,
+ *  counting only the matters `viewer` may see (0144). */
+async function tallyVisibleTo(g: TallyGroup, cutoff: Date, viewer: string): Promise<TallyGroup | null> {
+  const sql = db();
+  if (!sql) return null;
+  const [r] = await sql<TallyGroup[]>`
+    select ${g.firm_id}::uuid as firm_id, ${g.created_by_user_id}::uuid as created_by_user_id,
+      count(*)::int as total,
+      count(*) filter (where ecourts_synced_at >= ${cutoff})::int as synced,
+      count(*) filter (where ecourts_last_changed_at >= ${cutoff})::int as changed,
+      count(*) filter (where ecourts_link_status = 'not_found' and ecourts_last_attempt_at >= ${cutoff})::int as not_found,
+      count(*) filter (where ecourts_link_status = 'error' and ecourts_last_attempt_at >= ${cutoff})::int as errored,
+      (array_agg(title order by ecourts_last_changed_at desc)
+         filter (where ecourts_last_changed_at >= ${cutoff}))[1:3] as changed_titles
+    from cases c
+    where c.firm_id = ${g.firm_id}::uuid
+      and c.created_by_user_id is not distinct from ${g.created_by_user_id}::uuid
+      and c.deleted_at is null
+      and c.status in ('Active', 'Pending')
+      and upper(trim(c.cnr)) ~ '^[A-Z]{4}[A-Z0-9]{12}$'
+      and ${caseVisible(sql, 'c', viewer)}
+  `;
+  return r && r.total > 0 ? r : null;
+}
+
 async function sendRunSummaries(
   slot: SyncSlot,
   runDate: string,
@@ -345,11 +377,7 @@ async function sendRunSummaries(
 ): Promise<void> {
   const sql = db();
   if (!sql) return;
-  const groups = await sql<Array<{
-    firm_id: string; created_by_user_id: string | null;
-    total: number; synced: number; changed: number; not_found: number; errored: number;
-    changed_titles: string[] | null;
-  }>>`
+  const groups = await sql<TallyGroup[]>`
     select firm_id, created_by_user_id,
       count(*)::int as total,
       count(*) filter (where ecourts_synced_at >= ${cutoff})::int as synced,
@@ -370,9 +398,19 @@ async function sendRunSummaries(
   // Owner-less matters fall back to firm admins, so one admin can receive
   // several groups - merge them into a single tally per user.
   const perUser = new Map<string, { firmId: string; tally: AdvocateSyncTally }>();
-  for (const g of groups) {
-    const recipients = await resolveCaseRecipients(g.firm_id, g.created_by_user_id);
+  // 0144: the owner (who added the matters) sees them all; a firm admin who
+  // gets an owner-less group hears only about the matters they may see.
+  const hiddenCache = new Map<string, Set<string>>();
+  for (const group of groups) {
+    const recipients = await resolveCaseRecipients(group.firm_id, group.created_by_user_id);
     for (const r of recipients) {
+      let g: TallyGroup | null = group;
+      if (r.id !== group.created_by_user_id) {
+        const key = `${group.firm_id}|${r.id}`;
+        if (!hiddenCache.has(key)) hiddenCache.set(key, await hiddenCaseIds(group.firm_id, r.id));
+        if (hiddenCache.get(key)!.size > 0) g = await tallyVisibleTo(group, cutoff, r.id);
+      }
+      if (!g) continue;
       const entry = perUser.get(r.id) ?? {
         firmId: g.firm_id,
         tally: { total: 0, synced: 0, changed: 0, notFound: 0, errored: 0, unreachable: 0, changedTitles: [] },
@@ -428,15 +466,25 @@ export async function countFirmSyncCandidates(firmId: string): Promise<{ due: nu
         and (ecourts_synced_at is null or ecourts_synced_at < now() - make_interval(mins => ${FIRM_SYNC_FRESH_MIN})))::int as due,
       count(*) filter (where status in ('Active', 'Pending'))::int as total,
       count(*) filter (where status not in ('Active', 'Pending'))::int as closed
-    from cases
+    from cases c
     where firm_id = ${firmId}::uuid
       and deleted_at is null
       and upper(trim(cnr)) ~ '^[A-Z]{4}[A-Z0-9]{12}$'
+      -- 0144: from a request, only the matters the user can see.
+      and ${caseVisible(sql, 'c')}
   `;
   return { due: Math.min(r?.due ?? 0, FIRM_SYNC_MAX), total: r?.total ?? 0, closed: r?.closed ?? 0 };
 }
 
 export async function syncFirmCases(firmId: string): Promise<FirmSyncSummary> {
+  // A job: every matter of the firm, whoever queued it (0144). Without a
+  // queue (memory mode) the job runs inline in the request that queued it, so
+  // leave that user's view explicitly; notifications still go only to people
+  // who may see each case.
+  return runAsSystem(() => syncFirmCasesNow(firmId));
+}
+
+async function syncFirmCasesNow(firmId: string): Promise<FirmSyncSummary> {
   const summary: FirmSyncSummary = { scanned: 0, synced: 0, changed: 0, notFound: 0, failed: 0, upstreamDown: false };
   const sql = db();
   if (!sql) return summary;

@@ -364,7 +364,7 @@ export function LeadsView() {
                   </article>
                 ))}
                 {!isLoading && !isError && list.length === 0 && (
-                  <p className="cm-col-empty">Drop a card here.</p>
+                  <p className="cm-col-empty">No leads at this stage.</p>
                 )}
                 {list.map((lead) => (
                   <LeadCard

@@ -318,7 +318,9 @@ export function DashboardKpis({ data, today, week, groups, scope, org, plan, use
   plan: UserPlan;
   userId: string;
 }) {
-  const firm = useFirmDashboard();
+  // Only the firm view reads it, and only people with the right may ask.
+  const canFirmDashboard = useCan('firm.dashboard.view');
+  const firm = useFirmDashboard(scope === 'firm' && canFirmDashboard);
   const canAnalytics = useCan('analytics.firm');
   const canLimitation = useCan('limitation.use');
   const ctx: Ctx = {

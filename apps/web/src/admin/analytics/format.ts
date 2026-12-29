@@ -1,0 +1,58 @@
+// Number and date formatting for the admin analytics views (Indian grouping).
+
+export const fmtNum = (n: number) => Math.round(n).toLocaleString('en-IN');
+
+/** 1,284 · 12.9K · 4.2L · 1.3Cr */
+export function fmtCompact(n: number): string {
+  const a = Math.abs(n);
+  if (a >= 1e7) return `${(n / 1e7).toFixed(a >= 1e8 ? 0 : 1)}Cr`;
+  if (a >= 1e5) return `${(n / 1e5).toFixed(a >= 1e6 ? 0 : 1)}L`;
+  if (a >= 1e4) return `${(n / 1e3).toFixed(0)}K`;
+  return fmtNum(n);
+}
+
+export const fmtInr = (n: number) => `₹${fmtNum(n)}`;
+export const fmtInrCompact = (n: number) => `₹${fmtCompact(n)}`;
+
+/** 0..1 → "4.2%" (one decimal under 10%, whole above). */
+export function fmtPct(r: number): string {
+  if (!Number.isFinite(r)) return '—';
+  const p = r * 100;
+  return `${p > 0 && p < 10 ? p.toFixed(1) : Math.round(p)}%`;
+}
+
+/** YYYY-MM-DD → "29 Dec" */
+export function fmtDay(d: string): string {
+  const [y, m, day] = d.split('-').map(Number);
+  return new Date(Date.UTC(y!, m! - 1, day!)).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+}
+
+/** ISO → "just now", "4 min ago", "3 h ago", "2 days ago". */
+export function fmtAgo(iso: string, now = Date.now()): string {
+  const s = Math.max(0, Math.round((now - new Date(iso).getTime()) / 1000));
+  if (s < 45) return 'just now';
+  const m = Math.round(s / 60);
+  if (m < 60) return `${m} min ago`;
+  const h = Math.round(m / 60);
+  if (h < 24) return `${h} h ago`;
+  const d = Math.round(h / 24);
+  return `${d} day${d === 1 ? '' : 's'} ago`;
+}
+
+/** ISO → "Today 4:30 pm", "Tomorrow 11:00 am", "31 Dec 3:00 pm" (India time). */
+export function fmtWhen(iso: string, now = new Date()): string {
+  const opts = { timeZone: 'Asia/Kolkata' } as const;
+  const d = new Date(iso);
+  const day = (x: Date) => x.toLocaleDateString('en-CA', opts);
+  const time = d.toLocaleTimeString('en-IN', { ...opts, hour: 'numeric', minute: '2-digit' }).toLowerCase();
+  const tomorrow = new Date(now.getTime() + 86_400_000);
+  const yesterday = new Date(now.getTime() - 86_400_000);
+  if (day(d) === day(now)) return `Today ${time}`;
+  if (day(d) === day(tomorrow)) return `Tomorrow ${time}`;
+  if (day(d) === day(yesterday)) return `Yesterday ${time}`;
+  // Far away (a free plan's end date): the date with its year, no time.
+  if (Math.abs(d.getTime() - now.getTime()) > 180 * 86_400_000) {
+    return d.toLocaleDateString('en-IN', { ...opts, day: 'numeric', month: 'short', year: 'numeric' });
+  }
+  return `${d.toLocaleDateString('en-IN', { ...opts, day: 'numeric', month: 'short' })} ${time}`;
+}

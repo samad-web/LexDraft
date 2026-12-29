@@ -12,7 +12,7 @@ import { DemoCalendarPanel } from './DemoCalendarPanel';
 // demoed -> won | lost.
 // =============================================================================
 
-type DemoStatus = 'new' | 'contacted' | 'demoed' | 'won' | 'lost';
+type DemoStatus = 'new' | 'contacted' | 'demoed' | 'missed' | 'won' | 'lost';
 
 export interface DemoRequestRow {
   id: string;
@@ -34,7 +34,7 @@ export interface DemoRequestRow {
 }
 
 const STATUS_LABEL: Record<DemoStatus, string> = {
-  new: 'New', contacted: 'Contacted', demoed: 'Demo done', won: 'Won', lost: 'Lost',
+  new: 'New', contacted: 'Contacted', demoed: 'Demo done', missed: 'Missed the call', won: 'Won', lost: 'Lost',
 };
 const TYPE_LABEL: Record<DemoRequestRow['demoType'], string> = {
   contact: 'Call back', schedule: 'Booked a demo',

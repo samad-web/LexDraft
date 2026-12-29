@@ -45,6 +45,27 @@ export function channelFor(kind: string): PushChannel {
   return kind === 'fcm' || kind === 'apns' ? kind : 'web';
 }
 
+/** What a phone shows on its lock screen and banner: never case, party,
+ *  client or person details, only the kind of update (owner decision
+ *  2026-12-29: advocates' phones can be seen by others). The full text stays
+ *  in the in-app notification list, which needs the app to be open. */
+const GENERIC: Array<[RegExp, string, string]> = [
+  [/^causelist/, 'Your cause list is ready', 'Open DifAi to see today\'s hearings.'],
+  [/^(diary|calendar|hearings)/, 'Hearing reminder', 'Open DifAi to see the details.'],
+  [/^limitation/, 'Deadline reminder', 'A deadline needs attention. Open DifAi to see it.'],
+  [/^(tasks|review)/, 'Task update', 'A task needs your attention. Open DifAi to see it.'],
+  [/^efiling/, 'eFiling update', 'Open DifAi to see the details.'],
+  [/^co-counsel/, 'Co-counsel update', 'Open DifAi to see the details.'],
+  [/^(team-chat|chat)/, 'New message', 'Open DifAi to read it.'],
+  [/^(cases|ecourts|matters)/, 'Case update', 'A case has an update. Open DifAi to see it.'],
+  [/^(billing|settings|admin)/, 'Account update', 'Open DifAi to see the details.'],
+];
+export function lockScreenText(view: string | undefined): { title: string; body: string } {
+  const v = (view ?? '').replace(/^\/+/, '').replace(/^app\//, '');
+  for (const [re, title, body] of GENERIC) if (re.test(v)) return { title, body };
+  return { title: 'DifAi', body: 'You have a new notification. Open DifAi to see it.' };
+}
+
 export const pushService = {
   publicKey: (): string | null => (pushEnabled() ? env.VAPID_PUBLIC_KEY.trim() : null),
 
@@ -96,7 +117,7 @@ export const pushService = {
 
   /** Push one notification to every device of `userId`. Never throws; devices
    *  the push service reports gone (404/410) are removed. */
-  async sendToUser(userId: string, msg: { title: string; body?: string; view?: string; tag?: string }): Promise<number> {
+  async sendToUser(userId: string, msg: { title: string; body?: string; view?: string; tag?: string; reveal?: boolean }): Promise<number> {
     const sql = db();
     if (!sql) return 0;
     const webOn = configure();
@@ -104,9 +125,12 @@ export const pushService = {
     try {
       const subs = await sql<Array<{ id: string; endpoint: string; p256dh: string; auth: string; kind: string }>>`
         select id, endpoint, p256dh, auth, kind from push_subscriptions where user_id = ${userId}::uuid`;
+      // Lock-screen safe text unless the message itself holds nothing private
+      // (`reveal`: only the "test notification" button uses it).
+      const shown = msg.reveal ? { title: msg.title, body: msg.body ?? '' } : lockScreenText(msg.view);
       const note = {
-        title: msg.title.slice(0, 120),
-        body: (msg.body ?? '').slice(0, 300),
+        title: shown.title.slice(0, 120),
+        body: shown.body.slice(0, 300),
         url: `/app/${(msg.view ?? 'dashboard').replace(/^\/+/, '')}`,
         tag: msg.tag,
       };

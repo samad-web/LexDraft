@@ -36,6 +36,11 @@ export interface MfaChallengeResponse {
  *  `mustEnrollMfa` to force the enrolment flow on first action. */
 export interface AuthResponseWithMfa extends AuthResponse {
   mustEnrollMfa?: boolean;
+  /** Admins without two-step login: the end of their 14 days (ISO). */
+  mfaSetupBy?: string;
+  /** True once the 14 days are over: admin features answer 403
+   *  mfa_setup_required until two-step login is set up. */
+  mfaSetupRequired?: boolean;
 }
 
 export type SignInResult = AuthResponseWithMfa | MfaChallengeResponse;
@@ -429,7 +434,8 @@ async function insertUserWithNewFirm(
           ${profile.accountType ?? null}, ${profile.city ?? null}, ${profile.state ?? null},
           ${profile.college ?? null}, ${profile.studyYear ?? null}, ${profile.teamSize ?? null},
           ${unpaid ? null : new Date()},
-          ${record.cameFrom ? JSON.stringify(record.cameFrom) : null}::jsonb
+          -- tx.json: a jsonb object. JSON.stringify here stored a JSON *string* (0142 repairs those rows).
+          ${record.cameFrom ? tx.json(record.cameFrom as never) : null}::jsonb
         )
         returning id, name, email, role, is_superadmin, password_hash, firm_id,
                   enrolment, primary_court, practice_areas
@@ -582,6 +588,27 @@ export interface GoogleSignUpInput {
   plan?: SignUpRequest['plan'];
   billingCycle?: SignUpRequest['billingCycle'];
   cameFrom?: CameFrom;
+  /** The sign-up API's WhatsApp tips choice (whatsapp-nurture-v2.md). The web form no longer sends it. */
+  whatsappUpdates?: boolean;
+}
+
+/** A sign-up that ticked "Send me DifAi set-up tips on WhatsApp" (API only:
+ *  the owner removed the box from the web forms on 2026-12-25). Recorded in
+ *  consent_log and copied to the sales lead; never fails the sign-up. */
+async function recordWhatsappUpdates(user: User, wanted: boolean | undefined, meta?: ConsentMeta): Promise<void> {
+  const sql = db();
+  if (!sql || wanted !== true) return;
+  try {
+    await sql`
+      insert into consent_log (user_id, firm_id, consent_type, consent_version, granted, ip, user_agent)
+      select u.id, u.firm_id, 'whatsapp_updates', 'v1', true, ${meta?.ip ?? null}, ${meta?.userAgent ?? null}
+      from users u where u.id = ${user.id}::uuid
+    `;
+    // The lead may already exist (LEAD_CREATED fired at insert, before this row): copy it now.
+    salesHooks.whatsappConsent(user.id, true, 'signup');
+  } catch {
+    // The choice can be made again in Settings.
+  }
 }
 
 /** Post-authentication gate shared by password and Google sign-in: plan
@@ -615,16 +642,13 @@ async function completeSignIn(publicUser: User): Promise<SignInResult> {
     }
   }
 
-  // MFA gate. signInGate hits the DB once for the user's MFA state +
-  // role-requirement flags. The in-memory mode (no DATABASE_URL) throws
-  // there - guard the call so dev-mode logins still work.
-  let gate: { enrolled: boolean; required: boolean } = { enrolled: false, required: false };
-  try {
-    gate = await mfaService.signInGate(publicUser.id);
-  } catch {
-    // In-memory mode, or first-boot before migration 0019 ran. Fall
-    // through to the legacy { user, token } response.
-  }
+  // Two-step login. EVERY sign-in method ends here (password, superadmin
+  // console, Google, and any method added later), so an account with
+  // two-step login always gets the code step before a token exists.
+  // signInGate also starts an admin's 14 days if they have not started.
+  // Only the in-memory mode (no DATABASE_URL) skips it.
+  let gate: Awaited<ReturnType<typeof mfaService.signInGate>> = { enrolled: false, required: false, graceEndsAt: null, setupRequired: false };
+  if (env.hasDatabase) gate = await mfaService.signInGate(publicUser.id);
 
   if (gate.enrolled) {
     const challenge = await mfaService.openSignInChallenge(publicUser.id);
@@ -639,7 +663,11 @@ async function completeSignIn(publicUser: User): Promise<SignInResult> {
     user: publicUser,
     token: issueToken(publicUser),
   };
-  if (gate.required) response.mustEnrollMfa = true;
+  if (gate.required) {
+    response.mustEnrollMfa = true;
+    if (gate.graceEndsAt) response.mfaSetupBy = gate.graceEndsAt;
+    if (gate.setupRequired) response.mfaSetupRequired = true;
+  }
   return response;
 }
 
@@ -952,7 +980,7 @@ export const authService = {
     return { user, token: issueToken(user, { mfaVerifiedAt }) };
   },
 
-  async completeEmailSignup(input: { signupToken: string; challengeId: string; code: string; password: string; cameFrom?: CameFrom }, meta?: ConsentMeta): Promise<AuthResponse> {
+  async completeEmailSignup(input: { signupToken: string; challengeId: string; code: string; password: string; cameFrom?: CameFrom; whatsappUpdates?: boolean }, meta?: ConsentMeta): Promise<AuthResponse> {
     const claims = await authService.verifyEmailSignup(input);
     const phone = claims.phone;
     const user = await insertUserWithNewFirm(
@@ -974,6 +1002,7 @@ export const authService = {
     );
     if (db()) user.needsOnboarding = true;
     await recordTermsAcceptance(user, meta);
+    await recordWhatsappUpdates(user, input.whatsappUpdates, meta);
     return { user, token: issueToken(user) };
   },
 
@@ -1073,6 +1102,7 @@ export const authService = {
     // written null by the insert itself).
     user.needsOnboarding = true;
     await recordTermsAcceptance(user, meta);
+    await recordWhatsappUpdates(user, input.whatsappUpdates, meta);
     return { user, token: issueToken(user) };
   },
 
@@ -1093,7 +1123,7 @@ export const authService = {
     return { google: claims.google, phone: claims.phone, phoneVerified };
   },
 
-  async signUp(input: SignUpRequest, meta?: ConsentMeta): Promise<AuthResponse> {
+  async signUp(input: SignUpRequest & { whatsappUpdates?: boolean }, meta?: ConsentMeta): Promise<AuthResponse> {
     // Dev/test path (PASSWORD_SIGNUP; off in production). Same rules as
     // Google sign-up: no demo accounts, never active without a payment.
     if (input.intent === 'demo') {
@@ -1130,6 +1160,7 @@ export const authService = {
     await billingService.recordSignup(user.id, plan, plan === 'free' ? null : input.billingCycle ?? 'monthly')
       .catch(() => undefined);
     await recordTermsAcceptance(user, meta);
+    await recordWhatsappUpdates(user, input.whatsappUpdates, meta);
     return { user, token: issueToken(user) };
   },
 

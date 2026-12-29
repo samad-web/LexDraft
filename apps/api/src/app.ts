@@ -7,6 +7,7 @@ import { env } from './env';
 import { logger } from './logger';
 import { apiRouter } from './routes';
 import { uploadsRouter } from './routes/uploads.routes';
+import { trackRouter } from './routes/track.routes';
 import { errorHandler, notFound } from './middleware/error';
 import { apiIpLimiter, perUserWriteLimit } from './middleware/rateLimit';
 import { requestId } from './middleware/requestId';
@@ -39,11 +40,20 @@ export function createApp(): express.Express {
     : ':id :method :url :status :response-time ms - :res[content-length]';
   app.use(morgan(morganFormat, {
     stream: { write: (msg) => logger.info(msg.trim()) },
+    // Analytics beacons and heartbeats (admin-analytics.md): one per page view
+    // and one a minute per signed-in user would bury the useful lines.
+    skip: (req) => /^\/api\/t(\/active)?\/?(\?|$)/.test(req.originalUrl ?? req.url ?? ''),
   }));
 
   // Storage uploads: signature-checked, raw binary bodies. Mounted before the
   // JSON parser so the body stays a Buffer.
   app.use('/api/uploads', uploadsRouter);
+
+  // Analytics beacon + signed-in heartbeat (admin-analytics.md). Before the
+  // JSON parser (reads its own small text/plain bodies) and before the /api
+  // limiters (page views must not use up an office's shared request budget);
+  // it has its own silent limiters and always answers 204.
+  app.use('/api/t', trackRouter);
 
   // 16mb leaves room for base64-encoded uploads (~12mb binary) plus regular
   // JSON bodies. New clients should use the presigned-URL flow at

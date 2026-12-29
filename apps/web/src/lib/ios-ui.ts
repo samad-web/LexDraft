@@ -63,9 +63,15 @@ export function initIosChrome(): void {
   const vv = window.visualViewport;
   if (vv) {
     const track = () => {
-      root.classList.toggle('kb-open', isKeyboardOpen(window.innerHeight, vv.height, editableFocused()));
+      const open = isKeyboardOpen(window.innerHeight, vv.height, editableFocused());
+      root.classList.toggle('kb-open', open);
+      // The visible area above the keyboard, so a sheet can sit inside it
+      // (ios-app.css, html.ios-app.kb-open .modal-overlay).
+      root.style.setProperty('--vv-top', `${Math.round(vv.offsetTop)}px`);
+      root.style.setProperty('--vv-height', `${Math.round(vv.height)}px`);
     };
     vv.addEventListener('resize', track);
+    vv.addEventListener('scroll', track);
     document.addEventListener('focusin', () => setTimeout(track, 350));
     document.addEventListener('focusout', () => setTimeout(track, 50));
   }

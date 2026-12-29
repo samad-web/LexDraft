@@ -4,6 +4,7 @@ import { db } from '../db/client';
 import { SEED_CASES } from '../data/seed';
 import { clientsService } from './clients.service';
 import { ConflictError } from '../lib/errors';
+import { caseVisible } from './case-access';
 
 /**
  * Pull the opposing party out of a matter title. Indian filings overwhelmingly
@@ -35,6 +36,7 @@ interface CaseRow {
   next_hearing: string | Date | null;
   type: string;
   visible_to_client?: boolean;
+  is_private?: boolean;
 }
 
 /** Detail-only row shape — includes the eCourts identity columns added in
@@ -86,6 +88,7 @@ function fromRow(r: CaseRow): Case {
     next,
     type: r.type,
     visibleToClient: r.visible_to_client ?? false,
+    isPrivate: r.is_private ?? false,
   };
 }
 
@@ -205,10 +208,11 @@ export const casesService = {
       const attention = filter.ecourts === 'attention';
       const rows = await sql<Array<CaseRow & { ecourts_link_status: string | null; ecourts_synced_at: string | Date | null }>>`
         select id, cnr, title, court, stage, client, status, next_hearing, type, visible_to_client,
-               ecourts_link_status, ecourts_synced_at
+               is_private, ecourts_link_status, ecourts_synced_at
         from cases
         where firm_id = ${filter.firmId}::uuid
           and deleted_at is null
+          and ${caseVisible(sql, 'cases')}
           -- Hide sandbox / quick-study cases from the canonical matters list.
           -- They live in the same table but are managed by matter-intel UI.
           and kind = 'matter'
@@ -246,10 +250,11 @@ export const casesService = {
       // lean (see `list` above) so per-row payloads on the grid don't bloat.
       const rows = await sql<CaseDetailRow[]>`
         select id, cnr, title, court, stage, client, status, next_hearing, type, visible_to_client,
-               est_code, court_code, district_code, state_code, filing_no, efil_no, judge,
+               is_private, est_code, court_code, district_code, state_code, filing_no, efil_no, judge,
                fir_no, fir_year, police_st_code, fir_details, ecourts_synced_at,
                ecourts_link_status, ecourts_court_tier, ecourts_last_attempt_at, ecourts_last_error
         from cases where id::text = ${id} and firm_id = ${firmId}::uuid and deleted_at is null
+          and ${caseVisible(sql, 'cases')}
         limit 1
       `;
       const row = rows[0];
@@ -284,6 +289,7 @@ export const casesService = {
           const [gone] = await sql<Array<{ title: string }>>`
             select title from cases
             where firm_id = ${firmId}::uuid and upper(trim(cnr)) = upper(trim(${input.cnr})) and deleted_at is not null
+              and ${caseVisible(sql, 'cases')}
             limit 1`;
           if (gone) {
             throw new ConflictError(
@@ -350,6 +356,7 @@ export const casesService = {
           delete from hearings h
           using cases c
           where c.id = h.case_id and c.id::text = ${id} and c.firm_id = ${firmId}::uuid
+            and ${caseVisible(sql, 'c')}
             and h.source = 'next-date'
             and h.hearing_date = c.next_hearing
             and c.next_hearing is distinct from ${nextDate}::date
@@ -364,7 +371,10 @@ export const casesService = {
           const before = await tx<Array<{ title: string; only: boolean }>>`
             select title, matter_id_for_label(firm_id, title) = id as only
             from cases where id::text = ${id} and firm_id = ${firmId}::uuid and deleted_at is null
+              and ${caseVisible(tx, 'cases')}
           `;
+          // 0144: a case the user can't see is not found (and not changed).
+          if (!before[0]) return undefined;
           const rows = await tx<CaseRow[]>`
             update cases set
               cnr            = coalesce(${patch.cnr ?? null}, cnr),
@@ -377,7 +387,7 @@ export const casesService = {
               type           = coalesce(${patch.type ?? null}, type),
               opposing_party = ${nextOpposingParty}
             where id::text = ${id} and firm_id = ${firmId}::uuid and deleted_at is null
-            returning id, cnr, title, court, stage, client, status, next_hearing, type, visible_to_client
+            returning id, cnr, title, court, stage, client, status, next_hearing, type, visible_to_client, is_private
           `;
           const row = rows[0];
           if (!row) return undefined;
@@ -417,7 +427,8 @@ export const casesService = {
           type           = coalesce(${patch.type ?? null}, type),
           opposing_party = case when ${patch.title ? true : false} then ${nextOpposingParty} else opposing_party end
         where id::text = ${id} and firm_id = ${firmId}::uuid and deleted_at is null
-        returning id, cnr, title, court, stage, client, status, next_hearing, type, visible_to_client
+          and ${caseVisible(sql, 'cases')}
+        returning id, cnr, title, court, stage, client, status, next_hearing, type, visible_to_client, is_private
       `;
       const row = rows[0];
       if (row) {
@@ -444,6 +455,7 @@ export const casesService = {
       const rows = await sql`
         update cases set deleted_at = now()
         where id::text = ${id} and firm_id = ${firmId}::uuid and deleted_at is null
+          and ${caseVisible(sql, 'cases')}
         returning id
       `;
       return rows.length > 0;
@@ -462,6 +474,7 @@ export const casesService = {
     const rows = await sql`
       update cases set deleted_at = null
       where id::text = ${id} and firm_id = ${firmId}::uuid and deleted_at is not null
+        and ${caseVisible(sql, 'cases')}
       returning id
     `;
     return rows.length > 0;
@@ -474,9 +487,10 @@ export const casesService = {
     const sql = db();
     if (!sql) return [];
     const rows = await sql<Array<CaseRow & { deleted_at: string | Date }>>`
-      select id, cnr, title, court, stage, client, status, next_hearing, type, visible_to_client, deleted_at
+      select id, cnr, title, court, stage, client, status, next_hearing, type, visible_to_client, is_private, deleted_at
       from cases
       where firm_id = ${firmId}::uuid and kind = 'matter' and deleted_at is not null
+        and ${caseVisible(sql, 'cases')}
       order by deleted_at desc
     `;
     return rows.map((r) => ({

@@ -1138,6 +1138,9 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
   .page-search { flex: 1 1 100%; }
 }
 
+/* Offline / back-online strip (components/OfflineBanner.tsx). */
+.offline-banner { position: sticky; top: 0; z-index: 60; }
+
 /* ---------- MORE MENU (components/MoreMenu.tsx) ---------- */
 .more-menu { position: relative; display: inline-block; }
 .more-menu-list {
@@ -1153,7 +1156,9 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
 }
 .more-menu-item:hover:not(:disabled) { background: var(--bg-surface-2); }
 .more-menu-item:disabled { opacity: 0.45; cursor: not-allowed; }
-@media (max-width: 640px) { .more-menu-list { right: auto; left: 0; } }
+.more-menu-list.is-left { right: auto; left: 0; }
+/* Never wider than the screen, whichever side it opens from. */
+.more-menu-list { max-width: calc(100vw - 24px); }
 
 /* Case page tab strip: 8 tabs, so scroll sideways on narrow screens. */
 .case-tabs { overflow-x: auto; scrollbar-width: none; }

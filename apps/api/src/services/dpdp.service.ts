@@ -26,6 +26,8 @@ import { db } from '../db/client';
 import { logger } from '../logger';
 import { auditService } from './audit.service';
 import { appleTokens } from './apple-tokens.service';
+import { salesHooks } from './sales/pipeline.service';
+import { caseIdVisible, caseVisible, linkedRowVisible } from './case-access';
 import { firmIdForUser, invalidateTenantCache } from './tenant';
 import { NotFoundError, ConflictError, UnprocessableEntityError } from '../lib/errors';
 import { decryptField } from '../lib/field-crypto';
@@ -48,6 +50,9 @@ interface ConsentRow {
   user_agent: string | null;
   created_at: Date;
 }
+
+/** consent_log.consent_type of the WhatsApp tips and updates choice. */
+export const WHATSAPP_UPDATES_CONSENT = 'whatsapp_updates';
 
 function consentRowToRecord(r: ConsentRow): ConsentRecord {
   return {
@@ -184,6 +189,9 @@ export const dpdpService = {
     `, 'audit_log');
 
     // Firm-scoped data. Skipped when the user isn't attached to a firm.
+    // Case-linked rows follow case visibility (migration 0144): the export
+    // holds only the cases (and their documents, tasks, ...) this user can
+    // see in the app. With no rule on, that is the whole firm, as before.
     let documents: unknown[] = [];
     let clients: unknown[] = [];
     let cases: unknown[] = [];
@@ -201,18 +209,18 @@ export const dpdpService = {
         documents, clients, cases, clauses, diary, tasks,
         invoices, expenses, leads, limitations, physicalDocuments,
       ] = await Promise.all([
-        safeQuery(() => sql`select * from documents          where firm_id = ${firmId}::uuid`, 'documents'),
+        safeQuery(() => sql`select d.* from documents d where d.firm_id = ${firmId}::uuid and ${linkedRowVisible(sql, { caseIdCol: 'd.case_id', labelCol: 'd.case_label', firmCol: 'd.firm_id' }, userId)}`, 'documents'),
         safeQuery(() => sql`select * from clients            where firm_id = ${firmId}::uuid`, 'clients')
           .then((rows) => rows.map(redactClientRow)),
-        safeQuery(() => sql`select * from cases              where firm_id = ${firmId}::uuid`, 'cases'),
+        safeQuery(() => sql`select c.* from cases c where c.firm_id = ${firmId}::uuid and ${caseVisible(sql, 'c', userId)}`, 'cases'),
         safeQuery(() => sql`select * from clauses            where firm_id = ${firmId}::uuid`, 'clauses'),
-        safeQuery(() => sql`select * from diary_entries      where firm_id = ${firmId}::uuid`, 'diary_entries'),
-        safeQuery(() => sql`select * from tasks              where firm_id = ${firmId}::uuid`, 'tasks'),
-        safeQuery(() => sql`select * from invoices           where firm_id = ${firmId}::uuid`, 'invoices'),
-        safeQuery(() => sql`select * from expenses           where firm_id = ${firmId}::uuid`, 'expenses'),
+        safeQuery(() => sql`select de.* from diary_entries de where de.firm_id = ${firmId}::uuid and ${linkedRowVisible(sql, { caseIdCol: 'de.case_id', labelCol: 'de.case_label', firmCol: 'de.firm_id' }, userId)}`, 'diary_entries'),
+        safeQuery(() => sql`select t.* from tasks t where t.firm_id = ${firmId}::uuid and ${linkedRowVisible(sql, { caseIdCol: 't.case_id', labelCol: 't.case_label', firmCol: 't.firm_id' }, userId)}`, 'tasks'),
+        safeQuery(() => sql`select i.* from invoices i where i.firm_id = ${firmId}::uuid and ${caseIdVisible(sql, 'i.case_id', userId)}`, 'invoices'),
+        safeQuery(() => sql`select e.* from expenses e where e.firm_id = ${firmId}::uuid and ${linkedRowVisible(sql, { caseIdCol: 'e.case_id', labelCol: 'e.case_label', firmCol: 'e.firm_id' }, userId)}`, 'expenses'),
         safeQuery(() => sql`select * from leads              where firm_id = ${firmId}::uuid`, 'leads'),
-        safeQuery(() => sql`select * from limitations        where firm_id = ${firmId}::uuid`, 'limitations'),
-        safeQuery(() => sql`select * from physical_documents where firm_id = ${firmId}::uuid`, 'physical_documents'),
+        safeQuery(() => sql`select l.* from limitations l where l.firm_id = ${firmId}::uuid and ${linkedRowVisible(sql, { caseIdCol: 'l.case_id', labelCol: 'l.case_label', firmCol: 'l.firm_id' }, userId)}`, 'limitations'),
+        safeQuery(() => sql`select pd.* from physical_documents pd where pd.firm_id = ${firmId}::uuid and ${linkedRowVisible(sql, { caseIdCol: 'pd.case_id', labelCol: 'pd.case_label', firmCol: 'pd.firm_id' }, userId)}`, 'physical_documents'),
       ]);
     }
 
@@ -453,6 +461,9 @@ export const dpdpService = {
       returning id, user_id, firm_id, consent_type, consent_version, granted, ip, user_agent, created_at
     `;
     const record = consentRowToRecord(row!);
+    // WhatsApp tips and updates (whatsapp-nurture-v2.md): copied to the user's
+    // sales lead, and a yes recorded on Wasi. Fire-and-forget: never fails this.
+    if (input.consentType === WHATSAPP_UPDATES_CONSENT) salesHooks.whatsappConsent(input.userId, input.granted, 'settings');
 
     // Resolve the actor's email for the audit row. We do this AFTER the
     // ledger write so the consent record itself is durable even if the

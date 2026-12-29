@@ -67,10 +67,10 @@ export function SanhitaView() {
       <div className="ai-note" role="note">
         <Icon name="flag" size={14} />
         <span>
-          <strong>Plausibility-grade data.</strong> These mappings are research-stand-in entries
-          assembled from public commentary on the new Sanhitas. Several entries carry an
-          <em> &ldquo;UNVERIFIED&rdquo;</em> marker - counsel review is required before relying on any
-          mapping for filings, advice or jurisprudence.
+          <strong>Check before you rely on it.</strong> These mappings are drawn from the new
+          Sanhitas and public commentary on them. Entries marked
+          <em> &ldquo;UNVERIFIED&rdquo;</em> still need counsel review. Confirm any mapping against
+          the bare Act before using it in a filing or in advice.
         </span>
       </div>
 

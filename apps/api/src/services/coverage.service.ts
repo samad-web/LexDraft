@@ -19,6 +19,7 @@
  */
 
 import { db } from '../db/client';
+import { canSeeCase, caseVisible, linkedRowVisible } from './case-access';
 import {
   BadRequestError,
   ConflictError,
@@ -94,6 +95,10 @@ interface HearingSnapshot {
   firm_id: string | null;
 }
 
+// 0144: a request whose case (by id, else by case name) is hidden from the
+// signed-in user is left out of the board and is "not found" by id.
+const VIS = { caseIdCol: 'cr.case_id', labelCol: 'cr.case_label', firmCol: 'cr.firm_id' };
+
 export const coverageService = {
   /** List recent coverage requests for the caller's firm, joined with names. */
   async list(filter: ListCoverageFilter): Promise<CoverageRequest[]> {
@@ -114,6 +119,7 @@ export const coverageService = {
       left join users uc on uc.id = cr.claimed_by
       where cr.firm_id = ${filter.firmId}::uuid
         and (${status}::text is null or cr.status::text = ${status})
+        and ${linkedRowVisible(sql, VIS)}
       order by
         case cr.status
           when 'open' then 0
@@ -144,6 +150,7 @@ export const coverageService = {
       left join users ur on ur.id = cr.requested_by
       left join users uc on uc.id = cr.claimed_by
       where cr.id = ${id}::uuid and cr.firm_id = ${firmId}::uuid
+        and ${linkedRowVisible(sql, VIS)}
       limit 1
     `;
     if (!rows[0]) throw new NotFoundError('Coverage request not found');
@@ -183,6 +190,7 @@ export const coverageService = {
         from hearings h
         left join cases c on c.id = h.case_id
         where h.id = ${input.hearingId}::uuid
+          and ${caseVisible(sql, 'c')}
         limit 1
       `;
       const row = rows[0];
@@ -207,11 +215,13 @@ export const coverageService = {
     // If caseId was supplied directly, sanity-check it belongs to this firm.
     if (input.caseId) {
       const owned = await sql<Array<{ id: string }>>`
-        select id from cases
-        where id = ${input.caseId}::uuid and firm_id = ${input.firmId}::uuid
+        select c.id from cases c
+        where c.id = ${input.caseId}::uuid and c.firm_id = ${input.firmId}::uuid
         limit 1
       `;
       if (!owned[0]) throw new BadRequestError('Case belongs to a different firm');
+      // 0144: a case of the firm hidden from the user is "not found".
+      if (!(await canSeeCase(input.caseId, input.firmId))) throw new NotFoundError('Case not found');
     }
 
     const inserted = await sql<Array<{ id: string }>>`
@@ -253,8 +263,9 @@ export const coverageService = {
     // Guard against self-claim - the requester shouldn't pick up their own
     // posting (defeats the point of the swap).
     const existing = await sql<Array<{ status: CoverageStatus; requested_by: string }>>`
-      select status, requested_by from coverage_requests
+      select status, requested_by from coverage_requests cr
       where id = ${id}::uuid and firm_id = ${firmId}::uuid
+        and ${linkedRowVisible(sql, VIS)}
       limit 1
     `;
     if (!existing[0]) throw new NotFoundError('Coverage request not found');
@@ -289,8 +300,9 @@ export const coverageService = {
     if (!sql) throw new NotFoundError('Coverage request not found');
 
     const rows = await sql<Array<{ requested_by: string; status: CoverageStatus }>>`
-      select requested_by, status from coverage_requests
+      select requested_by, status from coverage_requests cr
       where id = ${id}::uuid and firm_id = ${firmId}::uuid
+        and ${linkedRowVisible(sql, VIS)}
       limit 1
     `;
     if (!rows[0]) throw new NotFoundError('Coverage request not found');
@@ -332,8 +344,9 @@ export const coverageService = {
     if (!sql) throw new NotFoundError('Coverage request not found');
 
     const rows = await sql<Array<{ claimed_by: string | null; status: CoverageStatus }>>`
-      select claimed_by, status from coverage_requests
+      select claimed_by, status from coverage_requests cr
       where id = ${id}::uuid and firm_id = ${firmId}::uuid
+        and ${linkedRowVisible(sql, VIS)}
       limit 1
     `;
     if (!rows[0]) throw new NotFoundError('Coverage request not found');

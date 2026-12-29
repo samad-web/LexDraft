@@ -1,6 +1,7 @@
 import type { Invoice } from '@lexdraft/types';
 import { db } from '../db/client';
 import { BadRequestError, ConflictError } from '../lib/errors';
+import { caseIdVisible, caseVisible } from './case-access';
 
 interface Row {
   id: string;
@@ -71,9 +72,10 @@ function duplicateNo(err: unknown, invoiceNo: string | undefined): never {
 /** Throws unless `caseId` is a live (not deleted) case of `firmId`. */
 async function assertLiveCase(sql: Sql, caseId: string, firmId: string): Promise<void> {
   const rows = await sql<Array<{ id: string }>>`
-    select id from cases
-    where id::text = ${caseId} and firm_id = ${firmId}::uuid
-      and deleted_at is null and kind = 'matter'
+    select c.id from cases c
+    where c.id::text = ${caseId} and c.firm_id = ${firmId}::uuid
+      and c.deleted_at is null and c.kind = 'matter'
+      and ${caseVisible(sql, 'c')}
     limit 1
   `;
   if (!rows[0]) {
@@ -89,6 +91,7 @@ async function selectOne(sql: Sql, id: string, firmId: string): Promise<Invoice 
            to_jsonb(i) ->> 'paid_date' as paid_date
     from invoices i
     where i.id::text = ${id} and i.firm_id = ${firmId}::uuid
+      and ${caseIdVisible(sql, 'i.case_id')}
   `;
   return rows[0] ? fromRow(rows[0]) : undefined;
 }
@@ -106,6 +109,7 @@ export const invoicesService = {
              to_jsonb(i) ->> 'paid_date' as paid_date
       from invoices i
       where i.firm_id = ${firmId}::uuid
+        and ${caseIdVisible(sql, 'i.case_id')}
       order by i.issued_date desc, i.invoice_no desc
     `;
     return rows.map(fromRow);
@@ -150,8 +154,9 @@ export const invoicesService = {
     const sql = db();
     if (!sql) throw new Error('Database not configured');
     const [cur] = await sql<Array<{ issued_date: string | Date; due_date: string | Date; status: Invoice['status'] }>>`
-      select issued_date, due_date, status from invoices
-      where id::text = ${id} and firm_id = ${firmId}::uuid
+      select i.issued_date, i.due_date, i.status from invoices i
+      where i.id::text = ${id} and i.firm_id = ${firmId}::uuid
+        and ${caseIdVisible(sql, 'i.case_id')}
     `;
     if (!cur) return undefined;
     const issued = patch.issuedDate ?? dateOnly(cur.issued_date);
@@ -177,6 +182,7 @@ export const invoicesService = {
           paid_date   = case when ${status}::text <> 'paid' then null
                              else coalesce(paid_date, ${sql.unsafe(TODAY_IST_SQL)}) end
         where id::text = ${id} and firm_id = ${firmId}::uuid
+          and ${caseIdVisible(sql, 'invoices.case_id')}
         returning id
       `;
       if (!rows[0]) return undefined;
@@ -196,6 +202,7 @@ export const invoicesService = {
         status = 'paid',
         paid_date = coalesce(${paidDate ?? null}::date, ${sql.unsafe(TODAY_IST_SQL)})
       where id::text = ${id} and firm_id = ${firmId}::uuid
+        and ${caseIdVisible(sql, 'invoices.case_id')}
       returning id
     `;
     if (!rows[0]) return undefined;
@@ -208,7 +215,8 @@ export const invoicesService = {
     const sql = db();
     if (!sql) throw new Error('Database not configured');
     const rows = await sql<Array<{ id: string }>>`
-      delete from invoices where id::text = ${id} and firm_id = ${firmId}::uuid returning id
+      delete from invoices where id::text = ${id} and firm_id = ${firmId}::uuid
+        and ${caseIdVisible(sql, 'invoices.case_id')} returning id
     `;
     return rows.length > 0;
   },

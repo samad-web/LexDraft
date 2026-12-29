@@ -75,6 +75,7 @@ export function describeAction(a: FlowAction, meta?: SalesMeta, templates?: Sale
     case 'SET_FOLLOW_UP': return `Set next follow-up in ${a.inHours}h`;
     case 'SET_TEMPERATURE': return `Mark as ${LABELS[a.temperature] ?? a.temperature}`;
     case 'SET_STAGE': return `Move to ${stageLabel(meta, a.stage)}`;
+    case 'SET_WHATSAPP_CONSENT': return a.granted ? 'Record: yes to WhatsApp tips' : 'Record: no more WhatsApp tips';
   }
 }
 
@@ -116,6 +117,7 @@ export function blankAction(type: FlowAction['type'], templates: SalesTemplate[]
     case 'SET_FOLLOW_UP': return { type, inHours: 24 };
     case 'SET_TEMPERATURE': return { type, temperature: 'WARM' };
     case 'SET_STAGE': return { type, stage: 'CONTACTED' };
+    case 'SET_WHATSAPP_CONSENT': return { type, granted: true, source: 'flow' };
   }
 }
 
@@ -130,3 +132,31 @@ export const MESSAGE_STATUS_LABEL: Record<string, string> = {
 export const RUN_STATUS_LABEL: Record<string, string> = {
   ACTIVE: 'Running', WAITING_REPLY: 'Waiting for reply', COMPLETED: 'Finished', STOPPED: 'Stopped', FAILED: 'Failed',
 };
+
+export type MetaApproval = 'approved' | 'pending' | 'rejected' | 'not_submitted' | 'unknown';
+export const META_APPROVAL_LABEL: Record<MetaApproval, string> = {
+  approved: 'Approved by Meta', pending: 'Waiting for Meta', rejected: 'Rejected by Meta', not_submitted: 'Not submitted', unknown: 'Linked (status not checked)',
+};
+
+/**
+ * Meta approval of a template, from what we already have: the status the API
+ * stores on the template (when it has one), else the linked Wasi template's
+ * status in the Wasi list, else "not submitted" when nothing is linked.
+ */
+export function metaApproval(
+  t: SalesTemplate & { approvalStatus?: string | null; wasiStatus?: string | null },
+  wasi: Array<{ name: string; status: string }> | undefined,
+): MetaApproval {
+  const norm = (s: string): MetaApproval => {
+    const v = s.toLowerCase();
+    if (v === 'approved' || v === 'active') return 'approved';
+    if (v === 'rejected' || v === 'disabled' || v === 'paused') return 'rejected';
+    if (v === 'not_submitted' || v === 'none' || v === '') return 'not_submitted';
+    return 'pending';
+  };
+  const stored = t.approvalStatus ?? t.wasiStatus;
+  if (stored) return norm(stored);
+  if (!t.wasiTemplate) return 'not_submitted';
+  const w = wasi?.find((x) => x.name === t.wasiTemplate);
+  return w ? norm(w.status) : wasi?.length ? 'pending' : 'unknown';
+}

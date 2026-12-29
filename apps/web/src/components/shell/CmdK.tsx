@@ -85,8 +85,12 @@ export function CmdK() {
         hint: mono(l.stage), run: () => navigate('/app/leads'),
       })),
       ...r.drafts.map((d): Command => ({
-        id: `draft.${d.id}`, label: d.title, group: 'My drafts', icon: 'draft',
-        hint: mono(d.docType), run: () => navigate('/app/draft', { state: { draftId: d.id } }),
+        id: `draft.${d.id}`, label: d.title, group: 'Drafts', icon: 'draft',
+        hint: mono(d.docType),
+        // review item 11: a teammate's draft (read-only) opens in its case's file.
+        run: () => (d.readOnly && d.caseId
+          ? navigate(`/app/cases/${d.caseId}?tab=documents`)
+          : navigate('/app/draft', { state: { draftId: d.id } })),
       })),
       ...r.documents.map((d): Command => ({
         id: `doc.${d.id}`, label: d.name, group: 'Documents', icon: 'documents',
@@ -351,7 +355,7 @@ export function CmdK() {
             aria-controls="cmdk-list"
             aria-activedescendant={`cmdk-item-${activeIdx}`}
           />
-          <span className="mono" style={{ fontSize: 10, color: 'var(--text-tertiary)' }}>ESC</span>
+          <span className="mono cmdk-keyhint" style={{ fontSize: 10, color: 'var(--text-tertiary)' }}>ESC</span>
         </div>
         <div
           ref={listRef}
@@ -407,8 +411,8 @@ export function CmdK() {
             color: 'var(--text-tertiary)',
           }}
         >
-          <span><kbd className="kbd">↑</kbd> <kbd className="kbd">↓</kbd> navigate</span>
-          <span><kbd className="kbd">Enter</kbd> select</span>
+          <span className="cmdk-keyhint"><kbd className="kbd">↑</kbd> <kbd className="kbd">↓</kbd> navigate</span>
+          <span className="cmdk-keyhint"><kbd className="kbd">Enter</kbd> select</span>
           <span style={{ flex: 1 }} />
           <span>{filtered.length} results</span>
         </div>

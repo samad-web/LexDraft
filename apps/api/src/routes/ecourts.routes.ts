@@ -8,6 +8,7 @@ import { firmIdForUser } from '../services/tenant';
 import { logger } from '../logger';
 import { BadRequestError, UnauthorizedError } from '../lib/errors';
 import { db } from '../db/client';
+import { caseVisible } from '../services/case-access';
 import { MAX_ATTEMPTS, RETRY_DELAY_SEC } from '../services/ecourts-sync-runs.service';
 
 // =============================================================================
@@ -86,9 +87,10 @@ ecourtsRouter.get('/sync/status', async (req, res, next) => {
         count(*) filter (where ecourts_link_status = 'not_found')::int as not_found,
         count(*) filter (where ecourts_link_status = 'error')::int     as error,
         count(*) filter (where ecourts_link_status = 'unlinked')::int  as unlinked
-      from cases
+      from cases c
       where firm_id = ${firmId}::uuid and deleted_at is null and kind = 'matter'
         and status in ('Active', 'Pending')
+        and ${caseVisible(sql, 'c')}
     `;
     res.json({
       lastRun: lastRun

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { AiUsageUsersTable } from './AiUsageUsersTable';
 import { ExtendPlanCard, FirmLandRecordsCard, FirmLedgerCard, FirmPaymentsCard } from './Firm360Cards';
 import { CustomPlanCard } from './CustomPlanCard';
+import { FirmBillingTimelineCard } from './FirmBillingTimelineCard';
 import { FirmAiPauseToggle } from './AiSpendCard';
 import { useNavigate, useParams } from 'react-router-dom';
 import { DatePicker, Select } from '@lexdraft/ui';
@@ -14,6 +15,7 @@ import {
 } from '../queries';
 import { useUIStore } from '@/store/ui';
 import { FirmCreditsCard } from './FirmCreditsCard';
+import { LegalPackEmailCard } from './LegalPackEmailCard';
 
 function adminErrorToast(showToast: ReturnType<typeof useUIStore.getState>['showToast'], fallback: string) {
   return (err: unknown) => showToast({
@@ -48,6 +50,7 @@ export function FirmDetailView() {
           <FlagsCard firmId={firm.id} initial={firm.flags} />
           <MembersCard firm={firm} />
           <AiUsageUsersTable days={30} firmId={firm.id} />
+          <FirmBillingTimelineCard firmId={firm.id} />
           <FirmPaymentsCard firmId={firm.id} />
           <FirmLedgerCard firmId={firm.id} />
         </div>
@@ -56,6 +59,7 @@ export function FirmDetailView() {
           <FirmCreditsCard firmId={firm.id} />
           <ExtendPlanCard firmId={firm.id} renewsAt={firm.plan.renewsAt} />
           <CustomPlanCard firmId={firm.id} />
+          <LegalPackEmailCard firmId={firm.id} />
           <FirmAiPauseToggle firmId={firm.id} paused={firm.aiPaused} />
           <FirmLandRecordsCard firmId={firm.id} mode={firm.landRecords} />
           <DangerCard firmId={firm.id} firmName={firm.name} status={firm.status} onDeleted={() => navigate('/admin/firms')} />

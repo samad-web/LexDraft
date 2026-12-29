@@ -18,6 +18,7 @@ import {
   type TrackingStatus,
 } from '../lib/efiling/types';
 import { efilingParticularsService } from './efiling-particulars.service';
+import { caseVisible, linkedRowVisible } from './case-access';
 
 // =============================================================================
 // efiling-filings.service
@@ -155,6 +156,7 @@ async function load(sql: Sql, id: string, firmId: string): Promise<EfilingFiling
   const [row] = await sql<FilingRow[]>`
     ${sql.unsafe(FILING_SELECT)}
     where f.id::text = ${id} and f.firm_id = ${firmId}::uuid and c.deleted_at is null
+      and ${caseVisible(sql, 'c')}
   `;
   if (!row) throw new NotFoundError('Filing not found');
   return fromRow(row);
@@ -202,6 +204,7 @@ export const efilingFilingsService = {
     const rows = await sql<FilingRow[]>`
       ${sql.unsafe(FILING_SELECT)}
       where f.firm_id = ${firmId}::uuid and c.deleted_at is null
+        and ${caseVisible(sql, 'c')}
         and (${filter.caseId ?? null}::text is null or f.case_id::text = ${filter.caseId ?? null})
         and (${filter.open ?? false} = false or f.status not in ('registered', 'rejected', 'withdrawn'))
       order by f.updated_at desc
@@ -254,7 +257,8 @@ export const efilingFilingsService = {
   async create(firmId: string, userId: string, input: { caseId: string; kind: FilingKind; title?: string }): Promise<EfilingFiling> {
     const sql = need();
     const [c] = await sql<Array<{ title: string }>>`
-      select title from cases where id::text = ${input.caseId} and firm_id = ${firmId}::uuid and deleted_at is null
+      select c.title from cases c where c.id::text = ${input.caseId} and c.firm_id = ${firmId}::uuid and c.deleted_at is null
+        and ${caseVisible(sql, 'c')}
     `;
     if (!c) throw new NotFoundError('Case not found');
     const defaultTitle: Record<FilingKind, string> = {
@@ -480,7 +484,8 @@ export const efilingFilingsService = {
     // Every source must belong to this firm.
     for (const d of docs) {
       const owned = d.sourceKind === 'document'
-        ? await sql`select 1 from documents where id::text = ${d.sourceId} and firm_id = ${firmId}::uuid and deleted_at is null`
+        ? await sql`select 1 from documents d where d.id::text = ${d.sourceId} and d.firm_id = ${firmId}::uuid and d.deleted_at is null
+            and ${linkedRowVisible(sql, { caseIdCol: 'd.case_id', labelCol: 'd.case_label', firmCol: 'd.firm_id' })}`
         : await sql`select 1 from draft_renders where id::text = ${d.sourceId} and firm_id = ${firmId}::uuid and pdf_key is not null`;
       if (owned.length === 0) throw new BadRequestError(`"${d.label}" is not a document in your firm (or has no PDF yet).`);
     }

@@ -356,7 +356,8 @@ function UpcomingHearings({ today, week, scope, onAddHearing }: {
 /** Who carries the firm's work: active matters per advocate, plus who is in
  *  court today/this week, so a partner can rebalance at a glance. */
 function TeamWorkload({ today, week }: { today: DayHearing[]; week: DayHearing[] }) {
-  const { data, isLoading } = useFirmDashboard();
+  // The server checks firm.dashboard.view; canSeeFirm alone would only earn a 403.
+  const { data, isLoading } = useFirmDashboard(useCan('firm.dashboard.view'));
   const org = useOrgWord();
   if (isLoading) return <Skeleton height={220} />;
   const members = [...(data?.members ?? [])].sort((a, b) => b.activeMatters - a.activeMatters);

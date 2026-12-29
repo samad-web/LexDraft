@@ -4,6 +4,7 @@ import { useCancelHandover, useHandoverRequests, useRevokeHandover, type Handove
 import { useCan } from '@/hooks/useFirmAdmin';
 import { useTeammates } from '@/hooks/useAssignments';
 import { CaseLeadHandover } from '../CaseLeadHandover';
+import { CasePeoplePanel } from './CasePeoplePanel';
 import { useUIStore } from '@/store/ui';
 import { HandOffCaseModal } from '../HandOffCaseModal';
 
@@ -89,6 +90,7 @@ export function CaseCoCounselTab({ caseId, caseTitle }: { caseId: string; caseTi
   return (
     <div className="cs-cc-wrap">
     {hasTeam && <CaseLeadHandover caseId={caseId} caseTitle={caseTitle} />}
+    {hasTeam && <CasePeoplePanel caseId={caseId} />}
     <div className="card cs-cc">
       <div className="cs-cc-head">
         <div style={{ minWidth: 0, flex: '1 1 320px' }}>
