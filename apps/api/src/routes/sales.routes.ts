@@ -1,17 +1,20 @@
 import { Router, type Request } from 'express';
 import { z } from 'zod';
 import type { SalesCallOutcome, SalesMeetingMode, SalesStage } from '@lexdraft/types';
-import { salesViewerOf } from '../middleware/auth';
 import { rejectNonUuidParams } from '../middleware/validate';
-import { isHttpError } from '../lib/errors';
 import { CALL_OUTCOMES } from '../lib/sales/follow-up';
 import { TEMPERATURES } from '../lib/sales/rules';
 import { STAGE_KEYS } from '../lib/sales/stages';
 import { acceptLead, assignLead, returnLead, RETURN_REASONS } from '../services/sales-team/assignment';
 import * as leads from '../services/sales-team/leads';
 import * as meetings from '../services/sales-team/meetings';
-import { requireManager, visibleLead, type Viewer } from '../services/sales-team/scope';
+import { requireManager, visibleLead } from '../services/sales-team/scope';
 import * as day from '../services/sales-team/today';
+import { salesOn } from './sales-kit';
+import { salesCalendarRouter } from './sales-calendar.routes';
+import { salesChatRouter } from './sales-chat.routes';
+import { salesNumbersRouter } from './sales-numbers.routes';
+import { salesVisitsRouter } from './sales-visits.routes';
 
 /**
  * Sales dashboard API (build-docs/features/sales-team.md, migration 0170).
@@ -29,29 +32,14 @@ import * as day from '../services/sales-team/today';
 export const salesRouter: Router = Router();
 rejectNonUuidParams(salesRouter, 'id');
 
-type Handler = (req: Request, v: Viewer) => Promise<unknown>;
 const idOf = (req: Request) => String(req.params.id);
+const on = salesOn(salesRouter);
 
-/** JSON out, 204 for nothing; a SalesConflict puts its fields at the top ({ code, leadId } / { code, meetingId }). */
-function on(method: 'get' | 'post' | 'patch', path: string, handler: Handler, status = 200) {
-  salesRouter[method](path, async (req, res, next) => {
-    try {
-      const v: Viewer = { ...salesViewerOf(req), email: req.user?.email };
-      const out = await handler(req, v);
-      if (out === undefined) res.status(204).end(); else res.status(status).json(out);
-    } catch (err) {
-      if (err instanceof leads.SalesConflict) {
-        res.status(409).json({ error: err.message, code: err.code, ...err.extra });
-        return;
-      }
-      if (isHttpError(err) && err.status === 409 && err.code === 'slot_taken') {
-        res.status(409).json({ error: err.message, code: err.code });
-        return;
-      }
-      next(err);
-    }
-  });
-}
+// Phase 2 (migration 0172): each part has its own router, same wrapper and scoping rules.
+salesRouter.use(salesChatRouter);
+salesRouter.use(salesCalendarRouter);
+salesRouter.use(salesVisitsRouter);
+salesRouter.use(salesNumbersRouter);
 
 const Iso = z.string().datetime({ offset: true });
 const Uuid = z.string().uuid();
@@ -62,6 +50,8 @@ const Mode = z.enum(['VISIT', 'VIDEO', 'PHONE', 'WHATSAPP', 'EVENT'] as const sa
 const Outcome = z.enum(Object.keys(CALL_OUTCOMES) as [SalesCallOutcome, ...SalesCallOutcome[]]);
 const Text = (max: number) => z.string().trim().max(max);
 const Url = z.string().trim().url().max(2000);
+/** The lead's language: two lowercase letters ('ta', 'en', 'hi'...), or null. */
+const Language = z.string().regex(/^[a-z]{2}$/, 'Use a two-letter language code').nullable();
 const MessageInput = z.object({ templateKey: z.string().max(60).nullish(), text: z.string().trim().max(1024).nullish() }).strict()
   .refine((m) => !!m.templateKey || !!m.text, 'Choose a template or write a message');
 
@@ -94,12 +84,14 @@ on('post', '/leads', (req, v) => leads.createLead(v, z.object({
   origin: z.enum(['event', 'walk_in', 'referral', 'other']).optional(),
   note: Text(2000).nullish(),
   assignedToId: Uuid.nullish(),
+  language: Language.optional(),
 }).strict().parse(req.body)), 201);
 on('get', '/leads/:id', (req, v) => leads.leadDetail(v, idOf(req)));
 on('patch', '/leads/:id', (req, v) => leads.patchLead(v, idOf(req), z.object({
   nextFollowUpAt: Iso.nullish(),
   note: Text(2000).nullish(),
   temperature: Temperature.optional(),
+  language: Language.optional(),
 }).strict().parse(req.body)));
 on('post', '/leads/:id/stage', (req, v) => {
   const b = z.object({ stage: Stage, lostReason: Text(500).nullish() }).strict().parse(req.body);
@@ -140,6 +132,8 @@ const MeetingFields = {
   joinUrl: Url.nullish(),
   note: Text(2000).nullish(),
   assignedToId: Uuid.nullish(),
+  // Phase 2: book even though the person is off or outside their hours (else 409 rep_away).
+  allowAway: z.boolean().optional(),
 };
 on('get', '/meetings', (req, v) => meetings.listMeetings(v, z.object({ from: Iso.optional(), to: Iso.optional(), assigned: Assigned }).strip().parse(req.query)));
 on('post', '/meetings', (req, v) => meetings.createMeeting(v, z.object({

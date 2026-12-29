@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { useQueryClient } from '@tanstack/react-query';
 import { Icon } from '@lexdraft/ui';
 import type { SalesAlert, SalesMe } from '@lexdraft/types';
 import { ThemeToggle } from '@/components/ThemeToggle';
@@ -10,8 +11,10 @@ import { AddLeadSheet } from './components/AddLeadSheet';
 import { AssignmentPopup } from './components/AssignmentPopup';
 import { Bell } from './components/Bell';
 import { NotifyGate } from './components/NotifyGate';
+import { chatApi, chatKeys, useChatUnread } from './chat/chatApi';
+import { chatPage, chatToast } from './chat/logic';
 import { useSetAvailable } from './queries';
-import { tabActive, tabsFor } from './routing';
+import { tabActive, tabBadge, tabsFor } from './routing';
 import { needsAck, useSalesStream } from './stream';
 import { useSalesSignOut } from './useSalesSignOut';
 
@@ -19,9 +22,12 @@ const TITLES: Array<[RegExp, string]> = [
   [/^\/sales\/?$/, 'Today'],
   [/^\/sales\/deals/, 'Deals'],
   [/^\/sales\/leads\//, 'Deal'],
-  [/^\/sales\/meetings/, 'Meetings'],
+  [/^\/sales\/(?:calendar|meetings)/, 'Calendar'],
+  [/^\/sales\/chat/, 'Chat'],
   [/^\/sales\/missed/, 'Missed'],
+  [/^\/sales\/team\/./, 'Person'],
   [/^\/sales\/team/, 'Team'],
+  [/^\/sales\/me/, 'Me'],
 ];
 export const titleFor = (pathname: string) => TITLES.find(([re]) => re.test(pathname))?.[1] ?? 'Sales';
 
@@ -39,16 +45,25 @@ export function AvailableSwitch({ me }: { me: SalesMe }) {
   );
 }
 
+/** The unread count on a tab (Chat). */
+export function TabBadge({ text }: { text: string }) {
+  return text ? <span className="sl-tab-badge" aria-hidden>{text}</span> : null;
+}
+const badgeLabel = (label: string, badge: string) => (badge ? `${label}, ${badge} unread` : undefined);
+
 /** Bottom tabs (phones) and the side nav (from 900px) share the same items. */
-export function SalesTabs({ me, pathname }: { me: SalesMe | undefined; pathname: string }) {
+export function SalesTabs({ me, pathname, chatUnread }: { me: SalesMe | undefined; pathname: string; chatUnread?: number | undefined }) {
   return (
     <nav className="sl-tabs" aria-label="Sales">
-      {tabsFor(me?.role).map((t) => (
-        <Link key={t.to} to={t.to} aria-current={tabActive(t, pathname) ? 'page' : undefined}>
-          <Icon name={t.icon} size={20} />
-          <span>{t.label}</span>
-        </Link>
-      ))}
+      {tabsFor(me?.role).map((t) => {
+        const badge = tabBadge(t, { chat: chatUnread });
+        return (
+          <Link key={t.to} to={t.to} aria-current={tabActive(t, pathname) ? 'page' : undefined} aria-label={badgeLabel(t.label, badge)}>
+            <span className="sl-tab-icon"><Icon name={t.icon} size={20} /><TabBadge text={badge} /></span>
+            <span>{t.label}</span>
+          </Link>
+        );
+      })}
     </nav>
   );
 }
@@ -82,10 +97,21 @@ export function SalesShell({ me }: { me: SalesMe }) {
       ...(a.leadId ? { action: { label: 'Open', onClick: () => navigate(`/sales/leads/${a.leadId}`) } } : {}),
     });
   }, [navigate, showToast]);
-  useSalesStream(true, { onAlert });
+  // A new chat message while you are not in that chat: "<name>: <text>" with Open.
+  const qc = useQueryClient();
+  const chatUnread = useChatUnread().data?.total;
+  const pathRef = useRef(location.pathname);
+  pathRef.current = location.pathname;
+  const onChat = useCallback((e: { threadId: string }) => {
+    void qc.fetchQuery({ queryKey: chatKeys.threads, queryFn: chatApi.threads, staleTime: 0 }).then((threads) => {
+      const t = chatToast(threads.find((x) => x.id === e.threadId), pathRef.current, document.visibilityState === 'visible');
+      if (t) showToast({ type: 'cobalt', text: t.text, durationMs: 6000, action: { label: 'Open', onClick: () => navigate(t.path) } });
+    }).catch(() => undefined);
+  }, [qc, navigate, showToast]);
+  useSalesStream(true, { onAlert, onChat });
 
   return (
-    <div className="sl-app" data-role={me.role}>
+    <div className="sl-app" data-role={me.role} data-page={chatPage(location.pathname) ? 'chat' : undefined}>
       <a href="#sales-main" className="skip-link">Skip to content</a>
       <div className="sl-layout">
         <aside className="sl-side" aria-label="Sales menu">
@@ -94,11 +120,16 @@ export function SalesShell({ me }: { me: SalesMe }) {
             <strong>{me.name}</strong>
             <div className="body-xs">{me.role === 'rep' ? 'Sales' : me.role === 'manager' ? 'Sales manager' : 'Owner'}</div>
           </div>
-          {tabsFor(me.role).map((t) => (
-            <Link key={t.to} to={t.to} className="sl-side-link" aria-current={tabActive(t, location.pathname) ? 'page' : undefined}>
-              <Icon name={t.icon} size={17} /> {t.label}
-            </Link>
-          ))}
+          {tabsFor(me.role).map((t) => {
+            const badge = tabBadge(t, { chat: chatUnread });
+            return (
+              <Link key={t.to} to={t.to} className="sl-side-link" aria-current={tabActive(t, location.pathname) ? 'page' : undefined}
+                aria-label={badgeLabel(t.label, badge)}>
+                <Icon name={t.icon} size={17} /> {t.label}
+                {badge && <span className="sl-side-badge" aria-hidden>{badge}</span>}
+              </Link>
+            );
+          })}
           <div className="sl-side-foot">
             <button type="button" className="btn btn-block" onClick={() => setAdding(true)}><Icon name="plus" size={15} /> Add lead</button>
             <AvailableSwitch me={me} />
@@ -139,7 +170,7 @@ export function SalesShell({ me }: { me: SalesMe }) {
           </main>
         </div>
       </div>
-      <SalesTabs me={me} pathname={location.pathname} />
+      <SalesTabs me={me} pathname={location.pathname} chatUnread={chatUnread} />
       <AssignmentPopup me={me} />
       {adding && <AddLeadSheet me={me} onClose={() => setAdding(false)} />}
     </div>

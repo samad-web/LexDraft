@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { api } from '@/lib/api';
@@ -36,6 +36,7 @@ export function useSalesSignIn() {
 type Challenge = { challengeId: string; expiresAt: string };
 
 export function SalesLoginView({ initialChallenge = null }: { initialChallenge?: Challenge | null } = {}) {
+  useEffect(() => { document.title = 'Sign in · DifAi Sales'; }, []);
   const [params] = useSearchParams();
   const navigate = useNavigate();
   const user = useAuthStore((s) => s.user);

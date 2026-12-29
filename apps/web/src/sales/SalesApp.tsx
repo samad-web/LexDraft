@@ -14,7 +14,9 @@ import { SalesSetPasswordView } from './views/SalesSetPasswordView';
 import { TodayView } from './views/TodayView';
 import { DealsView } from './views/DealsView';
 import { LeadView } from './views/LeadView';
-import { MeetingsView } from './views/MeetingsView';
+import { CalendarView } from './calendar/CalendarView';
+import { ChatView } from './chat/ChatView';
+import { PersonView } from './numbers/PersonView';
 import { MissedView } from './views/MissedView';
 import { TeamView } from './views/TeamView';
 import './sales-team.css';
@@ -68,9 +70,14 @@ export function SalesApp() {
         <Route index element={<TodayView />} />
         <Route path="deals" element={<DealsView />} />
         <Route path="leads/:id" element={<LeadView />} />
-        <Route path="meetings" element={<MeetingsView />} />
+        <Route path="calendar" element={<CalendarView />} />
+        <Route path="meetings" element={<Navigate to="/sales/calendar" replace />} />
+        <Route path="chat" element={<ChatView />} />
+        <Route path="chat/:threadId" element={<ChatView />} />
         <Route path="missed" element={<ManagerOnly><MissedView /></ManagerOnly>} />
         <Route path="team" element={<ManagerOnly><TeamView /></ManagerOnly>} />
+        <Route path="team/:userId" element={<ManagerOnly><PersonView /></ManagerOnly>} />
+        <Route path="me" element={<PersonView />} />
         <Route path="*" element={<Navigate to="/sales" replace />} />
       </Route>
       <Route path="*" element={<Navigate to="/sales" replace />} />

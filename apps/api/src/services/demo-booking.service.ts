@@ -6,7 +6,9 @@
  * Free times = the demo hours set in the admin, minus calls already booked,
  * minus busy times on the owner's Google Calendar when one is connected.
  * With a sales team (sales-team.md) a time holds one booking per available
- * staff member (the owner's calendar no longer blocks it), checked under an
+ * staff member working at that time (their hours and time off, Phase 2;
+ * the owner's calendar then no longer blocks it; when nobody works at a
+ * time the owner takes it, one booking, calendar counted), checked under an
  * advisory lock, and each booking becomes a meeting for a free rep
  * (sales-team/demo.ts). Without staff: one booking per time, as before.
  * Every booking is saved in demo_requests and emailed to
@@ -15,7 +17,7 @@
  * emails the invite). Settings: platform_settings['demo_booking']; the
  * refresh token is encrypted with FIELD_ENCRYPTION_KEY.
  */
-import { afterDemoBooked, slotCapacity } from './sales-team/demo';
+import { afterDemoBooked, slotCapacity, slotPlanner } from './sales-team/demo';
 import type { Sql } from './sales/leads.repo';
 import crypto from 'node:crypto';
 import jwt from 'jsonwebtoken';
@@ -299,17 +301,21 @@ export const demoBookingService = {
     const cands = candidateSlots(s.hours ?? DEFAULT_HOURS, minutes, new Date());
     let booked: Array<{ start: Date; end: Date }> = [];
     let busy: Array<{ start: Date; end: Date }> = [];
-    const { staff, capacity } = db() ? await slotCapacity() : { staff: 0, capacity: 1 };
+    const now = new Date();
+    const from = cands[0]?.start ?? now;
+    const to = cands.length ? new Date(cands[cands.length - 1]!.start.getTime() + minutes * 60_000) : now;
+    // Capacity depends on the time: one booking per staff member working then (sales-team/demo.ts).
+    // Nobody working at a time (or no staff): the owner takes it, one booking, and their calendar counts.
+    const plan = db() ? await slotPlanner(from, to) : { staff: 0, capacityAt: () => 1, ownerAt: () => true };
+    const ownerSlot = (c: { start: Date }) => plan.ownerAt(c.start, new Date(c.start.getTime() + minutes * 60_000));
     if (cands.length) {
-      const from = cands[0]!.start;
-      const to = new Date(cands[cands.length - 1]!.start.getTime() + minutes * 60_000);
-      // The owner's calendar counts only while the owner takes the demos (no staff).
-      [booked, busy] = await Promise.all([bookedStarts(from, to, minutes), staff ? [] : googleBusy(await googleToken(s), from, to)]);
+      // The owner's calendar counts only for the times the owner takes.
+      [booked, busy] = await Promise.all([bookedStarts(from, to, minutes), cands.some(ownerSlot) ? googleBusy(await googleToken(s), from, to) : []]);
     }
     const byDate = new Map<string, string[]>();
     for (const c of cands) {
       const end = new Date(c.start.getTime() + minutes * 60_000);
-      if (overlaps(c.start, end, busy) || overlapCount(c.start, end, booked) >= capacity) continue;
+      if ((ownerSlot(c) && overlaps(c.start, end, busy)) || overlapCount(c.start, end, booked) >= plan.capacityAt(c.start, end)) continue;
       byDate.set(c.date, [...(byDate.get(c.date) ?? []), c.start.toISOString()]);
     }
     const value: SlotsResponse = { minutes, timeZone: 'Asia/Kolkata', days: [...byDate].map(([date, slots]) => ({ date, slots })) };
@@ -353,9 +359,9 @@ export const demoBookingService = {
       return new ConflictError('That time was just taken. Pick another one.', { code: 'slot_gone' });
     };
     const token = await googleToken(s);
-    // The owner's calendar counts only while the owner takes the demos (no staff).
-    const { staff } = await slotCapacity();
-    if (!staff && overlaps(start, end, await googleBusy(token, start, end))) throw gone();
+    // The owner's calendar counts only when the owner takes this time (no staff working then).
+    const { owner: ownerTakesIt } = await slotCapacity(undefined, { start, end });
+    if (ownerTakesIt && overlaps(start, end, await googleBusy(token, start, end))) throw gone();
     const summary = `DifAi demo (${input.name})`;
     const description = eventDescription(minutes, input, phone);
     const when = whenLabel(start);
@@ -364,7 +370,7 @@ export const demoBookingService = {
     const saved = await sql.begin(async (txx) => {
       const tx = txx as unknown as Sql;
       await tx`select pg_advisory_xact_lock(hashtext('demo_booking:slots'))`;
-      const { capacity } = await slotCapacity(tx);
+      const { capacity } = await slotCapacity(tx, { start, end });
       if (overlapCount(start, end, await bookedStarts(start, end, minutes, tx)) >= capacity) throw gone();
       const [row] = await tx<{ id: string }[]>`
         insert into demo_requests (

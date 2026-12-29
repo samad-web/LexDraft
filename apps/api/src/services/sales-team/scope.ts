@@ -75,7 +75,7 @@ export async function canSeeLead(v: Viewer, id: string): Promise<boolean> {
   return !!r;
 }
 
-const DEFAULT_SETTINGS: SalesTeamSettings = { roundRobin: false, acceptMinutes: 10 };
+const DEFAULT_SETTINGS: SalesTeamSettings = { roundRobin: false, acceptMinutes: 10, matchCityLanguage: true, morningEmail: true };
 
 /** platform_settings.sales_team (migration 0170), with the defaults filled in. */
 export async function readTeamSettings(): Promise<SalesTeamSettings> {
@@ -87,5 +87,8 @@ export async function readTeamSettings(): Promise<SalesTeamSettings> {
   return {
     roundRobin: v?.roundRobin === true,
     acceptMinutes: Number.isFinite(minutes) && minutes >= 1 && minutes <= 24 * 60 ? Math.round(minutes) : DEFAULT_SETTINGS.acceptMinutes,
+    // Phase 2 (0172): on unless turned off.
+    matchCityLanguage: v?.matchCityLanguage !== false,
+    morningEmail: v?.morningEmail !== false,
   };
 }

@@ -7,6 +7,7 @@ import { useUIStore } from '@/store/ui';
 import { errorText, salesTeamApi } from '../api';
 import { isManager } from '../format';
 import { refreshLead } from '../queries';
+import { LanguageOptions } from '../calendar/LanguageSelect';
 
 type Origin = NonNullable<SalesNewLeadInput['origin']>;
 const ORIGINS: Array<{ key: Origin; label: string }> = [
@@ -23,7 +24,7 @@ export function phoneProblem(p: string): string | null {
   return /^[6-9]\d{9}$/.test(local) ? null : 'Use a 10-digit mobile number.';
 }
 
-export function newLeadBody(f: { name: string; phone: string; email: string; city: string; origin: Origin; note: string; assignedToId: string }, manager: boolean): SalesNewLeadInput {
+export function newLeadBody(f: { name: string; phone: string; email: string; city: string; origin: Origin; note: string; assignedToId: string; language?: string }, manager: boolean): SalesNewLeadInput {
   const digits = f.phone.replace(/[^\d]/g, '');
   const phone = f.phone.trim().startsWith('+') ? `+${digits}` : `+91${digits.replace(/^(91|0)(?=\d{10}$)/, '')}`;
   return {
@@ -35,12 +36,13 @@ export function newLeadBody(f: { name: string; phone: string; email: string; cit
     origin: f.origin,
     note: f.note.trim() || null,
     ...(manager && f.assignedToId ? { assignedToId: f.assignedToId } : {}),
+    ...(f.language ? { language: f.language } : {}),
   };
 }
 
 /** A lead met in person: walk-in, event or referral. A rep's new lead is theirs. */
 export function AddLeadSheet({ me, onClose }: { me: SalesMe | undefined; onClose: () => void }) {
-  const [f, setF] = useState({ name: '', phone: '', email: '', city: '', origin: 'walk_in' as Origin, note: '', assignedToId: '' });
+  const [f, setF] = useState({ name: '', phone: '', email: '', city: '', origin: 'walk_in' as Origin, note: '', assignedToId: '', language: '' });
   const [tried, setTried] = useState(false);
   const navigate = useNavigate();
   const qc = useQueryClient();
@@ -94,6 +96,10 @@ export function AddLeadSheet({ me, onClose }: { me: SalesMe | undefined; onClose
               {ORIGINS.map((o) => <option key={o.key} value={o.key}>{o.label}</option>)}
             </select>
           </div>
+        </div>
+        <div className="sl-field">
+          <label htmlFor="nl-language">Language <span className="hint">(optional)</span></label>
+          <select id="nl-language" className="input" value={f.language} onChange={(e) => up('language', e.target.value)}><LanguageOptions /></select>
         </div>
         <div className="sl-field"><label htmlFor="nl-email">Email <span className="hint">(optional)</span></label><input id="nl-email" className="input" type="email" inputMode="email" value={f.email} onChange={(e) => up('email', e.target.value)} /></div>
         {manager && me && (

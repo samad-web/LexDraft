@@ -331,6 +331,10 @@ export async function removeStaff(id: string, actor: StaffActor): Promise<SalesS
       returning id`;
     if (leads.length) {
       const leadIds = leads.map((l) => l.id);
+      // No Accept pop-up stays behind for leads that are not theirs now.
+      await tx`
+        update crm_notifications set acked_at = now(), read = true
+        where user_id = ${id}::uuid and lead_id = any(${leadIds}::uuid[]) and kind = 'assigned' and acked_at is null`;
       const note = `${who.name} left the sales team`;
       await tx`
         insert into crm_lead_assignments (lead_id, from_user_id, to_user_id, by_user_id, reason, note)
@@ -394,7 +398,7 @@ export async function setPasswordFromInvite(token: string, password: string): Pr
 // ---- team settings ----------------------------------------------------------
 
 const SETTINGS_KEY = 'sales_team';
-export const TEAM_DEFAULTS: SalesTeamSettings = { roundRobin: false, acceptMinutes: 10 };
+export const TEAM_DEFAULTS: SalesTeamSettings = { roundRobin: false, acceptMinutes: 10, matchCityLanguage: true, morningEmail: true };
 
 export async function readTeamSettings(): Promise<SalesTeamSettings> {
   const sql = db();
@@ -405,14 +409,21 @@ export async function readTeamSettings(): Promise<SalesTeamSettings> {
   return {
     roundRobin: v.roundRobin === true,
     acceptMinutes: Number.isInteger(minutes) && minutes >= 5 && minutes <= 60 ? minutes : TEAM_DEFAULTS.acceptMinutes,
+    matchCityLanguage: v.matchCityLanguage !== false,
+    morningEmail: v.morningEmail !== false,
   };
 }
 
-export async function writeTeamSettings(next: SalesTeamSettings, actor: StaffActor): Promise<SalesTeamSettings> {
+/** Fields left out keep their current value (the Phase 1 admin page sends only the first two). */
+export async function writeTeamSettings(patch: Partial<SalesTeamSettings>, actor: StaffActor): Promise<SalesTeamSettings> {
   const sql = sqlOrThrow();
-  const value: SalesTeamSettings = { roundRobin: !!next.roundRobin, acceptMinutes: Math.round(next.acceptMinutes) };
-  if (value.acceptMinutes < 5 || value.acceptMinutes > 60) throw new BadRequestError('Accept time must be 5 to 60 minutes');
   const before = await readTeamSettings();
+  const next = { ...before, ...patch };
+  const value: SalesTeamSettings = {
+    roundRobin: !!next.roundRobin, acceptMinutes: Math.round(next.acceptMinutes),
+    matchCityLanguage: next.matchCityLanguage !== false, morningEmail: next.morningEmail !== false,
+  };
+  if (value.acceptMinutes < 5 || value.acceptMinutes > 60) throw new BadRequestError('Accept time must be 5 to 60 minutes');
   await sql`
     insert into platform_settings (key, value, updated_at, updated_by)
     values (${SETTINGS_KEY}, ${sql.json(value as never)}, now(), ${actor.id}::uuid)

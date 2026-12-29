@@ -43,7 +43,8 @@ difai.in {
         X-Content-Type-Options    "nosniff"
         X-Frame-Options           "DENY"
         Referrer-Policy           "strict-origin-when-cross-origin"
-        Permissions-Policy        "camera=(), microphone=(), geolocation=()"
+        # geolocation=(self): the sales dashboard's visit check-in (/sales) needs it.
+        Permissions-Policy        "camera=(), microphone=(), geolocation=(self)"
         # Caddy adds Server: Caddy by default — strip it.
         -Server
     }

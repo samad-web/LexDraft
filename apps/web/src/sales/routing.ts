@@ -1,5 +1,6 @@
 import type { User } from '@lexdraft/types';
 import type { SalesViewerRole } from '@lexdraft/types';
+import { badgeText } from './chat/logic';
 
 // Where /sales sits in the app (App.tsx) and which tabs each role gets.
 
@@ -22,22 +23,36 @@ export const canOpenSales = (user: Pick<User, 'salesRole' | 'isSuperadmin'> | nu
 export interface SalesTab {
   to: string;
   label: string;
-  icon: 'home' | 'leads' | 'calendar' | 'flag' | 'members';
+  icon: 'home' | 'leads' | 'calendar' | 'flag' | 'members' | 'chat' | 'user';
   /** Matches the current page for these paths too. */
   also?: RegExp;
   managerOnly?: boolean;
+  /** Reps only (managers reach their own page from Team). */
+  repOnly?: boolean;
+  /** Shows a count on the tab: 'chat' = unread team chat messages. */
+  badge?: 'chat';
 }
 
 export const SALES_TABS: SalesTab[] = [
   { to: '/sales', label: 'Today', icon: 'home' },
   { to: '/sales/deals', label: 'Deals', icon: 'leads', also: /^\/sales\/leads\// },
-  { to: '/sales/meetings', label: 'Meetings', icon: 'calendar' },
+  // Phase 2: the calendar replaces the meetings list (/sales/meetings redirects there).
+  { to: '/sales/calendar', label: 'Calendar', icon: 'calendar', also: /^\/sales\/meetings/ },
+  { to: '/sales/chat', label: 'Chat', icon: 'chat', badge: 'chat' },
   { to: '/sales/missed', label: 'Missed', icon: 'flag', managerOnly: true },
   { to: '/sales/team', label: 'Team', icon: 'members', managerOnly: true },
+  { to: '/sales/me', label: 'Me', icon: 'user', repOnly: true },
 ];
 
-export const tabsFor = (role: SalesViewerRole | undefined) =>
-  SALES_TABS.filter((t) => !t.managerOnly || role === 'manager' || role === 'owner');
+export const tabsFor = (role: SalesViewerRole | undefined) => {
+  const manager = role === 'manager' || role === 'owner';
+  return SALES_TABS.filter((t) => (!t.managerOnly || manager) && (!t.repOnly || role === 'rep'));
+};
 
 export const tabActive = (t: SalesTab, pathname: string) =>
   t.to === '/sales' ? pathname === '/sales' || pathname === '/sales/' : pathname.startsWith(t.to) || !!t.also?.test(pathname);
+
+/** The number on a tab ('' = none): unread chat messages on Chat. */
+export function tabBadge(t: SalesTab, counts: { chat?: number | null | undefined }): string {
+  return t.badge === 'chat' ? badgeText(counts.chat) : '';
+}

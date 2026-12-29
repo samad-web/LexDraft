@@ -47,9 +47,9 @@ export interface CardRow extends LeadRow {
 
 const iso = (d: Date | null | undefined) => (d ? new Date(d).toISOString() : null);
 
-/** Ended (start + length in the past), still SCHEDULED, no form yet. On meetings `m`. */
+/** Ended (start + length in the past, or checked out of), still SCHEDULED, no form yet. On meetings `m`. Same rule as toMeeting's outcomeMissing. */
 export const MEETING_ENDED_NO_OUTCOME = (sql: Sql) =>
-  sql`m.status = 'SCHEDULED' and m.outcome is null and m.starts_at + make_interval(mins => m.duration_min) < now()`;
+  sql`m.status = 'SCHEDULED' and m.outcome is null and (m.starts_at + make_interval(mins => m.duration_min) < now() or m.checkout_at is not null)`;
 
 /** The card select: lead + assignee name + next meeting + "outcome missing". Use with `where`. */
 export const cardSelect = (sql: Sql) => sql`
@@ -227,7 +227,7 @@ export async function leadDetail(v: Viewer, id: string): Promise<SalesTeamLeadDe
       select a.id, a.type, a.title, a.body, u.name as user_name, a.created_at
       from crm_activities a left join users u on u.id = a.user_id
       where a.lead_id = ${id}::uuid order by a.created_at desc, a.id limit 200`,
-    listMeetingsForLead(id),
+    listMeetingsForLead(id, v),
     tasksWhere({ id: v.id, role: 'owner' }, sql`t.lead_id = ${id}::uuid`, 100),
     assignmentHistory(id),
     facts(card),
@@ -235,6 +235,7 @@ export async function leadDetail(v: Viewer, id: string): Promise<SalesTeamLeadDe
   return {
     ...toTeamCard(card),
     email: card.email,
+    language: (card as { language?: string | null }).language ?? null,
     messageOptIn: card.message_opt_in,
     tipsConsent: hasMarketingConsent(card),
     note: card.note,
@@ -252,6 +253,11 @@ export async function leadDetail(v: Viewer, id: string): Promise<SalesTeamLeadDe
 
 const ORIGIN_LABEL: Record<NonNullable<SalesNewLeadInput['origin']>, string> = {
   event: 'Met at an event', walk_in: 'Walked in', referral: 'Referred by someone', other: 'Other',
+};
+
+/** Names for the activity line (the web has the same list). */
+const LANGUAGE_NAMES: Record<string, string> = {
+  en: 'English', ta: 'Tamil', hi: 'Hindi', te: 'Telugu', kn: 'Kannada', ml: 'Malayalam', mr: 'Marathi', bn: 'Bengali', gu: 'Gujarati',
 };
 
 export async function createLead(v: Viewer, input: SalesNewLeadInput): Promise<SalesTeamLeadDetail> {
@@ -275,6 +281,8 @@ export async function createLead(v: Viewer, input: SalesNewLeadInput): Promise<S
     if (err instanceof ConflictError) throw new SalesConflict('A lead with this WhatsApp number already exists.', 'lead_exists');
     throw err;
   }
+  // Phase 2: the lead's language, for round-robin and the Tamil templates.
+  if (input.language) await sql`update crm_leads set language = ${input.language} where id = ${lead.id}::uuid`;
   if (input.origin) await addActivity(lead.id, { type: 'SYSTEM', userId: v.id, title: `Where they came from: ${ORIGIN_LABEL[input.origin]}` });
   // A rep's own lead is theirs at once (accepted); a manager may give it to someone, or leave it unassigned.
   const to = isManager(v) ? input.assignedToId ?? null : v.id;
@@ -283,9 +291,21 @@ export async function createLead(v: Viewer, input: SalesNewLeadInput): Promise<S
   return leadDetail(v, lead.id);
 }
 
-export async function patchLead(v: Viewer, id: string, patch: { nextFollowUpAt?: string | null; note?: string | null; temperature?: SalesTemperature }): Promise<SalesTeamLeadDetail> {
-  await visibleLead(v, id);
-  await pipeline.updateLead(id, patch, v.id);
+export async function patchLead(v: Viewer, id: string, patch: {
+  nextFollowUpAt?: string | null; note?: string | null; temperature?: SalesTemperature; language?: string | null;
+}): Promise<SalesTeamLeadDetail> {
+  const before = await visibleLead(v, id);
+  const { language, ...rest } = patch;
+  if (Object.prototype.hasOwnProperty.call(patch, 'language')) {
+    const next = language ?? null;
+    const old = (before as LeadRow & { language?: string | null }).language ?? null;
+    if (old !== next) {
+      const sql = sqlOrThrow();
+      await sql`update crm_leads set language = ${next} where id = ${id}::uuid`;
+      await addActivity(id, { type: 'SYSTEM', userId: v.id, title: next ? `Language set to ${LANGUAGE_NAMES[next] ?? next}` : 'Language cleared' });
+    }
+  }
+  if (Object.keys(rest).length) await pipeline.updateLead(id, rest, v.id);
   await touched(id);
   return leadDetail(v, id);
 }

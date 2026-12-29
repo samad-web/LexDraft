@@ -15,6 +15,7 @@ import { grantWhatsappConsent } from '../sales/messaging';
 import * as pipeline from '../sales/pipeline.service';
 import { alertSales, publishSales, salesManagerIds } from './alerts';
 import { assignable } from './assignment';
+import { assertNotAway } from './availability';
 import { assignedFilter, isManager, meetingScope, visibleLead, type Frag, type Viewer } from './scope';
 
 export const MEETING_MODES: Array<{ key: SalesMeetingMode; label: string }> = [
@@ -46,22 +47,34 @@ interface MeetingRow {
   id: string; lead_id: string; lead_name: string; lead_city: string | null; assigned_to_id: string | null; assigned_to_name: string | null;
   demo_request_id: string | null; mode: SalesMeetingMode; starts_at: Date; duration_min: number; address: string | null; map_url: string | null;
   join_url: string | null; status: SalesMeetingStatus; outcome: unknown; outcome_at: Date | null; note: string | null; created_at: Date;
+  lead_language: string | null;
+  // Phase 2 visits (0172).
+  on_way_at: Date | null; checkin_at: Date | null; checkin_lat: number | null; checkin_lng: number | null;
+  checkin_accuracy_m: number | null; checkin_distance_m: number | null; checkout_at: Date | null; site_lat: number | null; site_lng: number | null;
 }
 
 const meetingSelect = (sql: Sql) => sql`
   select m.id, m.lead_id, l.name as lead_name, l.city as lead_city, m.assigned_to_id, a.name as assigned_to_name, m.demo_request_id,
-    m.mode, m.starts_at, m.duration_min, m.address, m.map_url, m.join_url, m.status, m.outcome, m.outcome_at, m.note, m.created_at
+    m.mode, m.starts_at, m.duration_min, m.address, m.map_url, m.join_url, m.status, m.outcome, m.outcome_at, m.note, m.created_at, l.language as lead_language,
+    m.on_way_at, m.checkin_at, m.checkin_lat, m.checkin_lng, m.checkin_accuracy_m, m.checkin_distance_m, m.checkout_at, m.site_lat, m.site_lng
   from crm_meetings m join crm_leads l on l.id = m.lead_id left join users a on a.id = m.assigned_to_id`;
 
 export function toMeeting(r: MeetingRow, now = Date.now()): SalesMeeting {
   let outcome = r.outcome as SalesMeeting['outcome'];
   if (typeof outcome === 'string') { try { outcome = JSON.parse(outcome); } catch { outcome = null; } }
-  const ended = r.starts_at.getTime() + r.duration_min * 60_000 < now;
+  // Checked out of a visit counts as ended: the form is due then (same as MEETING_ENDED_NO_OUTCOME).
+  const ended = r.starts_at.getTime() + r.duration_min * 60_000 < now || !!r.checkout_at;
   return {
     id: r.id, leadId: r.lead_id, leadName: r.lead_name, leadCity: r.lead_city, assignedToId: r.assigned_to_id, assignedToName: r.assigned_to_name,
     demoRequestId: r.demo_request_id, mode: r.mode, startsAt: r.starts_at.toISOString(), durationMin: r.duration_min,
     address: r.address, mapUrl: r.map_url, joinUrl: r.join_url, status: r.status, outcome: outcome ?? null, outcomeAt: r.outcome_at?.toISOString() ?? null,
-    outcomeMissing: ended && r.status === 'SCHEDULED' && !outcome, note: r.note, createdAt: r.created_at.toISOString(),
+    outcomeMissing: ended && r.status === 'SCHEDULED' && !outcome, note: r.note, createdAt: r.created_at.toISOString(), leadLanguage: r.lead_language,
+    onWayAt: r.on_way_at?.toISOString() ?? null,
+    checkIn: r.checkin_at && r.checkin_lat != null && r.checkin_lng != null
+      ? { at: r.checkin_at.toISOString(), lat: Number(r.checkin_lat), lng: Number(r.checkin_lng), accuracyM: r.checkin_accuracy_m, distanceM: r.checkin_distance_m }
+      : null,
+    checkOutAt: r.checkout_at?.toISOString() ?? null,
+    site: r.site_lat != null && r.site_lng != null ? { lat: Number(r.site_lat), lng: Number(r.site_lng) } : null,
   };
 }
 
@@ -71,11 +84,19 @@ export async function meetingsWhere(v: Viewer, cond: Frag, limit = 300): Promise
   return rows.map((r) => toMeeting(r));
 }
 
-/** Every meeting of one lead (the caller has already been allowed to see the lead), newest first. */
-export async function listMeetingsForLead(leadId: string): Promise<SalesMeeting[]> {
+/**
+ * Every meeting of one lead (the caller has already been allowed to see the
+ * lead), newest first. A rep sees the check-in place (coordinates) only of
+ * their own visits: after a hand-over, the earlier rep's location stays hidden.
+ */
+export async function listMeetingsForLead(leadId: string, v?: Viewer): Promise<SalesMeeting[]> {
   const sql = sqlOrThrow();
   const rows = await sql<MeetingRow[]>`${meetingSelect(sql)} where m.lead_id = ${leadId}::uuid order by m.starts_at desc, m.id limit 100`;
-  return rows.map((r) => toMeeting(r));
+  return rows.map((r) => {
+    const m = toMeeting(r);
+    if (m.checkIn && v?.role === 'rep' && m.assignedToId !== v.id) m.checkIn = { ...m.checkIn, lat: null, lng: null };
+    return m;
+  });
 }
 
 const IST_MS = 5.5 * 3_600_000;
@@ -125,6 +146,8 @@ export async function createMeeting(v: Viewer, input: SalesMeetingInput): Promis
   const lead = await visibleLead(v, input.leadId);
   const to = await meetingAssignee(v, input.assignedToId, lead.assigned_to_id ?? v.id);
   const start = new Date(input.startsAt);
+  // Phase 2: not on a day off or outside their hours (409 rep_away), unless "Book anyway".
+  await assertNotAway(to, start, input.durationMin ?? 45, input.allowAway);
   let id: string;
   try {
     const [row] = await sql<{ id: string }[]>`
@@ -157,6 +180,16 @@ export async function patchMeeting(v: Viewer, id: string, patch: SalesMeetingPat
   }
   const start = has('startsAt') && patch.startsAt ? new Date(patch.startsAt) : new Date(m.startsAt);
   const moved = start.getTime() !== new Date(m.startsAt).getTime();
+  const duration = has('durationMin') && patch.durationMin ? patch.durationMin : m.durationMin;
+  // A visit that has started (checked in) keeps its check-in: it cannot move to
+  // another time or person. Fill its form and book a new meeting instead.
+  if (m.checkIn && patch.status !== 'CANCELLED' && (moved || to !== m.assignedToId)) {
+    throw new ConflictError('This visit has started (checked in). Fill the meeting form, then book a new meeting.', { code: 'visit_started' });
+  }
+  // Phase 2: a new time, length or person must not be on a day off or outside their hours.
+  if (patch.status !== 'CANCELLED' && (moved || duration !== m.durationMin || to !== m.assignedToId)) {
+    await assertNotAway(to, start, duration, patch.allowAway);
+  }
   // A new time or a new person: the "starts soon" alert goes again.
   try {
     await sql`

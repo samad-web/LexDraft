@@ -8,7 +8,7 @@ import type { SalesStaffMember, SalesTeamSettings } from '@lexdraft/types';
 
 const state = vi.hoisted(() => ({
   staff: [] as SalesStaffMember[],
-  settings: { roundRobin: false, acceptMinutes: 10 } as SalesTeamSettings,
+  settings: { roundRobin: false, acceptMinutes: 10, matchCityLanguage: true, morningEmail: true } as SalesTeamSettings,
 }));
 vi.mock('@/store/ui', () => ({ useUIStore: (sel: (s: { showToast: () => void }) => unknown) => sel({ showToast: () => undefined }) }));
 vi.mock('@/components/ConfirmDialog', () => ({ useConfirm: () => async () => false }));
@@ -44,7 +44,7 @@ describe('SalesTeamView', () => {
     expect(html).toContain('Chennai');
     expect(html).toContain('Open leads');
     expect(html).toContain('To accept');
-    expect(html).toContain('<strong>Not set up</strong>');
+    expect(html).toContain('<strong>Not set up yet</strong>');
     expect(html).toContain('Invite sent');
     expect(html).toContain('Team rules');
     expect(html).toContain('Round-robin');

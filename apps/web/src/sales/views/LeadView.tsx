@@ -11,6 +11,9 @@ import { OutcomeSheet } from '../components/OutcomeSheet';
 import { ReturnSheet } from '../components/AssignmentPopup';
 import { fmtWhen, fromLocalInput, isManager, modeLabel, stageLabel, TEMP_LABEL, toLocalInput } from '../format';
 import { refreshLead, refreshMeetings, useAccept, useLead, useSalesViewer } from '../queries';
+import { IntroduceButton, MeetingActions } from '../visits/MeetingActions';
+import { AskAboutDeal } from '../chat/AskAboutDeal';
+import { LeadLanguageSelect } from '../calendar/LanguageSelect';
 
 type Tab = 'chat' | 'work' | 'meetings' | 'history';
 const TABS: Array<{ key: Tab; label: string }> = [
@@ -55,10 +58,13 @@ export function LeadHeader({ lead, me, onReturn }: { lead: SalesTeamLeadDetail; 
       <div className="sl-row-actions">
         <CallButton leadId={lead.id} label="Reveal and call" />
         {!pending && lead.assignedToId === me?.id && <button type="button" className="btn" onClick={onReturn}>Give back</button>}
+        {me && <AskAboutDeal lead={lead} me={me} />}
+        {!pending && <IntroduceButton lead={lead} me={me} />}
       </div>
       {isManager(me?.role) && me && (
         <div className="sl-field"><label htmlFor="lead-assign">Deal owner</label><AssignSelect lead={lead} team={me.team} /></div>
       )}
+      <LeadLanguageSelect lead={lead} />
       {lead.facts && (
         <div className="sl-meta">
           <span>{lead.facts.signedUp ? 'Has a DifAi account' : 'No account yet'}</span>
@@ -225,13 +231,18 @@ function Meetings({ lead, me, onBook, onChange, onOutcome }: {
                   {m.outcomeMissing && <span className="sl-pill sl-pill-ink">Form missing</span>}
                   {m.assignedToName && isManager(me?.role) && <span>{m.assignedToName}</span>}
                 </div>
-                {m.address && <div className="sl-row-sub">{m.address}{m.mapUrl && <> · <a href={m.mapUrl} target="_blank" rel="noreferrer">Map</a></>}</div>}
-                {m.joinUrl && <div className="sl-row-sub"><a href={m.joinUrl} target="_blank" rel="noreferrer">Join the call</a></div>}
+                {m.address && <div className="sl-row-sub">{m.address}</div>}
+                {(m.mapUrl || (m.joinUrl)) && (
+                  <div className="sl-row-links">
+                    {m.mapUrl && <a className="btn" href={m.mapUrl} target="_blank" rel="noreferrer">Map</a>}
+                    {m.joinUrl && <a className="btn" href={m.joinUrl} target="_blank" rel="noreferrer">Join the call</a>}
+                  </div>
+                )}
                 {m.note && <div className="sl-row-sub">{m.note}</div>}
               </div>
               <div className="sl-row-actions">
                 {m.outcomeMissing && <button type="button" className="btn btn-primary" onClick={() => onOutcome(m)}>Fill the meeting form</button>}
-                {m.status === 'SCHEDULED' && !m.outcomeMissing && (
+                {m.status === 'SCHEDULED' && !m.outcomeMissing && !m.checkIn && (
                   <>
                     <button type="button" className="btn" onClick={() => onChange(m)}>Change</button>
                     <button type="button" className="btn" disabled={cancel.isPending} onClick={() => cancel.mutate(m.id)}>Cancel meeting</button>
@@ -239,6 +250,7 @@ function Meetings({ lead, me, onBook, onChange, onOutcome }: {
                 )}
                 {m.outcome && <button type="button" className="btn" onClick={() => onOutcome(m)}>See the form</button>}
               </div>
+              <MeetingActions meeting={m} me={me} />
             </li>
           ))}
         </ul>

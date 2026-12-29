@@ -24,6 +24,8 @@ interface RegisteredJob {
   cron?: string;
   tz?: string;
   expireInSeconds?: number;
+  retryLimit?: number;
+  retryDelay?: number;
 }
 
 interface RegisterOptions {
@@ -35,6 +37,10 @@ interface RegisterOptions {
    *  it. pg-boss's default is 15 minutes - too short for a sweep that walks
    *  every case at a throttled pace. */
   expireInSeconds?: number;
+  /** Retries for each scheduled run when the handler throws (pg-boss
+   *  retryLimit / retryDelay in seconds). Left out = pg-boss's defaults. */
+  retryLimit?: number;
+  retryDelay?: number;
 }
 
 interface EnqueueOptions {
@@ -107,6 +113,8 @@ async function start(): Promise<PgBoss | null> {
         const scheduleOpts: PgBoss.ScheduleOptions = {};
         if (job.tz) scheduleOpts.tz = job.tz;
         if (job.expireInSeconds) scheduleOpts.expireInSeconds = job.expireInSeconds;
+        if (job.retryLimit !== undefined) scheduleOpts.retryLimit = job.retryLimit;
+        if (job.retryDelay !== undefined) scheduleOpts.retryDelay = job.retryDelay;
         await instance.schedule(job.name, job.cron, {}, scheduleOpts);
         logger.info({ job: job.name, cron: job.cron, tz: job.tz ?? 'UTC' }, 'recurring job scheduled');
       }
@@ -131,6 +139,8 @@ export const jobs = {
       cron: opts?.cron,
       tz: opts?.tz,
       expireInSeconds: opts?.expireInSeconds,
+      retryLimit: opts?.retryLimit,
+      retryDelay: opts?.retryDelay,
     });
   },
 
@@ -574,6 +584,15 @@ jobs.register('sales.team', async () => {
   const out = await runSalesTeamJobs();
   if (Object.values(out).some((n) => n !== 0)) logger.info(out, 'sales.team complete');
 }, { cron: '* * * * *', tz: 'Asia/Kolkata' });
+
+// Sales team morning email (sales-team.md, Phase 2): 08:30 IST Mon-Sat. Once
+// per person per day (sales_morning_sent claim). Throws when a send failed,
+// so pg-boss retries (3 more tries, 5 min apart); a retry sends only what
+// failed. After 10:00 IST it sends nothing (logged): the day has started.
+jobs.register('sales.morning', async () => {
+  const { morningJob } = await import('./sales-team/morning');
+  await morningJob();
+}, { cron: '30 8 * * 1-6', tz: 'Asia/Kolkata', retryLimit: 3, retryDelay: 300 });
 
 // AI budget alerts to superadmins (admin-ai-spend-guard). Hourly; each threshold
 // is sent once per month (state in platform_settings), so reruns are harmless.

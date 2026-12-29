@@ -50,7 +50,7 @@ interface AlertRow {
   created_at: Date;
 }
 
-const KINDS: readonly SalesAlertKind[] = ['assigned', 'accept_timeout', 'returned', 'meeting_soon', 'lead_replied', 'task_overdue', 'info'];
+const KINDS: readonly SalesAlertKind[] = ['assigned', 'accept_timeout', 'returned', 'meeting_soon', 'lead_replied', 'task_overdue', 'time_off', 'info'];
 
 export function toAlert(r: AlertRow): SalesAlert {
   return {
@@ -146,6 +146,29 @@ export async function publishSales(userIds: string[], event: SalesStreamEvent): 
     await salesRealtime.publish(userIds, event);
   } catch (err) {
     logger.warn({ err, type: event.type }, 'sales: live event failed');
+  }
+}
+
+/**
+ * Phone push only: no crm_notifications row, no live 'alert' (team chat uses
+ * this, so the bell is not flooded). Only people who can still sign in. The
+ * url must be a /sales link (push.service.ts allows only those). Never throws.
+ */
+export async function pushSales(userIds: string[], msg: { title: string; body?: string; url: string; tag?: string }): Promise<void> {
+  const sql = db();
+  const ids = [...new Set(userIds.filter(Boolean))];
+  if (!sql || !ids.length) return;
+  try {
+    const people = await sql<Array<{ id: string }>>`
+      select u.id from users u
+       where u.id = any(${ids}::uuid[]) and u.status = 'active'
+         and not exists (select 1 from sales_staff s where s.user_id = u.id and s.removed_at is not null)`;
+    for (const p of people) {
+      await pushService.sendToUser(p.id, { title: msg.title.slice(0, 120), body: msg.body, url: msg.url, tag: msg.tag })
+        .catch((err) => logger.warn({ err, userId: p.id }, 'sales push failed'));
+    }
+  } catch (err) {
+    logger.warn({ err }, 'sales push: could not load recipients');
   }
 }
 

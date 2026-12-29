@@ -47,7 +47,7 @@ vi.mock('@/components/Modal', () => ({
 }));
 
 import { gateFor, salesTeamKeys } from '../api';
-import { salesRedirect, tabsFor, canOpenSales } from '../routing';
+import { salesRedirect, tabActive, tabsFor, canOpenSales } from '../routing';
 import { SalesApp } from '../SalesApp';
 import { SalesShell, SalesTabs } from '../SalesShell';
 import { loginStep, salesSignIn, SalesLoginView } from '../views/SalesLoginView';
@@ -381,8 +381,9 @@ describe('assignment pop-up', () => {
 // ---------------------------------------------------------------------------
 describe('roles and layout', () => {
   it('reps do not get the manager tabs', () => {
-    expect(tabsFor('rep').map((t) => t.label)).toEqual(['Today', 'Deals', 'Meetings']);
-    expect(tabsFor('manager').map((t) => t.label)).toEqual(['Today', 'Deals', 'Meetings', 'Missed', 'Team']);
+    expect(tabsFor('rep').map((t) => t.label)).toEqual(['Today', 'Deals', 'Calendar', 'Chat', 'Me']);
+    expect(tabsFor('manager').map((t) => t.label)).toEqual(['Today', 'Deals', 'Calendar', 'Chat', 'Missed', 'Team']);
+    expect(tabActive(tabsFor('rep')[2]!, '/sales/meetings')).toBe(true);
     expect(tabsFor('owner').map((t) => t.label)).toContain('Team');
     const rep = render(<SalesTabs me={me('rep')} pathname="/sales" />);
     expect(rep).not.toContain('Missed');

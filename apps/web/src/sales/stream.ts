@@ -4,6 +4,7 @@ import type { SalesAlert, SalesStreamEvent } from '@lexdraft/types';
 import { apiClient } from '@/lib/api';
 import { useAuthStore } from '@/store/auth';
 import { salesTeamKeys as K } from './api';
+import { refreshChat } from './chat/chatApi';
 import { refreshLead, refreshMeetings } from './queries';
 
 // Live pop-ups for /sales: one SSE connection (GET /api/sales/stream) per tab,
@@ -34,6 +35,8 @@ export const needsAck = (a: SalesAlert) => a.ackRequired && !a.ackedAt && a.kind
 export interface StreamHandlers {
   /** A pop-up alert for this person. */
   onAlert: (alert: SalesAlert) => void;
+  /** A new team chat message (for the toast while you are elsewhere). */
+  onChat?: (e: { threadId: string; messageId: string }) => void;
 }
 
 /** Applies one live event: refresh what it touches, and hand alerts on. */
@@ -48,14 +51,30 @@ export function handleSalesEvent(qc: QueryClient, e: SalesStreamEvent, h: Stream
       break;
     case 'lead.updated':
       refreshLead(qc, e.leadId);
+      // The deal may have moved away from this person: an open Accept pop-up for it closes.
+      void qc.invalidateQueries({ queryKey: K.notifications });
       break;
     case 'meeting.updated':
       refreshMeetings(qc, e.leadId);
+      break;
+    case 'availability.updated':
+      // Working hours or time off changed (Phase 2): the calendar and the person pages.
+      void qc.invalidateQueries({ queryKey: [...K.root, 'availability'] });
+      void qc.invalidateQueries({ queryKey: [...K.meetingsAll, 'calendar'] });
       break;
     case 'message.created':
       void qc.invalidateQueries({ queryKey: K.thread(e.leadId) });
       void qc.invalidateQueries({ queryKey: K.lead(e.leadId) });
       void qc.invalidateQueries({ queryKey: K.today });
+      break;
+    case 'chat.message':
+      // The list, the Chat badge and the open conversation (if it is this one).
+      refreshChat(qc, e.threadId);
+      h.onChat?.({ threadId: e.threadId, messageId: e.messageId });
+      break;
+    case 'chat.read':
+      // Read on another device: the badge drops here too.
+      refreshChat(qc);
       break;
     default:
       break;
@@ -70,6 +89,7 @@ export function useSalesStream(enabled: boolean, h: StreamHandlers): void {
   const qc = useQueryClient();
   const token = useAuthStore((s) => s.token);
   const onAlert = h.onAlert;
+  const onChat = h.onChat;
 
   useEffect(() => {
     if (!token || !enabled) return;
@@ -101,7 +121,7 @@ export function useSalesStream(enabled: boolean, h: StreamHandlers): void {
             buffer += decoder.decode(value, { stream: true });
             const { events, rest } = parseSse(buffer);
             buffer = rest;
-            for (const ev of events) if (isStreamEvent(ev)) handleSalesEvent(qc, ev, { onAlert });
+            for (const ev of events) if (isStreamEvent(ev)) handleSalesEvent(qc, ev, onChat ? { onAlert, onChat } : { onAlert });
           }
         } catch {
           if (controller.signal.aborted) return;
@@ -113,5 +133,5 @@ export function useSalesStream(enabled: boolean, h: StreamHandlers): void {
     };
     void run();
     return () => controller.abort();
-  }, [qc, token, enabled, onAlert]);
+  }, [qc, token, enabled, onAlert, onChat]);
 }

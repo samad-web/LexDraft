@@ -154,7 +154,8 @@ function internalSession(): boolean {
  *  never show the "network trouble" notice or sign anyone out. */
 export function sendHeartbeat(): void {
   const { token, user, actAs } = useAuthStore.getState();
-  if (!token || !user || user.isSuperadmin || actAs || isAdminPath(currentPath)) return;
+  // Sales staff are not customers (and /api/t/active refuses their tokens); /sales records their last seen itself.
+  if (!token || !user || user.isSuperadmin || user.salesRole || actAs || isAdminPath(currentPath)) return;
   if (typeof document !== 'undefined' && document.visibilityState !== 'visible') return;
   const vid = visitorId();
   const s = vid ? session() : null;

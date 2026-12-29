@@ -143,7 +143,8 @@ describe('alerts from the job', () => {
       returning id`)[0]!.id;
     const soon = await insert('VIDEO', 10);
     const visit = await insert('VISIT', 50);
-    const later = await insert('PHONE', 50);
+    // 51, not 50: one meeting per rep per start time (crm_meetings_rep_slot_key), and two inserts can share a millisecond.
+    const later = await insert('PHONE', 51);
     expect(await alertMeetingsSoon()).toBe(2);
     const rows = await sql()<{ meeting_id: string; kind: string }[]>`select meeting_id, kind from crm_notifications where user_id = ${rep}::uuid and kind = 'meeting_soon'`;
     expect(rows.map((r) => r.meeting_id).sort()).toEqual([soon, visit].sort());

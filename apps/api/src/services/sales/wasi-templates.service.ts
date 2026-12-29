@@ -30,6 +30,8 @@ export interface MetaTemplateDraft {
   samples: Record<string, string>;
   headerType?: HeaderType;
   headerMediaKey?: string | null;
+  /** Meta language code ('en', 'ta'...); default 'en' (crm_message_templates.language, 0172). */
+  language?: string | null;
 }
 
 /**
@@ -48,6 +50,7 @@ export const META_LIMITS = {
   buttonText: 25,
   buttons: 10,
   urlButtons: 2,
+  language: /^[a-z]{2}(_[A-Z]{2})?$/,
 } as const;
 
 const VAR_RE = /\{\{\s*([^{}]*?)\s*\}\}/g;
@@ -93,6 +96,7 @@ export function buttonProblems(buttons: SalesTemplateButton[]): string[] {
 export function validateForMeta(t: MetaTemplateDraft): string[] {
   const problems: string[] = [];
   if (!META_LIMITS.name.test(t.wasiName ?? '')) problems.push('The Wasi name uses lower-case letters, numbers and _ only.');
+  if (t.language != null && !META_LIMITS.language.test(t.language)) problems.push(`Unknown language code "${t.language}" (use one like en or ta).`);
   if (t.category !== 'MARKETING' && t.category !== 'UTILITY') problems.push('Choose Marketing or Utility.');
   const body = t.body ?? '';
   if (!body.trim()) problems.push('The message is empty.');
@@ -125,7 +129,8 @@ type WasiButton =
 export interface WasiCreateBody {
   name: string;
   category: 'Marketing' | 'Utility';
-  language: 'en';
+  /** Meta language code: 'en', or 'ta' for the Tamil copies. */
+  language: string;
   body: string;
   bodyParamExamples: Record<string, string>;
   header?: { type: Exclude<HeaderType, 'NONE'> };
@@ -145,7 +150,7 @@ export function buildWasiBody(t: MetaTemplateDraft, headerMediaUrl?: string | nu
   const out: WasiCreateBody = {
     name: t.wasiName,
     category: toWasiCategory(t.category),
-    language: 'en',
+    language: t.language?.trim() || 'en',
     body: t.body,
     // One example per variable in the body, nothing extra (Meta matches them up).
     bodyParamExamples: Object.fromEntries(vars.map((v) => [v, String(t.samples?.[v] ?? '')])),

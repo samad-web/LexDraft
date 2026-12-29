@@ -21,7 +21,7 @@ import { db } from '../../db/client';
 import { env } from '../../env';
 import { logger } from '../../logger';
 import { whatsappService, type SalesWhatsApp } from '../whatsapp.service';
-import { firstName, renderTemplate } from '../../lib/sales/rules';
+import { firstName, formatDate, formatTime, renderTemplate } from '../../lib/sales/rules';
 import { courtLanguage } from '../../lib/sales/court-language';
 import { capFreeAt } from '../../lib/sales/caps';
 import { SkipError, consentBlock, templateCategory } from '../../lib/sales/consent';
@@ -59,14 +59,25 @@ export async function writeSettings(next: Omit<SalesSettings, 'webhookReady'>, a
 
 const base = () => env.webPublicBaseUrl.replace(/\/$/, '');
 
-/** Values for {{variables}} in message templates. */
+/**
+ * Values for {{variables}} in message templates. {{rep}} is the first name of
+ * the person looking after the lead; {{date}} / {{time}} default to the lead's
+ * next booked meeting (a trigger or a meeting button passes its own in `extra`).
+ */
 export async function leadVars(lead: LeadRow, extra: Vars = {}): Promise<Vars> {
   const sql = sqlOrThrow();
   const [owner] = lead.assigned_to_id ? await sql<{ name: string }[]>`select name from users where id = ${lead.assigned_to_id}::uuid` : [];
   const [firm] = lead.firm_id ? await sql<{ name: string }[]>`select name from firms where id = ${lead.firm_id}::uuid` : [];
+  const [next] = await sql<{ starts_at: Date }[]>`
+    select starts_at from crm_meetings
+    where lead_id = ${lead.id}::uuid and status = 'SCHEDULED' and starts_at + make_interval(mins => duration_min) > now()
+    order by starts_at limit 1`;
   return {
     name: firstName(lead.name), fullName: lead.name, leadCode: lead.code, city: lead.city,
     firm: firm?.name || 'your practice', salesperson: owner?.name ?? 'the DifAi team',
+    rep: owner?.name ? firstName(owner.name) : null,
+    date: next ? formatDate(next.starts_at) : null,
+    time: next ? formatTime(next.starts_at) : null,
     court_language: courtLanguage(lead.city),
     // Not paid yet: back to the plan step. Paid: the app. Never signed up: sign-up.
     link: lead.stage === 'WON' ? `${base()}/app` : lead.user_id ? `${base()}/onboarding` : `${base()}/signup`,
@@ -79,8 +90,24 @@ export const windowOpen = (lead: Pick<LeadRow, 'last_inbound_at'>, now = new Dat
 
 interface TemplateRow { key: string; body: string; wasi_template: string | null; active: boolean; category: string | null; wasi_status: string | null; seed_key: string | null }
 
-/** A nurture v2 row (defaults-v2.ts SEED_V2): always sent as its approved Wasi template, never as free text. */
-const isV2 = (t: Pick<TemplateRow, 'seed_key'> | null): boolean => t?.seed_key === 'v2';
+/**
+ * A nurture v2 row (defaults-v2.ts SEED_V2) or a sales team meeting template
+ * (templates-sales-team.ts): always sent as its approved Wasi template, never as free text.
+ */
+const isV2 = (t: Pick<TemplateRow, 'seed_key'> | null): boolean => t?.seed_key === 'v2' || t?.seed_key === 'sales_team';
+
+/**
+ * Whether sendToLead lets this template through its own gate (the v2 / sales
+ * team rule in sendToLead: approved by Meta, in simulated mode too; live also
+ * needs the Wasi name). Consent, opt-out and the 24-hour window come on top.
+ * The meeting buttons use it for "Waiting for WhatsApp approval".
+ */
+export function templateSendable(t: Pick<TemplateRow, 'active' | 'seed_key' | 'wasi_status' | 'wasi_template'>, sendMode: SalesSettings['sendMode']): boolean {
+  if (!t.active) return false;
+  if (!isV2(t)) return true;
+  if (t.wasi_status !== 'approved') return false;
+  return sendMode !== 'live' || !!t.wasi_template?.trim();
+}
 
 /** A message template as the senders need it, or null. */
 export async function loadTemplate(key: string): Promise<TemplateRow | null> {
@@ -307,7 +334,7 @@ export async function askConsent(leadId: string, opts: { sentBy?: string | null 
 export async function sendTest(phone: string, templateKey: string, asLiveTemplate: boolean): Promise<string> {
   const tpl = await loadTemplate(templateKey);
   if (!tpl) throw new Error('Template not found');
-  const sample: Vars = { name: 'Test', fullName: 'Test Advocate', firm: 'Your Chambers', city: 'Chennai', link: `${base()}/onboarding`, salesperson: 'DifAi team', leadCode: 'LD-00000', date: 'Mon, 5 Jan', time: '11:00 am', court_language: 'Tamil', plan_name: 'Advocate', amount: '824.82' };
+  const sample: Vars = { name: 'Test', fullName: 'Test Advocate', firm: 'Your Chambers', city: 'Chennai', link: `${base()}/onboarding`, salesperson: 'DifAi team', rep: 'Karthik', leadCode: 'LD-00000', date: 'Mon, 5 Jan', time: '11:00 am', court_language: 'Tamil', plan_name: 'Advocate', amount: '824.82' };
   const body = renderTemplate(tpl.body, sample, templateKey);
   let msg: SalesWhatsApp = { type: 'text', body };
   if (asLiveTemplate) {

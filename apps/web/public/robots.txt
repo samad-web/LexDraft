@@ -4,6 +4,7 @@ User-agent: *
 Allow: /
 Disallow: /app/
 Disallow: /admin
+Disallow: /sales
 Disallow: /portal/
 Disallow: /api/
 Disallow: /invite/
