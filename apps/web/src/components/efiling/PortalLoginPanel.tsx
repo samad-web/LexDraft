@@ -102,6 +102,8 @@ export function PortalLoginPanel({ onConnected }: { onConnected?: () => void } =
     setLoadingCaptcha(true);
     try {
       const { sessionId: id } = await startSession.mutateAsync({ state: stateCode, userType });
+      // Never ask for a captcha on ".../session/undefined/..." if the portal sent no session.
+      if (!id) throw new Error('no session');
       setSessionId(id);
       const { captchaImageBase64 } = await refreshCaptcha.mutateAsync(id);
       setCaptchaImage(captchaImageBase64);

@@ -44,3 +44,18 @@ describe('iPhone layout fixes (2026-12-30)', () => {
     expect(read('views/MockArgumentsView.tsx')).toMatch(/Capacitor\.isNativePlatform\(\)\s*\n\s*\? 'Open your phone’s Settings, find DifAi, turn on Microphone, then try again\.'/);
   });
 });
+
+describe('iPhone date boxes (2026-12-30 round 2)', () => {
+  it('date / time inputs never grow past their column', () => {
+    expect(iosCss).toMatch(/html\.ios-app input\[type='date'\],[\s\S]*?\{ max-width: 100%; min-width: 0; box-sizing: border-box; \}/);
+    expect(iosCss).toMatch(/html\.ios-app \.fm-date-filter \{[^}]*max-width: 100%;/);
+  });
+});
+
+describe('iPhone caption size (2026-12-30 round 2)', () => {
+  it('the smallest captions are 11px in the app', () => {
+    const screens = read('styles/ios-screens.css');
+    expect(screens).toMatch(/html\.ios-app\[data-ui\] \.ai-sec-act \{ font-size: 11px; \}/);
+    expect(screens).toMatch(/html\.ios-app \.adv-dateblock-m,\s*\nhtml\.ios-app \.cs-diary-kind,/);
+  });
+});

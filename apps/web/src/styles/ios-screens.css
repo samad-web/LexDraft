@@ -1123,3 +1123,11 @@ html.ios-app .dc-starter {
 }
 html.ios-app .dc-starters-label { display: none; }
 html.ios-app .dc-input-bar .btn { min-height: 40px; }
+
+/* Smallest captions at 11pt (iOS caption 2), not 9.5–10.5px (iPhone check 2026-12-30). */
+html.ios-app .adv-dateblock-m,
+html.ios-app .cs-diary-kind,
+html.ios-app[data-ui] .ct-date-wd,
+html.ios-app[data-ui] .ct-date-mo,
+html.ios-app[data-ui] .ct-kpi-label,
+html.ios-app[data-ui] .ai-sec-act { font-size: 11px; }

@@ -155,6 +155,13 @@ html.ios-app.kb-open .modal-shell {
     max-height: calc(var(--vv-height, 100vh) - var(--safe-top) - 40px);
   }
 }
+/* iOS gives date / time boxes a fixed native width that ignores the column
+   (Insights date filter ran 18px off a phone): never wider than their box. */
+html.ios-app input[type='date'],
+html.ios-app input[type='time'],
+html.ios-app input[type='datetime-local'],
+html.ios-app input[type='month'] { max-width: 100%; min-width: 0; box-sizing: border-box; }
+html.ios-app .fm-date-filter { display: flex; flex-direction: column; gap: 6px; min-width: 0; max-width: 100%; }
 /* Terms / Privacy / Refunds open outside the app frame: start below the clock. */
 html.ios-app .legal-page { padding-top: var(--safe-top); }
 /* Search panel: no keyboard-key hints on a touch screen. */
