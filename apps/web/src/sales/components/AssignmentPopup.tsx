@@ -17,16 +17,21 @@ export async function acceptAssignment(alert: Pick<SalesAlert, 'id' | 'leadId'>)
 }
 
 /** The pop-up itself (no data loading, so it can be shown anywhere). */
+/** The lead's name from an alert title such as "New lead for you: Adv. X" (the API's wording). */
+export function leadNameOf(title: string): string {
+  return title.replace(/^(New deal|New lead for you|Meeting given to you):\s*/i, '');
+}
+
 export function AssignmentDialog({ alert, busy, error, onAccept, onOpen, onReturn, onLater }: {
   alert: SalesAlert; busy: boolean; error: string | null;
   onAccept: () => void; onOpen: () => void; onReturn: () => void; onLater: () => void;
 }) {
-  const name = alert.title.replace(/^New deal:\s*/i, '');
+  const name = leadNameOf(alert.title);
   return (
-    <Modal open onClose={onLater} eyebrow="New deal for you" title={`New deal: ${name}`} description={alert.body ?? undefined} width={460}>
+    <Modal open onClose={onLater} eyebrow="New deal for you" title={name} description={alert.body ?? undefined} width={460}>
       <div className="sl-stack">
         <p className="body-sm" style={{ margin: 0 }}>
-          Accept within 10 working minutes, or it goes back to your manager. Sent {fmtWhen(alert.createdAt)}.
+          {alert.body ? '' : 'Accept soon, or it goes back to your manager. '}Sent {fmtWhen(alert.createdAt)}.
         </p>
         {error && <div className="sl-error" data-tone="danger" role="alert">{error}</div>}
         <button type="button" className="btn btn-primary btn-lg btn-block" onClick={onAccept} disabled={busy}>{busy ? 'Accepting…' : 'Accept'}</button>
@@ -111,7 +116,7 @@ export function AssignmentPopup({ me }: { me: SalesMe | undefined }) {
 
   if (returning) {
     return (
-      <ReturnSheet leadId={returning.leadId!} leadName={returning.title.replace(/^New deal:\s*/i, '')} me={me}
+      <ReturnSheet leadId={returning.leadId!} leadName={leadNameOf(returning.title)} me={me}
         onClose={() => setReturning(null)} onDone={() => setLater((l) => [...l, returning.id])} />
     );
   }

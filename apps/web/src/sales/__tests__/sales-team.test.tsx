@@ -342,7 +342,9 @@ describe('after-meeting form', () => {
 describe('assignment pop-up', () => {
   it('shows the new deal with Accept, Open and Return', () => {
     const html = render(<AssignmentDialog alert={assignedAlert()} busy={false} error={null} onAccept={() => undefined} onOpen={() => undefined} onReturn={() => undefined} onLater={() => undefined} />);
-    expect(html).toContain('New deal: Advocate Divya');
+    expect(html).toContain('Advocate Divya');
+    expect(html).not.toContain('New deal: New lead');
+    expect(html).not.toContain('New lead for you:');
     expect(html).toContain('Coimbatore · booked a demo');
     expect(html).toContain('>Accept</button>');
     expect(html).toContain('>Open</button>');

@@ -66,6 +66,6 @@ export const thread = (): SalesThread => ({
 });
 
 export const assignedAlert = (over: Partial<SalesAlert> = {}): SalesAlert => ({
-  id: 'n1', kind: 'assigned', title: 'New deal: Advocate Divya', body: 'Coimbatore · booked a demo', leadId: 'l4', meetingId: null,
+  id: 'n1', kind: 'assigned', title: 'New lead for you: Advocate Divya', body: 'Coimbatore · booked a demo', leadId: 'l4', meetingId: null,
   ackRequired: true, ackedAt: null, read: false, createdAt: '2026-12-30T04:30:00Z', ...over,
 });
