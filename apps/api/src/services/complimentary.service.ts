@@ -29,6 +29,7 @@ import { PLANS } from '../lib/plans';
 import { redactSecrets } from './audit.service';
 import { creditService } from './credit.service';
 import { emailService } from './email.service';
+import { queueLegalPackEmail } from './legal-pack-email.service';
 import { planName } from './firm360.service';
 import { invalidatePermissionsCache } from './permissions.service';
 import { invalidatePlanStatusCache } from './plan-status.service';
@@ -290,6 +291,9 @@ export const complimentaryService = {
     invalidatePermissionsCache();
     // Opens this month's plan credits at the new allowance right away.
     await creditService.balance(out.firmId).catch((err) => logger.warn({ err, firmId: out.firmId }, 'complimentary: credit grant not opened'));
+
+    // The Terms + Privacy PDF by email (legal-pack-email.md), as a job: the grant never waits on it.
+    await queueLegalPackEmail({ source: 'complimentary', userId: out.userId, firmId: out.firmId });
 
     const steps = signInSteps({ email: out.email, created: out.created });
     let welcomeEmailSent = false;
