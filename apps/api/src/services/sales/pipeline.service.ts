@@ -4,19 +4,25 @@
  * write would skip the history and the automations.
  */
 import type {
-  SalesActivity, SalesBoardColumn, SalesLead, SalesLeadDetail, SalesLeadInput, SalesLeadPatch, SalesMessage, SalesStage,
-  SalesTask, SalesTemperature, FlowRunSummary,
+  SalesActivity, SalesBoardColumn, SalesCallOutcome, SalesLead, SalesLeadDetail, SalesLeadInput, SalesLeadList, SalesLeadListQuery,
+  SalesLeadOrigin, SalesLeadRow, SalesLeadPatch, SalesMessage, SalesMessagePreview, SalesStage, SalesTask, SalesTemperature,
+  FlowRunSummary,
 } from '@lexdraft/types';
 import { db } from '../../db/client';
 import { logger } from '../../logger';
 import { BadRequestError, ConflictError, NotFoundError } from '../../lib/errors';
-import { BOARD_STAGES, PLAN_VALUE, STAGES, isForward, stageLabel } from '../../lib/sales/stages';
+import { BOARD_STAGES, PLAN_VALUE, STAGES, STAGE_KEYS, isForward, stageLabel } from '../../lib/sales/stages';
+
+const STAGE_KEYS_OPEN = STAGE_KEYS.filter((k) => STAGES[k].kind === 'open');
 import { formatDate, formatTime } from '../../lib/sales/rules';
+import { CALL_OUTCOMES, compareLeads, fillTemplate, nextActionOf, sendBlockReason } from '../../lib/sales/follow-up';
+import { CHANNEL_LABELS, channelOfCameFrom, sourceName } from '../../lib/traffic-channel';
 import { normalizePhone } from '../phone-otp.service';
 import { addActivity, findLead, sqlOrThrow, toCard, toLead, type LeadRow } from './leads.repo';
 import { fireTrigger } from './engine';
-import { sendToLead } from './messaging';
-import { stopRunsForLead } from './flows.engine';
+import { leadVars, readSettings, sendToLead, windowOpen } from './messaging';
+import { advance, stopRunsForLead } from './flows.engine';
+import { manualTaskDone } from './manual-step';
 
 const PER_COLUMN = 50;
 const CLOSED_DAYS = 30;
@@ -86,14 +92,15 @@ export async function getBoard(filter: { assignedToId?: string | null } = {}): P
   const mine = filter.assignedToId ?? null;
   const open = BOARD_STAGES.filter((s) => STAGES[s].kind === 'open');
   // Open columns show every lead; Paid and Lost only the last 30 days.
-  const where = sql`stage = any(${BOARD_STAGES}::text[]) and (stage = any(${open}::text[]) or updated_at >= ${since})
-    and (${mine}::uuid is null or assigned_to_id = ${mine}::uuid)`;
+  const where = sql`l.stage = any(${BOARD_STAGES}::text[]) and (l.stage = any(${open}::text[]) or l.updated_at >= ${since})
+    and (${mine}::uuid is null or l.assigned_to_id = ${mine}::uuid)`;
   const totals = await sql<{ stage: string; count: number; value: string | null }[]>`
-    select stage, count(*)::int as count, sum(value) as value from crm_leads where ${where} group by stage`;
+    select l.stage, count(*)::int as count, sum(l.value) as value from crm_leads l where ${where} group by l.stage`;
   const cards = await sql<LeadRow[]>`
     select * from (
-      select *, row_number() over (partition by stage order by (temperature = 'HOT') desc, (temperature = 'WARM') desc, updated_at desc, id) as rn
-      from crm_leads where ${where}
+      select l.*, u.came_from,
+        row_number() over (partition by l.stage order by (l.temperature = 'HOT') desc, (l.temperature = 'WARM') desc, l.updated_at desc, l.id) as rn
+      from crm_leads l left join users u on u.id = l.user_id where ${where}
     ) t where rn <= ${PER_COLUMN} order by rn`;
   return BOARD_STAGES.map((stage) => {
     const t = totals.find((x) => x.stage === stage);
@@ -150,6 +157,12 @@ export async function updateLead(id: string, patch: SalesLeadPatch, actorId: str
     await addActivity(id, { type: 'SYSTEM', userId: actorId, title: patch.messageOptIn ? 'WhatsApp messages switched back on' : 'WhatsApp messages switched off' });
     if (!patch.messageOptIn) await stopRunsForLead(id, { reason: 'Opted out of WhatsApp messages' });
   }
+  if (has('nextFollowUpAt')) {
+    const next = patch.nextFollowUpAt ? new Date(patch.nextFollowUpAt) : null;
+    if ((next?.getTime() ?? null) !== (lead.next_follow_up_at?.getTime() ?? null)) {
+      await addActivity(id, { type: 'NOTE', userId: actorId, title: next ? `Next follow-up set for ${formatDate(next)}, ${formatTime(next)}` : 'Next follow-up cleared' });
+    }
+  }
   if (has('temperature') && patch.temperature) await setTemperature(id, patch.temperature, actorId);
   return toLead((await findLead(id))!);
 }
@@ -177,6 +190,7 @@ export async function leadDetail(id: string): Promise<SalesLeadDetail> {
   ]);
   return {
     lead: toLead(lead),
+    origin: originOf(lead),
     activities: activities.map((a) => ({ id: a.id, type: a.type, title: a.title, body: a.body, userName: a.user_name, createdAt: a.created_at.toISOString() })),
     messages: messages.map((m) => ({ id: m.id, direction: m.direction, body: m.body, templateKey: m.template_key, status: m.status, error: m.error, automated: m.automated, createdAt: m.created_at.toISOString() })),
     tasks,
@@ -188,12 +202,19 @@ export async function leadDetail(id: string): Promise<SalesLeadDetail> {
  * A person spoke to the customer (call, meeting). Sets last contact, and a
  * first successful call moves a new lead to Contacted.
  */
-export async function logContact(id: string, note: string, actorId: string | null): Promise<SalesLead> {
+export async function logContact(
+  id: string, note: string, actorId: string | null,
+  opts: { outcome?: SalesCallOutcome; nextFollowUpAt?: string | null } = {},
+): Promise<SalesLead> {
   const sql = sqlOrThrow();
   const lead = await findLead(id);
   if (!lead) throw new NotFoundError('Lead not found');
-  await sql`update crm_leads set last_contact_at = now() where id = ${id}::uuid`;
-  await addActivity(id, { type: 'CALL', userId: actorId, title: 'Spoke to the customer', body: note.trim() || null });
+  const outcome = CALL_OUTCOMES[opts.outcome ?? 'spoke'];
+  // Only a call that reached them counts as contact (the no-contact rule reads it).
+  if (outcome.contact) await sql`update crm_leads set last_contact_at = now() where id = ${id}::uuid`;
+  await addActivity(id, { type: 'CALL', userId: actorId, title: opts.outcome ? `Call: ${outcome.label}` : 'Spoke to the customer', body: note.trim() || null });
+  if (opts.nextFollowUpAt !== undefined) await updateLead(id, { nextFollowUpAt: opts.nextFollowUpAt }, actorId);
+  if (!outcome.contact) return toLead((await findLead(id))!);
   return moveStage({ leadId: id, to: 'CONTACTED', actorId, forwardOnly: true });
 }
 
@@ -211,31 +232,148 @@ export async function sendManual(id: string, input: { templateKey?: string | nul
   try {
     const r = await sendToLead(lead, { templateKey: input.templateKey ?? null, text: input.text ?? null, automated: false, sentBy: actorId });
     await sql`update crm_leads set last_contact_at = now() where id = ${id}::uuid`;
-    await addActivity(id, { type: 'MESSAGE', userId: actorId, title: r.status === 'SIMULATED' ? 'WhatsApp message stored (simulated)' : 'WhatsApp message sent' });
+    await addActivity(id, { type: 'MESSAGE', userId: actorId, title: r.status === 'SIMULATED' ? 'WhatsApp message stored (simulated)' : 'WhatsApp message sent', body: input.templateKey ? `Template: ${input.templateKey}` : null });
     return { status: r.status };
   } catch (err) {
     throw new BadRequestError(`Not sent: ${err instanceof Error ? err.message : String(err)}`);
   }
 }
 
+/** Where the lead's account first came from, for the lead page. Null when not linked or not recorded. */
+function originOf(lead: LeadRow): SalesLeadOrigin | null {
+  const cf = lead.came_from;
+  if (!cf) return null;
+  const channel = channelOfCameFrom(cf);
+  const src = sourceName(cf);
+  return {
+    channel, channelLabel: channel ? CHANNEL_LABELS[channel] : 'Not recorded',
+    source: src === '(direct)' ? null : src, campaign: cf.utm_campaign ?? null, landing: cf.landing ?? null, firstSeen: cf.firstSeen ?? null,
+  };
+}
+
+/** A template or own words, filled in for this lead, and whether "Send now" works. */
+export async function previewMessage(id: string, input: { templateKey?: string | null; text?: string | null }): Promise<SalesMessagePreview> {
+  const sql = sqlOrThrow();
+  const lead = await findLead(id);
+  if (!lead) throw new NotFoundError('Lead not found');
+  let source = input.text ?? '';
+  let hasWasiTemplate = false;
+  if (input.templateKey) {
+    const [t] = await sql<{ body: string; wasi_template: string | null; active: boolean }[]>`
+      select body, wasi_template, active from crm_message_templates where key = ${input.templateKey}`;
+    if (!t?.active) throw new BadRequestError('This template does not exist or is switched off.');
+    source = t.body;
+    hasWasiTemplate = !!t.wasi_template?.trim();
+  }
+  const { text, missing } = fillTemplate(source, await leadVars(lead));
+  const settings = await readSettings();
+  const open = windowOpen(lead);
+  return {
+    body: text, missing, windowOpen: open, sendMode: settings.sendMode,
+    blocked: !source.trim() ? 'Write the message first.'
+      : sendBlockReason({ optIn: lead.message_opt_in, windowOpen: open, isTemplate: !!input.templateKey, hasWasiTemplate, missing, sendMode: settings.sendMode }),
+  };
+}
+
+/**
+ * Someone sent a WhatsApp message from their own phone (Open in WhatsApp).
+ * Logged on the timeline and counted as contact; nothing is sent by DifAi.
+ */
+export async function markSentByHand(id: string, input: { body: string; templateKey?: string | null }, actorId: string): Promise<SalesLead> {
+  const sql = sqlOrThrow();
+  const lead = await findLead(id);
+  if (!lead) throw new NotFoundError('Lead not found');
+  await sql`update crm_leads set last_contact_at = now() where id = ${id}::uuid`;
+  await addActivity(id, {
+    type: 'MESSAGE', userId: actorId, title: `WhatsApp sent from a phone${input.templateKey ? ` (${input.templateKey})` : ''}`, body: input.body.trim() || null,
+  });
+  return toLead((await findLead(id))!);
+}
+
+const LIST_CAP = 5000;
+
+/** The leads list: filters in SQL, the "what to do next" order in code (lib/sales/follow-up.ts). */
+export async function listLeads(f: SalesLeadListQuery, actorId: string, now = new Date()): Promise<SalesLeadList> {
+  const sql = sqlOrThrow();
+  const q = (f.q ?? '').trim();
+  const term = `%${q.replace(/[%_\\]/g, (c) => `\\${c}`)}%`;
+  const digits = q.replace(/\D/g, '');
+  const open = STAGE_KEYS_OPEN;
+  const stage = f.stage ?? 'open';
+  const assigned = f.assigned === 'me' ? actorId : f.assigned ?? null;
+  const rows = await sql<LeadRow[]>`
+    select l.*, u.came_from from crm_leads l left join users u on u.id = l.user_id
+    where (${stage === 'all'} or (${stage === 'open'} and l.stage = any(${open}::text[])) or l.stage = ${stage})
+      and (${f.source ?? null}::text is null or l.source = ${f.source ?? null})
+      and (${f.temperature ?? null}::text is null or l.temperature = ${f.temperature ?? null})
+      and (${assigned}::text is null or (${assigned} = 'none' and l.assigned_to_id is null) or l.assigned_to_id::text = ${assigned})
+      and (${f.optIn ?? null}::text is null or l.message_opt_in = ${f.optIn === 'yes'})
+      and (${q === ''} or l.name ilike ${term} or l.code ilike ${term} or coalesce(l.email, '') ilike ${term} or coalesce(l.city, '') ilike ${term}
+        or (${digits.length >= 4} and l.phone like ${`%${digits}%`}))
+    order by l.created_at desc limit ${LIST_CAP}`;
+  let leads: SalesLeadRow[] = rows.map((r) => {
+    const l = toLead(r);
+    return {
+      ...toCard(r), phone: l.phone, email: l.email, messageOptIn: l.messageOptIn, lastInboundAt: l.lastInboundAt, createdAt: l.createdAt,
+      next: nextActionOf({ stage: r.stage, temperature: r.temperature, nextFollowUpAt: r.next_follow_up_at, lastContactAt: r.last_contact_at }, now),
+    };
+  });
+  if (f.channel) leads = leads.filter((l) => (f.channel === 'unknown' ? l.channel == null : l.channel === f.channel));
+  const counts = {
+    overdue: leads.filter((l) => l.next === 'overdue').length,
+    today: leads.filter((l) => l.next === 'today').length,
+    hot: leads.filter((l) => l.next === 'hot').length,
+    new: leads.filter((l) => l.next === 'new').length,
+  };
+  if (f.followUp === 'overdue') leads = leads.filter((l) => l.next === 'overdue');
+  else if (f.followUp === 'today') leads = leads.filter((l) => l.next === 'today');
+  else if (f.followUp === 'due') leads = leads.filter((l) => l.next === 'overdue' || l.next === 'today');
+  else if (f.followUp === 'none') leads = leads.filter((l) => !l.nextFollowUpAt);
+  leads.sort(compareLeads(f.sort ?? 'next'));
+  const pageSize = Math.min(Math.max(f.pageSize ?? 50, 1), 200);
+  const page = Math.max(f.page ?? 1, 1);
+  return { leads: leads.slice((page - 1) * pageSize, page * pageSize), total: leads.length, page, pageSize, counts };
+}
+
 // ---- tasks, notifications, runs -------------------------------------------
 
 export async function listTasks(f: { leadId?: string; assignedToId?: string | null; includeDone?: boolean }): Promise<SalesTask[]> {
   const sql = sqlOrThrow();
-  const rows = await sql<{ id: string; lead_id: string | null; lead_name: string | null; assigned_to_id: string | null; title: string; due_at: Date; priority: SalesTask['priority']; done: boolean; created_at: Date }[]>`
-    select t.id, t.lead_id, l.name as lead_name, t.assigned_to_id, t.title, t.due_at, t.priority, t.done, t.created_at
+  const rows = await sql<{
+    id: string; lead_id: string | null; lead_name: string | null; lead_phone: string | null; assigned_to_id: string | null; title: string; due_at: Date;
+    priority: SalesTask['priority']; done: boolean; created_at: Date; kind: SalesTask['kind'] | null; message: string | null; flow_name: string | null; flow_waiting: boolean | null;
+  }[]>`
+    select t.id, t.lead_id, l.name as lead_name, l.phone as lead_phone, t.assigned_to_id, t.title, t.due_at, t.priority, t.done, t.created_at,
+      t.kind, t.message, f.name as flow_name,
+      (t.flow_resumed_at is null and r.status = 'ACTIVE' and r.current_node_id = t.flow_node_id) as flow_waiting
     from crm_tasks t left join crm_leads l on l.id = t.lead_id
+    left join wa_flow_runs r on r.id = t.flow_run_id left join wa_flows f on f.id = r.flow_id
     where (${f.leadId ?? null}::uuid is null or t.lead_id = ${f.leadId ?? null}::uuid)
       and (${f.assignedToId ?? null}::uuid is null or t.assigned_to_id = ${f.assignedToId ?? null}::uuid)
       and (${!!f.includeDone} or not t.done)
     order by t.done, t.due_at limit 300`;
-  return rows.map((t) => ({ id: t.id, leadId: t.lead_id, leadName: t.lead_name, assignedToId: t.assigned_to_id, title: t.title, dueAt: t.due_at.toISOString(), priority: t.priority, done: t.done, createdAt: t.created_at.toISOString() }));
+  return rows.map((t) => ({
+    id: t.id, leadId: t.lead_id, leadName: t.lead_name, leadPhone: t.lead_phone, assignedToId: t.assigned_to_id, title: t.title,
+    dueAt: t.due_at.toISOString(), priority: t.priority, done: t.done, createdAt: t.created_at.toISOString(),
+    kind: t.kind ?? 'TASK', message: t.message, flowName: t.flow_name, flowWaiting: !!t.flow_waiting,
+  }));
 }
 
-export async function setTaskDone(id: string, done: boolean): Promise<void> {
+/**
+ * Ticks a task. A Manual-step task (a flow's message sent by hand) is logged
+ * on the lead's timeline and lets its flow carry on.
+ */
+export async function setTaskDone(id: string, done: boolean, actorId: string | null = null): Promise<void> {
   const sql = sqlOrThrow();
-  const rows = await sql`update crm_tasks set done = ${done}, done_at = ${done ? new Date() : null} where id = ${id}::uuid returning id`;
+  // Only a change from open to done counts, so a double tap logs one message.
+  const rows = await sql<{ id: string; was_done: boolean }[]>`
+    update crm_tasks t set done = ${done}, done_at = ${done ? new Date() : null}
+    from (select id, done as was_done from crm_tasks where id = ${id}::uuid for update) o
+    where t.id = o.id returning t.id, o.was_done`;
   if (!rows.length) throw new NotFoundError('Task not found');
+  if (!done || rows[0]!.was_done) return;
+  const runId = await manualTaskDone(id, actorId);
+  if (runId) await advance(runId, { depth: 0, replying: false }).catch((err) => logger.error({ err, runId }, 'sales: continuing after a manual step failed'));
 }
 
 export async function listRuns(f: { leadId?: string; flowId?: string; limit?: number }): Promise<FlowRunSummary[]> {
