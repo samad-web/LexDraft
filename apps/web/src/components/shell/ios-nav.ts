@@ -1,6 +1,6 @@
 // iPhone app navigation rules (pure, tested in __tests__/ios-nav.test.ts).
 import { create } from 'zustand';
-import { pathMatches } from './nav-config';
+import { ROUTE_TITLES, pathMatches } from './nav-config';
 
 /** Tab bar entries in the iPhone app; `roots` are the pages that count as the tab itself. */
 export const IOS_TABS = [
@@ -31,8 +31,9 @@ export function tabForPath(path: string): IosTabId {
   return 'more';
 }
 
-/** iOS shows the previous screen's title next to the chevron, or "Back" when that would not fit. */
-export function backLabel(previousTitle: string | undefined, max = 14): string {
+/** iOS shows the previous screen's title next to the chevron, or "Back" when that would not fit
+ *  (12 characters fit beside the title on the smallest iPhone without being cut to "Legal Resear…"). */
+export function backLabel(previousTitle: string | undefined, max = 12): string {
   const t = previousTitle?.trim();
   return t && t.length <= max ? t : 'Back';
 }
@@ -41,6 +42,38 @@ export function backLabel(previousTitle: string | undefined, max = 14): string {
 export function parentPath(path: string): string {
   const parts = clean(path).split('/').filter(Boolean);
   return parts.length > 2 ? `/${parts.slice(0, -1).join('/')}` : tabForPath(path) === 'more' ? '/app/more' : '/app/dashboard';
+}
+
+/** What the parent screen is called: the tab's name for a tab, else its page title. */
+export function parentTitle(parent: string): string | undefined {
+  const p = clean(parent);
+  if (p === '/app/dashboard' || p === '/app') return 'Home';
+  return ROUTE_TITLES[p.split('/')[2] ?? '']?.title;
+}
+
+export interface BackPlan { label: string; pop: boolean; to: string }
+
+/**
+ * The back button (iPhone check 2026-12-30: "‹ Land Records" on Leads,
+ * "‹ Plan & Billing" on Settings). iOS rule: the label names the screen Back
+ * returns to. Drill-downs (a case, a client: deeper than /app/<page>) pop to
+ * whatever came before. A section page (/app/<page>) pops only when it was
+ * opened from a tab's own page, from its parent, or from one of its own
+ * sub-pages; reached any other way (search, a link on an unrelated page) Back
+ * goes to its parent instead (More for pages listed there) and says so.
+ * No history (a deep link, a cold start) also goes to the parent.
+ */
+export function backPlan(path: string, prev: { path?: string; title?: string } | undefined, hasHistory: boolean): BackPlan {
+  const p = clean(path);
+  const parent = parentPath(p);
+  const toParent: BackPlan = { label: backLabel(parentTitle(parent)), pop: false, to: parent };
+  if (!hasHistory || !prev?.path) return toParent;
+  const before = clean(prev.path.split(/[?#]/)[0] ?? prev.path);
+  if (before === p) return toParent;
+  const pops: BackPlan = { label: backLabel(prev.title), pop: true, to: parent };
+  if (p.split('/').filter(Boolean).length > 2) return pops;
+  const related = isTabRoot(before) || before === parent || before.startsWith(`${p}/`);
+  return related ? pops : toParent;
 }
 
 /**
@@ -71,12 +104,15 @@ export function compactTitle(path: string, navTitle: string, largeTitleText: str
   return deep && text ? text : navTitle;
 }
 
-/** Titles of the screens in this session's history, by react-router's history index. */
-const titles = new Map<number, string>();
-export function rememberTitle(idx: number, title: string): void {
-  titles.set(idx, title);
+/** Titles (and paths) of the screens in this session's history, by react-router's history index. */
+const titles = new Map<number, { title: string; path?: string }>();
+export function rememberTitle(idx: number, title: string, path?: string): void {
+  titles.set(idx, { title, ...(path ? { path } : {}) });
 }
 export function titleAt(idx: number): string | undefined {
+  return titles.get(idx)?.title;
+}
+export function screenAt(idx: number): { title: string; path?: string } | undefined {
   return titles.get(idx);
 }
 

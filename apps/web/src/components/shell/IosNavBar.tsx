@@ -5,10 +5,9 @@ import { useUIStore } from '@/store/ui';
 import { useUnreadCount } from '@/store/notifications';
 import { useNotifications } from '@/hooks/useNotifications';
 import { usePageMeta } from './page-meta';
-import { ROUTE_TITLES } from './nav-config';
 import {
-  backLabel, compactTitle, findLargeTitle, isTabRoot, largeTitleState, parentPath,
-  rememberTitle, titleAt, useNavAction,
+  backPlan, compactTitle, findLargeTitle, isTabRoot, largeTitleState,
+  rememberTitle, screenAt, useNavAction,
 } from './ios-nav';
 
 const NotificationPanel = lazy(() => import('./NotificationPanel').then((m) => ({ default: m.NotificationPanel })));
@@ -48,7 +47,8 @@ export function IosNavBar() {
 
   const path = location.pathname;
   const root = isTabRoot(path);
-  const title = compactTitle(path, meta.title, large.text);
+  // A grouped page names its own tab ("Sanhita (IPC → BNS)", not "Legal Research").
+  const title = compactTitle(path, meta.tab ?? meta.title, large.text);
 
   // Watch the page's large title (it arrives with the lazily loaded page).
   useEffect(() => {
@@ -79,17 +79,17 @@ export function IosNavBar() {
   }, [path]);
 
   // Remember what this screen is called, for the next screen's back button.
-  useEffect(() => { rememberTitle(historyIdx(), title); }, [location.key, title]);
+  useEffect(() => { rememberTitle(historyIdx(), title, path); }, [location.key, title, path]);
 
   // A new screen starts without the sheet open.
   useEffect(() => { setNotifOpen(false); }, [path]);
 
   const idx = historyIdx();
-  const parent = parentPath(path);
-  const back = backLabel(idx > 0 ? titleAt(idx - 1) : (ROUTE_TITLES[parent.split('/')[2] ?? '']?.title));
+  const plan = backPlan(path, idx > 0 ? screenAt(idx - 1) : undefined, idx > 0);
+  const back = plan.label;
   const goBack = () => {
-    if (historyIdx() > 0) navigate(-1);
-    else navigate(parent, { replace: true });
+    if (plan.pop && historyIdx() > 0) navigate(-1);
+    else navigate(plan.to, { replace: true });
   };
 
   const showCompact = large.state !== 'visible';
