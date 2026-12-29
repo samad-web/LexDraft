@@ -16,6 +16,7 @@ import { billingService } from './billing.service';
 import { auditService } from './audit.service';
 import { TERMS_CONSENT_TYPE, TERMS_VERSION } from '../lib/legal';
 import { accountIsOff } from './live-user.service';
+import { storage } from './storage.service';
 
 /**
  * Transitional response returned by signIn when the user is MFA-enrolled
@@ -531,6 +532,7 @@ async function replaceTestAccount(email: string): Promise<void> {
   const sql = db();
   if (!sql) return;
   const removed: Array<{ id: string; firmId: string | null; firmDeleted: boolean }> = [];
+  const noteFiles: Array<string | null> = [];
   try {
     await sql.begin(async (tx) => {
       const users = await tx<Array<{ id: string; firm_id: string | null; is_superadmin: boolean; others: number }>>`
@@ -542,7 +544,8 @@ async function replaceTestAccount(email: string): Promise<void> {
         if (u.is_superadmin) throw new ConflictError('This email belongs to a DifAi admin and cannot be reset.');
         const sole = !!u.firm_id && u.others === 0;
         if (sole) await tx`delete from subscription_invoices where firm_id = ${u.firm_id}::uuid`;
-        await tx`delete from case_notes where author_user_id = ${u.id}::uuid and case_id is null`; // my-notes
+        // my-notes: notes on no case are only this person's; their files go after the commit.
+        for (const r of await tx<Array<{ storage_key: string | null }>>`delete from case_notes where author_user_id = ${u.id}::uuid and case_id is null returning storage_key`) noteFiles.push(r.storage_key);
         await tx`delete from users where id = ${u.id}::uuid`;
         if (sole) await tx`delete from firms where id = ${u.firm_id}::uuid`;
         removed.push({ id: u.id, firmId: u.firm_id, firmDeleted: sole });
@@ -556,6 +559,7 @@ async function replaceTestAccount(email: string): Promise<void> {
       { code: 'test_reset_failed' },
     );
   }
+  for (const k of noteFiles) if (k) await storage().delete(k).catch(() => undefined);
   for (const r of removed) {
     await auditService.write({
       actorUserId: null, actorEmail: 'system:test-signup',

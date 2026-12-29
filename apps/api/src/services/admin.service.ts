@@ -35,7 +35,14 @@ import { invalidateTenantCache } from './tenant';
 import { assertSuperadminRemovable, dropSuperadminCache } from './superadmin.service';
 import { loadFreePlanSwitches } from './permissions.service';
 import { storageUsageService } from './storage-usage.service';
+import { storage } from './storage.service';
 import { FREE_PLAN_SWITCHES, FREE_STORAGE_LIMIT_BYTES, type FreePlanSwitch } from '../lib/free-plan';
+
+/** my-notes: uploaded files of notes on no case, deleted with the account
+ *  (the rows go in SQL, so their files are removed here). Best effort. */
+async function removeNoteFiles(keys: Array<string | null>): Promise<void> {
+  for (const k of keys) if (k) await storage().delete(k).catch(() => undefined);
+}
 
 /** HTTP-aware error for guard-rail failures. The Express error middleware
  *  reads `.status` and forwards it to the client. */
@@ -743,6 +750,7 @@ export const adminService = {
     const sql = db();
     if (!sql) throw new Error('Database not configured');
     let deletedFirmId: string | null = null;
+    let noteFiles: Array<string | null> = [];
     try {
       await sql.begin(async (tx) => {
         const [u] = await tx<Array<{ firm_id: string | null; is_superadmin: boolean; others: number; invoices: number }>>`
@@ -759,7 +767,7 @@ export const adminService = {
         if (!soleMember) await assertNotLastFirmAdmin({ userId: id }, tx);
         await assertSuperadminRemovable(tx, id, actor.id);
         // my-notes: notes on no case are only this person's; they go with them.
-        await tx`delete from case_notes where author_user_id = ${id}::uuid and case_id is null`;
+        noteFiles = (await tx<Array<{ storage_key: string | null }>>`delete from case_notes where author_user_id = ${id}::uuid and case_id is null returning storage_key`).map((r) => r.storage_key);
         await tx`delete from users where id = ${id}::uuid`;
         if (soleMember) {
           await tx`delete from firms where id = ${u.firm_id}::uuid`;
@@ -775,6 +783,7 @@ export const adminService = {
       }
       throw err;
     }
+    await removeNoteFiles(noteFiles);
     invalidatePermissionsCache(id);
     invalidateTenantCache(id);
     dropSuperadminCache(id);

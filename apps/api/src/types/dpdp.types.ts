@@ -42,6 +42,8 @@ export interface UserDataExport {
   leads: unknown[];
   limitations: unknown[];
   physicalDocuments: unknown[];
+  /** my-notes: the person's own notes (on a case or not). */
+  notes: unknown[];
   audit_entries: unknown[];
   consents: ConsentRecord[];
 }

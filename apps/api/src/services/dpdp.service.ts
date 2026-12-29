@@ -30,6 +30,7 @@ import { caseIdVisible, caseVisible, linkedRowVisible } from './case-access';
 import { firmIdForUser, invalidateTenantCache } from './tenant';
 import { NotFoundError, ConflictError, UnprocessableEntityError } from '../lib/errors';
 import { decryptField } from '../lib/field-crypto';
+import { storage } from './storage.service';
 import type {
   ConsentRecord,
   DeletionRequest,
@@ -202,6 +203,8 @@ export const dpdpService = {
     let leads: unknown[] = [];
     let limitations: unknown[] = [];
     let physicalDocuments: unknown[] = [];
+    // my-notes: every note this person wrote (on a case or not), in any firm.
+    const notes = await safeQuery(() => sql`select * from case_notes where author_user_id = ${userId}::uuid order by created_at`, 'case_notes');
 
     if (firmId) {
       [
@@ -249,6 +252,7 @@ export const dpdpService = {
       leads,
       limitations,
       physicalDocuments,
+      notes,
       audit_entries: auditEntries,
       consents: consentRows.map(consentRowToRecord),
     };
@@ -286,6 +290,7 @@ export const dpdpService = {
         leads: leads.length,
         limitations: limitations.length,
         physicalDocuments: physicalDocuments.length,
+        notes: notes.length,
         auditEntries: auditEntries.length,
         consents: consentRows.length,
       },
@@ -542,12 +547,15 @@ export const dpdpService = {
     // Finally, the user rows themselves. We `on delete cascade` from FKs so
     // any rows we haven't already removed get swept away here.
     try {
-      // my-notes: notes on no case belong only to the person being erased.
-      await sql`
+      // my-notes: notes on no case belong only to the person being erased,
+      // and so do their uploaded files.
+      const noteFiles = await sql<Array<{ storage_key: string | null }>>`
         delete from case_notes
         where case_id is null
           and author_user_id in (select id from users where scheduled_purge_at is not null and scheduled_purge_at <= now())
+        returning storage_key
       `;
+      for (const r of noteFiles) if (r.storage_key) await storage().delete(r.storage_key).catch(() => undefined);
       const userRows = await sql<{ id: string; email: string }[]>`
         delete from users
         where scheduled_purge_at is not null and scheduled_purge_at <= now()

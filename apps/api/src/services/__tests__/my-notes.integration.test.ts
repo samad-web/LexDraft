@@ -4,6 +4,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { caseNotesService, likePattern, noteKeyPrefix } from '../case-notes.service';
+import { dpdpService } from '../dpdp.service';
 import { addToCase, asUser, newCase, seedAccessFirm, setOwnCasesOnly, setPrivate } from '../../__tests__/access-harness';
 import type { SeededUser } from '../../__tests__/integration-fixtures';
 import { getIntegrationSql } from '../../__tests__/integration-db';
@@ -167,6 +168,19 @@ describe('my notes: review fixes', () => {
     expect(JSON.stringify(forB)).not.toContain('Settlement figure');
     expect(JSON.stringify(forA)).toContain('Settlement figure');
     expect(priv).toBeDefined();
+  });
+});
+
+describe('my notes: the person\'s own data', () => {
+  it('the DPDP data export holds every note the person wrote, on a case or not', async () => {
+    const f = await seedAccessFirm('dpdpnotes');
+    const c = ctx(f.firm.id, f.advA);
+    const loose = await asUser(f.advA.id, () => caseNotesService.createTyped({ body: 'loose note for the export' }, c));
+    const other = await asUser(f.advB.id, () => caseNotesService.createTyped({ body: 'someone else' }, ctx(f.firm.id, f.advB)));
+    const out = await dpdpService.exportUser(f.advA.id);
+    const ids = (out.notes as Array<{ id: string }>).map((n) => n.id);
+    expect(ids).toContain(loose!.id);
+    expect(ids).not.toContain(other!.id);
   });
 });
 
