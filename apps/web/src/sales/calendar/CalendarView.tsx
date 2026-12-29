@@ -10,7 +10,7 @@ import { MeetingList } from '../views/MeetingsView';
 import { MeetingActions } from '../visits/MeetingActions';
 import { useCalendar } from './api';
 import {
-  addDays, blockLines, colourOf, dayLabel, gridHours, meetingsOn, mondayOf, offBanner, offOn, onCalendar, placeWeek, todayYmd, weekLabel, weekStrip,
+  addDays, blockLines, colourOf, dayLabel, gridHours, gridName, meetingsOn, mondayOf, offBanner, offOn, onCalendar, placeWeek, todayYmd, weekLabel, weekStrip,
   type Placed,
 } from './week';
 
@@ -62,9 +62,13 @@ export function CalendarBody({ cal, me, day, onDay, who, onOutcome, now = new Da
   const meetings = useMemo(() => cal.meetings.filter(onCalendar), [cal.meetings]);
   const showLegend = isManager(me?.role) && who === 'all';
   // The grid's detail sheet follows the latest data (a refresh after an action updates it).
-  // One id: that meeting's details; more ("+N more"): the list of them first.
-  const [openIds, setOpenIds] = useState<string[]>([]);
-  const opened = openIds.map((id) => cal.meetings.find((m) => m.id === id)).filter((m): m is SalesMeeting => !!m);
+  // A "+N more" list (many) and one meeting's details (one); closing details opened from the list goes back to it.
+  const [many, setMany] = useState<string[]>([]);
+  const [one, setOne] = useState<string | null>(null);
+  const find = (id: string) => cal.meetings.find((m) => m.id === id);
+  const listed = many.map(find).filter((m): m is SalesMeeting => !!m);
+  const opened = one ? find(one) : undefined;
+  const closeAll = () => { setOne(null); setMany([]); };
   return (
     <>
       <div className="sl-cal-phone">
@@ -75,14 +79,14 @@ export function CalendarBody({ cal, me, day, onDay, who, onOutcome, now = new Da
         <div className="sl-cal-week-title">{weekLabel(mondayOf(day))}</div>
         {showLegend && <Legend people={cal.people} />}
         <WeekGrid cal={cal} meetings={meetings} me={me} monday={mondayOf(day)} who={who} now={now}
-          onOpen={(m) => setOpenIds([m.id])} onOpenMany={(ms) => setOpenIds(ms.map((m) => m.id))} />
+          onOpen={(m) => { setMany([]); setOne(m.id); }} onOpenMany={(ms) => { setOne(null); setMany(ms.map((m) => m.id)); }} />
       </div>
-      {opened.length === 1 && (
-        <MeetingDetailSheet meeting={opened[0]!} me={me} onClose={() => setOpenIds([])}
-          onOutcome={(m) => { setOpenIds([]); onOutcome(m); }} />
+      {opened && (
+        <MeetingDetailSheet meeting={opened} me={me} onClose={() => (listed.length > 1 ? setOne(null) : closeAll())}
+          onOutcome={(m) => { closeAll(); onOutcome(m); }} />
       )}
-      {opened.length > 1 && (
-        <MeetingPickSheet meetings={opened} me={me} people={cal.people} onPick={(m) => setOpenIds([m.id])} onClose={() => setOpenIds([])} />
+      {!opened && listed.length > 1 && (
+        <MeetingPickSheet meetings={listed} me={me} people={cal.people} onPick={(m) => setOne(m.id)} onClose={closeAll} />
       )}
     </>
   );
@@ -188,8 +192,10 @@ export function MeetingPickSheet({ meetings, me, people, onPick, onClose }: {
   meetings: SalesMeeting[]; me: SalesMe | undefined; people: SalesCalendar['people']; onPick: (m: SalesMeeting) => void; onClose: () => void;
 }) {
   const first = meetings[0]!;
+  const sameStart = meetings.every((m) => m.startsAt === first.startsAt);
+  const title = `${meetings.length} meetings ${sameStart ? 'at' : 'from'} ${fmtTime(first.startsAt)}`;
   return (
-    <Modal open onClose={onClose} eyebrow={dayLabel(dayKey(first.startsAt))} title={`${meetings.length} meetings at the same time`} width={480}>
+    <Modal open onClose={onClose} eyebrow={dayLabel(dayKey(first.startsAt))} title={title} width={480}>
       <div className="sl-stack">
         <ul className="sl-list sl-cal-pick">
           {meetings.map((m) => (
@@ -258,20 +264,21 @@ export function WeekGrid({ cal, meetings, me, monday, who, now = new Date(), onO
                 return (
                   <button key={`more-${p.meeting.id}`} type="button" className="sl-cal-more" style={box} onClick={() => onOpenMany?.(p.more!)}
                     title={moreLabel(p)} aria-label={moreLabel(p)}>
-                    +{p.more.length} more
+                    +{p.more.length}<span className="sl-cal-more-word"> more</span>
                   </button>
                 );
               }
-              // Narrow lanes: the name first (it tells blocks apart), then the time.
+              // Narrow lanes: the name alone on up to two lines (it tells blocks apart; the place in
+              // the grid gives the time), and the time under it when the block is tall enough.
               const narrow = p.lanes > 1;
               const time = <span className="sl-cal-block-time">{fmtTime(p.meeting.startsAt)}</span>;
-              const name = <span className="sl-cal-block-name">{p.meeting.leadName}</span>;
+              const name = <span className="sl-cal-block-name">{narrow ? gridName(p.meeting.leadName) : p.meeting.leadName}</span>;
               return (
                 <button key={p.meeting.id} type="button" className="sl-cal-block" onClick={() => onOpen?.(p.meeting)}
                   data-c={colourOf(cal.people, p.meeting.assignedToId)} data-status={p.meeting.status}
                   data-short={blockLines(p) === 2 || undefined} data-narrow={narrow || undefined} style={box}
                   title={meetingSummary(p.meeting, me)} aria-label={meetingSummary(p.meeting, me)}>
-                  {narrow ? <>{name}{time}</> : <>{time}{name}</>}
+                  {narrow ? <>{name}{p.meeting.durationMin >= 70 && time}</> : <>{time}{name}</>}
                   {blockLines(p) === 3 && (
                     <span className="sl-cal-block-meta">
                       {modeLabel(me, p.meeting.mode)}{isManager(me?.role) ? ` · ${p.meeting.assignedToName ?? 'Nobody yet'}` : ''}

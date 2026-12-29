@@ -87,11 +87,17 @@ export function gridHours(meetings: SalesMeeting[], hours?: SalesWorkHours | nul
   return { start, end };
 }
 
-/** A block is never shorter than this many minutes (time + name must fit); the CSS min-height matches. */
-export const MIN_BLOCK_MIN = 50;
+/** A block is never shorter than this many minutes (two lines, a 44 px tap target at 52 px an hour); the CSS min-height matches. */
+export const MIN_BLOCK_MIN = 51;
 
-/** At most this many meetings side by side in a day column; the rest go behind a "+N more" chip. */
-export const MAX_LANES = 3;
+/**
+ * At most this many meetings side by side in a day column; the rest go behind a "+N more" chip.
+ * Two: a day column is about 130 px on a laptop, and a third of that is too narrow for a name.
+ */
+export const MAX_LANES = 2;
+
+/** A name for a narrow block: without "Adv." and the like, which take the little room there is. */
+export const gridName = (name: string) => name.replace(/^(?:adv(?:ocate)?|dr|mr|mrs|ms|smt|shri|sri)\.?\s+(?=\S)/i, '') || name;
 
 export interface Placed {
   meeting: SalesMeeting;
@@ -109,16 +115,16 @@ export interface Placed {
 
 /**
  * Lines a block has room for at 52 px an hour (the CSS --sl-cal-hour): time and
- * name always; the third (how, who) only from 70 minutes and in at most 2 lanes.
+ * name always; the third (how, who) only from 70 minutes and when it has the full width.
  */
-export const blockLines = (p: Pick<Placed, 'meeting' | 'lanes'>): 2 | 3 => (p.meeting.durationMin >= 70 && p.lanes <= 2 ? 3 : 2);
+export const blockLines = (p: Pick<Placed, 'meeting' | 'lanes'>): 2 | 3 => (p.meeting.durationMin >= 70 && p.lanes === 1 ? 3 : 2);
 
 interface Slot { m: SalesMeeting; s: number; e: number; lane: number }
 
 /**
  * Where each meeting of the week goes in the grid. Overlapping meetings share
- * the width, up to MAX_LANES. When more overlap than that, the first two lanes
- * keep their meetings and the third shows one "+N more" chip per run of the
+ * the width, up to MAX_LANES. When more overlap than that, the first lane
+ * keeps its meetings and the last shows one "+N more" chip per run of the
  * meetings that did not fit, at their time.
  */
 export function placeWeek(meetings: SalesMeeting[], monday: string, range: { start: number; end: number }): Placed[] {

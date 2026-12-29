@@ -47,7 +47,7 @@ import { CalendarBody, MeetingDetailSheet, MeetingPickSheet, WeekGrid, WeekStrip
 import { MeetingList } from '../../views/MeetingsView';
 import { MissedLists } from '../../views/MissedView';
 import { LeadLanguageSelect } from '../LanguageSelect';
-import { addDays, blockLines, colourOf, gridHours, MAX_LANES, mondayOf, offBanner, placeWeek, weekLabel, weekStrip } from '../week';
+import { addDays, blockLines, colourOf, gridHours, gridName, MAX_LANES, mondayOf, offBanner, placeWeek, weekLabel, weekStrip } from '../week';
 
 const client = (seed: Array<[readonly unknown[], unknown]> = []) => {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -317,31 +317,42 @@ describe('last polish: busy days, time off twice, cancel asks first, deal links'
     assignedToId: 'u-rep', assignedToName: 'Priya',
   }));
 
-  it('at most 3 side by side: two lanes of meetings and a "+N more" chip with the rest, at their time', () => {
+  it('at most 2 side by side: one lane of meetings and a "+N more" chip with the rest, at their time', () => {
+    expect(MAX_LANES).toBe(2);
     const range = gridHours(busy);
     const placed = placeWeek(busy, '2026-12-28', range);
     expect(placed.every((p) => p.lanes <= MAX_LANES && p.lane < MAX_LANES)).toBe(true);
     const blocks = placed.filter((p) => !p.more);
     const chips = placed.filter((p) => p.more);
-    expect(blocks.map((p) => [p.meeting.id, p.lane])).toEqual([['b0', 0], ['b1', 1]]);
+    expect(blocks.map((p) => [p.meeting.id, p.lane])).toEqual([['b0', 0]]);
     expect(chips).toHaveLength(1);
-    expect(chips[0]).toMatchObject({ col: 2, lane: 2, lanes: 3 });
-    expect(chips[0]!.more!.map((m) => m.id)).toEqual(['b2', 'b3', 'b4', 'b5', 'b6']);
+    expect(chips[0]).toMatchObject({ col: 2, lane: 1, lanes: 2 });
+    expect(chips[0]!.more!.map((m) => m.id)).toEqual(['b1', 'b2', 'b3', 'b4', 'b5', 'b6']);
     // The chip starts at the first hidden meeting and stays inside the grid.
-    expect(chips[0]!.top).toBeCloseTo(placed.find((p) => p.meeting.id === 'b0')!.top + (10 / (range.end - range.start)) * 100);
+    expect(chips[0]!.top).toBeCloseTo(placed.find((p) => p.meeting.id === 'b0')!.top + (5 / (range.end - range.start)) * 100);
     expect(chips[0]!.top + chips[0]!.height).toBeLessThanOrEqual(100);
-    // Exactly three at once: three lanes, no chip.
-    const three = placeWeek(busy.slice(0, 3), '2026-12-28', gridHours(busy.slice(0, 3)));
-    expect(three.map((p) => [p.lane, p.lanes, !!p.more])).toEqual([[0, 3, false], [1, 3, false], [2, 3, false]]);
+    // Exactly two at once: two lanes, no chip.
+    const two = placeWeek(busy.slice(0, 2), '2026-12-28', gridHours(busy.slice(0, 2)));
+    expect(two.map((p) => [p.lane, p.lanes, !!p.more])).toEqual([[0, 2, false], [1, 2, false]]);
   });
 
-  it('the grid draws the chip; narrow blocks show the name first; short blocks keep to two lines', () => {
+  it('narrow blocks drop "Adv." and the like from the name', () => {
+    expect(gridName('Adv. Lakshmi Narayanan')).toBe('Lakshmi Narayanan');
+    expect(gridName('Advocate Busy 0')).toBe('Busy 0');
+    expect(gridName('adv Ravi')).toBe('Ravi');
+    expect(gridName('Dr Meena')).toBe('Meena');
+    expect(gridName('Advait Shah')).toBe('Advait Shah');
+    expect(gridName('Adv.')).toBe('Adv.');
+  });
+
+  it('the grid draws the chip; narrow blocks show the name on two lines; short blocks keep to two lines', () => {
     const cal: SalesCalendar = { from: '2026-12-28', to: '2027-01-03', meetings: busy, timeOff: [], people };
     const html = render(<WeekGrid cal={cal} meetings={busy} me={me('manager', { id: 'u-mgr' })} monday="2026-12-28" who="all" now={NOW} />);
-    expect(html).toContain('>+5 more</button>');
-    expect(html).toMatch(/class="sl-cal-more"[^>]*aria-label="5 more meetings from 1:10 am: Advocate Busy 2, Advocate Busy 3/);
-    expect(html.match(/class="sl-cal-block"/g)).toHaveLength(2);
-    expect(html).toMatch(/data-narrow="true"[^>]*><span class="sl-cal-block-name">Advocate Busy 0<\/span><span class="sl-cal-block-time">1:00 am<\/span>/);
+    expect(html).toContain('>+6<span class="sl-cal-more-word"> more</span></button>');
+    expect(html).toMatch(/class="sl-cal-more"[^>]*aria-label="6 more meetings from 1:05 am: Advocate Busy 1, Advocate Busy 2/);
+    expect(html.match(/class="sl-cal-block"/g)).toHaveLength(1);
+    // A 30-minute narrow block: the name alone (the full name and time are in its label).
+    expect(html).toMatch(/data-narrow="true"[^>]*><span class="sl-cal-block-name">Busy 0<\/span><\/button>/);
     expect(html).toContain('title="Wed 30 Dec, 1:00 am, 30 min · Advocate Busy 0');
     expect(html).not.toContain('sl-cal-block-meta');
     // One wide block: time first; a 45-minute block has room for two lines, a 90-minute one for three.
@@ -352,7 +363,16 @@ describe('last polish: busy days, time off twice, cancel asks first, deal links'
     expect(one.match(/sl-cal-block-meta/g)).toHaveLength(1);
     expect(blockLines({ meeting: late, lanes: 1 })).toBe(2);
     expect(blockLines({ meeting: long, lanes: 1 })).toBe(3);
-    expect(blockLines({ meeting: long, lanes: 3 })).toBe(2);
+    expect(blockLines({ meeting: long, lanes: 2 })).toBe(2);
+    // A tall narrow block shows its time under the name.
+    const tall = [meeting({ id: 't1', startsAt: '2026-12-31T05:30:00Z', durationMin: 90 }), meeting({ id: 't2', leadName: 'Adv. Two', startsAt: '2026-12-31T05:40:00Z', durationMin: 90 })];
+    const tallHtml = render(<WeekGrid cal={{ ...cal, meetings: tall }} meetings={tall} me={me('manager', { id: 'u-mgr' })} monday="2026-12-28" who="all" now={NOW} />);
+    expect(tallHtml).toMatch(/<span class="sl-cal-block-name">Two<\/span><span class="sl-cal-block-time">11:10 am<\/span>/);
+    // 44 px tap targets, and "+N" alone in a narrow lane.
+    const css0 = readFileSync(resolve(__dirname, '../../sales-team.css'), 'utf8');
+    expect(css0).toMatch(/\.sl-cal-block \{[^}]*min-height: 44px/);
+    expect(css0).toMatch(/\.sl-cal-more \{[^}]*min-height: 44px/);
+    expect(css0).toMatch(/@container sl-cal-col \(max-width: 129px\) \{ \.sl-cal-more-word \{ display: none; \} \}/);
     // Lines never shrink inside a block (a squeezed line clips its text).
     const css = readFileSync(resolve(__dirname, '../../sales-team.css'), 'utf8');
     expect(css).toMatch(/\.sl-cal-block > span \{[^}]*flex: none/);
@@ -360,7 +380,10 @@ describe('last polish: busy days, time off twice, cancel asks first, deal links'
 
   it('"+N more" opens a sheet listing those meetings', () => {
     const html = render(<MeetingPickSheet meetings={busy.slice(2)} me={me('manager', { id: 'u-mgr' })} people={people} onPick={() => undefined} onClose={() => undefined} />);
-    expect(html).toContain('5 meetings at the same time');
+    expect(html).toContain('5 meetings from 1:10 am');
+    const same = busy.slice(2, 4).map((m) => ({ ...m, startsAt: busy[2]!.startsAt }));
+    expect(render(<MeetingPickSheet meetings={same} me={me('manager', { id: 'u-mgr' })} people={people} onPick={() => undefined} onClose={() => undefined} />))
+      .toContain('2 meetings at 1:10 am');
     for (const m of busy.slice(2)) expect(html).toContain(m.leadName);
     expect(html.match(/class="sl-cal-pick-row"/g)).toHaveLength(5);
   });
