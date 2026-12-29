@@ -87,12 +87,13 @@ jobs:
           DEMO_PASSWORD: ${{ secrets.DIFAI_DEMO_PASSWORD }}
         run: python3 .github/ios-screens/inject.py apps/web/ios/App/App/public apps/web/ios/App/App/Info.plist
 
+      # Same version numbers as a TestFlight build (build >= 4 turns on Sign in with Apple).
       - name: Build for the simulator
         working-directory: apps/web/ios/App
         run: |
           xcodebuild build -project App.xcodeproj -scheme App -configuration Debug \
             -sdk iphonesimulator -destination "id=$UDID" -derivedDataPath "$RUNNER_TEMP/dd" \
-            CODE_SIGNING_ALLOWED=NO -quiet
+            CODE_SIGNING_ALLOWED=NO MARKETING_VERSION=1.1 CURRENT_PROJECT_VERSION=900 -quiet
           xcrun simctl install "$UDID" "$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator/App.app"
 
       - name: Walk through every screen
