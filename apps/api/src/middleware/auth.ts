@@ -6,6 +6,8 @@ import { superadminService } from '../services/superadmin.service';
 import { liveUser } from '../services/live-user.service';
 import { runAsSystem, runAsViewer } from '../services/case-access';
 import { adminMfaRefusal } from '../services/mfa-policy.service';
+import { db } from '../db/client';
+import { logger } from '../logger';
 
 export interface ActAs {
   adminId: string;
@@ -263,8 +265,27 @@ export async function requireSalesAccess(req: Request, res: Response, next: Next
     return;
   }
   req.salesViewer = { id: req.user.id, role };
+  if (role !== 'owner') touchSalesLastSeen(req.user.id);
   // CRM tables only (no case data): system context like /admin/sales.
   runAsSystem(next);
+}
+
+/**
+ * Sales staff never send the app's /api/t/active heartbeat (that is customer
+ * analytics), so their "last seen" (Team page, /admin/sales-team) is written
+ * here: at most every 2 minutes per person and replica, never blocking the request.
+ */
+const SALES_SEEN_EVERY_MS = 2 * 60_000;
+const salesSeenAt = new Map<string, number>();
+function touchSalesLastSeen(userId: string): void {
+  const now = Date.now();
+  if ((salesSeenAt.get(userId) ?? 0) > now - SALES_SEEN_EVERY_MS) return;
+  salesSeenAt.set(userId, now);
+  if (salesSeenAt.size > 5000) salesSeenAt.clear();
+  const sql = db();
+  if (!sql) return;
+  void sql`update users set last_seen_at = now() where id = ${userId}::uuid and sales_role is not null`
+    .catch((err: unknown) => logger.warn({ err, userId }, 'sales: last seen not saved'));
 }
 
 /** The /sales caller, set by requireSalesAccess. Throws if the gate did not run. */

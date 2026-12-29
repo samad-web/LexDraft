@@ -19,6 +19,9 @@ describe('court saving: canUseApp', () => {
   it('runs once both are done', () => {
     expect(canUseApp({ user: user(), actAs: null })).toBe(true);
   });
+  it('sales staff: never (no cases, /sales only)', () => {
+    expect(canUseApp({ user: user({ salesRole: 'rep' }), actAs: null })).toBe(false);
+  });
   it('signed out: no', () => {
     expect(canUseApp({ user: null, actAs: null })).toBe(false);
   });

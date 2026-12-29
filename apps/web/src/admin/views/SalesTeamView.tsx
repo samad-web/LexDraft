@@ -201,7 +201,7 @@ export function StaffCard({ m, onLink }: { m: SalesStaffMember; onLink: (link: s
         {m.phone && (<><dt className="muted">Phone</dt><dd style={{ margin: 0 }}>{m.phone}</dd></>)}
         {m.city && (<><dt className="muted">City</dt><dd style={{ margin: 0 }}>{m.city}</dd></>)}
         {m.languages.length > 0 && (<><dt className="muted">Languages</dt><dd style={{ margin: 0 }}>{languageNames(m.languages)}</dd></>)}
-        <dt className="muted">Two-step login</dt><dd style={{ margin: 0 }}>{m.mfaEnrolled ? 'Set up' : <strong>Not set up</strong>}</dd>
+        <dt className="muted">Two-step login</dt><dd style={{ margin: 0 }}>{m.mfaEnrolled ? 'On' : <strong>Not set up yet</strong>}</dd>
         <dt className="muted">{m.status === 'invited' ? 'Invited' : 'Last seen'}</dt>
         <dd style={{ margin: 0 }}>{m.status === 'invited' ? fmt(m.invitedAt) : fmt(m.lastSeenAt)}</dd>
       </dl>

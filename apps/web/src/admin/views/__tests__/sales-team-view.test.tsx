@@ -44,7 +44,7 @@ describe('SalesTeamView', () => {
     expect(html).toContain('Chennai');
     expect(html).toContain('Open leads');
     expect(html).toContain('To accept');
-    expect(html).toContain('<strong>Not set up</strong>');
+    expect(html).toContain('<strong>Not set up yet</strong>');
     expect(html).toContain('Invite sent');
     expect(html).toContain('Team rules');
     expect(html).toContain('Round-robin');

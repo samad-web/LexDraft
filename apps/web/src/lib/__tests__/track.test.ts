@@ -116,6 +116,8 @@ describe('heartbeat', () => {
     (document as { visibilityState: string }).visibilityState = 'visible';
     useAuthStore.setState({ user: { id: 'a', isSuperadmin: true } as User, token: 'tok' });
     sendHeartbeat();
+    useAuthStore.setState({ user: { id: 's', salesRole: 'rep' } as User, token: 'tok' });
+    sendHeartbeat();
     useAuthStore.setState({ user: { id: 'u1' } as User, token: 'tok', actAs: { adminId: 'a', adminEmail: 'a@b.c' } });
     sendHeartbeat();
     useAuthStore.setState({ user: { id: 'u1' } as User, token: 'tok', actAs: null });

@@ -20,6 +20,8 @@ export const AUTO_EVERY_MS = 2 * 60 * 60_000;
 export function canUseApp(s: { user: User | null; actAs: ActAs | null }): boolean {
   const u = s.user;
   if (!u) return false;
+  // Sales staff use only /sales: no cases, no Court Mode (sales-team.md).
+  if (u.salesRole) return false;
   if (u.isSuperadmin || s.actAs) return true;
   return !u.needsTermsAcceptance && !u.needsOnboarding;
 }
