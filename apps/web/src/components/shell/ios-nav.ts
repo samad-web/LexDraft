@@ -48,8 +48,10 @@ export function parentPath(path: string): string {
  * title has scrolled up under the bar. 'none' = the page has no big title, so
  * the small one always shows.
  */
-export function largeTitleState(titleBottom: number | null, barBottom: number): 'none' | 'visible' | 'scrolled' {
-  if (titleBottom === null) return 'none';
+export function largeTitleState(titleBottom: number | null, barBottom: number, loading = false): 'none' | 'visible' | 'scrolled' {
+  // While the page's code is still downloading, act as if its large title is
+  // there, so the small title doesn't flash in and out on every navigation.
+  if (titleBottom === null) return loading ? 'visible' : 'none';
   return titleBottom > barBottom + 2 ? 'visible' : 'scrolled';
 }
 

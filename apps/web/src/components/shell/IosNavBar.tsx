@@ -58,7 +58,8 @@ export function IosNavBar() {
       raf = 0;
       const el = findLargeTitle(main);
       const barBottom = bar.current?.getBoundingClientRect().bottom ?? 0;
-      const state = largeTitleState(el ? el.getBoundingClientRect().bottom : null, barBottom);
+      const loading = !el && !!main?.querySelector('.page-loader');
+      const state = largeTitleState(el ? el.getBoundingClientRect().bottom : null, barBottom, loading);
       const text = el?.getAttribute('data-large-title') || el?.textContent || null;
       setScrolled(window.scrollY > 0);
       setLarge((prev) => (prev.state === state && prev.text === text ? prev : { state, text }));

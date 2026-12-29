@@ -53,6 +53,8 @@ describe('large title → compact title', () => {
     expect(largeTitleState(160, 106)).toBe('visible');
     expect(largeTitleState(107, 106)).toBe('scrolled');
     expect(largeTitleState(40, 106)).toBe('scrolled');
+    // page still loading: no flash of the small title
+    expect(largeTitleState(null, 106, true)).toBe('visible');
   });
   it('tab and section pages keep their nav name; deeper pages use their big title', () => {
     expect(compactTitle('/app/dashboard', 'Dashboard', 'Good evening, Arjun')).toBe('Home');

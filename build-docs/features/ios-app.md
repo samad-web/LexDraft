@@ -60,3 +60,30 @@ update the list on the screen and Privacy Policy section 4 together, and raise
 `ITSAppUsesNonExemptEncryption = false` in Info.plist: the app's encryption
 (HTTPS, SQLCipher for Court Mode files, WebCrypto) only protects the user's own
 data and is not its primary function (exempt under Category 5 Part 2 Note 4).
+
+## iPhone app shell v2 (2026-12-29)
+
+Owner after reviewing v1: "not looking good, not user friendly, make it iOS
+friendly". Everything below is gated on `html.ios-app` / `isIOSUI()`
+(`lib/ios-ui.ts`); the website and Android are unchanged.
+
+| What | Where |
+|---|---|
+| One switch: `isIOSUI()` = `html.ios-app` (set in `lib/native.ts` on iOS) | `lib/ios-ui.ts` |
+| Dev-only preview in a desktop browser: `?ios-preview=1` (remembered; `=0` turns off), fakes the safe areas with `html.ios-preview` (`--safe-top` 62px, `--safe-bottom` 34px). Only inside `import.meta.env.DEV`, never in a production build | `lib/native.ts` `initIosPreview` |
+| Safe areas as `var(--safe-top)` / `var(--safe-bottom)`: use these in iOS CSS rather than `env()`, so the preview works | `styles/ios-app.css` |
+| Nav bar: 44pt under the status bar; page colour at the top, frosted with a hairline once content scrolls under it; back chevron + previous screen's title (never on a tab's own page); small centred title appears when the page's large title (`[data-large-title]`, else the first `h1` in `#main-content`) scrolls under the bar; right side = the page's "+" (from `<FAB>`) or search, then the bell | `components/shell/IosNavBar.tsx`, `ios-nav.ts` |
+| Tab bar: full width, 49pt + home bar, frosted, Home / Hearings / Draft / Cases / More, active = logo blue; tab switches replace history; tapping the current tab scrolls to top (or goes back to the tab's page); hidden while the keyboard is up (`visualViewport`) and on full-screen tools (`html.has-fullscreen`) | `components/shell/MobileNav.tsx` |
+| More tab = `/app/more`: an iOS Settings-style grouped list (account, AI credits, every sidebar section not in the tab bar, Appearance Automatic / Light / Dark, Settings, Sign Out). No Plan & Billing row (plans are bought on the web) | `components/shell/MorePage.tsx`, `more-groups.ts` |
+| No drawer, drawer handle or edge swipe on iOS; theme toggle and sign-out moved off the bar to More | `App.tsx`, `styles/ios-app.css` |
+| `<FAB>` renders nothing on iOS; its action becomes the nav bar "+" | `components/FAB.tsx` |
+| Banners (MFA, trial, offline...) under the nav bar as inset rounded cards; the notifications panel as an iOS sheet (grabber, dimmed page) | `styles/ios-app.css` |
+| Pushed screens slide in a little (not tab switches or back; off with Reduce Motion) | `App.tsx` `data-nav`, `styles/ios-app.css` |
+| Appearance: `themeMode` 'system' (default) follows the phone; picking Light or Dark sticks. Status bar text follows the theme through `SystemBars` (inside `@capacitor/core`, so build 3 has it) | `store/ui.ts`, `lib/ios-ui.ts` |
+| Swipe from the left edge to go back: `allowsBackForwardNavigationGestures` on the WKWebView (native, arrives with the next build) | `ios/App/App/SceneDelegate.swift` |
+| The light-only lock (`UIUserInterfaceStyle = Light`) is removed so "Automatic" can see the phone's dark mode (next build; until then WKWebView always reports light) | `ios/App/App/Info.plist` |
+
+Swipe-back caveat to check on TestFlight: WebKit's gesture walks the whole
+back list. If the WebView ever did a full page load (the self-update switches
+folders and reloads), a swipe back from the first screen after it reloads the
+app at the previous screen instead of doing nothing.
