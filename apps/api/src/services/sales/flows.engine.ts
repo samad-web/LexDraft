@@ -44,9 +44,11 @@ async function logStep(runId: string, node: Pick<FlowNode, 'id' | 'type'>, outco
     values (${runId}::uuid, ${node.id}, ${node.type}, ${outcome.slice(0, 200)}, ${detail?.slice(0, 1000) ?? null})`;
 }
 
-async function finish(runId: string, status: 'COMPLETED' | 'STOPPED' | 'FAILED', reason: string | null) {
+async function finish(runId: string, status: 'COMPLETED' | 'STOPPED' | 'FAILED', reason: string | null, atNodeId: string | null = null) {
   const sql = sqlOrThrow();
-  await sql`update wa_flow_runs set status = ${status}, stop_reason = ${reason}, ended_at = now(), next_run_at = null, locked_until = null
+  // atNodeId: the End step reached, so the run list shows which end it took.
+  await sql`update wa_flow_runs set status = ${status}, stop_reason = ${reason}, ended_at = now(), next_run_at = null, locked_until = null,
+      current_node_id = coalesce(${atNodeId}, current_node_id)
     where id = ${runId}::uuid and status in ('ACTIVE', 'WAITING_REPLY')`;
 }
 
@@ -216,7 +218,7 @@ export async function advance(runId: string, opts: AdvanceOptions): Promise<void
 
         case 'end':
           await logStep(run.id, node, 'finished');
-          await finish(run.id, 'COMPLETED', null);
+          await finish(run.id, 'COMPLETED', null, node.id);
           return;
       }
     }

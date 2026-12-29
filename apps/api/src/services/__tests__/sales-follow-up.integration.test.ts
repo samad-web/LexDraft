@@ -19,6 +19,8 @@ vi.mock('../whatsapp.service', () => ({
   },
 }));
 vi.mock('../email.service', () => ({ emailService: { send: async () => true } }));
+// Flows hold messages during quiet hours (IST night); these tests must not depend on the clock.
+vi.mock('../../lib/sales/rules', async (orig) => ({ ...(await orig<typeof import('../../lib/sales/rules')>()), inQuietHours: () => false }));
 
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import type { FlowGraph } from '@lexdraft/types';
@@ -130,7 +132,7 @@ describe('Manual step in a flow', () => {
         { id: 'start', type: 'start', position: pos, data: { trigger: 'MANUAL', conditions: [] } },
         { id: 'call', type: 'manual', position: pos, data: { title: 'Send the nudge', templateKey: 'fu_manual', timeoutMinutes: 120 } },
         { id: 'after', type: 'message', position: pos, data: { templateKey: 'fu_after', text: null, buttons: [] } },
-        { id: 'late', type: 'end', position: pos, data: {} },
+        ...(withTimeout ? [{ id: 'late', type: 'end' as const, position: pos, data: {} }] : []),
       ],
       edges: [
         { id: 'a', source: 'start', target: 'call', sourceHandle: 'next' },
