@@ -48,6 +48,13 @@ void import('./services/efiling-live.service')
   .then((m) => m.warmEfilingBrowser())
   .catch((err) => logger.warn({ err }, 'efiling warm-up failed'));
 
+// Background drafts lost with an earlier API process (a crash, or a deploy's
+// drain running out): mark them lost and tell the advocates, now and every
+// minute (migration 0154).
+void import('./services/background-draft.service')
+  .then((m) => m.backgroundDrafts.startSweeper())
+  .catch((err) => logger.warn({ err }, 'background draft sweeper failed to start'));
+
 // Boot the background worker. When DATABASE_URL is blank this is a no-op and
 // jobs run inline at enqueue time.
 jobs.start()

@@ -31,6 +31,11 @@ import { notificationsStore } from './notifications.service';
 // - An explicit Stop (POST /drafting/cancel with the run id) is never
 //   continued: the route keeps today's rule (a stream pays for the words
 //   already sent).
+// - A background draft that ends without being saved (dropped, or lost with
+//   its process: a crash, or a deploy's drain running out) is never silent:
+//   the advocate gets a notice that nothing was charged and to draft it
+//   again. Each background run has a row in background_draft_runs (migration
+//   0154) with a heartbeat, so another API process can tell a lost one.
 // =============================================================================
 
 export const backgroundDraftLimits = {
@@ -67,7 +72,11 @@ const runs = new Map<string, RunState>();
 const backgroundCount = new Map<string, number>();
 
 /** Every draft run not ended yet (with or without a run id), for the drain. */
-interface LiveRun { userId: string; runId: string | null; startedAt: number; run: DraftRun }
+interface LiveRun {
+  userId: string; runId: string | null; startedAt: number; run: DraftRun;
+  /** Its background_draft_runs row, once it moved to the background. */
+  row: Promise<string | null> | null;
+}
 const live = new Set<LiveRun>();
 /** Called whenever a run ends (wakes a waiting drain). */
 const onRunEnded = new Set<() => void>();
@@ -109,6 +118,106 @@ function takeEarlyCancel(key: string): boolean {
 const runKey = (userId: string, runId: string) => `${userId}:${runId}`;
 /** Notification dedupe key prefix of a finished background draft. */
 const AWAY_PREFIX = 'bgdraft:';
+/** ...and of one that could not finish (must not start with AWAY_PREFIX). */
+const UNFINISHED_PREFIX = 'bgdraft-unfinished:';
+
+// ---- background_draft_runs (migration 0154) ---------------------------------
+// Best effort throughout: a failed write is logged and never reaches the draft.
+
+/** This API process (a deploy briefly runs two side by side). */
+const INSTANCE_ID = crypto.randomUUID();
+export const backgroundDraftLedger = {
+  heartbeatMs: 30_000,
+  /** No heartbeat for this long: the process running it is gone. */
+  staleMs: 3 * 60_000,
+  sweepMs: 60_000,
+};
+/** Rows this process has open (heartbeat targets). */
+const openRows = new Set<string>();
+/** Runs saveFinished saved (their row ends 'saved'). */
+const savedRuns = new WeakSet<DraftRun>();
+let heartbeat: NodeJS.Timeout | null = null;
+
+type Outcome = 'saved' | 'dropped' | 'cancelled' | 'lost';
+
+async function openRow(userId: string): Promise<string | null> {
+  const sql = db();
+  if (!sql) return null;
+  try {
+    const [row] = await sql<Array<{ id: string }>>`
+      insert into background_draft_runs (user_id, firm_id, instance_id)
+      select u.id, u.firm_id, ${INSTANCE_ID} from users u where u.id = ${userId}::uuid
+      returning id`;
+    if (!row) return null;
+    openRows.add(row.id);
+    if (!heartbeat) {
+      heartbeat = setInterval(() => void beat(), backgroundDraftLedger.heartbeatMs);
+      heartbeat.unref?.();
+    }
+    return row.id;
+  } catch (err) {
+    logger.warn({ err, userId }, 'background draft: could not record the run');
+    return null;
+  }
+}
+
+async function beat(): Promise<void> {
+  if (openRows.size === 0) {
+    if (heartbeat) clearInterval(heartbeat);
+    heartbeat = null;
+    return;
+  }
+  const sql = db();
+  if (!sql) return;
+  try {
+    await sql`
+      update background_draft_runs set heartbeat_at = now()
+      where id = any(${[...openRows]}::uuid[]) and ended_at is null`;
+  } catch (err) {
+    logger.warn({ err }, 'background draft: heartbeat failed');
+  }
+}
+
+/** Ends a row (once) and tells the advocate when it ended unsaved. */
+async function closeRow(id: string | null, outcome: Outcome): Promise<void> {
+  if (!id) return;
+  openRows.delete(id);
+  const sql = db();
+  if (!sql) return;
+  try {
+    const rows = await sql<Array<{ id: string; user_id: string; firm_id: string | null }>>`
+      update background_draft_runs set ended_at = now(), outcome = ${outcome}
+      where id = ${id}::uuid and ended_at is null
+      returning id, user_id, firm_id`;
+    if (outcome === 'dropped' || outcome === 'lost') await notifyUnfinished(rows, outcome);
+  } catch (err) {
+    logger.warn({ err, id, outcome }, 'background draft: could not record how the run ended');
+  }
+}
+
+async function notifyUnfinished(
+  rows: Array<{ id: string; user_id: string; firm_id: string | null }>,
+  outcome: 'dropped' | 'lost',
+): Promise<void> {
+  for (const r of rows) {
+    if (!r.firm_id) continue;
+    await notificationsStore.create({
+      firmId: r.firm_id,
+      userId: r.user_id,
+      tone: 'amber',
+      icon: 'draft',
+      title: 'Your draft could not finish',
+      body: outcome === 'lost'
+        ? 'A draft you left running stopped when DifAi restarted. Nothing was charged. Please draft it again.'
+        : 'A draft you left running could not be finished. Nothing was charged. Please draft it again.',
+      view: 'draft',
+      dedupeKey: `${UNFINISHED_PREFIX}${r.id}`,
+      repeat: 'never',
+    }).catch((err) => logger.warn({ err, userId: r.user_id }, 'background draft: the unfinished notice failed'));
+  }
+}
+
+let sweeper: NodeJS.Timeout | null = null;
 
 /** What `race` returns when the run was stopped before the work finished. */
 export const STOPPED = Symbol('draft run stopped');
@@ -164,13 +273,16 @@ export const backgroundDrafts = {
         if (background) {
           const n = (backgroundCount.get(userId) ?? 1) - 1;
           if (n > 0) backgroundCount.set(userId, n); else backgroundCount.delete(userId);
+          const outcome: Outcome = savedRuns.has(run) ? 'saved' : cancelled ? 'cancelled' : 'dropped';
+          if (outcome === 'dropped') logger.info({ userId, timedOut }, 'background draft ended unsaved: the advocate is told');
+          void entry.row?.then((id) => closeRow(id, outcome));
         }
         if (key && runs.get(key)?.run === run) runs.delete(key);
         live.delete(entry);
         for (const fn of onRunEnded) fn();
       },
     };
-    const entry: LiveRun = { userId, runId: runId ?? null, startedAt, run };
+    const entry: LiveRun = { userId, runId: runId ?? null, startedAt, run, row: null };
     live.add(entry);
     const state: RunState = {
       run,
@@ -195,6 +307,7 @@ export const backgroundDrafts = {
       }
       backgroundCount.set(userId, n + 1);
       background = true;
+      entry.row = openRow(userId);
       const left = Math.max(0, startedAt + backgroundDraftLimits.timeLimitMs - Date.now());
       timer = setTimeout(() => {
         if (ended) return;
@@ -241,10 +354,54 @@ export const backgroundDrafts = {
       });
     }
     const now = Date.now();
-    const dropped = [...live].map((l) => ({ userId: l.userId, runId: l.runId, background: l.run.background, runningMs: now - l.startedAt }));
+    const still = [...live];
+    const dropped = still.map((l) => ({ userId: l.userId, runId: l.runId, background: l.run.background, runningMs: now - l.startedAt }));
     for (const d of dropped) logger.warn(d, 'shutdown: a draft was still running and is lost (not saved, not charged)');
     if (!dropped.length) logger.info('shutdown: no draft running');
+    // Tell the advocates now (bounded); any row left open is swept as lost by
+    // the next API process once its heartbeat is stale.
+    const told = Promise.all(still.filter((l) => l.row).map((l) => l.row!.then((id) => closeRow(id, 'lost'))));
+    await Promise.race([told, new Promise((r) => setTimeout(r, 3_000).unref?.())]);
+    if (heartbeat) clearInterval(heartbeat);
+    heartbeat = null;
     return dropped;
+  },
+
+  /**
+   * Background runs whose process went away (no heartbeat for staleMs): marked
+   * lost, the advocate told. Also forgets rows older than 30 days. Safe to run
+   * in two processes at once (each row is claimed once). Returns how many
+   * were marked lost.
+   */
+  async sweep(staleMs = backgroundDraftLedger.staleMs): Promise<number> {
+    const sql = db();
+    if (!sql) return 0;
+    try {
+      const rows = await sql<Array<{ id: string; user_id: string; firm_id: string | null }>>`
+        update background_draft_runs set ended_at = now(), outcome = 'lost'
+        where ended_at is null
+          and heartbeat_at < now() - make_interval(secs => ${staleMs / 1000})
+          and not (id = any(${[...openRows]}::uuid[]))
+        returning id, user_id, firm_id`;
+      if (rows.length) {
+        logger.warn({ lost: rows.length }, 'background drafts lost with an API process: the advocates are told');
+        await notifyUnfinished(rows, 'lost');
+      }
+      await sql`delete from background_draft_runs where started_at < now() - interval '30 days'`;
+      return rows.length;
+    } catch (err) {
+      logger.warn({ err }, 'background draft sweep failed');
+      return 0;
+    }
+  },
+
+  /** Starts the sweep (every sweepMs, first run at once). Called by the API's
+   *  entry point, not on import, so tests run it by hand. */
+  startSweeper(): void {
+    if (sweeper) return;
+    void this.sweep();
+    sweeper = setInterval(() => void this.sweep(), backgroundDraftLedger.sweepMs);
+    sweeper.unref?.();
   },
 
   /** Drafts running now, in the background or not (for tests and logs). */
@@ -293,6 +450,7 @@ export const backgroundDrafts = {
     }
     try {
       await creditService.meterDraft(ctx, `text:${crypto.randomUUID()}`, words, null, { delivered: d.delivered });
+      savedRuns.add(run);
     } catch (err) {
       // meterDraft is one transaction: a throw took nothing. Don't keep a free copy.
       logger.warn({ ...log, err, draftId: saved.id }, 'background draft: charging failed, the saved copy is removed');
