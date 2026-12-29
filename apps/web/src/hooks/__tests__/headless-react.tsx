@@ -7,8 +7,8 @@ import { act } from 'react';
 
 const g = globalThis as Record<string, unknown>;
 
-function ensureGlobals(): void {
-  g.IS_REACT_ACT_ENVIRONMENT = true;
+function ensureGlobals(useAct = true): void {
+  g.IS_REACT_ACT_ENVIRONMENT = useAct;
   if (typeof g.window === 'undefined') {
     g.window = { HTMLIFrameElement: class {}, event: undefined, addEventListener() {}, removeEventListener() {} };
   }
@@ -31,3 +31,19 @@ export async function mountHeadless(el: ReactNode): Promise<{ unmount: () => Pro
 export async function settle(rounds = 5): Promise<void> {
   for (let i = 0; i < rounds; i++) await act(async () => { await new Promise((r) => setTimeout(r, 0)); });
 }
+
+/**
+ * Same, but without act(): React schedules work as it does in the app (sync
+ * updates in a microtask, the rest on the scheduler), which matters when a
+ * test is about the order of a re-render against promise callbacks.
+ */
+export async function mountLive(el: ReactNode): Promise<{ unmount: () => void }> {
+  ensureGlobals(false);
+  const { createRoot } = await import('react-dom/client');
+  const root = createRoot(fakeContainer() as unknown as Element);
+  root.render(el);
+  await wait(0);
+  return { unmount: () => root.unmount() };
+}
+
+export const wait = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms));
