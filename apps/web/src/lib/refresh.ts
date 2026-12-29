@@ -36,3 +36,14 @@ const MATTER_KEYS = [
 export function refreshMatterData(qc: QueryClient): void {
   for (const key of MATTER_KEYS) void qc.invalidateQueries({ queryKey: [key] });
 }
+
+/**
+ * Invoices, expenses and deadlines: everything refreshMatterData covers (the
+ * case page, Dashboard, lists) plus the money screens that are keyed
+ * separately - Practice analytics and the firm dashboard.
+ */
+export function refreshBillingData(qc: QueryClient): void {
+  refreshMatterData(qc);
+  void qc.invalidateQueries({ queryKey: ['practice-analytics'] });
+  void qc.invalidateQueries({ queryKey: ['firm', 'dashboard'] });
+}

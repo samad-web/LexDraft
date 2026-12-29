@@ -333,8 +333,8 @@ function ProfitabilityTab() {
           </div>
 
           <p className="fm-footnote">
-            Invoices are matched to matters by client name; expenses by matter title.
-            Once a real case_id column lands on both, these numbers tighten up.
+            Each invoice counts on the case it is linked to; invoices not linked to a
+            case are left out. Expenses are matched by case name.
           </p>
         </>
       )}

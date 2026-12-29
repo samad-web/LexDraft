@@ -1480,7 +1480,8 @@ export type AuditAction =
   | 'case.pipeline.edge.add'  | 'case.pipeline.edge.update'  | 'case.pipeline.edge.delete'
   | 'case.application.create' | 'case.application.update'    | 'case.application.delete'
   | 'client.create'    | 'client.update'    | 'client.delete'
-  | 'invoice.create'   | 'invoice.update'   | 'invoice.delete'
+  | 'invoice.create'   | 'invoice.update'   | 'invoice.delete' | 'invoice.mark_paid'
+  | 'expense.create'   | 'expense.update'   | 'expense.delete'
   | 'lead.create'      | 'lead.update'      | 'lead.delete' | 'lead.stage.update' | 'lead.retain'
   | 'hearing.create'   | 'hearing.update'   | 'hearing.delete'
   | 'document.create'  | 'document.update'  | 'document.delete'
@@ -1531,6 +1532,7 @@ export type AuditAction =
 export type AuditTargetType =
   | 'firm' | 'user' | 'template' | 'platform'
   | 'case' | 'client' | 'invoice' | 'lead' | 'hearing' | 'document' | 'limitation'
+  | 'expense'
   | 'case_note'
   | 'portal_session' | 'portal_message'
   // Matter Intelligence (migration 0041).
@@ -2225,7 +2227,13 @@ export interface Invoice {
   issuedDate: string;
   /** ISO date YYYY-MM-DD. */
   dueDate: string;
+  /** Stored status, except that a pending invoice past its due date reads as
+   *  'overdue' (worked out by the server on every read). */
   status: InvoiceStatus;
+  /** The case this invoice bills (migration 0137); null when not linked. */
+  caseId?: ID | null;
+  /** ISO date YYYY-MM-DD the invoice was marked paid; null otherwise. */
+  paidDate?: string | null;
 }
 
 // ---- Expenses -------------------------------------------------------------

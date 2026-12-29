@@ -28,6 +28,7 @@ import type {
   CaseloadHealthSummary,
 } from '../types/caseload-health.types';
 import { db } from '../db/client';
+import { invoiceStatusSql } from './invoices.service';
 
 // ---- Threshold catalogue --------------------------------------------------
 // Centralised so the UI can render the same numbers in copy if needed, and
@@ -176,8 +177,8 @@ export const caseloadHealthService = {
             and due_date < current_date
         )::int as tasks_overdue,
         (
-          select count(*) from invoices
-          where firm_id = ${firmId}::uuid and status = 'overdue'
+          select count(*) from invoices i
+          where i.firm_id = ${firmId}::uuid and ${sql.unsafe(invoiceStatusSql('i'))} = 'overdue'
         )::int as invoice_overdue,
         (
           select count(*) from hearings h

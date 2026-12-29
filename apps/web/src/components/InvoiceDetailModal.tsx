@@ -3,11 +3,25 @@ import { Icon } from '@lexdraft/ui';
 import { Modal } from './Modal';
 import { useAuthStore } from '@/store/auth';
 import { invoiceMessage, openWhatsAppText } from '@/lib/whatsapp-share';
+import { useCan } from '@/hooks/useFirmAdmin';
+import { useDeleteInvoice, useMarkInvoicePaid } from '@/hooks/useInvoices';
+import { useConfirm } from './ConfirmDialog';
+import { MatterLink } from './MatterLink';
+import { useCases } from '@/hooks/useCases';
+import { useUIStore } from '@/store/ui';
 
 interface Props {
   open: boolean;
   invoice: Invoice | null;
   onClose: () => void;
+  /** Open the edit form for this invoice. */
+  onEdit?: (invoice: Invoice) => void;
+}
+
+function errText(err: unknown, fallback: string): string {
+  return (err as { response?: { data?: { error?: string } } })?.response?.data?.error
+    ?? (err as Error)?.message
+    ?? fallback;
 }
 
 const STATUS_BADGE: Record<InvoiceStatus, { label: string; cls: string }> = {
@@ -32,9 +46,39 @@ function daysUntil(iso: string): number {
   return Math.round((due - today) / (1000 * 60 * 60 * 24));
 }
 
-export function InvoiceDetailModal({ open, invoice, onClose }: Props) {
+export function InvoiceDetailModal({ open, invoice, onClose, onEdit }: Props) {
   const me = useAuthStore((s) => s.user?.name);
+  const canEdit = useCan('billing.invoice');
+  const markPaid = useMarkInvoicePaid();
+  const del = useDeleteInvoice();
+  const confirm = useConfirm();
+  const showToast = useUIStore((s) => s.showToast);
+  const cases = useCases(undefined, { enabled: open && !!invoice?.caseId });
   if (!invoice) return null;
+  const caseTitle = invoice.caseId ? cases.data?.find((c) => c.id === invoice.caseId)?.title : undefined;
+
+  const onMarkPaid = () => {
+    markPaid.mutate(invoice.id, {
+      onSuccess: (saved) => showToast({ type: 'sage', text: `Invoice ${saved.invoiceNo} marked paid` }),
+      onError: (err) => showToast({ type: 'vermillion', text: errText(err, 'Could not mark the invoice paid') }),
+    });
+  };
+  const onDelete = async () => {
+    const ok = await confirm({
+      title: `Delete invoice ${invoice.invoiceNo}?`,
+      message: 'The invoice is removed from your records and reports. This cannot be undone.',
+      confirmLabel: 'Delete invoice',
+      danger: true,
+    });
+    if (!ok) return;
+    del.mutate(invoice.id, {
+      onSuccess: () => {
+        showToast({ type: 'sage', text: `Invoice ${invoice.invoiceNo} deleted` });
+        onClose();
+      },
+      onError: (err) => showToast({ type: 'vermillion', text: errText(err, 'Could not delete the invoice') }),
+    });
+  };
 
   const badge = STATUS_BADGE[invoice.status];
   const due = daysUntil(invoice.dueDate);
@@ -70,6 +114,21 @@ export function InvoiceDetailModal({ open, invoice, onClose }: Props) {
           >
             <Icon name="chat" size={14} /> Share on WhatsApp
           </button>
+          {canEdit && (
+            <button type="button" className="btn" onClick={onDelete} disabled={del.isPending}>
+              <Icon name="trash" size={14} /> {del.isPending ? 'Deleting…' : 'Delete'}
+            </button>
+          )}
+          {canEdit && onEdit && (
+            <button type="button" className="btn" onClick={() => onEdit(invoice)}>
+              <Icon name="edit" size={14} /> Edit
+            </button>
+          )}
+          {canEdit && invoice.status !== 'paid' && (
+            <button type="button" className="btn btn-primary" onClick={onMarkPaid} disabled={markPaid.isPending}>
+              <Icon name="check" size={14} /> {markPaid.isPending ? 'Saving…' : 'Mark paid'}
+            </button>
+          )}
           <button type="button" className="btn" onClick={onClose}>Close</button>
         </>
       }
@@ -88,6 +147,15 @@ export function InvoiceDetailModal({ open, invoice, onClose }: Props) {
           <DetailRow label="Client" value={invoice.client} />
           <DetailRow label="Issued" value={formatLongDate(invoice.issuedDate)} />
           <DetailRow label="Due" value={formatLongDate(invoice.dueDate)} />
+          {invoice.status === 'paid' && invoice.paidDate && (
+            <DetailRow label="Paid on" value={formatLongDate(invoice.paidDate)} />
+          )}
+          <div style={{ minWidth: 0 }}>
+            <div className="cm-label">Case</div>
+            <div className="cm-invdetail-v">
+              {invoice.caseId ? <MatterLink caseId={invoice.caseId} label="Open case">{caseTitle ?? 'Open case'}</MatterLink> : 'Not linked to a case'}
+            </div>
+          </div>
         </div>
       </div>
     </Modal>

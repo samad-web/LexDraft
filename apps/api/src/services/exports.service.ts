@@ -27,7 +27,7 @@
 
 import type { Invoice, Expense } from '@lexdraft/types';
 import { db } from '../db/client';
-import { invoicesService } from './invoices.service';
+import { invoicesService, invoiceStatusSql } from './invoices.service';
 import { expensesService } from './expenses.service';
 import type { InvoicesExportFilter, ExpensesExportFilter } from '../types/exports.types';
 
@@ -233,7 +233,8 @@ async function fetchInvoicesForExport(filter: InvoicesExportFilter): Promise<Inv
     gst_pct: string | null; gst_no: string | null; sac_code: string | null;
     paid_date: string | null;
   }>>`
-    select i.id, i.invoice_no, i.client, i.amount_inr, i.issued_date, i.due_date, i.status,
+    select i.id, i.invoice_no, i.client, i.amount_inr, i.issued_date, i.due_date,
+           ${sql.unsafe(invoiceStatusSql('i'))} as status,
            to_jsonb(i)->>'gst_pct'   as gst_pct,
            to_jsonb(i)->>'gst_no'    as gst_no,
            to_jsonb(i)->>'sac_code'  as sac_code,
@@ -242,7 +243,8 @@ async function fetchInvoicesForExport(filter: InvoicesExportFilter): Promise<Inv
     where i.firm_id = ${filter.firmId}::uuid
       and (${since}::date is null or i.issued_date >= ${since}::date)
       and (${until}::date is null or i.issued_date <= ${until}::date)
-      and (${status}::text is null or i.status::text = ${status}::text)
+      -- a pending invoice past its due date counts as overdue (as on screen)
+      and (${status}::text is null or ${sql.unsafe(invoiceStatusSql('i'))} = ${status}::text)
     order by i.issued_date desc, i.invoice_no desc
   `;
   return rows.map((r) => ({

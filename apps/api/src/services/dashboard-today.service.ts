@@ -4,6 +4,7 @@ import { authService } from './auth.service';
 import { firmIdForUser } from './tenant';
 import { resolveFeatures } from './permissions.service';
 import { fyBoundaries, inrLabel } from './firm.service';
+import { invoiceStatusSql } from './invoices.service';
 
 // =============================================================================
 // dashboard-today.service
@@ -118,10 +119,10 @@ export const dashboardTodayService = {
             and status = 'Active')::int as active_matters,
         (select count(*) from cases
           where firm_id = ${firmId}::uuid and kind = 'matter' and deleted_at is null)::int as total_matters,
-        (select count(*) from invoices
-          where firm_id = ${firmId}::uuid and status = 'overdue')::int as overdue_inv_count,
-        (select coalesce(sum(amount_inr), 0) from invoices
-          where firm_id = ${firmId}::uuid and status = 'overdue')::bigint as overdue_inv_total,
+        (select count(*) from invoices i
+          where i.firm_id = ${firmId}::uuid and ${sql.unsafe(invoiceStatusSql('i'))} = 'overdue')::int as overdue_inv_count,
+        (select coalesce(sum(i.amount_inr), 0) from invoices i
+          where i.firm_id = ${firmId}::uuid and ${sql.unsafe(invoiceStatusSql('i'))} = 'overdue')::bigint as overdue_inv_total,
         (select coalesce(sum(amount_inr), 0) from invoices
           where firm_id = ${firmId}::uuid
             and issued_date between ${fyBoundaries().startCurrent}::date and ${fyBoundaries().endCurrent}::date)::bigint as revenue_fy,
