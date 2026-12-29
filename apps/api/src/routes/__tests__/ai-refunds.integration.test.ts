@@ -494,9 +494,22 @@ describe('POST /matter-chat/threads/:id/messages (½ credit per answer, streamed
     expect(await netCharged()).toBe(0);
   });
 
-  it('the advocate leaves (or stops) mid-answer: the stream stops, nothing is saved, refunded', async () => {
+  it('the advocate leaves (or stops) after part of the answer was shown: the stream stops and the ½ stays charged', async () => {
     const g = gate<void>();
     ai.stream = async function* () { yield 'The order '; await g.promise; yield 'grants bail.'; };
+    await callThenHangUp('POST', path(), { content: 'What did the order say?' }, 200);
+    await sleep(300);
+    g.resolve();
+    await handlerDone();
+    expect(await count('spend')).toBe(1);
+    expect(await count('refund')).toBe(0);
+    expect(await netCharged()).toBe(0.5);
+    expect(await assistantRows()).toBe(0);
+  });
+
+  it('the advocate leaves before any of the answer was shown: refunded', async () => {
+    const g = gate<void>();
+    ai.stream = async function* () { await g.promise; yield 'The order grants bail.'; };
     await callThenHangUp('POST', path(), { content: 'What did the order say?' }, 200);
     await sleep(300);
     g.resolve();

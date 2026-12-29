@@ -142,11 +142,13 @@ matterChatRouter.post(
       // the stream opens (402 when out). Kept only once the model's answer is
       // saved to the thread, where the advocate can reopen it free. Given back
       // when the model fails or times out (the stand-in reply is not charged),
-      // answers nothing, or the advocate leaves or stops before the answer is
-      // saved: the stream stops there and a half-answer is never saved, so it
-      // is not charged (code review item 24). Refund is idempotent.
+      // answers nothing, or the advocate leaves before any of the answer has
+      // reached them (code review item 24). Once part of the answer has been
+      // shown, stopping keeps the charge, so reading an answer and pressing
+      // Stop just before the end is not free. Refund is idempotent.
       const credit = await creditService.charge({ firmId, userId: req.user.id }, 'matter_chat', CREDIT_COSTS.matter_chat);
       let answered = false;
+      let shown = false; // some of the answer has been sent to the advocate
 
       res.setHeader('Content-Type', 'text/event-stream');
       res.setHeader('Cache-Control', 'no-cache, no-transform');
@@ -172,11 +174,12 @@ matterChatRouter.post(
           if (evt.type === 'assistant_message') answered = evt.billable;
           // Gone: stop the model here (the generator's return ends its stream).
           if (client.gone()) {
-            if (!answered) logger.info({ route: 'matter-chat', userId: req.user.id }, 'client left before the answer was saved: refunded');
+            if (shown) answered = true; // they already read part of it
+            if (!answered) logger.info({ route: 'matter-chat', userId: req.user.id }, 'client left before any answer was shown: refunded');
             return;
           }
           if (evt.type === 'user_message')      send('user_message', evt.message);
-          else if (evt.type === 'delta')        send('delta', { text: evt.text });
+          else if (evt.type === 'delta')        { send('delta', { text: evt.text }); if (evt.text.trim()) shown = true; }
           else if (evt.type === 'assistant_message') send('assistant_message', evt.message);
           else if (evt.type === 'error')        send('error', { message: evt.message });
         }
