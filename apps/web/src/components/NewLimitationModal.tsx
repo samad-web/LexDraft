@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { MatterCombobox } from '@/components/MatterCombobox';
+import { CasePicker, fillFromCase, type CasePick, type PickedCase } from '@/components/CasePicker';
 import { DatePicker } from '@lexdraft/ui';
 import { useCreateLimitation, useUpdateLimitation, type LimitationRow } from '@/hooks/useLimitations';
 import { useUIStore } from '@/store/ui';
@@ -10,6 +10,8 @@ interface Props {
   onClose: () => void;
   /** Edit this deadline instead of adding a new one. */
   limitation?: LimitationRow | null;
+  /** Adding from a case page: that case is picked already. */
+  forCase?: PickedCase | null;
 }
 
 function inDays(d: number): string {
@@ -18,13 +20,15 @@ function inDays(d: number): string {
   return x.toISOString().slice(0, 10);
 }
 
-export function NewLimitationModal({ open, onClose, limitation = null }: Props) {
+export function NewLimitationModal({ open, onClose, limitation = null, forCase = null }: Props) {
   const create = useCreateLimitation();
   const update = useUpdateLimitation();
   const editing = limitation !== null;
   const showToast = useUIStore((s) => s.showToast);
 
-  const [caseLabel, setCaseLabel] = useState('');
+  // The case this deadline is for: picked from the advocate's cases (by id),
+  // or a typed name for a case not in DifAi yet (saved as before).
+  const [pick, setPick] = useState<CasePick>({ caseId: null, label: '' });
   const [cnr, setCnr] = useState('');
   const [filingType, setFilingType] = useState('');
   const [forum, setForum] = useState('');
@@ -32,7 +36,7 @@ export function NewLimitationModal({ open, onClose, limitation = null }: Props) 
   const [filedBy, setFiledBy] = useState('');
 
   const reset = () => {
-    setCaseLabel('');
+    setPick({ caseId: null, label: '' });
     setCnr('');
     setFilingType('');
     setForum('');
@@ -43,7 +47,7 @@ export function NewLimitationModal({ open, onClose, limitation = null }: Props) 
   // Load the deadline being edited each time the form opens for it.
   useEffect(() => {
     if (!open || !limitation) return;
-    setCaseLabel(limitation.caseLabel);
+    setPick({ caseId: limitation.caseId ?? null, label: limitation.caseLabel });
     setCnr(limitation.cnr);
     setFilingType(limitation.filingType);
     setForum(limitation.forum);
@@ -51,13 +55,37 @@ export function NewLimitationModal({ open, onClose, limitation = null }: Props) 
     setFiledBy(limitation.filedBy);
   }, [open, limitation]);
 
+  // Opened from a case page: start with that case and its CNR / court.
+  useEffect(() => {
+    if (!open || limitation || !forCase) return;
+    setPick({ caseId: forCase.id, label: forCase.title });
+    setCnr((forCase.cnr ?? '').trim());
+    setForum((forCase.court ?? '').trim());
+    // Only when it opens (or the case changes), not on every parent render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, limitation, forCase?.id]);
+
+  const onPickCase = (next: CasePick, picked: PickedCase | null) => {
+    setPick(next);
+    if (!picked) return;
+    const filled = fillFromCase({ cnr, forum }, picked);
+    setCnr(filled.cnr);
+    setForum(filled.forum);
+  };
+
   const pending = create.isPending || update.isPending;
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     try {
+      // A picked case is sent by id, so the deadline is filed to that case
+      // even when another case has the same title. An edit that keeps the
+      // case sends neither id nor a new name: the link stays as it is (also
+      // for a case that was closed since).
+      const keepCase = !!pick.caseId && pick.caseId === limitation?.caseId;
       const body = {
-        caseLabel: caseLabel.trim(),
+        caseLabel: keepCase && limitation ? limitation.caseLabel : pick.label.trim(),
+        ...(pick.caseId && !keepCase ? { caseId: pick.caseId } : {}),
         cnr: cnr.trim(),
         filingType: filingType.trim(),
         forum: forum.trim(),
@@ -100,7 +128,7 @@ export function NewLimitationModal({ open, onClose, limitation = null }: Props) 
       }
     >
       <Field label="CASE" required wide>
-        <MatterCombobox value={caseLabel} onChange={setCaseLabel} required autoFocus={!editing} />
+        <CasePicker value={pick} onChange={onPickCase} required allowFreeText autoFocus={!editing && !forCase} />
       </Field>
       <div className="form-row">
         <Field label="CNR" hint="Optional">

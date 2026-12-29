@@ -13,6 +13,7 @@ import { useCases } from '@/hooks/useCases';
 import { NewInvoiceModal } from '@/components/NewInvoiceModal';
 import { useExpenses } from '@/hooks/useExpenses';
 import { AdjournHearingModal, type AdjournTarget } from '@/components/AdjournHearingModal';
+import { NewLimitationModal } from '@/components/NewLimitationModal';
 
 // =============================================================================
 // The matter-scoped tabs of CaseDetailView: Hearings, Filings, Tasks &
@@ -176,11 +177,12 @@ export function CaseFilingsTab({ caseId }: { caseId: string }) {
 // ---- Tasks & deadlines ------------------------------------------------------
 
 export function CaseWorkTab({
-  caseId, title, cnr, tasks, tasksLoading, onAddTask,
+  caseId, title, cnr, court = '', tasks, tasksLoading, onAddTask,
 }: {
   caseId: string;
   title: string;
   cnr: string;
+  court?: string;
   tasks: Task[];
   tasksLoading: boolean;
   onAddTask: () => void;
@@ -188,6 +190,8 @@ export function CaseWorkTab({
   const navigate = useNavigate();
   // Free accounts can have the limitation tracker switched off.
   const canLimitation = useCan('limitation.use');
+  const canAddDeadline = useCan('matter.create');
+  const [addDeadline, setAddDeadline] = useState(false);
   const limitations = useLimitations({ enabled: canLimitation });
   const mine = (limitations.data ?? [])
     .filter((l) => belongsToMatter({ caseId: l.caseId, label: l.caseLabel, cnr: l.cnr }, { id: caseId, title, cnr }))
@@ -235,15 +239,33 @@ export function CaseWorkTab({
         <SectionHead
           title="Limitation deadlines"
           count={mine.length}
-          action={<button type="button" className="btn btn-sm" onClick={() => navigate('/app/limitation')}>Open tracker</button>}
+          action={
+            <span style={{ display: 'inline-flex', gap: 8 }}>
+              {canAddDeadline && (
+                <button type="button" className="btn btn-primary btn-sm" onClick={() => setAddDeadline(true)}>
+                  <Icon name="plus" size={12} /> Add deadline
+                </button>
+              )}
+              <button type="button" className="btn btn-sm" onClick={() => navigate('/app/limitation')}>Open tracker</button>
+            </span>
+          }
         />
+        {canAddDeadline && (
+          <NewLimitationModal
+            open={addDeadline}
+            onClose={() => setAddDeadline(false)}
+            forCase={{ id: caseId, title, cnr, court }}
+          />
+        )}
         {limitations.isLoading ? (
           <p className="cs-muted">Loading deadlines…</p>
         ) : mine.length === 0 ? (
           <EmptyState
             variant="inline"
             title="No deadlines tracked"
-            description="Add one in the Limitation tracker using this matter's title or CNR."
+            description={canAddDeadline
+              ? 'Use Add deadline, or the calculator in the Limitation tracker, to track one for this case.'
+              : 'Deadlines tracked for this case appear here.'}
           />
         ) : (
           <ul className="cs-lines">

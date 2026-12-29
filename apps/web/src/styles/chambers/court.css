@@ -863,3 +863,12 @@
 @media (min-width: 768px) {
   [data-ui='chambers'] .ct-kpis.is-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
+
+/* Calculator: "Track this deadline" (pick the case, save to the list) */
+[data-ui='chambers'] .ct-track { display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; border-radius: var(--radius-md); border: 1px solid var(--border-subtle); background: var(--bg-surface-2); }
+[data-ui='chambers'] .ct-track-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: start; }
+[data-ui='chambers'] .ct-track-row .btn-primary { height: 40px; }
+@media (max-width: 767px) {
+  [data-ui='chambers'] .ct-track-row { grid-template-columns: minmax(0, 1fr); }
+  [data-ui='chambers'] .ct-track-row .btn-primary { height: 44px; }
+}
