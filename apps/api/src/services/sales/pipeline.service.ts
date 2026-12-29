@@ -16,10 +16,11 @@ import { BOARD_STAGES, PLAN_VALUE, STAGES, STAGE_KEYS, isForward, stageLabel } f
 const STAGE_KEYS_OPEN = STAGE_KEYS.filter((k) => STAGES[k].kind === 'open');
 import { formatDate, formatTime } from '../../lib/sales/rules';
 import { sourceSnapshot } from '../../lib/sales/lead-source';
-import { CALL_OUTCOMES, compareLeads, fillTemplate, nextActionOf, sendBlockReason } from '../../lib/sales/follow-up';
+import { CALL_OUTCOMES, compareLeads, dueTodayIst, fillTemplate, nextActionOf, sendBlockReason } from '../../lib/sales/follow-up';
 import { CHANNEL_LABELS, channelOfCameFrom, sourceName } from '../../lib/traffic-channel';
 import { normalizePhone } from '../phone-otp.service';
-import { addActivity, findLead, sqlOrThrow, toCard, toLead, type LeadRow } from './leads.repo';
+import { addActivity, findLead, leadCameFrom, leadCameFromJoins, sqlOrThrow, toCard, toLead, type LeadRow } from './leads.repo';
+import { storedCameFrom } from '../../lib/came-from';
 import { fireTrigger } from './engine';
 import { askConsent, grantWhatsappConsent, leadVars, readSettings, sendToLead, stopMarketing, windowOpen } from './messaging';
 import { advance, stopRunsForLead } from './flows.engine';
@@ -99,9 +100,9 @@ export async function getBoard(filter: { assignedToId?: string | null } = {}): P
     select l.stage, count(*)::int as count, sum(l.value) as value from crm_leads l where ${where} group by l.stage`;
   const cards = await sql<LeadRow[]>`
     select * from (
-      select l.*, u.came_from,
+      select l.*, ${leadCameFrom(sql)},
         row_number() over (partition by l.stage order by (l.temperature = 'HOT') desc, (l.temperature = 'WARM') desc, l.updated_at desc, l.id) as rn
-      from crm_leads l left join users u on u.id = l.user_id where ${where}
+      from crm_leads l ${leadCameFromJoins(sql)} where ${where}
     ) t where rn <= ${PER_COLUMN} order by rn`;
   return BOARD_STAGES.map((stage) => {
     const t = totals.find((x) => x.stage === stage);
@@ -244,7 +245,7 @@ export async function sendManual(id: string, input: { templateKey?: string | nul
 
 /** Where the lead's account first came from, for the lead page. Null when not linked or not recorded. */
 function originOf(lead: LeadRow): SalesLeadOrigin | null {
-  const cf = lead.came_from;
+  const cf = storedCameFrom(lead.came_from);
   if (!cf) return null;
   const channel = channelOfCameFrom(cf);
   const src = sourceName(cf);
@@ -305,7 +306,7 @@ export async function listLeads(f: SalesLeadListQuery, actorId: string, now = ne
   const stage = f.stage ?? 'open';
   const assigned = f.assigned === 'me' ? actorId : f.assigned ?? null;
   const rows = await sql<LeadRow[]>`
-    select l.*, u.came_from from crm_leads l left join users u on u.id = l.user_id
+    select l.*, ${leadCameFrom(sql)} from crm_leads l ${leadCameFromJoins(sql)}
     where (${stage === 'all'} or (${stage === 'open'} and l.stage = any(${open}::text[])) or l.stage = ${stage})
       and (${f.source ?? null}::text is null or l.source = ${f.source ?? null})
       and (${f.temperature ?? null}::text is null or l.temperature = ${f.temperature ?? null})
@@ -324,12 +325,13 @@ export async function listLeads(f: SalesLeadListQuery, actorId: string, now = ne
   if (f.channel) leads = leads.filter((l) => (f.channel === 'unknown' ? l.channel == null : l.channel === f.channel));
   const counts = {
     overdue: leads.filter((l) => l.next === 'overdue').length,
-    today: leads.filter((l) => l.next === 'today').length,
+    // Every follow-up dated today (IST), also the ones already overdue.
+    today: leads.filter((l) => l.next !== 'closed' && dueTodayIst(l.nextFollowUpAt, now)).length,
     hot: leads.filter((l) => l.next === 'hot').length,
     new: leads.filter((l) => l.next === 'new').length,
   };
   if (f.followUp === 'overdue') leads = leads.filter((l) => l.next === 'overdue');
-  else if (f.followUp === 'today') leads = leads.filter((l) => l.next === 'today');
+  else if (f.followUp === 'today') leads = leads.filter((l) => l.next !== 'closed' && dueTodayIst(l.nextFollowUpAt, now));
   else if (f.followUp === 'due') leads = leads.filter((l) => l.next === 'overdue' || l.next === 'today');
   else if (f.followUp === 'none') leads = leads.filter((l) => !l.nextFollowUpAt);
   leads.sort(compareLeads(f.sort ?? 'next'));

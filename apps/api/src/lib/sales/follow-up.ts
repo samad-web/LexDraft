@@ -15,6 +15,23 @@ export function endOfIstDay(now: Date): Date {
   return new Date(Date.UTC(ist.getUTCFullYear(), ist.getUTCMonth(), ist.getUTCDate() + 1) - IST_MS);
 }
 
+/** Start of today in IST. */
+export function startOfIstDay(now: Date): Date {
+  return new Date(endOfIstDay(now).getTime() - 86_400_000);
+}
+
+/**
+ * A follow-up dated today in India time, whether its time has passed or not.
+ * The "Due today" chip counts these, so a row reading "Overdue (today
+ * 8:28 pm)" is in it too (it used to count only the ones still ahead, and
+ * showed 0 next to rows saying "today").
+ */
+export function dueTodayIst(nextFollowUpAt: Date | string | null, now = new Date()): boolean {
+  if (nextFollowUpAt == null) return false;
+  const t = new Date(nextFollowUpAt).getTime();
+  return t >= startOfIstDay(now).getTime() && t < endOfIstDay(now).getTime();
+}
+
 export interface NextActionInput {
   stage: SalesStage;
   temperature: SalesTemperature;

@@ -91,7 +91,8 @@ describe('leads list table', () => {
   const html = render(<LeadTable rows={[row('1', { next: 'overdue', nextFollowUpAt: '2026-12-28T04:00:00Z', channel: 'organic_search' }), row('2', { messageOptIn: false })]} meta={m} onOpen={() => undefined} />);
 
   it('is a .tbl (cards on phones) with what to do next and where they came from', () => {
-    expect(html).toContain('class="tbl"');
+    expect(html).toContain('class="tbl sales-leads-tbl"');
+    expect(html).not.toContain('>Temperature</th>'); // under the stage now, so the table fits 1280 px
     expect(html).toContain('data-next="overdue">Follow-up overdue');
     expect(html).toContain('Organic search');
     expect(html).toContain('Not recorded');

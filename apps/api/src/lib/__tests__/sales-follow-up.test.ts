@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { FlowGraph } from '@lexdraft/types';
 import {
-  channelOfLead, compareLeads, endOfIstDay, fillTemplate, nextActionOf, sendBlockReason, waMeLink, type SortableLead,
+  channelOfLead, compareLeads, dueTodayIst, endOfIstDay, fillTemplate, startOfIstDay, nextActionOf, sendBlockReason, waMeLink, type SortableLead,
 } from '../sales/follow-up';
 import { flowProblems, handlesOf, hasLoopWithoutWait, graphSchema } from '../sales/schema';
 
@@ -17,6 +17,19 @@ function lead(p: Partial<SortableLead> & { name: string }): SortableLead {
 describe('leads list order: what to do next', () => {
   it('end of the IST day', () => {
     expect(endOfIstDay(NOW).toISOString()).toBe('2026-12-29T18:30:00.000Z');
+  });
+
+  it('"Due today" = every follow-up dated today in IST, also one already overdue', () => {
+    expect(startOfIstDay(NOW).toISOString()).toBe('2026-12-28T18:30:00.000Z');
+    // 8:28 pm IST yesterday / 9:00 am today (passed) / 8:28 pm today / 00:30 tomorrow
+    expect(dueTodayIst(new Date(Date.UTC(2026, 11, 28, 14, 58)), NOW)).toBe(false);
+    expect(dueTodayIst(new Date(Date.UTC(2026, 11, 29, 3, 30)), NOW)).toBe(true);
+    expect(dueTodayIst(new Date(Date.UTC(2026, 11, 29, 14, 58)), NOW)).toBe(true);
+    expect(dueTodayIst(new Date(Date.UTC(2026, 11, 29, 19, 0)), NOW)).toBe(false);
+    expect(dueTodayIst(null, NOW)).toBe(false);
+    // Just after midnight IST (18:45 UTC) "today" is the new IST day.
+    const lateNight = new Date(Date.UTC(2026, 11, 29, 18, 45));
+    expect(dueTodayIst(new Date(Date.UTC(2026, 11, 29, 14, 58)), lateNight)).toBe(false);
   });
 
   it('classifies each lead', () => {

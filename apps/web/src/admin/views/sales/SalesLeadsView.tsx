@@ -3,7 +3,8 @@ import { useSearchParams } from 'react-router-dom';
 import { EmptyState, Skeleton } from '@lexdraft/ui';
 import type { SalesLeadListQuery, SalesLeadRow, SalesLeadSort, SalesMeta } from '@lexdraft/types';
 import { errorText, useLeadList, useSalesMeta } from '../../sales-queries';
-import { accountLabel, fmtDate, money, sourceLabel, stageLabel, tempLabel } from '../../sales/describe';
+import { accountLabel, money, sourceLabel, stageLabel, tempLabel } from '../../sales/describe';
+import { fmtAdminDate } from '../../dates';
 import { channelLabel, followUpText, stagesInOrder } from '../../sales/leads';
 import { NextMark, SalesViewToggle, StageBar, TempMark } from '../../sales/lead-bits';
 import { SalesHeader } from '../../sales/SalesHeader';
@@ -65,7 +66,7 @@ export default function SalesLeadsView() {
         <button type="button" className={`chip${query.followUp === 'overdue' ? ' active' : ''}`} onClick={() => set({ followUp: query.followUp === 'overdue' ? null : 'overdue' })}>
           Overdue <strong>{data?.counts.overdue ?? '·'}</strong>
         </button>
-        <button type="button" className={`chip${query.followUp === 'today' ? ' active' : ''}`} onClick={() => set({ followUp: query.followUp === 'today' ? null : 'today' })}>
+        <button type="button" className={`chip${query.followUp === 'today' ? ' active' : ''}`} title="Follow-ups dated today (India time), also the ones already overdue" onClick={() => set({ followUp: query.followUp === 'today' ? null : 'today' })}>
           Due today <strong>{data?.counts.today ?? '·'}</strong>
         </button>
         <button type="button" className={`chip${query.temperature === 'HOT' ? ' active' : ''}`} onClick={() => set({ temperature: query.temperature === 'HOT' ? null : 'HOT' })}>Hot</button>
@@ -153,10 +154,12 @@ export function LeadTable({ rows, meta, onOpen }: { rows: SalesLeadRow[]; meta: 
   const who = (id: string | null) => (id ? meta.team.find((m) => m.id === id)?.name ?? 'Someone' : 'Nobody');
   return (
     <div className="card" style={{ padding: 0, overflowX: 'auto' }}>
-      <table className="tbl" style={{ width: '100%' }}>
+      {/* Seven columns that fit a 1280 px screen: temperature sits under the
+          stage, long "came from" names wrap (admin UX review 2026-12-29). */}
+      <table className="tbl sales-leads-tbl" style={{ width: '100%' }}>
         <thead>
           <tr>
-            <th>Lead</th><th>Next</th><th>Stage</th><th>Temperature</th><th>Came from</th><th>Assigned</th><th>Value</th><th>Added</th>
+            <th>Lead</th><th>Next</th><th>Stage</th><th>Came from</th><th>Assigned</th><th className="num">Value</th><th>Added</th>
           </tr>
         </thead>
         <tbody>
@@ -177,15 +180,19 @@ export function LeadTable({ rows, meta, onOpen }: { rows: SalesLeadRow[]; meta: 
                   {!l.nextFollowUpAt && l.next === 'later' && <span className="muted" style={{ fontSize: 12 }}>No follow-up set</span>}
                 </div>
               </td>
-              <td><StageBar stage={l.stage} label={stageLabel(meta, l.stage)} /></td>
-              <td><TempMark t={l.temperature} /></td>
               <td>
+                <div className="col" style={{ gap: 6, alignItems: 'flex-start' }}>
+                  <StageBar stage={l.stage} label={stageLabel(meta, l.stage)} />
+                  <TempMark t={l.temperature} />
+                </div>
+              </td>
+              <td className="sales-leads-from">
                 <div style={{ fontSize: 13 }}>{channelLabel(meta, l.channel)}</div>
                 <div className="muted" style={{ fontSize: 11.5 }}>{sourceLabel(l.source)}</div>
               </td>
               <td style={{ fontSize: 13 }}>{who(l.assignedToId)}</td>
-              <td style={{ fontSize: 13 }}>{l.value ? `${money(l.value)}/mo` : '-'}</td>
-              <td style={{ fontSize: 13 }}>{fmtDate(l.createdAt)}</td>
+              <td className="num" style={{ fontSize: 13 }}>{l.value ? `${money(l.value)}/mo` : '-'}</td>
+              <td style={{ fontSize: 13 }}>{fmtAdminDate(l.createdAt)}</td>
             </tr>
           ))}
         </tbody>
