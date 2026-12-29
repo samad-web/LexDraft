@@ -1,0 +1,100 @@
+# DifAi iPhone app: real iOS Simulator screenshots (2026-12-27).
+#
+# Builds the app for the simulator (no signing), opens it on an iPhone,
+# signs in with the App Review demo account and saves a screenshot of each
+# main screen as the run's "ios-screens" download. Push to screens/ios-*.
+# Secrets: DIFAI_DEMO_EMAIL, DIFAI_DEMO_PASSWORD (never printed).
+
+name: ios-screens
+
+on:
+  push:
+    branches: ['screens/ios-*']
+  workflow_dispatch:
+
+concurrency:
+  group: ios-screens-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  screens:
+    # Apple Silicon Macs are often short; the Intel pool is a second chance.
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    env:
+      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Use the newest Xcode
+        run: |
+          XC=$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)
+          sudo xcode-select -s "$XC"
+          xcodebuild -version
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Setup pnpm via Corepack
+        run: |
+          corepack enable
+          corepack prepare pnpm@9.12.0 --activate
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Build the app's web files (mobile mode) and copy them into iOS
+        working-directory: apps/web
+        run: |
+          pnpm run build:mobile
+          pnpm exec cap sync ios
+
+      - name: Pick and boot an iPhone simulator
+        run: |
+          UDID=$(xcrun simctl list devices available -j | python3 .github/ios-screens/pick.py)
+          echo "UDID=$UDID" >> "$GITHUB_ENV"
+          xcrun simctl boot "$UDID" || true
+          xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl status_bar "$UDID" override --time "9:41" --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3 || true
+
+      - name: Simulator-only helper that walks through the app (never shipped)
+        env:
+          DEMO_EMAIL: ${{ secrets.DIFAI_DEMO_EMAIL }}
+          DEMO_PASSWORD: ${{ secrets.DIFAI_DEMO_PASSWORD }}
+        run: python3 .github/ios-screens/inject.py apps/web/ios/App/App/public
+
+      - name: Build for the simulator
+        working-directory: apps/web/ios/App
+        run: |
+          xcodebuild build -project App.xcodeproj -scheme App -configuration Debug \
+            -sdk iphonesimulator -destination "id=$UDID" -derivedDataPath "$RUNNER_TEMP/dd" \
+            CODE_SIGNING_ALLOWED=NO -quiet
+          xcrun simctl install "$UDID" "$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator/App.app"
+
+      - name: Open the app and take screenshots
+        run: |
+          mkdir -p "$RUNNER_TEMP/shots"
+          python3 .github/ios-screens/drive.py "$UDID" "$RUNNER_TEMP/shots"
+
+      # The repo is public, so its downloads are too: upload only an encrypted
+      # copy (key in the IOS_SHOTS_KEY secret, kept by the owner's PC).
+      - name: Encrypt the screenshots
+        if: always()
+        env:
+          SHOTS_KEY: ${{ secrets.IOS_SHOTS_KEY }}
+        run: |
+          tar czf - -C "$RUNNER_TEMP/shots" . | openssl enc -aes-256-cbc -pbkdf2 -salt -pass env:SHOTS_KEY -out "$RUNNER_TEMP/ios-screens.tgz.enc"
+          rm -rf "$RUNNER_TEMP/shots"
+
+      - name: Upload the encrypted screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-screens-${{ matrix.os }}
+          path: ${{ runner.temp }}/ios-screens.tgz.enc
+          retention-days: 3
