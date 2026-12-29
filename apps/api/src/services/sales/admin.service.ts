@@ -30,7 +30,15 @@ type Actor = { id: string; email: string };
 
 export async function meta(): Promise<SalesMeta> {
   const sql = sqlOrThrow();
-  const team = await sql<{ id: string; name: string; email: string }[]>`select id, name, email from users where is_superadmin and status = 'active' order by name`;
+  // Who a lead can be given to: active superadmins and active sales staff
+  // (not paused, not removed: sales-team.md).
+  const team = (await sql<{ id: string; name: string; email: string; sales_role: 'rep' | 'manager' | null }[]>`
+    select u.id, u.name, u.email, u.sales_role from users u
+     where u.status = 'active'
+       and (u.is_superadmin
+            or (u.sales_role is not null
+                and exists (select 1 from sales_staff s where s.user_id = u.id and s.removed_at is null)))
+     order by u.name`).map((u) => ({ id: u.id, name: u.name, email: u.email, salesRole: u.sales_role }));
   return {
     stages: STAGE_KEYS.map((key) => ({ key, ...STAGES[key] })),
     boardStages: BOARD_STAGES,

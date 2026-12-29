@@ -30,6 +30,8 @@ import { addActivity, findLead, type LeadRow } from './leads.repo';
 import { fireTrigger } from './engine';
 import { keywordFlowFor, pauseRunsOnReply, replyOutcome, stopMarketingRuns, stopRunsForLead, waitingReply } from './flows.engine';
 import { grantWhatsappConsent, leadVars, readSettings, resumeAfterStop, sendToLead, stopMarketing, withLeadLock } from './messaging';
+import { formatTime } from '../../lib/sales/rules';
+import { alertSales, publishSales, salesManagerIds } from '../sales-team/alerts';
 
 export function verifyWasiSignature(rawBody: Buffer | undefined, header: string | undefined): { ok: true } | { ok: false; status: number; reason: string } {
   const secret = env.WASI_WEBHOOK_SECRET;
@@ -168,6 +170,9 @@ export async function handleWasiEvent(body: WasiEvent): Promise<void> {
     returning *, (xmax = 0) as inserted`;
   if (!lead) return;
   await sql`update crm_messages set lead_id = ${lead.id}::uuid where id = ${msg.id}::uuid`;
+  // The person on this lead sees it at once (sales-team.md). Not awaited: the webhook answers Wasi quickly.
+  void tellSalesAboutReply(lead, msg.id, text || MEDIA_PLACEHOLDER, at)
+    .catch((err) => logger.warn({ err, leadId: lead.id }, 'sales: reply alert failed'));
 
   let intent = classify(text, { media: !!media });
   // START only undoes an earlier stop; otherwise it is an ordinary message (a common bot keyword on a shared number).
@@ -206,6 +211,54 @@ export async function handleWasiEvent(body: WasiEvent): Promise<void> {
     if (out !== 'paused') await pauseRunsOnReply(lead.id, text, { taskCreated: taskCreated || out === 'stopped', ack });
   }
   await fireTrigger('MESSAGE_RECEIVED', { leadId: lead.id, refKey: `in:${wamid}`, text, skipFlows: consumed });
+}
+
+// ---- the sales team ---------------------------------------------------------
+
+/** One "replied" pop-up per person per lead per 30 minutes while unread; the live thread updates every time. */
+const REPLY_ALERT_GAP_MIN = 30;
+const WINDOW_MS = 24 * 3_600_000;
+
+/** "23 h 10 min" */
+function timeLeft(ms: number): string {
+  const min = Math.max(0, Math.floor(ms / 60_000));
+  const h = Math.floor(min / 60);
+  return h ? `${h} h ${min % 60} min` : `${min} min`;
+}
+
+/** The free-reply window as the rep reads it: "Free reply until 3:45 pm (23 h 59 min left)". */
+export function replyWindowText(at: Date, now = new Date()): string {
+  const until = new Date(at.getTime() + WINDOW_MS);
+  return until <= now ? 'The 24-hour free reply window has closed.' : `Free reply until ${formatTime(until)} (${timeLeft(until.getTime() - now.getTime())} left)`;
+}
+
+/**
+ * A lead wrote on WhatsApp: the assignee (else the sales managers, else the
+ * owner) gets the live thread event and a 'lead_replied' pop-up with the time
+ * left in the 24-hour window. A brand-new number is not a reply: new-lead
+ * handling (round-robin, Unassigned) covers it.
+ */
+export async function tellSalesAboutReply(lead: LeadRow & { inserted?: boolean }, messageId: string, text: string, at: Date): Promise<void> {
+  const sql = db();
+  if (!sql) return;
+  const to = lead.assigned_to_id ? [lead.assigned_to_id] : await salesManagerIds();
+  if (!to.length) return;
+  await publishSales(to, { type: 'message.created', leadId: lead.id, messageId });
+  if (lead.inserted) return;
+  const fresh = await sql<{ id: string }[]>`
+    select u.id from unnest(${to}::uuid[]) as u(id)
+     where not exists (
+       select 1 from crm_notifications n
+        where n.user_id = u.id and n.lead_id = ${lead.id}::uuid and n.kind = 'lead_replied' and not n.read
+          and n.created_at > now() - make_interval(mins => ${REPLY_ALERT_GAP_MIN}))`;
+  if (!fresh.length) return;
+  const quote = text.length > 140 ? `${text.slice(0, 139)}…` : text;
+  await alertSales(fresh.map((r) => r.id), {
+    kind: 'lead_replied',
+    title: `${lead.name} replied on WhatsApp`,
+    body: `"${quote}"\n${replyWindowText(at)}`,
+    leadId: lead.id,
+  });
 }
 
 // ---- reply router -----------------------------------------------------------

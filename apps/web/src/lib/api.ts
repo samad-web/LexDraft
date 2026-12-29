@@ -84,14 +84,17 @@ apiClient.interceptors.response.use(
       const current = !!sentWith && sentWith === auth.token;
       if (current && code === 'account_inactive') {
         // An account the firm turned off deletes everything on the phone,
-        // and the sign-in page says why.
+        // and the sign-in page says why. Sales staff go to their own page.
+        const sales = !!auth.user?.salesRole;
         auth.clear();
-        if (typeof window !== 'undefined' && !window.location.pathname.startsWith('/auth')) {
-          window.location.assign('/auth?reason=account_inactive');
+        const signIn = sales ? '/sales/login' : '/auth';
+        if (typeof window !== 'undefined' && !window.location.pathname.startsWith(signIn)) {
+          window.location.assign(`${signIn}?reason=account_inactive`);
         }
       } else if (current && code === 'session_expired') {
         const u = auth.user;
-        if (u && auth.token && !auth.actAs && !u.isSuperadmin && !u.needsTermsAcceptance && !u.needsOnboarding) {
+        // Sales staff (12-hour sessions, nothing offline) sign in afresh too.
+        if (u && auth.token && !auth.actAs && !u.isSuperadmin && !u.salesRole && !u.needsTermsAcceptance && !u.needsOnboarding) {
           // court-offline (owner 2026-12-29): a sign-in that ran out does not
           // sign the advocate out. Saved cases and offline work stay; DifAi
           // asks to sign in again.

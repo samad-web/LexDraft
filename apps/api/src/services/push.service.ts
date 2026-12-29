@@ -33,6 +33,16 @@ function assertEndpoint(endpoint: string): void {
   if (u.protocol !== 'https:') throw new BadRequestError('Invalid push subscription.');
 }
 
+/** Sales dashboard links (sales-team.md): /sales, /sales/..., and the owner's
+ *  /admin/sales pipeline. Same-site paths only. */
+const SALES_URL = /^(?!.*\.\.)\/(?:admin\/)?sales(?:[/?#][^\s]*)?$/;
+
+/** Where a tap opens: an /app/<view> page, or an allowed sales link. */
+export function pushUrl(msg: { view?: string; url?: string }): string {
+  if (msg.url && SALES_URL.test(msg.url)) return msg.url;
+  return `/app/${(msg.view ?? 'dashboard').replace(/^\/+/, '')}`;
+}
+
 export const pushService = {
   publicKey: (): string | null => (pushEnabled() ? env.VAPID_PUBLIC_KEY.trim() : null),
 
@@ -67,7 +77,7 @@ export const pushService = {
 
   /** Push one notification to every device of `userId`. Never throws; devices
    *  the push service reports gone (404/410) are removed. */
-  async sendToUser(userId: string, msg: { title: string; body?: string; view?: string; tag?: string }): Promise<number> {
+  async sendToUser(userId: string, msg: { title: string; body?: string; view?: string; url?: string; tag?: string }): Promise<number> {
     const sql = db();
     if (!sql) return 0;
     const webOn = configure();
@@ -78,7 +88,7 @@ export const pushService = {
       const note = {
         title: msg.title.slice(0, 120),
         body: (msg.body ?? '').slice(0, 300),
-        url: `/app/${(msg.view ?? 'dashboard').replace(/^\/+/, '')}`,
+        url: pushUrl(msg),
         tag: msg.tag,
       };
       const payload = JSON.stringify(note);

@@ -26,6 +26,7 @@ import { fireTrigger } from './engine';
 import { askConsent, grantWhatsappConsent, leadVars, readSettings, sendToLead, stopMarketing, windowOpen } from './messaging';
 import { advance, stopRunsForLead } from './flows.engine';
 import { manualTaskDone } from './manual-step';
+import { assignable, assignLead, roundRobinAssign } from '../sales-team/assignment';
 
 const PER_COLUMN = 50;
 const CLOSED_DAYS = 30;
@@ -126,14 +127,17 @@ export async function searchLeads(q: string, limit = 50): Promise<SalesLead[]> {
 export async function createLead(input: SalesLeadInput, actorId: string | null): Promise<SalesLead> {
   const sql = sqlOrThrow();
   const phone = normalizePhone(input.phone);
+  if (input.assignedToId && !(await assignable(input.assignedToId))) throw new BadRequestError('Choose an active member of the sales team.');
   const [row] = await sql<LeadRow[]>`
-    insert into crm_leads (name, phone, email, city, source, account_type, temperature, value, assigned_to_id, note, last_contact_at)
+    insert into crm_leads (name, phone, email, city, source, account_type, temperature, value, note, last_contact_at)
     values (${input.name.trim()}, ${phone}, ${input.email?.trim() || null}, ${input.city?.trim() || null}, ${input.source ?? 'MANUAL'},
-            ${input.accountType ?? null}, ${input.temperature ?? 'COLD'}, ${input.value ?? null}, ${input.assignedToId ?? null},
+            ${input.accountType ?? null}, ${input.temperature ?? 'COLD'}, ${input.value ?? null},
             ${input.note?.trim() || null}, null)
     on conflict (phone) do nothing returning *`;
   if (!row) throw new ConflictError('A lead with this WhatsApp number already exists.');
   await addActivity(row.id, { type: 'SYSTEM', userId: actorId, title: 'Lead added by hand' });
+  // Sales team (sales-team.md): the hand-over is recorded, and staff must accept it.
+  if (input.assignedToId) await assignLead({ leadId: row.id, toId: input.assignedToId, byId: actorId, reason: 'manual' });
   await fireTrigger('LEAD_CREATED', { leadId: row.id, refKey: `created:${row.id}` });
   return toLead((await findLead(row.id))!);
 }
@@ -143,6 +147,8 @@ export async function updateLead(id: string, patch: SalesLeadPatch, actorId: str
   const lead = await findLead(id);
   if (!lead) throw new NotFoundError('Lead not found');
   const has = (k: keyof SalesLeadPatch) => Object.prototype.hasOwnProperty.call(patch, k);
+  const reassign = has('assignedToId') && (patch.assignedToId ?? null) !== lead.assigned_to_id;
+  if (reassign && patch.assignedToId && !(await assignable(patch.assignedToId))) throw new BadRequestError('Choose an active member of the sales team.');
   await sql`
     update crm_leads set
       name = ${has('name') ? patch.name!.trim() : lead.name},
@@ -151,7 +157,6 @@ export async function updateLead(id: string, patch: SalesLeadPatch, actorId: str
       source = ${has('source') ? patch.source! : lead.source},
       account_type = ${has('accountType') ? patch.accountType ?? null : lead.account_type},
       value = ${has('value') ? patch.value ?? null : lead.value},
-      assigned_to_id = ${has('assignedToId') ? patch.assignedToId ?? null : lead.assigned_to_id},
       note = ${has('note') ? patch.note?.trim() || null : lead.note},
       next_follow_up_at = ${has('nextFollowUpAt') ? (patch.nextFollowUpAt ? new Date(patch.nextFollowUpAt) : null) : lead.next_follow_up_at},
       message_opt_in = ${has('messageOptIn') ? !!patch.messageOptIn : lead.message_opt_in}
@@ -167,6 +172,8 @@ export async function updateLead(id: string, patch: SalesLeadPatch, actorId: str
     }
   }
   if (has('temperature') && patch.temperature) await setTemperature(id, patch.temperature, actorId);
+  // Sales team (sales-team.md): assigned_at, accept time and the pop-up for staff.
+  if (reassign) await assignLead({ leadId: id, toId: patch.assignedToId ?? null, byId: actorId, reason: 'manual' });
   return toLead((await findLead(id))!);
 }
 
@@ -227,7 +234,7 @@ export async function addNote(id: string, note: string, actorId: string | null):
 }
 
 /** A person sends a WhatsApp message from the lead page. Counts as contact. */
-export async function sendManual(id: string, input: { templateKey?: string | null; text?: string | null }, actorId: string): Promise<{ status: string }> {
+export async function sendManual(id: string, input: { templateKey?: string | null; text?: string | null }, actorId: string): Promise<{ status: string; messageId: string }> {
   const sql = sqlOrThrow();
   const lead = await findLead(id);
   if (!lead) throw new NotFoundError('Lead not found');
@@ -238,7 +245,7 @@ export async function sendManual(id: string, input: { templateKey?: string | nul
     await addActivity(id, { type: 'MESSAGE', userId: actorId, title: r.status === 'SIMULATED' ? 'WhatsApp message stored (simulated)' : 'WhatsApp message sent', body: input.templateKey ? `Template: ${input.templateKey}` : null });
     // A person answered a lead with no consent yet: ask once whether DifAi may send tips (inside the 24-hour window only).
     await askConsent(id, { sentBy: actorId }).catch((err) => logger.warn({ err, leadId: id }, 'sales: consent question not sent'));
-    return { status: r.status };
+    return { status: r.status, messageId: r.messageId };
   } catch (err) {
     throw new BadRequestError(`Not sent: ${err instanceof Error ? err.message : String(err)}`);
   }
@@ -457,6 +464,8 @@ export async function syncAccountOwner(userId: string): Promise<void> {
   if (lead.inserted) {
     await addActivity(lead.id, { type: 'SYSTEM', title: 'Signed up on difai.in' });
     await fireTrigger('LEAD_CREATED', { leadId: lead.id, refKey: `created:${lead.id}` });
+    // Sales team round-robin, when switched on (sales-team.md).
+    await roundRobinAssign(lead.id).catch((err) => logger.error({ err, leadId: lead.id }, 'sales team: round-robin failed'));
   } else if (before && before.user_id !== o.user_id) {
     await addActivity(lead.id, { type: 'SYSTEM', title: 'Signed up on difai.in' });
   }

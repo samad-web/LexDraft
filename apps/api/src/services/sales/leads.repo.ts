@@ -4,6 +4,7 @@
  */
 import type { CameFrom, SalesAccountType, SalesLead, SalesLeadCard, SalesSource, SalesStage, SalesTemperature } from '@lexdraft/types';
 import { db } from '../../db/client';
+import { salesManagerIds } from '../sales-team/alerts';
 import { hasMarketingConsent } from '../../lib/sales/consent';
 import { channelOfLead } from '../../lib/sales/follow-up';
 import { storedCameFrom } from '../../lib/came-from';
@@ -159,10 +160,7 @@ export async function addActivity(leadId: string, a: { type: string; title: stri
   return row!.id;
 }
 
-/** Superadmins: the people who get manager alerts and can own a lead. */
+/** Who gets manager alerts (sales-team.md): active sales managers, else active superadmins. */
 export async function managerIds(): Promise<string[]> {
-  const sql = db();
-  if (!sql) return [];
-  const rows = await sql<{ id: string }[]>`select id from users where is_superadmin and status = 'active' order by created_at`;
-  return rows.map((r) => r.id);
+  return salesManagerIds();
 }

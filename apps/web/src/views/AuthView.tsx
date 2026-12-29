@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent } from 'react';
 import { TermsAgree } from '@/components/TermsConsent';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Icon, FieldError, validators } from '@lexdraft/ui';
 import {
   isGoogleSignupRequired,
@@ -30,6 +30,20 @@ import { passwordProblem, PASSWORD_RULE } from '@/lib/password';
 import { FOREIGN_NUMBER_MESSAGE, isIndianMobile, readIndianMobile, toE164India } from '@/lib/indian-phone';
 import type { BillingCycle, PaidPlanId } from '@lexdraft/types';
 import { trackEvent } from '@/lib/track';
+import { useAuthStore } from '@/store/auth';
+
+/** A DifAi Sales account tried the app's sign-in (401 use_sales_login, sales-team.md). */
+export const isSalesLoginError = (err: unknown) =>
+  (err as { response?: { data?: { code?: string } } } | null)?.response?.data?.code === 'use_sales_login';
+
+export function SalesAccountNotice({ style }: { style: CSSProperties }) {
+  return (
+    <div role="alert" style={style}>
+      This is a DifAi Sales account.{' '}
+      <Link className="auth-link" to="/sales/login">Sign in to DifAi Sales</Link>
+    </div>
+  );
+}
 
 // =============================================================================
 // AuthView - Sign in / Sign up + 3-step onboarding
@@ -207,8 +221,9 @@ export function AuthView() {
   // dashboard - or back on the invite they came from (?next=/invite/<token>,
   // team-join.md). Only invite paths are honoured, so it's no open redirect.
   const nextInvite = /^\/invite\/[A-Za-z0-9_-]{20,128}$/.test(searchParams.get('next') ?? '') ? searchParams.get('next')! : null;
-  const onComplete = (resp?: { user?: { isSuperadmin?: boolean } }) =>
-    navigate(resp?.user?.isSuperadmin ? '/admin' : nextInvite ?? '/app/dashboard');
+  // DifAi Sales staff (sales-team.md) always land on their own dashboard.
+  const onComplete = (resp?: { user?: { isSuperadmin?: boolean; salesRole?: string } }) =>
+    navigate(resp?.user?.salesRole ? '/sales' : resp?.user?.isSuperadmin ? '/admin' : nextInvite ?? '/app/dashboard');
 
   // ---- Submitters ---------------------------------------------------------
 
@@ -272,7 +287,9 @@ export function AuthView() {
   // navigate to the right landing page.
   const handleMfaSuccess = (user: { isSuperadmin?: boolean }) => {
     setMfaChallenge(null);
-    onComplete({ user });
+    // The challenge step passes only isSuperadmin; the session it set has the rest.
+    const signedIn = useAuthStore.getState().user;
+    onComplete({ user: { ...user, ...(signedIn?.salesRole ? { salesRole: signedIn.salesRole } : {}) } });
   };
 
   const handleSignIn = (e: FormEvent<HTMLFormElement>) => {
@@ -561,6 +578,7 @@ export function AuthView() {
                 </button>
               </label>
               {signIn.isError && !renewToken && (
+                isSalesLoginError(signIn.error) ? <SalesAccountNotice style={noticeStyle} /> :
                 !native && (signIn.error as { response?: { data?: { code?: string } } }).response?.data?.code === 'account_not_found' ? (
                   <div role="alert" style={noticeStyle}>
                     No DifAi account uses this email.{' '}
@@ -597,6 +615,7 @@ export function AuthView() {
               <p className="body-sm muted">Checking your Google account…</p>
             )}
             {googleSignIn.isError && !renewToken && (
+              isSalesLoginError(googleSignIn.error) ? <SalesAccountNotice style={noticeStyle} /> :
               <div role="alert" style={noticeStyle}>{googleSignIn.error.message}</div>
             )}
             {noGoogleAccount && (

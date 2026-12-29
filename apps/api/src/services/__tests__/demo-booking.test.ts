@@ -19,9 +19,16 @@ vi.mock('../../db/client', () => {
     if (q.includes('select value')) return Promise.resolve(h.stored ? [{ value: h.stored }] : []);
     if (q.includes('select scheduled_at')) return Promise.resolve(h.booked);
     if (q.includes('insert into platform_settings')) { h.stored = vals[1] as Record<string, unknown>; return Promise.resolve([]); }
+    if (q.includes('insert into demo_requests')) {
+      // The booking saves its row itself, inside the slot lock (sales-team.md).
+      const [, , name, email, phone, preferredTime, message, scheduledAt, city, practiceSize, isAdvocate, phoneVerified] = vals;
+      h.requests.push({ name, email, phone, preferredTime, message, demoType: q.includes("'schedule'") ? 'schedule' : null, scheduledAt, city, practiceSize, isAdvocate, phoneVerified });
+      return Promise.resolve([{ id: 'req-1' }]);
+    }
     return Promise.resolve([]);
   };
   (sql as unknown as { json: (v: unknown) => unknown }).json = (v: unknown) => v;
+  (sql as unknown as { begin: (fn: (tx: unknown) => unknown) => unknown }).begin = async (fn: (tx: unknown) => unknown) => fn(sql);
   return { db: () => sql };
 });
 vi.mock('../../lib/field-crypto', () => ({
@@ -39,9 +46,6 @@ vi.mock('../../lib/google-calendar', () => ({
     h.inserted.push(ev);
     return { id: 'ev1', meetUrl: 'https://meet.google.com/abc-defg-hij', htmlLink: null };
   }),
-}));
-vi.mock('../demo-requests.service', () => ({
-  demoRequestsService: { create: vi.fn(async (input: Record<string, unknown>) => { h.requests.push(input); return { id: 'req-1' }; }) },
 }));
 vi.mock('../email.service', () => ({
   emailService: { send: vi.fn(async (m: Record<string, unknown>) => { h.mails.push(m); return true; }) },

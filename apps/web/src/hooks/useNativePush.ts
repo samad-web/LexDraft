@@ -8,9 +8,12 @@ import { api } from '@/lib/api';
 // app's WebView, so the app registers its own FCM token after sign-in.
 // Tapping a notification opens the page it is about.
 
-/** App-relative path from a notification's url, or null for anything else. */
+/** App-relative path from a notification's url (/app/… or the sales dashboard /sales…), or null for anything else. */
 export function appPathFromUrl(url: unknown): string | null {
-  if (typeof url !== 'string' || !url.startsWith('/app/') || url.includes('//')) return null;
+  if (typeof url !== 'string' || url.includes('//')) return null;
+  // /admin/sales: sales alerts for superadmins (sales-team alerts.ts).
+  if (!url.startsWith('/app/') && url !== '/sales' && !url.startsWith('/sales/') && !url.startsWith('/sales?')
+    && url !== '/admin/sales' && !url.startsWith('/admin/sales?') && !url.startsWith('/admin/sales/')) return null;
   return url;
 }
 
