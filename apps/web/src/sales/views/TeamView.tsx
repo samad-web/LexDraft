@@ -1,9 +1,13 @@
 import { Link } from 'react-router-dom';
 import type { SalesStaffMember } from '@lexdraft/types';
 import { Loading, LoadError } from '../components/bits';
+import { LANGUAGES } from '../calendar/LanguageSelect';
 import { fmtWhen } from '../format';
 import { TeamNumbers } from '../numbers/NumbersParts';
 import { useTeam } from '../queries';
+
+/** 'ta' -> 'Tamil' (the calendar part's list); unknown codes in capitals. */
+export const languageName = (code: string) => LANGUAGES.find((l) => l.code === code.toLowerCase())?.label ?? code.toUpperCase();
 
 const STATUS: Record<SalesStaffMember['status'], string> = { invited: 'Invited', active: 'Active', paused: 'Paused', removed: 'Removed' };
 
@@ -20,7 +24,7 @@ export function TeamList({ people }: { people: SalesStaffMember[] }) {
               <span>{p.role === 'manager' ? 'Manager' : 'Sales'}</span>
               {p.status !== 'active' ? <span className="sl-pill">{STATUS[p.status]}</span> : <span className={`sl-pill${p.available ? ' sl-pill-ink' : ''}`}>{p.available ? 'Available' : 'Away'}</span>}
               {p.city && <span>{p.city}</span>}
-              {p.languages.length > 0 && <span>{p.languages.join(', ').toUpperCase()}</span>}
+              {p.languages.length > 0 && <span>{p.languages.map(languageName).join(', ')}</span>}
             </div>
             <div className="sl-stats">
               <div><b>{p.openLeads}</b>Open deals</div>

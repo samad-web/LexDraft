@@ -64,7 +64,7 @@ import { BadRequestError, NotFoundError } from '../../lib/errors';
 import { STAGES } from '../../lib/sales/stages';
 import { sqlOrThrow, type Sql } from '../sales/leads.repo';
 import { MEETING_MODES } from './meetings';
-import { isManager, type Frag, type Viewer } from './scope';
+import { isManager, readTeamSettings, type Frag, type Viewer } from './scope';
 
 const IST_MS = 5.5 * 3_600_000;
 const DAY_MS = 86_400_000;
@@ -310,14 +310,15 @@ async function modeBreakdown(sql: Sql, p: Period, ids: string[] | null): Promise
 // ---- preferences (GET/PATCH /me/preferences) ------------------------------
 
 export async function preferences(v: Viewer): Promise<SalesPreferences> {
-  if (v.role === 'owner') return { morningEmail: false };
+  const teamMorningEmail = (await readTeamSettings()).morningEmail;
+  if (v.role === 'owner') return { morningEmail: false, teamMorningEmail };
   const sql = sqlOrThrow();
   const [r] = await sql<{ morning_email: boolean }[]>`
     select morning_email from sales_staff where user_id = ${v.id}::uuid and removed_at is null`;
-  return { morningEmail: !!r?.morning_email };
+  return { morningEmail: !!r?.morning_email, teamMorningEmail };
 }
 
-export async function setPreferences(v: Viewer, patch: Partial<SalesPreferences>): Promise<SalesPreferences> {
+export async function setPreferences(v: Viewer, patch: { morningEmail?: boolean }): Promise<SalesPreferences> {
   if (v.role === 'owner') throw new BadRequestError('Only sales staff have a morning email', { code: 'staff_only' });
   const sql = sqlOrThrow();
   if (patch.morningEmail !== undefined) {

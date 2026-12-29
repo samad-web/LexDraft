@@ -24,15 +24,19 @@ export function MorningEmailSwitch() {
   const showToast = useUIStore((s) => s.showToast);
   if (prefs.isPending) return null;
   if (prefs.isError) return <LoadError error={prefs.error} retry={() => void prefs.refetch()} />;
-  const on = set.isPending ? !!set.variables : prefs.data.morningEmail;
+  const teamOff = prefs.data.teamMorningEmail === false;
+  const on = !teamOff && (set.isPending ? !!set.variables : prefs.data.morningEmail);
   return (
     <div className="sl-stack" style={{ gap: 6 }}>
-      <button type="button" role="switch" aria-checked={on} className="sl-switch" disabled={set.isPending}
+      <button type="button" role="switch" aria-checked={on} className="sl-switch" disabled={teamOff || set.isPending}
+        aria-describedby={teamOff ? 'sl-morning-team-off' : undefined}
         onClick={() => set.mutate(!on, { onError: (err) => showToast({ type: 'vermillion', text: errorText(err, 'Could not change it.') }) })}>
         <span>Morning email at 8:30</span>
         <span className="sl-switch-track" aria-hidden />
       </button>
-      <p className="sl-num-hint" style={{ margin: 0 }}>Your meetings, tasks and follow-ups for the day, Monday to Saturday.</p>
+      {teamOff
+        ? <p id="sl-morning-team-off" className="sl-num-hint" style={{ margin: 0 }}>Morning emails are turned off for the whole team by the owner.</p>
+        : <p className="sl-num-hint" style={{ margin: 0 }}>Your meetings, tasks and follow-ups for the day, on your working days.</p>}
     </div>
   );
 }

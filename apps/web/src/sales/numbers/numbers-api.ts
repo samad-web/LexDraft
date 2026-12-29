@@ -10,7 +10,7 @@ export const numbersApi = {
   numbers: (q: { from: string; to: string; userId?: string }) =>
     api.get<SalesNumbers>('/sales/numbers', q.userId ? q : { from: q.from, to: q.to }),
   preferences: () => api.get<SalesPreferences>('/sales/me/preferences'),
-  setPreferences: (patch: SalesPreferences) => api.patch<SalesPreferences>('/sales/me/preferences', patch),
+  setPreferences: (patch: Pick<SalesPreferences, 'morningEmail'>) => api.patch<SalesPreferences>('/sales/me/preferences', patch),
 };
 
 export const numbersKeys = {
