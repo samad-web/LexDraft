@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { EmptyState } from '@lexdraft/ui';
 import { isOffline, useNet } from '@/lib/connectivity';
@@ -12,11 +12,29 @@ export function gateFor(path: string, offline: boolean): 'show' | 'court' | 'nee
   return path === '/app' || path === '/app/dashboard' ? 'court' : 'needs-internet';
 }
 
+/** Court phones often show signal bars with no data: the browser says
+ *  "online", so DifAi learns it is offline only when its first calls fail, a
+ *  few seconds after opening. If that happens while the Dashboard is still the
+ *  page just opened (nothing typed there), go to Court Mode as if it had been
+ *  offline from the start (local test 2026-12-29). */
+export const OPEN_GRACE_MS = 15_000;
+export const isHome = (path: string) => path === '/app' || path === '/app/dashboard';
+
 export function OfflineGate({ children }: { children: ReactNode }) {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const [gate, setGate] = useState(() => gateFor(pathname, isOffline()));
   const online = useNet((s) => s.status === 'online');
+
+  useEffect(() => {
+    if (gate !== 'show' || !isHome(pathname)) return undefined;
+    const openedAt = Date.now();
+    return useNet.subscribe((s, prev) => {
+      if (prev.status === 'online' && s.status === 'offline' && Date.now() - openedAt < OPEN_GRACE_MS) {
+        navigate('/app/court', { replace: true });
+      }
+    });
+  }, [gate, pathname, navigate]);
 
   if (gate === 'show') return <>{children}</>;
   if (gate === 'court') return <Navigate to="/app/court" replace />; // opening the app with no signal

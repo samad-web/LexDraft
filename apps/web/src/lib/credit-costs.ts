@@ -5,6 +5,7 @@ export const CREDIT_COSTS = {
   matter_chat: 0.5,
   diary_assistant: 0.5,
   document_ask: 0.5,
+  handwriting_read: 0.5,  // per handwritten page read (features/handwritten-notes.md)
   extract: 0.5,
   title_report: 0.5,
   check_missing: 1,

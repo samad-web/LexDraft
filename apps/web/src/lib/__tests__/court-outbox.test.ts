@@ -61,6 +61,16 @@ describe('court-mode-outbox: kept on the phone, sent later', () => {
     expect(second.calls[0]!.key).toBe(first.calls[1]!.key);
   });
 
+  it('session ran out (401): the item keeps waiting for the next sign-in, not "failed"', async () => {
+    await enqueue(store, { kind: 'note', caseId: 'A', body: 'written in court' });
+    expect(await flush(store, client(() => httpError(401, 'Invalid or expired token')).c)).toBe(0);
+    const [item] = await listOutbox(store);
+    expect(item).toMatchObject({ state: 'waiting' });
+    const after = client();
+    expect(await flush(store, after.c)).toBe(1);
+    expect(after.calls[0]!.path).toBe('/api/case-notes');
+  });
+
   it('a refused item is kept as "failed" with the reason, never dropped; Try again / Delete work', async () => {
     await enqueue(store, { kind: 'note', caseId: 'A', body: 'x' });
     await flush(store, client(() => httpError(403, 'Your role cannot add notes')).c);

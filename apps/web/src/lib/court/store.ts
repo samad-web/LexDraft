@@ -59,6 +59,20 @@ export async function usage(store: CourtStore): Promise<number> {
   return (await store.listBlobs()).reduce((n, b) => n + b.size, 0);
 }
 
+/** The session ran out (not a sign-out): keep only what the advocate wrote and
+ *  hasn't sent (outbox, AI requests, their photos) plus settings, so it goes
+ *  out when the same person signs in again. Saved cases and files are removed.
+ *  Another person signing in still starts empty (ensureOwner). */
+export async function keepOnlyUnsent(store: CourtStore): Promise<void> {
+  const all = await store.list();
+  const keep = (k: string) => k === 'outbox' || k === 'ai-request' || k === 'setting';
+  await store.remove(all.filter((r) => !keep(r.kind)).map((r) => r.key));
+  const photoIds = new Set(all.filter((r) => r.kind === 'outbox').map((r) => (r.value as { op?: { kind?: string; blobId?: string } }).op)
+    .filter((op) => op?.kind === 'file' && op.blobId).map((op) => op!.blobId!));
+  const blobs = await store.listBlobs();
+  await store.removeBlobs(blobs.filter((b) => !photoIds.has(b.id)).map((b) => b.id));
+}
+
 /** One person's data per phone: a different user signing in starts empty. */
 export async function ensureOwner(store: CourtStore, userId: string): Promise<void> {
   const owner = await store.get<string>(OWNER_KEY);
@@ -106,7 +120,9 @@ export function initCourtStore(): void {
   if (started) return;
   started = true;
   useAuthStore.subscribe((s, prev) => {
-    if (prev.token && !s.token) void getStore().then((st) => st?.clearAll());
+    if (prev.token && !s.token) {
+      void getStore().then((st) => st && (s.endedBy === 'expired' ? keepOnlyUnsent(st) : st.clearAll()));
+    }
     if (s.user?.id && s.user.id !== prev.user?.id) void getStore().then((st) => st && ensureOwner(st, s.user!.id));
   });
   const user = useAuthStore.getState().user;

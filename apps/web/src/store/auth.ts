@@ -26,7 +26,14 @@ interface AuthState {
   refreshUser: (user: User) => void;
   startImpersonation: (target: User, token: string, actAs: ActAs) => void;
   endImpersonation: () => void;
-  clear: () => void;
+  /** court-mode-store: 'expired' = the server ended the session (401, plan
+   *  lapsed): unsent offline work is kept for the same person's next sign-in.
+   *  Anything else (sign-out, account turned off) deletes everything. */
+  clear: (reason?: 'expired') => void;
+  /** Why the last session ended (read by the Court Mode store). */
+  endedBy: 'expired' | null;
+  /** session-renew: a fresh token for the same session (keeps user + impersonation state). */
+  renewToken: (token: string) => void;
 }
 
 /** Decode a JWT payload without verification - for surfacing the actAs claim to the UI. */
@@ -51,7 +58,9 @@ export const useAuthStore = create<AuthState>()(
       token: null,
       actAs: null,
       previousSession: null,
-      setSession: (user, token) => set({ user, token, actAs: decodeActAs(token), previousSession: null }),
+      endedBy: null,
+      setSession: (user, token) => set({ user, token, actAs: decodeActAs(token), previousSession: null, endedBy: null }),
+      renewToken: (token) => set((state) => (state.token ? { ...state, token } : state)),
       refreshUser: (user) => set((state) => state.user ? { ...state, user } : state),
       startImpersonation: (target, token, actAs) => {
         const current = get();
@@ -65,7 +74,7 @@ export const useAuthStore = create<AuthState>()(
         if (prior) set({ user: prior.user, token: prior.token, actAs: null, previousSession: null });
         else set({ actAs: null, previousSession: null });
       },
-      clear: () => set({ user: null, token: null, actAs: null, previousSession: null }),
+      clear: (reason) => set({ user: null, token: null, actAs: null, previousSession: null, endedBy: reason ?? null }),
     }),
     { name: 'lexdraft-auth' },
   ),

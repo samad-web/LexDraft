@@ -27,7 +27,7 @@ export const apiClient = axios.create({
 });
 
 // AI calls change the credit balance: refresh the meter after each one.
-const AI_PATHS = /\/(drafting|research|matter-chat|matter-intel|mock-arguments|reviews?|diary-assistant|title-reports|firm-formats|credits)\b/;
+const AI_PATHS = /\/(drafting|handwriting|research|matter-chat|matter-intel|mock-arguments|reviews?|diary-assistant|title-reports|firm-formats|credits)\b/;
 
 // court-mode-connectivity: a read still waiting after 5 s means the signal is
 // lagging, so check the connection (AI calls are slow by nature: never counted).
@@ -77,7 +77,9 @@ apiClient.interceptors.response.use(
     ]);
 
     if (status === 401) {
-      useAuthStore.getState().clear();
+      // court-mode-store: a session that ran out keeps unsent offline work for
+      // the next sign-in; an account the firm turned off deletes everything.
+      useAuthStore.getState().clear(code === 'account_inactive' ? undefined : 'expired');
       // phase3: an account the firm turned off says so on the sign-in page.
       if (code === 'account_inactive' && typeof window !== 'undefined' && !window.location.pathname.startsWith('/auth')) {
         window.location.assign('/auth?reason=account_inactive');
@@ -94,7 +96,7 @@ apiClient.interceptors.response.use(
     } else if (status === 402 && INACTIVE_PLAN_CODES.has(code)) {
       // Plan inactive (cancelled / past due / past renews_at). Forced logout
       // with a reason on the next URL so the login page can show a banner.
-      useAuthStore.getState().clear();
+      useAuthStore.getState().clear('expired');
       if (typeof window !== 'undefined' && !window.location.pathname.startsWith('/auth')) {
         window.location.assign(`/auth?reason=${encodeURIComponent(code || 'plan_inactive')}`);
       }

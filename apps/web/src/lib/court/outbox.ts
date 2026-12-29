@@ -71,7 +71,8 @@ export async function discard(store: CourtStore, item: OutboxItem): Promise<void
 /** Retryable = keep it waiting (no signal, server busy, still running). */
 function retryable(err: unknown): boolean {
   const status = (err as { response?: { status?: number } })?.response?.status;
-  return !status || status >= 500 || status === 408 || status === 409 || status === 429;
+  // 401: the session ran out. The item waits for the next sign-in (court-mode-store).
+  return !status || status >= 500 || status === 401 || status === 408 || status === 409 || status === 429;
 }
 function reason(err: unknown): string {
   const e = err as { response?: { data?: { error?: string } }; message?: string };
