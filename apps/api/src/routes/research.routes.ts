@@ -1,5 +1,7 @@
-import { Router, type Response } from 'express';
+import crypto from 'node:crypto';
+import { Router, type Request, type Response } from 'express';
 import { z } from 'zod';
+import { createIdempotency, pgIdempotencyStore } from '../middleware/idempotency';
 import { researchService } from '../services/research.service';
 import { requireFeature } from '../services/permissions.service';
 import { firmIdForUser } from '../services/tenant';
@@ -27,6 +29,23 @@ function respondQuotaExceeded(res: Response, status: QuotaStatus): Response {
 
 export const researchRouter: Router = Router();
 
+/**
+ * A question sent again (the signal dropped, the page retried) with the same
+ * `Idempotency-Key` header is answered once and charged once: a retry while
+ * the first still runs gets 409 request_in_progress, one after it gets the
+ * same answer back free. An answer that did not reach the advocate is
+ * forgotten (its charge was given back), so the retry runs and is charged
+ * then. The key is tied to the question: the same key for another question
+ * is a new request. No header: as before.
+ */
+const questionScope = (req: Request): string => {
+  const q = typeof req.query['q'] === 'string' ? req.query['q'] : '';
+  return `research:${crypto.createHash('sha256').update(q).digest('hex').slice(0, 24)}`;
+};
+export const researchIdempotency = createIdempotency(pgIdempotencyStore, {
+  methods: ['GET'], scope: questionScope, forgetUndelivered: true,
+});
+
 // Whether Ask Lex.AI can answer here, so the screen can lead with statute
 // search instead of a question box that only replies 'not configured'.
 researchRouter.get('/status', requireFeature('research.basic'), async (_req, res, next) => {
@@ -37,7 +56,7 @@ researchRouter.get('/status', requireFeature('research.basic'), async (_req, res
   }
 });
 
-researchRouter.get('/', requireFeature('research.basic'), async (req, res, next) => {
+researchRouter.get('/', requireFeature('research.basic'), researchIdempotency, async (req, res, next) => {
   // Before any await: notices the advocate leaving (closed tab, gateway timeout).
   const client = watchClient(res);
   try {

@@ -263,6 +263,100 @@ describe('GET /research (2 credits, not saved)', () => {
   });
 });
 
+describe('GET /research with an Idempotency-Key (a retried question is charged once)', () => {
+  const Q = '/research?q=bail%20rule';
+  const KEY = 'research-0b9c5c1e-6d1f-4c3a-9f1e-2a7b8c9d0e1f';
+  const ask = async (path: string, key?: string) => {
+    const res = await fetch(`${base}${path}`, key ? { headers: { 'Idempotency-Key': key } } : {});
+    const out = { status: res.status, text: await res.text(), replay: res.headers.get('Idempotent-Replay') };
+    await sleep(150);
+    return out;
+  };
+  const hangUp = (path: string, key: string, ms: number) => new Promise<void>((done) => {
+    const url = new URL(`${base}${path}`);
+    const rq = http.request({ hostname: url.hostname, port: url.port, path: `${url.pathname}${url.search}`, method: 'GET',
+      headers: { 'Idempotency-Key': key } }, (rs) => { rs.on('data', () => undefined); rs.on('error', () => done()); rs.on('close', () => done()); });
+    rq.on('error', () => done());
+    rq.end();
+    setTimeout(() => { rq.destroy(); done(); }, ms);
+  });
+
+  it('the same question sent again with the same key: answered once, charged once, the same answer back', async () => {
+    ai.complete = async () => llm('Bail is the rule [S1].');
+    const first = await ask(Q, KEY);
+    const retry = await ask(Q, KEY);
+    expect(first.status).toBe(200);
+    expect(retry.status).toBe(200);
+    expect(retry.replay).toBe('true');
+    expect(JSON.parse(retry.text)).toEqual(JSON.parse(first.text));
+    expect(ai.finished).toBe(1);
+    expect(await netCharged()).toBe(2);
+    expect(await count('spend')).toBe(1);
+  });
+
+  it('control: without a key, asking twice is two answers and two charges (as before)', async () => {
+    ai.complete = async () => llm('Bail is the rule [S1].');
+    await ask(Q);
+    await ask(Q);
+    expect(ai.finished).toBe(2);
+    expect(await netCharged()).toBe(4);
+  });
+
+  it('the same key for another question is a new request (charged)', async () => {
+    ai.complete = async () => llm('Bail is the rule [S1].');
+    await ask(Q, KEY);
+    await ask('/research?q=anticipatory%20bail', KEY);
+    expect(ai.finished).toBe(2);
+    expect(await netCharged()).toBe(4);
+  });
+
+  it('a retry while the first is still running is told to wait (409), not charged', async () => {
+    const g = gate<Llm>();
+    ai.complete = () => g.promise;
+    const first = fetch(`${base}${Q}`, { headers: { 'Idempotency-Key': KEY } });
+    await sleep(250);
+    const retry = await ask(Q, KEY);
+    expect(retry.status).toBe(409);
+    expect(JSON.parse(retry.text)).toMatchObject({ error: 'request_in_progress' });
+    g.resolve(llm('Bail is the rule [S1].'));
+    expect((await first).status).toBe(200);
+    await handlerDone();
+    expect(await count('spend')).toBe(1);
+    expect(await netCharged()).toBe(2);
+  });
+
+  it('the first try never arrived (hang-up, refunded): the retry runs and is charged once', async () => {
+    const g = gate<Llm>();
+    ai.complete = () => g.promise;
+    await hangUp(Q, KEY, 150);
+    await sleep(300);
+    g.resolve(llm('Bail is the rule [S1].'));
+    await handlerDone();
+    expect(await netCharged()).toBe(0); // the lost answer was given back
+    ai.complete = async () => llm('Bail is the rule [S1].');
+    const retry = await ask(Q, KEY);
+    expect(retry.status).toBe(200);
+    expect(retry.replay).toBeNull(); // a fresh answer, not the refunded one
+    expect(await netCharged()).toBe(2);
+    expect(await balance()).toBe(48);
+  });
+
+  it('a failed first try (the AI call threw, nothing kept) frees the key: the retry is answered and charged once', async () => {
+    ai.complete = boom;
+    expect((await ask(Q, KEY)).status).toBeGreaterThanOrEqual(500);
+    ai.complete = async () => llm('Bail is the rule [S1].');
+    expect((await ask(Q, KEY)).status).toBe(200);
+    expect(await netCharged()).toBe(2);
+  });
+
+  it('a malformed key is refused before anything runs', async () => {
+    ai.complete = async () => llm('Bail is the rule [S1].');
+    expect((await ask(Q, 'bad key!')).status).toBe(400);
+    expect(ai.finished).toBe(0);
+    expect(await netCharged()).toBe(0);
+  });
+});
+
 describe('POST /drafting/review (draft review, 1 credit, not saved)', () => {
   const PARAS = { docType: 'Legal notice', paragraphs: ['1. Facts here.', '2. PRAYER: grant relief.'] };
   refundSuite({
