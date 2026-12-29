@@ -107,7 +107,7 @@ on('get', '/lead-list', (req) => pipeline.listLeads(LeadListQuery.parse(req.quer
 on('get', '/leads', (req) => pipeline.searchLeads(z.string().max(100).catch('').parse(req.query.q), Number(req.query.limit) || 50));
 on('post', '/leads', async (req) => {
   const lead = await pipeline.createLead(LeadInput.parse(req.body) as never, req.user!.id);
-  await audit(req, 'sales.lead.create', lead.id);
+  await audit(req, 'sales.lead.create', lead.id, { name: lead.name });
   return lead;
 });
 on('get', '/leads/:id', (req) => pipeline.leadDetail(idOf(req)));

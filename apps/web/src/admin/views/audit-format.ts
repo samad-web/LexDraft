@@ -174,7 +174,13 @@ export function auditPayloadLines(payload: Record<string, unknown> | null | unde
     for (const [k, v] of Object.entries(obj)) {
       const key = prefix ? `${prefix} › ${capitalise(words(k))}` : capitalise(words(k));
       if (v && typeof v === 'object' && !Array.isArray(v) && depth < 2) walk(v as Record<string, unknown>, key, depth + 1);
-      else out.push({ key, value: formatValue(v), isId: /(^id$|Id$|_id$)/.test(k) });
+      else {
+        // A stage key ("DEMO_BOOKED") reads as words ("Demo booked").
+        const value = /^(stage|from|to)$/i.test(k) && typeof v === 'string' && /^[A-Z][A-Z_]*$/.test(v)
+          ? capitalise(v.toLowerCase().replace(/_/g, ' '))
+          : formatValue(v);
+        out.push({ key, value, isId: /(^id$|Id$|_id$)/.test(k) });
+      }
     }
   };
   walk(payload, '', 0);

@@ -33,6 +33,11 @@ describe('auditActionLabel', () => {
 });
 
 describe('auditPayloadLines', () => {
+  it('shows a lead stage key as words', () => {
+    expect(auditPayloadLines({ stage: 'DEMO_BOOKED' })).toEqual([{ key: 'Stage', value: 'Demo booked' }]);
+    expect(auditPayloadLines({ stage: 'CONTACTED' })).toEqual([{ key: 'Stage', value: 'Contacted' }]);
+    expect(auditPayloadLines({ name: 'ABC LAW' })).toEqual([{ key: 'Name', value: 'ABC LAW' }]);
+  });
   it('turns JSON into "Key: value" lines, nested keys flattened, ids last', () => {
     const lines = auditPayloadLines({ userId: 'u-1', mode: 'new', credits: 100000, plan: { tier: 'Advocate', endsAt: null }, paid: false, tags: ['a', 'b'] });
     expect(lines).toEqual([

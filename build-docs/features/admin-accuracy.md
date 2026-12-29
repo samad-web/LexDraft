@@ -106,3 +106,9 @@ Firm page → **Internal / test account: left out of all dashboard numbers** (`P
 - **Credit history "When"**: the day on one line, the time under it (as in Payments), full date and time on hover.
 - **Members table**: the full name / email shows on hover over the whole cell, not only the cut-off text.
 - **Call list note** (Overview) in two short lines: "Newest first · Showing 5 of 8 · 3 of 8 not contacted by a person yet (…)", then "Lead response time: … median to the first call or message · …% within 24 h …". Why the bucket differs, when it does, is a third, smaller line.
+
+### Fix round 4, polish (after page check round 4)
+- "Lead added" audit rows save the lead's name, so they stay readable after the lead is deleted.
+- Audit details show a lead stage as words ("Demo booked"), not the stored key (`DEMO_BOOKED`).
+- Credit history numbers use tabular figures, not monospace.
+- Final check results: data 720/720 exact; pages about 99.5% with 0 console errors, 0 failed requests, no sideways scroll in 135 views.

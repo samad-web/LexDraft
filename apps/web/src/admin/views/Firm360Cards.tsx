@@ -113,7 +113,7 @@ export function FirmLedgerCard({ firmId }: { firmId: string }) {
                     <td className="body-sm firm-when" title={when(r.createdAt)}>{dayOnly(r.createdAt)}<span className="firm-when-time">{timeOnly(r.createdAt)}</span></td>
                     <td>{r.userName ?? '—'}</td>
                     <td>{r.action.replace(/_/g, ' ')}{r.kind === 'refund' ? ' (refund)' : ''}</td>
-                    <td className="mono tabular" style={{ textAlign: 'right' }}>{r.credits}</td>
+                    <td className="tabular" style={{ textAlign: 'right' }}>{r.credits}</td>
                   </tr>
                 ))}
               </tbody>
