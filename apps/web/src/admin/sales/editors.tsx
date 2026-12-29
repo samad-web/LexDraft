@@ -1,5 +1,6 @@
 import type { FlowAction, SalesCondition, SalesMeta, SalesTemplate } from '@lexdraft/types';
 import { blankAction, conditionFor, opsFor, valueLabel, withOp } from './describe';
+import { OnOffSwitch } from './OnOffSwitch';
 
 // Condition and action editors shared by the automation editor and the flow editor.
 
@@ -189,11 +190,8 @@ function ActionFields({ meta, templates, action: a, onChange }: { meta: SalesMet
 }
 
 /** On / off switch used on rule and flow cards. */
-export function Switch({ on, label, disabled, onToggle }: { on: boolean; label: string; disabled?: boolean; onToggle: () => void }) {
-  return (
-    <button type="button" role="switch" aria-checked={on} aria-label={label} disabled={disabled} onClick={onToggle} className="btn btn-sm"
-      style={{ minWidth: 64, background: on ? 'var(--text-primary)' : undefined, color: on ? 'var(--bg-surface)' : undefined }}>
-      {on ? 'On' : 'Off'}
-    </button>
-  );
+/** On/off switch with its state written next to it (see OnOffSwitch). Pass
+ *  `name` for an accessible "Switch on <name>" / "Switch off <name>". */
+export function Switch({ on, label, name, disabled, onToggle }: { on: boolean; label?: string; name?: string; disabled?: boolean; onToggle: () => void }) {
+  return <OnOffSwitch on={on} name={name} label={label} disabled={disabled} onToggle={onToggle} />;
 }

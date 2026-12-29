@@ -17,7 +17,7 @@ import type {
 
 export const adminKeys = {
   stats: ['admin', 'stats'] as const,
-  aiUsage: (days: number) => ['admin', 'ai-usage', days] as const,
+  aiUsage: (range: number | 'month') => ['admin', 'ai-usage', range] as const,
   composeQuality: (days: number) => ['admin', 'compose-quality', days] as const,
   firms: ['admin', 'firms'] as const,
   firm: (id: string) => ['admin', 'firm', id] as const,
@@ -54,8 +54,17 @@ export function useRevokeSuperadmin() {
 export const usePlatformStats = () =>
   useQuery({ queryKey: adminKeys.stats, queryFn: adminApi.stats });
 
-export const useAiUsage = (days: number) =>
-  useQuery({ queryKey: adminKeys.aiUsage(days), queryFn: () => adminApi.aiUsage(days) });
+/** `range`: last N days, or 'month' = this UTC month so far (same window as the AI spend card). */
+export const useAiUsage = (range: number | 'month') =>
+  useQuery({
+    queryKey: adminKeys.aiUsage(range),
+    queryFn: () => (range === 'month' ? adminApi.aiUsageFrom(monthStartUtcIso()) : adminApi.aiUsage(range)),
+  });
+
+/** First instant of the current UTC month, ISO (Anthropic bills by UTC month). */
+export function monthStartUtcIso(now = new Date()): string {
+  return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1)).toISOString();
+}
 
 export const useComposeQuality = (days: number) =>
   useQuery({ queryKey: adminKeys.composeQuality(days), queryFn: () => adminApi.composeQuality(days) });

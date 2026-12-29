@@ -38,6 +38,9 @@ export const adminApi = {
   // ---- AI token usage ---------------------------------------------------
   aiUsage: (days?: number) =>
     api.get<AdminAiUsageResponse>('/admin/ai-usage', days ? { days } : {}),
+  /** From an ISO instant to now (the page's "This month"). */
+  aiUsageFrom: (from: string) =>
+    api.get<AdminAiUsageResponse>('/admin/ai-usage', { from }),
   composeQuality: (days?: number) =>
     api.get<AdminComposeQualityResponse>('/admin/compose-quality', days ? { days } : {}),
 

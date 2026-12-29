@@ -1,0 +1,69 @@
+/* Admin UX review (2026-12-29): on/off switch, WhatsApp templates list.
+   Tokens only, black and white. */
+
+/* ---------- On/off switch (OnOffSwitch.tsx) ---------- */
+.onoff {
+  display: inline-flex; align-items: center; gap: 8px;
+  min-height: 32px; padding: 4px 10px 4px 6px;
+  border: 1px solid var(--border-default); border-radius: 999px;
+  background: var(--bg-surface); color: var(--text-primary);
+  font: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+  white-space: nowrap; flex-shrink: 0;
+}
+.onoff:hover:not(:disabled) { border-color: var(--border-strong); }
+.onoff:focus-visible { outline: 2px solid var(--text-primary); outline-offset: 2px; }
+.onoff:disabled { opacity: 0.5; cursor: not-allowed; }
+.onoff-track {
+  position: relative; width: 34px; height: 20px; border-radius: 999px;
+  background: var(--bg-surface-2); border: 1px solid var(--border-strong);
+  transition: background 140ms ease, border-color 140ms ease;
+}
+.onoff-knob {
+  position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%;
+  background: var(--text-tertiary, var(--text-secondary));
+  transition: transform 140ms ease, background 140ms ease;
+}
+.onoff.is-on .onoff-track { background: var(--text-primary); border-color: var(--text-primary); }
+.onoff.is-on .onoff-knob { transform: translateX(14px); background: var(--bg-surface); }
+.onoff-text { min-width: 22px; text-align: left; }
+.onoff:not(.is-on) .onoff-text { color: var(--text-secondary); font-weight: 500; }
+@media (prefers-reduced-motion: reduce) { .onoff-track, .onoff-knob { transition: none; } }
+@media (max-width: 640px) { .onoff { min-height: 40px; } }
+
+/* ---------- WhatsApp templates list (SalesTemplatesView.tsx) ---------- */
+.tpl-tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.tpl-tools .tpl-search { flex: 1 1 260px; min-width: 0; }
+.tpl-tools .tpl-select { flex: 0 0 180px; }
+.tpl-tools-foot { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; font-size: 12.5px; color: var(--text-tertiary); }
+.tpl-tools-foot .btn { margin-left: auto; }
+.tpl-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.tpl-card { padding: 10px 14px !important; }
+.tpl-card.is-off { opacity: 0.72; }
+.tpl-head { display: flex; gap: 8px 10px; align-items: center; flex-wrap: wrap; }
+.tpl-title { flex: 1 1 280px; min-width: 0; margin: 0; font-size: 14px; font-weight: 600; line-height: 1.35; }
+.tpl-title .tpl-key { font-weight: 400; font-size: 12px; color: var(--text-tertiary); }
+.tpl-badges { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.tpl-actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.tpl-preview {
+  display: flex; gap: 8px; align-items: baseline; width: 100%; margin-top: 6px; padding: 0;
+  border: 0; background: none; font: inherit; text-align: left; cursor: pointer; color: inherit;
+}
+.tpl-preview-text {
+  flex: 1; min-width: 0; font-size: 13px; color: var(--text-secondary);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.tpl-preview-more { flex-shrink: 0; font-size: 12px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.tpl-body { white-space: pre-wrap; font-size: 13px; margin: 8px 0 0; line-height: 1.5; }
+.tpl-meta { font-size: 11.5px; color: var(--text-tertiary); margin: 6px 0 0; }
+@media (max-width: 640px) {
+  .tpl-tools .tpl-select { flex: 1 1 calc(50% - 4px); }
+  .tpl-actions { width: 100%; }
+  .tpl-title { flex-basis: 100%; }
+}
+
+/* Flow and rule cards: on a phone the name gets the full width, the switch
+   and buttons go on the next line. */
+@media (max-width: 640px) {
+  .sales-card-head { flex-wrap: wrap; align-items: center !important; }
+  .sales-card-head > :first-child { flex: 1 1 100% !important; }
+}

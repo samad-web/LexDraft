@@ -1,5 +1,5 @@
-import { useRef, useState } from 'react';
-import { Skeleton } from '@lexdraft/ui';
+import { useMemo, useRef, useState } from 'react';
+import { Select, Skeleton } from '@lexdraft/ui';
 import type { SalesMeta, SalesSettings, SalesTemplate, SalesTemplateInput } from '@lexdraft/types';
 import { Modal } from '@/components/Modal';
 import { useConfirm } from '@/components/ConfirmDialog';
@@ -7,11 +7,18 @@ import { useUIStore } from '@/store/ui';
 import {
   errorText, isNotFound, salesApi, salesKeys, useSalesMeta, useSalesMutation, useSalesSettings, useSalesTemplates, useWasiTemplates,
 } from '../../sales-queries';
-import { META_APPROVAL_LABEL, fmtDateTime, metaApproval } from '../../sales/describe';
+import { META_APPROVAL_LABEL, metaApproval } from '../../sales/describe';
 import { Switch } from '../../sales/editors';
 import { SalesHeader } from '../../sales/SalesHeader';
+import {
+  CATEGORY_LABEL, EMPTY_TEMPLATE_FILTER, filterTemplates, templateCategory, templatePreview,
+  type TemplateCategoryFilter, type TemplateFilter, type TemplateStatusFilter,
+} from '../../sales/template-filter';
+import { fmtAdminDateTime } from '../../dates';
+import '../../sales/sales-ux.css';
 
-// WhatsApp message templates, and the send settings (test mode / live, webhook).
+// WhatsApp templates: the send settings (test mode / live, webhook), then the
+// templates with search, filters and collapsed cards (admin UX review 2026-12-29).
 
 export default function SalesTemplatesView() {
   const meta = useSalesMeta();
@@ -20,46 +27,140 @@ export default function SalesTemplatesView() {
   const [testing, setTesting] = useState<SalesTemplate | null>(null);
   // The Wasi list says which linked templates Meta has approved.
   const wasi = useWasiTemplates(true);
+  const [filter, setFilter] = useState<TemplateFilter>(EMPTY_TEMPLATE_FILTER);
+  const [open, setOpen] = useState<ReadonlySet<string>>(() => new Set());
+  const all = templates.data ?? [];
+  const shown = useMemo(() => filterTemplates(all, filter, wasi.data), [all, filter, wasi.data]);
+  const filtered = filter.q.trim() !== '' || filter.category !== '' || filter.status !== '';
+  const allOpen = shown.length > 0 && shown.every((t) => open.has(t.id));
+  const toggleOne = (id: string) => setOpen((prev) => {
+    const next = new Set(prev);
+    if (next.has(id)) next.delete(id); else next.add(id);
+    return next;
+  });
 
   return (
     <div className="col" style={{ gap: 20 }}>
-      <SalesHeader title="Templates & settings"
-        intro="Messages that rules and flows send. Inside 24 hours of the customer’s last message the text below goes out as written. After that, WhatsApp only allows the approved Wasi template linked to it."
+      <SalesHeader title="WhatsApp templates"
+        intro="Messages that rules and flows send. Inside 24 hours of the customer’s last message the text goes out as written. After that, WhatsApp only allows the approved Wasi template linked to it."
         actions={<button type="button" className="btn btn-primary btn-sm" onClick={() => setEditing('new')} disabled={!meta.data}>New template</button>} />
 
       <SettingsCard />
 
-      {templates.isLoading ? (
-        <div className="col">{Array.from({ length: 4 }, (_, i) => <Skeleton key={i} height={90} />)}</div>
-      ) : templates.isError ? (
-        <p role="alert" className="body-sm">{errorText(templates.error, 'Couldn’t load the templates.')}</p>
-      ) : (templates.data ?? []).length === 0 ? (
-        <p className="muted body-sm">No templates yet.</p>
-      ) : (
-        <div className="col stagger" style={{ gap: 10 }}>
-          {templates.data!.map((t) => (
-            <article key={t.id} className="card" style={{ padding: 14, opacity: t.active ? 1 : 0.7 }}>
-              <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
-                <h2 style={{ fontSize: 14, fontWeight: 600, margin: 0, flex: 1 }}>
-                  {t.name} <span className="muted" style={{ fontWeight: 400, fontSize: 12 }}>· {t.key}</span>
-                </h2>
-                <span className="badge">{t.wasiTemplate ? `Wasi: ${t.wasiTemplate}` : 'No Wasi template (24h only)'}</span>
-                <ApprovalBadge template={t} wasi={wasi.data} />
-                {!t.active && <span className="badge">Off</span>}
-                <ApprovalAction template={t} wasi={wasi.data} />
-                <button type="button" className="btn btn-sm" onClick={() => setTesting(t)}>Send test</button>
-                <button type="button" className="btn btn-sm" onClick={() => setEditing(t)}>Edit</button>
-              </div>
-              <p style={{ whiteSpace: 'pre-wrap', fontSize: 13, margin: '8px 0 0' }}>{t.body}</p>
-              <p className="muted" style={{ fontSize: 11, margin: '6px 0 0' }}>Changed {fmtDateTime(t.updatedAt)}</p>
-            </article>
-          ))}
+      <section className="col" style={{ gap: 10 }} aria-labelledby="tpl-list-title">
+        <h2 id="tpl-list-title" style={{ fontSize: 15, fontWeight: 600, margin: 0 }}>Templates</h2>
+        <div className="tpl-tools" role="search">
+          <label htmlFor="tpl-q" className="sr-only">Search templates</label>
+          <input id="tpl-q" className="input tpl-search" type="search" value={filter.q}
+            placeholder="Search name, key or message…"
+            onChange={(e) => setFilter({ ...filter, q: e.target.value })} />
+          <div className="tpl-select">
+            <label htmlFor="tpl-cat" className="sr-only">Category</label>
+            <Select id="tpl-cat" value={filter.category} onChange={(v) => setFilter({ ...filter, category: v as TemplateCategoryFilter })}
+              options={[
+                { value: '', label: 'All categories' },
+                { value: 'MARKETING', label: CATEGORY_LABEL.MARKETING },
+                { value: 'UTILITY', label: CATEGORY_LABEL.UTILITY },
+              ]} />
+          </div>
+          <div className="tpl-select">
+            <label htmlFor="tpl-status" className="sr-only">Status</label>
+            <Select id="tpl-status" value={filter.status} onChange={(v) => setFilter({ ...filter, status: v as TemplateStatusFilter })}
+              options={[
+                { value: '', label: 'Any status' },
+                { value: 'on', label: 'On' },
+                { value: 'off', label: 'Off' },
+                { value: 'approved', label: META_APPROVAL_LABEL.approved },
+                { value: 'pending', label: META_APPROVAL_LABEL.pending },
+                { value: 'not_submitted', label: META_APPROVAL_LABEL.not_submitted },
+                { value: 'rejected', label: META_APPROVAL_LABEL.rejected },
+              ]} />
+          </div>
         </div>
-      )}
+        {all.length > 0 && (
+          <div className="tpl-tools-foot" aria-live="polite">
+            <span>{filtered ? `Showing ${shown.length} of ${all.length}` : `${all.length} template${all.length === 1 ? '' : 's'}`}</span>
+            {filtered && <button type="button" className="btn btn-ghost btn-sm" style={{ marginLeft: 0 }} onClick={() => setFilter(EMPTY_TEMPLATE_FILTER)}>Clear filters</button>}
+            {shown.length > 0 && (
+              <button type="button" className="btn btn-sm" aria-pressed={allOpen}
+                onClick={() => setOpen(allOpen ? new Set() : new Set(shown.map((t) => t.id)))}>
+                {allOpen ? 'Hide all messages' : 'Show all messages'}
+              </button>
+            )}
+          </div>
+        )}
+
+        {templates.isLoading ? (
+          <div className="col">{Array.from({ length: 4 }, (_, i) => <Skeleton key={i} height={64} />)}</div>
+        ) : templates.isError ? (
+          <p role="alert" className="body-sm">{errorText(templates.error, 'Couldn’t load the templates.')}</p>
+        ) : all.length === 0 ? (
+          <p className="muted body-sm">No templates yet.</p>
+        ) : shown.length === 0 ? (
+          <p className="muted body-sm">No template matches. <button type="button" className="btn btn-ghost btn-sm" onClick={() => setFilter(EMPTY_TEMPLATE_FILTER)}>Clear filters</button></p>
+        ) : (
+          <ul className="tpl-list">
+            {shown.map((t) => (
+              <li key={t.id}>
+                <TemplateCard template={t} wasi={wasi.data} open={open.has(t.id)} onToggle={() => toggleOne(t.id)}
+                  onTest={() => setTesting(t)} onEdit={() => setEditing(t)} />
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
 
       {editing && meta.data && <TemplateEditor template={editing === 'new' ? null : editing} meta={meta.data} onClose={() => setEditing(null)} />}
       {testing && <TestSend template={testing} onClose={() => setTesting(null)} />}
     </div>
+  );
+}
+
+/** One template, collapsed to a line by default: name, badges, actions and the message's first line. */
+export function TemplateCard({ template: t, wasi, open, onToggle, onTest, onEdit }: {
+  template: SalesTemplate;
+  wasi: Array<{ name: string; status: string }> | undefined;
+  open: boolean;
+  onToggle: () => void;
+  onTest: () => void;
+  onEdit: () => void;
+}) {
+  const bodyId = `tpl-body-${t.id}`;
+  return (
+    <article className={`card tpl-card${t.active ? '' : ' is-off'}`}>
+      <div className="tpl-head">
+        <h3 className="tpl-title">
+          {t.name} <span className="tpl-key">· {t.key}</span>
+        </h3>
+        <div className="tpl-badges">
+          <span className="badge">{CATEGORY_LABEL[templateCategory(t)]}</span>
+          <span className="badge" title={t.wasiTemplate ? `Linked Wasi template: ${t.wasiTemplate}` : 'Sent only within 24 hours of the customer’s last message'}>
+            {t.wasiTemplate ? 'Wasi linked' : 'No Wasi (24h only)'}
+          </span>
+          <ApprovalBadge template={t} wasi={wasi} />
+          {!t.active && <span className="badge" title="Rules and flows skip this template">Off</span>}
+        </div>
+        <div className="tpl-actions">
+          <ApprovalAction template={t} wasi={wasi} />
+          <button type="button" className="btn btn-sm" onClick={onTest}>Send test</button>
+          <button type="button" className="btn btn-sm" onClick={onEdit}>Edit</button>
+        </div>
+      </div>
+      <button type="button" className="tpl-preview" aria-expanded={open} aria-controls={bodyId} onClick={onToggle}>
+        {!open && <span className="tpl-preview-text">{templatePreview(t.body)}</span>}
+        <span className="tpl-preview-more">{open ? 'Hide message' : 'Show message'}</span>
+      </button>
+      {open && (
+        <div id={bodyId}>
+          <p className="tpl-body">{t.body}</p>
+          {t.footer && <p className="tpl-meta">Footer: {t.footer}</p>}
+          {(t.buttons ?? []).length > 0 && <p className="tpl-meta">Buttons: {t.buttons!.map((b) => b.text).join(' · ')}</p>}
+          <p className="tpl-meta">
+            {t.wasiTemplate ? `Wasi template: ${t.wasiTemplate} · ` : ''}Changed {fmtAdminDateTime(t.updatedAt)}
+          </p>
+        </div>
+      )}
+    </article>
   );
 }
 
@@ -120,17 +221,17 @@ function SettingsCard() {
   const live = s.sendMode === 'live';
 
   return (
-    <section className="card" style={{ padding: 16 }} aria-label="Settings">
-      <h2 style={{ fontSize: 15, fontWeight: 600, margin: '0 0 10px' }}>Settings</h2>
+    <section className="card" style={{ padding: 16 }} aria-labelledby="tpl-settings-title">
+      <h2 id="tpl-settings-title" style={{ fontSize: 15, fontWeight: 600, margin: '0 0 10px' }}>Sending settings</h2>
       <div style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
         <div style={{ flex: 1, minWidth: 240 }}>
           <div style={{ fontSize: 14, fontWeight: 600 }}>{live ? 'Live: messages are sent on WhatsApp' : 'Test mode: messages are saved, not sent'}</div>
           <div className="muted" style={{ fontSize: 12 }}>
-            {live ? `Live since ${fmtDateTime(s.liveSince)}${s.liveBy ? ` (by ${s.liveBy})` : ''}.` : 'Send one test message below before going live.'}
+            {live ? `Live since ${fmtAdminDateTime(s.liveSince)}${s.liveBy ? ` (by ${s.liveBy})` : ''}.` : 'Send one test message from a template below before going live.'}
           </div>
         </div>
-        <button type="button" role="switch" aria-checked={live} aria-label="Send WhatsApp messages for real" className="btn btn-sm" disabled={save.isPending}
-          style={{ background: live ? 'var(--text-primary)' : undefined, color: live ? 'var(--bg-surface)' : undefined }}
+        {/* The state is the line on the left; the button says what it does. */}
+        <button type="button" className={live ? 'btn btn-sm' : 'btn btn-primary btn-sm'} disabled={save.isPending}
           onClick={async () => {
             setError(null);
             const next = live ? 'simulated' : 'live';
@@ -139,7 +240,7 @@ function SettingsCard() {
               : { title: 'Back to test mode?', message: 'Messages will be saved but not sent until you go live again.', confirmLabel: 'Test mode' });
             if (ok) save.mutate(next, { onError: (err) => setError(errorText(err, 'Couldn’t change the mode')) });
           }}>
-          {live ? 'Live' : 'Test mode'}
+          {live ? 'Back to test mode' : 'Go live'}
         </button>
       </div>
       {error && <p role="alert" className="body-sm" style={{ margin: '8px 0 0', fontWeight: 600 }}>{error}</p>}
@@ -256,7 +357,7 @@ function TemplateEditor({ template, meta, onClose }: { template: SalesTemplate |
         </div>
 
         <div style={{ display: 'flex', gap: 10, alignItems: 'center', fontSize: 13 }}>
-          <Switch on={f.active !== false} label="Template on or off" onToggle={() => setF({ ...f, active: f.active === false })} />
+          <Switch on={f.active !== false} name="this template" onToggle={() => setF({ ...f, active: f.active === false })} />
           {f.active === false ? 'Off: rules and flows skip it' : 'On'}
         </div>
         {error && <p role="alert" className="body-sm" style={{ margin: 0, fontWeight: 600 }}>{error}</p>}

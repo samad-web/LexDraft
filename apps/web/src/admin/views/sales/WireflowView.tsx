@@ -70,8 +70,13 @@ export default function WireflowView() {
       {loading ? <Skeleton height={640} />
         : error || !meta.data ? <p role="alert" className="body-sm">{errorText(error, 'Couldn’t load the wireflow.')}</p>
         : (
-          <div style={{ display: 'grid', gridTemplateColumns: 'minmax(220px, 270px) minmax(0, 1fr)', gap: 14, alignItems: 'start' }}>
-            <nav className="card col" aria-label="Flows and rules" style={{ padding: 10, gap: 14, position: 'sticky', top: 12, maxHeight: 'calc(100vh - 40px)', overflowY: 'auto' }}>
+          // Two columns on a computer; on a phone the list sits above the
+          // editor (it was squeezed to ~70 px and the page scrolled sideways).
+          <div className="wf-layout">
+            <p className="wf-phone-note" role="note">
+              <Icon name="monitor" size={14} /> Drawing flows works best on a computer. On a phone you can read each flow and rule, and switch it on or off.
+            </p>
+            <nav className="card col wf-list" aria-label="Flows and rules">
               <ListSection title="WhatsApp flows" addLabel="New flow" onAdd={async () => { if (await leaveOk()) setAddingFlow(true); }}>
                 {flowList.length === 0 && <p className="muted" style={{ fontSize: 12, margin: '0 10px' }}>No flows yet.</p>}
                 {flowList.map((f) => (
@@ -148,7 +153,7 @@ function ListItem({ current, on, name, line, icon, onClick }: {
         <span style={{ fontSize: 13, fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{name}</span>
         <span className="muted" style={{ fontSize: 11, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{line}</span>
       </span>
-      <span className="wf-pill" style={on ? { background: 'var(--text-primary)', color: 'var(--bg-surface)', borderColor: 'var(--text-primary)' } : undefined}>{on ? 'ON' : 'OFF'}</span>
+      <span className="wf-pill" style={on ? { background: 'var(--text-primary)', color: 'var(--bg-surface)', borderColor: 'var(--text-primary)' } : undefined}>{on ? 'On' : 'Off'}</span>
     </button>
   );
 }

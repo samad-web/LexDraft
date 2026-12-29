@@ -21,6 +21,7 @@ import { composeOutcomesService } from '../services/compose-outcomes.service';
 import { templatesService } from '../services/templates.service';
 import { impersonationService } from '../services/impersonation.service';
 import { auditService } from '../services/audit.service';
+import { auditNamesService } from '../services/audit-names.service';
 import { mfaService } from '../services/mfa.service';
 import { creditService } from '../services/credit.service';
 import { analyticsRefreshService } from '../services/analytics-refresh.service';
@@ -56,16 +57,27 @@ adminRouter.get('/stats', async (_req, res, next) => {
 
 // Optional ?days=7|30|90 (default 30) controls the window. We accept a bounded
 // day-count rather than free-form dates so the dashboard can't request an
-// unboundedly expensive scan.
+// unboundedly expensive scan. ?from= (at most a year back) is the page's
+// "This month": the UTC month start, the same window as the AI spend card,
+// so both totals show the same number.
 const AiUsageQuery = z.object({
   days: z.coerce.number().int().min(1).max(365).optional(),
+  from: z.string().datetime().optional(),
 });
+
+/** [start, now) for an AI usage query: `from` (clamped to the last year) or the last `days`. */
+function aiUsageWindow(q: { days?: number; from?: string }): { start: Date; end: Date } {
+  const end = new Date();
+  if (q.from) {
+    const yearAgo = end.getTime() - 365 * 24 * 60 * 60 * 1000;
+    return { start: new Date(Math.min(end.getTime(), Math.max(yearAgo, new Date(q.from).getTime()))), end };
+  }
+  return { start: new Date(end.getTime() - (q.days ?? 30) * 24 * 60 * 60 * 1000), end };
+}
 
 adminRouter.get('/ai-usage', async (req, res, next) => {
   try {
-    const { days } = AiUsageQuery.parse(req.query);
-    const end = new Date();
-    const start = new Date(end.getTime() - (days ?? 30) * 24 * 60 * 60 * 1000);
+    const { start, end } = aiUsageWindow(AiUsageQuery.parse(req.query));
     res.json(await aiUsageReportService.report(start, end));
   } catch (err) {
     next(err);
@@ -76,8 +88,7 @@ adminRouter.get('/ai-usage', async (req, res, next) => {
 adminRouter.get('/ai-usage/users', async (req, res, next) => {
   try {
     const q = AiUsageQuery.extend({ firmId: z.string().uuid().optional() }).parse(req.query);
-    const end = new Date();
-    const start = new Date(end.getTime() - (q.days ?? 30) * 24 * 60 * 60 * 1000);
+    const { start, end } = aiUsageWindow(q);
     res.json({ items: await aiUsageReportService.byUser(start, end, q.firmId) });
   } catch (err) { next(err); }
 });
@@ -581,7 +592,9 @@ adminRouter.get('/audit-log', async (req, res, next) => {
       : undefined;
     const targetId   = typeof req.query.targetId === 'string' ? req.query.targetId : undefined;
     const actorUserId = typeof req.query.actorUserId === 'string' ? req.query.actorUserId : undefined;
-    res.json({ items: await auditService.list({ limit, offset, action, targetType, targetId, actorUserId }) });
+    const items = await auditService.list({ limit, offset, action, targetType, targetId, actorUserId });
+    // Firm / user / template names for the page (admin UX review 2026-12-29).
+    res.json({ items: await auditNamesService.decorate(items) });
   } catch (err) { next(err); }
 });
 

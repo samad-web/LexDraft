@@ -1,0 +1,110 @@
+/* Admin UX review fixes (2026-12-29). Kept apart from admin.css so parallel
+   admin branches do not collide. */
+
+/* ---------- Sidebar: the menu scrolls inside, with a cue ---------- */
+[data-ui='chambers'] .acc-nav-wrap { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; }
+[data-ui='chambers'] .acc-nav-wrap > nav { min-height: 0; }
+[data-ui='chambers'] .acc-nav-wrap::before,
+[data-ui='chambers'] .acc-nav-wrap::after {
+  content: '';
+  position: absolute; left: 0; right: 6px; height: 36px;
+  pointer-events: none; opacity: 0; transition: opacity 160ms ease; z-index: 2;
+}
+[data-ui='chambers'] .acc-nav-wrap::before { top: 0; background: linear-gradient(to bottom, var(--ink), transparent); }
+[data-ui='chambers'] .acc-nav-wrap::after { bottom: 0; height: 56px; background: linear-gradient(to top, var(--ink) 30%, transparent); }
+[data-ui='chambers'] .acc-nav-wrap.has-above::before,
+[data-ui='chambers'] .acc-nav-wrap.has-below::after { opacity: 1; }
+[data-ui='chambers'] .acc-nav-more {
+  position: absolute; right: 14px; bottom: 6px; z-index: 3;
+  display: inline-flex; align-items: center; gap: 4px;
+  height: 24px; padding: 0 10px; border-radius: 999px;
+  border: 1px solid var(--ink-line); background: var(--ink-active); color: var(--ink-text);
+  font: inherit; font-size: 11.5px; font-weight: 500; cursor: pointer;
+}
+[data-ui='chambers'] .acc-nav-more:hover { color: #FFFFFF; border-color: rgba(255, 255, 255, 0.3); }
+@media (max-width: 1023px) {
+  [data-ui='chambers'] .sidebar:not(.is-open) .acc-nav-more { padding: 0 6px; font-size: 0; gap: 0; }
+}
+
+/* Long menus: keep the current item clear of the bottom fade / More pill. */
+[data-ui='chambers'] .acc-nav-wrap .nav-item { scroll-margin: 40px 0 52px; }
+
+/* ---------- Row "Manage" menu (admin/RowMenu.tsx) ---------- */
+[data-ui='chambers'] .acc-rowmenu-btn { gap: 4px; white-space: nowrap; }
+[data-ui='chambers'] .acc-rowmenu-list { min-width: 200px; }
+[data-ui='chambers'] .acc-rowmenu-danger { color: var(--vermillion, #c2410c); border-top: 1px solid var(--border-subtle); border-radius: 0 0 6px 6px; margin-top: 4px; }
+
+/* ---------- Users: one line per user (views/UsersView.tsx) ---------- */
+[data-ui='chambers'] .acc-users-wrap { max-width: 100%; }
+[data-ui='chambers'] .acc-users-tbl { font-size: 13px; }
+[data-ui='chambers'] .acc-users-tbl th, [data-ui='chambers'] .acc-users-tbl td { padding: 11px 12px; vertical-align: middle; }
+[data-ui='chambers'] .acc-users-name { display: flex; align-items: center; gap: 6px; min-width: 0; }
+[data-ui='chambers'] .acc-users-namebtn {
+  background: none; border: 0; padding: 0; font: inherit; font-size: 14px; font-weight: 600; color: inherit; cursor: pointer;
+  text-align: left; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+[data-ui='chambers'] .acc-users-namebtn:hover { text-decoration: underline; text-underline-offset: 3px; }
+[data-ui='chambers'] .acc-users-chip { flex-shrink: 0; height: 18px; padding: 0 7px; font-size: 10.5px; font-weight: 600; letter-spacing: 0.02em; text-transform: capitalize; }
+[data-ui='chambers'] .acc-users-sub { margin-top: 2px; font-size: 12px; color: var(--text-tertiary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+[data-ui='chambers'] .acc-users-sub a { color: inherit; }
+[data-ui='chambers'] .acc-users-cell { min-width: 0; }
+[data-ui='chambers'] .acc-users-ellipsis { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+[data-ui='chambers'] .acc-users-actions { text-align: right; }
+[data-ui='chambers'] .acc-users-phone-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+
+/* Desktop: fixed columns, nothing wider than the page at 1280 px. */
+@media (min-width: 1024px) {
+  [data-ui='chambers'] .acc-users-tbl { table-layout: fixed; width: 100%; }
+  [data-ui='chambers'] .acc-users-c-name { width: 31%; }
+  [data-ui='chambers'] .acc-users-c-contact { width: 27%; }
+  [data-ui='chambers'] .acc-users-c-plan { width: 21%; }
+  [data-ui='chambers'] .acc-users-c-from { width: 21%; }
+  [data-ui='chambers'] .acc-users-c-dates { width: 144px; }
+  [data-ui='chambers'] .acc-users-c-status { width: 92px; }
+  [data-ui='chambers'] .acc-users-c-actions { width: 112px; }
+  [data-ui='chambers'] .acc-users-tbl td { overflow: hidden; }
+  [data-ui='chambers'] .acc-users-tbl td:nth-child(5) { white-space: nowrap; }
+  /* Plan and came-from: at most two lines, full text on hover. */
+  [data-ui='chambers'] .acc-users-clamp { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+}
+/* Tablet: the table scrolls sideways inside its box, never the page. */
+@media (min-width: 641px) and (max-width: 1023px) {
+  [data-ui='chambers'] .acc-users-wrap { overflow-x: auto; }
+  [data-ui='chambers'] .acc-users-tbl { min-width: 900px; }
+}
+/* Phones: cards (chambers.css); keep each cell's two lines together. */
+@media (max-width: 640px) {
+  [data-ui='chambers'] .acc-users-tbl > tbody > tr > td > .acc-users-cell { text-align: right; min-width: 0; }
+  [data-ui='chambers'] .acc-users-sub { white-space: normal; }
+  [data-ui='chambers'] .acc-users-tbl > tbody > tr > td.acc-users-actions { justify-content: flex-start; padding-top: 10px; }
+  [data-ui='chambers'] .acc-users-tbl > tbody > tr > td.acc-users-actions::before { content: none; }
+}
+
+/* ---------- Collapsible card (<details class="card acc-collapsible">) ---------- */
+[data-ui='chambers'] .acc-collapsible { padding: 0; }
+[data-ui='chambers'] .acc-collapsible > summary {
+  display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; padding: 16px 20px; cursor: pointer; list-style: none;
+}
+[data-ui='chambers'] .acc-collapsible > summary::-webkit-details-marker { display: none; }
+[data-ui='chambers'] .acc-collapsible > summary::before {
+  content: ''; width: 7px; height: 7px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor;
+  transform: rotate(-45deg); align-self: center; margin-right: 4px; transition: transform 140ms ease;
+}
+[data-ui='chambers'] .acc-collapsible[open] > summary::before { transform: rotate(45deg); }
+[data-ui='chambers'] .acc-collapsible-title { font-size: 15px; font-weight: 600; }
+[data-ui='chambers'] .acc-collapsible-note { font-size: 12.5px; }
+
+/* ---------- Demo requests (views/DemoRequestsView.tsx) ---------- */
+[data-ui='chambers'] .acc-demo-tbl td { vertical-align: top; }
+[data-ui='chambers'] .acc-demo-tbl th, [data-ui='chambers'] .acc-demo-tbl td { padding: 12px 14px; }
+[data-ui='chambers'] .acc-demo-status { width: auto; min-width: 156px; padding-right: 32px; }
+[data-ui='chambers'] .acc-demo-sent { font-size: 12px; margin-top: 2px; }
+[data-ui='chambers'] .acc-demo-contact a { overflow-wrap: anywhere; }
+@media (min-width: 1024px) {
+  [data-ui='chambers'] .card > .tbl.acc-demo-tbl { min-width: 0; }
+  [data-ui='chambers'] .acc-demo-when { white-space: nowrap; }
+  [data-ui='chambers'] .acc-demo-note { min-width: 140px; max-width: 260px; }
+  [data-ui='chambers'] .acc-demo-who { min-width: 140px; }
+  [data-ui='chambers'] .acc-demo-contact { min-width: 200px; max-width: 240px; }
+  [data-ui='chambers'] .acc-demo-when .acc-demo-sent { white-space: normal; max-width: 190px; }
+}

@@ -1660,6 +1660,12 @@ export interface AuditLogEntry {
   /** Free-form structured payload (before/after, reason, etc.). */
   payload: Record<string, unknown> | null;
   createdAt: string;
+  /** Admin audit page only: the firm / user / template name behind targetId. */
+  targetName?: string | null;
+  /** Admin audit page only: the firm of a user target. */
+  targetFirmName?: string | null;
+  /** Admin audit page only: the actor's name. */
+  actorName?: string | null;
 }
 
 export type TemplateScope = 'platform' | 'firm';
@@ -1731,6 +1737,8 @@ export interface AiUsageByFeature {
   tokensOut: number;
   totalTokens: number;
   estCostUsd: number;
+  /** Same cost in ₹ at the API's one USD→INR rate. */
+  estCostInr: number;
 }
 
 export interface AiUsageByFirm {
@@ -1740,6 +1748,8 @@ export interface AiUsageByFirm {
   tokensOut: number;
   totalTokens: number;
   estCostUsd: number;
+  /** Same cost in ₹ at the API's one USD→INR rate. */
+  estCostInr: number;
 }
 
 export interface AiUsageTrendPoint {
@@ -1842,6 +1852,8 @@ export interface AdminAiSpend {
   provider: { usd: number; asOf: string | null } | null;
   providerError: string | null;
   estimate: { usd: number; inr: number };
+  /** The API's one USD→INR rate (lib/ai-pricing USD_INR); the page converts $ figures with it. */
+  usdInr: number;
   usedPct: number | null;
 }
 
@@ -1850,6 +1862,8 @@ export interface AdminAiUsageResponse {
   rangeStart: string;
   rangeEnd: string;
   totals: AiUsageSummary;
+  /** The API's one USD→INR rate (lib/ai-pricing USD_INR). */
+  usdInr: number;
   byFeature: AiUsageByFeature[];
   byFirm: AiUsageByFirm[];
   trend: AiUsageTrendPoint[];

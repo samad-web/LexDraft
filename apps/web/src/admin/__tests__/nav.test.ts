@@ -3,7 +3,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { ADMIN_NAV_GROUPS, ADMIN_PENDING_ROUTES, adminLabelFor, adminPageFor } from '../nav';
+import { ADMIN_NAV_GROUPS, ADMIN_PENDING_ROUTES, activeNavId, adminLabelFor, adminPageFor } from '../nav';
 
 const appSource = readFileSync(resolve(__dirname, '../../App.tsx'), 'utf8');
 const items = ADMIN_NAV_GROUPS.flatMap((g) => g.items);
@@ -57,6 +57,27 @@ describe('admin menu', () => {
     ['/admin/unknown', 'Platform admin', 'Admin console'],
   ])('%s → %s / %s', (path, group, title) => {
     expect(adminPageFor(path)).toMatchObject({ group, title });
+  });
+
+  it('names the two kinds of template apart', () => {
+    expect(items.find((i) => i.to === '/admin/sales/templates')?.label).toBe('WhatsApp templates');
+    expect(items.find((i) => i.to === '/admin/templates')?.label).toBe('Document templates');
+    expect(adminPageFor('/admin/sales/templates')).toMatchObject({ group: 'Leads & sales', title: 'WhatsApp templates' });
+    expect(adminPageFor('/admin/templates')).toMatchObject({ group: 'Configuration', title: 'Document templates' });
+  });
+
+  it.each([
+    ['/admin', 'overview'],
+    ['/admin/sales', 'sales'],
+    ['/admin/sales/', 'sales'],
+    ['/admin/sales/leads', 'sales-leads'],
+    ['/admin/sales/tasks', 'sales-tasks'],
+    ['/admin/sales/flows/0b6a6c1e-0000-4000-8000-000000000000', 'sales-flows'],
+    ['/admin/sales/wireflow', 'sales-wireflow'],
+    ['/admin/firms/0b6a6c1e-0000-4000-8000-000000000000', 'firms'],
+    ['/admin/unknown', null],
+  ])('only one menu item is lit on %s → %s', (path, id) => {
+    expect(activeNavId(path)).toBe(id);
   });
 
   it('label keeps the "Group · Page" form', () => {

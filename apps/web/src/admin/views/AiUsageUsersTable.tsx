@@ -3,6 +3,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { AdminAiUsageUser } from '@lexdraft/types';
 import { api } from '@/lib/api';
 import { useUIStore } from '@/store/ui';
+import { aiFeatureLabel, fmtAiInr, fmtAiUsd } from '../ai-money';
+import './admin-ai.css';
 
 const tokens = (n: number) => (n >= 1_000_000 ? `${(n / 1_000_000).toFixed(2)}M` : n >= 1_000 ? `${(n / 1_000).toFixed(1)}K` : String(n));
 
@@ -10,17 +12,24 @@ const tokens = (n: number) => (n >= 1_000_000 ? `${(n / 1_000_000).toFixed(2)}M`
  * AI use per user with DifAi's monthly credit cap (admin-per-user-usage.md).
  * `firmId` limits it to one firm (Firm detail) and lists every member.
  */
-export function AiUsageUsersTable({ days, firmId }: { days: number; firmId?: string }) {
+export function AiUsageUsersTable({ days, firmId, from, periodLabel }: {
+  days: number;
+  firmId?: string;
+  /** ISO start instead of `days` (the AI usage page's "This month"). */
+  from?: string;
+  /** "Last 30 days", "This month (…)"; defaults to the day count. */
+  periodLabel?: string;
+}) {
   const { data, isLoading, isError } = useQuery({
-    queryKey: ['admin', 'ai-usage-users', days, firmId ?? 'all'],
-    queryFn: () => api.get<{ items: AdminAiUsageUser[] }>('/admin/ai-usage/users', { days, ...(firmId ? { firmId } : {}) }),
+    queryKey: ['admin', 'ai-usage-users', from ?? days, firmId ?? 'all'],
+    queryFn: () => api.get<{ items: AdminAiUsageUser[] }>('/admin/ai-usage/users', { ...(from ? { from } : { days }), ...(firmId ? { firmId } : {}) }),
   });
   const items = data?.items ?? [];
   return (
     <section className="card" style={{ padding: 0, overflow: 'hidden' }} aria-labelledby="ai-users-h">
       <div style={{ padding: 'var(--space-5) var(--space-6)', borderBottom: '1px solid var(--border-subtle)' }}>
         <h2 id="ai-users-h" className="heading-lg">AI use per user</h2>
-        <div className="body-sm muted">Last {days} days · cost is DifAi's estimate · a cap limits one user's credits per plan month</div>
+        <div className="body-sm muted">{periodLabel ?? `Last ${days} days`} · cost is DifAi's estimate · a cap limits one user's credits per plan month</div>
       </div>
       {isLoading ? <div className="muted" style={{ padding: 24 }}>Loading…</div>
         : isError ? <div role="alert" style={{ padding: 24 }}>Could not load per-user usage.</div>
@@ -43,9 +52,14 @@ export function AiUsageUsersTable({ days, firmId }: { days: number; firmId?: str
                     {!firmId && <td>{u.firmName ?? '—'}</td>}
                     <td className="mono tabular" style={{ textAlign: 'right' }}>{u.calls}</td>
                     <td className="mono tabular" style={{ textAlign: 'right' }}>{tokens(u.tokensIn + u.tokensOut)}</td>
-                    <td className="mono tabular" style={{ textAlign: 'right' }}>₹{u.estCostInr.toLocaleString('en-IN')}</td>
+                    <td className="tabular" style={{ textAlign: 'right' }}>
+                      <span className="ai-money">
+                        {fmtAiInr(u.estCostInr)}
+                        <span className="ai-usd">{fmtAiUsd(u.estCostUsd)}</span>
+                      </span>
+                    </td>
                     <td className="mono tabular" style={{ textAlign: 'right' }}>{u.creditsUsed}</td>
-                    <td>{u.topFeature ?? '—'}</td>
+                    <td>{aiFeatureLabel(u.topFeature)}</td>
                     <td><CapEditor user={u} /></td>
                   </tr>
                 ))}

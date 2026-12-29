@@ -34,6 +34,8 @@ export interface AiSpend extends AiSpendSettings {
   provider: { usd: number; asOf: string | null } | null;
   providerError: string | null;
   estimate: { usd: number; inr: number };
+  /** The one USD→INR rate (lib/ai-pricing USD_INR) the admin page converts with. */
+  usdInr: number;
   /** % of budget used (provider figure when known, else estimate); null without a budget. */
   usedPct: number | null;
 }
@@ -130,6 +132,7 @@ export const aiSpendService = {
       provider,
       providerError,
       estimate: { usd: est.estCostUsd, inr: est.estCostInr },
+      usdInr: USD_INR,
       usedPct: settings.budgetUsd ? Math.round((usd / settings.budgetUsd) * 1000) / 10 : null,
     };
   },

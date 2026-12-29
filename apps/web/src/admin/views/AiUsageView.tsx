@@ -1,70 +1,67 @@
 import { useState } from 'react';
 import { AiUsageUsersTable } from './AiUsageUsersTable';
 import { AiSpendCard } from './AiSpendCard';
-import type {
-  AiUsageByFeature,
-  AiUsageByFirm,
-  AiUsageFeature,
-  AiUsageTrendPoint,
-} from '@lexdraft/types';
-import { useAiUsage } from '../queries';
+import type { AdminAiUsageResponse, AiUsageByFeature, AiUsageByFirm } from '@lexdraft/types';
+import { monthStartUtcIso, useAiUsage } from '../queries';
+import { TrendChart } from '../analytics/TrendChart';
+import { aiFeatureLabel, fmtAiInr, fmtAiUsd, usdToInr } from '../ai-money';
+import { fmtAdminDate } from '../dates';
+import './admin-ai.css';
 
-// Human labels for the feature enum stored in ai_token_usage.feature.
-const FEATURE_LABELS: Record<AiUsageFeature, string> = {
-  drafting: 'Drafting',
-  matter_chat: 'Matter chat',
-  diary_assistant: 'Diary assistant',
-  draft_extract: 'Field extraction',
-  matter_intel: 'Matter intel',
-  mock_arguments: 'Mock arguments',
-  review: 'Contract review',
-  title_report: 'Title reports',
-  laws_search: 'Laws search',
-};
+type Range = number | 'month';
 
-const RANGES = [
-  { days: 7, label: '7 days' },
-  { days: 30, label: '30 days' },
-  { days: 90, label: '90 days' },
-] as const;
+const RANGES: { value: Range; label: string }[] = [
+  { value: 'month', label: 'This month' },
+  { value: 7, label: '7 days' },
+  { value: 30, label: '30 days' },
+  { value: 90, label: '90 days' },
+];
 
-function formatTokens(n: number): string {
+export function formatTokens(n: number): string {
   if (n >= 1_000_000_000) return `${(n / 1_000_000_000).toFixed(2)}B`;
   if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(2)}M`;
   if (n >= 1_000) return `${(n / 1_000).toFixed(1)}K`;
-  return String(n);
+  return String(Math.round(n));
 }
 
-function formatUsd(n: number): string {
-  return `$${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+/** "This month (1 Dec 2026 to today)" / "Last 30 days". */
+export function rangeLabel(range: Range, now = new Date()): string {
+  return range === 'month' ? `This month (${fmtAdminDate(monthStartUtcIso(now))} to today)` : `Last ${range} days`;
 }
 
-function formatInr(n: number): string {
-  if (n >= 10000000) return `₹${(n / 10000000).toFixed(2)}Cr`;
-  if (n >= 100000) return `₹${(n / 100000).toFixed(2)}L`;
-  if (n >= 1000) return `₹${(n / 1000).toFixed(1)}K`;
-  return `₹${n}`;
+/**
+ * The API's one USD→INR rate. `usdInr` comes with the report; a server that
+ * predates it still priced the totals with that rate, so derive it from them.
+ */
+export function rateOf(data: Pick<AdminAiUsageResponse, 'totals'> & { usdInr?: number }): number {
+  if (data.usdInr) return data.usdInr;
+  return data.totals.estCostUsd > 0 ? data.totals.estCostInr / data.totals.estCostUsd : 0;
 }
+
+const inrOf = (row: { estCostUsd: number; estCostInr?: number }, rate: number) =>
+  row.estCostInr ?? usdToInr(row.estCostUsd, rate);
 
 export function AiUsageView() {
-  const [days, setDays] = useState<number>(30);
-  const { data, isLoading } = useAiUsage(days);
+  const [range, setRange] = useState<Range>('month');
+  const { data, isLoading } = useAiUsage(range);
+  const period = rangeLabel(range);
 
   return (
     <div className="col stagger" style={{ gap: 28 }}>
-      <div className="row" style={{ alignItems: 'flex-end' }}>
+      <div className="row ai-head">
         <div>
           <div className="eyebrow" style={{ marginBottom: 8 }}>Platform AI</div>
           <h1 className="display-md">AI token usage</h1>
         </div>
         <span className="spacer" />
-        <div className="row" style={{ gap: 4 }}>
+        <div className="row ai-ranges" role="group" aria-label="Period">
           {RANGES.map((r) => (
             <button
-              key={r.days}
+              key={String(r.value)}
               type="button"
-              className={`btn btn-sm${days === r.days ? '' : ' btn-ghost'}`}
-              onClick={() => setDays(r.days)}
+              aria-pressed={range === r.value}
+              className={`btn btn-sm${range === r.value ? '' : ' btn-ghost'}`}
+              onClick={() => setRange(r.value)}
             >
               {r.label}
             </button>
@@ -72,52 +69,76 @@ export function AiUsageView() {
         </div>
       </div>
 
-      <AiSpendCard />
-
-      <AiUsageUsersTable days={days} />
-
+      {/* Summary first (owner review): the selected period's cost and tokens. */}
       {isLoading || !data ? (
         <div className="muted">Loading AI usage…</div>
       ) : (
         <>
-          <div className="grid-auto-sm" style={{ gap: 20 }}>
-            <StatCard
-              label="Total tokens"
-              value={formatTokens(data.totals.totalTokens)}
-              sub={`${formatTokens(data.totals.tokensIn)} in · ${formatTokens(data.totals.tokensOut)} out`}
-            />
-            <StatCard
-              label="Input tokens"
-              value={formatTokens(data.totals.tokensIn)}
-              sub="Prompt + context"
-            />
-            <StatCard
-              label="Output tokens"
-              value={formatTokens(data.totals.tokensOut)}
-              sub="Generated"
-            />
-            <StatCard
-              label="Cost"
-              value={formatInr(data.totals.estCostInr)}
-              sub={`≈ ${formatUsd(data.totals.estCostUsd)} · list price`}
-            />
-          </div>
+          <section aria-labelledby="ai-summary-h" className="col" style={{ gap: 12 }}>
+            <h2 id="ai-summary-h" className="eyebrow" style={{ margin: 0 }}>{period}</h2>
+            <div className="grid-auto-sm" style={{ gap: 20 }}>
+              <StatCard
+                label="Cost"
+                value={fmtAiInr(data.totals.estCostInr)}
+                sub={`≈ ${fmtAiUsd(data.totals.estCostUsd)} · DifAi estimate at list price`}
+              />
+              <StatCard
+                label="Total tokens"
+                value={formatTokens(data.totals.totalTokens)}
+                sub={`${formatTokens(data.totals.tokensIn)} in · ${formatTokens(data.totals.tokensOut)} out`}
+              />
+              <StatCard label="Input tokens" value={formatTokens(data.totals.tokensIn)} sub="Prompt + context" />
+              <StatCard label="Output tokens" value={formatTokens(data.totals.tokensOut)} sub="Generated" />
+            </div>
+            {range !== 'month' && (
+              <p className="body-sm muted" style={{ margin: 0 }}>
+                “AI spend this month” below counts the calendar month, so its total differs from this one.
+                Pick <strong>This month</strong> to see the same number here.
+              </p>
+            )}
+          </section>
 
-          <TrendChart points={data.trend} />
+          <section className="card ai-chart-card" aria-labelledby="ai-trend-h">
+            <div className="ai-card-head">
+              <h2 id="ai-trend-h" className="heading-lg">Daily tokens</h2>
+              <span className="body-sm muted">{period} · days in UTC</span>
+            </div>
+            {data.trend.length === 0 ? (
+              <div className="muted" style={{ padding: 'var(--space-7)', textAlign: 'center' }}>
+                No AI usage recorded in this window yet.
+              </div>
+            ) : (
+              <TrendChart
+                label="Tokens per day"
+                points={data.trend.map((p) => ({ date: p.day, value: p.tokensIn + p.tokensOut }))}
+                format={formatTokens}
+                height={200}
+              />
+            )}
+          </section>
 
-          <div className="grid-auto" style={{ gap: 20 }}>
-            <FeatureTable rows={data.byFeature} />
-            <FirmTable rows={data.byFirm} />
-          </div>
-
-          <div className="body-sm muted">
-            Cost is computed from the exact tokens each call used — including prompt-cache
-            reads (~0.1×) and writes (~1.25×) — priced at published per-model list rates and
-            converted at a fixed USD→INR rate. This matches your provider bill except for any
-            private enterprise discount, which no API exposes.
+          <div className="grid-auto" style={{ gap: 20, alignItems: 'start' }}>
+            <FeatureTable rows={data.byFeature} rate={rateOf(data)} />
+            <FirmTable rows={data.byFirm} rate={rateOf(data)} />
           </div>
         </>
       )}
+
+      <AiSpendCard />
+
+      <AiUsageUsersTable
+        days={range === 'month' ? 30 : range}
+        from={range === 'month' ? monthStartUtcIso() : undefined}
+        periodLabel={period}
+      />
+
+      <div className="body-sm muted">
+        Cost is computed from the exact tokens each call used — including prompt-cache
+        reads (~0.1×) and writes (~1.25×) — priced at published per-model list rates in
+        dollars and shown in rupees at one fixed USD→INR rate
+        {data && rateOf(data) ? ` (₹${Math.round(rateOf(data) * 100) / 100} a dollar)` : ''}. This matches
+        your provider bill except for any private enterprise discount, which no API exposes.
+      </div>
     </div>
   );
 }
@@ -132,60 +153,20 @@ function StatCard({ label, value, sub }: { label: string; value: string; sub: st
   );
 }
 
-/** Lightweight inline-SVG area chart of daily total tokens — avoids pulling in
- *  a charting dependency for a single sparkline. */
-function TrendChart({ points }: { points: AiUsageTrendPoint[] }) {
-  const W = 720;
-  const H = 160;
-  const PAD = 8;
-
-  const totals = points.map((p) => p.tokensIn + p.tokensOut);
-  const max = Math.max(1, ...totals);
-
-  let body: React.ReactNode;
-  if (points.length === 0) {
-    body = (
-      <div className="muted" style={{ padding: 'var(--space-7)', textAlign: 'center' }}>
-        No AI usage recorded in this window yet.
-      </div>
-    );
-  } else {
-    const stepX = points.length > 1 ? (W - PAD * 2) / (points.length - 1) : 0;
-    const x = (i: number) => PAD + stepX * i;
-    const y = (v: number) => PAD + (H - PAD * 2) * (1 - v / max);
-    const line = totals.map((v, i) => `${i === 0 ? 'M' : 'L'}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
-    const area = `${line} L${x(points.length - 1).toFixed(1)},${H - PAD} L${x(0).toFixed(1)},${H - PAD} Z`;
-    body = (
-      <svg viewBox={`0 0 ${W} ${H}`} width="100%" height={H} preserveAspectRatio="none" role="img" aria-label="Daily token usage">
-        <path d={area} fill="var(--accent-soft, rgba(193,67,38,0.12))" stroke="none" />
-        <path d={line} fill="none" stroke="var(--accent, #c14326)" strokeWidth={2} />
-      </svg>
-    );
-  }
-
+/** ₹ with the $ figure small underneath. */
+function Money({ inr, usd }: { inr: number; usd: number }) {
   return (
-    <section className="card" style={{ padding: 0, overflow: 'hidden' }}>
-      <div
-        className="row"
-        style={{ padding: 'var(--space-5) var(--space-6)', alignItems: 'center', borderBottom: '1px solid var(--border-subtle)' }}
-      >
-        <h2 className="heading-lg">Daily tokens</h2>
-        <span className="spacer" />
-        {points.length > 0 && (
-          <span className="mono body-sm muted">
-            {points[0]!.day} → {points[points.length - 1]!.day}
-          </span>
-        )}
-      </div>
-      <div style={{ padding: 'var(--space-5) var(--space-6)' }}>{body}</div>
-    </section>
+    <span className="ai-money">
+      <span className="tabular">{fmtAiInr(inr)}</span>
+      <span className="ai-usd">{fmtAiUsd(usd)}</span>
+    </span>
   );
 }
 
-function FeatureTable({ rows }: { rows: AiUsageByFeature[] }) {
+function FeatureTable({ rows, rate }: { rows: AiUsageByFeature[]; rate: number }) {
   return (
     <section className="card" style={{ padding: 0, overflow: 'hidden' }}>
-      <div className="row" style={{ padding: 'var(--space-5) var(--space-6)', borderBottom: '1px solid var(--border-subtle)' }}>
+      <div className="ai-card-head">
         <h2 className="heading-lg">By feature</h2>
       </div>
       {rows.length === 0 ? (
@@ -202,9 +183,9 @@ function FeatureTable({ rows }: { rows: AiUsageByFeature[] }) {
           <tbody>
             {rows.map((r) => (
               <tr key={r.feature}>
-                <td>{FEATURE_LABELS[r.feature] ?? r.feature}</td>
+                <td>{aiFeatureLabel(r.feature)}</td>
                 <td className="tabular" style={{ textAlign: 'right' }}>{formatTokens(r.totalTokens)}</td>
-                <td className="tabular" style={{ textAlign: 'right' }}>{formatUsd(r.estCostUsd)}</td>
+                <td style={{ textAlign: 'right' }}><Money inr={inrOf(r, rate)} usd={r.estCostUsd} /></td>
               </tr>
             ))}
           </tbody>
@@ -214,18 +195,13 @@ function FeatureTable({ rows }: { rows: AiUsageByFeature[] }) {
   );
 }
 
-function FirmTable({ rows }: { rows: AiUsageByFirm[] }) {
+function FirmTable({ rows, rate }: { rows: AiUsageByFirm[]; rate: number }) {
   const top = rows.slice(0, 15);
   return (
     <section className="card" style={{ padding: 0, overflow: 'hidden' }}>
-      <div
-        className="col"
-        style={{ padding: 'var(--space-5) var(--space-6)', borderBottom: '1px solid var(--border-subtle)', gap: 4 }}
-      >
+      <div className="ai-card-head">
         <h2 className="heading-lg">Top firms</h2>
-        {rows.length > 15 && (
-          <div className="body-sm muted">Top 15 of {rows.length} firms by usage</div>
-        )}
+        {rows.length > 15 && <span className="body-sm muted">Top 15 of {rows.length} firms by usage</span>}
       </div>
       {top.length === 0 ? (
         <div className="muted" style={{ padding: 'var(--space-7)', textAlign: 'center' }}>No usage.</div>
@@ -243,7 +219,7 @@ function FirmTable({ rows }: { rows: AiUsageByFirm[] }) {
               <tr key={r.firmId ?? 'none'}>
                 <td>{r.firmName}</td>
                 <td className="tabular" style={{ textAlign: 'right' }}>{formatTokens(r.totalTokens)}</td>
-                <td className="tabular" style={{ textAlign: 'right' }}>{formatUsd(r.estCostUsd)}</td>
+                <td style={{ textAlign: 'right' }}><Money inr={inrOf(r, rate)} usd={r.estCostUsd} /></td>
               </tr>
             ))}
           </tbody>

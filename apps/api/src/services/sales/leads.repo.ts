@@ -6,6 +6,7 @@ import type { CameFrom, SalesAccountType, SalesLead, SalesLeadCard, SalesSource,
 import { db } from '../../db/client';
 import { hasMarketingConsent } from '../../lib/sales/consent';
 import { channelOfLead } from '../../lib/sales/follow-up';
+import { storedCameFrom } from '../../lib/came-from';
 
 export type Sql = NonNullable<ReturnType<typeof db>>;
 
@@ -49,11 +50,21 @@ export interface LeadRow {
   topic?: string | null;
   paused_until?: Date | null;
   student_waitlist_at?: Date | null;
-  /** The linked account's first visit, when the query joins users (findLead, board, lists). */
-  came_from?: CameFrom | null;
+  /** The linked account's first visit, else the demo booking's (leadCameFrom: findLead, board, lists). Old rows may hold a JSON string: read with storedCameFrom. */
+  came_from?: CameFrom | string | null;
   /** Linked to an internal / test account (lib/internal-accounts), when the query reads it (leads list). */
   internal?: boolean;
 }
+
+/**
+ * Where a lead came from, as one `came_from` column: the linked account's
+ * first visit, else the demo booking's (same rule as the analytics pages,
+ * so a demo-booking lead no longer reads "Not recorded"). Use with
+ * leadCameFromJoins on `crm_leads l`.
+ */
+export const leadCameFrom = (sql: Sql) => sql`coalesce(nullif(u.came_from, 'null'::jsonb), d.came_from) as came_from`;
+export const leadCameFromJoins = (sql: Sql) =>
+  sql`left join users u on u.id = l.user_id left join demo_requests d on d.id = l.demo_request_id`;
 
 const num = (v: string | number | null) => (v == null ? null : Number(v));
 const iso = (d: Date | null) => (d ? d.toISOString() : null);
@@ -63,7 +74,7 @@ export function toCard(r: LeadRow): SalesLeadCard {
     id: r.id, code: r.code, name: r.name, city: r.city, stage: r.stage, temperature: r.temperature,
     source: r.source, accountType: r.account_type, value: num(r.value), assignedToId: r.assigned_to_id,
     nextFollowUpAt: iso(r.next_follow_up_at), lastContactAt: iso(r.last_contact_at),
-    channel: channelOfLead(r.came_from, r.source),
+    channel: channelOfLead(storedCameFrom(r.came_from), r.source),
     ...(r.internal ? { internal: true } : {}),
   };
 }
@@ -135,7 +146,7 @@ export async function conditionContextFor(r: LeadRow, extra: Record<string, unkn
 export async function findLead(id: string): Promise<LeadRow | null> {
   const sql = db();
   if (!sql) return null;
-  const [r] = await sql<LeadRow[]>`select l.*, u.came_from from crm_leads l left join users u on u.id = l.user_id where l.id = ${id}::uuid`;
+  const [r] = await sql<LeadRow[]>`select l.*, ${leadCameFrom(sql)} from crm_leads l ${leadCameFromJoins(sql)} where l.id = ${id}::uuid`;
   return r ?? null;
 }
 

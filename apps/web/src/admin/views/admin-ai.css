@@ -1,0 +1,34 @@
+/* AI usage page + analytics filter bar (admin UX review 2026-12-29). */
+
+/* ---- AI usage ------------------------------------------------------------ */
+[data-ui='chambers'] .ai-head { align-items: flex-end; flex-wrap: wrap; gap: 12px; }
+[data-ui='chambers'] .ai-ranges { gap: 4px; flex-wrap: wrap; }
+[data-ui='chambers'] .ai-card-head {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px;
+  padding: var(--space-5) var(--space-6);
+  border-bottom: 1px solid var(--border-subtle);
+}
+[data-ui='chambers'] .ai-card-head .heading-lg { margin: 0; flex: 1 1 auto; }
+[data-ui='chambers'] .ai-chart-card { padding: 0 0 12px; overflow: hidden; }
+[data-ui='chambers'] .ai-chart-card .acc-chart { padding-top: 12px; }
+/* $ is the small second figure under every ₹ amount. */
+[data-ui='chambers'] .ai-usd {
+  display: block; font-size: 11.5px; line-height: 1.3; color: var(--text-tertiary);
+  font-variant-numeric: tabular-nums; font-weight: 400;
+}
+[data-ui='chambers'] .ai-money { display: inline-block; text-align: right; }
+[data-ui='chambers'] .ai-big { font-size: 28px; font-weight: 600; line-height: 1.2; font-variant-numeric: tabular-nums; }
+[data-ui='chambers'] .ai-budget { margin-top: 20px; border-top: 1px solid var(--border-subtle); padding-top: 14px; }
+[data-ui='chambers'] .ai-budget > summary { cursor: pointer; font-size: 13.5px; font-weight: 600; width: fit-content; }
+@media (max-width: 640px) {
+  /* Phone cards: keep ₹ and $ together on the right. */
+  [data-ui='chambers'] .tbl td .ai-usd { display: inline; margin-left: 6px; }
+}
+
+/* ---- Analytics filter bar: selects stay inside their box ------------------ */
+[data-ui='chambers'] .acc-filter .select-trigger { width: 100%; min-width: 0; }
+[data-ui='chambers'] .acc-filter .select-trigger > span:first-child {
+  flex: 1 1 auto; min-width: 0; text-align: left;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+[data-ui='chambers'] .acc-filter .select-trigger > .select-chevron { flex: none; }
