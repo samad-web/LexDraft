@@ -97,7 +97,7 @@ create table if not exists sales_morning_sent (
 -- 6. New team settings; values already set stay.
 update platform_settings
 set value = '{"matchCityLanguage": true, "morningEmail": true}'::jsonb || value
-where key = 'sales_team';
+where key = 'sales_team' and jsonb_typeof(value) = 'object';
 
 -- visits and templates
 -- 7. A message template's language for Meta ('en', 'ta'...): sent as the
