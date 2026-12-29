@@ -5,6 +5,7 @@ import { env } from '../env';
 import { superadminService } from '../services/superadmin.service';
 import { liveUser } from '../services/live-user.service';
 import { runAsSystem, runAsViewer } from '../services/case-access';
+import { adminMfaRefusal } from '../services/mfa-policy.service';
 
 export interface ActAs {
   adminId: string;
@@ -31,9 +32,6 @@ declare global {
     }
   }
 }
-
-/** Roles that mandate MFA-verified sessions for `requireMfa`-gated routes. */
-const ROLES_REQUIRING_MFA: ReadonlySet<string> = new Set(['Firm Admin']);
 
 export function requireAuth(req: Request, res: Response, next: NextFunction): void {
   const header = req.header('authorization') || '';
@@ -139,40 +137,47 @@ export async function requireSuperadmin(req: Request, res: Response, next: NextF
       res.status(403).json({ error: 'Superadmin access required' });
       return;
     }
+    // Two-step login (review item 18): every /admin route, including ones
+    // added later, sits behind this check. A database error is a 503 here
+    // too, never a pass.
+    let refusal: Awaited<ReturnType<typeof adminMfaRefusal>>;
+    try {
+      refusal = await adminMfaRefusal(req.user);
+    } catch {
+      res.status(503).json({ error: 'Could not confirm admin access. Try again in a moment.' });
+      return;
+    }
+    if (refusal) {
+      res.status(refusal.status).json(refusal.body);
+      return;
+    }
   }
   // The platform console reads across firms: no per-firm case visibility.
   runAsSystem(next);
 }
 
 /**
- * Gate routes that require a MFA-verified session for users whose role
- * mandates MFA (spec §10 - Firm Admin + superadmin).
+ * Two-step login gate for admin-level routes (review item 18). Must run
+ * AFTER `requireAuth`. A no-op for anyone who is not an admin (and for
+ * MFA_EXEMPT_EMAILS accounts), so it can sit on any admin route safely.
+ * See services/mfa-policy.service.ts for the rule.
  *
- * Must run AFTER `requireAuth`. Users whose role does NOT require MFA
- * pass through unconditionally - this middleware is a no-op for them.
- *
- * Currently exported but not wired to any router; the orchestrator will
- * attach it to sensitive admin routes in a follow-up. Two upgrade paths:
- *   - "session staleness": reject if `mfaVerifiedAt` is older than, say,
- *     24h. Not implemented here; add by comparing against Date.now().
- *   - "step-up MFA on per-action basis": let routes opt in via a param,
- *     not relevant yet.
+ * Already applied by: requireSuperadmin (every /admin route), requireFeature
+ * for every `admin.*` key, and requireMemberAdmin.
  */
-export function requireMfa(req: Request, res: Response, next: NextFunction): void {
+export async function requireMfa(req: Request, res: Response, next: NextFunction): Promise<void> {
   if (!req.user) {
     res.status(401).json({ error: 'Authentication required' });
     return;
   }
-  const mustMfa = req.user.isSuperadmin || ROLES_REQUIRING_MFA.has(req.user.role);
-  if (!mustMfa) {
-    next();
-    return;
-  }
-  if (typeof req.user.mfaVerifiedAt !== 'number') {
-    res.status(403).json({
-      error: 'MFA verification required',
-      code: 'mfa_verification_required',
-    });
+  try {
+    const refusal = await adminMfaRefusal(req.user);
+    if (refusal) {
+      res.status(refusal.status).json(refusal.body);
+      return;
+    }
+  } catch (err) {
+    next(err);
     return;
   }
   next();

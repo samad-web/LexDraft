@@ -1255,6 +1255,8 @@ export interface AdminUserSummary {
    *  solo / free account), and its limit (null = unlimited). */
   storageBytes?: number;
   storageLimitBytes?: number | null;
+  /** Two-step login is set up (users list only). */
+  mfaEnrolled?: boolean;
 }
 
 // ---- Self-serve billing (Razorpay, migrations 0096 + 0105 + 0107) --------------------
@@ -1498,6 +1500,10 @@ export type AuditAction =
   | 'user.reactivate'
   | 'user.delete'
   | 'user.password_reset'
+  // Two-step login (review item 18): a superadmin or the server script
+  // cleared it (reset), or the user turned their own off (disable).
+  | 'user.mfa.reset'
+  | 'user.mfa.disable'
   | 'user.impersonate.start'
   | 'user.impersonate.end'
   | 'superadmin.grant'

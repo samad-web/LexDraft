@@ -74,6 +74,7 @@ export const adminApi = {
   /** Short-lived link to the ID document uploaded on the profile step. */
   idDocumentLink: (id: string) => api.get<{ url: string }>(`/admin/users/${id}/id-document`).then((r) => r.url),
   resetUserPassword: (id: string) => api.post<{ tempPassword: string }>(`/admin/users/${id}/reset-password`),
+  resetUserMfa: (id: string) => api.post<{ ok: true; wasEnrolled: boolean }>(`/admin/users/${id}/mfa/reset`),
 
   // ---- team: who can open /admin (admin-v3-team.md) ----------------------
   listTeam: () => api.get<{ items: AdminTeamMember[] }>('/admin/team').then((r) => r.items),

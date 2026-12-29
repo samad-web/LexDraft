@@ -6,6 +6,7 @@ import { logger } from '../logger';
 import { notificationsStore } from './notifications.service';
 import { initialsOf, notifyAssigned, requireMember } from './team-work.service';
 import { linkedRowVisible } from './case-access';
+import { FIRM_ADMIN_PREDICATE } from './firm-admin';
 
 interface TaskRow {
   id: string;
@@ -65,8 +66,7 @@ function awaitingReviewBy(r: ReviewFields & { column_name: TaskColumn }, v: View
   return v.admin;
 }
 
-const ADMIN_PREDICATE = `((r.name = 'Firm Admin' and r.is_system = true)
-  or (u.role_id is null and u.role in ('Firm Admin', 'Managing Partner')))`;
+const ADMIN_PREDICATE = FIRM_ADMIN_PREDICATE;
 
 /** Active Firm Admins of the firm (the system role, or the legacy role text). */
 async function firmAdminIds(firmId: string): Promise<string[]> {

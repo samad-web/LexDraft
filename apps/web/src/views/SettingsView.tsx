@@ -3,12 +3,13 @@ import { useNavigate } from 'react-router-dom';
 import { ErrorState, Icon, Select, type SelectOption } from '@lexdraft/ui';
 import { useAuthStore } from '@/store/auth';
 import { useSignOut } from '@/hooks/useAuth';
-import { useMfaStatus, useMfaDisable } from '@/hooks/useMfa';
+import { useMfaStatus, useMfaDisable, useMfaRegenerateBackupCodes } from '@/hooks/useMfa';
 import { useConfirm } from '@/components/ConfirmDialog';
 import { useUIStore } from '@/store/ui';
 import { Capacitor } from '@capacitor/core';
 import { lockEnabled, setLockEnabled, useLockStore } from '@/lib/app-lock';
-import { MfaEnrollmentModal } from '@/components/MfaEnrollmentModal';
+import { BackupStep, MfaEnrollmentModal } from '@/components/MfaEnrollmentModal';
+import { Modal } from '@/components/Modal';
 import { PillNav } from '@/components/PillNav';
 import { PageHeader } from '@/components/PageHeader';
 import { DeletionConfirmModal } from '@/components/DeletionConfirmModal';
@@ -492,60 +493,79 @@ function AppLockPanel() {
   );
 }
 
-// ---- Security & MFA panel -------------------------------------------------
+// ---- Security: two-step login ---------------------------------------------
 
 /**
- * Renders one of three states:
- *   - "loading"       - the /me/mfa/status query is in flight (rare; <300ms)
- *   - "not-enrolled"  - CTA to set up. If `required` is also true, a
- *                       banner reinforces that the role mandates it.
- *   - "enrolled"      - confirmation strip + disable / regenerate actions
+ * Two-step login (TOTP). Renders one of:
+ *   - loading / error
+ *   - not set up: a button to set it up. For admins (required) it also says
+ *     by when (the 14 days) or that admin features are waiting for it.
+ *   - set up: the date, new backup codes, turn off.
+ * Turning it off and new backup codes need a code entered in this sign-in;
+ * if not, the server answers mfa_verification_required and MfaGateDialog
+ * asks for the code first.
  */
 function SecurityPanel() {
   const status = useMfaStatus();
   const disableMfa = useMfaDisable();
+  const regenerate = useMfaRegenerateBackupCodes();
   const confirm = useConfirm();
   const showToast = useUIStore((s) => s.showToast);
   const [enrollOpen, setEnrollOpen] = useState(false);
+  const [newCodes, setNewCodes] = useState<string[] | null>(null);
+  const [codesSaved, setCodesSaved] = useState(false);
 
-  // Re-running enrolment is the way users "regenerate" backup codes. The
-  // server replaces the existing factor + codes atomically, so opening the
-  // same modal in an already-enrolled state Just Works.
-  const openEnroll = () => setEnrollOpen(true);
+  const isVerifyNeeded = (err: unknown) =>
+    (err as { response?: { data?: { code?: string } } }).response?.data?.code === 'mfa_verification_required';
 
   const handleDisable = async () => {
+    const required = !!status.data?.required;
     const ok = await confirm({
-      title: 'Disable two-factor authentication?',
-      message:
-        'Your account will rely on Google sign-in alone. If your role requires MFA, you will be forced to re-enrol on next sign-in.',
-      confirmLabel: 'Disable',
-      cancelLabel: 'Keep enabled',
+      title: 'Turn off two-step login?',
+      message: required
+        ? 'Admin accounts need two-step login. If you turn it off, admin features stop working until you set it up again.'
+        : 'You will sign in with only your password or Google account.',
+      confirmLabel: 'Turn off',
+      cancelLabel: 'Keep it on',
       danger: true,
     });
     if (!ok) return;
     disableMfa.mutate(undefined, {
-      onSuccess: () =>
-        showToast({ type: 'amber', text: 'Two-factor authentication disabled' }),
-      onError: () =>
-        showToast({ type: 'vermillion', text: 'Could not disable MFA' }),
+      onSuccess: () => showToast({ type: 'amber', text: 'Two-step login is off' }),
+      onError: (err) => {
+        if (isVerifyNeeded(err)) return; // the code dialog is open; try again after it
+        showToast({ type: 'vermillion', text: 'Could not turn off two-step login' });
+      },
     });
   };
+
+  const handleNewCodes = () => {
+    regenerate.mutate(undefined, {
+      onSuccess: (r) => { setCodesSaved(false); setNewCodes(r.backupCodes); },
+      onError: (err) => {
+        if (isVerifyNeeded(err)) return;
+        showToast({ type: 'vermillion', text: 'Could not make new backup codes' });
+      },
+    });
+  };
+
+  const graceEnds = status.data?.graceEndsAt ? formatDate(status.data.graceEndsAt) : null;
 
   return (
     <>
       <SettingsRow
-        eyebrow="Security & MFA"
-        title="Two-factor authentication"
-        description="A one-time code from an authenticator app on your phone, on top of Google sign-in."
+        eyebrow="Security"
+        title="Two-step login"
+        description="When you sign in, DifAi also asks for a code from an authenticator app on your phone."
       >
         {status.isPending && (
-          <div className="fm-status-sub">Checking MFA status…</div>
+          <div className="fm-status-sub">Checking two-step login…</div>
         )}
 
         {status.isError && (
           <ErrorState
             variant="inline"
-            title="Couldn't load MFA status"
+            title="Couldn't load two-step login"
             description="Check your connection and try again."
             onRetry={() => status.refetch()}
           />
@@ -557,29 +577,34 @@ function SecurityPanel() {
               <span className="fm-status-mark is-off" aria-hidden><Icon name="shield" size={16} /></span>
               <div>
                 <div className="fm-status-title">Not set up</div>
-                <div className="fm-status-sub">Signing in with Google only</div>
+                <div className="fm-status-sub">Signing in with only your password or Google account</div>
               </div>
             </div>
             {status.data.required && (
               <div role="alert" className="fm-required">
                 <span className="fm-error-mark" aria-hidden>!</span>
                 <div>
-                  <strong>Your role requires two-factor authentication.</strong>{' '}
-                  <span>Set it up now to avoid losing access on next sign-in.</span>
+                  {status.data.state === 'setup_required' ? (
+                    <>
+                      <strong>Admin features are waiting for two-step login.</strong>{' '}
+                      <span>Set it up to use them again. Your other work is not affected.</span>
+                    </>
+                  ) : (
+                    <>
+                      <strong>Admin accounts need two-step login{graceEnds ? `. Set it up by ${graceEnds}` : ''}.</strong>{' '}
+                      <span>After that date, admin features stop until it is set up.</span>
+                    </>
+                  )}
                 </div>
               </div>
             )}
             <p>
-              Two-factor authentication adds a one-time code from your phone
-              on top of Google sign-in. It takes about a minute to set up.
+              You will need an authenticator app on your phone, such as Google
+              Authenticator or Microsoft Authenticator. It takes about a minute.
             </p>
             <div className="fm-set-actions">
-              <button
-                type="button"
-                className="btn btn-primary"
-                onClick={openEnroll}
-              >
-                Set up two-factor authentication
+              <button type="button" className="btn btn-primary" onClick={() => setEnrollOpen(true)}>
+                Set up two-step login
               </button>
             </div>
           </>
@@ -590,20 +615,22 @@ function SecurityPanel() {
             <div className="fm-status-line">
               <span className="fm-status-mark" aria-hidden><Icon name="check" size={16} /></span>
               <div>
-                <div className="fm-status-title">MFA is active</div>
-                {status.data.enrolledAt && (
-                  <div className="fm-status-sub">Enrolled {formatDate(status.data.enrolledAt)}</div>
-                )}
+                <div className="fm-status-title">Two-step login is on</div>
+                <div className="fm-status-sub">
+                  {status.data.enrolledAt ? `Set up ${formatDate(status.data.enrolledAt)}` : 'Set up'}
+                  {typeof status.data.backupCodesLeft === 'number' ? ` · ${status.data.backupCodesLeft} backup code${status.data.backupCodesLeft === 1 ? '' : 's'} left` : ''}
+                </div>
               </div>
             </div>
             <div className="fm-set-actions">
               <button
                 type="button"
                 className="btn btn-sm"
-                onClick={openEnroll}
-                title="Re-runs enrolment, which issues a new secret and a new set of backup codes."
+                onClick={handleNewCodes}
+                disabled={regenerate.isPending}
+                title="Makes 8 new backup codes. The old ones stop working."
               >
-                Regenerate backup codes
+                {regenerate.isPending ? 'Making codes…' : 'New backup codes'}
               </button>
               <button
                 type="button"
@@ -611,7 +638,7 @@ function SecurityPanel() {
                 onClick={handleDisable}
                 disabled={disableMfa.isPending}
               >
-                {disableMfa.isPending ? 'Disabling…' : 'Disable MFA'}
+                {disableMfa.isPending ? 'Turning off…' : 'Turn off'}
               </button>
             </div>
           </>
@@ -619,6 +646,18 @@ function SecurityPanel() {
       </SettingsRow>
 
       <MfaEnrollmentModal open={enrollOpen} onClose={() => setEnrollOpen(false)} />
+      <Modal
+        open={!!newCodes}
+        onClose={() => { if (codesSaved) setNewCodes(null); }}
+        eyebrow="TWO-STEP LOGIN"
+        title="Your new backup codes"
+        description="Your old backup codes no longer work. These are shown only once, so save them somewhere safe."
+        width={520}
+      >
+        {newCodes && (
+          <BackupStep codes={newCodes} acked={codesSaved} setAcked={setCodesSaved} onDone={() => setNewCodes(null)} />
+        )}
+      </Modal>
     </>
   );
 }
