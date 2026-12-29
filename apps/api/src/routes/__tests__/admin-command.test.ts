@@ -12,14 +12,16 @@ const state = vi.hoisted(() => ({
   /** First matching fragment wins; a function may throw to simulate a missing table. */
   answers: [] as Array<[string, Rows | (() => Rows)]>,
   queries: [] as string[],
+  values: [] as unknown[][],
 }));
 
 vi.mock('../../db/client', () => ({
   db: () => {
     if (!state.enabled) return null;
-    return (strings: TemplateStringsArray) => {
+    const sql = (strings: TemplateStringsArray, ...values: unknown[]) => {
       const text = strings.join('?').replace(/\s+/g, ' ');
       state.queries.push(text);
+      state.values.push(values);
       const hit = state.answers.find(([frag]) => text.includes(frag));
       if (!hit) return Promise.resolve([]);
       try {
@@ -28,6 +30,7 @@ vi.mock('../../db/client', () => ({
         return Promise.reject(err);
       }
     };
+    return Object.assign(sql, { json: (v: unknown) => v });
   },
 }));
 
@@ -40,6 +43,7 @@ let who: 'superadmin' | 'user' | 'impersonating' | 'none' = 'superadmin';
 
 beforeAll(() => {
   const app = express();
+  app.use(express.json());
   app.use((req, _res, next) => {
     if (who !== 'none') {
       (req as unknown as { user: unknown }).user = {
@@ -54,7 +58,7 @@ beforeAll(() => {
   base = `http://127.0.0.1:${(server.address() as AddressInfo).port}/admin/command-center`;
 });
 afterAll(() => new Promise<void>((r) => server.close(() => r())));
-beforeEach(() => { state.enabled = true; state.answers = []; state.queries = []; who = 'superadmin'; });
+beforeEach(() => { state.enabled = true; state.answers = []; state.queries = []; state.values = []; who = 'superadmin'; });
 
 const get = async () => {
   const res = await fetch(base);
@@ -146,6 +150,70 @@ describe('buckets', () => {
     expect(status).toBe(200);
     expect(body.buckets.every((b) => b.unavailable)).toBe(true);
     expect(body.leads).toBeNull();
+  });
+});
+
+describe('signed up, not paid', () => {
+  it('lists unpaid sign-ups with plan, checkout, days since, phone and lead link', async () => {
+    const day = 86_400_000;
+    state.answers = [['from firms f join lateral', [
+      { user_id: 'u1', firm_id: 'f1', name: 'Adv. Priya', email: 'p@x.in', phone: '+919800000001', selected_plan: 'advocate', custom_plan_name: null,
+        created_at: new Date(Date.now() - 3 * day - 60_000), checkout_started: true, lead_id: 'lead-1', last_contact_at: null, total: 17, uncontacted: 16 },
+      { user_id: 'u2', firm_id: 'f2', name: 'Kumar', email: 'k@x.in', phone: null, selected_plan: 'free', custom_plan_name: null,
+        created_at: new Date(Date.now() - 1000), checkout_started: false, lead_id: null, last_contact_at: new Date(), total: 17, uncontacted: 16 },
+    ]]];
+    const { body } = await get();
+    expect(body.unpaidSignups).toMatchObject({ total: 17, uncontacted: 16 });
+    expect(body.unpaidSignups!.items[0]).toMatchObject({ name: 'Adv. Priya', planPicked: 'Advocate', checkoutStarted: true, daysSince: 3, leadId: 'lead-1', lastContactAt: null, phone: '+919800000001' });
+    expect(body.unpaidSignups!.items[1]).toMatchObject({ planPicked: null, checkoutStarted: false, daysSince: 0 });
+    expect(body.buckets.some((b) => (b.key as string) === 'never_paid')).toBe(false);
+  });
+
+  it('lead response time: median hours, uncontacted and within-24h share', async () => {
+    state.answers = [['percentile_cont(0.5)', [{ leads: 16, contacted: 4, median_hours: 30.26, within24: 2 }]]];
+    const { body } = await get();
+    expect(body.responseTime).toEqual({ days: 90, leads: 16, contacted: 4, uncontacted: 12, medianHours: 30.3, within24hRate: 2 / 16 });
+  });
+
+  it('no leads at all: zero, not an error', async () => {
+    const { body } = await get();
+    expect(body.responseTime).toMatchObject({ leads: 0, uncontacted: 0, medianHours: null, within24hRate: 0 });
+    expect(body.unpaidSignups).toEqual({ total: 0, uncontacted: 0, items: [] });
+  });
+});
+
+describe('Meta ads spend', () => {
+  const put = async (body: unknown) => {
+    const res = await fetch(`${base}/meta-ads`, { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+    return { status: res.status, body: (await res.json()) as Record<string, unknown> };
+  };
+
+  it('saves the daily spend in platform_settings and echoes it', async () => {
+    state.answers = [['insert into platform_settings', [{ updated_at: new Date('2026-12-29T10:00:00Z') }]]];
+    const r = await put({ dailyInr: 200, startedOn: '2026-12-20', endedOn: null });
+    expect(r.status).toBe(200);
+    expect(r.body).toEqual({ dailyInr: 200, startedOn: '2026-12-20', endedOn: null, updatedAt: '2026-12-29T10:00:00.000Z' });
+    const i = state.queries.findIndex((q) => q.includes('insert into platform_settings'));
+    expect(state.values[i]).toContain('meta_ads_spend');
+  });
+
+  it.each([
+    [{ dailyInr: -1, startedOn: '2026-12-20', endedOn: null }],
+    [{ dailyInr: 200, startedOn: '20-12-2026', endedOn: null }],
+    [{ dailyInr: 200, startedOn: '2026-12-20', endedOn: '2026-12-01' }],
+    [{ dailyInr: 200, startedOn: '2026-12-20', endedOn: null, extra: 1 }],
+  ])('rejects %j', async (body) => {
+    expect((await put(body)).status).toBe(400);
+  });
+
+  it('comes back on the overview', async () => {
+    state.answers = [['select value, updated_at from platform_settings', [{ value: { dailyInr: 200, startedOn: '2026-12-20', endedOn: null }, updated_at: new Date('2026-12-29T00:00:00Z') }]]];
+    expect((await get()).body.metaAds).toEqual({ dailyInr: 200, startedOn: '2026-12-20', endedOn: null, updatedAt: '2026-12-29T00:00:00.000Z' });
+  });
+
+  it('only a superadmin may change it', async () => {
+    who = 'user';
+    expect((await put({ dailyInr: 200, startedOn: '2026-12-20', endedOn: null })).status).toBe(403);
   });
 });
 

@@ -8,7 +8,8 @@
  * comes back `unavailable` and the rest still answer.
  */
 import type {
-  AdminCommandCenter, CameFrom, CommandBucket, CommandBucketKey, CommandItem, CommandSeverity, TrafficChannel,
+  AdminCommandCenter, CameFrom, CommandBucket, CommandBucketKey, CommandItem, CommandSeverity, LeadResponseTime,
+  MetaAdsSpend, MetaAdsSpendInput, TrafficChannel, UnpaidSignup,
 } from '@lexdraft/types';
 import { db } from '../db/client';
 import { env } from '../env';
@@ -43,7 +44,6 @@ export const BUCKETS: Record<CommandBucketKey, BucketMeta> = {
   sales_tasks:          { label: 'Sales tasks due', hint: 'Open tasks that are overdue or due today.', to: '/admin/sales/tasks', severity: 'today' },
   demos:                { label: 'Demo calls', hint: 'Booked demos today and in the next 7 days.', to: '/admin/demo-requests', severity: 'today' },
   plans_ending:         { label: 'Plans ending in 7 days', hint: 'Remind them to renew before access stops.', to: '/admin/billing', severity: 'today' },
-  never_paid:           { label: 'Signed up, never paid', hint: 'Picked a paid plan at sign-up but did not pay.', to: '/admin/billing', severity: 'info' },
   free_accounts:        { label: 'Free accounts', hint: 'Using DifAi at no charge. Check each is still meant to be free.', to: '/admin/complimentary', severity: 'info' },
   templates_unapproved: { label: 'WhatsApp messages without an approved template', hint: 'They can only go out within 24 hours of the person’s last message until a Meta-approved template is linked.', to: '/admin/sales/templates', severity: 'info' },
   errors_24h:           { label: 'New errors (24 hours)', hint: 'Unresolved server errors, grouped by message.', to: '/admin/errors', severity: 'info' },
@@ -159,26 +159,6 @@ const readers: Record<CommandBucketKey, (sql: Sql, endOfToday: Date) => Promise<
       items: rows.map((r) => ({
         id: r.id, title: r.name, at: iso(r.renews_at), to: `/admin/firms/${r.id}`,
         detail: `${planName(r.selected_plan, r.custom_plan_name, false)} · ${r.mrr > 0 ? `${inr(r.mrr)} a month` : 'free'}`,
-      })),
-    };
-  },
-
-  async never_paid(sql) {
-    const rows = await sql<{ id: string; name: string; selected_plan: string | null; created_at: Date; owner_email: string | null; total: number }[]>`
-      select f.id, f.name, f.selected_plan, f.created_at,
-             (select u.email from users u where u.firm_id = f.id order by u.created_at limit 1) as owner_email,
-             count(*) over()::int as total
-      from firms f
-      where f.status = 'active' and f.plan_status = 'trial' and not coalesce(f.free_plan, false)
-        and f.selected_plan in ('advocate', 'chambers', 'law_firm')
-        and f.created_at < now() - interval '30 minutes'
-        and not exists (select 1 from billing_events e where e.firm_id = f.id and e.kind in ('subscription_active', 'renewed', 'plan_changed'))
-      order by f.created_at desc limit 5`;
-    return {
-      count: total(rows),
-      items: rows.map((r) => ({
-        id: r.id, title: r.name, at: iso(r.created_at), to: `/admin/firms/${r.id}`,
-        detail: [planName(r.selected_plan, null, false), r.owner_email].filter(Boolean).join(' · '),
       })),
     };
   },
@@ -307,6 +287,90 @@ async function readSignupChannels(sql: Sql, days = 30): Promise<AdminCommandCent
   return groupSignupChannels(rows, days);
 }
 
+// ---- signed up, not paid: the call list --------------------------------------------
+
+const PAID_PLANS = new Set(['advocate', 'chambers', 'law_firm', 'enterprise']);
+
+async function readUnpaidSignups(sql: Sql, now: Date, days = 90): Promise<AdminCommandCenter['unpaidSignups']> {
+  // The first user of each firm signed it up. Paid = any successful plan payment;
+  // plan_status 'active' without one is a complimentary / custom account.
+  const rows = await sql<{
+    user_id: string; firm_id: string; name: string; email: string; phone: string | null; selected_plan: string | null;
+    custom_plan_name: string | null; created_at: Date; checkout_started: boolean; lead_id: string | null;
+    last_contact_at: Date | null; total: number; uncontacted: number;
+  }[]>`
+    with s as (
+      select u.id as user_id, f.id as firm_id, u.name, u.email, coalesce(u.phone, l.phone) as phone,
+             f.selected_plan, f.custom_plan_name, f.created_at, l.id as lead_id, l.last_contact_at,
+             exists (select 1 from billing_events e where e.firm_id = f.id and e.kind = 'checkout_started') as checkout_started
+      from firms f
+      join lateral (select u.* from users u where u.firm_id = f.id order by u.created_at asc limit 1) u on true
+      left join crm_leads l on l.user_id = u.id
+      where f.status = 'active' and not coalesce(f.free_plan, false) and f.plan_status <> 'active'
+        and f.created_at > now() - make_interval(days => ${days})
+        and not u.is_superadmin and lower(u.email) <> all(${env.razorpay.testEmails}::text[])
+        and not exists (select 1 from billing_events e where e.firm_id = f.id and e.kind in ('subscription_active', 'renewed', 'plan_changed'))
+    )
+    select s.*, count(*) over()::int as total,
+           (count(*) filter (where s.last_contact_at is null) over())::int as uncontacted
+    from s order by s.created_at desc limit 25`;
+  return {
+    total: total(rows),
+    uncontacted: rows.length ? Number(rows[0]!.uncontacted) : 0,
+    items: rows.map((r): UnpaidSignup => ({
+      userId: r.user_id,
+      firmId: r.firm_id,
+      name: r.name,
+      email: r.email,
+      phone: r.phone,
+      planPicked: r.selected_plan && PAID_PLANS.has(r.selected_plan) ? planName(r.selected_plan, r.custom_plan_name, false) : null,
+      checkoutStarted: !!r.checkout_started,
+      signedUpAt: new Date(r.created_at).toISOString(),
+      daysSince: Math.max(0, Math.floor((now.getTime() - new Date(r.created_at).getTime()) / 86_400_000)),
+      leadId: r.lead_id,
+      lastContactAt: iso(r.last_contact_at),
+    })),
+  };
+}
+
+/** Hours from a lead coming in to the first call or message by a person (automated sends do not count). */
+async function readResponseTime(sql: Sql, days = 90): Promise<LeadResponseTime> {
+  const [r] = await sql<{ leads: number; contacted: number; median_hours: number | null; within24: number }[]>`
+    with l as (
+      select l.created_at,
+             (select min(a.created_at) from crm_activities a
+               where a.lead_id = l.id and a.user_id is not null and a.type in ('CALL', 'MESSAGE')) as first_at
+      from crm_leads l
+      where l.created_at > now() - make_interval(days => ${days}) and l.stage <> 'DISQUALIFIED'
+    )
+    select count(*)::int as leads, count(first_at)::int as contacted,
+           (percentile_cont(0.5) within group (order by extract(epoch from (first_at - created_at)) / 3600)
+              filter (where first_at is not null))::float8 as median_hours,
+           (count(*) filter (where first_at is not null and first_at - created_at <= interval '24 hours'))::int as within24
+    from l`;
+  const leads = Number(r?.leads ?? 0);
+  const contacted = Number(r?.contacted ?? 0);
+  return {
+    days,
+    leads,
+    contacted,
+    uncontacted: leads - contacted,
+    medianHours: r?.median_hours == null ? null : Math.round(Number(r.median_hours) * 10) / 10,
+    within24hRate: leads ? Number(r?.within24 ?? 0) / leads : 0,
+  };
+}
+
+// ---- Meta ads spend (typed in by hand) -----------------------------------------------
+
+export const META_ADS_KEY = 'meta_ads_spend';
+
+async function readMetaAds(sql: Sql): Promise<MetaAdsSpend | null> {
+  const [r] = await sql<{ value: MetaAdsSpendInput; updated_at: Date }[]>`
+    select value, updated_at from platform_settings where key = ${META_ADS_KEY}`;
+  if (!r) return null;
+  return { dailyInr: Number(r.value.dailyInr) || 0, startedOn: r.value.startedOn, endedOn: r.value.endedOn ?? null, updatedAt: iso(r.updated_at) };
+}
+
 // ---- the call -------------------------------------------------------------------
 
 export const adminCommandService = {
@@ -314,10 +378,13 @@ export const adminCommandService = {
     const sql = db();
     const at = now.toISOString();
     if (!sql) {
-      return { at, buckets: BUCKET_ORDER.map((k) => ({ key: k, ...BUCKETS[k], count: 0, items: [], unavailable: true })), leads: null, signupChannels: null };
+      return {
+        at, buckets: BUCKET_ORDER.map((k) => ({ key: k, ...BUCKETS[k], count: 0, items: [], unavailable: true })),
+        unpaidSignups: null, responseTime: null, metaAds: null, leads: null, signupChannels: null,
+      };
     }
     const endOfToday = endOfTodayIst(now);
-    const [buckets, leads, signupChannels] = await Promise.all([
+    const [buckets, leads, signupChannels, unpaidSignups, responseTime, metaAds] = await Promise.all([
       Promise.all(BUCKET_ORDER.map(async (key): Promise<CommandBucket> => {
         const meta = BUCKETS[key];
         const data = await attempt(key, () => readers[key](sql, endOfToday));
@@ -326,7 +393,27 @@ export const adminCommandService = {
       })),
       attempt('leads', () => readLeads(sql)),
       attempt('signup channels', () => readSignupChannels(sql)),
+      attempt('unpaid sign-ups', () => readUnpaidSignups(sql, now)),
+      attempt('response time', () => readResponseTime(sql)),
+      attempt('meta ads', () => readMetaAds(sql)),
     ]);
-    return { at, buckets, leads, signupChannels };
+    return { at, buckets, unpaidSignups, responseTime, metaAds, leads, signupChannels };
+  },
+
+  async metaAds(): Promise<MetaAdsSpend | null> {
+    const sql = db();
+    return sql ? readMetaAds(sql) : null;
+  },
+
+  async setMetaAds(input: MetaAdsSpendInput, actorId: string): Promise<MetaAdsSpend> {
+    const sql = db();
+    if (!sql) return { ...input, updatedAt: null };
+    const value = { dailyInr: input.dailyInr, startedOn: input.startedOn, endedOn: input.endedOn };
+    const [r] = await sql<{ updated_at: Date }[]>`
+      insert into platform_settings (key, value, updated_at, updated_by)
+      values (${META_ADS_KEY}, ${sql.json(value as never)}, now(), ${actorId}::uuid)
+      on conflict (key) do update set value = excluded.value, updated_at = now(), updated_by = excluded.updated_by
+      returning updated_at`;
+    return { ...value, updatedAt: iso(r?.updated_at) };
   },
 };
