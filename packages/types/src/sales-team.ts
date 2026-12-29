@@ -83,6 +83,10 @@ export interface SalesTeamSettings {
   roundRobin: boolean;
   /** Working minutes to accept an assigned lead before it goes back to the manager. */
   acceptMinutes: number;
+  /** Phase 2: round-robin and demo picks prefer a rep in the lead's city and language. */
+  matchCityLanguage: boolean;
+  /** Phase 2: the 8:30 IST morning email (Mon-Sat) to staff who have it on. */
+  morningEmail: boolean;
 }
 
 // ---- leads for sales staff ----------------------------------------------
@@ -117,6 +121,8 @@ export interface SalesTeamBoardColumn {
 
 export interface SalesTeamLeadDetail extends SalesTeamLeadCard {
   email: string | null;
+  /** Phase 2: two-letter code ('ta', 'en', 'hi'...). Round-robin matches it; Tamil templates use it. */
+  language: string | null;
   messageOptIn: boolean;
   /** True when the lead said yes to WhatsApp tips (marketing templates allowed). */
   tipsConsent: boolean;
@@ -200,6 +206,23 @@ export interface SalesMeeting {
   outcomeMissing: boolean;
   note: string | null;
   createdAt: string;
+  // Phase 2: visits (POST /meetings/:id/on-my-way, /check-in, /check-out).
+  /** The rep pressed "On my way". */
+  onWayAt: string | null;
+  checkIn: SalesVisitCheckIn | null;
+  checkOutAt: string | null;
+  /** The meeting place, read from the map link when it has coordinates. */
+  site: { lat: number; lng: number } | null;
+}
+
+/** Taken once, when the rep presses Check in. Location is never tracked otherwise. */
+export interface SalesVisitCheckIn {
+  at: string;
+  lat: number;
+  lng: number;
+  accuracyM: number | null;
+  /** Metres from the meeting place; null when the place has no coordinates. */
+  distanceM: number | null;
 }
 
 export interface SalesMeetingInput {
@@ -213,6 +236,8 @@ export interface SalesMeetingInput {
   note?: string | null;
   /** Managers only; default = the lead's assignee, else the caller. */
   assignedToId?: string | null;
+  /** Phase 2: book even though the person is off or outside their hours then (409 code 'rep_away' otherwise). */
+  allowAway?: boolean;
 }
 
 export interface SalesMeetingPatch {
@@ -227,6 +252,8 @@ export interface SalesMeetingPatch {
   status?: 'CANCELLED';
   /** Managers only. */
   assignedToId?: string | null;
+  /** Phase 2: see SalesMeetingInput.allowAway. */
+  allowAway?: boolean;
 }
 
 /** The after-meeting form. The required fields must be present. */
@@ -296,6 +323,8 @@ export interface SalesMissed {
   /** The lead wrote more than 2 h ago and nobody replied or called since. */
   unanswered: SalesTeamLeadCard[];
   unassigned: SalesTeamLeadCard[];
+  /** Phase 2: visits in the last 7 days that ended without a check-in. */
+  noCheckIn: SalesMeeting[];
 }
 
 // ---- alerts (pop-ups) ----------------------------------------------------
@@ -307,6 +336,7 @@ export type SalesAlertKind =
   | 'meeting_soon'
   | 'lead_replied'
   | 'task_overdue'
+  | 'time_off'        // Phase 2, to managers: someone added time off with meetings booked in it
   | 'info';
 
 export interface SalesAlert {
@@ -327,7 +357,11 @@ export type SalesStreamEvent =
   | { type: 'alert'; alert: SalesAlert }
   | { type: 'lead.updated'; leadId: string }
   | { type: 'message.created'; leadId: string; messageId: string }
-  | { type: 'meeting.updated'; meetingId: string; leadId: string };
+  | { type: 'meeting.updated'; meetingId: string; leadId: string }
+  // Phase 2
+  | { type: 'chat.message'; threadId: string; messageId: string }
+  | { type: 'chat.read'; threadId: string }
+  | { type: 'availability.updated'; userId: string };
 
 // ---- owner: staff management (/api/admin/sales-team) -------------------
 
@@ -366,6 +400,152 @@ export interface SalesStaffRemoval {
 export interface SalesSetPasswordInput {
   token: string;
   password: string;
+}
+
+// =============================================================================
+// Phase 2 (migration 0172): chat, availability and calendar, numbers,
+// morning email. Visit types are with the meetings above.
+// =============================================================================
+
+// ---- chat (/api/sales/chat) ----------------------------------------------
+// One 'team' room (everyone on the team, superadmins included) and direct
+// chats between two people. Who may chat: anyone in SalesMe.team.
+
+export interface SalesChatThread {
+  id: string;
+  kind: 'team' | 'direct';
+  /** 'Team', or the other person's name. */
+  title: string;
+  /** Direct chats: the other person. */
+  other: SalesAssignee | null;
+  lastMessage: { body: string; authorName: string | null; createdAt: string } | null;
+  unread: number;
+}
+
+export interface SalesChatMessage {
+  id: string;
+  threadId: string;
+  authorId: string | null;
+  authorName: string | null;
+  mine: boolean;
+  body: string;
+  /** "About this deal". Null when there is none, or when this viewer cannot see that lead (a rep sees only their own). */
+  lead: { id: string; name: string } | null;
+  createdAt: string;
+}
+
+export interface SalesChatPage {
+  /** Oldest first. */
+  messages: SalesChatMessage[];
+  /** Pass as ?before= for older messages; null = no more. */
+  nextBefore: string | null;
+}
+
+export interface SalesChatSendInput {
+  body: string;
+  /** The author must be able to see the lead. */
+  leadId?: string | null;
+}
+
+// ---- availability and calendar (/api/sales/availability, /calendar) ------
+
+/** Weekly hours, IST. days: 0 = Sunday ... 6 = Saturday. from/to 'HH:MM', 24 h, from < to. */
+export interface SalesWorkHours {
+  days: number[];
+  from: string;
+  to: string;
+}
+
+export interface SalesTimeOff {
+  id: string;
+  userId: string;
+  userName: string;
+  /** YYYY-MM-DD (IST), both days included. */
+  startsOn: string;
+  endsOn: string;
+  note: string | null;
+  createdAt: string;
+}
+
+export interface SalesAvailability {
+  userId: string;
+  name: string;
+  role: SalesViewerRole;
+  /** Their own, or the company's (Mon-Sat 10:00-19:00) when they have none. */
+  workHours: SalesWorkHours;
+  usesCompanyHours: boolean;
+  /** Current and coming time off, soonest first. */
+  timeOff: SalesTimeOff[];
+  offToday: boolean;
+  /** Inside their hours now, not off, and their "available" switch is on. */
+  workingNow: boolean;
+}
+
+export interface SalesTimeOffInput {
+  startsOn: string;
+  endsOn: string;
+  note?: string | null;
+}
+
+export interface SalesCalendar {
+  from: string;
+  to: string;
+  /** Reps: their own. Managers: the whole team (or ?assigned=). */
+  meetings: SalesMeeting[];
+  timeOff: SalesTimeOff[];
+  /** Everyone shown, in a fixed order; colour = index (the web keeps a palette). */
+  people: Array<{ id: string; name: string; role: SalesViewerRole }>;
+}
+
+// ---- numbers (/api/sales/numbers) ----------------------------------------
+
+export interface SalesNumbersRow {
+  /** Leads given to them in the period (manual, round-robin, demo booking). */
+  assigned: number;
+  accepted: number;
+  /** Given back or timed out. */
+  returned: number;
+  /** Median minutes from being given a lead to accepting it. */
+  medianAcceptMin: number | null;
+  /** Median minutes from being given a lead to the first call, message or note on it. */
+  medianFirstResponseMin: number | null;
+  meetingsBooked: number;
+  meetingsHeld: number;
+  noShows: number;
+  /** Ended meetings still without the after-meeting form. */
+  formsMissing: number;
+  won: number;
+  lost: number;
+  /** won / assigned, 0-1; null when nothing was assigned. */
+  conversion: number | null;
+  /** Sum of deal_value of the leads won. */
+  wonValue: number;
+}
+
+export interface SalesNumbersPerson extends SalesNumbersRow {
+  userId: string;
+  name: string;
+  role: SalesViewerRole;
+}
+
+export interface SalesNumbers {
+  /** YYYY-MM-DD, IST, both included. */
+  from: string;
+  to: string;
+  /** Reps: only themselves. Managers: everyone with work in the period. */
+  people: SalesNumbersPerson[];
+  /** Sum over people (for a rep, the same as their row). */
+  total: SalesNumbersRow;
+  /** Leads created in the period, by where they came from. */
+  bySource: Array<{ source: SalesSource; label: string; leads: number; won: number; conversion: number | null }>;
+  /** Meetings in the period, by type. */
+  byMode: Array<{ mode: SalesMeetingMode; label: string; booked: number; held: number; won: number }>;
+}
+
+/** GET/PATCH /api/sales/me/preferences. */
+export interface SalesPreferences {
+  /** Sales staff only; superadmins have no staff row (always false for them). */
+  morningEmail: boolean;
 }
 
 export type { SalesMessagePreview };

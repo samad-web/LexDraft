@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useMutation } from '@tanstack/react-query';
 import type { SalesSetPasswordInput } from '@lexdraft/types';
@@ -8,6 +8,7 @@ import { errorText } from '../api';
 
 /** Where the invite (or reset) link lands: choose a password, then sign in. */
 export function SalesSetPasswordView() {
+  useEffect(() => { document.title = 'Set your password · DifAi Sales'; }, []);
   const [params] = useSearchParams();
   const navigate = useNavigate();
   const token = params.get('token') ?? '';

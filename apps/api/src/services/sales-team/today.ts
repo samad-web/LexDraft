@@ -84,7 +84,8 @@ export async function missed(v: Viewer, now = new Date()): Promise<SalesMissed> 
       and l.last_inbound_at > ${new Date(now.getTime() - 14 * 24 * HOUR)}`),
     cardsWhere(v, sql`l.stage = any(${OPEN_STAGES}::text[]) and l.assigned_to_id is null`),
   ]);
-  return { notAccepted, noOutcome, overdueTasks, unanswered, unassigned };
+  // noCheckIn: Phase 2 visits (visits.ts fills it).
+  return { notAccepted, noOutcome, overdueTasks, unanswered, unassigned, noCheckIn: [] };
 }
 
 interface StaffRow {

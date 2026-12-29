@@ -256,7 +256,19 @@ export function TeamSettingsCard() {
   const [draft, setDraft] = useState<SalesTeamSettings | null>(null);
   useEffect(() => { if (data) setDraft(data); }, [data]);
   const value = draft ?? data ?? null;
-  const dirty = !!data && !!draft && (draft.roundRobin !== data.roundRobin || draft.acceptMinutes !== data.acceptMinutes);
+  const dirty = !!data && !!draft && (draft.roundRobin !== data.roundRobin || draft.acceptMinutes !== data.acceptMinutes
+    || draft.matchCityLanguage !== data.matchCityLanguage || draft.morningEmail !== data.morningEmail);
+  const toggle = (key: 'matchCityLanguage' | 'morningEmail', title: string, help: string) => value && (
+    <label style={{ display: 'flex', alignItems: 'flex-start', gap: 10, fontSize: 13, ...TAP }}>
+      <input
+        type="checkbox"
+        checked={value[key] !== false}
+        onChange={(e) => setDraft({ ...value, [key]: e.target.checked })}
+        style={{ width: 20, height: 20, marginTop: 2, flex: 'none' }}
+      />
+      <span><strong>{title}</strong><span className="muted" style={{ display: 'block' }}>{help}</span></span>
+    </label>
+  );
 
   return (
     <section className="card" aria-label="Team rules" style={{ padding: 16, display: 'flex', flexDirection: 'column', gap: 12 }}>
@@ -290,6 +302,10 @@ export function TeamSettingsCard() {
             </select>
             <span className="muted">Not accepted in time: the lead goes back to the manager.</span>
           </label>
+          {toggle('matchCityLanguage', 'Match city and language',
+            'Round-robin and demo bookings pick a rep in the lead’s city who speaks their language first, then anyone free.')}
+          {toggle('morningEmail', 'Morning email at 8:30',
+            'Mon to Sat: each person gets their day (meetings, tasks, deals to accept); managers also get the team’s numbers. People can turn it off for themselves.')}
           <div>
             <button
               type="button"

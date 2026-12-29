@@ -235,6 +235,7 @@ export async function leadDetail(v: Viewer, id: string): Promise<SalesTeamLeadDe
   return {
     ...toTeamCard(card),
     email: card.email,
+    language: (card as { language?: string | null }).language ?? null,
     messageOptIn: card.message_opt_in,
     tipsConsent: hasMarketingConsent(card),
     note: card.note,

@@ -46,8 +46,10 @@ const StaffPatch = z.object({
   available: z.boolean().optional(),
 }).strict();
 const Settings = z.object({
-  roundRobin: z.boolean(),
-  acceptMinutes: z.number().int().min(5).max(60),
+  roundRobin: z.boolean().optional(),
+  acceptMinutes: z.number().int().min(5).max(60).optional(),
+  matchCityLanguage: z.boolean().optional(),
+  morningEmail: z.boolean().optional(),
 }).strict();
 
 type Handler = (req: Request) => Promise<unknown>;

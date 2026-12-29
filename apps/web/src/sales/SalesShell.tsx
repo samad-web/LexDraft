@@ -19,9 +19,12 @@ const TITLES: Array<[RegExp, string]> = [
   [/^\/sales\/?$/, 'Today'],
   [/^\/sales\/deals/, 'Deals'],
   [/^\/sales\/leads\//, 'Deal'],
-  [/^\/sales\/meetings/, 'Meetings'],
+  [/^\/sales\/(?:calendar|meetings)/, 'Calendar'],
+  [/^\/sales\/chat/, 'Chat'],
   [/^\/sales\/missed/, 'Missed'],
+  [/^\/sales\/team\/./, 'Person'],
   [/^\/sales\/team/, 'Team'],
+  [/^\/sales\/me/, 'Me'],
 ];
 export const titleFor = (pathname: string) => TITLES.find(([re]) => re.test(pathname))?.[1] ?? 'Sales';
 

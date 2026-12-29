@@ -5,6 +5,7 @@ import { Loading, LoadError } from '../components/bits';
 import { OutcomeSheet } from '../components/OutcomeSheet';
 import { dayKey, fmtDay, fmtTime, isManager, modeLabel, weekRange } from '../format';
 import { useMeetings, useSalesViewer } from '../queries';
+import { MeetingActions } from '../visits/MeetingActions';
 
 /** Meetings grouped by day (India time), each day in time order. */
 export function byDay(meetings: SalesMeeting[]): Array<{ day: string; label: string; meetings: SalesMeeting[] }> {
@@ -45,6 +46,7 @@ export function MeetingList({ meetings, me, onOutcome }: { meetings: SalesMeetin
                   </div>
                 </div>
                 {m.outcomeMissing && <div className="sl-row-actions"><button type="button" className="btn btn-primary" onClick={() => onOutcome(m)}>Fill the meeting form</button></div>}
+                <MeetingActions meeting={m} me={me} />
               </li>
             ))}
           </ul>

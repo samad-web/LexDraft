@@ -11,6 +11,7 @@ import { OutcomeSheet } from '../components/OutcomeSheet';
 import { ReturnSheet } from '../components/AssignmentPopup';
 import { fmtWhen, fromLocalInput, isManager, modeLabel, stageLabel, TEMP_LABEL, toLocalInput } from '../format';
 import { refreshLead, refreshMeetings, useAccept, useLead, useSalesViewer } from '../queries';
+import { MeetingActions } from '../visits/MeetingActions';
 
 type Tab = 'chat' | 'work' | 'meetings' | 'history';
 const TABS: Array<{ key: Tab; label: string }> = [
@@ -239,6 +240,7 @@ function Meetings({ lead, me, onBook, onChange, onOutcome }: {
                 )}
                 {m.outcome && <button type="button" className="btn" onClick={() => onOutcome(m)}>See the form</button>}
               </div>
+              <MeetingActions meeting={m} me={me} />
             </li>
           ))}
         </ul>
