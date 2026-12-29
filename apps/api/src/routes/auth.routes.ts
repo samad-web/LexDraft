@@ -189,8 +189,8 @@ authRouter.post('/google', signInLimiter, async (req, res, next) => {
 // sign-up (accounts are created and paid for on the website).
 const AppleSignIn = z.object({
   identityToken: z.string().min(20).max(8192),
-  /** Raw nonce; the app sent its SHA-256 (hex) to Apple. */
-  nonce: z.string().min(16).max(256).optional(),
+  /** Raw nonce (required); the app sent its SHA-256 (hex) to Apple. */
+  nonce: z.string().min(16).max(256),
 }).strict();
 authRouter.post('/apple', signInLimiter, async (req, res, next) => {
   try {

@@ -68,7 +68,13 @@ export function shouldAskOnPage(firstAppPath: string | null, pathname: string): 
 interface AskState { armed: boolean; asked: boolean; firstAppPath: string | null }
 
 export function useNativePush(userId: string | undefined): void {
+  // react-router's navigate() is a new function after every page change
+  // (BrowserRouter): read it through a ref, so the set-up below runs once per
+  // signed-in user and not again on each page (which re-registered the token
+  // every time and reset the iPhone's "ask on the second page" timer).
   const navigate = useNavigate();
+  const nav = useRef(navigate);
+  nav.current = navigate;
   const { pathname } = useLocation();
   const path = useRef(pathname);
   path.current = pathname;
@@ -91,10 +97,12 @@ export function useNativePush(userId: string | undefined): void {
         });
         const tap = await PushNotifications.addListener('pushNotificationActionPerformed', (a) => {
           const p = appPathFromUrl(a.notification.data?.url);
-          if (p) navigate(p);
+          if (p) nav.current(p);
         });
+        // Signed out (or another user) while the listeners were being added:
+        // the cleanup below has already run, so remove them here.
+        if (cancelled) { void reg.remove(); void tap.remove(); return; }
         cleanups.push(() => void reg.remove(), () => void tap.remove());
-        if (cancelled) return;
         const perm = await PushNotifications.checkPermissions();
         if (cancelled) return;
         if (perm.receive === 'granted') {
@@ -120,7 +128,7 @@ export function useNativePush(userId: string | undefined): void {
       setArmed(false);
       cleanups.forEach((c) => c());
     };
-  }, [userId, navigate]);
+  }, [userId]);
 
   useEffect(() => {
     const a = ask.current;
@@ -215,11 +223,21 @@ const TOKEN_KEY = 'difai-native-push-token';
 export function rememberNativePushToken(token: string): void {
   try { localStorage.setItem(TOKEN_KEY, token); } catch { /* storage off: sign-out can't unregister */ }
 }
+/** How long sign-out waits for the server to drop the token. The request has
+ *  no timeout of its own, so on a weak signal in court Sign Out would hang. */
+export const FORGET_TOKEN_WAIT_MS = 3_000;
+
 /** Sign-out (useSignOut): stop this phone getting the account's notices.
- *  Must run while the session is still valid. Never throws. */
+ *  Must run while the session is still valid (the request carries it even if
+ *  it finishes after the wait). Never throws; waits at most FORGET_TOKEN_WAIT_MS. */
 export async function forgetNativePushToken(): Promise<void> {
   let token: string | null = null;
   try { token = localStorage.getItem(TOKEN_KEY); localStorage.removeItem(TOKEN_KEY); } catch { /* ignore */ }
   if (!token) return;
-  await api.post('/notifications/push/native/remove', { token }).catch(() => undefined);
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  await Promise.race([
+    api.post('/notifications/push/native/remove', { token }).catch(() => undefined),
+    new Promise<void>((resolve) => { timer = setTimeout(resolve, FORGET_TOKEN_WAIT_MS); }),
+  ]);
+  clearTimeout(timer);
 }

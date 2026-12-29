@@ -15,6 +15,7 @@ import { IosNavBar } from '@/components/shell/IosNavBar';
 import { MorePage } from '@/components/shell/MorePage';
 import { isIOSUI } from '@/lib/ios-ui';
 import { Gate } from '@/components/Gate';
+import { NativeAuthGate } from '@/components/NativeAuthGate';
 import { FreePlanLocked } from '@/components/FreePlanLocked';
 import { Toast } from '@/components/shell/Toast';
 import { SectionTabs } from '@/components/shell/SectionTabs';
@@ -256,8 +257,9 @@ export function App() {
                 ? (user ? <Navigate to="/app/dashboard" replace /> : <AppWelcomeView />)
                 : <LandingView />}
             />
-            {/* App: a signed-in user who goes Back to sign-in lands on the dashboard. */}
-            <Route path="/auth/*" element={Capacitor.isNativePlatform() && user ? <Navigate to="/app/dashboard" replace /> : <AuthView />} />
+            {/* App: a signed-in user who goes Back to sign-in lands on the dashboard
+                (decided when /auth opens, so a sign-in here can finish: NativeAuthGate). */}
+            <Route path="/auth/*" element={<NativeAuthGate><AuthView /></NativeAuthGate>} />
             <Route path="/signup" element={Capacitor.isNativePlatform() ? <Navigate to="/" replace /> : <SignupView />} />
             <Route path="/invite/:token" element={<InviteAcceptView />} />
             <Route path="/co-counsel/accept/:token" element={<CoCounselAcceptView />} />
