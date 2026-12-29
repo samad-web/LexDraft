@@ -3,6 +3,7 @@ import { Skeleton } from '@lexdraft/ui';
 import { api } from '@/lib/api';
 import { useUIStore } from '@/store/ui';
 import { DemoCalendarPanel } from './DemoCalendarPanel';
+import { fmtAdminDateTime } from '../dates';
 
 // =============================================================================
 // Demo requests (api: demo-requests.service): the old "Get a demo" form,
@@ -40,9 +41,13 @@ const TYPE_LABEL: Record<DemoRequestRow['demoType'], string> = {
   contact: 'Call back', schedule: 'Booked a demo',
 };
 const KEY = ['admin', 'demo-requests'];
-const dateTimeFmt = new Intl.DateTimeFormat('en-IN', {
-  day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata',
-});
+
+/** "Call booked for" cell: the booked time (IST), else the time they asked for. */
+export function bookedFor(r: Pick<DemoRequestRow, 'scheduledAt' | 'preferredTime'>): { main: string; sub: string | null } {
+  if (r.scheduledAt) return { main: fmtAdminDateTime(r.scheduledAt), sub: null };
+  if (r.preferredTime) return { main: 'Not booked', sub: `Asked for: ${r.preferredTime}` };
+  return { main: 'Not booked', sub: null };
+}
 
 /** wa.me link for an E.164 number (+91…). */
 export function whatsAppLink(phone: string): string {
@@ -68,16 +73,14 @@ export function DemoRequestsView() {
   return (
     <div className="col stagger" style={{ gap: 24 }}>
       <header>
-        <div className="eyebrow" style={{ marginBottom: 8 }}>Clients &amp; users · Demo requests</div>
+        <div className="eyebrow" style={{ marginBottom: 8 }}>Clients · Demo requests</div>
         <h1 className="display-md">Demo requests</h1>
         <p className="muted" style={{ fontSize: 13, marginTop: 8, maxWidth: 680, lineHeight: 1.55 }}>
-          Demo bookings go on your Google Calendar with a Meet link. Bookings made on DifAi’s own booking page
-          also appear here, with the old form’s requests, newest first.
+          Bookings made on DifAi’s own booking page and the old form’s call-back requests, newest first.
+          The booking hours are at the bottom of the page.
           {!isLoading && !isError && <> {fresh === 0 ? 'Nothing new.' : `${fresh} new, not contacted yet.`}</>}
         </p>
       </header>
-
-      <DemoCalendarPanel />
 
       <section className="card" style={{ padding: 0, overflowX: 'auto' }}>
         {isLoading ? (
@@ -89,25 +92,24 @@ export function DemoRequestsView() {
         ) : items.length === 0 ? (
           <p className="body-sm muted" style={{ padding: 20 }}>No demo requests yet.</p>
         ) : (
-          <table className="table" style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
+          <table className="tbl acc-demo-tbl" style={{ width: '100%', fontSize: 13 }}>
             <thead>
-              <tr style={{ textAlign: 'left' }}>
-                {['Sent', 'Who', 'Contact', 'Type', 'Note', 'Status'].map((h) => (
-                  <th key={h} style={{ padding: '12px 14px', borderBottom: '1px solid var(--border-subtle)' }}>{h}</th>
-                ))}
+              <tr>
+                {['Who', 'Contact', 'Call booked for', 'Type', 'Note', 'Status'].map((h) => <th key={h}>{h}</th>)}
               </tr>
             </thead>
             <tbody>
-              {items.map((r) => (
-                <tr key={r.id} style={{ verticalAlign: 'top' }}>
-                  <td style={{ padding: '12px 14px', whiteSpace: 'nowrap' }}>{dateTimeFmt.format(new Date(r.submittedAt))}</td>
-                  <td style={{ padding: '12px 14px' }}>
+              {items.map((r) => {
+                const when = bookedFor(r);
+                return (
+                <tr key={r.id}>
+                  <td className="acc-demo-who">
                     <div style={{ fontWeight: 600 }}>{r.name}</div>
                     {r.firmName && <div className="muted">{r.firmName}</div>}
                     {(r.city || r.practiceSize) && <div className="muted">{[r.city, r.practiceSize].filter(Boolean).join(' · ')}</div>}
                     {r.isAdvocate && <div className="muted">Enrolled advocate</div>}
                   </td>
-                  <td style={{ padding: '12px 14px' }}>
+                  <td className="acc-demo-contact">
                     <div><a href={`mailto:${r.email}`}>{r.email}</a></div>
                     {r.phone && (
                       <div>
@@ -116,20 +118,25 @@ export function DemoRequestsView() {
                       </div>
                     )}
                   </td>
-                  <td style={{ padding: '12px 14px', whiteSpace: 'nowrap' }}>{TYPE_LABEL[r.demoType]}</td>
-                  <td style={{ padding: '12px 14px', maxWidth: 320 }}>
-                    {r.preferredTime && <div style={{ fontWeight: r.scheduledAt ? 600 : undefined }}>{r.scheduledAt ? 'Call: ' : 'Time: '}{r.preferredTime}</div>}
+                  <td className="acc-demo-when">
+                    <div style={{ fontWeight: r.scheduledAt ? 600 : undefined }} className={r.scheduledAt ? undefined : 'muted'}>{when.main}</div>
+                    {when.sub && <div className="muted">{when.sub}</div>}
                     {r.meetUrl && <div><a href={r.meetUrl} target="_blank" rel="noopener noreferrer">Meet link</a></div>}
-                    {r.message ? <div style={{ whiteSpace: 'pre-wrap' }}>{r.message}</div> : !r.preferredTime && <span className="muted">-</span>}
                   </td>
-                  <td style={{ padding: '12px 14px' }}>
+                  <td>
+                    <div style={{ whiteSpace: 'nowrap' }}>{TYPE_LABEL[r.demoType]}</div>
+                    <div className="muted acc-demo-sent">Sent {fmtAdminDateTime(r.submittedAt)}</div>
+                  </td>
+                  <td className="acc-demo-note">
+                    {r.message ? <div style={{ whiteSpace: 'pre-wrap' }}>{r.message}</div> : <span className="muted">-</span>}
+                  </td>
+                  <td>
                     <select
-                      className="input"
+                      className="input acc-demo-status"
                       aria-label={`Status for ${r.name}`}
                       value={r.status}
                       disabled={setStatus.isPending}
                       onChange={(e) => setStatus.mutate({ id: r.id, status: e.target.value as DemoStatus })}
-                      style={{ minWidth: 120 }}
                     >
                       {(Object.keys(STATUS_LABEL) as DemoStatus[]).map((s) => (
                         <option key={s} value={s}>{STATUS_LABEL[s]}</option>
@@ -137,11 +144,21 @@ export function DemoRequestsView() {
                     </select>
                   </td>
                 </tr>
-              ))}
+                );
+              })}
             </tbody>
           </table>
         )}
       </section>
+
+      {/* Set once, rarely changed: below the list and closed by default. */}
+      <details className="card acc-collapsible">
+        <summary>
+          <span className="acc-collapsible-title">Booking hours</span>
+          <span className="muted acc-collapsible-note">Demo length, open hours per day and Google Calendar</span>
+        </summary>
+        <DemoCalendarPanel bare />
+      </details>
     </div>
   );
 }

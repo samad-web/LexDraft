@@ -6,6 +6,9 @@ import type { AdminUserSummary, UserStatus } from '@lexdraft/types';
 import { adminApi } from '../api';
 import { campaignText, cameFromLabel } from '../came-from-label';
 import { useAdminUsers, useDeleteUser, useResetMfa, useResetPassword, useSetFirmFreePlan, useUpdateUser } from '../queries';
+import { fmtAdminDate } from '../dates';
+import { RowMenu, type RowMenuItem } from '../RowMenu';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { useAuthStore } from '@/store/auth';
 import { useUIStore } from '@/store/ui';
 import { useConfirm } from '@/components/ConfirmDialog';
@@ -21,10 +24,7 @@ function formatBytes(n: number): string {
   return `${(n / (1024 * 1024 * 1024)).toFixed(2)} GB`;
 }
 
-function formatDate(iso: string | null | undefined): string {
-  if (!iso) return '-';
-  return new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
-}
+const formatDate = (iso: string | null | undefined): string => fmtAdminDate(iso);
 
 const ACCOUNT_TYPE_LABEL: Record<NonNullable<AdminUserSummary['accountType']>, string> = {
   advocate: 'ADVOCATE',
@@ -32,9 +32,13 @@ const ACCOUNT_TYPE_LABEL: Record<NonNullable<AdminUserSummary['accountType']>, s
   firm: 'FIRM',
 };
 
-function planLabel(u: AdminUserSummary): string {
-  if (u.freePlan) return `Free · till ${formatDate(u.trialEndsAt)}`;
-  if (u.planStatus === 'trial') return `${u.planTier ?? ''} trial · ends ${formatDate(u.trialEndsAt)}`;
+export function planLabel(u: Pick<AdminUserSummary, 'freePlan' | 'planStatus' | 'planTier' | 'trialEndsAt'>): string {
+  // No end date: say nothing about one (it read "Solo trial · ends -").
+  if (u.freePlan) return u.trialEndsAt ? `Free · till ${formatDate(u.trialEndsAt)}` : 'Free plan';
+  if (u.planStatus === 'trial') {
+    const name = u.planTier ? `${u.planTier} trial` : 'Trial';
+    return u.trialEndsAt ? `${name} · ends ${formatDate(u.trialEndsAt)}` : name;
+  }
   if (!u.planTier) return '-';
   return u.planStatus && u.planStatus !== 'active' ? `${u.planTier} · ${u.planStatus.replace('_', ' ')}` : u.planTier;
 }
@@ -66,6 +70,15 @@ const ID_DOC_LABEL: Record<string, string> = {
 /** Profile step after payment (owner 2026-12-25): finished once the ID is in. */
 const profileStatus = (u: AdminUserSummary): string =>
   !u.accountType ? '' : u.idDocumentNumber ? 'Finished' : 'Not finished yet';
+
+/** Second line under the name in the table: type · firm · city · Bar check. */
+export function rowSubLine(u: AdminUserSummary): string {
+  const type = u.accountType ? ACCOUNT_TYPE_LABEL[u.accountType].charAt(0) + ACCOUNT_TYPE_LABEL[u.accountType].slice(1).toLowerCase() : null;
+  const bar = u.barCouncil ? (u.barVerificationStatus === 'verified' ? 'Bar verified' : 'Bar not verified') : null;
+  // A solo advocate's firm is "Adv. <their name>": skip it, it repeats the name.
+  const firm = u.firmName && !u.firmName.toLowerCase().includes(u.name.toLowerCase()) ? u.firmName : null;
+  return [type ?? u.role, firm, u.city || u.state, bar].filter(Boolean).join(' · ');
+}
 
 const barStatus = (u: AdminUserSummary): string =>
   u.barVerificationStatus ? BAR_STATUS_LABEL[u.barVerificationStatus] ?? u.barVerificationStatus : u.barCouncil ? 'Not checked yet' : '';
@@ -178,6 +191,7 @@ export function UsersView() {
   const confirm = useConfirm();
   const [resetResult, setResetResult] = useState<{ email: string; tempPassword: string } | null>(null);
   const [detail, setDetail] = useState<AdminUserSummary | null>(null);
+  const phone = useMediaQuery('(max-width: 640px)');
 
   const handleImpersonate = async (u: AdminUserSummary) => {
     const ok = await confirm({
@@ -250,6 +264,36 @@ export function UsersView() {
     );
   };
 
+  const resetPassword = async (u: AdminUserSummary) => {
+    try {
+      const r = await reset.mutateAsync(u.id);
+      setResetResult({ email: u.email, tempPassword: r.tempPassword });
+    } catch (err) {
+      showToast({ type: 'vermillion', text: (err as Error)?.message || `Couldn’t reset password for ${u.email}` });
+    }
+  };
+  const changeStatus = (u: AdminUserSummary, next: 'active' | 'suspended') => update.mutate(
+    { id: u.id, patch: { status: next } },
+    { onError: (err) => showToast({ type: 'vermillion', text: (err as Error)?.message || (next === 'active' ? 'Couldn’t reactivate user' : 'Couldn’t suspend user') }) },
+  );
+
+  /** Every row action, in menu order. On phones the safe ones stay as
+   *  buttons and Impersonate / Delete go behind "More". */
+  const rowActions = (u: AdminUserSummary): Array<RowMenuItem & { phoneVisible?: boolean; short?: string }> => [
+    { label: 'Impersonate', hidden: !!u.isSuperadmin, onSelect: () => { void handleImpersonate(u); } },
+    {
+      label: u.freePlan ? 'End free plan' : 'Make free',
+      hidden: !(u.firmId && !u.isSuperadmin && (u.freePlan || u.accountType === 'advocate' || u.accountType === 'student')),
+      onSelect: () => { void toggleFreePlan(u); },
+    },
+    { label: 'Reset password', short: 'Reset pw', phoneVisible: true, onSelect: () => { void resetPassword(u); } },
+    { label: 'Reset two-step login', hidden: !u.mfaEnrolled, onSelect: () => { void handleMfaReset(u); } },
+    u.status === 'active'
+      ? { label: 'Suspend', phoneVisible: true, onSelect: () => changeStatus(u, 'suspended') }
+      : { label: 'Reactivate', phoneVisible: true, onSelect: () => changeStatus(u, 'active') },
+    { label: 'Delete user', danger: true, onSelect: () => { void requestDelete(u); } },
+  ].filter((i) => !i.hidden);
+
   return (
     <div className="col stagger" style={{ gap: 24 }}>
       <header>
@@ -270,7 +314,7 @@ export function UsersView() {
           value={q}
           onChange={(e) => setQ(e.target.value)}
         />
-        <div style={{ width: 170 }}>
+        <div style={{ width: 150 }}>
           <Select
             value={typeFilter}
             onChange={(v) => setTypeFilter(v as TypeFilter)}
@@ -283,7 +327,7 @@ export function UsersView() {
             ]}
           />
         </div>
-        <div style={{ width: 170 }}>
+        <div style={{ width: 150 }}>
           <Select
             value={stateFilter}
             onChange={setStateFilter}
@@ -294,7 +338,7 @@ export function UsersView() {
             ]}
           />
         </div>
-        <div style={{ width: 170 }}>
+        <div style={{ width: 150 }}>
           <Select
             value={sort}
             onChange={(v) => setSort(v as SortKey)}
@@ -305,7 +349,7 @@ export function UsersView() {
             ]}
           />
         </div>
-        <div style={{ width: 170 }}>
+        <div style={{ width: 150 }}>
           <Select
             value={status}
             onChange={(v) => setStatus(v as UserStatus | '')}
@@ -319,187 +363,110 @@ export function UsersView() {
         </div>
       </div>
 
-      {/* Ten columns: scroll sideways inside this box on narrow screens, never the page. */}
-      <div style={{ overflowX: 'auto', maxWidth: '100%' }}>
-      {isLoading ? (
-        <table className="tbl" aria-busy="true">
-          <thead>
-            <tr>
-              <th>Name</th>
-              <th>Email</th>
-              <th>WhatsApp</th>
-              <th>State</th>
-              <th>Plan</th>
-              <th>Came from</th>
-              <th>Storage</th>
-              <th>Joined</th>
-              <th>Last active</th>
-              <th>Status</th>
-              <th style={{ width: 240, textAlign: 'right' }}>Actions</th>
+      {/* Seven columns that fit 1280 px: name with firm · city under it,
+          contact, plan, came from, dates, status and one Manage menu
+          (admin UX review 2026-12-29). Phones get cards (.tbl). */}
+      <div className="acc-users-wrap">
+      <table className="tbl acc-users-tbl" aria-busy={isLoading || undefined}>
+        <colgroup>
+          <col className="acc-users-c-name" />
+          <col className="acc-users-c-contact" />
+          <col className="acc-users-c-plan" />
+          <col className="acc-users-c-from" />
+          <col className="acc-users-c-dates" />
+          <col className="acc-users-c-status" />
+          <col className="acc-users-c-actions" />
+        </colgroup>
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Contact</th>
+            <th>Plan</th>
+            <th>Came from</th>
+            <th>Joined</th>
+            <th>Status</th>
+            <th className="acc-users-actions-h"><span className="sr-only">Actions</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          {isLoading ? Array.from({ length: 6 }, (_, i) => (
+            <tr key={`sk-${i}`}>
+              <td><Skeleton width={140} height={14} /><div style={{ marginTop: 6 }}><Skeleton width={180} height={11} /></div></td>
+              <td><Skeleton width={170} height={12} /></td>
+              <td><Skeleton width={90} height={13} /></td>
+              <td><Skeleton width={90} height={13} /></td>
+              <td><Skeleton width={80} height={13} /></td>
+              <td><Skeleton width={56} height={20} radius="pill" /></td>
+              <td><Skeleton width={80} height={28} /></td>
             </tr>
-          </thead>
-          <tbody>
-            {Array.from({ length: 6 }, (_, i) => (
-              <tr key={`sk-${i}`}>
-                <td><Skeleton width={120} height={14} /></td>
-                <td><Skeleton width={180} height={12} /></td>
-                <td><Skeleton width={110} height={12} /></td>
-                <td><Skeleton width={80} height={13} /></td>
-                <td><Skeleton width={110} height={13} /></td>
-                <td><Skeleton width={90} height={13} /></td>
-                <td><Skeleton width={70} height={13} /></td>
-                <td><Skeleton width={80} height={13} /></td>
-                <td><Skeleton width={80} height={13} /></td>
-                <td><Skeleton width={62} height={20} radius="pill" /></td>
-                <td style={{ textAlign: 'right' }}><Skeleton width={140} height={24} /></td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      ) : (
-        <table className="tbl">
-          <thead>
-            <tr>
-              <th>Name</th>
-              <th>Email</th>
-              <th>WhatsApp</th>
-              <th>State</th>
-              <th>Plan</th>
-              <th>Came from</th>
-              <th>Storage</th>
-              <th>Joined</th>
-              <th>Last active</th>
-              <th>Status</th>
-              <th style={{ width: 240, textAlign: 'right' }}>Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {pager.slice.map((u) => (
+          )) : pager.slice.map((u) => {
+            const sub = rowSubLine(u);
+            const items = rowActions(u);
+            return (
               <tr key={u.id}>
                 <td>
-                  <button
-                    type="button"
-                    onClick={() => setDetail(u)}
-                    title="View all details"
-                    style={{ background: 'none', border: 0, padding: 0, font: 'inherit', color: 'inherit', cursor: 'pointer', textDecoration: 'underline', textUnderlineOffset: 3 }}
-                  >
-                    {u.name}
-                  </button>
-                  {u.isSuperadmin && <span className="badge badge-vermillion mono" style={{ marginLeft: 8, fontSize: 9 }}>SUPER</span>}
-                  {u.accountType && <span className="badge mono" style={{ marginLeft: 8, fontSize: 9 }}>{ACCOUNT_TYPE_LABEL[u.accountType]}</span>}
-                  {u.barCouncil && (
-                    <span className="badge mono" title={barStatus(u)} style={{ marginLeft: 8, fontSize: 9 }}>
-                      {u.barVerificationStatus === 'verified' ? 'BAR VERIFIED' : 'UNVERIFIED'}
-                    </span>
-                  )}
-                  <div className="muted" style={{ fontSize: 11, marginTop: 2 }}>
-                    {[u.role, u.firmName].filter(Boolean).join(' · ')}
+                  <div className="acc-users-name">
+                    <button type="button" className="acc-users-namebtn" onClick={() => setDetail(u)} title={`View all details for ${u.name}`}>
+                      {u.name}
+                    </button>
+                    {u.isSuperadmin && <span className="badge badge-vermillion acc-users-chip">Super</span>}
                   </div>
-                  {profileLine(u) && (
-                    <div className="muted" style={{ fontSize: 11 }}>{profileLine(u)}</div>
-                  )}
+                  {sub && <div className="acc-users-sub" title={profileLine(u) ? `${sub}\n${profileLine(u)}` : sub}>{sub}</div>}
                 </td>
-                <td className="mono" style={{ fontSize: 12 }}>
-                  {u.email}
-                  {u.signInMethod === 'google' && <span className="badge mono" style={{ marginLeft: 8, fontSize: 9 }}>GOOGLE</span>}
-                </td>
-                <td className="mono" style={{ fontSize: 12 }}>
-                  {u.phone ? (
-                    <a href={`https://wa.me/${u.phone.replace(/^\+/, '')}`} target="_blank" rel="noreferrer">{u.phone}</a>
-                  ) : '-'}
-                </td>
-                <td style={{ fontSize: 12 }}>{u.state || '-'}</td>
-                <td style={{ fontSize: 12 }}>{planLabel(u)}</td>
-                <td style={{ fontSize: 12 }} title={u.cameFrom?.landing ? `First page: ${u.cameFrom.landing}` : undefined}>
-                  {cameFromLabel(u.cameFrom) || '-'}
-                </td>
-                <td className="mono" style={{ fontSize: 12 }}>
-                  {formatBytes(u.storageBytes ?? 0)}
-                  {u.storageLimitBytes ? (
-                    <div className="muted" style={{ fontSize: 10 }}>
-                      {Math.min(100, Math.round(((u.storageBytes ?? 0) / u.storageLimitBytes) * 100))}% of {formatBytes(u.storageLimitBytes)}
-                    </div>
-                  ) : null}
-                </td>
-                <td style={{ fontSize: 12 }}>{formatDate(u.createdAt)}</td>
-                <td style={{ fontSize: 12 }}>{formatDate(u.lastSeenAt)}</td>
                 <td>
-                  <span className={`badge ${u.status === 'active' ? 'badge-sage' : 'badge-vermillion'}`}>{u.status}</span>
-                </td>
-                <td style={{ textAlign: 'right' }}>
-                  <div style={{ display: 'inline-flex', gap: 6 }}>
-                    {!u.isSuperadmin && (
-                      <button type="button" className="btn btn-sm" onClick={() => handleImpersonate(u)}>
-                        Impersonate
-                      </button>
-                    )}
-                    {u.firmId && !u.isSuperadmin && (u.freePlan || u.accountType === 'advocate' || u.accountType === 'student') && (
-                      <button type="button" className="btn btn-sm" onClick={() => { void toggleFreePlan(u); }}>
-                        {u.freePlan ? 'End free plan' : 'Make free'}
-                      </button>
-                    )}
-                    <button
-                      type="button"
-                      className="btn btn-sm"
-                      onClick={async () => {
-                        try {
-                          const r = await reset.mutateAsync(u.id);
-                          setResetResult({ email: u.email, tempPassword: r.tempPassword });
-                        } catch (err) {
-                          showToast({
-                            type: 'vermillion',
-                            text: (err as Error)?.message || `Couldn’t reset password for ${u.email}`,
-                          });
-                        }
-                      }}
-                    >
-                      Reset pw
-                    </button>
-                    {u.mfaEnrolled && (
-                      <button type="button" className="btn btn-sm" onClick={() => { void handleMfaReset(u); }}>
-                        Reset two-step login
-                      </button>
-                    )}
-                    {u.status === 'active' ? (
-                      <button
-                        type="button"
-                        className="btn btn-sm"
-                        onClick={() => update.mutate(
-                          { id: u.id, patch: { status: 'suspended' } },
-                          { onError: (err) => showToast({ type: 'vermillion', text: (err as Error)?.message || 'Couldn’t suspend user' }) },
-                        )}
-                      >
-                        Suspend
-                      </button>
-                    ) : (
-                      <button
-                        type="button"
-                        className="btn btn-sm"
-                        onClick={() => update.mutate(
-                          { id: u.id, patch: { status: 'active' } },
-                          { onError: (err) => showToast({ type: 'vermillion', text: (err as Error)?.message || 'Couldn’t reactivate user' }) },
-                        )}
-                      >
-                        Reactivate
-                      </button>
-                    )}
-                    <button
-                      type="button"
-                      className="btn btn-sm"
-                      onClick={() => { void requestDelete(u); }}
-                    >
-                      Delete
-                    </button>
+                  <div className="acc-users-cell">
+                    <div className="acc-users-ellipsis" title={u.email}>{u.email}</div>
+                    <div className="acc-users-sub">
+                      {u.phone
+                        ? <a href={`https://wa.me/${u.phone.replace(/^\+/, '')}`} target="_blank" rel="noreferrer">{u.phone}</a>
+                        : 'No WhatsApp'}
+                      {u.signInMethod === 'google' ? ' · Google' : ''}
+                    </div>
                   </div>
+                </td>
+                <td>
+                  <div className="acc-users-cell">
+                    <div className="acc-users-clamp">{planLabel(u)}</div>
+                    {(u.storageBytes ?? 0) > 0 && (
+                      <div className="acc-users-sub">
+                        {formatBytes(u.storageBytes ?? 0)} used
+                        {u.storageLimitBytes ? ` · ${Math.min(100, Math.round(((u.storageBytes ?? 0) / u.storageLimitBytes) * 100))}%` : ''}
+                      </div>
+                    )}
+                  </div>
+                </td>
+                <td title={[cameFromLabel(u.cameFrom), u.cameFrom?.landing ? `First page: ${u.cameFrom.landing}` : ''].filter(Boolean).join('\n') || undefined}>
+                  <div className="acc-users-cell acc-users-clamp">{cameFromLabel(u.cameFrom) || '-'}</div>
+                </td>
+                <td>
+                  <div className="acc-users-cell">
+                    <div>{formatDate(u.createdAt)}</div>
+                    <div className="acc-users-sub">{u.lastSeenAt ? `Active ${formatDate(u.lastSeenAt)}` : 'Not active yet'}</div>
+                  </div>
+                </td>
+                <td>
+                  <span className={`badge ${u.status === 'active' ? 'badge-sage' : 'badge-vermillion'} acc-users-chip`}>{u.status}</span>
+                </td>
+                <td className="acc-users-actions">
+                  {phone ? (
+                    <div className="acc-users-phone-actions">
+                      {items.filter((i) => i.phoneVisible).map((i) => (
+                        <button key={i.label} type="button" className="btn btn-sm" onClick={i.onSelect}>{i.short ?? i.label}</button>
+                      ))}
+                      <RowMenu label="More" ariaLabel={`More actions for ${u.name}`} items={items.filter((i) => !i.phoneVisible)} />
+                    </div>
+                  ) : (
+                    <RowMenu label="Manage" ariaLabel={`Manage ${u.name}`} items={items} />
+                  )}
                 </td>
               </tr>
-            ))}
-            {users.length === 0 && (
-              <tr><td colSpan={10} className="muted" style={{ textAlign: 'center', padding: 32 }}>No users match.</td></tr>
-            )}
-          </tbody>
-        </table>
-      )}
+            );
+          })}
+          {!isLoading && users.length === 0 && (
+            <tr><td colSpan={7} className="muted" style={{ textAlign: 'center', padding: 32 }}>No users match.</td></tr>
+          )}
+        </tbody>
+      </table>
       </div>
       {!isLoading && users.length > 0 && (
         <Pagination
