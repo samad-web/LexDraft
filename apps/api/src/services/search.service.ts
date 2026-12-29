@@ -77,7 +77,7 @@ export const searchService = {
       can('shared.documents')
         ? sql<Array<{ id: string; name: string; case_id: string | null; case_label: string }>>`
             select id, name, case_id, case_label from documents
-            where firm_id = ${firmId}::uuid and name ilike ${like}
+            where firm_id = ${firmId}::uuid and deleted_at is null and name ilike ${like}
             order by updated_at desc
             limit ${PER_KIND}`
         : Promise.resolve([]),

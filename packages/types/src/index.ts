@@ -164,6 +164,8 @@ export interface DocumentRecord {
   parentDraftId?: ID | null;
   /** ISO time the row was made. */
   createdAt?: string;
+  /** In the Bin since this ISO time (migration 0139). Only Bin listings carry it. */
+  deletedAt?: string;
 }
 
 export interface DocumentUploadUrlRequest {
@@ -1491,7 +1493,7 @@ export type AuditAction =
   | 'expense.create'   | 'expense.update'   | 'expense.delete'
   | 'lead.create'      | 'lead.update'      | 'lead.delete' | 'lead.stage.update' | 'lead.retain'
   | 'hearing.create'   | 'hearing.update'   | 'hearing.delete'
-  | 'document.create'  | 'document.update'  | 'document.delete'
+  | 'document.create'  | 'document.update'  | 'document.delete' | 'document.restore' | 'document.purge'
   | 'matter.notes.create' | 'matter.notes.update' | 'matter.notes.delete'
   // Matter Intelligence (migration 0041). `ingest` covers both upload and
   // pull-from-existing-documents; the targetType + payload distinguish.

@@ -88,8 +88,8 @@ export function ClientDetailView(): JSX.Element {
     if (!d.id) return;
     const ok = await confirm({
       title: 'Delete document?',
-      message: `"${d.name}" will be permanently removed, including any attached file. This can't be undone.`,
-      confirmLabel: 'Delete',
+      message: `"${d.name}" will move to the Bin in Documents, where you can restore it for 30 days.`,
+      confirmLabel: 'Move to Bin',
       danger: true,
     });
     if (!ok) return;
@@ -97,7 +97,7 @@ export function ClientDetailView(): JSX.Element {
     deleteDocument.mutate(d.id, {
       onSuccess: () => {
         setDeletingId(null);
-        showToast({ type: 'sage', text: `Deleted "${d.name}"` });
+        showToast({ type: 'sage', text: `Moved "${d.name}" to the Bin` });
       },
       onError: (e) => {
         setDeletingId(null);

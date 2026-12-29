@@ -40,6 +40,29 @@ interface MemFile {
 }
 const memoryFiles = new Map<string, MemFile>();
 
+/** Demo-mode Bin. */
+const memoryBin: (DocumentRecord & { id: string; deletedAt: string })[] = [];
+
+/** Days a document stays in the Bin before the daily sweep deletes it forever. */
+export const BIN_DAYS = 30;
+
+/** Remove a stored file once no document row points at it any more (a copy
+ *  or a Matter Intelligence upload can share one file). Never throws: the
+ *  row is already gone. */
+async function deleteFileIfUnused(key: string | null): Promise<void> {
+  if (!key) return;
+  const sql = db();
+  try {
+    if (sql) {
+      const [still] = await sql`select 1 from documents where storage_key = ${key} limit 1`;
+      if (still) return;
+    }
+    await storage().delete(key);
+  } catch {
+    /* swallow */
+  }
+}
+
 function fromRow(r: DocRow): DocumentRecord & { id: string } {
   const file: Partial<DocumentRecord> = r.storage_key
     ? {
@@ -123,7 +146,7 @@ export const documentsService = {
                d.shared_with_client, d.requires_acknowledgement, d.signed_at,
                u.name as created_by_name, d.parent_document_id, d.parent_draft_id, d.created_at
         from documents d left join users u on u.id = d.created_by
-        where d.firm_id = ${firmId}::uuid
+        where d.firm_id = ${firmId}::uuid and d.deleted_at is null
         order by d.created_at desc
       `;
       return rows.map(fromRow).map(withFileFlags);
@@ -143,7 +166,7 @@ export const documentsService = {
                d.shared_with_client, d.requires_acknowledgement, d.signed_at,
                u.name as created_by_name, d.parent_document_id, d.parent_draft_id, d.created_at
         from documents d left join users u on u.id = d.created_by
-        where d.id::text = ${id} and d.firm_id = ${firmId}::uuid limit 1
+        where d.id::text = ${id} and d.firm_id = ${firmId}::uuid and d.deleted_at is null limit 1
       `;
       const row = rows[0];
       return row ? withFileFull(fromRow(row)) : undefined;
@@ -255,7 +278,7 @@ export const documentsService = {
       const existing = await sql<Array<{ id: string }>>`
         select id from documents
         where firm_id = ${firmId}::uuid and parent_draft_id = ${input.parentDraftId}::uuid
-          and type = ${input.type}
+          and type = ${input.type} and deleted_at is null
         order by created_at limit 1
       `;
       const id = existing[0]?.id;
@@ -293,7 +316,7 @@ export const documentsService = {
           extracted_source_size = null,
           extracted_at          = null,
           updated_label = 'just now'
-        where id::text = ${id} and firm_id = ${firmId}::uuid
+        where id::text = ${id} and firm_id = ${firmId}::uuid and deleted_at is null
         returning id, case_label, case_id, name, type, updated_label,
                   storage_key, file_name, file_mime, file_size,
                   shared_with_client, requires_acknowledgement, signed_at
@@ -362,7 +385,7 @@ export const documentsService = {
                             else case_id
                           end,
           updated_label = 'just now'
-        where id::text = ${id} and firm_id = ${firmId}::uuid
+        where id::text = ${id} and firm_id = ${firmId}::uuid and deleted_at is null
         returning id, case_label, case_id, name, type, updated_label,
                   storage_key, file_name, file_mime, file_size,
                   shared_with_client, requires_acknowledgement, signed_at
@@ -379,41 +402,115 @@ export const documentsService = {
     return withFileFlags(rec);
   },
 
-  /** Hard-delete a document and (best-effort) the attached storage object.
-   *  Returns false if the document doesn't exist in the caller's firm. */
+  /** Move a document to the Bin (migration 0139). Every read leaves binned
+   *  rows out; the stored file stays until it is deleted forever (purge) or
+   *  the 30-day sweep (purgeExpired) removes it. Returns false if there is no
+   *  live document with this id in the caller's firm. */
   async remove(id: string, firmId: string | null): Promise<boolean> {
     if (!firmId) return false;
     const sql = db();
     if (sql) {
-      // Read the storage key first so we can clean up the blob after the row
-      // is gone. Doing it in this order means a DB rollback leaves the blob
-      // intact (better than orphaning a row that points at a deleted blob).
-      const keyRows = await sql<Array<{ storage_key: string | null }>>`
-        select storage_key from documents
-        where id::text = ${id} and firm_id = ${firmId}::uuid limit 1
-      `;
-      const storageKey = keyRows[0]?.storage_key ?? null;
-      const deleted = await sql<Array<{ id: string }>>`
-        delete from documents
-        where id::text = ${id} and firm_id = ${firmId}::uuid
+      const binned = await sql<Array<{ id: string }>>`
+        update documents set deleted_at = now()
+        where id::text = ${id} and firm_id = ${firmId}::uuid and deleted_at is null
         returning id
       `;
-      if (deleted.length === 0) return false;
-      if (storageKey) {
-        // Storage failures must not bubble up — the row is already gone.
-        try {
-          await storage().delete(storageKey);
-        } catch {
-          /* swallow */
-        }
-      }
-      return true;
+      return binned.length > 0;
     }
     const idx = memory.findIndex((d) => d.id === id);
     if (idx < 0) return false;
-    memory.splice(idx, 1);
+    const [rec] = memory.splice(idx, 1);
+    memoryBin.unshift({ ...rec!, deletedAt: new Date().toISOString() });
+    return true;
+  },
+
+  /** The firm's Bin, most recently deleted first. */
+  async listBin(firmId: string | null): Promise<DocumentRecord[]> {
+    if (!firmId) return [];
+    const sql = db();
+    if (sql) {
+      const rows = await sql<Array<DocRow & { deleted_at: Date | string }>>`
+        select d.id, d.case_label, d.case_id, d.name, d.type, d.updated_label,
+               d.storage_key, d.file_name, d.file_mime, d.file_size,
+               d.shared_with_client, d.requires_acknowledgement, d.signed_at,
+               u.name as created_by_name, d.parent_document_id, d.parent_draft_id, d.created_at,
+               d.deleted_at
+        from documents d left join users u on u.id = d.created_by
+        where d.firm_id = ${firmId}::uuid and d.deleted_at is not null
+        order by d.deleted_at desc
+      `;
+      return rows.map((r) => ({
+        ...withFileFlags(fromRow(r)),
+        deletedAt: r.deleted_at instanceof Date ? r.deleted_at.toISOString() : r.deleted_at,
+      }));
+    }
+    return memoryBin.map((d) => withFileFlags(d));
+  },
+
+  /** Take a document out of the Bin. False if it is not in this firm's Bin. */
+  async restore(id: string, firmId: string | null): Promise<boolean> {
+    if (!firmId) return false;
+    const sql = db();
+    if (sql) {
+      const rows = await sql<Array<{ id: string }>>`
+        update documents set deleted_at = null
+        where id::text = ${id} and firm_id = ${firmId}::uuid and deleted_at is not null
+        returning id
+      `;
+      return rows.length > 0;
+    }
+    const idx = memoryBin.findIndex((d) => d.id === id);
+    if (idx < 0) return false;
+    const [rec] = memoryBin.splice(idx, 1);
+    const { deletedAt: _gone, ...live } = rec!;
+    memory.unshift(live);
+    return true;
+  },
+
+  /** Delete forever: the row and (best-effort) its stored file. By default
+   *  only a binned document can be purged ("Delete forever" in the Bin);
+   *  binnedOnly=false is for rolling back a row this request just made.
+   *  The file is kept when another document row still points at it. */
+  async purge(id: string, firmId: string | null, opts: { binnedOnly?: boolean } = {}): Promise<boolean> {
+    if (!firmId) return false;
+    const binnedOnly = opts.binnedOnly ?? true;
+    const sql = db();
+    if (sql) {
+      // Delete the row first, then the file: a failure in between leaves an
+      // unused file, never a row that points at a missing one.
+      const deleted = await sql<Array<{ id: string; storage_key: string | null }>>`
+        delete from documents
+        where id::text = ${id} and firm_id = ${firmId}::uuid
+          and (${!binnedOnly} or deleted_at is not null)
+        returning id, storage_key
+      `;
+      if (deleted.length === 0) return false;
+      await deleteFileIfUnused(deleted[0]!.storage_key);
+      return true;
+    }
+    const binIdx = memoryBin.findIndex((d) => d.id === id);
+    if (binIdx >= 0) memoryBin.splice(binIdx, 1);
+    else {
+      const idx = binnedOnly ? -1 : memory.findIndex((d) => d.id === id);
+      if (idx < 0) return false;
+      memory.splice(idx, 1);
+    }
     memoryFiles.delete(id);
     return true;
+  },
+
+  /** The daily sweep: documents in the Bin for longer than `days` are deleted
+   *  forever, with their files. Returns how many were purged. */
+  async purgeExpired(days = BIN_DAYS): Promise<number> {
+    const sql = db();
+    if (!sql) return 0;
+    const gone = await sql<Array<{ id: string; storage_key: string | null }>>`
+      delete from documents
+      where deleted_at is not null and deleted_at < now() - make_interval(days => ${days})
+      returning id, storage_key
+    `;
+    for (const g of gone) await deleteFileIfUnused(g.storage_key);
+    return gone.length;
   },
 
   async getStorageKey(id: string, firmId: string | null): Promise<{ key: string; fileMime: string } | null> {
@@ -422,7 +519,7 @@ export const documentsService = {
     if (sql) {
       const rows = await sql<Array<{ storage_key: string | null; file_mime: string | null }>>`
         select storage_key, file_mime from documents
-        where id::text = ${id} and firm_id = ${firmId}::uuid limit 1
+        where id::text = ${id} and firm_id = ${firmId}::uuid and deleted_at is null limit 1
       `;
       const row = rows[0];
       if (!row || !row.storage_key) return null;
@@ -482,7 +579,7 @@ export const documentsService = {
           extracted_source_size: string | number | null;
         }>>`
           select extracted_text, extracted_empty, extracted_source_size
-          from documents where id = ${d.id}::uuid and firm_id = ${firmId}::uuid`;
+          from documents where id = ${d.id}::uuid and firm_id = ${firmId}::uuid and deleted_at is null`;
         const row = cached[0];
         const cachedSize = row?.extracted_source_size != null ? Number(row.extracted_source_size) : null;
         const sizeMatches = sizeNow == null || cachedSize == null ? true : cachedSize === sizeNow;

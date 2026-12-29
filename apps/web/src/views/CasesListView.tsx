@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Icon, EmptyState, ErrorState, Select } from '@lexdraft/ui';
 import { useCases, useDeleteCase, useRestoreCase, type CaseListItem } from '@/hooks/useCases';
 import { linkStatusDisplay } from '@/components/ecourts/linkStatus';
+import { timeAgo } from '@/lib/time-ago';
 import { useUIStore } from '@/store/ui';
 import { FAB } from '@/components/FAB';
 import { useSavedFilter } from '@/hooks/useSavedFilter';
@@ -178,7 +179,7 @@ export function CasesListView({ onOpen }: CasesListViewProps) {
           },
         });
       },
-      onError: () => showToast({ type: 'vermillion', text: "Couldn't delete the matter" }),
+      onError: () => showToast({ type: 'vermillion', text: "Couldn't delete the case" }),
     });
   };
 
@@ -454,6 +455,7 @@ function CaseRow({ c, today, onOpen, onDelete }: { c: CaseListItem; today: strin
   const hasDate = n !== null;
   const realCnr = CNR_RE.test((c.cnr ?? '').trim());
   const link = linkStatusDisplay(c.ecourtsLinkStatus);
+  const synced = timeAgo(c.ecourtsSyncedAt);
   const open = isOpen(c);
   const sub = [c.client || 'No client', c.court || 'Court level not set'].join(' · ');
   const onKey = (e: KeyboardEvent<HTMLDivElement>) => {
@@ -491,19 +493,22 @@ function CaseRow({ c, today, onOpen, onDelete }: { c: CaseListItem; today: strin
         </span>
 
         <span className="cs-col cs-col-stage"><span className="adv-pill">{String(c.stage)}</span></span>
-        <span className="cs-col cs-col-ecourts"><span className={`badge ${link.badge}`}>{link.label}</span></span>
+        <span className="cs-col cs-col-ecourts">
+          <span className={`badge ${link.badge}`}>{link.label}</span>
+          {synced && <span className="cs-when-date" title="Last updated from eCourts">Synced {synced}</span>}
+        </span>
         <span className="cs-col cs-col-when">
           <span className="cs-when">{whenLabel(n)}</span>
           {hasDate && <span className="cs-when-date mono">{c.next}</span>}
         </span>
 
         <span className="cs-row-end">
-          <Gate feature="matter.create">
+          <Gate feature="matter.delete">
             <button
               type="button"
               className="btn btn-ghost btn-sm cs-row-delete"
               aria-label={`Delete ${c.title}`}
-              title="Delete matter (recoverable for 30 days)"
+              title="Delete case (recoverable for 30 days)"
               onClick={(e) => { e.stopPropagation(); onDelete(); }}
               onKeyDown={(e) => e.stopPropagation()}
             >

@@ -15,7 +15,9 @@ const FILE_SIZE_SOURCES = `
   select firm_id, file_size::bigint             as bytes from documents              where file_size is not null
   union all select firm_id, file_size::bigint             from case_notes            where file_size is not null
   union all select firm_id, file_size::bigint             from mock_argument_uploads
-  union all select firm_id, file_size_bytes               from matter_documents      where file_size_bytes is not null
+  -- A pull from Documents (source_type 'matter_document') shares the documents
+  -- row's file, already counted above; only Intelligence's own uploads add bytes.
+  union all select firm_id, file_size_bytes               from matter_documents      where file_size_bytes is not null and source_type = 'upload'
   union all select firm_id, file_size::bigint             from title_report_documents where file_size is not null
   union all select firm_id, file_size::bigint             from title_report_exports  where file_size is not null
   union all select firm_id, attachment_size_bytes::bigint from diary_entries         where attachment_size_bytes is not null

@@ -203,9 +203,9 @@ export const casesService = {
     const sql = db();
     if (sql) {
       const attention = filter.ecourts === 'attention';
-      const rows = await sql<Array<CaseRow & { ecourts_link_status: string | null }>>`
+      const rows = await sql<Array<CaseRow & { ecourts_link_status: string | null; ecourts_synced_at: string | Date | null }>>`
         select id, cnr, title, court, stage, client, status, next_hearing, type, visible_to_client,
-               ecourts_link_status
+               ecourts_link_status, ecourts_synced_at
         from cases
         where firm_id = ${filter.firmId}::uuid
           and deleted_at is null
@@ -225,6 +225,8 @@ export const casesService = {
       return rows.map((r) => ({
         ...fromRow(r),
         ecourtsLinkStatus: (r.ecourts_link_status ?? 'unlinked') as EcourtsLinkFields['ecourtsLinkStatus'],
+        // quick win: "eCourts synced 3 h ago" in the cases list.
+        ecourtsSyncedAt: tsToIso(r.ecourts_synced_at),
       }));
     }
     let out = memory;

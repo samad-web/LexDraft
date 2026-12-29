@@ -6,7 +6,8 @@ import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Icon, EmptyState, ErrorState } from '@lexdraft/ui';
 import { FAB } from '@/components/FAB';
-import { useDeleteDocument, useDocuments } from '@/hooks/useDocuments';
+import { useBinnedDocuments, useDeleteDocument, useDocuments, useRestoreDocument } from '@/hooks/useDocuments';
+import { DocumentsBin } from '@/components/DocumentsBin';
 import { useDeleteDraft } from '@/hooks/useDrafts';
 import type { DocumentRecord } from '@lexdraft/types';
 import { NewDocumentModal } from '@/components/NewDocumentModal';
@@ -75,7 +76,12 @@ export function DocumentsView() {
   const [editing, setEditing] = useState<DocumentRecord | null>(null);
   const [signing, setSigning] = useState<DocumentRecord | null>(null);
   const deleteDocument = useDeleteDocument();
+  const restoreDocument = useRestoreDocument();
   const deleteDraft = useDeleteDraft();
+  // The Bin (deleted documents, 30 days) replaces the list while it's open.
+  const [showBin, setShowBin] = useState(false);
+  const bin = useBinnedDocuments();
+  const binCount = bin.data?.items.length ?? 0;
   const confirm = useConfirm();
   const showToast = useUIStore((s) => s.showToast);
 
@@ -101,19 +107,31 @@ export function DocumentsView() {
       title: `Delete ${isDraft ? 'draft' : 'document'}?`,
       message: isDraft
         ? `"${d.name}" will be permanently removed from your saved drafts. The AI quota credit isn't refunded.`
-        : `"${d.name}" will be permanently removed, including any attached file${d.draftId ? ' and its editable draft' : ''}. This can't be undone.`,
-      confirmLabel: 'Delete',
+        : `"${d.name}" will move to the Bin, where you can restore it for 30 days.${d.draftId ? ' Its editable draft is deleted.' : ''}`,
+      confirmLabel: isDraft ? 'Delete' : 'Move to Bin',
       danger: true,
     });
     if (!ok) return;
     try {
       if (isDraft) {
         await deleteDraft.mutateAsync(d.id);
+        showToast({ type: 'sage', text: `Deleted "${d.name}"` });
       } else {
-        await deleteDocument.mutateAsync(d.id);
+        const id = d.id;
+        await deleteDocument.mutateAsync(id);
         if (d.draftId) await deleteDraft.mutateAsync(d.draftId);
+        showToast({
+          type: 'sage',
+          text: `Moved "${d.name}" to the Bin`,
+          action: {
+            label: 'Undo',
+            onClick: () => restoreDocument.mutate(id, {
+              onSuccess: () => showToast({ type: 'sage', text: `Restored "${d.name}"` }),
+              onError: () => showToast({ type: 'vermillion', text: 'Could not restore' }),
+            }),
+          },
+        });
       }
-      showToast({ type: 'sage', text: `Deleted "${d.name}"` });
     } catch (err) {
       const msg =
         (err as { response?: { data?: { error?: string } }; message?: string })?.response?.data?.error
@@ -180,12 +198,12 @@ export function DocumentsView() {
         <nav className="fm-folders" aria-label="Folders">
           <div className="fm-eyebrow">Folders</div>
           {FOLDERS.map((f) => {
-            const active = folder === f.id;
+            const active = !showBin && folder === f.id;
             return (
               <button
                 key={f.id}
                 type="button"
-                onClick={() => setFolder(f.id)}
+                onClick={() => { setFolder(f.id); setShowBin(false); }}
                 className={`fm-folder${active ? ' is-active' : ''}`}
                 aria-pressed={active}
               >
@@ -195,10 +213,27 @@ export function DocumentsView() {
               </button>
             );
           })}
+          <button
+            type="button"
+            onClick={() => setShowBin(true)}
+            className={`fm-folder${showBin ? ' is-active' : ''}`}
+            aria-pressed={showBin}
+            title="Deleted documents, restorable for 30 days"
+          >
+            <Icon name="trash" size={14} />
+            <span className="fm-folder-label">Bin</span>
+            <span className="fm-folder-count">{binCount}</span>
+          </button>
         </nav>
 
+        {showBin && (
+          <div className="fm-docs-main">
+            <DocumentsBin />
+          </div>
+        )}
+
         {/* Right side: search + chips + table */}
-        <div className="fm-docs-main">
+        <div className="fm-docs-main" style={showBin ? { display: 'none' } : undefined}>
           <div className="fm-toolbar">
             <div className="fm-search">
               <input

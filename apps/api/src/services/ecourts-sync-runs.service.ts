@@ -236,7 +236,8 @@ export async function runScheduledSync(opts: RunOptions): Promise<RunSummary> {
     for (let i = 0; i < rows.length; i++) {
       const row = rows[i]!;
       try {
-        const result = await syncCaseFromEcourts(row.id, row.firm_id);
+        // One new order PDF per case per run keeps the batch quick (case-sync).
+        const result = await syncCaseFromEcourts(row.id, row.firm_id, { maxNewOrders: 1 });
         summary.synced += 1;
         consecutiveUpstream = 0;
         const notable = humanizeChanges(result.changes);
@@ -457,7 +458,7 @@ export async function syncFirmCases(firmId: string): Promise<FirmSyncSummary> {
 
   for (const row of rows) {
     try {
-      const result = await syncCaseFromEcourts(row.id, firmId);
+      const result = await syncCaseFromEcourts(row.id, firmId, { maxNewOrders: 1 });
       summary.synced += 1;
       consecutiveUpstream = 0;
       const notable = humanizeChanges(result.changes);

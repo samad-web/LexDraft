@@ -30,6 +30,7 @@ import { CopyButton } from '@/components/CopyButton';
 import { EcourtsLinkCard } from '@/components/ecourts/EcourtsLinkCard';
 import { EcourtsCaseSnapshot } from '@/components/ecourts/EcourtsCaseSnapshot';
 import { linkStatusDisplay } from '@/components/ecourts/linkStatus';
+import { timeAgo } from '@/lib/time-ago';
 import { Modal } from '@/components/Modal';
 import { useGenerateEngagementLetter } from '@/hooks/useEngagement';
 import { useTaskBoard } from '@/hooks/useTasks';
@@ -178,10 +179,12 @@ export function CaseDetailView() {
       const h = result.sync.hearingsReplaced;
       const a = result.sync.actsReplaced;
       const p = result.sync.partiesReplaced;
+      const o = result.sync.ordersFiled ?? 0;
+      const orders = o > 0 ? `, ${o} new order${o === 1 ? '' : 's'} saved to Documents` : '';
       showToast({
         type: 'sage',
-        text: n > 0 || h > 0 || a > 0 || p > 0
-          ? `Synced from eCourts: ${n} field${n === 1 ? '' : 's'}, ${h} hearing${h === 1 ? '' : 's'}, ${p} part${p === 1 ? 'y' : 'ies'}, ${a} act${a === 1 ? '' : 's'}`
+        text: n > 0 || h > 0 || a > 0 || p > 0 || o > 0
+          ? `Synced from eCourts: ${n} field${n === 1 ? '' : 's'}, ${h} hearing${h === 1 ? '' : 's'}, ${p} part${p === 1 ? 'y' : 'ies'}, ${a} act${a === 1 ? '' : 's'}${orders}`
           : 'Already up to date with eCourts',
       });
     } catch (err) {
@@ -239,6 +242,11 @@ export function CaseDetailView() {
               <>
                 <span className="cs-hero-cnr">CNR <CopyButton value={c.cnr.toUpperCase()} mono /></span>
                 <span className={`badge ${linkStatusDisplay(c.ecourtsLinkStatus).badge}`}>{linkStatusDisplay(c.ecourtsLinkStatus).label}</span>
+                {timeAgo(c.ecourtsSyncedAt) && (
+                  <span className="cs-hero-synced" title={new Date(c.ecourtsSyncedAt!).toLocaleString('en-IN')}>
+                    eCourts synced {timeAgo(c.ecourtsSyncedAt)}
+                  </span>
+                )}
               </>
             ) : (
               <span className="adv-pill">Not linked to eCourts</span>

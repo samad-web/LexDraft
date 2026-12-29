@@ -151,6 +151,8 @@ export interface EcourtsSyncResult extends CaseWithPipeline {
     hearingsReplaced: number;
     actsReplaced: number;
     partiesReplaced: number;
+    /** New court orders saved into the case's Documents (absent on older servers). */
+    ordersFiled?: number;
     sideDetected: 'petitioner' | 'respondent' | null;
     surfaceOnly: EcourtsSyncSurface;
   };

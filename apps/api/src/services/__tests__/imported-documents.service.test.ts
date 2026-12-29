@@ -43,7 +43,7 @@ vi.mock('../documents.service', () => ({
       docs.set(id, { ...docs.get(id)!, ...patch });
       return docs.get(id);
     }),
-    remove: vi.fn(async (id: string) => docs.delete(id)),
+    purge: vi.fn(async (id: string) => docs.delete(id)),
   },
 }));
 vi.mock('../drafts.service', () => ({
@@ -275,7 +275,7 @@ describe('copyToMatter (Option A: a separate copy per case)', () => {
     const d2 = savedDraft({ sourceDocumentId: 'orig' });
     vi.mocked(draftsService.create).mockRejectedValueOnce(new Error('db down'));
     expect(await code(svc.copyToMatter(d2.id, 'B', ctx))).toContain('db down');
-    expect(documentsService.remove).toHaveBeenCalledTimes(1);
+    expect(documentsService.purge).toHaveBeenCalledTimes(1);
     expect([...docs.values()].filter((x) => x.case === 'B')).toHaveLength(0);
   });
 });

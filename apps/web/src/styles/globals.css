@@ -5007,6 +5007,7 @@ html.theme-fading, html.theme-fading *, html.theme-fading *::before, html.theme-
 .cs-col { min-width: 0; }
 .cs-col .badge, .cs-col .adv-pill { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
 .cs-col-when { display: flex; flex-direction: column; gap: 2px; }
+.cs-col-ecourts { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
 .cs-when { font-size: 13.5px; font-weight: 600; color: var(--text-primary); }
 .cs-when-date { font-size: 11.5px; color: var(--text-tertiary); }
 .cs-when-inline { font-size: 12.5px; font-weight: 600; color: var(--text-primary); margin-left: 2px; }
@@ -5059,6 +5060,7 @@ html.theme-fading, html.theme-fading *, html.theme-fading *::before, html.theme-
 .cs-hero-tags { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
 .cs-hero-tags .adv-pill strong { color: var(--text-primary); font-weight: 600; }
 .cs-hero-cnr { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-tertiary); }
+.cs-hero-synced { display: inline-flex; align-items: center; font-size: 12px; color: var(--text-tertiary); }
 .cs-hero-actions { grid-area: actions; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; align-self: end; padding-top: 16px; border-top: 1px solid var(--border-subtle); }
 .cs-next {
   grid-area: next; display: flex; flex-direction: column; justify-content: center; gap: 6px; padding: 20px;
