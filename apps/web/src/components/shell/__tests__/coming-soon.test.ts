@@ -11,9 +11,10 @@ const badge = (id: string, comingSoon?: boolean) =>
   visibleNavGroups(ALL, 'Firm', { comingSoon }).flatMap((g) => g.items).find((i) => i.id === id)?.badge;
 
 describe('Coming soon in the sidebar', () => {
-  it('2026-12-03: every account sees the five items without SOON (AI items keep AI)', () => {
-    for (const id of FIVE) expect(badge(id), id).not.toBe('SOON');
-    for (const id of ['matter-intel', 'title-reports', 'mock-arguments']) expect(badge(id), id).toBe('AI');
+  it('2026-12-03: most items without SOON (AI items keep AI); matter-intel always SOON', () => {
+    for (const id of FIVE.filter((i) => i !== 'matter-intel')) expect(badge(id), id).not.toBe('SOON');
+    expect(badge('matter-intel'), 'matter-intel').toBe('SOON');
+    for (const id of ['title-reports', 'mock-arguments']) expect(badge(id), id).toBe('AI');
   });
   it('2026-12-03: an account marked comingSoon (Ananth) still sees SOON on all five', () => {
     for (const id of FIVE) expect(badge(id, true), id).toBe('SOON');

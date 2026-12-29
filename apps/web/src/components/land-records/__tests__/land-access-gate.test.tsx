@@ -24,8 +24,8 @@ describe('LandAccessGate', () => {
     expect(html).toContain('>Tamil Nadu</option>');
     expect(html).not.toContain('SERVICES');
   });
-  it('coming soon for everyone, Tamil Nadu included', () => {
-    const html = render({ status: 'coming_soon', state: 'Tamil Nadu' });
+  it('AC3 V2: coming soon shows generic message, no services', () => {
+    const html = render({ status: 'coming_soon', state: 'Kerala' });
     expect(html).toContain('Land Records is coming soon');
     expect(html).not.toContain('SERVICES');
   });

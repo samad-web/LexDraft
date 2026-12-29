@@ -1,14 +1,22 @@
 /**
  * Who may use Land Records (build-docs/features/land-records-tn-gate.md).
- * Coming soon for everyone (owner, 2026-12-22); the superadmin can switch it
- * off for everyone or turn it on per firm.
+ * It reads Tamil Nadu's eServices site only, so it is for TN advocates; the
+ * superadmin can switch it off for everyone or override it per firm.
  */
 import type { LandAccess } from '@lexdraft/types';
 import { db } from '../db/client';
 import { HttpError } from './errors';
 
-/** The rule itself, without the database. */
-export function decideLandAccess(i: { platformOn: boolean; firmMode: 'on' | 'off' | null }): LandAccess['status'] {
+export function isTamilNadu(state: string | null | undefined): boolean {
+  const s = (state ?? '').toLowerCase().replace(/[^a-z]/g, '');
+  return s === 'tamilnadu' || s === 'tn';
+}
+
+/** The rule itself, without the database (see the feature doc, steps 1-5).
+ *  V2 launch: auto-access for TN advocates removed — only firms with an
+ *  explicit override (`land_records = 'on'`) get access; everyone else sees
+ *  "coming soon".  Re-enable auto-access when the feature leaves preview. */
+export function decideLandAccess(i: { platformOn: boolean; firmMode: 'on' | 'off' | null; state: string | null }): LandAccess['status'] {
   if (!i.platformOn) return 'disabled';
   if (i.firmMode === 'off') return 'disabled';
   if (i.firmMode === 'on') return 'available';
@@ -25,7 +33,7 @@ export async function landAccessFor(userId: string): Promise<LandAccess> {
   ]);
   const state = u?.state?.trim() || null;
   return {
-    status: decideLandAccess({ platformOn: setting?.value?.enabled !== false, firmMode: u?.land_records ?? null }),
+    status: decideLandAccess({ platformOn: setting?.value?.enabled !== false, firmMode: u?.land_records ?? null, state }),
     state,
   };
 }

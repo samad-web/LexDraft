@@ -393,8 +393,8 @@ export function App() {
               <Route path="/app/mock-arguments" element={<ComingSoon feature="Mock Arguments"><MockArgumentsView /></ComingSoon>} />
               <Route path="/app/title-reports" element={<ComingSoon feature="Title Reports"><TitleReportsView /></ComingSoon>} />
               <Route path="/app/title-reports/:id" element={<ComingSoon feature="Title Reports"><TitleReportDetailView /></ComingSoon>} />
-              <Route path="/app/matter-intel"          element={<ComingSoon feature="Matter Intelligence"><MatterIntelView /></ComingSoon>} />
-              <Route path="/app/matter-intel/:caseId" element={<ComingSoon feature="Matter Intelligence"><MatterIntelView /></ComingSoon>} />
+              <Route path="/app/matter-intel"          element={<ComingSoon feature="Matter Intelligence" always><MatterIntelView /></ComingSoon>} />
+              <Route path="/app/matter-intel/:caseId" element={<ComingSoon feature="Matter Intelligence" always><MatterIntelView /></ComingSoon>} />
               <Route path="/app/tasks" element={<TasksView />} />
               <Route path="/app/documents" element={<DocumentsView />} />
               <Route path="/app/research" element={<ResearchView />} />
