@@ -345,7 +345,9 @@ export const matterChatService = {
    * of events:
    *   { type: 'user_message',   message }            — once, immediately
    *   { type: 'delta',          text }               — many, while streaming
-   *   { type: 'assistant_message', message }         — once, when complete
+   *   { type: 'assistant_message', message, billable } — once, when complete
+   *     (billable: the model wrote this answer; false for an empty answer or the
+   *     stand-in saved when the model failed or no provider is set)
    *   { type: 'error',          message }            — on terminal failure
    *
    * The route translates these into SSE frames.
@@ -359,7 +361,7 @@ export const matterChatService = {
   }): AsyncGenerator<
     | { type: 'user_message'; message: MatterChatMessage }
     | { type: 'delta'; text: string }
-    | { type: 'assistant_message'; message: MatterChatMessage }
+    | { type: 'assistant_message'; message: MatterChatMessage; billable: boolean }
     | { type: 'error'; message: string },
     void,
     void
@@ -422,6 +424,7 @@ export const matterChatService = {
       });
 
     let assistantText = '';
+    let billable = false;
     try {
       if (env.llmProvider === 'anthropic') {
         for await (const delta of streamClaude(CHAT_SYSTEM, userPrompt, onUsage)) {
@@ -439,6 +442,7 @@ export const matterChatService = {
         assistantText = fallbackReply(chunks);
         yield { type: 'delta', text: assistantText };
       }
+      billable = env.llmProvider !== 'none' && assistantText.trim().length > 0;
     } catch (err) {
       logger.warn({ err }, 'matter-chat LLM stream failed; emitting fallback reply');
       assistantText = fallbackReply(chunks);
@@ -479,6 +483,6 @@ export const matterChatService = {
       payload: { caseId: t.case_id, role: 'assistant', modelUsed: model, citationCount: citations.length, retrievedChunks: chunks.length },
     });
 
-    yield { type: 'assistant_message', message: toMessage(assistantMsg) };
+    yield { type: 'assistant_message', message: toMessage(assistantMsg), billable };
   },
 };

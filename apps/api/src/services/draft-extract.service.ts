@@ -27,6 +27,7 @@ import { aiQuotaService } from './ai-quota.service';
 import { aiUsageService } from './ai-usage.service';
 import { type NormalizedUsage } from '../lib/llm-usage';
 import { claudeComplete } from '../lib/anthropic-client';
+import type { ClientWatch } from '../lib/client-watch';
 import { grokComplete } from '../lib/grok-client';
 
 type Provider = 'xai' | 'anthropic' | 'none';
@@ -155,10 +156,16 @@ export const draftExtractService = {
    * Extract field values from the brief. Never throws on LLM/parse failure —
    * returns an empty extraction so the UI degrades to manual entry. May throw
    * AiQuotaExceededError (the route maps it to 429) when a real call is gated.
+   *
+   * ½ credit, kept only when values reach the advocate: given back on a throw
+   * (incl. a timeout), an unreadable answer, an extraction that found no value,
+   * or `opts.client` leaving before the response is sent - the values are not
+   * saved anywhere (code review item 24).
    */
   async extractFields(
     req: ExtractDraftFieldsRequest,
     ctx: { firmId: string | null; userId: string },
+    opts: { client?: ClientWatch } = {},
   ): Promise<ExtractDraftFieldsResponse> {
     const provider = resolveProvider(req.provider);
     const fields = req.fields.slice(0, MAX_FIELDS);
@@ -204,6 +211,13 @@ export const draftExtractService = {
       if (v) values[key] = v;
     }
 
+    if (Object.keys(values).length === 0) {
+      // Nothing usable came back: an empty extraction is not charged.
+      await credit.refund().catch((err) => logger.error({ err, refKey: credit.refKey }, 'draft-extract refund failed'));
+      logger.info('draft-extract: no values extracted, not charged');
+      return { values: {}, modelUsed: providerTag(provider) };
+    }
+    await creditService.refundIfUndelivered(credit, opts.client, 'extract');
     recordQuota(ctx.firmId, ctx.userId, provider, 'draft-extract');
     return { values, modelUsed: providerTag(provider) };
   },

@@ -7,6 +7,7 @@ import { firmIdForUser } from '../services/tenant';
 import { validate, uuidParam } from '../middleware/validate';
 import { requireFeature } from '../services/permissions.service';
 import { logger } from '../logger';
+import { watchClient } from '../lib/client-watch';
 
 // =============================================================================
 // /api/matter-chat — per-matter chat grounded in the ingested corpus.
@@ -127,6 +128,9 @@ matterChatRouter.post(
   requireFeature('matter.intelligence'),
   validate({ params: ThreadParam, body: PostMessageInput }),
   async (req, res, next) => {
+    // Before any await: notices the advocate leaving (closed tab, Stop, gateway
+    // timeout). req 'close' fires as soon as the body is read, so it can't.
+    const client = watchClient(res);
     try {
       const firmId = await firmIdForUser(req.user?.id);
       if (!firmId || !req.user?.id || !req.user?.email) {
@@ -134,8 +138,13 @@ matterChatRouter.post(
         return;
       }
 
-      // ½ credit per question, taken before the stream opens (402 when out) and
-      // refunded if no answer comes back.
+      // ½ credit per question (priced per answer, not per word), taken before
+      // the stream opens (402 when out). Kept only once the model's answer is
+      // saved to the thread, where the advocate can reopen it free. Given back
+      // when the model fails or times out (the stand-in reply is not charged),
+      // answers nothing, or the advocate leaves or stops before the answer is
+      // saved: the stream stops there and a half-answer is never saved, so it
+      // is not charged (code review item 24). Refund is idempotent.
       const credit = await creditService.charge({ firmId, userId: req.user.id }, 'matter_chat', CREDIT_COSTS.matter_chat);
       let answered = false;
 
@@ -146,11 +155,9 @@ matterChatRouter.post(
       res.flushHeaders?.();
 
       const send = (event: string, data: unknown) => {
+        if (client.gone()) return;
         res.write(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`);
       };
-
-      let aborted = false;
-      req.on('close', () => { aborted = true; });
 
       try {
         for await (const evt of matterChatService.streamMessage({
@@ -160,10 +167,17 @@ matterChatRouter.post(
           userEmail: req.user.email,
           content: req.body.content,
         })) {
-          if (aborted) return;
+          // Saved to the thread by now, so it stays charged even if the
+          // advocate has just left: it reopens free.
+          if (evt.type === 'assistant_message') answered = evt.billable;
+          // Gone: stop the model here (the generator's return ends its stream).
+          if (client.gone()) {
+            if (!answered) logger.info({ route: 'matter-chat', userId: req.user.id }, 'client left before the answer was saved: refunded');
+            return;
+          }
           if (evt.type === 'user_message')      send('user_message', evt.message);
           else if (evt.type === 'delta')        send('delta', { text: evt.text });
-          else if (evt.type === 'assistant_message') { answered = true; send('assistant_message', evt.message); }
+          else if (evt.type === 'assistant_message') send('assistant_message', evt.message);
           else if (evt.type === 'error')        send('error', { message: evt.message });
         }
       } catch (err) {

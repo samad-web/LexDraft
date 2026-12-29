@@ -21,6 +21,7 @@
 
 import { logger } from '../logger';
 import { complete, parseJsonLoose, providerModel, resolveProvider, type Provider } from '../lib/llm-drafting';
+import { notBillable } from '../lib/billable';
 import { aiUsageService } from './ai-usage.service';
 import { findIntroducedDetailed } from './draft-revise.service';
 
@@ -260,6 +261,10 @@ export const draftReviewService = {
     const summary = raw && typeof raw.summary === 'string' && raw.summary.trim()
       ? clip(raw.summary.replace(/\s+/g, ' ').trim(), 600)
       : raw ? '' : 'The review could not be read. Try again.';
-    return { summary, findings: merged };
+    const out = { summary, findings: merged };
+    // An unreadable answer, or one with no summary and no findings, is not a
+    // review: the route's withCredits gives the credit back (review item 24).
+    // (Numbering findings are the code's own, not the model's.)
+    return !raw || (model.length === 0 && !summary) ? notBillable(out) : out;
   },
 };

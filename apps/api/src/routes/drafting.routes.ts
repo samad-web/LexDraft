@@ -568,6 +568,7 @@ const ReviewBody = z.object({
 });
 
 draftingRouter.post('/review', requireFeature('drafting.ai'), llmGenerationLimiter, async (req, res, next) => {
+  const client = watchClient(res);
   try {
     const parsed = ReviewBody.parse(req.body);
     if (parsed.paragraphs.reduce((n, p) => n + p.length, 0) > MAX_REVISE_CHARS) {
@@ -578,8 +579,10 @@ draftingRouter.post('/review', requireFeature('drafting.ai'), llmGenerationLimit
     if (!userId) { res.status(401).json({ error: 'Unauthorized' }); return; }
     const firmId = await firmIdForUser(userId);
     const { provider, ...rest } = parsed;
+    // 1 credit; given back on a throw, an unreadable or empty review, or the
+    // advocate leaving before it arrives (not saved anywhere; review item 24).
     res.json(await creditService.withCredits({ firmId, userId }, 'check_missing', CREDIT_COSTS.check_missing,
-      () => draftReviewService.review({ ...rest, ...(provider ? { provider } : {}) }, { firmId, userId })));
+      () => draftReviewService.review({ ...rest, ...(provider ? { provider } : {}) }, { firmId, userId }), {}, { client }));
   } catch (err) {
     if (err instanceof ReviewUnavailableError) { res.status(503).json({ error: err.message, code: 'ai_unavailable' }); return; }
     next(err);
@@ -672,6 +675,7 @@ const DocumentAskBody = z.object({
 });
 
 draftingRouter.post('/document/ask', requireFeature('drafting.ai'), documentAskLimiter, async (req, res, next) => {
+  const client = watchClient(res);
   try {
     const parsed = DocumentAskBody.parse(req.body);
     if (parsed.pages.reduce((n, p) => n + p.text.length, 0) > MAX_DOC_CHARS + 10_000) {
@@ -682,10 +686,12 @@ draftingRouter.post('/document/ask', requireFeature('drafting.ai'), documentAskL
     if (!userId) { res.status(401).json({ error: 'Unauthorized' }); return; }
     const firmId = await firmIdForUser(userId);
     const { provider, history, ...rest } = parsed;
+    // ½ credit; given back on a throw, an unreadable answer, or the advocate
+    // leaving before it arrives (session-only, nothing saved; review item 24).
     const result = await creditService.withCredits({ firmId, userId }, 'document_ask', CREDIT_COSTS.document_ask, () => documentAskService.ask(
       { ...rest, ...(history ? { history } : {}), ...(provider ? { provider } : {}) },
       { firmId, userId },
-    ));
+    ), {}, { client });
     res.json(result);
   } catch (err) {
     if (err instanceof AskUnavailableError) { res.status(503).json({ error: err.message, code: 'ai_unavailable' }); return; }
@@ -752,6 +758,7 @@ draftingRouter.post('/pipeline', requireFeature('drafting.ai'), llmGenerationLim
 // the drafting form can be pre-filled and the gaps surfaced for completion. The
 // client supplies the target doc type's field spec (the schema lives web-side).
 draftingRouter.post('/extract-fields', requireFeature('drafting.ai'), llmGenerationLimiter, async (req, res, next) => {
+  const client = watchClient(res);
   try {
     const parsed = ExtractFields.parse(req.body);
     const userId = req.user?.id;
@@ -760,7 +767,7 @@ draftingRouter.post('/extract-fields', requireFeature('drafting.ai'), llmGenerat
       return;
     }
     const firmId = await firmIdForUser(userId);
-    res.json(await draftExtractService.extractFields(parsed, { firmId, userId }));
+    res.json(await draftExtractService.extractFields(parsed, { firmId, userId }, { client }));
   } catch (err) {
     next(err);
   }
@@ -1475,13 +1482,16 @@ draftingRouter.post('/engine/intake/start-auto', requireFeature('drafting.ai'), 
 // Before drafting: name the document the text is for and list the facts it lacks.
 // Never rewrites the advocate's text. No matter is created.
 draftingRouter.post('/engine/intake/check-brief', requireFeature('drafting.ai'), llmGenerationLimiter, async (req, res, next) => {
+  const client = watchClient(res);
   try {
     const parsed = z.object({ message: z.string().trim().min(10).max(CASE_CONTEXT_MAX) }).parse(req.body);
     const userId = req.user?.id;
     if (!userId) { res.status(401).json({ error: 'Unauthorized' }); return; }
     const firmId = await firmIdForUser(userId);
+    // 1 credit; given back on a throw, an unreadable answer, or the advocate
+    // leaving before it arrives (no matter is created; review item 24).
     res.json(await creditService.withCredits({ firmId, userId }, 'check_missing', CREDIT_COSTS.check_missing,
-      () => intakeService.checkBrief(parsed.message, { firmId, userId })));
+      () => intakeService.checkBrief(parsed.message, { firmId, userId }), {}, { client }));
   } catch (err) {
     if (handleIntakeError(err, res)) return;
     next(err);

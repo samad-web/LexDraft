@@ -5,6 +5,7 @@ import { firmIdForUser } from '../services/tenant';
 import { requireFeature } from '../services/permissions.service';
 import { validate, uuidParam } from '../middleware/validate';
 import { llmGenerationLimiter } from '../middleware/rateLimit';
+import { watchClient } from '../lib/client-watch';
 import { AiQuotaExceededError, type QuotaStatus } from '../services/ai-quota.service';
 
 const ParseInput = z.object({ text: z.string().min(1).max(2000) });
@@ -32,11 +33,12 @@ export const diaryAssistantRouter: Router = Router();
 // Diary is matter-adjacent; gate the assistant on the same feature the diary
 // uses. AI cost is bounded by ai-quota inside the service.
 diaryAssistantRouter.post('/parse', requireFeature('matter.view'), llmGenerationLimiter, async (req, res, next) => {
+  const client = watchClient(res);
   try {
     const userId = req.user?.id ?? '';
     const firmId = await firmIdForUser(userId);
     const { text } = ParseInput.parse(req.body);
-    res.json(await diaryAssistantService.parseCommand(text, { firmId, userId }));
+    res.json(await diaryAssistantService.parseCommand(text, { firmId, userId }, { client }));
   } catch (err) {
     next(err);
   }
