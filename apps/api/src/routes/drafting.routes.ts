@@ -53,6 +53,7 @@ import { llmGenerationLimiter, perUserWriteLimit } from '../middleware/rateLimit
 import { env } from '../env';
 import { logger } from '../logger';
 import { createFormFiles, type LibraryForm } from '../services/format-files.service';
+import { watchClient, type ClientWatch } from '../lib/client-watch';
 
 const ExtractFields = z.object({
   docType: z.string().min(1),
@@ -135,6 +136,22 @@ const Generate = z.object({
 export const draftingRouter: Router = Router();
 
 /**
+ * Code review item 24: the model finished, but the advocate's browser (or the
+ * gateway in front of us) gave up first. A plain-text / pipeline draft is not
+ * saved anywhere, so it is not charged: the caller returns without metering.
+ * (If the client leaves while the response is being sent, the meter gives the
+ * credits back: draftMeterService `client` option.)
+ */
+function deliveredTooLate(client: ClientWatch, route: string, userId: string): boolean {
+  if (!client.gone()) return false;
+  logger.info({ route, userId }, 'draft finished after the client left: not charged');
+  return true;
+}
+
+/** Thrown inside withCredits so it refunds a turn the client never got. */
+class ClientGoneError extends Error {}
+
+/**
  * Pull case-note context for a draft request, gated by the same shared/own-
  * private rules the notes routes use. Silent when caseId is missing, the
  * user has no firm, or includeNotes was explicitly toggled off.
@@ -190,6 +207,7 @@ async function resolveCaseFacts(
 }
 
 draftingRouter.post('/generate', requireFeature('drafting.ai'), llmGenerationLimiter, async (req, res, next) => {
+  const client = watchClient(res);
   try {
     const parsed = Generate.parse(req.body);
     const { provider, caseId: _caseId, includeNotes: _inc, noteIds: _ids, ...draftReq } = parsed;
@@ -217,8 +235,11 @@ draftingRouter.post('/generate', requireFeature('drafting.ai'), llmGenerationLim
           cacheReadTokens: u.cacheRead, cacheWriteTokens: u.cacheWrite,
         }),
     });
+    // Charged only now that there is text, and only if the advocate is still
+    // here to get it (a throw or a timeout above charges nothing).
+    if (deliveredTooLate(client, '/generate', userId)) return;
     // Pages beyond the balance are cut here and held for unlock.
-    const metered = await draftMeterService.text({ firmId, userId }, result.text);
+    const metered = await draftMeterService.text({ firmId, userId }, result.text, { client });
     res.json({ ...result, text: metered.text, ...(metered.locked ? { locked: metered.locked } : {}) });
   } catch (err) {
     next(err);
@@ -226,6 +247,7 @@ draftingRouter.post('/generate', requireFeature('drafting.ai'), llmGenerationLim
 });
 
 draftingRouter.post('/generate/stream', requireFeature('drafting.ai'), llmGenerationLimiter, async (req, res, next) => {
+  const client = watchClient(res);
   try {
     const parsed = Generate.parse(req.body);
     const { provider, caseId: _caseId, includeNotes: _inc, noteIds: _ids, ...draftReq } = parsed;
@@ -251,16 +273,14 @@ draftingRouter.post('/generate/stream', requireFeature('drafting.ai'), llmGenera
       res.write(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`);
     };
 
-    let aborted = false;
-    req.on('close', () => {
-      aborted = true;
-    });
+    // The advocate closed the tab or the gateway gave up: stop and charge
+    // nothing (review item 24). Watches the response: req 'close' fires as
+    // soon as the body is read, so it never saw a real disconnect.
+    const aborted = () => client.gone();
 
-    // Stream counts as one generation. We record on the first delta so that
-    // even an aborted-mid-stream call still counts against the cap (the
-    // user got partial output, the provider was billed).
-    // Deltas flow only as far as the credit balance covers; the rest is locked.
-    const meter = await draftMeterService.stream({ firmId, userId });
+    // The stream is charged once, at the end, only when it ran to the end
+    // with the advocate still connected; an error or a disconnect charges nothing.
+    const meter = await draftMeterService.stream({ firmId, userId }, { client });
 
     try {
       for await (const chunk of draftingService.generateStream(draftReq, {
@@ -274,11 +294,11 @@ draftingRouter.post('/generate/stream', requireFeature('drafting.ai'), llmGenera
             tokensIn: u.tokensIn, tokensOut: u.tokensOut,
           }),
       })) {
-        if (aborted) return;
+        if (aborted()) return;
         const out = meter.push(chunk);
         if (out) send('delta', { text: out });
       }
-      if (!aborted) { await meter.finish(send); send('done', { generatedAt: new Date().toISOString(), notesUsed: notes.length }); }
+      if (!aborted()) { await meter.finish(send); send('done', { generatedAt: new Date().toISOString(), notesUsed: notes.length }); }
     } catch (err) {
       // Log the raw error server-side, ship a generic message to the wire.
       // Provider errors (Anthropic / xAI) frequently embed prompt fragments,
@@ -300,6 +320,7 @@ draftingRouter.post('/generate/stream', requireFeature('drafting.ai'), llmGenera
 // can show progress. Falls back to single-shot streaming when no provider key
 // is configured, so behaviour in a keyless dev env is unchanged.
 draftingRouter.post('/agent/stream', requireFeature('drafting.ai'), llmGenerationLimiter, async (req, res, next) => {
+  const client = watchClient(res);
   try {
     const parsed = Generate.parse(req.body);
     const { provider, caseId: _caseId, includeNotes: _inc, noteIds: _ids, ...draftReq } = parsed;
@@ -325,13 +346,12 @@ draftingRouter.post('/agent/stream', requireFeature('drafting.ai'), llmGeneratio
       res.write(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`);
     };
 
-    let aborted = false;
-    req.on('close', () => {
-      aborted = true;
-    });
+    // The advocate closed the tab or the gateway gave up: stop and charge
+    // nothing (review item 24; see /generate/stream).
+    const aborted = () => client.gone();
 
-    // Deltas flow only as far as the credit balance covers; the rest is locked.
-    const meter = await draftMeterService.stream({ firmId, userId });
+    // Charged once, at the end, only with the advocate still connected.
+    const meter = await draftMeterService.stream({ firmId, userId }, { client });
 
     try {
       const iterator = draftAgentService.run(draftReq, {
@@ -345,26 +365,26 @@ draftingRouter.post('/agent/stream', requireFeature('drafting.ai'), llmGeneratio
             tokensIn: u.tokensIn, tokensOut: u.tokensOut,
           }),
         onStage: (evt) => {
-          if (!aborted) send('stage', evt);
+          if (!aborted()) send('stage', evt);
         },
       });
       for await (const chunk of iterator) {
-        if (aborted) return;
+        if (aborted()) return;
         const out = meter.push(chunk);
         if (out) send('delta', { text: out });
       }
-      if (!aborted) { await meter.finish(send); send('done', { generatedAt: new Date().toISOString(), notesUsed: notes.length }); }
+      if (!aborted()) { await meter.finish(send); send('done', { generatedAt: new Date().toISOString(), notesUsed: notes.length }); }
     } catch (err) {
       if (err instanceof NoProviderError) {
         // No key configured — degrade to the deterministic single-shot path so
         // the dev experience is identical to /generate/stream.
         try {
           for await (const chunk of draftingService.generateStream(draftReq, { provider, notes, facts })) {
-            if (aborted) return;
+            if (aborted()) return;
             const out = meter.push(chunk);
             if (out) send('delta', { text: out });
           }
-          if (!aborted) { await meter.finish(send); send('done', { generatedAt: new Date().toISOString(), notesUsed: notes.length }); }
+          if (!aborted()) { await meter.finish(send); send('done', { generatedAt: new Date().toISOString(), notesUsed: notes.length }); }
         } catch (inner) {
           logger.warn({ err: inner }, 'drafting agent fallback failed');
           send('error', { message: 'Drafting failed. Please retry.' });
@@ -385,6 +405,7 @@ draftingRouter.post('/agent/stream', requireFeature('drafting.ai'), llmGeneratio
 // grounded pipeline. Returns the triage decision + the pipeline result so the
 // UI can show "Detected: <doc> · <forum>" and let the advocate override.
 draftingRouter.post('/auto', requireFeature('drafting.ai'), llmGenerationLimiter, async (req, res, next) => {
+  const client = watchClient(res);
   try {
     const parsed = AutoDraft.parse(req.body);
     const userId = req.user?.id;
@@ -405,7 +426,8 @@ draftingRouter.post('/auto', requireFeature('drafting.ai'), llmGenerationLimiter
         },
         { firmId, userId },
       );
-      res.json({ ...result, pipeline: await draftMeterService.pipeline({ firmId, userId }, result.pipeline) });
+      if (deliveredTooLate(client, '/auto', userId)) return;
+      res.json({ ...result, pipeline: await draftMeterService.pipeline({ firmId, userId }, result.pipeline, { client }) });
     } catch (err) {
       throw err;
     }
@@ -432,17 +454,28 @@ const ChatBody = z.object({
 });
 
 draftingRouter.post('/chat', requireFeature('drafting.ai'), llmGenerationLimiter, async (req, res, next) => {
+  const client = watchClient(res);
   try {
     const parsed = ChatBody.parse(req.body);
     const userId = req.user?.id;
     if (!userId) { res.status(401).json({ error: 'Unauthorized' }); return; }
     const firmId = await firmIdForUser(userId);
 
-    const chat = await creditService.withCredits({ firmId, userId }, 'draft_chat', CREDIT_COSTS.draft_chat, () => draftChatService.converse({
-      message: parsed.message,
-      history: parsed.history ?? [],
-      ...(parsed.provider ? { provider: parsed.provider } : {}),
-    }));
+    const chat = await creditService.withCredits({ firmId, userId }, 'draft_chat', CREDIT_COSTS.draft_chat, async () => {
+      const reply = await draftChatService.converse({
+        message: parsed.message,
+        history: parsed.history ?? [],
+        ...(parsed.provider ? { provider: parsed.provider } : {}),
+      });
+      // The advocate left while the model ran: refund the chat turn too
+      // (withCredits gives it back on a throw). Review item 24.
+      if (client.gone()) throw new ClientGoneError();
+      return reply;
+    }).catch((err) => {
+      if (err instanceof ClientGoneError) return null;
+      throw err;
+    });
+    if (!chat) { logger.info({ route: '/chat', userId }, 'chat finished after the client left: not charged'); return; }
 
     // If the advocate is ready to draft, run the grounded engine now and return
     // the draft ALONGSIDE the chat reply, so the UI shows one assistant turn:
@@ -453,7 +486,8 @@ draftingRouter.post('/chat', requireFeature('drafting.ai'), llmGenerationLimiter
           { brief: chat.draftBrief, ...(parsed.provider ? { provider: parsed.provider } : {}) },
           { firmId, userId },
         );
-        res.json({ intent: chat.intent, reply: chat.reply, draft: { ...draft, pipeline: await draftMeterService.pipeline({ firmId, userId }, draft.pipeline) } });
+        if (deliveredTooLate(client, '/chat', userId)) return;
+        res.json({ intent: chat.intent, reply: chat.reply, draft: { ...draft, pipeline: await draftMeterService.pipeline({ firmId, userId }, draft.pipeline, { client }) } });
         return;
       } catch (err) {
         throw err;
@@ -495,6 +529,7 @@ const reviseLimiter: RequestHandler = (req, res, next) => {
 };
 
 draftingRouter.post('/revise', requireFeature('drafting.ai'), reviseLimiter, async (req, res, next) => {
+  const client = watchClient(res);
   try {
     const parsed = ReviseBody.parse(req.body);
     if (parsed.paragraphs.reduce((n, p) => n + p.length, 0) > MAX_REVISE_CHARS) {
@@ -513,6 +548,7 @@ draftingRouter.post('/revise', requireFeature('drafting.ai'), reviseLimiter, asy
         ...(focus && focus.from <= focus.to ? { focus } : {}),
       },
       { firmId, userId },
+      { client },
     );
     res.json(result);
   } catch (err) {
@@ -663,6 +699,7 @@ draftingRouter.post('/document/ask', requireFeature('drafting.ai'), documentAskL
 // renders a review screen and only lets the advocate export when not `blocked`.
 // The orchestrator handles quota internally and never throws on AI failure.
 draftingRouter.post('/pipeline', requireFeature('drafting.ai'), llmGenerationLimiter, async (req, res, next) => {
+  const client = watchClient(res);
   try {
     const parsed = PipelineDraft.parse(req.body);
     const userId = req.user?.id;
@@ -686,7 +723,11 @@ draftingRouter.post('/pipeline', requireFeature('drafting.ai'), llmGenerationLim
       // Respond to the advocate FIRST — the model result is what they see; shadow
       // capture is a fire-and-forget background step that never blocks or throws.
       // Drafted pages beyond the balance are cut (shadow capture keeps the full result).
-      res.json(await draftMeterService.pipeline({ firmId, userId }, result));
+      // Not charged (nor sent) when the advocate already left; the shadow
+      // capture below still runs, as before.
+      if (!deliveredTooLate(client, '/pipeline', userId)) {
+        res.json(await draftMeterService.pipeline({ firmId, userId }, result, { client }));
+      }
       if (parsed.shadowMatterId && parsed.shadowFields && engineClient.enabled) {
         void shadowRecorderService
           .capture({
@@ -1382,6 +1423,7 @@ const IntakeStartAuto = z.object({
 // classified into one of the engine's routable documents, then the normal intake
 // runs for it. The response's detectedDocLabel tells the UI what was picked.
 draftingRouter.post('/engine/intake/start-auto', requireFeature('drafting.ai'), llmGenerationLimiter, async (req, res, next) => {
+  const client = watchClient(res);
   try {
     const parsed = IntakeStartAuto.parse(req.body);
     // Guard on the engine flag + quota, but NOT on a specific docLabel (there
@@ -1405,7 +1447,9 @@ draftingRouter.post('/engine/intake/start-auto', requireFeature('drafting.ai'), 
       // A question, answered: no matter was created.
       if (err instanceof IntakeAnswered) {
         // A Draft-box question answered: ½ credit (the model already ran).
-        await creditService.charge({ firmId, userId }, 'draft_chat', CREDIT_COSTS.draft_chat).catch(() => undefined);
+        const charged = await creditService.charge({ firmId, userId }, 'draft_chat', CREDIT_COSTS.draft_chat).catch(() => null);
+        // Not saved anywhere: given back if the advocate never gets it (review item 24).
+        if (charged) client.onGone(() => { void charged.refund().catch(() => undefined); });
         res.json({ answer: err.answer });
         return;
       }

@@ -189,6 +189,8 @@ export const draftExtractService = {
 
     const obj = parseJsonLoose<Record<string, unknown>>(raw);
     if (!obj) {
+      // An unreadable answer is a failed call: not charged (code review item 24).
+      await credit.refund().catch((err) => logger.error({ err, refKey: credit.refKey }, 'draft-extract refund failed'));
       logger.warn({ raw: raw.slice(0, 200) }, 'draft-extract: unparseable JSON');
       return { values: {}, modelUsed: 'fallback:error' };
     }

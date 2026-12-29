@@ -5,6 +5,18 @@ import { ConflictError } from '../lib/errors';
 import { logger } from '../logger';
 import { creditService, type CreditCtx } from './credit.service';
 import { engineClient } from './engine-client.service';
+import type { ClientWatch } from '../lib/client-watch';
+
+/** A plain-text / pipeline draft is not saved anywhere: if the advocate never
+ *  received it (closed the tab, the gateway timed out), its charge is given
+ *  back (code review item 24). Intake drafts are saved in the matter instead,
+ *  so they keep their charge and reopen from My drafts. */
+function refundIfUndelivered(client: ClientWatch | undefined, draftKey: string): void {
+  client?.onGone(() => {
+    void creditService.refundDraft(draftKey)
+      .catch((err) => logger.error({ err, draftKey }, 'draft refund after a lost client failed'));
+  });
+}
 
 // =============================================================================
 // Drafted pages beyond the credit balance are LOCKED (features/ai-credits.md).
@@ -106,11 +118,12 @@ export const draftMeterService = {
 
   /** A plain-text draft: charged by its pages, cut at the balance; the full
    *  text is held server-side for unlock. */
-  async text(ctx: CreditCtx, text: string): Promise<{ text: string; locked?: DraftLock }> {
+  async text(ctx: CreditCtx, text: string, opts: { client?: ClientWatch } = {}): Promise<{ text: string; locked?: DraftLock }> {
     const draftKey = `text:${crypto.randomUUID()}`;
     const words = countWords(text);
     if (words === 0) return { text };
     const m = await creditService.meterDraft(ctx, draftKey, words, { text });
+    refundIfUndelivered(opts.client, draftKey);
     if (m.lockedCredits <= 0) return { text };
     const cut = cutText(text, m.paidWords);
     return { text: `${cut.text}\n\n${lockNotice(m.lockedCredits)}`, locked: { draftKey, lockedCredits: m.lockedCredits } };
@@ -119,7 +132,7 @@ export const draftMeterService = {
   /** A streamed draft (credits-not-pages.md): the text streams in full (the
    *  route checked the estimate first); `finish` charges it, and a shortfall
    *  is absorbed because the advocate has already seen the text. */
-  async stream(ctx: CreditCtx): Promise<{ push: (chunk: string) => string; finish: (send: (event: string, data: unknown) => void) => Promise<void> }> {
+  async stream(ctx: CreditCtx, opts: { client?: ClientWatch } = {}): Promise<{ push: (chunk: string) => string; finish: (send: (event: string, data: unknown) => void) => Promise<void> }> {
     let full = '';
     return {
       push(chunk) {
@@ -129,24 +142,29 @@ export const draftMeterService = {
       async finish() {
         const words = countWords(full);
         if (words === 0) return;
-        await creditService.meterDraft(ctx, `text:${crypto.randomUUID()}`, words, null, { delivered: true });
+        // The route calls this only while the client is still there; if it
+        // leaves before `done` reaches it, the charge is given back.
+        const draftKey = `text:${crypto.randomUUID()}`;
+        await creditService.meterDraft(ctx, draftKey, words, null, { delivered: true });
+        refundIfUndelivered(opts.client, draftKey);
       },
     };
   },
 
   /** Pipeline / auto-draft result: cut its drafted blocks. Nothing to charge
    *  when the model produced no text (the orchestrator never throws). */
-  async pipeline<P extends { draft: Record<string, string> } | null>(ctx: CreditCtx, p: P): Promise<P & { locked?: DraftLock }> {
+  async pipeline<P extends { draft: Record<string, string> } | null>(ctx: CreditCtx, p: P, opts: { client?: ClientWatch } = {}): Promise<P & { locked?: DraftLock }> {
     if (!p || !Object.values(p.draft).some((t) => countWords(t) > 0)) return p as P & { locked?: DraftLock };
-    const out = await draftMeterService.record(ctx, p.draft);
+    const out = await draftMeterService.record(ctx, p.draft, opts);
     return { ...p, draft: out.rec, ...(out.locked ? { locked: out.locked } : {}) };
   },
 
   /** Pipeline output (blocks by key). */
-  async record(ctx: CreditCtx, rec: Record<string, string>): Promise<{ rec: Record<string, string>; locked?: DraftLock }> {
+  async record(ctx: CreditCtx, rec: Record<string, string>, opts: { client?: ClientWatch } = {}): Promise<{ rec: Record<string, string>; locked?: DraftLock }> {
     const draftKey = `text:${crypto.randomUUID()}`;
     const words = Object.values(rec).reduce((n, t) => n + countWords(t), 0);
     const m = await creditService.meterDraft(ctx, draftKey, words, { rec });
+    refundIfUndelivered(opts.client, draftKey);
     if (m.lockedCredits <= 0) return { rec };
     const cut = cutRecord(rec, m.paidWords);
     return { rec: { ...cut.rec, __locked__: lockNotice(m.lockedCredits) }, locked: { draftKey, lockedCredits: m.lockedCredits } };

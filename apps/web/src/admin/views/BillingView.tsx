@@ -11,7 +11,7 @@ import { adminApi } from '../api';
 // WhatsApp number is one click away.
 // =============================================================================
 
-type Filter = '' | 'follow_up' | 'signup' | 'paid' | 'problems';
+type Filter = '' | 'follow_up' | 'signup' | 'paid' | 'review' | 'problems';
 
 const KIND_LABEL: Record<BillingEventKind, string> = {
   signup: 'Signed up',
@@ -24,6 +24,7 @@ const KIND_LABEL: Record<BillingEventKind, string> = {
   cancelled: 'Cancelled',
   expired: 'Expired',
   pack_bought: 'Bought a Brief Pack',
+  payment_mismatch: 'Paid the wrong amount · needs review',
 };
 
 const PLAN_LABEL = PLAN_NAME;
@@ -73,7 +74,8 @@ export function BillingView() {
       }
       case 'signup': return all.filter((e) => e.kind === 'signup');
       case 'paid': return all.filter((e) => e.kind === 'subscription_active' || e.kind === 'renewed' || e.kind === 'plan_changed' || e.kind === 'pack_bought');
-      case 'problems': return all.filter((e) => ['payment_failed', 'on_hold', 'cancelled', 'expired'].includes(e.kind));
+      case 'review': return all.filter((e) => e.kind === 'payment_mismatch');
+      case 'problems': return all.filter((e) => ['payment_failed', 'on_hold', 'cancelled', 'expired', 'payment_mismatch'].includes(e.kind));
       default: return all;
     }
   }, [data, filter]);
@@ -84,6 +86,8 @@ export function BillingView() {
     ['Monthly revenue', inr(s.mrrInr), 'Yearly plans counted per month'],
     ['Trials ending', String(s.trialsEndingSoon), 'Firm trials ending in 7 days'],
     ['Follow up', String(s.abandonedCheckouts), 'Opened checkout, not paying (30 days)'],
+    // Captured payments that were not applied (amount did not match the order).
+    ...((s.paymentsToReview ?? 0) > 0 ? [['Payments to review', String(s.paymentsToReview), 'Paid the wrong amount: nothing applied (30 days)'] as [string, string, string]] : []),
   ] : [];
 
   return (
@@ -128,6 +132,7 @@ export function BillingView() {
             { value: 'follow_up', label: 'Follow up (not paid)' },
             { value: 'signup', label: 'Sign-ups' },
             { value: 'paid', label: 'Payments' },
+            { value: 'review', label: 'Payments to review' },
             { value: 'problems', label: 'Failed / cancelled' },
           ]}
         />
@@ -157,12 +162,20 @@ export function BillingView() {
               <td className="mono" style={{ fontSize: 12 }}>
                 {e.phone ? <a href={`https://wa.me/${e.phone.replace(/^\+/, '')}`} target="_blank" rel="noreferrer">{e.phone}</a> : '-'}
               </td>
-              <td style={{ fontSize: 12 }}>{KIND_LABEL[e.kind] ?? e.kind}</td>
+              <td style={{ fontSize: 12 }}>
+                {e.kind === 'payment_mismatch' ? <strong>{KIND_LABEL[e.kind]}</strong> : KIND_LABEL[e.kind] ?? e.kind}
+                {e.kind === 'payment_mismatch' && e.note && <div className="muted" style={{ fontSize: 11, maxWidth: 320 }}>{e.note}</div>}
+              </td>
               <td style={{ fontSize: 12 }}>
                 {e.plan ? PLAN_LABEL[e.plan] ?? e.plan : '-'}
                 {e.cycle && <span className="muted"> · {e.cycle === 'annual' ? 'yearly' : 'monthly'}</span>}
               </td>
-              <td className="mono" style={{ fontSize: 12 }}>{e.amountInr ? inr(e.amountInr) : '-'}</td>
+              <td className="mono" style={{ fontSize: 12 }}>
+                {e.amountPaise ? inr(e.amountPaise / 100) : e.amountInr ? inr(e.amountInr) : '-'}
+                {e.kind === 'payment_mismatch' && e.expectedPaise != null && (
+                  <div className="muted" style={{ fontSize: 11 }}>expected {inr(e.expectedPaise / 100)}</div>
+                )}
+              </td>
               <td style={{ fontSize: 12 }}>{nowOn(e)}</td>
             </tr>
           ))}

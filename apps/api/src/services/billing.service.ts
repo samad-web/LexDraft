@@ -17,6 +17,7 @@ import { BadRequestError, ForbiddenError, HttpError, NotFoundError, Unauthorized
 import { invalidatePlanStatusCache } from './plan-status.service';
 import { invalidatePermissionsCache } from './permissions.service';
 import { subscriptionInvoiceService } from './subscription-invoice.service';
+import { emailService } from './email.service';
 
 // =============================================================================
 // Self-serve billing through Razorpay Subscriptions (migrations 0096 + 0105).
@@ -194,6 +195,86 @@ async function cancelNow(subscriptionId: string, firmId: string): Promise<void> 
   logger.warn({ firmId, subscriptionId }, 'razorpay: duplicate subscription cancelled - refund its payment in the dashboard');
 }
 
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const rupees = (paise: number | null) => (paise == null || !Number.isFinite(paise) ? 'unknown' : `₹${(paise / 100).toFixed(2)}`);
+
+/** Who hears about a payment that needs a person: the active superadmins
+ *  (DifAi staff), else the demo / SMTP mailbox. Never a hard-coded address. */
+async function billingAlertRecipients(): Promise<string[]> {
+  const sql = db();
+  const admins = sql
+    ? await sql<{ email: string }[]>`select email from users where is_superadmin = true and status = 'active' and email is not null`
+    : [];
+  const list = admins.map((a) => a.email).filter((e) => !!e && e.includes('@'));
+  if (!list.length) {
+    const fallback = env.DEMO_NOTIFY_EMAIL || env.SMTP_USER;
+    if (fallback) list.push(fallback);
+  }
+  return [...new Set(list.map((e) => e.toLowerCase()))];
+}
+
+/**
+ * A captured payment whose amount is not what our order says it should be
+ * (code review item 23). Nothing is granted - the caller returns after this -
+ * but the payment is no longer silent:
+ *  - one billing_events row (kind payment_mismatch, paid vs expected), unique on
+ *    the payment id, so a webhook retry under any event id adds nothing;
+ *  - the owner is emailed once, only when that row is new;
+ *  - billing state reports it, so the buyer sees "we are checking it".
+ * Never throws for the alert: a failed email must not make Razorpay retry.
+ */
+async function recordPaymentMismatch(e: {
+  eventId: string; firmId: string; userId: string | null; paymentId: string; orderId: string | null;
+  plan: string | null; cycle: string | null; paidPaise: number; orderPaise: number; expectedPaise: number | null;
+}): Promise<void> {
+  const sql = db();
+  logger.error({ paymentId: e.paymentId, firmId: e.firmId, plan: e.plan, paid: e.paidPaise, order: e.orderPaise, expected: e.expectedPaise },
+    'payment amount does not match the order: NOT applied, held for review');
+  if (!sql || !UUID.test(e.firmId)) return;
+  const userId = e.userId && UUID.test(e.userId) ? e.userId : null;
+  const paid = Number.isFinite(e.paidPaise) ? Math.round(e.paidPaise) : null;
+  const note = `Paid ${rupees(paid)}; order ${rupees(Number.isFinite(e.orderPaise) ? e.orderPaise : null)}; expected ${rupees(e.expectedPaise)}`
+    + `${e.orderId ? ` (${e.orderId})` : ''}. Nothing was applied: check it and grant or refund by hand.`;
+  // Only for a firm that exists (firm_id is a foreign key); `on conflict do
+  // nothing` covers both the per-payment unique index and webhook_id.
+  const inserted = await sql<{ id: string }[]>`
+    insert into billing_events (firm_id, user_id, kind, plan, cycle, amount_inr, amount_paise, expected_paise, provider, provider_ref, webhook_id, note)
+    select f.id, ${userId}::uuid, 'payment_mismatch', ${e.plan}, ${e.cycle}, ${paid == null ? null : Math.round(paid / 100)}, ${paid},
+           ${e.expectedPaise}, 'razorpay', ${e.paymentId}, ${e.eventId}, ${note}
+    from firms f
+    where f.id = ${e.firmId}::uuid and (${userId}::uuid is null or exists (select 1 from users u where u.id = ${userId}::uuid))
+    on conflict do nothing
+    returning id`;
+  if (!inserted.length) return; // already recorded (retry), or no such firm
+  try {
+    const [f] = await sql<{ name: string | null }[]>`select name from firms where id = ${e.firmId}::uuid`;
+    const to = await billingAlertRecipients();
+    const base = env.webPublicBaseUrl.replace(/\/$/, '');
+    for (const addr of to) {
+      await emailService.send({
+        to: addr,
+        subject: `DifAi payment needs review: ${f?.name ?? 'a practice'} paid ${rupees(paid)}`,
+        body: [
+          'A Razorpay payment was captured, but its amount does not match the order, so DifAi did NOT apply it.',
+          'The customer sees "We received your payment and are checking it".',
+          '',
+          `Practice: ${f?.name ?? '-'} (${e.firmId})`,
+          `What: ${e.plan ?? '-'}${e.cycle ? ` · ${e.cycle}` : ''}`,
+          `Paid: ${rupees(paid)}`,
+          `Order amount: ${rupees(Number.isFinite(e.orderPaise) ? e.orderPaise : null)}`,
+          `Expected: ${rupees(e.expectedPaise)}`,
+          `Payment: ${e.paymentId}${e.orderId ? ` · order ${e.orderId}` : ''}`,
+          '',
+          'Please sort it out within one working day: grant the plan or credits by hand, or refund it from the Razorpay dashboard.',
+          `Billing: ${base}/admin/billing`,
+        ].join('\n'),
+      });
+    }
+  } catch (err) {
+    logger.error({ err, paymentId: e.paymentId }, 'payment mismatch: alert email failed (the review row is saved)');
+  }
+}
+
 /** Grants a paid Brief Pack: exactly once (grant ref + invoice are unique on the
  *  payment id), only for the pack's exact price, as read from our own order. */
 async function handleOrderPayment(eventId: string, payment: { id: string; order_id: string; amount?: unknown }): Promise<void> {
@@ -225,7 +306,7 @@ export function addPeriod(from: Date, cycle: BillingCycle): Date {
  *  - A different plan, or nothing active: it starts now. Days left on a
  *    different plan are not carried over (owner, 2026-11-14).
  */
-async function applyPlanPayment(eventId: string, payment: { id: string; amount?: unknown }, notes: Record<string, unknown>, orderAmount: number, simulated = false): Promise<void> {
+async function applyPlanPayment(eventId: string, payment: { id: string; amount?: unknown; order_id?: string }, notes: Record<string, unknown>, orderAmount: number, simulated = false): Promise<void> {
   const sql = db();
   if (!sql) return;
   const firmId = typeof notes.firm_id === 'string' ? notes.firm_id : null;
@@ -247,11 +328,16 @@ async function applyPlanPayment(eventId: string, payment: { id: string; amount?:
   // Taxable value for the invoice: the ex-GST price. v4 prices included GST, so
   // those (and the ₹1 test) are backed out of the total instead.
   const taxablePaise = test || v4 ? undefined : periodPriceInr(plan, cycle, munshi) * 100;
+  const userId = typeof notes.user_id === 'string' ? notes.user_id : null;
   if (Number(payment.amount) !== want || orderAmount !== want) {
-    logger.error({ paymentId: payment.id, plan, amount: payment.amount }, 'plan payment: amount does not match the plan, NOT applied');
+    // NOT applied, but held for review and the owner alerted (review item 23).
+    // A simulated test payment (amount 0 = want 0) never gets here.
+    await recordPaymentMismatch({
+      eventId, firmId, userId, paymentId: payment.id, orderId: payment.order_id ?? null, plan, cycle,
+      paidPaise: Number(payment.amount), orderPaise: orderAmount, expectedPaise: want,
+    });
     return;
   }
-  const userId = typeof notes.user_id === 'string' ? notes.user_id : null;
   const applied = await sql.begin(async (tx) => {
     // Lock the firm first, then look for this payment: a parallel delivery of
     // the same payment (any event id) waits here and then sees it as applied
@@ -310,7 +396,7 @@ async function applyPlanPayment(eventId: string, payment: { id: string; amount?:
   }
 }
 
-async function grantBriefPack(eventId: string, payment: { id: string; amount?: unknown }, notes: Record<string, unknown>, orderAmount: number): Promise<void> {
+async function grantBriefPack(eventId: string, payment: { id: string; amount?: unknown; order_id?: string }, notes: Record<string, unknown>, orderAmount: number): Promise<void> {
   const pack = notes.pack;
   const firmId = typeof notes.firm_id === 'string' ? notes.firm_id : null;
   if (!isBriefPack(pack) || !firmId) return; // not one of ours
@@ -322,7 +408,14 @@ async function grantBriefPack(eventId: string, payment: { id: string; amount?: u
   const v5Price = [BRIEF_PACKS[pack].priceInr, ...PRIOR_V5_PACK_PRICES[pack]].find((inr) => withGstPaise(inr) === orderAmount);
   const want = test ? TEST_PRICE_PAISE : v4 ? V4_PACK_PRICES[pack] * 100 : v5Price ? withGstPaise(v5Price) : null;
   if (want === null || Number(payment.amount) !== want || orderAmount !== want) {
-    logger.error({ paymentId: payment.id, pack, amount: payment.amount }, 'brief pack: amount does not match the pack, NOT granted');
+    // NOT granted, but held for review and the owner alerted (review item 23).
+    // Expected: the price the order was opened at, else today's price.
+    await recordPaymentMismatch({
+      eventId, firmId, userId: typeof notes.user_id === 'string' ? notes.user_id : null,
+      paymentId: payment.id, orderId: payment.order_id ?? null, plan: pack, cycle: 'one-time',
+      paidPaise: Number(payment.amount), orderPaise: orderAmount,
+      expectedPaise: want ?? withGstPaise(BRIEF_PACKS[pack].priceInr),
+    });
     return;
   }
   const granted = await creditService.addGrant({
@@ -340,11 +433,35 @@ async function grantBriefPack(eventId: string, payment: { id: string; amount?: u
   }
 }
 
+/** A payment held for review (payment_mismatch) from the firm's latest
+ *  checkout: newer than its last checkout_started and than any payment that
+ *  went through, within 7 days. Null otherwise, or on any error (the billing
+ *  page must never fail because of this). */
+async function paymentUnderReview(firmId: string): Promise<{ at: string } | null> {
+  const sql = db();
+  if (!sql) return null;
+  try {
+    const [r] = await sql<{ created_at: Date }[]>`
+      select m.created_at from billing_events m
+      where m.firm_id = ${firmId}::uuid and m.kind = 'payment_mismatch' and m.created_at > now() - interval '7 days'
+        and not exists (
+          select 1 from billing_events o
+          where o.firm_id = m.firm_id and o.created_at > m.created_at
+            and o.kind in ('checkout_started', 'subscription_active', 'renewed', 'plan_changed', 'pack_bought'))
+      order by m.created_at desc limit 1`;
+    return r ? { at: new Date(r.created_at).toISOString() } : null;
+  } catch (err) {
+    logger.warn({ err, firmId }, 'billing state: payment review lookup failed');
+    return null;
+  }
+}
+
 export const billingService = {
   plans: billingPlans,
 
   async state(userId: string): Promise<BillingStateResponse> {
     const u = await loadUser(userId);
+    const review = u.firm_id ? await paymentUnderReview(u.firm_id) : null;
     return {
       plans: billingPlans(),
       packs: briefPacks(),
@@ -364,6 +481,7 @@ export const billingService = {
       paymentsEnabled: paymentsEnabled(),
       canManage: OWNER_ROLES.has(u.role),
       ...(isTestPhoneAccount(u) ? { noPayment: true } : {}),
+      paymentReview: review,
     };
   },
 
@@ -752,8 +870,9 @@ else { document.getElementById('m').textContent = 'The payment page could not lo
       created_at: Date; firm_id: string; firm_name: string | null; user_id: string | null; user_name: string | null;
       email: string | null; phone: string | null; plan_tier: FirmPlanTier | null;
       plan_status: AdminBillingEvent['planStatus']; free_plan: boolean | null;
+      amount_paise: string | number | null; expected_paise: string | number | null; note: string | null;
     }>>`
-      select e.id, e.kind, e.plan, e.cycle, e.amount_inr, e.created_at, e.firm_id, f.name as firm_name,
+      select e.id, e.kind, e.plan, e.cycle, e.amount_inr, e.amount_paise, e.expected_paise, e.note, e.created_at, e.firm_id, f.name as firm_name,
              e.user_id, coalesce(u.name, o.name) as user_name, coalesce(u.email, o.email) as email,
              coalesce(u.phone, o.phone) as phone, f.plan_tier, f.plan_status, f.free_plan
       from billing_events e
@@ -770,6 +889,9 @@ else { document.getElementById('m').textContent = 'The payment page could not lo
       createdAt: r.created_at.toISOString(), firmId: r.firm_id, firmName: r.firm_name,
       userId: r.user_id, userName: r.user_name, email: r.email, phone: r.phone,
       planTier: r.plan_tier, planStatus: r.plan_status, freePlan: !!r.free_plan,
+      amountPaise: r.amount_paise == null ? null : Number(r.amount_paise),
+      expectedPaise: r.expected_paise == null ? null : Number(r.expected_paise),
+      note: r.note,
     }));
   },
 
@@ -789,6 +911,9 @@ else { document.getElementById('m').textContent = 'The payment page could not lo
       from billing_events e join firms f on f.id = e.firm_id
       where e.kind = 'checkout_started' and e.created_at > now() - interval '30 days'
         and not (f.plan_status = 'active' and not coalesce(f.free_plan, false))`;
+    const [review] = await sql<{ n: number }[]>`
+      select count(*)::int n from billing_events
+      where kind = 'payment_mismatch' and created_at > now() - interval '30 days'`;
     const byPlan = await sql<{ plan: string | null; n: number }[]>`
       select plan, count(*)::int n from billing_events
       where kind = 'signup' and created_at > now() - interval '30 days'
@@ -798,6 +923,7 @@ else { document.getElementById('m').textContent = 'The payment page could not lo
       mrrInr: paying?.mrr ?? 0,
       trialsEndingSoon: trials?.n ?? 0,
       abandonedCheckouts: abandoned?.n ?? 0,
+      paymentsToReview: review?.n ?? 0,
       signupsByPlan: Object.fromEntries(byPlan.map((r) => [r.plan ?? 'unknown', r.n])),
     };
   },

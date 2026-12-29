@@ -32,6 +32,7 @@ import { creditService } from './credit.service';
 import { countWords, reviseCredits } from '../lib/credit-costs';
 import { aiUsageService } from './ai-usage.service';
 import { localEdit } from '../lib/draft-local-edit';
+import type { ClientWatch } from '../lib/client-watch';
 
 export const MAX_REVISE_PARAGRAPHS = 2_000;
 export const MAX_REVISE_CHARS = 80_000;
@@ -296,7 +297,9 @@ interface RawRevise {
 }
 
 export const draftReviseService = {
-  async revise(req: ReviseRequest, ctx: { firmId: string | null; userId: string }): Promise<ReviseResult> {
+  /** `opts.client`: the HTTP caller; if it leaves before the proposal reaches
+   *  it, the charge is given back (code review item 24). */
+  async revise(req: ReviseRequest, ctx: { firmId: string | null; userId: string }, opts: { client?: ClientWatch } = {}): Promise<ReviseResult> {
     // An exact edit needs no model: no cost, no quota, nothing else touched.
     // A review fix is model text, so only the advocate's own words qualify.
     if (req.source !== 'review') {
@@ -316,6 +319,11 @@ export const draftReviseService = {
     // out; refunded when the model call fails or its answer can't be read.
     const inScope = scope ? req.paragraphs.slice(scope.from, scope.to + 1) : req.paragraphs;
     const credit = await creditService.charge(ctx, 'revise', reviseCredits(countWords(inScope.join('\n'))));
+    // Every way this ends without a usable proposal reaching the advocate gives
+    // the credit back: a throw (incl. a provider timeout), an unreadable or
+    // empty answer, or the client gone (closed tab, gateway timeout). Refund is
+    // idempotent, so two of these together still refund once.
+    const refund = () => credit.refund().catch((err) => logger.error({ err, refKey: credit.refKey }, 'revise refund failed'));
     try {
     const focusLine = scope
       ? `\nSCOPE: only paragraphs [${scope.from}]-[${scope.to}]${scope.label ? ` (the ${scope.label} section)` : ''} may change. ` +
@@ -339,7 +347,7 @@ export const draftReviseService = {
 
     const raw = parseJsonLoose<RawRevise>(result.text);
     if (!raw) {
-      await credit.refund();
+      await refund();
       logger.warn({ raw: result.text.slice(0, 200) }, 'draft-revise: unparseable JSON');
       return {
         paragraphs: req.paragraphs, changed: [], inserted: 0, diff: [], added: [],
@@ -356,16 +364,25 @@ export const draftReviseService = {
       .map((e) => e.text);
     // A review fix is model text, so it does not vouch for any figure in it.
     const trusted = req.source === 'review' ? '' : req.instruction;
+    const questions = Array.isArray(raw.questions) ? raw.questions.filter((q) => typeof q === 'string').slice(0, 10) : [];
+
+    // An empty answer (nothing changed, nothing asked) is not charged.
+    if (!applied.changed.length && !applied.inserted && !questions.length) {
+      await refund();
+      logger.info({ edits: proposed.length }, 'draft-revise: no usable edit, refunded');
+    } else {
+      opts.client?.onGone(() => { void refund(); });
+    }
 
     return {
       ...applied,
       summary: typeof raw.summary === 'string' ? raw.summary : '',
-      questions: Array.isArray(raw.questions) ? raw.questions.filter((q) => typeof q === 'string').slice(0, 10) : [],
+      questions,
       warnings: findIntroduced(req.paragraphs.join('\n'), trusted, editedTexts),
       scope,
     };
     } catch (err) {
-      await credit.refund();
+      await refund();
       throw err;
     }
   },

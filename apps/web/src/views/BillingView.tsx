@@ -8,7 +8,7 @@ import { CreditMeter } from '@/components/DraftMeter';
 import { BriefPacks } from '@/components/BriefPacks';
 import { MunshiPanel } from '@/components/MunshiPanel';
 import { GetTheApp } from '@/components/GetTheApp';
-import { downloadSubscriptionInvoice, useBilling, useStartCheckout, useSubscriptionInvoices, useOnboardingProfile } from '@/hooks/useBilling';
+import { downloadSubscriptionInvoice, PAYMENT_REVIEW_MESSAGE, useBilling, useStartCheckout, useSubscriptionInvoices, useOnboardingProfile } from '@/hooks/useBilling';
 import { isNativeApp } from '@/lib/google';
 import { NATIVE_COPY } from '@/lib/play-policy';
 
@@ -128,6 +128,9 @@ export function BillingView() {
 
   const current = data ? currentPlanId(data.current) : null;
   const paid = !!data?.current.subscribed && data.current.planStatus === 'active';
+  // The payment arrived with an amount that does not match the order: DifAi
+  // checks it by hand, so stop waiting and say so (review item 23).
+  const underReview = !!data?.paymentReview;
   // First payment done: practice + ID details next (owner 2026-12-25).
   const backFromPay = returned === 'done' || returned === 'paid';
   const profile = useOnboardingProfile(backFromPay && !native);
@@ -137,6 +140,7 @@ export function BillingView() {
 
   useEffect(() => {
     if (!waiting) return;
+    if (underReview) { setWaiting(false); return; }
     if (paid) {
       setWaiting(false);
       // Features and limits come from the new plan: refetch everything.
@@ -145,7 +149,7 @@ export function BillingView() {
     }
     const t = setTimeout(() => setWaiting(false), 60_000);
     return () => clearTimeout(t);
-  }, [waiting, paid, qc]);
+  }, [waiting, paid, underReview, qc]);
 
   // Back from paying for a Brief Pack: the credits land with the webhook.
   useEffect(() => {
@@ -188,7 +192,14 @@ export function BillingView() {
         </div>
       </header>
 
-      {returned === 'done' && (
+      {(returned === 'done' || returned === 'paid') && underReview && (
+        <div role="status" className="cm-notice">
+          <span className="cm-notice-icon" aria-hidden><Icon name="check" size={14} /></span>
+          <span>{PAYMENT_REVIEW_MESSAGE} You do not need to pay again.</span>
+          <button type="button" className="btn btn-sm" onClick={clearReturn}>Dismiss</button>
+        </div>
+      )}
+      {returned === 'done' && !underReview && (
         <div role="status" className="cm-notice">
           <span className="cm-notice-icon" aria-hidden><Icon name="check" size={14} /></span>
           <span>
@@ -201,7 +212,7 @@ export function BillingView() {
           <button type="button" className="btn btn-sm" onClick={clearReturn}>Dismiss</button>
         </div>
       )}
-      {returned === 'paid' && (
+      {returned === 'paid' && !underReview && (
         <div role="status" className="cm-notice">
           <span className="cm-notice-icon" aria-hidden><Icon name="check" size={14} /></span>
           <span>Payment received. Your plan or credits update in a few seconds.</span>
