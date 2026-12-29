@@ -97,13 +97,14 @@
 /* ---------- Demo requests (views/DemoRequestsView.tsx) ---------- */
 [data-ui='chambers'] .acc-demo-tbl td { vertical-align: top; }
 [data-ui='chambers'] .acc-demo-tbl th, [data-ui='chambers'] .acc-demo-tbl td { padding: 12px 14px; }
-[data-ui='chambers'] .acc-demo-status { width: auto; min-width: 168px; padding-right: 32px; }
+[data-ui='chambers'] .acc-demo-status { width: auto; min-width: 156px; padding-right: 32px; }
 [data-ui='chambers'] .acc-demo-sent { font-size: 12px; margin-top: 2px; }
 [data-ui='chambers'] .acc-demo-contact a { overflow-wrap: anywhere; }
 @media (min-width: 1024px) {
   [data-ui='chambers'] .card > .tbl.acc-demo-tbl { min-width: 0; }
   [data-ui='chambers'] .acc-demo-when { white-space: nowrap; }
-  [data-ui='chambers'] .acc-demo-note { min-width: 160px; max-width: 260px; }
-  [data-ui='chambers'] .acc-demo-who { min-width: 160px; }
-  [data-ui='chambers'] .acc-demo-contact { max-width: 230px; }
+  [data-ui='chambers'] .acc-demo-note { min-width: 140px; max-width: 260px; }
+  [data-ui='chambers'] .acc-demo-who { min-width: 140px; }
+  [data-ui='chambers'] .acc-demo-contact { min-width: 200px; max-width: 240px; }
+  [data-ui='chambers'] .acc-demo-when .acc-demo-sent { white-space: normal; max-width: 190px; }
 }

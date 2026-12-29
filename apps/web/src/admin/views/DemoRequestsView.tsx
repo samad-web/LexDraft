@@ -49,6 +49,11 @@ export function bookedFor(r: Pick<DemoRequestRow, 'scheduledAt' | 'preferredTime
   return { main: 'Not booked', sub: null };
 }
 
+/** What kind of request, for under the booked time. */
+export function requestKind(r: Pick<DemoRequestRow, 'demoType'>): string {
+  return TYPE_LABEL[r.demoType];
+}
+
 /** wa.me link for an E.164 number (+91…). */
 export function whatsAppLink(phone: string): string {
   return `https://wa.me/${phone.replace(/\D/g, '')}`;
@@ -95,7 +100,7 @@ export function DemoRequestsView() {
           <table className="tbl acc-demo-tbl" style={{ width: '100%', fontSize: 13 }}>
             <thead>
               <tr>
-                {['Who', 'Contact', 'Call booked for', 'Type', 'Note', 'Status'].map((h) => <th key={h}>{h}</th>)}
+                {['Who', 'Contact', 'Call booked for', 'Note', 'Status'].map((h) => <th key={h}>{h}</th>)}
               </tr>
             </thead>
             <tbody>
@@ -122,10 +127,7 @@ export function DemoRequestsView() {
                     <div style={{ fontWeight: r.scheduledAt ? 600 : undefined }} className={r.scheduledAt ? undefined : 'muted'}>{when.main}</div>
                     {when.sub && <div className="muted">{when.sub}</div>}
                     {r.meetUrl && <div><a href={r.meetUrl} target="_blank" rel="noopener noreferrer">Meet link</a></div>}
-                  </td>
-                  <td>
-                    <div style={{ whiteSpace: 'nowrap' }}>{TYPE_LABEL[r.demoType]}</div>
-                    <div className="muted acc-demo-sent">Sent {fmtAdminDateTime(r.submittedAt)}</div>
+                    <div className="muted acc-demo-sent">{requestKind(r)} · sent {fmtAdminDateTime(r.submittedAt)}</div>
                   </td>
                   <td className="acc-demo-note">
                     {r.message ? <div style={{ whiteSpace: 'pre-wrap' }}>{r.message}</div> : <span className="muted">-</span>}
