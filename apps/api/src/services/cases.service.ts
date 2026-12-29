@@ -363,9 +363,9 @@ export const casesService = {
         `;
       }
       // doc-sync: a rename carries the matter's documents and drafts along.
-      // Documents linked by id always move; unlinked ones (and drafts, which
-      // only carry the title) move only when the old title named this matter
-      // alone, so a rename never pulls in another matter's papers.
+      // Documents and drafts linked by id (drafts since 0152) always move;
+      // unlinked ones move only when the old title named this matter alone,
+      // so a rename never pulls in another matter's papers.
       if (patch.title) {
         const renamed = await sql.begin(async (tx) => {
           const before = await tx<Array<{ title: string; only: boolean }>>`
@@ -401,12 +401,17 @@ export const casesService = {
                      or (${onlyThis} and case_id is null
                          and lower(trim(case_label)) = lower(trim(${old.title}))))
             `;
-            if (onlyThis) {
-              await tx`
-                update drafts set matter = ${row.title}
-                where firm_id = ${firmId}::uuid and lower(trim(matter)) = lower(trim(${old.title}))
-              `;
-            }
+            // 0152: drafts linked by id always follow (and stay linked, even
+            // when the new title is shared with another case); unlinked ones
+            // that carry the old title follow, and get linked, only when that
+            // title named this matter alone.
+            await tx`
+              update drafts set matter = ${row.title}, case_id = ${row.id}::uuid
+              where firm_id = ${firmId}::uuid
+                and (case_id = ${row.id}::uuid
+                     or (${onlyThis} and case_id is null
+                         and lower(trim(matter)) = lower(trim(${old.title}))))
+            `;
             await carryRename(tx, firmId, row.id, old.title, row.title, onlyThis);
           }
           return row;

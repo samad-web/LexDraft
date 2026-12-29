@@ -12,7 +12,7 @@ import { extractText } from '../lib/text-extraction';
 import { convertDocToDocx, convertToPdf } from './document-render.service';
 import { documentsService } from './documents.service';
 import { caseVisible } from './case-access';
-import { draftsService } from './drafts.service';
+import { draftsService, pickedCase } from './drafts.service';
 import { engineClient, type EngineBlock } from './engine-client.service';
 import { storage } from './storage.service';
 
@@ -195,7 +195,11 @@ export const importedDocumentsService = {
     const docxBase64 = merged ?? (await engineClient.composeDocx(lines)).docxBase64;
     const buf = Buffer.from(docxBase64, 'base64');
     const file = { fileName: `${baseName(draft.title)}.docx`, fileMime: DOCX_MIME, body: buf };
-    const meta = { name: draft.title, type: draft.docType, case: draft.matter || NO_CASE };
+    // 0152: filed with the draft's case by id when it has one.
+    const meta = {
+      name: draft.title, type: draft.docType, case: draft.matter || NO_CASE,
+      ...(draft.caseId ? { caseId: draft.caseId } : {}),
+    };
     const existing = draft.editedDocumentId ? await documentsService.get(draft.editedDocumentId, ctx.firmId) : undefined;
     if (existing?.id) {
       await documentsService.replaceFile(existing.id, ctx.firmId, file);
@@ -216,18 +220,24 @@ export const importedDocumentsService = {
    *  review item 11 "Make a copy": any draft the caller can read (a teammate's
    *  filed to a case they see) is copied into a draft of their own; with no
    *  `matterIn` it stays in the same case. No model call, so no AI credits. */
-  async copyToMatter(draftId: string, matterIn: string | undefined, ctx: Ctx): Promise<SavedDraft> {
+  async copyToMatter(draftId: string, matterIn: string | undefined, ctx: Ctx, caseIdIn?: string): Promise<SavedDraft> {
     const draft = await draftsService.get(draftId, { userId: ctx.userId });
     if (!draft) throw new ImportError('draft_not_found', 404);
-    const matter = await assertMatter(matterIn ?? draft.matter ?? '', ctx.firmId);
+    // 0152: by id - the case picked, or (no case given) the draft's own case,
+    // so a title shared with another case neither blocks nor misfiles the copy.
+    const wanted = caseIdIn ?? (matterIn === undefined ? draft.caseId ?? undefined : undefined);
+    const picked = wanted ? await pickedCase(wanted, ctx.userId) : null;
+    if (wanted && !picked) throw new ImportError('case_not_found', 404);
+    const matter = picked ? picked.title : await assertMatter(matterIn ?? draft.matter ?? '', ctx.firmId);
     if (!matter) throw new ImportError('case_required');
+    const caseRef = picked ? { caseId: picked.id } : {};
     const made: string[] = [];
     const copyDoc = async (id: string | null | undefined, name?: string, parent?: string): Promise<string | undefined> => {
       if (!id) return undefined;
       const src = await fileOf(id, ctx.firmId).catch(() => null);
       if (!src) return undefined; // the original was deleted: the copy just has no layout file
       const c = await documentsService.create({
-        name: name ?? src.rec.name, type: src.rec.type, case: matter, updated: 'just now',
+        name: name ?? src.rec.name, type: src.rec.type, case: matter, ...caseRef, updated: 'just now',
         createdBy: ctx.userId, parentDocumentId: parent ?? id,
         fileName: src.rec.fileName ?? `${baseName(src.rec.name)}.docx`, fileMime: src.rec.fileMime ?? DOCX_MIME,
         fileSize: src.body.length, fileBase64: src.body.toString('base64'),
@@ -241,7 +251,7 @@ export const importedDocumentsService = {
       const copy = await draftsService.create({
         title: draft.title, docType: draft.docType, language: draft.language,
         tone: draft.tone as 'Professional', fields: draft.fields, editedHtml: draft.editedHtml,
-        bodyText: draft.bodyText, ...(draft.draftDate ? { draftDate: draft.draftDate } : {}), matter,
+        bodyText: draft.bodyText, ...(draft.draftDate ? { draftDate: draft.draftDate } : {}), matter, ...caseRef,
         ...(sourceDocumentId ? { sourceDocumentId } : {}),
       }, { userId: ctx.userId });
       if (editedId) await draftsService.setEditedDocument(copy.id, editedId, { userId: ctx.userId });
@@ -255,19 +265,23 @@ export const importedDocumentsService = {
   /** "Add to a case": the draft and its edited file move to the case. The
    *  original moves too only when it was unfiled — an original that lives in
    *  another case's file stays there. */
-  async moveToMatter(draftId: string, matterIn: string, ctx: Ctx): Promise<SavedDraft> {
+  async moveToMatter(draftId: string, matterIn: string, ctx: Ctx, caseIdIn?: string): Promise<SavedDraft> {
     // review item 11: 404 when the caller can't see it, 403 when it is read-only to them.
     const access = await draftsService.access(draftId, { userId: ctx.userId });
     if (access === 'none') throw new ImportError('draft_not_found', 404);
     if (access === 'read') throw new ImportError('draft_read_only', 403);
-    const matter = await assertMatter(matterIn, ctx.firmId);
-    const moved = await draftsService.setMatter(draftId, matter, { userId: ctx.userId });
+    // 0152: a case picked by id wins over the title (and may share it with another case).
+    const picked = caseIdIn ? await pickedCase(caseIdIn, ctx.userId) : null;
+    if (caseIdIn && !picked) throw new ImportError('case_not_found', 404);
+    const matter = picked ? picked.title : await assertMatter(matterIn, ctx.firmId);
+    const moved = await draftsService.setMatter(draftId, matter, { userId: ctx.userId }, picked?.id ?? null);
     if (!moved) throw new ImportError('draft_not_found', 404);
     const label = matter || NO_CASE;
-    if (moved.editedDocumentId) await documentsService.update(moved.editedDocumentId, ctx.firmId, { case: label });
+    const to = { case: label, ...(moved.caseId ? { caseId: moved.caseId } : {}) };
+    if (moved.editedDocumentId) await documentsService.update(moved.editedDocumentId, ctx.firmId, to);
     if (moved.sourceDocumentId) {
       const src = await documentsService.get(moved.sourceDocumentId, ctx.firmId);
-      if (src?.case === NO_CASE) await documentsService.update(moved.sourceDocumentId, ctx.firmId, { case: label });
+      if (src?.case === NO_CASE) await documentsService.update(moved.sourceDocumentId, ctx.firmId, to);
     }
     return moved;
   },

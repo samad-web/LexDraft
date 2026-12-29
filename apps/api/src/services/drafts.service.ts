@@ -8,8 +8,7 @@ import { logger } from '../logger';
  * Who sees a saved draft (review item 11, owner decision 2026-12-29):
  *
  *   - The author always sees and edits their own drafts.
- *   - A draft FILED TO A CASE (drafts.matter names a live case of the firm) is
- *     also visible to every member of the firm who can see that case. Who can
+ *   - A draft FILED TO A CASE is also visible to every member of the firm who can see that case. Who can
  *     see a case is case-access.ts (0144: private cases, "own cases only"),
  *     never a second rule here. Teammates get it read-only; they change it by
  *     "Make a copy" (POST /drafts/:id/copy), which makes their own draft.
@@ -17,6 +16,10 @@ import { logger } from '../logger';
  *     firm's case admins (user_is_case_admin, the `matter.private` holders)
  *     who can see the case, so never an admin on a private case they are not on.
  *   - A draft that names no case stays private to its author.
+ *
+ * Which case a draft is filed to: drafts.case_id (migration 0152) when set,
+ * else (older drafts the title can't place, non-matter cases) the title in
+ * drafts.matter, by the title rule documents use (linkedRowVisible).
  *
  * Someone who cannot see the draft gets "not found" everywhere (404), never 403.
  */
@@ -32,6 +35,7 @@ interface Row {
   body_text: string;
   draft_date: string | Date | null;
   matter: string | null;
+  case_id?: string | null;
   source_document_id?: string | null;
   edited_document_id?: string | null;
   created_at: string | Date;
@@ -69,6 +73,7 @@ function fromRow(r: Row): SavedDraft {
     bodyText: r.body_text,
     draftDate: toDateOnly(r.draft_date),
     matter: r.matter ?? '',
+    ...(r.case_id !== undefined ? { caseId: r.case_id ?? null } : {}),
     sourceDocumentId: r.source_document_id ?? null,
     editedDocumentId: r.edited_document_id ?? null,
     createdAt: toIso(r.created_at),
@@ -99,21 +104,62 @@ type Sql = NonNullable<ReturnType<typeof db>>;
 
 /**
  * SQL boolean for the draft aliased `d`: it is filed to a case the viewer can
- * see, in the viewer's own firm. The title must name a live case the viewer
- * sees (caseVisible) and no live case they can't see (linkedRowVisible, the
- * same title rule documents and search use), so a title shared by a hidden
- * case never opens the draft.
+ * see, in the viewer's own firm.
+ *   - Linked by id (d.case_id, 0152): that case is live and the viewer sees
+ *     it. Another case with the same title changes nothing either way.
+ *   - Not linked (case_id null): the title must name a live case the viewer
+ *     sees (caseVisible) and no live case they can't see (linkedRowVisible,
+ *     the same title rule documents and search use), so a title shared by a
+ *     hidden case never opens the draft.
  */
 function sharedWith(sql: Sql, viewer: string) {
   return sql`(
     nullif(trim(d.matter), '') is not null
     and d.firm_id = (select u_v.firm_id from users u_v where u_v.id = ${viewer}::uuid)
-    and exists (select 1 from cases c_d
-                 where c_d.firm_id = d.firm_id and c_d.deleted_at is null
-                   and lower(trim(c_d.title)) = lower(trim(d.matter))
-                   and ${caseVisible(sql, 'c_d', viewer)})
-    and ${linkedRowVisible(sql, { caseIdCol: null, labelCol: 'd.matter', firmCol: 'd.firm_id' }, viewer)}
+    and (
+      (d.case_id is not null
+       and exists (select 1 from cases c_i
+                    where c_i.id = d.case_id and c_i.firm_id = d.firm_id and c_i.deleted_at is null
+                      and ${caseVisible(sql, 'c_i', viewer)}))
+      or (d.case_id is null
+          and exists (select 1 from cases c_d
+                       where c_d.firm_id = d.firm_id and c_d.deleted_at is null
+                         and lower(trim(c_d.title)) = lower(trim(d.matter))
+                         and ${caseVisible(sql, 'c_d', viewer)})
+          and ${linkedRowVisible(sql, { caseIdCol: null, labelCol: 'd.matter', firmCol: 'd.firm_id' }, viewer)})
+    )
   )`;
+}
+
+/** The draft's case id as the viewer may see it: null when the case is
+ *  deleted or hidden from them (a hidden case's id is never handed out). */
+function caseIdOut(sql: Sql, viewer: string) {
+  return sql`(select c_o.id from cases c_o
+     where c_o.id = d.case_id and c_o.deleted_at is null
+       and ${caseVisible(sql, 'c_o', viewer)}) as case_id`;
+}
+
+/** A case picked for a draft: the live case `caseId` of the viewer's firm,
+ *  when the viewer can see it; null otherwise (answer 404). */
+export async function pickedCase(caseId: string, viewer: string): Promise<{ id: string; title: string } | null> {
+  const sql = db();
+  if (!sql || !isUuid(caseId) || !isUuid(viewer)) return null;
+  const [row] = await sql<Array<{ id: string; title: string }>>`
+    select c.id, c.title from cases c
+    where c.id = ${caseId}::uuid and c.deleted_at is null
+      and c.firm_id = (select u.firm_id from users u where u.id = ${viewer}::uuid)
+      and ${caseVisible(sql, 'c', viewer)}
+    limit 1`;
+  return row ?? null;
+}
+
+/** The picked case as a CTE source: no row when none was picked or it isn't
+ *  the viewer's to pick (the write then files by title only). */
+function target(sql: Sql, caseId: string | null | undefined, viewer: string) {
+  return sql`select c_t.id, c_t.title from cases c_t
+    where c_t.id::text = ${caseId ?? ''} and c_t.deleted_at is null
+      and c_t.firm_id = (select u_t.firm_id from users u_t where u_t.id = ${viewer}::uuid)
+      and ${caseVisible(sql, 'c_t', viewer)}`;
 }
 
 /** The viewer can read the draft `d`: their own, or shared with them. */
@@ -132,7 +178,7 @@ function columns(sql: Sql, viewer: string) {
   return sql`
     d.id, d.title, d.doc_type, d.language, d.tone, d.fields_json, d.edited_html,
     d.body_text, d.draft_date, d.matter, d.source_document_id, d.edited_document_id,
-    d.created_at, d.updated_at, d.user_id,
+    d.created_at, d.updated_at, d.user_id, ${caseIdOut(sql, viewer)},
     (select u_a.name from users u_a where u_a.id = d.user_id) as author_name,
     coalesce(d.user_id = ${viewer}::uuid, false) as mine,
     coalesce(d.user_id = ${viewer}::uuid, false)
@@ -145,9 +191,12 @@ function columns(sql: Sql, viewer: string) {
        limit 1)) as word_document_id`;
 }
 
-// RETURNING runs on the updated row (alias `d` from `update drafts d`).
-const RETURNING = `d.id, d.title, d.doc_type, d.language, d.tone, d.fields_json, d.edited_html,
-  d.body_text, d.draft_date, d.matter, d.source_document_id, d.edited_document_id, d.created_at, d.updated_at`;
+// RETURNING runs on the written row (alias `d`: `update drafts d`, `insert into drafts as d`).
+function returning(sql: Sql, viewer: string) {
+  return sql`d.id, d.title, d.doc_type, d.language, d.tone, d.fields_json, d.edited_html,
+    d.body_text, d.draft_date, d.matter, d.source_document_id, d.edited_document_id, d.created_at, d.updated_at,
+    ${caseIdOut(sql, viewer)}`;
+}
 
 function deriveTitle(req: SaveDraftRequest): string {
   if (req.title && req.title.trim()) return req.title.trim();
@@ -250,17 +299,20 @@ export const draftsService = {
       memory.set(draft.id, draft);
       return draft;
     }
+    // 0152: a picked case (caseId, one the author can see) sets case_id and
+    // the title; otherwise the trigger links the title when it names one case.
     const rows = await sql<Row[]>`
-      insert into drafts
+      with target as (${target(sql, req.caseId, ctx.userId)})
+      insert into drafts as d
         (user_id, firm_id, title, doc_type, language, tone, fields_json, edited_html, body_text, draft_date, matter,
-         source_document_id)
+         case_id, source_document_id)
       values
         -- firm_id is NOT NULL since 0043_tenant_invariants; the user's own firm.
         (${ctx.userId}, (select firm_id from users where id = ${ctx.userId}::uuid), ${title}, ${req.docType}, ${req.language}, ${req.tone},
          ${sql.json(req.fields)}, ${req.editedHtml}, ${req.bodyText},
-         ${req.draftDate ?? null}, ${req.matter ?? ''}, ${req.sourceDocumentId ?? null})
-      returning id, title, doc_type, language, tone, fields_json, edited_html,
-                body_text, draft_date, matter, source_document_id, edited_document_id, created_at, updated_at
+         ${req.draftDate ?? null}, coalesce((select title from target), ${req.matter ?? ''}),
+         (select id from target), ${req.sourceDocumentId ?? null})
+      returning ${returning(sql, ctx.userId)}
     `;
     return fromRow(rows[0]!);
   },
@@ -290,6 +342,7 @@ export const draftsService = {
     }
     if (!isUuid(id) || !isUuid(ctx.userId)) return null;
     const rows = await sql<Row[]>`
+      with target as (${target(sql, req.caseId, ctx.userId)})
       update drafts d set
         title = ${title},
         doc_type = ${req.docType},
@@ -299,9 +352,11 @@ export const draftsService = {
         edited_html = ${req.editedHtml},
         body_text = ${req.bodyText},
         draft_date = ${req.draftDate ?? null},
-        matter = coalesce(${req.matter ?? null}::text, d.matter)
+        matter = coalesce((select title from target), ${req.matter ?? null}::text, d.matter),
+        -- 0152: a picked case links it; else the trigger re-links on a new title.
+        case_id = coalesce((select id from target), d.case_id)
       where d.id = ${id}::uuid and ${draftEditable(sql, ctx.userId)}
-      returning ${sql.unsafe(RETURNING)}
+      returning ${returning(sql, ctx.userId)}
     `;
     return rows[0] ? fromRow(rows[0]) : null;
   },
@@ -319,8 +374,9 @@ export const draftsService = {
               where d.id = ${id}::uuid and ${draftEditable(sql, ctx.userId)}`;
   },
 
-  /** File a draft under another matter ('' = no case). */
-  async setMatter(id: string, matter: string, ctx: UserCtx): Promise<SavedDraft | null> {
+  /** File a draft under another matter ('' = no case). `caseId`: the case
+   *  picked (0152), which wins over the title. */
+  async setMatter(id: string, matter: string, ctx: UserCtx, caseId?: string | null): Promise<SavedDraft | null> {
     const sql = db();
     if (!sql) {
       const cur = memory.get(id);
@@ -331,9 +387,14 @@ export const draftsService = {
     }
     if (!isUuid(id) || !isUuid(ctx.userId)) return null;
     const rows = await sql<Row[]>`
-      update drafts d set matter = ${matter}
+      with target as (${target(sql, caseId, ctx.userId)})
+      update drafts d set
+        matter = coalesce((select title from target), ${matter}),
+        case_id = case when exists (select 1 from target) then (select id from target)
+                       when ${matter.trim() === ''} then null
+                       else d.case_id end
       where d.id = ${id}::uuid and ${draftEditable(sql, ctx.userId)}
-      returning ${sql.unsafe(RETURNING)}
+      returning ${returning(sql, ctx.userId)}
     `;
     return rows[0] ? fromRow(rows[0]) : null;
   },

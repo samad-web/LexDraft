@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { z } from 'zod';
-import { draftsService } from '../services/drafts.service';
+import { draftsService, pickedCase } from '../services/drafts.service';
 import { assertNotLocked } from '../services/draft-meter.service';
 import { requireFeature } from '../services/permissions.service';
 import { documentsService } from '../services/documents.service';
@@ -21,12 +21,22 @@ const SaveInput = z.object({
     .regex(/^\d{4}-\d{2}-\d{2}$/, 'draftDate must be YYYY-MM-DD')
     .optional(),
   matter: z.string().max(300).optional(),
+  /** 0152: the case picked, by id (wins over `matter`). */
+  caseId: z.string().uuid().optional(),
   sourceDocumentId: z.string().uuid().optional(),
 });
 const EditedFileInput = z.object({ paragraphs: z.array(z.string().max(20_000)).min(1).max(5_000) });
-const MatterInput = z.object({ matter: z.string().max(300) });
+const MatterInput = z.object({ matter: z.string().max(300), caseId: z.string().uuid().optional() });
 /** "Make a copy": no matter = the same case as the draft copied. */
-const CopyInput = z.object({ matter: z.string().max(300).optional() });
+const CopyInput = z.object({ matter: z.string().max(300).optional(), caseId: z.string().uuid().optional() });
+
+/** 0152: a picked case must be a live case of the caller's firm that they can
+ *  see; anything else is "not found" (a hidden case is never confirmed). */
+async function casePickOk(caseId: string | undefined, userId: string, res: import('express').Response): Promise<boolean> {
+  if (!caseId || (await pickedCase(caseId, userId))) return true;
+  res.status(404).json({ error: 'case_not_found' });
+  return false;
+}
 
 /** Same moment written two ways (ISO strings from different clients) still matches. */
 export function draftChanged(currentUpdatedAt: string, baseUpdatedAt: string): boolean {
@@ -92,6 +102,7 @@ draftsRouter.post('/', requireFeature('drafting.basic'), async (req, res, next) 
     if (input.sourceDocumentId && !(await documentsService.get(input.sourceDocumentId, await firmIdForUser(userId)))) {
       return res.status(404).json({ error: 'document_not_found' });
     }
+    if (!(await casePickOk(input.caseId, userId, res))) return;
     res.status(201).json(await draftsService.create(input, { userId }));
   } catch (err) {
     next(err);
@@ -106,6 +117,7 @@ draftsRouter.put('/:id', requireFeature('drafting.basic'), async (req, res, next
     assertNotLocked(input.bodyText, input.editedHtml);
     const id = String(req.params.id ?? '');
     if (!(await mayEdit(id, userId, res))) return;
+    if (!(await casePickOk(input.caseId, userId, res))) return;
     // court-mode-draft-edit: an edit made offline says which version it started
     // from; if the draft changed since, never overwrite — the phone shows both.
     if (baseUpdatedAt) {
@@ -140,8 +152,8 @@ draftsRouter.put('/:id/edited-file', requireFeature('drafting.basic'), async (re
 
 draftsRouter.post('/:id/copy', requireFeature('drafting.basic'), async (req, res, next) => {
   try {
-    const { matter } = CopyInput.parse(req.body ?? {});
-    res.status(201).json(await importedDocumentsService.copyToMatter(String(req.params.id ?? ''), matter, await ctxOf(req)));
+    const { matter, caseId } = CopyInput.parse(req.body ?? {});
+    res.status(201).json(await importedDocumentsService.copyToMatter(String(req.params.id ?? ''), matter, await ctxOf(req), caseId));
   } catch (err) {
     if (!importErr(err, res)) next(err);
   }
@@ -149,8 +161,8 @@ draftsRouter.post('/:id/copy', requireFeature('drafting.basic'), async (req, res
 
 draftsRouter.patch('/:id/matter', requireFeature('drafting.basic'), async (req, res, next) => {
   try {
-    const { matter } = MatterInput.parse(req.body);
-    res.json(await importedDocumentsService.moveToMatter(String(req.params.id ?? ''), matter, await ctxOf(req)));
+    const { matter, caseId } = MatterInput.parse(req.body);
+    res.json(await importedDocumentsService.moveToMatter(String(req.params.id ?? ''), matter, await ctxOf(req), caseId));
   } catch (err) {
     if (!importErr(err, res)) next(err);
   }
