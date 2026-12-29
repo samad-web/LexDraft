@@ -1,10 +1,16 @@
-import { type ReactNode } from 'react';
+import { createContext, useContext, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
+import { Capacitor } from '@capacitor/core';
 import { Wordmark } from '@/components/brand/Logo';
+import { LIVE_ORIGIN } from '@/lib/origin';
+import '@/styles/legal-doc.css';
 
 // =============================================================================
 // Public legal pages: Terms of Service (/terms), Privacy Policy + DPDP notice
-// (/privacy) and account deletion (/delete-account). /privacy and
+// (/privacy), both in one document (/legal, also printed to
+// public/legal/DifAi-Terms-and-Privacy.pdf by scripts/build-legal-pdf.mjs:
+// run it after changing the text here or in lib/legal.ts) and account
+// deletion (/delete-account). /privacy and
 // /delete-account are linked from the Google Play listing, so every page here
 // loads without signing in. Text = owner's v1.1 document, reworded only where
 // it described something the app doesn't do (build-docs/features/legal-pages.md).
@@ -16,29 +22,53 @@ export { LEGAL_EFFECTIVE, LEGAL_VERSION, OPERATOR };
 
 const linkStyle = { color: 'var(--text-primary)' };
 
+/** Title of the combined document (/legal and its PDF). */
+export const LEGAL_DOCUMENT_TITLE = 'DifAi Terms of Service and Privacy Policy';
+/** Where the PDF of /legal is served (apps/web/public/legal/). */
+export const LEGAL_PDF_PATH = '/legal/DifAi-Terms-and-Privacy.pdf';
+
+/** true inside the combined document: links between the parts stay on the page. */
+const OneDocument = createContext(false);
+
+/** A link to another legal page, or to the same part further up or down when
+ *  both are in the combined document. */
+function DocLink({ to, anchor, children }: { to: string; anchor: string; children: ReactNode }) {
+  return useContext(OneDocument)
+    ? <a href={`#${anchor}`} style={linkStyle}>{children}</a>
+    : <Link to={to} style={linkStyle}>{children}</Link>;
+}
+
+/** The PDF: a download on the website; the apps open it from the live site in the browser. */
+function PdfLink({ children }: { children: ReactNode }) {
+  return Capacitor.isNativePlatform()
+    ? <a href={`${LIVE_ORIGIN}${LEGAL_PDF_PATH}`} target="_blank" rel="noopener noreferrer" style={linkStyle}>{children}</a>
+    : <a href={LEGAL_PDF_PATH} download="DifAi-Terms-and-Privacy.pdf" style={linkStyle}>{children}</a>;
+}
+
 function LegalPage({ title, updated, children }: { title: string; updated: string; children: ReactNode }) {
   return (
-    <div style={{ minHeight: '100vh', background: 'var(--bg-base)', color: 'var(--text-primary)' }}>
-      <header style={{ borderBottom: '1px solid var(--border-subtle)', padding: '16px' }}>
+    <div className="legal-page" style={{ minHeight: '100vh', background: 'var(--bg-base)', color: 'var(--text-primary)' }}>
+      <header className="legal-page-header" style={{ borderBottom: '1px solid var(--border-subtle)', padding: '16px' }}>
         <div style={{ maxWidth: 760, margin: '0 auto' }}>
           <Link to="/" aria-label="DifAi home" style={{ color: 'var(--text-primary)', fontSize: 22 }}>
             <Wordmark />
           </Link>
         </div>
       </header>
-      <main style={{ maxWidth: 760, margin: '0 auto', padding: '32px 16px 64px' }}>
+      <main className="legal-page-main" style={{ maxWidth: 760, margin: '0 auto', padding: '32px 16px 64px' }}>
         <div className="eyebrow" style={{ marginBottom: 8 }}>{updated}</div>
         <h1 className="heading-lg" style={{ margin: 0, marginBottom: 24 }}>{title}</h1>
-        <div className="body-md" style={{ lineHeight: 1.7, color: 'var(--text-secondary)', overflowWrap: 'anywhere' }}>
+        <div className="body-md legal-page-body" style={{ lineHeight: 1.7, color: 'var(--text-secondary)', overflowWrap: 'anywhere' }}>
           {children}
         </div>
         <footer
-          className="body-sm"
+          className="body-sm legal-noprint"
           style={{ marginTop: 48, paddingTop: 16, borderTop: '1px solid var(--border-subtle)', display: 'flex', gap: 16, flexWrap: 'wrap' }}
         >
           <Link to="/terms" style={linkStyle}>Terms of service</Link>
           <Link to="/refund-policy" style={linkStyle}>Refunds and cancellation</Link>
           <Link to="/privacy" style={linkStyle}>Privacy policy</Link>
+          <Link to="/legal" style={linkStyle}>Terms and privacy in one document</Link>
           <Link to="/contact" style={linkStyle}>Contact</Link>
           <Link to="/delete-account" style={linkStyle}>Delete your account</Link>
           <a href={`mailto:${OPERATOR.email}`} style={linkStyle}>{OPERATOR.email}</a>
@@ -48,19 +78,23 @@ function LegalPage({ title, updated, children }: { title: string; updated: strin
   );
 }
 
+// In the combined document each page's title is a heading of its own, so its
+// parts and clauses move one level down.
 function Part({ id, children }: { id: string; children: ReactNode }) {
+  const Tag = useContext(OneDocument) ? 'h3' : 'h2';
   return (
-    <h2 id={id} className="heading-md" style={{ color: 'var(--text-primary)', marginTop: 48, marginBottom: 8, paddingTop: 16, borderTop: '1px solid var(--border-subtle)', scrollMarginTop: 16 }}>
+    <Tag id={id} className="heading-md legal-part" style={{ color: 'var(--text-primary)', marginTop: 48, marginBottom: 8, paddingTop: 16, borderTop: '1px solid var(--border-subtle)', scrollMarginTop: 16 }}>
       {children}
-    </h2>
+    </Tag>
   );
 }
 
 function H3({ id, children }: { id?: string; children: ReactNode }) {
+  const Tag = useContext(OneDocument) ? 'h4' : 'h3';
   return (
-    <h3 id={id} style={{ color: 'var(--text-primary)', fontSize: 17, fontWeight: 600, marginTop: 28, marginBottom: 8, scrollMarginTop: 16 }}>
+    <Tag id={id} className="legal-clause" style={{ color: 'var(--text-primary)', fontSize: 17, fontWeight: 600, marginTop: 28, marginBottom: 8, scrollMarginTop: 16 }}>
       {children}
-    </h3>
+    </Tag>
   );
 }
 
@@ -102,14 +136,25 @@ function Contents({ items }: { items: [string, string][] }) {
 }
 
 const mail = <a href={`mailto:${OPERATOR.email}`} style={linkStyle}>{OPERATOR.email}</a>;
-const toTerms = <Link to="/terms" style={linkStyle}>Terms of Service</Link>;
-const toPrivacy = <Link to="/privacy" style={linkStyle}>Privacy Policy</Link>;
+const toTerms = <DocLink to="/terms" anchor="part-a">Terms of Service</DocLink>;
+const toPrivacy = <DocLink to="/privacy" anchor="part-b">Privacy Policy</DocLink>;
+const toPartD = <DocLink to="/terms#part-d" anchor="part-d">Part D</DocLink>;
 
 function OperatorLine() {
   return (
     <p>
       <strong>Operated by:</strong> {OPERATOR.name}, {OPERATOR.form}, GSTIN {OPERATOR.gstin}, {OPERATOR.address}.
       Contact: {mail}.
+    </p>
+  );
+}
+
+/** On /terms and /privacy: the same text as one document, and its PDF. */
+function OneDocumentNote() {
+  return (
+    <p className="legal-noprint">
+      You can also read the Terms of Service and the Privacy Policy <Link to="/legal" style={linkStyle}>as one document</Link>,
+      or <PdfLink>download them as a PDF</PdfLink>.
     </p>
   );
 }
@@ -128,8 +173,19 @@ export function TermsView() {
         Permissions Notice and the Subscription, Refund and Cancellation Policy) and the {toPrivacy} (including
         the data processing terms for advocates and firms and the DPDP Act Notice).
       </p>
-      <Contents items={[['part-a', 'Part A: Terms of Service'], ['part-d', 'Part D: Cookie and Device Permissions Notice'], ['part-e', 'Part E: Subscription, Refund and Cancellation Policy']]} />
+      <OneDocumentNote />
+      <Contents items={TERMS_CONTENTS} />
+      <TermsParts />
+    </LegalPage>
+  );
+}
 
+const TERMS_CONTENTS: [string, string][] = [['part-a', 'Part A: Terms of Service'], ['part-d', 'Part D: Cookie and Device Permissions Notice'], ['part-e', 'Part E: Subscription, Refund and Cancellation Policy']];
+
+/** The text of the Terms (Parts A, D and E), used by /terms and /legal. */
+function TermsParts() {
+  return (
+    <>
       <Part id="part-a">Part A: Terms of Service</Part>
 
       <H3>1. Acceptance and definitions</H3>
@@ -289,7 +345,7 @@ export function TermsView() {
           ['1.1', 'Added IT Act/SPDI disclosures, Android permissions, refund policy, advocate-as-fiduciary terms, staff-access limits, fair arbitration clause'],
         ]}
       />
-    </LegalPage>
+    </>
   );
 }
 
@@ -303,8 +359,19 @@ export function PrivacyPolicyView() {
     <LegalPage title="Privacy Policy and DPDP Notice" updated={`Version ${LEGAL_VERSION} · Effective ${LEGAL_EFFECTIVE}`}>
       <OperatorLine />
       <p>Read this with our {toTerms}. If you want to delete your account, see <Link to="/delete-account" style={linkStyle}>Delete your account</Link>.</p>
-      <Contents items={[['part-b', 'Part B: Privacy Policy (including data processing terms for advocates and firms)'], ['part-c', 'Part C: DPDP Act Notice, Consent and Your Rights']]} />
+      <OneDocumentNote />
+      <Contents items={PRIVACY_CONTENTS} />
+      <PrivacyParts />
+    </LegalPage>
+  );
+}
 
+const PRIVACY_CONTENTS: [string, string][] = [['part-b', 'Part B: Privacy Policy (including data processing terms for advocates and firms)'], ['part-c', 'Part C: DPDP Act Notice, Consent and Your Rights']];
+
+/** The text of the Privacy Policy and DPDP Notice (Parts B and C), used by /privacy and /legal. */
+function PrivacyParts() {
+  return (
+    <>
       <Part id="part-b">Part B: Privacy Policy</Part>
 
       <H3 id="roles">1. Who we are and our roles</H3>
@@ -388,7 +455,7 @@ export function PrivacyPolicyView() {
       <p><strong>Personal data breach.</strong> If a breach occurs we will, as required by law, inform the Data Protection Board of India without delay and give it a detailed report within 72 hours (or such longer time as it allows), and inform each affected person without delay, describing what happened, when, the likely impact, what we are doing, safety steps you can take, and who to contact. If the breach affects data we process for you as an advocate or firm, we will notify you without undue delay so that you can meet your own obligations.</p>
 
       <H3>9. Mobile app and device information</H3>
-      <p>The Android app requests only the permissions described in the Cookie and Device Permissions Notice (<Link to="/terms#part-d" style={linkStyle}>Part D</Link>). You can decline optional permissions in device settings; some features may then be unavailable. The app uses the camera and microphone only when you use a feature that needs them and asks you first. Dictation is converted to text by your device&rsquo;s or browser&rsquo;s speech service (for example Google on Android or Chrome); we receive only the text. We do not access contacts, SMS, call logs or location. We will keep our Google Play &ldquo;Data safety&rdquo; declaration consistent with this Policy.</p>
+      <p>The Android app requests only the permissions described in the Cookie and Device Permissions Notice ({toPartD}). You can decline optional permissions in device settings; some features may then be unavailable. The app uses the camera and microphone only when you use a feature that needs them and asks you first. Dictation is converted to text by your device&rsquo;s or browser&rsquo;s speech service (for example Google on Android or Chrome); we receive only the text. We do not access contacts, SMS, call logs or location. We will keep our Google Play &ldquo;Data safety&rdquo; declaration consistent with this Policy.</p>
 
       <H3>10. Children</H3>
       <p>DifAi is for adults. We do not knowingly process personal data of a child (under 18) for our own purposes. If we learn a person under 18 has registered, we will close the account and delete the data, unless verifiable parental or guardian consent has been properly obtained for a lawful purpose. Where an advocate uploads data of a minor in a matter, the advocate is responsible, as Data Fiduciary, for obtaining verifiable consent of the parent or lawful guardian where the DPDP Act requires it. We do not track, monitor behaviour of, or target advertising at children.</p>
@@ -403,7 +470,7 @@ export function PrivacyPolicyView() {
       <p>See the DPDP Notice (<a href="#part-c" style={linkStyle}>Part C</a>). Contact: {mail}.</p>
 
       <H3>14. Cookies</H3>
-      <p>See <Link to="/terms#part-d" style={linkStyle}>Part D</Link> of the Terms.</p>
+      <p>See {toPartD} of the Terms.</p>
 
       <H3>15. Changes to this Policy</H3>
       <p>We will post the updated policy with a new version number and effective date, keep earlier versions available on request, and notify you of material changes in advance, asking for fresh consent where the law requires.</p>
@@ -453,8 +520,7 @@ export function PrivacyPolicyView() {
       <Table
         head={['Item', 'Details']}
         rows={[
-          ['Name', OPERATOR.grievanceOfficer],
-          ['Designation', OPERATOR.grievanceTitle],
+          ['Designation', OPERATOR.grievanceOfficer],
           ['Email', mail],
           ['Postal address', OPERATOR.address],
           ['Office hours', 'Monday to Friday, 10:00 to 18:00 IST'],
@@ -468,7 +534,65 @@ export function PrivacyPolicyView() {
 
       <H3>8. Significant Data Fiduciary</H3>
       <p>If the Government notifies {OPERATOR.name} as a Significant Data Fiduciary, we will appoint a Data Protection Officer based in India and an independent data auditor, carry out Data Protection Impact Assessments, and publish the DPO&rsquo;s contact details here.</p>
-    </LegalPage>
+    </>
+  );
+}
+
+// -----------------------------------------------------------------------------
+// /legal — the Terms and the Privacy Policy as one document (owner 2026-12-29).
+// Same text as /terms and /privacy (TermsParts, PrivacyParts); printed to the
+// PDF by scripts/build-legal-pdf.mjs.
+// -----------------------------------------------------------------------------
+
+function DocTitle({ id, children }: { id: string; children: ReactNode }) {
+  return (
+    <h2 id={id} className="heading-lg legal-doc-title" style={{ color: 'var(--text-primary)', marginTop: 56, marginBottom: 0, scrollMarginTop: 16 }}>
+      {children}
+    </h2>
+  );
+}
+
+export function LegalDocumentView() {
+  const contents: [string, string, [string, string][]][] = [
+    ['terms', 'Terms of Service', TERMS_CONTENTS],
+    ['privacy', 'Privacy Policy and DPDP Notice', [...PRIVACY_CONTENTS, ['grievance-officer', 'Grievance Officer and contact']]],
+  ];
+  return (
+    <OneDocument.Provider value>
+      <LegalPage title={LEGAL_DOCUMENT_TITLE} updated={`Version ${LEGAL_VERSION} · Effective ${LEGAL_EFFECTIVE}`}>
+        <div className="legal-doc" data-legal-version={LEGAL_VERSION} data-legal-effective={LEGAL_EFFECTIVE}>
+          <OperatorLine />
+          <p>
+            This document is your agreement with us. It contains the Terms of Service (Part A), the Cookie and Device
+            Permissions Notice (Part D), the Subscription, Refund and Cancellation Policy (Part E), the Privacy Policy
+            (Part B, including the data processing terms for advocates and firms) and the DPDP Act Notice (Part C). The
+            same text is published at difai.in/terms and difai.in/privacy.
+          </p>
+          <p className="legal-noprint"><PdfLink>Download PDF</PdfLink></p>
+          <nav aria-label="Contents" className="legal-toc">
+            <div className="eyebrow" style={{ marginBottom: 8 }}>Contents</div>
+            <ol style={{ paddingLeft: 20, margin: 0 }}>
+              {contents.map(([id, label, parts]) => (
+                <li key={id} style={{ marginBottom: 8 }}>
+                  <a href={`#${id}`} style={{ ...linkStyle, fontWeight: 600 }}>{label}</a>
+                  <ul style={{ paddingLeft: 18, margin: '4px 0 0', listStyle: 'none' }}>
+                    {parts.map(([pid, plabel]) => <li key={pid}><a href={`#${pid}`} style={linkStyle}>{plabel}</a></li>)}
+                  </ul>
+                </li>
+              ))}
+            </ol>
+          </nav>
+          <section aria-labelledby="terms" className="legal-doc-section">
+            <DocTitle id="terms">Terms of Service</DocTitle>
+            <TermsParts />
+          </section>
+          <section aria-labelledby="privacy" className="legal-doc-section legal-page-break">
+            <DocTitle id="privacy">Privacy Policy and DPDP Notice</DocTitle>
+            <PrivacyParts />
+          </section>
+        </div>
+      </LegalPage>
+    </OneDocument.Provider>
   );
 }
 
@@ -591,13 +715,14 @@ export function ContactView() {
         <li>{OPERATOR.name}</li>
         <li>GSTIN {OPERATOR.gstin}</li>
         <li>{OPERATOR.address}</li>
-        <li>Grievance Officer: {OPERATOR.grievanceOfficer}, {OPERATOR.grievanceTitle}</li>
+        <li>{OPERATOR.grievanceOfficer}: {mail}</li>
       </ul>
       <H3>Policies</H3>
       <ul>
         <li>{toTerms}</li>
         <li>{toRefunds}</li>
         <li>{toPrivacy}</li>
+        <li><Link to="/legal" style={linkStyle}>Terms and Privacy Policy in one document</Link> (<PdfLink>PDF</PdfLink>)</li>
       </ul>
     </LegalPage>
   );

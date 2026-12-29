@@ -29,7 +29,7 @@ let inv: typeof import('../subscription-invoice.service');
 
 beforeAll(async () => {
   Object.assign(process.env, {
-    INVOICE_SELLER_LEGAL_NAME: 'M MOHAMED RIYAZ', INVOICE_SELLER_TRADE_NAME: 'SIRAH DIGITAL', INVOICE_SELLER_GSTIN: SIRAH,
+    INVOICE_SELLER_LEGAL_NAME: 'TEST PROPRIETOR', INVOICE_SELLER_TRADE_NAME: 'SIRAH DIGITAL', INVOICE_SELLER_GSTIN: SIRAH,
     INVOICE_SELLER_ADDRESS: 'SY NO 203/10B, Featherlite, 200 Feet Road, Zamin Pallavaram, Chennai, Tamil Nadu 600044',
     INVOICE_SELLER_EMAIL: 'support@sirahdigital.in', INVOICE_SAC: '998315', INVOICE_PREFIX: 'DIF',
   });
@@ -157,18 +157,20 @@ describe('AC4 the PDF carries every GST tax-invoice field', () => {
     id: 'i', invoice_no: 'DIF/26-27/000001', firm_id: 'f', razorpay_payment_id: 'pay_9', plan: 'practice', cycle: 'monthly', seats: 3,
     period_start: new Date('2026-11-13T00:00:00Z'), period_end: new Date('2026-12-13T00:00:00Z'),
     buyer: { name: 'Haja', practice: '<script>alert(1)</script> & Co', gstin: null, address: '12 Anna Salai - 600002', state: '33-Tamil Nadu', email: 'h@x.in', phone: null },
-    seller: { legalName: 'M MOHAMED RIYAZ', tradeName: 'SIRAH DIGITAL', gstin: SIRAH, address: 'Chennai 600044', state: '33-Tamil Nadu', email: 'support@sirahdigital.in', phone: '' },
+    seller: { legalName: 'TEST PROPRIETOR', tradeName: 'SIRAH DIGITAL', gstin: SIRAH, address: 'Chennai 600044', state: '33-Tamil Nadu', email: 'support@sirahdigital.in', phone: '' },
     place_of_supply: '33-Tamil Nadu', sac: '998315', taxable_paise: 389800, cgst_paise: 35082, sgst_paise: 35082, igst_paise: 0, total_paise: 459964,
     issued_at: new Date('2026-11-13T10:00:00Z'),
   };
 
   it('has seller and buyer, GSTINs, number, date, SAC, place of supply, tax lines, total and words', () => {
     const html = inv.subscriptionInvoiceService.html(row as never);
-    for (const s of ['TAX INVOICE', 'DIF/26-27/000001', 'SIRAH DIGITAL', 'M MOHAMED RIYAZ', SIRAH, 'Unregistered', '998315',
+    for (const s of ['TAX INVOICE', 'DIF/26-27/000001', 'SIRAH DIGITAL', SIRAH, 'Unregistered', '998315',
       'Place of supply: <b>33-Tamil Nadu</b>', 'CGST @ 9%', 'SGST @ 9%', '₹3,898.00', '₹4,599.64', 'Sixty-Four Paise only', 'pay_9']) {
       expect(html).toContain(s);
     }
     expect(html).not.toContain('IGST');
+    // The supplier is shown by its trade name and GSTIN, not the proprietor's name (owner 2026-12-29).
+    expect(html).not.toContain('TEST PROPRIETOR');
   });
 
   it('new-logo: header carries the DifAi wordmark (vector, named; the symbol is its D), not the name typed in a font', () => {
