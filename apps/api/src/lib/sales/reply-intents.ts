@@ -75,7 +75,8 @@ const PRICE = words(['price', 'prices', 'pricing', 'plan price', 'cost', 'costs'
 const RUPEE_AMOUNT = /₹\s?\d/u;
 const CALL_ME = words(['call me', 'call pannunga', 'call pannu', 'phone karo', 'phone kijiye', 'call karo', 'call kijiye', 'call kariye', 'ring me', 'call at', 'call back', 'callback', 'give me a call', 'call cheyyandi', 'कॉल करो', 'फोन करो', 'கால் பண்ணுங்க']);
 // "train" only as "train on" / "training data" (not "on the train"); "safe" only in "is it safe" / "data safe".
-const DATA_SAFETY = words(['data', 'confidential', 'confidentiality', 'privacy', 'private', 'secure', 'security', 'is it safe', 'data safe', 'safety', 'nda', 'dpa', 'stored', 'storage', 'train on', 'training data', 'client details', 'client data', 'leak', 'hack', 'डेटा', 'सुरक्षित', 'பாதுகாப்பு']);
+// Whole phrases only: "private complaint", "security deposit" and "send the data" are everyday legal words.
+const DATA_SAFETY = words(['confidential', 'confidentiality', 'privacy', 'is it safe', 'data safe', 'data security', 'data privacy', 'data secure', 'where is my data', 'where is it stored', 'data stored', 'nda', 'dpa', 'train on', 'training data', 'client details', 'client data', 'data leak', 'hacked', 'डेटा', 'सुरक्षित', 'பாதுகாப்பு']);
 const ACK_WORDS = new Set(['ok', 'okay', 'okk', 'okie', 'k', 'kk', 'thanks', 'thank you', 'thankyou', 'thx', 'tq', 'ty', 'noted', 'sure', 'fine', 'nandri', 'dhanyavad', 'shukriya', 'धन्यवाद', 'நன்றி', 'ok thanks', 'ok thank you', 'okay thanks']);
 // Thumbs up, folded hands, OK hand, smiles, heart, clap, tick; skin tones and the emoji variation selector allowed.
 const ACK_EMOJI = /^(?:\u{1F44D}|\u{1F64F}|\u{1F44C}|\u{1F60A}|\u{1F642}|\u{2764}|\u{1F44F}|\u{2705}|\u{1F3FB}|\u{1F3FC}|\u{1F3FD}|\u{1F3FE}|\u{1F3FF}|\u{FE0F}|\s)+$/u;

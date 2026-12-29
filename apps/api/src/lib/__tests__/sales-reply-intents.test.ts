@@ -31,6 +31,7 @@ const cases: Array<[string, ReturnType<typeof classify>]> = [
   // data safety
   ['Is my client data safe?', 'data_safety'], ['where is it stored', 'data_safety'], ['do you train on my files', 'data_safety'], ['NDA?', 'data_safety'],
   ['is it safe?', 'data_safety'], ['is the training data from my cases?', 'data_safety'],
+  ['private complaint filed today', 'other'], ['security deposit refund matter', 'other'], ['please send the data of the case', 'other'],
   // acks
   ['👍', 'emoji_ack'], ['🙏🏻', 'emoji_ack'], ['ok', 'emoji_ack'], ['Thanks', 'emoji_ack'], ['nandri', 'emoji_ack'], ['Ok thank you', 'emoji_ack'],
   // other
