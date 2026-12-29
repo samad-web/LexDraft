@@ -8,6 +8,8 @@ import { casesRouter } from '../../routes/cases.routes';
 import { firmRouter } from '../../routes/firm.routes';
 import { casesService } from '../cases.service';
 import { getIntegrationSql } from '../../__tests__/integration-db';
+import { seedUser } from '../../__tests__/integration-fixtures';
+import { invalidatePermissionsCache } from '../permissions.service';
 import {
   addToCase, asUser, newCase, seedAccessFirm, setOwnCasesOnly, setPrivate, startApp,
   type AccessFirm, type TestApp,
@@ -129,6 +131,38 @@ describe('a private case', () => {
     await addToCase(c.id, f.admin2.id);
     expect((await app.call(f.admin2, 'PUT', `/cases/${c.id}/private`, { isPrivate: false })).status).toBe(200);
     expect((await app.call(f.advB, 'GET', `/cases/${c.id}`)).status).toBe(200);
+  });
+
+  it('handing over the lead follows the same rule: a firm head on the case cannot bring someone in', async () => {
+    const f = await seedAccessFirm('Lead');
+    const pgl = await seedUser(f.firm.id, { role: 'Practice Group Lead', systemRole: 'Practice Group Lead', name: 'PGL Lead' });
+    invalidatePermissionsCache();
+    const c = await newCase(f, 'Lead Private v Q', f.advA);
+    await setPrivate(c.id);
+    await addToCase(c.id, pgl.id);
+
+    // On the case, a firm head, but not an admin: may not hand it to advB.
+    const no = await app.call(pgl, 'PUT', `/cases/${c.id}/lead`, { userId: f.advB.id });
+    expect(no.status).toBe(403);
+    expect((await app.call(f.advB, 'GET', `/cases/${c.id}`)).status).toBe(404);
+    // ...nor take it over.
+    expect((await app.call(pgl, 'PUT', `/cases/${c.id}/lead`, { userId: pgl.id })).status).toBe(403);
+    // Not on the case: 404, as everywhere else.
+    expect((await app.call(f.advB, 'PUT', `/cases/${c.id}/lead`, { userId: f.advB.id })).status).toBe(404);
+
+    // The lead hands it over; the new lead sees it.
+    const ok = await app.call(f.advA, 'PUT', `/cases/${c.id}/lead`, { userId: f.advB.id });
+    expect(ok.status).toBe(200);
+    expect((await app.call(f.advB, 'GET', `/cases/${c.id}`)).status).toBe(200);
+    // An admin on the case may too.
+    await addToCase(c.id, f.admin.id);
+    expect((await app.call(f.admin, 'PUT', `/cases/${c.id}/lead`, { userId: pgl.id })).status).toBe(200);
+
+    // An open case: a firm head still reassigns it, as before.
+    const open = await newCase(f, 'Lead Open v R', f.advA);
+    expect((await app.call(pgl, 'PUT', `/cases/${open.id}/lead`, { userId: f.advB.id })).status).toBe(200);
+    // An ordinary member who is not the lead may not.
+    expect((await app.call(f.advA, 'PUT', `/cases/${open.id}/lead`, { userId: f.advA.id })).status).toBe(403);
   });
 
   it('a hidden case is also hidden in the trash and cannot be restored', async () => {
