@@ -51,6 +51,7 @@ import { extractText } from '../lib/text-extraction';
 import { languageDirective, isKnownLanguageCode } from '../lib/languages';
 import { lawsSearchService, type LawHit } from './laws-search.service';
 import { aiUsageService } from './ai-usage.service';
+import { caseIdVisible, caseVisible } from './case-access';
 import { type NormalizedUsage } from '../lib/llm-usage';
 import { claudeComplete, claudeStream } from '../lib/anthropic-client';
 import { grokComplete, grokStream } from '../lib/grok-client';
@@ -975,10 +976,12 @@ function projectCitation(h: LawHit): MaCitation {
   };
 }
 
+/** The case is this firm's and (0144) visible to the signed-in user. */
 async function caseBelongsToFirm(caseId: string, firmId: string): Promise<boolean> {
   const sql = sqlOrThrow();
   const rows = await sql<Array<{ id: string }>>`
-    select id from cases where id = ${caseId}::uuid and firm_id = ${firmId}::uuid limit 1
+    select c.id from cases c where c.id = ${caseId}::uuid and c.firm_id = ${firmId}::uuid
+      and ${caseVisible(sql, 'c')} limit 1
   `;
   return rows.length > 0;
 }
@@ -996,10 +999,11 @@ async function uploadBelongsToFirm(uploadId: string, firmId: string): Promise<bo
 async function loadOwnedSession(sessionId: string, ctx: MaCtx): Promise<SessionRow> {
   const sql = sqlOrThrow();
   const rows = await sql<SessionRow[]>`
-    select * from mock_argument_sessions
-    where id = ${sessionId}::uuid
-      and firm_id = ${ctx.firmId}::uuid
-      and user_id = ${ctx.userId}::uuid
+    select s.* from mock_argument_sessions s
+    where s.id = ${sessionId}::uuid
+      and s.firm_id = ${ctx.firmId}::uuid
+      and s.user_id = ${ctx.userId}::uuid
+      and ${caseIdVisible(sql, 's.case_id')}
     limit 1
   `;
   const r = rows[0];
@@ -1384,9 +1388,10 @@ export const mockArgumentsService = {
     const rows = await sql<Array<{
       title: string; court: string; client: string; type: string; stage: string;
     }>>`
-      select title, court, client, type, stage
-      from cases
-      where id = ${caseId}::uuid and firm_id = ${ctx.firmId}::uuid
+      select c.title, c.court, c.client, c.type, c.stage
+      from cases c
+      where c.id = ${caseId}::uuid and c.firm_id = ${ctx.firmId}::uuid
+        and ${caseVisible(sql, 'c')}
       limit 1
     `;
     const c = rows[0];
@@ -1489,6 +1494,7 @@ export const mockArgumentsService = {
       from mock_argument_sessions s
       left join users u on u.id = s.user_id
       where s.firm_id = ${ctx.firmId}::uuid and s.user_id = ${ctx.userId}::uuid
+        and ${caseIdVisible(sql, 's.case_id')}
       order by s.started_at desc
       limit 100
     `;

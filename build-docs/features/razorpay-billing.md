@@ -88,3 +88,13 @@ Status: **built; test-mode payment verified 2026-11-13 (Chamber 3 seats activate
 - A Razorpay account with KYC done, and **test-mode** Key ID + Key Secret saved in `apps/api/.env` as `RAZORPAY_KEY_ID` / `RAZORPAY_KEY_SECRET` (don't paste them in chat).
 - GST registration status (GSTIN) and how invoices should be issued.
 - Approval of this design.
+
+## Admin billing page (rebuilt 2026-12-29, branch feat/admin-billing)
+- Order of an account's life, shown as numbered steps with counts for the chosen period: **Signed up → Plan chosen (opened the payment page) → Payment (paid / failed / wrong amount) → GST invoice → Renewal due → Ended (expired, cancelled, free account ended) → Refunded** (refunds are made in the Razorpay dashboard and not recorded yet, so the total shows ₹0).
+- Tiles: paying now and monthly revenue use the same rule as the Overview (`PAID_NOW`), renewals due in 7 days, paid plans that ran out in the last 30 days, free accounts (separate, link to /admin/complimentary), follow-ups, payments to review.
+- Filters (on the server): period (7 / 30 days, this month, all, pick dates; India time), plan, search (firm, person, email, phone, invoice no.), status chips with counts.
+- Money for the filtered period comes from the GST invoices issued: collected ex-GST, GST, total, refunds.
+- Activity and GST invoices are listed newest first with a stable (time, id) cursor ("Show older"); each payment shows its invoice, and a paid order without an invoice is flagged **Missing**. "Now on" says plainly whether the plan is paid until a date, ended, free, or not paid yet. Tables become cards on phones (`.tbl`).
+- Firm page: **Billing timeline**, oldest first, invoices on their payments, then what comes next (renewal due / paid until / free until), with "Plan ended (not renewed)" worked out from the dates because one-time order plans end without any Razorpay event.
+- API: `GET /admin/billing/ledger` (events + totals), `GET /admin/billing/ledger/invoices`, `GET /admin/billing/ledger/firms/:id` (service `admin-billing.service.ts`).
+- Ordering / counting bugs fixed: "Paying firms" and the page's MRR counted plans that had run out (one-time orders keep `plan_status 'active'` after `renews_at`) and ₹0 free accounts, and left Enterprise plans out, so it disagreed with the Overview MRR; "Follow up" missed people whose plan had run out; only the newest 300 events (and 300 invoices) could ever be seen and every filter only searched those; ₹0 free-account events counted as payments in the activation funnel.

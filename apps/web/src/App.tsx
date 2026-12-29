@@ -3,6 +3,7 @@ import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-
 import { CreditsLowBanner } from '@/components/CreditsLowBanner';
 import { useEffect, useLayoutEffect, lazy, Suspense } from 'react';
 import { clarityRoute } from '@/lib/clarity';
+import { useTrack } from '@/lib/track';
 import { useQuery } from '@tanstack/react-query';
 import { Capacitor } from '@capacitor/core';
 import type { User } from '@lexdraft/types';
@@ -19,6 +20,7 @@ import { KeyboardShortcuts } from '@/components/KeyboardShortcuts';
 import { OfflineBanner } from '@/components/OfflineBanner';
 import { UpdateReadyBanner } from '@/components/UpdateReadyBanner';
 import { OfflineGate } from '@/components/OfflineGate';
+import { SharedDraftRoute } from '@/components/SharedDraftRoute';
 import { AiRequestsBar } from '@/components/court/AiRequests';
 import { SuperadminBanner } from '@/components/shell/SuperadminBanner';
 import { CapExceededModal } from '@/components/CapExceededModal';
@@ -99,6 +101,7 @@ const GuestCaseDetailView = lazy(() => import('@/views/GuestCaseDetailView').the
 const PracticeAnalyticsView = lazy(() => import('@/views/PracticeAnalyticsView').then((m) => ({ default: m.PracticeAnalyticsView })));
 const EngagementTemplatesView = lazy(() => import('@/views/EngagementTemplatesView').then((m) => ({ default: m.EngagementTemplatesView })));
 import { MfaPromptBanner } from '@/components/MfaPromptBanner';
+import { MfaGateDialog } from '@/components/MfaGateDialog';
 import { FinishProfileBanner } from '@/components/FinishProfileBanner';
 import { DeletionScheduledBanner } from '@/components/DeletionScheduledBanner';
 import { TrialBanner } from '@/components/TrialBanner';
@@ -115,10 +118,12 @@ const AuditLogView = lazy(() => import('@/admin/views/AuditLogView').then((m) =>
 const TemplatesView = lazy(() => import('@/admin/views/TemplatesView').then((m) => ({ default: m.TemplatesView })));
 const FreePlanView = lazy(() => import('@/admin/views/FreePlanView').then((m) => ({ default: m.FreePlanView })));
 const AdminBillingView = lazy(() => import('@/admin/views/BillingView').then((m) => ({ default: m.BillingView })));
+const ComplimentaryView = lazy(() => import('@/admin/views/ComplimentaryView').then((m) => ({ default: m.ComplimentaryView })));
 const ErrorLogView = lazy(() => import('@/admin/views/ErrorLogView').then((m) => ({ default: m.ErrorLogView })));
 const TeamView = lazy(() => import('@/admin/views/TeamView').then((m) => ({ default: m.TeamView })));
 const SalesBoardView = lazy(() => import('@/admin/views/sales/SalesBoardView').then((m) => ({ default: m.SalesBoardView })));
 const SalesTasksView = lazy(() => import('@/admin/views/sales/SalesTasksView'));
+const SalesLeadsView = lazy(() => import('@/admin/views/sales/SalesLeadsView'));
 const AutomationsView = lazy(() => import('@/admin/views/sales/AutomationsView'));
 const FlowsView = lazy(() => import('@/admin/views/sales/FlowsView'));
 // @xyflow/react loads only with this page.
@@ -126,6 +131,8 @@ const FlowEditorView = lazy(() => import('@/admin/views/sales/FlowEditorView'));
 const SalesTemplatesView = lazy(() => import('@/admin/views/sales/SalesTemplatesView'));
 const WireflowView = lazy(() => import('@/admin/views/sales/WireflowView'));
 const DemoRequestsView = lazy(() => import('@/admin/views/DemoRequestsView').then((m) => ({ default: m.DemoRequestsView })));
+const AdminTrafficView = lazy(() => import('@/admin/views/TrafficView').then((m) => ({ default: m.TrafficView })));
+const AdminLiveView = lazy(() => import('@/admin/views/LiveView').then((m) => ({ default: m.LiveView })));
 import { ImpersonationBanner } from '@/admin/ImpersonationBanner';
 import { ProductTour } from '@/components/tour/ProductTour';
 import { ComingSoon } from '@/components/ComingSoon';
@@ -165,6 +172,7 @@ export function App() {
   useLayoutEffect(() => {
     clarityRoute(location.pathname);
   }, [location.pathname]);
+  useTrack(location.pathname); // first-party analytics: page views + signed-in heartbeat (admin-analytics.md)
 
   // Shared loading screens while a code-split route chunk downloads:
   // full-screen outside the app shell, content-column inside it.
@@ -334,12 +342,14 @@ export function App() {
               <Route path="users" element={<AdminUsersView />} />
               <Route path="free-plan" element={<FreePlanView />} />
               <Route path="billing" element={<AdminBillingView />} />
+              <Route path="complimentary" element={<ComplimentaryView />} />
               <Route path="ai-usage" element={<AiUsageView />} />
               <Route path="audit" element={<AuditLogView />} />
               <Route path="templates" element={<TemplatesView />} />
               <Route path="errors" element={<ErrorLogView />} />
               <Route path="team" element={<TeamView />} />
               <Route path="sales" element={<SalesBoardView />} />
+              <Route path="sales/leads" element={<SalesLeadsView />} />
               <Route path="sales/tasks" element={<SalesTasksView />} />
               <Route path="sales/automations" element={<AutomationsView />} />
               <Route path="sales/flows" element={<FlowsView />} />
@@ -347,6 +357,8 @@ export function App() {
               <Route path="sales/templates" element={<SalesTemplatesView />} />
               <Route path="sales/wireflow" element={<WireflowView />} />
               <Route path="demo-requests" element={<DemoRequestsView />} />
+              <Route path="traffic" element={<AdminTrafficView />} />
+              <Route path="live" element={<AdminLiveView />} />
             </Route>
             <Route path="*" element={<Navigate to="/admin" replace />} />
           </Routes>
@@ -375,6 +387,7 @@ export function App() {
           <NotifyPrompt variant="banner" />
           <CreditsLowBanner />
           <MfaPromptBanner />
+          <MfaGateDialog />
           <FinishProfileBanner enabled={!actAs && !isAdminRoute} />
           <Topbar />
           <main className="content" id="main-content" tabIndex={-1} key={location.pathname}>
@@ -386,15 +399,15 @@ export function App() {
               <Route path="/app/dashboard" element={<DashboardView onNav={(v) => navigate(`/app/${v}`)} />} />
               <Route path="/app/cases" element={<CasesListView onOpen={(c) => navigate(`/app/cases/${c.id}`)} />} />
               <Route path="/app/cases/:id" element={<CaseDetailView />} />
-              <Route path="/app/draft" element={<DraftingView />} />
+              <Route path="/app/draft" element={<SharedDraftRoute><DraftingView /></SharedDraftRoute>} />
               <Route path="/app/review/:id" element={<ReviewView />} />
               <Route path="/app/review" element={<ContractReviewView />} />
               <Route path="/app/review-queue" element={<ReviewQueueView />} />
               <Route path="/app/mock-arguments" element={<ComingSoon feature="Mock Arguments"><MockArgumentsView /></ComingSoon>} />
               <Route path="/app/title-reports" element={<ComingSoon feature="Title Reports"><TitleReportsView /></ComingSoon>} />
               <Route path="/app/title-reports/:id" element={<ComingSoon feature="Title Reports"><TitleReportDetailView /></ComingSoon>} />
-              <Route path="/app/matter-intel"          element={<ComingSoon feature="Matter Intelligence"><MatterIntelView /></ComingSoon>} />
-              <Route path="/app/matter-intel/:caseId" element={<ComingSoon feature="Matter Intelligence"><MatterIntelView /></ComingSoon>} />
+              <Route path="/app/matter-intel"          element={<ComingSoon feature="Matter Intelligence" always><MatterIntelView /></ComingSoon>} />
+              <Route path="/app/matter-intel/:caseId" element={<ComingSoon feature="Matter Intelligence" always><MatterIntelView /></ComingSoon>} />
               <Route path="/app/tasks" element={<TasksView />} />
               <Route path="/app/documents" element={<DocumentsView />} />
               <Route path="/app/research" element={<ResearchView />} />

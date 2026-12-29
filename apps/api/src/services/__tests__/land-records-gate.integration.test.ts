@@ -22,11 +22,17 @@ beforeEach(async () => {
 });
 
 describe('land records gate', () => {
-  it('coming soon for everyone, Tamil Nadu included (owner 2026-12-22)', async () => {
+  it('AC1/AC2 V2: no state and TN both → coming_soon without firm override', async () => {
     expect(await landAccessFor(userId)).toEqual({ status: 'coming_soon', state: null });
+    await expect(assertLandAccess(userId)).rejects.toMatchObject({ status: 403, code: 'land_records_coming_soon' });
     await setState('Tamil Nadu');
-    expect(await landAccessFor(userId)).toEqual({ status: 'coming_soon', state: 'Tamil Nadu' });
-    await expect(assertLandAccess(userId)).rejects.toMatchObject({ status: 403, code: 'land_records_coming_soon', message: 'Land Records is coming soon.' });
+    expect((await landAccessFor(userId)).status).toBe('coming_soon');
+    await expect(assertLandAccess(userId)).rejects.toMatchObject({ status: 403, code: 'land_records_coming_soon' });
+  });
+
+  it('AC3 another state → coming soon', async () => {
+    await setState('Karnataka');
+    await expect(assertLandAccess(userId)).rejects.toMatchObject({ status: 403, code: 'land_records_coming_soon', message: expect.stringMatching(/coming soon/) });
   });
 
   it('AC4 platform off blocks a TN advocate, firm override on cannot bypass it', async () => {
@@ -36,10 +42,10 @@ describe('land records gate', () => {
     await landRecordsAdmin.setFirm(firmId, 'on', admin);
     await expect(assertLandAccess(userId)).rejects.toMatchObject({ code: 'land_records_disabled' });
     await landRecordsAdmin.setEnabled(true, admin);
-    await expect(assertLandAccess(userId)).resolves.toBeUndefined();
+    await expect(assertLandAccess(userId)).rejects.toMatchObject({ status: 403, code: 'land_records_coming_soon' });
   });
 
-  it('AC5 firm override on gives access; off blocks; null is coming soon', async () => {
+  it('AC5 firm override on gives access to a non-TN firm; off blocks a TN firm; null follows the rules', async () => {
     await setState('Kerala');
     await landRecordsAdmin.setFirm(firmId, 'on', admin);
     expect((await landAccessFor(userId)).status).toBe('available');

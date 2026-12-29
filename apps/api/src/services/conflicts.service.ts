@@ -23,6 +23,7 @@
  */
 
 import { db } from '../db/client';
+import { caseVisible } from './case-access';
 import type {
   ConflictHit,
   ConflictsCheckInput,
@@ -36,6 +37,17 @@ interface CaseHitRow {
   title: string;
   client: string;
   opposingParty: string | null;
+  /** False for a case hidden from the viewer (migration 0144). */
+  visible?: boolean;
+}
+
+/** How a hit on a case hidden from the viewer is shown: the conflict is
+ *  still reported (and still counts for the severity), but with no id,
+ *  title or client of the case. */
+export const RESTRICTED_MATTER = 'Restricted matter';
+
+function matterOf(k: CaseHitRow): { matterId?: string; matterTitle: string } {
+  return k.visible === false ? { matterTitle: RESTRICTED_MATTER } : { matterId: k.id, matterTitle: k.title };
 }
 
 interface ClientHitRow {
@@ -82,12 +94,13 @@ async function loadFirmCorpus(firmId: string, excludeMatterId?: string): Promise
   if (!sql) return { cases: [], clients: [] };
 
   const cases = await sql<CaseHitRow[]>`
-    select id::text as id, title, client, opposing_party as "opposingParty"
-    from cases
-    where firm_id = ${firmId}::uuid
-      and kind = 'matter'
+    select c.id::text as id, c.title, c.client, c.opposing_party as "opposingParty",
+           ${caseVisible(sql, 'c')} as visible
+    from cases c
+    where c.firm_id = ${firmId}::uuid
+      and c.kind = 'matter'
       and (${excludeMatterId ?? null}::text is null
-           or id::text <> ${excludeMatterId ?? null}::text)
+           or c.id::text <> ${excludeMatterId ?? null}::text)
   `;
   const clients = await sql<ClientHitRow[]>`
     select id::text as id, name
@@ -185,8 +198,7 @@ export const conflictsService = {
             matchedName: term,
             matchedAgainst: 'cases.client',
             side: 'opposing',
-            matterId: k.id,
-            matterTitle: k.title,
+            ...matterOf(k),
           });
           pushUnique(hits, h);
           severity = maxSeverity(severity, 'red');
@@ -206,8 +218,7 @@ export const conflictsService = {
             matchedName: term,
             matchedAgainst: 'cases.opposing_party',
             side: 'opposing',
-            matterId: k.id,
-            matterTitle: k.title,
+            ...matterOf(k),
           });
           pushUnique(hits, h);
           severity = maxSeverity(severity, 'amber');
@@ -221,8 +232,7 @@ export const conflictsService = {
             matchedName: term,
             matchedAgainst: 'cases.title',
             side: 'opposing',
-            matterId: k.id,
-            matterTitle: k.title,
+            ...matterOf(k),
           });
           pushUnique(hits, h);
           severity = maxSeverity(severity, 'amber');
@@ -263,8 +273,7 @@ export const conflictsService = {
             matchedName: term,
             matchedAgainst: k.client.toLowerCase().includes(term) ? 'cases.client' : 'cases.title',
             side: 'party',
-            matterId: k.id,
-            matterTitle: k.title,
+            ...matterOf(k),
           });
           pushUnique(hits, h);
           severity = maxSeverity(severity, 'amber');

@@ -14,9 +14,10 @@ import { addPeriod } from './billing.service';
 import { invalidatePlanStatusCache } from './plan-status.service';
 import { subscriptionInvoiceService } from './subscription-invoice.service';
 
+import { PAID_NOW } from '../lib/paid-now';
+
 /** A plan that is paid for and still running (what MRR counts). */
-export const PAID_NOW = `f.status = 'active' and f.plan_status = 'active' and not coalesce(f.free_plan, false)
-  and f.renews_at > now() and coalesce(f.mrr_inr, 0) > 0`;
+export { PAID_NOW };
 
 export function planName(selected: string | null, custom: string | null, free: boolean | null): string {
   if (free) return 'Free launch';
@@ -29,25 +30,27 @@ export function planName(selected: string | null, custom: string | null, free: b
 export const firm360Service = {
   async overview(): Promise<AdminBusinessOverview> {
     const sql = db();
-    if (!sql) return { mrrInr: 0, arrInr: 0, planMix: [], endingSoon: [], stuckSignups: [] };
+    if (!sql) return { mrrInr: 0, arrInr: 0, planMix: [], endingSoon: [], stuckSignups: [], complimentaryFirms: 0 };
     const [mix, ending, stuck] = await Promise.all([
-      sql<{ selected_plan: string | null; free_plan: boolean | null; firms: number; mrr: number; paid: number }[]>`
-        select f.selected_plan, coalesce(f.free_plan, false) as free_plan, count(*)::int as firms,
+      // Free (complimentary) accounts get their own row, never mixed into a paid plan's count.
+      sql<{ selected_plan: string | null; free_plan: boolean | null; comp: boolean; firms: number; mrr: number; paid: number }[]>`
+        select case when f.complimentary then null else f.selected_plan end as selected_plan,
+               coalesce(f.free_plan, false) as free_plan, f.complimentary as comp, count(*)::int as firms,
                coalesce(sum(f.mrr_inr) filter (where ${sql.unsafe(PAID_NOW)}), 0)::int as mrr,
                (count(*) filter (where ${sql.unsafe(PAID_NOW)}))::int as paid
         from firms f where f.status = 'active'
-        group by f.selected_plan, coalesce(f.free_plan, false)
+        group by 1, coalesce(f.free_plan, false), f.complimentary
         order by mrr desc, firms desc`,
       sql<{ id: string; name: string; selected_plan: string | null; custom_plan_name: string | null; renews_at: Date }[]>`
         select f.id, f.name, f.selected_plan, f.custom_plan_name, f.renews_at from firms f
-        where f.status = 'active' and f.plan_status = 'active' and not coalesce(f.free_plan, false)
+        where f.status = 'active' and f.plan_status = 'active' and not coalesce(f.free_plan, false) and not f.complimentary
           and f.renews_at > now() and f.renews_at <= now() + interval '7 days'
         order by f.renews_at limit 100`,
       sql<{ id: string; name: string; selected_plan: string | null; created_at: Date; owner_email: string | null }[]>`
         select f.id, f.name, f.selected_plan, f.created_at,
                (select u.email from users u where u.firm_id = f.id order by u.created_at limit 1) as owner_email
         from firms f
-        where f.status = 'active' and f.plan_status = 'trial' and not coalesce(f.free_plan, false)
+        where f.status = 'active' and f.plan_status = 'trial' and not coalesce(f.free_plan, false) and not f.complimentary
           and f.selected_plan in ('advocate', 'chambers', 'law_firm')
           and f.created_at < now() - interval '30 minutes'
           and not exists (select 1 from billing_events e where e.firm_id = f.id and e.kind in ('subscription_active', 'renewed', 'plan_changed'))
@@ -57,7 +60,10 @@ export const firm360Service = {
     return {
       mrrInr,
       arrInr: mrrInr * 12,
-      planMix: mix.map((r) => ({ plan: r.free_plan ? 'free_launch' : r.selected_plan ?? 'none', label: planName(r.selected_plan, null, r.free_plan), firms: r.firms, paidFirms: r.paid, mrrInr: r.mrr })),
+      planMix: mix.map((r) => r.comp
+        ? { plan: 'complimentary', label: 'Free account (given by DifAi)', firms: r.firms, paidFirms: 0, mrrInr: 0 }
+        : { plan: r.free_plan ? 'free_launch' : r.selected_plan ?? 'none', label: planName(r.selected_plan, null, r.free_plan), firms: r.firms, paidFirms: r.paid, mrrInr: r.mrr }),
+      complimentaryFirms: mix.filter((r) => r.comp).reduce((n, r) => n + r.firms, 0),
       endingSoon: ending.map((r) => ({ firmId: r.id, name: r.name, plan: planName(r.selected_plan, r.custom_plan_name, false), renewsAt: r.renews_at.toISOString() })),
       stuckSignups: stuck.map((r) => ({ firmId: r.id, name: r.name, plan: planName(r.selected_plan, null, false), createdAt: r.created_at.toISOString(), ownerEmail: r.owner_email })),
     };
@@ -81,7 +87,7 @@ export const firm360Service = {
         from firms f
         left join billing_events e on e.firm_id = f.id and e.kind in ('subscription_active', 'renewed', 'plan_changed')
         where f.created_at at time zone 'Asia/Kolkata' >= (select min(start) from wk)
-          and not coalesce(f.free_plan, false)
+          and not coalesce(f.free_plan, false) and not f.complimentary
           and not exists (select 1 from users u where u.firm_id = f.id
                           and (u.is_superadmin or lower(u.email) = any(${testEmails}::text[])))
         group by f.id

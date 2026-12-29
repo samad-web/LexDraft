@@ -2,6 +2,7 @@ import type { NextFunction, Request, Response } from 'express';
 import { db } from '../db/client';
 import { ForbiddenError } from '../lib/errors';
 import { resolveFeatures } from '../services/permissions.service';
+import { adminMfaRefusal } from '../services/mfa-policy.service';
 
 /**
  * Who may manage members (features/solo-munshi.md):
@@ -14,6 +15,10 @@ export async function requireMemberAdmin(req: Request, res: Response, next: Next
   try {
     const userId = req.user?.id;
     if (!userId) { res.status(401).json({ error: 'Authentication required' }); return; }
+    // Two-step login for admins (review item 18). A no-op for non-admins,
+    // so a Solo owner managing their Munshi seats is never asked.
+    const refusal = await adminMfaRefusal(req.user);
+    if (refusal) { res.status(refusal.status).json(refusal.body); return; }
     const { features } = await resolveFeatures(userId);
     if ((features as string[]).includes('admin.users')) { res.locals.munshiOnly = false; next(); return; }
     const sql = db();

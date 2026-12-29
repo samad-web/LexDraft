@@ -26,6 +26,7 @@ export const meta: SalesMeta = {
   actionLabels: {
     SEND_MESSAGE: 'Send WhatsApp', CREATE_TASK: 'Make a task', NOTIFY_ASSIGNEE: 'Alert the assigned person',
     NOTIFY_MANAGERS: 'Alert all admins', SET_FOLLOW_UP: 'Set next follow-up', SET_TEMPERATURE: 'Set temperature', SET_STAGE: 'Move stage',
+    SET_WHATSAPP_CONSENT: 'Record WhatsApp tips consent',
   },
   temperatures: ['HOT', 'WARM', 'COLD'],
   sources: ['SIGNUP', 'DEMO', 'WHATSAPP', 'WEBSITE', 'REFERRAL', 'MANUAL', 'OTHER'],
@@ -40,7 +41,7 @@ export const templates: SalesTemplate[] = [
 
 export const card = (id: string, stage: SalesStage, extra: Partial<SalesLeadCard> = {}): SalesLeadCard => ({
   id, code: `LD-${id}`, name: `Lead ${id}`, city: 'Chennai', stage, temperature: 'WARM', source: 'SIGNUP', accountType: 'advocate',
-  value: 999, assignedToId: null, nextFollowUpAt: null, lastContactAt: null, ...extra,
+  value: 999, assignedToId: null, nextFollowUpAt: null, lastContactAt: null, channel: null, ...extra,
 });
 
 export const columns = (): SalesBoardColumn[] => meta.boardStages.map((stage) => {

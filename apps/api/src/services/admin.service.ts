@@ -25,6 +25,7 @@ import type {
   UserStatus,
 } from '@lexdraft/types';
 import { db } from '../db/client';
+import { storedCameFrom } from '../lib/came-from';
 import { auditService } from './audit.service';
 import { aiUsageReportService } from './ai-usage-report.service';
 import { PAID_NOW, planName } from './firm360.service';
@@ -131,6 +132,8 @@ interface FlagRow {
 
 interface UserRow {
   id: string;
+  /** listUsers only. */
+  mfa_enrolled?: boolean;
   name: string;
   email: string;
   role: string;
@@ -241,7 +244,8 @@ function rowToUserSummary(r: UserRow): AdminUserSummary {
     renewsAt: r.renews_at ? new Date(r.renews_at).toISOString() : null,
     billingCycle: r.billing_cycle ?? null,
     selectedPlan: r.selected_plan ?? null,
-    cameFrom: r.came_from ?? null,
+    // Tolerates the double-encoded rows from before migration 0142.
+    cameFrom: storedCameFrom(r.came_from),
     idDocumentType: r.id_document_type ?? null,
     idDocumentNumber: r.id_document_number ?? null,
     hasIdDocument: !!r.has_id_document,
@@ -608,7 +612,8 @@ export const adminService = {
              f.renews_at, f.billing_cycle, f.selected_plan,
              u.id_document_type, u.id_document_number, (u.id_document_key is not null) as has_id_document,
              u.bar_council, u.bar_verification_status,
-             u.gstin, u.address_line, u.pincode
+             u.gstin, u.address_line, u.pincode,
+             (u.totp_secret is not null) as mfa_enrolled
       from users u
       left join firms f on f.id = u.firm_id
       where (${filter.firmId ?? null}::uuid is null or u.firm_id = ${filter.firmId ?? null}::uuid)
@@ -627,6 +632,7 @@ export const adminService = {
       ...rowToUserSummary(r),
       storageBytes: r.firm_id ? storage.get(r.firm_id) ?? 0 : 0,
       storageLimitBytes: r.free_plan ? FREE_STORAGE_LIMIT_BYTES : null,
+      mfaEnrolled: r.mfa_enrolled === true,
     }));
   },
 

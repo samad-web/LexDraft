@@ -23,21 +23,35 @@ export interface MfaEnrollConfirmResponse {
    *  server only stores bcrypt hashes from this point on. */
   backupCodes: string[];
   enrolledAt: string;
+  /** Added by the route: a fresh JWT carrying mfaVerifiedAt (the user just
+   *  proved a code), so admin features work at once. */
+  token?: string;
 }
 
 export interface MfaStatusResponse {
   /** True when the user has a stored TOTP secret. */
   enrolled: boolean;
-  /** True when the user's role (Firm Admin / superadmin) mandates MFA. */
+  /** True when the user is an admin (superadmin / firm admin) and not on
+   *  MFA_EXEMPT_EMAILS: two-step login is required for them. */
   required: boolean;
   /** ISO timestamp the user finished enrolment, or null. */
   enrolledAt: string | null;
+  /** not_required | enrolled | grace (14 days to set it up) | setup_required
+   *  (admin features refused until set up). See mfa-policy.service.ts. */
+  state: 'not_required' | 'enrolled' | 'grace' | 'setup_required';
+  /** When the 14 days end (admins without two-step login), else null. */
+  graceEndsAt: string | null;
+  /** Unused backup codes left. */
+  backupCodesLeft: number;
 }
 
 export interface MfaVerifyResponse {
   /** A fresh JWT carrying `mfaVerifiedAt`. Replaces the bearer the client
    *  currently holds. */
   token: string;
+  /** The signed-in user (verify-challenge only), so a client can start the
+   *  session without a second /me call. */
+  user?: import('@lexdraft/types').User;
 }
 
 /** Server-side representation of a `mfa_pending_challenges` row. */

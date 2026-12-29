@@ -94,6 +94,21 @@ async function cutIntakeDraft<D extends IntakeDraft>(draft: D, paidWords: number
   return { ...draft, blocks: [...kept, { key: '__locked__', text: notice }], docxBase64, unfilledSlots: [] };
 }
 
+/** A streamed draft's meter (see draftMeterService.stream). */
+export interface StreamMeter {
+  /** A chunk that is sent to the advocate now. Returns the text to send. */
+  push: (chunk: string) => string;
+  /** A chunk generated after the client left (a background draft): kept, not sent. */
+  hold: (chunk: string) => void;
+  /** Charges the whole stream once (the advocate got all of it). */
+  finish: (send: (event: string, data: unknown) => void) => Promise<void>;
+  /** Charges only the words already sent; never throws. */
+  abandon: () => Promise<void>;
+  /** The background draft takes over the charge: this meter charges nothing
+   *  more. Returns the full text. */
+  handOver: () => string;
+}
+
 export const draftMeterService = {
   /** Charges an intake draft's pages (once per matter + document) and cuts
    *  what the balance doesn't cover. Every intake response goes through here. */
@@ -132,8 +147,9 @@ export const draftMeterService = {
   /** A streamed draft (credits-not-pages.md): the text streams in full (the
    *  route checked the estimate first); `finish` charges it, and a shortfall
    *  is absorbed because the advocate has already seen the text. */
-  async stream(ctx: CreditCtx, opts: { client?: ClientWatch } = {}): Promise<{ push: (chunk: string) => string; finish: (send: (event: string, data: unknown) => void) => Promise<void>; abandon: () => Promise<void> }> {
+  async stream(ctx: CreditCtx, opts: { client?: ClientWatch } = {}): Promise<StreamMeter> {
     let full = '';
+    let sent = '';
     let abandoned = false;
     return {
       /** The advocate stopped the stream (closed the tab, pressed stop, or the
@@ -144,7 +160,7 @@ export const draftMeterService = {
       async abandon() {
         if (abandoned) return;
         abandoned = true;
-        const words = countWords(full);
+        const words = countWords(sent);
         if (words === 0) return;
         await creditService
           .meterDraft(ctx, `text:${crypto.randomUUID()}`, words, null, { delivered: true })
@@ -152,7 +168,15 @@ export const draftMeterService = {
       },
       push(chunk) {
         full += chunk;
+        sent += chunk;
         return chunk;
+      },
+      hold(chunk) {
+        full += chunk;
+      },
+      handOver() {
+        abandoned = true;
+        return full;
       },
       async finish() {
         const words = countWords(full);

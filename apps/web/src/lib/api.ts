@@ -109,6 +109,10 @@ apiClient.interceptors.response.use(
         ...(d.resetsAt ? { resetsAt: d.resetsAt } : {}),
         planTier: null,
       });
+    } else if (status === 403 && (code === 'mfa_verification_required' || code === 'mfa_setup_required')) {
+      // Two-step login for admins (review item 18): ask for the code, or take
+      // them to set-up. Only admin routes answer this; the session stays.
+      useUIStore.getState().setMfaGate(code === 'mfa_setup_required' ? 'setup' : 'verify');
     } else if (status === 429 && code === 'ai_quota_exceeded') {
       // Monthly AI cap hit. Surface upgrade-or-wait modal.
       useUIStore.getState().showCapPrompt({

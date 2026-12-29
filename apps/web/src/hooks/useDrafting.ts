@@ -1,5 +1,5 @@
-import { useCallback, useState } from 'react';
-import { useMutation } from '@tanstack/react-query';
+import { useCallback, useRef, useState } from 'react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type {
   DraftLock,
   DraftRequest,
@@ -42,6 +42,37 @@ export function useDraftChat() {
   return useMutation({
     mutationFn: (req: DraftChatRequest) =>
       api.post<DraftChatResponse>('/drafting/chat', req),
+  });
+}
+
+/** A draft that finished on the server after the advocate left (closed tab,
+ *  lost signal) and was saved to My drafts; not opened yet. */
+export interface AwayDraft {
+  notificationId: string;
+  draftId: string;
+  docType: string;
+  finishedAt: string;
+}
+
+/** Drafts that finished in the background since the advocate left. */
+export function useAwayDrafts() {
+  return useQuery({
+    queryKey: ['drafting', 'away'],
+    queryFn: () => api.get<{ items: AwayDraft[] }>('/drafting/away'),
+    refetchInterval: 60_000,
+    refetchOnWindowFocus: true,
+  });
+}
+
+/** Marks a finished-while-away draft seen (its bell notification read). */
+export function useDismissAwayDraft() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (notificationId: string) => api.post(`/notifications/${notificationId}/read`),
+    onSettled: () => {
+      void qc.invalidateQueries({ queryKey: ['drafting', 'away'] });
+      void qc.invalidateQueries({ queryKey: ['notifications'] });
+    },
   });
 }
 
@@ -115,8 +146,23 @@ const INITIAL: StreamState = { text: '', isStreaming: false, error: null, data: 
  * Streams generation deltas from the API. State updates on every chunk so the
  * preview can show the document being written in real time.
  */
+/** A uuid for one draft run (crypto.randomUUID is missing on old webviews). */
+export function newRunId(): string {
+  const c = globalThis.crypto;
+  if (c && typeof c.randomUUID === 'function') return c.randomUUID();
+  const b = new Uint8Array(16);
+  if (c && typeof c.getRandomValues === 'function') c.getRandomValues(b);
+  else for (let i = 0; i < 16; i++) b[i] = Math.floor(Math.random() * 256);
+  b[6] = (b[6]! & 0x0f) | 0x40;
+  b[8] = (b[8]! & 0x3f) | 0x80;
+  const h = Array.from(b, (x) => x.toString(16).padStart(2, '0')).join('');
+  return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
+}
+
 export function useStreamDraft() {
   const [state, setState] = useState<StreamState>(INITIAL);
+  // The run in flight: its id (for an explicit cancel) and its connection.
+  const runRef = useRef<{ id: string; controller: AbortController } | null>(null);
 
   const reset = useCallback(() => setState(INITIAL), []);
 
@@ -131,6 +177,12 @@ export function useStreamDraft() {
       opts?: { agent?: boolean },
     ) => {
     setState({ text: '', isStreaming: true, error: null, data: null, stage: null });
+    // If the connection drops (closed tab, lost signal) the server finishes
+    // the draft in the background and saves it to My drafts; a Stop sends
+    // this run id to /drafting/cancel first, so a deliberate stop is not
+    // carried on.
+    const run = { id: newRunId(), controller: new AbortController() };
+    runRef.current = run;
     const baseURL = apiClient.defaults.baseURL ?? '';
     const token = useAuthStore.getState().token;
     // Agent mode runs the plan→draft→review→refine pipeline; the default path
@@ -145,9 +197,11 @@ export function useStreamDraft() {
           'content-type': 'application/json',
           ...(token ? { authorization: `Bearer ${token}` } : {}),
         },
-        body: JSON.stringify(req),
+        body: JSON.stringify({ ...req, runId: run.id }),
+        signal: run.controller.signal,
       });
     } catch (err) {
+      if (run.controller.signal.aborted) return; // stopped on purpose
       setState({
         text: '',
         isStreaming: false,
@@ -191,7 +245,14 @@ export function useStreamDraft() {
     // Standard streaming-reader pattern; loop exits on `done`.
     // eslint-disable-next-line no-constant-condition
     while (true) {
-      const { value, done } = await reader.read();
+      let chunk: ReadableStreamReadResult<Uint8Array>;
+      try {
+        chunk = await reader.read();
+      } catch (err) {
+        if (run.controller.signal.aborted) break; // stopped on purpose
+        throw err;
+      }
+      const { value, done } = chunk;
       if (done) break;
       buffer += decoder.decode(value, { stream: true });
 
@@ -234,6 +295,8 @@ export function useStreamDraft() {
               data: { docType: req.docType, text: acc, generatedAt: payload.generatedAt, ...(locked ? { locked } : {}) },
               stage: null,
             });
+          } else if (event === 'cancelled') {
+            setState((prev) => ({ ...prev, isStreaming: false, stage: null }));
           } else if (event === 'error') {
             setState({
               text: acc,
@@ -250,5 +313,24 @@ export function useStreamDraft() {
     }
   }, []);
 
-  return { ...state, generate, reset, seed };
+  /**
+   * Stop the draft on purpose (not carried on in the background; the words
+   * already shown are charged). Tells the server first, then drops the
+   * connection. Kept for a Stop button; nothing calls it yet.
+   */
+  const stop = useCallback(async () => {
+    const run = runRef.current;
+    if (!run) return;
+    runRef.current = null;
+    try {
+      await Promise.race([
+        api.post('/drafting/cancel', { runId: run.id }),
+        new Promise((r) => setTimeout(r, 3000)),
+      ]);
+    } catch { /* offline: the server sees a lost connection instead */ }
+    run.controller.abort();
+    setState((prev) => ({ ...prev, isStreaming: false, stage: null }));
+  }, []);
+
+  return { ...state, generate, reset, seed, stop };
 }

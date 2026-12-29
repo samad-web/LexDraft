@@ -227,7 +227,7 @@ export function CaseDetailView() {
       <section className="cs-hero" aria-labelledby="case-hero-title">
         <div className="cs-hero-main">
           <div className="adv-eyebrow">{String(c.type)} case · {c.status}</div>
-          <h1 id="case-hero-title" className="cs-hero-title"><em className="case-name">{c.title}</em></h1>
+          <h1 id="case-hero-title" className="cs-hero-title"><em className="case-name">{c.title}</em>{c.isPrivate && <span className="badge mono" style={{ marginLeft: 10, fontSize: 10, verticalAlign: 'middle' }} title="Only the people on this case can see it">PRIVATE</span>}</h1>
           <p className="cs-hero-sub">
             {c.client ? <>Client: <strong>{c.client}</strong></> : <span className="cs-missing">No client added</span>}
             <span className="cs-hero-dot">·</span>

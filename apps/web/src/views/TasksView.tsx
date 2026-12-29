@@ -4,10 +4,12 @@ import { useSearchParams } from 'react-router-dom';
 import { Select } from '@lexdraft/ui';
 import { useCurrentUserId, useTeammates } from '@/hooks/useAssignments';
 import { Icon, Skeleton, ErrorState, EmptyState } from '@lexdraft/ui';
-import { useTaskBoard, useMoveTask, useDeleteTask } from '@/hooks/useTasks';
+import { useTaskBoard, useMoveTask, useDeleteTask, useTaskDetail, useApproveTask, useAddTaskComment, taskErrorText } from '@/hooks/useTasks';
 import { useUIStore } from '@/store/ui';
-import type { Task, TaskBoard, TaskColumn, TaskPriority } from '@lexdraft/types';
+import type { DocumentRecord, Task, TaskBoard, TaskColumn, TaskEvent, TaskPriority } from '@lexdraft/types';
 import { NewTaskModal } from '@/components/NewTaskModal';
+import { SendBackModal, SubmitForReviewModal } from '@/components/TaskReviewModals';
+import { DocumentViewerModal } from '@/components/DocumentViewerModal';
 import { FAB } from '@/components/FAB';
 import { PageHeader } from '@/components/PageHeader';
 
@@ -40,45 +42,90 @@ export function TasksView() {
   // shove that focus to a different layer.
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const showToast = useUIStore((s) => s.showToast);
+  // task-review: the dialogs open over the board (the drawer closes first, as
+  // it sits above modals), and a linked document opens in the viewer.
+  const [submitting, setSubmitting] = useState<Task | null>(null);
+  const [sendingBack, setSendingBack] = useState<Task | null>(null);
+  const [viewingDoc, setViewingDoc] = useState<DocumentRecord | null>(null);
+  const [comment, setComment] = useState('');
+  const detail = useTaskDetail(openTask?.id ?? null);
+  const approve = useApproveTask();
+  const addComment = useAddTaskComment();
 
   // team-work: All · Assigned to me · Assigned by me · one person. Kept in the
   // URL (?mine=1 / ?by=me / ?assignee=<id>) so notifications and member cards link here.
   const [params, setParams] = useSearchParams();
   const me = useCurrentUserId();
   const team = useTeammates();
-  const filter: string = params.get('mine') ? 'me' : params.get('by') === 'me' ? 'by-me' : params.get('assignee') ?? 'all';
-  const setFilter = (f: string) => setParams(f === 'me' ? { mine: '1' } : f === 'by-me' ? { by: 'me' } : f === 'all' ? {} : { assignee: f }, { replace: true });
+  // ?review=1: "Waiting for my review" (the review bell links here).
+  const filter: string = params.get('review') ? 'review' : params.get('mine') ? 'me' : params.get('by') === 'me' ? 'by-me' : params.get('assignee') ?? 'all';
+  const setFilter = (f: string) => setParams(f === 'review' ? { review: '1' } : f === 'me' ? { mine: '1' } : f === 'by-me' ? { by: 'me' } : f === 'all' ? {} : { assignee: f }, { replace: true });
+  const waitingForMe = board.data ? board.data.review.filter((t) => t.awaitingMyReview).length : 0;
   const data = useMemo((): TaskBoard | undefined => {
     if (!board.data || filter === 'all') return board.data;
-    const keep = (t: Task) => filter === 'me' ? t.assigneeUserId === me
+    const keep = (t: Task) => filter === 'review' ? !!t.awaitingMyReview
+      : filter === 'me' ? t.assigneeUserId === me
       : filter === 'by-me' ? t.createdByUserId === me
         : t.assigneeUserId === filter;
     return { pending: board.data.pending.filter(keep), progress: board.data.progress.filter(keep), review: board.data.review.filter(keep), done: board.data.done.filter(keep) };
   }, [board.data, filter, me]);
   const people = team.data ?? [];
 
-  const moveOpenTask = (to: TaskColumn, message: { type: 'sage' | 'cobalt'; text: string }) => {
-    if (!openTask) return;
-    moveTask.mutate(
-      { id: openTask.id, to },
-      {
-        onError: () => showToast({ type: 'vermillion', text: 'Couldn’t move task' }),
-      },
-    );
-    setOpenTask(null);
-    showToast(message);
+  const onMoveError = (err: unknown) => showToast({ type: 'vermillion', text: taskErrorText(err, 'Couldn’t move task') });
+
+  /** Every way a card moves (drag, the column picker, the drawer) goes here.
+   *  For a task someone else assigned: the assignee moving it to Review gets
+   *  the Submit dialog, the reviewer pulling it out of Review gets Send back.
+   *  Anything the server refuses (only the assigner or an admin can mark it
+   *  done) comes back in the server's own words. */
+  const requestMove = (task: Task, to: TaskColumn, done?: { type: 'sage' | 'cobalt'; text: string }) => {
+    if (to === task.column) return;
+    if (to === 'review' && task.needsApproval && task.assigneeUserId === me) {
+      setSubmitting(task);
+      return;
+    }
+    if (task.column === 'review' && task.needsApproval && task.canApprove && (to === 'pending' || to === 'progress')) {
+      setSendingBack(task);
+      return;
+    }
+    moveTask.mutate({ id: task.id, to }, {
+      onError: onMoveError,
+      ...(done ? { onSuccess: () => showToast(done) } : {}),
+    });
   };
 
   const closeDrawer = () => {
     setOpenTask(null);
     setConfirmingDelete(false);
+    setComment('');
+  };
+
+  const allTasks = board.data ? COLUMNS.flatMap((c) => board.data[c.id]) : [];
+  // The drawer shows the latest copy (flags change after a review step).
+  const current: Task | null = openTask ? (detail.data?.task ?? allTasks.find((t) => t.id === openTask.id) ?? openTask) : null;
+  const history: TaskEvent[] = detail.data?.history ?? [];
+
+  const approveOpenTask = () => {
+    if (!current) return;
+    approve.mutate({ id: current.id }, {
+      onSuccess: () => showToast({ type: 'sage', text: 'Task approved' }),
+      onError: (err) => showToast({ type: 'vermillion', text: taskErrorText(err, 'Couldn’t approve the task') }),
+    });
+  };
+
+  const postComment = () => {
+    if (!current || !comment.trim()) return;
+    addComment.mutate({ id: current.id, note: comment.trim() }, {
+      onSuccess: () => setComment(''),
+      onError: (err) => showToast({ type: 'vermillion', text: taskErrorText(err, 'Couldn’t add the comment') }),
+    });
   };
 
   const deleteOpenTask = () => {
     if (!openTask) return;
     const id = openTask.id;
     deleteTask.mutate(id, {
-      onError: () => showToast({ type: 'vermillion', text: 'Couldn’t delete task' }),
+      onError: (err) => showToast({ type: 'vermillion', text: taskErrorText(err, 'Couldn’t delete task') }),
       onSuccess: () => showToast({ type: 'sage', text: 'Task deleted' }),
     });
     closeDrawer();
@@ -100,23 +147,31 @@ export function TasksView() {
         }
       />
       <NewTaskModal open={modalOpen} onClose={() => setModalOpen(false)} />
+      <SubmitForReviewModal task={submitting} onClose={() => setSubmitting(null)} />
+      <SendBackModal task={sendingBack} onClose={() => setSendingBack(null)} />
+      <DocumentViewerModal doc={viewingDoc} onClose={() => setViewingDoc(null)} />
       <FAB ariaLabel="New task" onClick={() => setModalOpen(true)}>
         <Icon name="plus" size={22} />
       </FAB>
 
-      {people.length > 1 && (
+      {(people.length > 1 || waitingForMe > 0 || filter === 'review') && (
         <div className="row ct-filters" role="group" aria-label="Show tasks" style={{ gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
           {([['all', 'All tasks'], ['me', 'Assigned to me'], ['by-me', 'Assigned by me']] as const).map(([id, label]) => (
             <button key={id} type="button" className={`btn btn-sm${filter === id ? ' btn-primary' : ''}`} aria-pressed={filter === id} onClick={() => setFilter(id)}>{label}</button>
           ))}
-          <div style={{ minWidth: 200 }}>
+          {(waitingForMe > 0 || filter === 'review') && (
+            <button type="button" className={`btn btn-sm${filter === 'review' ? ' btn-primary' : ''}`} aria-pressed={filter === 'review'} onClick={() => setFilter('review')}>
+              Waiting for your review ({waitingForMe})
+            </button>
+          )}
+          {people.length > 1 && <div style={{ minWidth: 200 }}>
             <Select
               placeholder="By person…"
               value={people.some((p) => p.id === filter) ? filter : ''}
               onChange={(v) => setFilter(v || 'all')}
               options={[{ value: '', label: 'By person…' }, ...people.map((p) => ({ value: p.id, label: p.id === me ? `${p.name} (me)` : p.name }))]}
             />
-          </div>
+          </div>}
         </div>
       )}
 
@@ -188,14 +243,8 @@ export function TasksView() {
                 onDragOver={(e) => { e.preventDefault(); if (overCol !== col.id) setOverCol(col.id); }}
                 onDragLeave={() => setOverCol((c) => (c === col.id ? null : c))}
                 onDrop={() => {
-                  if (draggingId) {
-                    moveTask.mutate(
-                      { id: draggingId, to: col.id },
-                      {
-                        onError: () => showToast({ type: 'vermillion', text: 'Couldn’t move task' }),
-                      },
-                    );
-                  }
+                  const dragged = draggingId ? allTasks.find((t) => t.id === draggingId) : undefined;
+                  if (dragged) requestMove(dragged, col.id);
                   setDraggingId(null);
                   setOverCol(null);
                 }}
@@ -222,6 +271,7 @@ export function TasksView() {
                     >
                       <div className="row" style={{ gap: 8, alignItems: 'flex-start' }}>
                         <span className="ct-tcard-matter" style={{ flex: 1 }}><MatterLink caseId={task.caseId} label={task.case} /></span>
+                        {task.awaitingMyReview && <span className="ct-pill is-strong">Your review</span>}
                         <PriorityMark priority={task.priority} />
                       </div>
                       <div className="ct-tcard-title">{task.title}</div>
@@ -245,15 +295,7 @@ export function TasksView() {
                         className="input task-move-select"
                         value={col.id}
                         onChange={(e) => {
-                          const to = e.target.value as TaskColumn;
-                          if (to === col.id) return;
-                          moveTask.mutate(
-                            { id: task.id, to },
-                            {
-                              onError: () =>
-                                showToast({ type: 'vermillion', text: "Couldn't move task" }),
-                            },
-                          );
+                          requestMove(task, e.target.value as TaskColumn);
                         }}
                         onClick={(e) => e.stopPropagation()}
                         onMouseDown={(e) => e.stopPropagation()}
@@ -274,12 +316,19 @@ export function TasksView() {
         </div>
       )}
 
-      {openTask && (
+      {current && (() => {
+        const mayApprove = current.canApprove !== false;
+        const isAssignee = !!me && current.assigneeUserId === me;
+        const maySubmit = !current.needsApproval || isAssignee;
+        const reviewer = current.needsApproval && current.createdByName ? current.createdByName : 'a firm admin';
+        const openSubmit = () => { setSubmitting(current); closeDrawer(); };
+        const openSendBack = () => { setSendingBack(current); closeDrawer(); };
+        return (
         <>
           <div className="ct-scrim" onClick={closeDrawer} />
-          <aside className="ct-drawer" role="dialog" aria-modal="true" aria-label={openTask.title}>
+          <aside className="ct-drawer" role="dialog" aria-modal="true" aria-label={current.title}>
             <div className="ct-drawer-top">
-              <PriorityMark priority={openTask.priority} label />
+              <PriorityMark priority={current.priority} label />
               <span className="spacer" />
               <button
                 type="button"
@@ -291,64 +340,129 @@ export function TasksView() {
               </button>
             </div>
             <div>
-              <div className="ct-eyebrow">{openTask.case}</div>
-              <h2 className="ct-drawer-title" style={{ marginTop: 8 }}>{openTask.title}</h2>
+              <div className="ct-eyebrow">{current.case}</div>
+              <h2 className="ct-drawer-title" style={{ marginTop: 8 }}>{current.title}</h2>
             </div>
             <div className="ct-facts">
               <div className="ct-fact">
                 <span className="ct-eyebrow">Assignee</span>
                 <span className="ct-fact-value">
-                  <span className="avatar">{openTask.assignee}</span>
-                  {openTask.assigneeName ?? openTask.assignee}
+                  <span className="avatar">{current.assignee}</span>
+                  {current.assigneeName ?? current.assignee}
                 </span>
               </div>
               <div className="ct-fact">
                 <span className="ct-eyebrow">Due</span>
                 <span className="ct-fact-value">
-                  {fmtDue(openTask.due)}
-                  {openTask.column !== 'done' && isOverdue(openTask.due) && <span className="ct-pill is-ink">Overdue</span>}
+                  {fmtDue(current.due)}
+                  {current.column !== 'done' && isOverdue(current.due) && <span className="ct-pill is-ink">Overdue</span>}
                 </span>
               </div>
+              {current.needsApproval && current.createdByName && (
+                <div className="ct-fact is-wide">
+                  <span className="ct-eyebrow">Assigned by</span>
+                  <span className="ct-fact-value">{current.createdByName}</span>
+                </div>
+              )}
               <div className="ct-fact is-wide">
                 <span className="ct-eyebrow">Status</span>
-                <span className="ct-fact-value">{COLUMNS.find((c) => c.id === openTask.column)?.label ?? openTask.column}</span>
+                <span className="ct-fact-value">{COLUMNS.find((c) => c.id === current.column)?.label ?? current.column}</span>
               </div>
             </div>
             <div className="ct-drawer-block">
               <span className="ct-eyebrow">Description</span>
               <p className="ct-meta" style={{ margin: 0 }}>No description recorded.</p>
             </div>
-            <div className="ct-drawer-block">
-              <span className="ct-eyebrow">Comments ({openTask.comments})</span>
-              <textarea className="input" rows={3} placeholder="Add a comment…" style={{ height: 'auto' }} />
-            </div>
             <div className="ct-drawer-actions">
-              <button
-                type="button"
-                className="btn btn-primary"
-                onClick={() => moveOpenTask('done', { type: 'sage', text: 'Task approved' })}
-              >
-                Approve
-              </button>
-              <button
-                type="button"
-                className="btn"
-                onClick={() => moveOpenTask('review', { type: 'cobalt', text: 'Sent for review' })}
-              >
-                Request Review
-              </button>
-              <button
-                type="button"
-                className="btn btn-oxblood"
-                onClick={() => moveOpenTask('pending', { type: 'cobalt', text: 'Task returned to pending' })}
-              >
-                Reject
-              </button>
+              {current.column === 'review' && (mayApprove ? (
+                <>
+                  <button type="button" className="btn btn-primary" onClick={approveOpenTask} disabled={approve.isPending}>
+                    {approve.isPending ? 'Approving…' : 'Approve'}
+                  </button>
+                  <button type="button" className="btn" onClick={openSendBack}>Send back</button>
+                </>
+              ) : (
+                <p className="ct-meta" role="status" style={{ margin: 0 }}>Waiting for review by {reviewer}.</p>
+              ))}
+              {(current.column === 'pending' || current.column === 'progress') && (
+                <>
+                  {maySubmit && (
+                    <button type="button" className="btn btn-primary" onClick={openSubmit}>Submit for review</button>
+                  )}
+                  {mayApprove && (
+                    <button type="button" className="btn" onClick={() => requestMove(current, 'done', { type: 'sage', text: 'Task marked done' })}>
+                      Mark done
+                    </button>
+                  )}
+                  {!maySubmit && !mayApprove && (
+                    <p className="ct-meta" style={{ margin: 0 }}>Only {current.assigneeName ?? 'the assignee'} can submit this task for review.</p>
+                  )}
+                </>
+              )}
+              {current.column === 'done' && mayApprove && (
+                <button type="button" className="btn" onClick={() => requestMove(current, 'progress', { type: 'cobalt', text: 'Task reopened' })}>
+                  Reopen
+                </button>
+              )}
+            </div>
+            <div className="ct-drawer-block">
+              <span className="ct-eyebrow">History</span>
+              {detail.isLoading ? (
+                <Skeleton height={14} width="70%" />
+              ) : history.length === 0 ? (
+                <p className="ct-meta" style={{ margin: 0 }}>Nothing yet. Submissions, approvals, send-backs and comments show here.</p>
+              ) : (
+                <ol className="col" style={{ gap: 12, listStyle: 'none', margin: 0, padding: 0 }} aria-label="Task history">
+                  {history.map((ev) => (
+                    <li key={ev.id} className="col" style={{ gap: 4 }}>
+                      <span className="body-sm">
+                        <strong>{ev.actorName}</strong> {EVENT_LABEL[ev.kind]}
+                        <span className="muted"> · {fmtWhen(ev.createdAt)}</span>
+                      </span>
+                      {ev.note && <p className="body-sm" style={{ margin: 0, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{ev.note}</p>}
+                      {ev.documents.length > 0 && (
+                        <div className="row" style={{ gap: 6, flexWrap: 'wrap' }}>
+                          {ev.documents.map((d) => (
+                            <button
+                              key={d.id}
+                              type="button"
+                              className="btn btn-ghost btn-sm"
+                              disabled={d.inBin}
+                              title={d.inBin ? 'This document is in the Bin' : `Open ${d.name}`}
+                              onClick={() => {
+                                closeDrawer();
+                                setViewingDoc({ id: d.id, name: d.name, type: '', updated: '', case: current.case, kind: 'document', hasFile: d.hasFile });
+                              }}
+                            >
+                              <Icon name="file" size={12} /> {d.name}{d.inBin ? ' (in the Bin)' : ''}
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                    </li>
+                  ))}
+                </ol>
+              )}
+              <textarea
+                className="input"
+                rows={3}
+                placeholder="Add a comment…"
+                style={{ height: 'auto' }}
+                maxLength={2000}
+                value={comment}
+                onChange={(e) => setComment(e.target.value)}
+                aria-label="Add a comment"
+              />
+              <div>
+                <button type="button" className="btn btn-sm" onClick={postComment} disabled={!comment.trim() || addComment.isPending}>
+                  {addComment.isPending ? 'Adding…' : 'Add comment'}
+                </button>
+              </div>
             </div>
             {/* Destructive action - pushed below the workflow buttons and
                 gated behind a two-step confirm so a misclick on the drawer
                 doesn't drop a task. */}
-            <div className="ct-drawer-foot">
+            {mayApprove && <div className="ct-drawer-foot">
               {confirmingDelete ? (
                 <div className="col" style={{ gap: 10 }}>
                   <p className="body-sm" style={{ fontWeight: 600, margin: 0 }}>
@@ -381,10 +495,11 @@ export function TasksView() {
                   <Icon name="trash" size={13} /> Delete task
                 </button>
               )}
-            </div>
+            </div>}
           </aside>
         </>
-      )}
+        );
+      })()}
     </div>
   );
 }
@@ -407,6 +522,19 @@ function PriorityMark({ priority, label }: { priority: TaskPriority; label?: boo
       {(label || p.n === 4) && <span>{p.label}{label ? ' priority' : ''}</span>}
     </span>
   );
+}
+
+const EVENT_LABEL: Record<TaskEvent['kind'], string> = {
+  submitted: 'submitted it for review',
+  approved: 'approved it',
+  sent_back: 'sent it back',
+  comment: 'commented',
+};
+
+function fmtWhen(iso: string): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '';
+  return d.toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
 }
 
 function fmtDue(iso: string): string {

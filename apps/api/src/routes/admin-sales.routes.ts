@@ -3,8 +3,11 @@ import { z } from 'zod';
 import { rejectNonUuidParams } from '../middleware/validate';
 import { auditService } from '../services/audit.service';
 import { STAGE_KEYS } from '../lib/sales/stages';
+import type { SalesCallOutcome } from '@lexdraft/types';
 import { ACCOUNT_TYPES, SOURCES, TEMPERATURES } from '../lib/sales/rules';
 import { flowSettingsSchema } from '../lib/sales/schema';
+import { CALL_OUTCOMES } from '../lib/sales/follow-up';
+import { CHANNELS } from '../lib/traffic-channel';
 import * as pipeline from '../services/sales/pipeline.service';
 import * as admin from '../services/sales/admin.service';
 import { readSettings } from '../services/sales/messaging';
@@ -76,6 +79,24 @@ on('patch', '/settings', async (req) => {
 // ---- board + leads ------------------------------------------------------------
 
 on('get', '/board', (req) => pipeline.getBoard({ assignedToId: req.query.mine === '1' ? req.user!.id : null }));
+const LeadListQuery = z.object({
+  q: z.string().max(100).optional(),
+  stage: z.union([z.enum(STAGE_KEYS), z.literal('open'), z.literal('all')]).optional(),
+  source: z.enum(SOURCES as [string, ...string[]]).optional(),
+  channel: z.union([z.enum(CHANNELS as [string, ...string[]]), z.literal('unknown')]).optional(),
+  temperature: z.enum(TEMPERATURES as [string, ...string[]]).optional(),
+  assigned: z.union([z.string().uuid(), z.literal('me'), z.literal('none')]).optional(),
+  followUp: z.enum(['overdue', 'today', 'due', 'none']).optional(),
+  optIn: z.enum(['yes', 'no']).optional(),
+  sort: z.enum(['next', 'newest', 'oldest', 'followup', 'name', 'value']).optional(),
+  page: z.coerce.number().int().min(1).max(1000).optional(),
+  pageSize: z.coerce.number().int().min(1).max(200).optional(),
+}).strip();
+const MessageInput = z.object({ templateKey: z.string().max(60).nullish(), text: z.string().trim().max(1024).nullish() })
+  .refine((v) => !!v.templateKey || !!v.text, 'Choose a template or write a message');
+
+/** The leads list (/admin/sales/leads): filters, and "what to do next" first. */
+on('get', '/lead-list', (req) => pipeline.listLeads(LeadListQuery.parse(req.query) as never, req.user!.id));
 on('get', '/leads', (req) => pipeline.searchLeads(z.string().max(100).catch('').parse(req.query.q), Number(req.query.limit) || 50));
 on('post', '/leads', async (req) => {
   const lead = await pipeline.createLead(LeadInput.parse(req.body) as never, req.user!.id);
@@ -99,14 +120,28 @@ on('post', '/leads/:id/stage', async (req) => {
   await audit(req, 'sales.stage', lead.id, { stage: b.stage });
   return lead;
 });
-on('post', '/leads/:id/contact', (req) =>
-  pipeline.logContact(idOf(req), z.object({ note: z.string().max(2000).default('') }).parse(req.body ?? {}).note, req.user!.id));
+on('post', '/leads/:id/contact', (req) => {
+  const b = z.object({
+    note: z.string().max(2000).default(''),
+    outcome: z.enum(Object.keys(CALL_OUTCOMES) as [SalesCallOutcome, ...SalesCallOutcome[]]).optional(),
+    nextFollowUpAt: z.string().datetime().nullish(),
+  }).parse(req.body ?? {});
+  return pipeline.logContact(idOf(req), b.note, req.user!.id, { outcome: b.outcome, nextFollowUpAt: b.nextFollowUpAt });
+});
+/** A template or own words filled in for this lead, and whether Send now works (24-hour rule). */
+on('post', '/leads/:id/preview', (req) => pipeline.previewMessage(idOf(req), MessageInput.parse(req.body)));
+/** Sent from someone's own phone (Open in WhatsApp): logged, nothing is sent. */
+on('post', '/leads/:id/sent-by-hand', async (req) => {
+  const b = z.object({ body: z.string().trim().min(1).max(2000), templateKey: z.string().max(60).nullish() }).strict().parse(req.body);
+  const lead = await pipeline.markSentByHand(idOf(req), b, req.user!.id);
+  await audit(req, 'sales.message.send', idOf(req), { template: b.templateKey ?? null, byHand: true });
+  return lead;
+});
 on('post', '/leads/:id/notes', async (req) => {
   await pipeline.addNote(idOf(req), z.object({ note: z.string().trim().min(1).max(2000) }).parse(req.body).note, req.user!.id);
 });
 on('post', '/leads/:id/messages', async (req) => {
-  const b = z.object({ templateKey: z.string().max(60).nullish(), text: z.string().trim().max(1024).nullish() })
-    .refine((v) => !!v.templateKey || !!v.text, 'Choose a template or write a message').parse(req.body);
+  const b = MessageInput.parse(req.body);
   const out = await pipeline.sendManual(idOf(req), b, req.user!.id);
   await audit(req, 'sales.message.send', idOf(req), { template: b.templateKey ?? null });
   return out;
@@ -122,7 +157,7 @@ on('post', '/leads/:id/flows', async (req) => {
 
 on('get', '/tasks', (req) => pipeline.listTasks({ assignedToId: req.query.mine === '1' ? req.user!.id : null, includeDone: req.query.done === '1' }));
 on('patch', '/tasks/:id', async (req) => {
-  await pipeline.setTaskDone(idOf(req), z.object({ done: z.boolean() }).strict().parse(req.body).done);
+  await pipeline.setTaskDone(idOf(req), z.object({ done: z.boolean() }).strict().parse(req.body).done, req.user!.id);
 });
 on('get', '/notifications', (req) => admin.listNotifications(req.user!.id));
 on('post', '/notifications/read', async (req) => {

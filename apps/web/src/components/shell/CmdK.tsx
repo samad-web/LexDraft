@@ -84,8 +84,12 @@ export function CmdK() {
         hint: mono(l.stage), run: () => navigate('/app/leads'),
       })),
       ...r.drafts.map((d): Command => ({
-        id: `draft.${d.id}`, label: d.title, group: 'My drafts', icon: 'draft',
-        hint: mono(d.docType), run: () => navigate('/app/draft', { state: { draftId: d.id } }),
+        id: `draft.${d.id}`, label: d.title, group: 'Drafts', icon: 'draft',
+        hint: mono(d.docType),
+        // review item 11: a teammate's draft (read-only) opens in its case's file.
+        run: () => (d.readOnly && d.caseId
+          ? navigate(`/app/cases/${d.caseId}?tab=documents`)
+          : navigate('/app/draft', { state: { draftId: d.id } })),
       })),
       ...r.documents.map((d): Command => ({
         id: `doc.${d.id}`, label: d.name, group: 'Documents', icon: 'documents',

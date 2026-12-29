@@ -3,6 +3,7 @@ import type { ISql, TransactionSql } from 'postgres';
 import { db } from '../db/client';
 import { logger } from '../logger';
 import { SEED_HEARINGS } from '../data/seed';
+import { caseVisible } from './case-access';
 
 interface HearingRow {
   id: string;
@@ -278,8 +279,10 @@ async function ensureCaseId(
 ): Promise<string> {
   if (input.caseId) {
     const [byId] = await sql<Array<{ id: string }>>`
-      select id from cases
-      where id::text = ${input.caseId} and firm_id = ${firmId}::uuid and deleted_at is null limit 1
+      select c.id from cases c
+      where c.id::text = ${input.caseId} and c.firm_id = ${firmId}::uuid and c.deleted_at is null
+        and ${caseVisible(sql, 'c')}
+      limit 1
     `;
     if (!byId) {
       throw Object.assign(new Error('That matter was not found or has been deleted'), { status: 404 });
@@ -291,9 +294,12 @@ async function ensureCaseId(
   // ignored, or the matter's CNR), live matters only. An exact-title-only
   // match used to miss "abc vs xyz" for "ABC vs XYZ" and quietly create a
   // TEMP- duplicate matter, or attach the hearing to a deleted one.
+  // 0144: only a matter the user can see (a hidden one with the same name
+  // is never written to; a new matter is made as for an unknown name).
   const [byTitle] = await sql<Array<{ id: string }>>`
-    select id from cases
+    select id from cases c
     where firm_id = ${firmId}::uuid and deleted_at is null
+      and ${caseVisible(sql, 'c')}
       and nullif(trim(${input.case}), '') is not null
       and (lower(trim(title)) = lower(trim(${input.case}))
            or upper(trim(cnr)) = upper(trim(${input.case})))
@@ -396,6 +402,25 @@ async function adjournLocked(
  */
 export const hearingsService = {
   /**
+   * The case id of a hearing of the firm the user can see, or null (no such
+   * hearing, another firm's, or its case is hidden from the user - 0144).
+   * For by-id routes that must answer 404 for all of these.
+   */
+  async visibleCaseIdOf(id: string, firmId: string | null): Promise<string | null> {
+    if (!firmId) return null;
+    const sql = db();
+    if (!sql) return null;
+    const [row] = await sql<Array<{ case_id: string }>>`
+      select h.case_id from hearings h
+      join cases c on c.id = h.case_id
+      where h.id = ${id}::uuid and c.firm_id = ${firmId}::uuid
+        and ${caseVisible(sql, 'c')}
+      limit 1
+    `;
+    return row?.case_id ?? null;
+  },
+
+  /**
    * Hearings listed for today's local date. `assignedToUserId` is the
    * effective advocate: the per-hearing override, else the matter's lead. `status` is only set when a
    * hearing is saved and never rolls forward, so it can't be trusted on its
@@ -421,6 +446,7 @@ export const hearingsService = {
         from hearings h
         join cases c on c.id = h.case_id and c.deleted_at is null
         where c.firm_id = ${firmId}::uuid
+          and ${caseVisible(sql, 'c')}
           and (h.hearing_date = ${todayIso}::date
                or (h.hearing_date is null and h.status = 'today'))
         order by h.hearing_time
@@ -446,6 +472,7 @@ export const hearingsService = {
         from hearings h
         join cases c on c.id = h.case_id and c.deleted_at is null
         where c.firm_id = ${firmId}::uuid
+          and ${caseVisible(sql, 'c')}
         order by h.status desc, h.hearing_time
       `;
       return rows.map(fromRow);
@@ -489,6 +516,7 @@ export const hearingsService = {
       join cases c on c.id = h.case_id and c.deleted_at is null
       where h.hearing_date between ${startStr}::date and ${endStr}::date
         and c.firm_id = ${firmId}::uuid
+        and ${caseVisible(sql, 'c')}
       order by h.hearing_date asc, h.hearing_time asc
     `;
     const hearings = rows.map(fromDateRow);
@@ -532,6 +560,7 @@ export const hearingsService = {
       join cases c on c.id = h.case_id and c.deleted_at is null
       where h.hearing_date between ${startStr}::date and ${endStr}::date
         and c.firm_id = ${firmId}::uuid
+        and ${caseVisible(sql, 'c')}
       order by h.hearing_date asc, h.hearing_time asc
     `;
     const hearings = rows.map(fromDateRow);
@@ -553,6 +582,7 @@ export const hearingsService = {
       from hearings h
       join cases c on c.id = h.case_id and c.deleted_at is null
       where h.hearing_date = ${iso}::date and c.firm_id = ${firmId}::uuid
+        and ${caseVisible(sql, 'c')}
       order by h.hearing_time asc
     `;
     return rows.map(fromDateRow);
@@ -573,6 +603,7 @@ export const hearingsService = {
       where h.hearing_date between ${fromIso}::date and ${toIso}::date
         and c.firm_id = ${firmId}::uuid
         and c.deleted_at is null
+        and ${caseVisible(sql, 'c')}
       order by h.hearing_date asc, h.hearing_time asc
     `;
     return rows.map(fromDateRow);
@@ -669,7 +700,10 @@ export const hearingsService = {
     const [before] = await sql<Array<{ case_id: string; case_label: string }>>`
       select h.case_id, h.case_label from hearings h join cases c on c.id = h.case_id
       where h.id = ${id}::uuid and c.firm_id = ${firmId}::uuid
+        and ${caseVisible(sql, 'c')}
     `;
+    // 0144: a hearing on a case hidden from the user is "not found".
+    if (!before) throw Object.assign(new Error('Hearing not found'), { status: 404 });
 
     // If the matter label changed, re-resolve (or auto-create) the case so we
     // never reattach a hearing to a case belonging to a different firm.
@@ -692,6 +726,7 @@ export const hearingsService = {
       where h.case_id = c.id
         and h.id = ${id}::uuid
         and c.firm_id = ${firmId}::uuid
+        and ${caseVisible(sql, 'c')}
       returning h.id, h.case_label, h.hearing_time, h.court, h.purpose, h.status,
                 h.hearing_date, h.judge, h.outcome, h.adjourned_to, h.outcome_note
     `;
@@ -723,6 +758,7 @@ export const hearingsService = {
       where h.case_id = c.id
         and h.id = ${id}::uuid
         and c.firm_id = ${firmId}::uuid
+        and ${caseVisible(sql, 'c')}
       returning h.id, h.case_id
     `;
     if (rows.length === 0) {
@@ -758,6 +794,7 @@ export const hearingsService = {
         from hearings h
         join cases c on c.id = h.case_id and c.deleted_at is null
         where h.id = ${id}::uuid and c.firm_id = ${firmId}::uuid
+          and ${caseVisible(tx, 'c')}
         for update of h
       `;
       if (!h) throw Object.assign(new Error('Hearing not found'), { status: 404 });
@@ -805,8 +842,9 @@ export const hearingsService = {
     const reason = (input.note ?? '').trim().slice(0, 500);
     return sql.begin(async (tx) => {
       const [c] = await tx<Array<{ id: string }>>`
-        select id from cases
-        where id::text = ${caseId} and firm_id = ${firmId}::uuid and deleted_at is null
+        select c.id from cases c
+        where c.id::text = ${caseId} and c.firm_id = ${firmId}::uuid and c.deleted_at is null
+          and ${caseVisible(tx, 'c')}
       `;
       if (!c) throw Object.assign(new Error('Case not found'), { status: 404 });
 

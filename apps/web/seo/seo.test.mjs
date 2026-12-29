@@ -6,7 +6,8 @@ import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { PAGES, V5, PRICING_LIVE, buildPages, offerFor } from './pages.mjs';
-import { OLD_ORIGIN, ORIGIN, WHY, render404, renderLlms, renderOldSitemap, renderPage, renderSitemap, schemaFor } from './render.mjs';
+import { OLD_ORIGIN, ORIGIN, WHY, render404, renderLlms, renderOldSitemap, renderPage, renderShell, renderSitemap, schemaFor } from './render.mjs';
+import { SHELLS } from './shells.mjs';
 
 const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 const published = PAGES.filter((p) => !p.draft);
@@ -871,5 +872,48 @@ describe('page indexing fixes 2026-12-29', () => {
     expect(locs).not.toContain(`${OLD_ORIGIN}/second-appeal-section-100-cpc`); // published after the move
     expect(read('public/robots.txt')).not.toContain('sitemap-old-domain');
     expect(renderSitemap(published, '2026-12-17')).not.toContain(OLD_ORIGIN);
+  });
+});
+
+describe('site audit fixes 2026-12-29', () => {
+  const page = (slug) => published.find((p) => p.slug === slug);
+  it('the React homepage links the libraries, every Act index and the old-to-new tables', () => {
+    const landing = read('src/views/LandingView.tsx');
+    const must = published.filter((p) => p.listAct || p.slug.endsWith('-section-table') || ['legal-guides', 'legal-formats'].includes(p.slug));
+    expect(must.length).toBe(9);
+    for (const p of must) expect(landing).toContain(`href: '/${p.slug}'`);
+  });
+  it('old-to-new tables link each new section to its page, and only to live pages', () => {
+    const live = new Set(published.map((p) => p.slug));
+    for (const [slug, act, some] of [['ipc-to-bns-section-table', 'bns', 303], ['crpc-to-bnss-section-table', 'bnss', 173], ['evidence-act-to-bsa-section-table', 'bsa', 4]]) {
+      const html = renderPage(page(slug), published);
+      const found = [...html.matchAll(/href="\/(section-\d+-\w+)"/g)].map((m) => m[1]);
+      expect(found, slug).toContain(`section-${some}-${act}`);
+      expect(new Set(found).size, slug).toBeGreaterThan(40);
+      for (const f of found) expect(live.has(f), f).toBe(true);
+      const plain = (h) => h.replace(/<[^>]+>/g, '');
+      expect(plain(html)).toContain(plain(page(slug).body.match(/<table>[\s\S]*?<\/table>/)[0])); // same words
+    }
+  });
+  it('section pages do not repeat the answer as a question or point to a table that lacks the number', () => {
+    for (const p of published.filter((x) => x.kind === 'section')) {
+      expect(p.body, p.slug).not.toContain('Not shown');
+      for (const f of p.faq) expect(f.q, p.slug).not.toMatch(/^What is Section \d+ of the/);
+    }
+  });
+  it('policy pages get their own title and canonical, and no homepage text', () => {
+    const index = read('index.html');
+    const app = read('src/App.tsx');
+    for (const s of SHELLS) {
+      const html = renderShell(index, s);
+      expect(html).toContain(`<link rel="canonical" href="${ORIGIN}/${s.path}" />`);
+      expect(html).toContain(`<title>${s.title}</title>`);
+      expect(html.match(/<h1/g).length).toBe(1);
+      expect(html).not.toContain('href="/legal-notice-drafting"');
+      expect(html).toContain('src="/src/main.tsx"'); // still the app
+      expect(app).toContain(`path="/${s.path}"`);
+      expect(nginx).toMatch(new RegExp(`location ~ \\^/\\([^)]*\\b${s.path}\\b[^)]*\\)\\$ \\{[^}]*/shell/\\$1\\.html /index\\.html`));
+    }
+    expect(nginx.indexOf('/shell/$1.html')).toBeLessThan(nginx.indexOf('^/(app|admin'));
   });
 });

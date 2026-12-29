@@ -1,4 +1,5 @@
 import { db } from '../db/client';
+import { caseVisible } from './case-access';
 import { BadRequestError, ForbiddenError, NotFoundError, UnprocessableEntityError } from '../lib/errors';
 
 // =============================================================================
@@ -68,6 +69,7 @@ export const assignmentsService = {
       where ca.case_id = ${caseId}::uuid
         and ca.role_on_case = 'lead'
         and c.firm_id = ${firmId}::uuid
+        and ${caseVisible(sql, 'c')}
       limit 1
     `;
     return row ?? null;
@@ -90,7 +92,9 @@ export const assignmentsService = {
     if (!sql) throw new UnprocessableEntityError('Database not configured');
 
     const [matter] = await sql<Array<{ id: string }>>`
-      select id from cases where id = ${caseId}::uuid and firm_id = ${firmId}::uuid limit 1
+      select c.id from cases c
+      where c.id = ${caseId}::uuid and c.firm_id = ${firmId}::uuid and ${caseVisible(sql, 'c')}
+      limit 1
     `;
     if (!matter) throw new NotFoundError('Matter not found');
 
@@ -125,6 +129,7 @@ export const assignmentsService = {
       join cases c on c.id = h.case_id
       join users u on u.id = h.assigned_to_user_id
       where h.id = ${hearingId}::uuid and c.firm_id = ${firmId}::uuid
+        and ${caseVisible(sql, 'c')}
       limit 1
     `;
     return row ?? null;
@@ -150,6 +155,7 @@ export const assignmentsService = {
       from hearings h
       join cases c on c.id = h.case_id
       where h.id = ${hearingId}::uuid and c.firm_id = ${firmId}::uuid
+        and ${caseVisible(sql, 'c')}
       limit 1
     `;
     if (!hearing) throw new NotFoundError('Hearing not found');

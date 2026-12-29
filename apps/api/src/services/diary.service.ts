@@ -2,6 +2,11 @@ import type { DiaryEntry } from '@lexdraft/types';
 import type { TransactionSql } from 'postgres';
 import { db } from '../db/client';
 import { addHearingOnDate, advanceCaseNextHearing, syncCaseNextHearing } from './hearings.service';
+import { caseVisible, linkedRowVisible } from './case-access';
+
+// 0144: an entry whose case (by id, else by case name) is hidden from the
+// signed-in user is left out of the list and is "not found" by id.
+const VIS = { caseIdCol: 'd.case_id', labelCol: 'd.case_label', firmCol: 'd.firm_id' };
 
 interface ListRow {
   id: string;
@@ -80,8 +85,9 @@ type Tx = TransactionSql<{}>;
 /** The case id when it is a live case in this firm; else a 404. */
 async function liveCaseId(tx: Tx, firmId: string, caseId: string): Promise<string> {
   const [hit] = await tx<Array<{ id: string }>>`
-    select id from cases
-    where id::text = ${caseId} and firm_id = ${firmId}::uuid and deleted_at is null
+    select c.id from cases c
+    where c.id::text = ${caseId} and c.firm_id = ${firmId}::uuid and c.deleted_at is null
+      and ${caseVisible(tx, 'c')}
     limit 1
   `;
   if (!hit) throw Object.assign(new Error('That case was not found or has been deleted'), { status: 404 });
@@ -144,6 +150,7 @@ export const diaryService = {
              (select c.id from cases c where c.id = d.case_id and c.deleted_at is null) as case_id
       from diary_entries d
       where firm_id = ${firmId}::uuid
+        and ${linkedRowVisible(sql, VIS)}
       order by entry_date asc, entry_time asc
     `;
     return rows.map(fromListRow);
@@ -160,6 +167,7 @@ export const diaryService = {
              attachment_base64, (select c.id from cases c where c.id = d.case_id and c.deleted_at is null) as case_id
       from diary_entries d
       where id = ${id}::uuid and firm_id = ${firmId}::uuid
+        and ${linkedRowVisible(sql, VIS)}
       limit 1
     `;
     if (!rows[0]) return null;
@@ -217,7 +225,8 @@ export const diaryService = {
     const row = await sql.begin(async (tx) => {
       const [before] = await tx<Array<{ case_id: string | null; next_hearing_date: string | null }>>`
         select case_id, to_char(next_hearing_date, 'YYYY-MM-DD') as next_hearing_date
-        from diary_entries where id = ${id}::uuid and firm_id = ${firmId}::uuid
+        from diary_entries d where id = ${id}::uuid and firm_id = ${firmId}::uuid
+          and ${linkedRowVisible(tx, VIS)}
         for update
       `;
       if (!before) return undefined;
@@ -264,7 +273,8 @@ export const diaryService = {
     if (!sql) return false;
     return sql.begin(async (tx) => {
       const owned = await tx`
-        select 1 from diary_entries where id = ${id}::uuid and firm_id = ${firmId}::uuid
+        select 1 from diary_entries d where id = ${id}::uuid and firm_id = ${firmId}::uuid
+          and ${linkedRowVisible(tx, VIS)}
       `;
       if (owned.length === 0) return false;
       // A hearing this entry made, still to come and untouched, goes with it.

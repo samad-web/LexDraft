@@ -38,6 +38,8 @@ import { db } from '../db/client';
 import { env } from '../env';
 import { logger } from '../logger';
 import { auditService } from './audit.service';
+import { caseIdVisible, caseVisible } from './case-access';
+import { HttpError } from '../lib/errors';
 import { aiUsageService } from './ai-usage.service';
 import { type NormalizedUsage } from '../lib/llm-usage';
 import { claudeStream } from '../lib/anthropic-client';
@@ -295,10 +297,12 @@ export const matterChatService = {
     if (!sql) throw new Error('Database not configured.');
     // Verify the case is in the firm — otherwise a client could spawn a
     // thread against a foreign matter id.
+    // 0144: and the caller may see it (404 either way, never 403).
     const [c] = await sql<{ id: string }[]>`
-      select id from cases where id = ${input.caseId}::uuid and firm_id = ${input.firmId}::uuid limit 1
+      select c.id from cases c where c.id = ${input.caseId}::uuid and c.firm_id = ${input.firmId}::uuid
+        and ${caseVisible(sql, 'c')} limit 1
     `;
-    if (!c) throw new Error('Case not found in this firm.');
+    if (!c) throw new HttpError(404, 'Case not found in this firm.');
 
     const [row] = await sql<ThreadRow[]>`
       insert into matter_chat_threads (firm_id, case_id, user_id, title)
@@ -313,11 +317,12 @@ export const matterChatService = {
     const sql = db();
     if (!sql) return [];
     const rows = await sql<ThreadRow[]>`
-      select * from matter_chat_threads
-      where firm_id = ${input.firmId}::uuid
-        and case_id = ${input.caseId}::uuid
-        and user_id = ${input.userId}::uuid
-      order by last_message_at desc
+      select t.* from matter_chat_threads t
+      where t.firm_id = ${input.firmId}::uuid
+        and t.case_id = ${input.caseId}::uuid
+        and t.user_id = ${input.userId}::uuid
+        and ${caseIdVisible(sql, 't.case_id')}
+      order by t.last_message_at desc
     `;
     return rows.map(toThread);
   },
@@ -327,8 +332,9 @@ export const matterChatService = {
     if (!sql) return [];
     // Gate by (thread.user_id = caller). Threads aren't shared in v1.
     const [t] = await sql<ThreadRow[]>`
-      select * from matter_chat_threads
-      where id = ${input.threadId}::uuid and firm_id = ${input.firmId}::uuid and user_id = ${input.userId}::uuid
+      select t.* from matter_chat_threads t
+      where t.id = ${input.threadId}::uuid and t.firm_id = ${input.firmId}::uuid and t.user_id = ${input.userId}::uuid
+        and ${caseIdVisible(sql, 't.case_id')}
       limit 1
     `;
     if (!t) return [];
@@ -373,10 +379,11 @@ export const matterChatService = {
     }
 
     const [t] = await sql<ThreadRow[]>`
-      select * from matter_chat_threads
-      where id = ${input.threadId}::uuid
-        and firm_id = ${input.firmId}::uuid
-        and user_id = ${input.userId}::uuid
+      select t.* from matter_chat_threads t
+      where t.id = ${input.threadId}::uuid
+        and t.firm_id = ${input.firmId}::uuid
+        and t.user_id = ${input.userId}::uuid
+        and ${caseIdVisible(sql, 't.case_id')}
       limit 1
     `;
     if (!t) {

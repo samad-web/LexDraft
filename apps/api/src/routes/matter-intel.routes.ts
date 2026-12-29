@@ -10,6 +10,7 @@ import { requireFeature } from '../services/permissions.service';
 import { logger } from '../logger';
 import { SUPPORTED_NOTE_MIME_TYPES } from '../lib/text-extraction';
 import { storageUsageService } from '../services/storage-usage.service';
+import { caseHiddenFromViewer } from '../services/documents.service';
 
 // =============================================================================
 // /api/matter-intel — document ingestion + structured summary + matter brief.
@@ -59,6 +60,22 @@ const FinalizeUploadInput = z.object({
 });
 
 export const matterIntelRouter: Router = Router();
+
+// 0144: a case hidden from the caller (private, or "own cases only") answers
+// 404 on every /:caseId route, as if it didn't exist. Unknown ids carry on to
+// the handlers unchanged.
+matterIntelRouter.param('caseId', async (req, res, next, caseId: string) => {
+  try {
+    const firmId = await firmIdForUser(req.user?.id);
+    if (await caseHiddenFromViewer(firmId, caseId)) {
+      res.status(404).json({ error: 'Case not found' });
+      return;
+    }
+    next();
+  } catch (err) {
+    next(err);
+  }
+});
 
 // ---------------------------------------------------------------------------
 // List + read

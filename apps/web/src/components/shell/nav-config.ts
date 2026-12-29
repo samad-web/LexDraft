@@ -21,6 +21,8 @@ export interface NavItem {
   tabs?: NavTab[];
   /** Shown with a SOON badge; its page says "Coming soon" (owner, 2026-11-18). */
   comingSoon?: boolean;
+  /** Always show SOON badge regardless of user flag (V2 preview features). */
+  alwaysSoon?: boolean;
 }
 
 export interface NavGroup {
@@ -151,7 +153,7 @@ export const NAV_GROUPS: NavGroup[] = [
       // picker that lets the advocate pick a matter; the picker then deep-
       // links to /app/matter-intel/:caseId. The picker is also where the
       // user is bounced after sign-out / direct URL hits.
-      { id: 'matter-intel',   label: 'Matter Intelligence', icon: 'sparkle', badge: 'AI', to: '/app/matter-intel',   requiresFeature: 'matter.intelligence', comingSoon: true },
+      { id: 'matter-intel',   label: 'Matter Intelligence', icon: 'sparkle', badge: 'AI', to: '/app/matter-intel',   requiresFeature: 'matter.intelligence', comingSoon: true, alwaysSoon: true },
       { id: 'title-reports',  label: 'Title Reports',       icon: 'map',     badge: 'AI', to: '/app/title-reports',  requiresFeature: 'title_report.use', comingSoon: true },
       { id: 'mock-arguments', label: 'Mock Arguments',      icon: 'gavel',   badge: 'AI', to: '/app/mock-arguments', requiresFeature: 'mock_arguments.use', comingSoon: true },
     ],
@@ -248,6 +250,7 @@ export function visibleNavGroups(granted: readonly string[], plan?: UserPlan | n
       if (!can(item.requiresFeature)) return [];
       if (item.id === 'firm') return [{ ...item, label: overviewLabel(plan) }];
       if (noTeam && item.id === 'team-chat') return [];
+      if (item.alwaysSoon) return [{ ...item, badge: 'SOON' }];
       if (item.comingSoon && opts.comingSoon) return [{ ...item, badge: 'SOON' }];
       if (!item.tabs) return [item];
       const tabs = item.tabs.filter((t) => can(t.requiresFeature)).map(named);

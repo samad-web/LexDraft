@@ -9,6 +9,12 @@
  * client disconnecting / the gateway timing out mid-request (before the model
  * finishes, and while the response is being sent).
  *
+ * Background drafts (2026-12-29): a full draft whose client leaves keeps
+ * generating, is saved to My drafts, charged once as delivered and the
+ * advocate notified. The AI failing, saving failing or the time limit: nothing
+ * saved, nothing charged. An explicit Stop is not continued (the words sent
+ * are charged). At most 2 per user; the rest are dropped as before.
+ *
  * The sleeps keep database work strictly one at a time (the test Postgres is a
  * single PGlite session) and let the server notice a hang-up before the stubbed
  * model "finishes".
@@ -20,8 +26,13 @@ const ai = vi.hoisted(() => ({
   generate: null as null | (() => Promise<{ text: string }>),
   stream: null as null | (() => AsyncGenerator<string>),
   pipeline: null as null | (() => Promise<unknown>),
+  auto: null as null | (() => Promise<unknown>),
   complete: null as null | (() => Promise<{ text: string; tokensIn: number; tokensOut: number }>),
   finished: 0,
+  /** Makes saving a draft fail (background save failure path). */
+  saveFails: false,
+  /** Pushes sent to the advocate's phone / browser. */
+  pushes: [] as Array<{ userId: string; title: string; view?: string }>,
 }));
 
 // The test Postgres (PGlite) runs one session: background queries that overlap
@@ -39,6 +50,24 @@ vi.mock('../../services/ai-usage.service', async (orig) => {
   const real = await orig<{ aiUsageService: object }>();
   return { ...real, aiUsageService: { ...real.aiUsageService, recordAsync: () => undefined } };
 });
+vi.mock('../../services/drafts.service', async (orig) => {
+  const real = await orig<{ draftsService: { create: (...a: unknown[]) => Promise<unknown> } }>();
+  return {
+    ...real,
+    draftsService: {
+      ...real.draftsService,
+      create: async (...a: unknown[]) => {
+        if (ai.saveFails) throw new Error('database unavailable');
+        return real.draftsService.create(...a);
+      },
+    },
+  };
+});
+vi.mock('../../services/push.service', () => ({
+  pushService: {
+    sendToUser: async (userId: string, msg: { title: string; view?: string }) => { ai.pushes.push({ userId, title: msg.title, view: msg.view }); return 1; },
+  },
+}));
 vi.mock('../../services/drafting.service', async (orig) => {
   const real = await orig<{ draftingService: object }>();
   return {
@@ -47,6 +76,26 @@ vi.mock('../../services/drafting.service', async (orig) => {
       ...real.draftingService,
       generate: async () => { try { return await ai.generate!(); } finally { ai.finished++; } },
       generateStream: async function* () { try { yield* ai.stream!(); } finally { ai.finished++; } },
+    },
+  };
+});
+vi.mock('../../services/draft-agent.service', async (orig) => {
+  const real = await orig<{ draftAgentService: object }>();
+  return {
+    ...real,
+    draftAgentService: {
+      ...real.draftAgentService,
+      run: async function* () { try { yield* ai.stream!(); } finally { ai.finished++; } },
+    },
+  };
+});
+vi.mock('../../services/draft-auto.service', async (orig) => {
+  const real = await orig<{ draftAutoService: object }>();
+  return {
+    ...real,
+    draftAutoService: {
+      ...real.draftAutoService,
+      run: async () => { try { return await ai.auto!(); } finally { ai.finished++; } },
     },
   };
 });
@@ -76,7 +125,9 @@ import { seedFirm, seedUser } from '../../__tests__/integration-fixtures';
 import { draftingRouter } from '../drafting.routes';
 import { creditService } from '../../services/credit.service';
 import { draftMeterService } from '../../services/draft-meter.service';
+import { backgroundDraftLimits, backgroundDrafts } from '../../services/background-draft.service';
 import type { ClientWatch } from '../../lib/client-watch';
+import crypto from 'node:crypto';
 
 function gate<T>(): Gate<T> {
   let resolve!: (v: T) => void; let reject!: (e: unknown) => void;
@@ -114,7 +165,8 @@ beforeEach(async () => {
     renews_at = now() + interval '20 days' where id = ${firmId}::uuid`;
   await creditService.balance(firmId);
   await sql`update credit_grants set remaining = 50 where firm_id = ${firmId}::uuid and source = 'plan'`;
-  ai.generate = null; ai.stream = null; ai.pipeline = null; ai.complete = null; ai.finished = 0;
+  ai.generate = null; ai.stream = null; ai.pipeline = null; ai.auto = null; ai.complete = null; ai.finished = 0;
+  ai.saveFails = false; ai.pushes = [];
 });
 
 const balance = async () => (await creditService.balance(firmId)).balance;
@@ -122,6 +174,22 @@ const balance = async () => (await creditService.balance(firmId)).balance;
 async function netCharged(): Promise<number> {
   const [r] = await getIntegrationSql()<{ n: string }[]>`select coalesce(sum(credits), 0) as n from credit_ledger where firm_id = ${firmId}::uuid`;
   return Number(r!.n);
+}
+/** The advocate's saved drafts. */
+async function savedDrafts(): Promise<Array<{ id: string; title: string; doc_type: string; body_text: string; matter: string; language: string }>> {
+  return getIntegrationSql()<Array<{ id: string; title: string; doc_type: string; body_text: string; matter: string; language: string }>>`
+    select id, title, doc_type, body_text, matter, language::text as language from drafts where user_id = ${userId}::uuid order by created_at`;
+}
+async function notices(): Promise<Array<{ title: string; body: string; view: string; dedupe_key: string }>> {
+  return getIntegrationSql()<Array<{ title: string; body: string; view: string; dedupe_key: string }>>`
+    select title, body, view, dedupe_key from notifications where user_id = ${userId}::uuid order by created_at`;
+}
+/** Nothing saved, nothing charged, nobody told. */
+async function expectDropped(): Promise<void> {
+  expect(await savedDrafts()).toHaveLength(0);
+  expect(await notices()).toHaveLength(0);
+  expect(await netCharged()).toBe(0);
+  expect(await balance()).toBe(50);
 }
 async function spends(): Promise<number> {
   const [r] = await getIntegrationSql()<{ n: number }[]>`select count(*)::int as n from credit_ledger where firm_id = ${firmId}::uuid and kind = 'spend'`;
@@ -133,6 +201,10 @@ async function handlerDone(n = 1): Promise<void> {
   await sleep(400);
 }
 
+async function get(path: string): Promise<{ status: number; text: string }> {
+  const res = await fetch(`${base}${path}`);
+  return { status: res.status, text: await res.text() };
+}
 async function post(path: string, body: unknown): Promise<{ status: number; text: string }> {
   const res = await fetch(`${base}${path}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
   const out = { status: res.status, text: await res.text() };
@@ -187,15 +259,132 @@ describe('POST /drafting/generate', () => {
     expect(await balance()).toBe(50);
   });
 
-  it('the client hangs up (or the gateway times out) before the model finishes: the late draft is not charged', async () => {
+  it('the client hangs up before the model finishes: the draft finishes in the background, is saved, charged once and the advocate told', async () => {
     const g = gate<{ text: string }>();
     ai.generate = () => g.promise;
     await postThenHangUp('/drafting/generate', GEN, 150);
     await sleep(300);
+    expect(backgroundDrafts.running(userId)).toBe(1);
     g.resolve({ text: LONG }); // the model finishes after the client has gone
     await handlerDone();
-    expect(await netCharged()).toBe(0);
-    expect(await balance()).toBe(50);
+    const drafts = await savedDrafts();
+    expect(drafts).toHaveLength(1);
+    expect(drafts[0]!.title).toBe('Legal notice, finished while you were away');
+    expect(drafts[0]!.doc_type).toBe('Legal notice');
+    expect(drafts[0]!.body_text).toBe(LONG);
+    expect(await spends()).toBe(1);
+    expect(await netCharged()).toBe(3); // same word price as a delivered draft
+    expect(await balance()).toBe(47);
+    const n = await notices();
+    expect(n).toHaveLength(1);
+    expect(n[0]!.title).toBe('Your draft is ready');
+    expect(n[0]!.body).toBe('Your Legal notice draft finished while you were away. Open it.');
+    expect(n[0]!.view).toBe(`draft?draft=${drafts[0]!.id}`);
+    expect(ai.pushes).toEqual([{ userId, title: 'Your draft is ready', view: `draft?draft=${drafts[0]!.id}` }]);
+    expect(backgroundDrafts.running(userId)).toBe(0);
+    // The drafting page's "finished while you were away" prompt.
+    const away = JSON.parse((await get('/drafting/away')).text) as { items: Array<{ draftId: string; docType: string }> };
+    expect(away.items).toEqual([expect.objectContaining({ draftId: drafts[0]!.id, docType: 'Legal notice' })]);
+    await getIntegrationSql()`update notifications set read_at = now() where user_id = ${userId}::uuid`;
+    expect(JSON.parse((await get('/drafting/away')).text).items).toEqual([]);
+  });
+
+  it('a background draft is filed to the case the request named', async () => {
+    const sql = getIntegrationSql();
+    const [c] = await sql<{ id: string }[]>`insert into cases (firm_id, cnr, title, court, stage, client, status, type)
+      values (${firmId}::uuid, ${`CNR-BG-${Math.random().toString(36).slice(2, 8)}`}, 'Kumar v State', 'Madras HC', 'Filing', 'Client', 'Active', 'Civil') returning id`;
+    const g = gate<{ text: string }>();
+    ai.generate = () => g.promise;
+    await postThenHangUp('/drafting/generate', { ...GEN, caseId: c!.id, includeNotes: false }, 200);
+    await sleep(300);
+    g.resolve({ text: LONG });
+    await handlerDone();
+    const drafts = await savedDrafts();
+    expect(drafts).toHaveLength(1);
+    expect(drafts[0]!.matter).toBe('Kumar v State');
+    expect(await netCharged()).toBe(3);
+  });
+
+  it('the client hangs up, then the AI call fails: nothing saved, nothing charged', async () => {
+    const g = gate<{ text: string }>();
+    ai.generate = () => g.promise;
+    await postThenHangUp('/drafting/generate', GEN, 150);
+    await sleep(300);
+    g.reject(new Error('provider 529 overloaded'));
+    await handlerDone();
+    await expectDropped();
+    expect(backgroundDrafts.running(userId)).toBe(0);
+  });
+
+  it('the client hangs up, then the model returns nothing: nothing saved, nothing charged', async () => {
+    const g = gate<{ text: string }>();
+    ai.generate = () => g.promise;
+    await postThenHangUp('/drafting/generate', GEN, 150);
+    await sleep(300);
+    g.resolve({ text: '  ' });
+    await handlerDone();
+    await expectDropped();
+  });
+
+  it('the client hangs up, then saving the draft fails: not charged, nobody told', async () => {
+    const g = gate<{ text: string }>();
+    ai.generate = () => g.promise;
+    await postThenHangUp('/drafting/generate', GEN, 150);
+    await sleep(300);
+    ai.saveFails = true;
+    g.resolve({ text: LONG });
+    await handlerDone();
+    await expectDropped();
+    expect(await spends()).toBe(0);
+    expect(ai.pushes).toEqual([]);
+  });
+
+  it('at most 2 background drafts per user: a third disconnect is dropped as before (not charged)', async () => {
+    const gates = [gate<{ text: string }>(), gate<{ text: string }>(), gate<{ text: string }>()];
+    let i = 0;
+    ai.generate = () => gates[i++]!.promise;
+    for (let k = 0; k < 3; k++) {
+      await postThenHangUp('/drafting/generate', GEN, 150);
+      await sleep(300);
+    }
+    expect(backgroundDrafts.running(userId)).toBe(2);
+    for (let k = 0; k < 3; k++) {
+      gates[k]!.resolve({ text: LONG });
+      await handlerDone(k + 1);
+    }
+    expect(await savedDrafts()).toHaveLength(2);
+    expect(await notices()).toHaveLength(2);
+    expect(await netCharged()).toBe(6); // the third (no slot) is not charged
+    expect(backgroundDrafts.running(userId)).toBe(0);
+  });
+
+  it('the time limit: a background draft still running after it is dropped and not charged', async () => {
+    const before = backgroundDraftLimits.timeLimitMs;
+    backgroundDraftLimits.timeLimitMs = 600;
+    try {
+      const g = gate<{ text: string }>();
+      ai.generate = () => g.promise;
+      await postThenHangUp('/drafting/generate', GEN, 150);
+      await sleep(300);
+      expect(backgroundDrafts.running(userId)).toBe(1);
+      await sleep(600); // past the limit
+      expect(backgroundDrafts.running(userId)).toBe(0); // the slot is free again
+      g.resolve({ text: LONG }); // the model finishing late changes nothing
+      await handlerDone();
+      await expectDropped();
+    } finally {
+      backgroundDraftLimits.timeLimitMs = before;
+    }
+  });
+
+  it('control: a delivered draft is not also saved in the background or notified', async () => {
+    ai.generate = async () => ({ text: LONG });
+    const r = await post('/drafting/generate', GEN);
+    expect(r.status).toBe(200);
+    expect(JSON.parse(r.text).text).toBe(LONG);
+    expect(await savedDrafts()).toHaveLength(0);
+    expect(await notices()).toHaveLength(0);
+    expect(await netCharged()).toBe(3);
   });
 });
 
@@ -207,27 +396,134 @@ describe('POST /drafting/generate/stream', () => {
     expect(await netCharged()).toBe(3);
   });
 
-  it('the client hangs up mid-stream: only the words already sent are charged, not the rest', async () => {
+  it('the client hangs up mid-stream: the rest is generated in the background, the whole draft saved and charged once', async () => {
     const g = gate<void>();
     ai.stream = async function* () { yield LONG.slice(0, 3000); await g.promise; yield LONG.slice(3000); };
     await postThenHangUp('/drafting/generate/stream', GEN, 200);
     await sleep(300);
     g.resolve();
     await handlerDone();
-    const charged = await netCharged();
-    expect(charged).toBeGreaterThan(0); // reading part of a draft and leaving is not free
-    expect(charged).toBeLessThan(3); // the part never sent is not charged
+    const drafts = await savedDrafts();
+    expect(drafts).toHaveLength(1);
+    expect(drafts[0]!.body_text).toBe(LONG);
+    expect(drafts[0]!.title).toBe('Legal notice, finished while you were away');
+    expect(await spends()).toBe(1);
+    expect(await netCharged()).toBe(3);
+    expect(await notices()).toHaveLength(1);
   });
 
-  it('the client hangs up before any text was sent: nothing is charged', async () => {
+  it('the agent stream: a disconnect also finishes in the background', async () => {
     const g = gate<void>();
-    ai.stream = async function* () { await g.promise; yield LONG; };
+    ai.stream = async function* () { yield LONG.slice(0, 3000); await g.promise; yield LONG.slice(3000); };
+    await postThenHangUp('/drafting/agent/stream', GEN, 200);
+    await sleep(300);
+    g.resolve();
+    await handlerDone();
+    expect((await savedDrafts()).map((d) => d.body_text)).toEqual([LONG]);
+    expect(await netCharged()).toBe(3);
+  });
+
+  it('the client hangs up before any text was sent, then the model fails: nothing saved, nothing charged', async () => {
+    const g = gate<void>();
+    ai.stream = async function* () { await g.promise; throw new Error('stream reset'); };
     await postThenHangUp('/drafting/generate/stream', GEN, 200);
     await sleep(300);
     g.resolve();
     await handlerDone();
-    expect(await netCharged()).toBe(0);
-    expect(await balance()).toBe(50);
+    await expectDropped();
+  });
+
+  it('the client hangs up mid-stream, then the model fails: nothing saved, nothing charged', async () => {
+    const g = gate<void>();
+    ai.stream = async function* () { yield LONG.slice(0, 3000); await g.promise; throw new Error('stream reset'); };
+    await postThenHangUp('/drafting/generate/stream', GEN, 200);
+    await sleep(300);
+    g.resolve();
+    await handlerDone();
+    await expectDropped();
+  });
+
+  it('Stop (an explicit cancel) is not continued: charged only for the words already sent', async () => {
+    const g = gate<void>();
+    ai.stream = async function* () { yield LONG.slice(0, 3000); await g.promise; yield LONG.slice(3000); };
+    const runId = crypto.randomUUID();
+    const hangUp = postThenHangUp('/drafting/generate/stream', { ...GEN, runId }, 500);
+    await sleep(250);
+    // The web Stop button: cancel first, then drop the connection.
+    expect(JSON.parse((await post('/drafting/cancel', { runId })).text)).toEqual({ cancelled: true });
+    await hangUp;
+    await sleep(300);
+    g.resolve();
+    await handlerDone();
+    expect(await savedDrafts()).toHaveLength(0);
+    expect(await notices()).toHaveLength(0);
+    const charged = await netCharged();
+    expect(charged).toBeGreaterThan(0); // the words sent are paid for
+    expect(charged).toBeLessThan(3); // the rest is never generated or charged
+    expect(backgroundDrafts.running(userId)).toBe(0);
+  });
+
+  it('Stop while still connected: the stream ends with "cancelled", no "done"', async () => {
+    const g = gate<void>();
+    ai.stream = async function* () { yield LONG.slice(0, 3000); await g.promise; yield LONG.slice(3000); };
+    const runId = crypto.randomUUID();
+    const res = await fetch(`${base}/drafting/generate/stream`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...GEN, runId }) });
+    const reader = res.body!.getReader();
+    const first = new TextDecoder().decode((await reader.read()).value);
+    expect(first).toContain('event: delta');
+    await sleep(150);
+    expect(JSON.parse((await post('/drafting/cancel', { runId })).text)).toEqual({ cancelled: true });
+    let rest = '';
+    for (;;) { const { value, done } = await reader.read(); if (done) break; rest += new TextDecoder().decode(value); }
+    expect(rest).toContain('event: cancelled');
+    expect(rest).not.toContain('event: done');
+    g.resolve();
+    await sleep(300);
+    const charged = await netCharged();
+    expect(charged).toBeGreaterThan(0);
+    expect(charged).toBeLessThan(3);
+    expect(await savedDrafts()).toHaveLength(0);
+  });
+
+  it('a cancel for an unknown run, or someone else\'s, does nothing', async () => {
+    expect(JSON.parse((await post('/drafting/cancel', { runId: crypto.randomUUID() })).text)).toEqual({ cancelled: false });
+    expect((await post('/drafting/cancel', { runId: 'not-a-uuid' })).status).toBe(400);
+  });
+
+  it('a disconnect with both background slots taken: the words already sent are charged, as before', async () => {
+    const gates = [gate<void>(), gate<void>(), gate<void>()];
+    let i = 0;
+    ai.stream = async function* () { const g = gates[i++]!; yield LONG.slice(0, 3000); await g.promise; yield LONG.slice(3000); };
+    for (let k = 0; k < 3; k++) {
+      await postThenHangUp('/drafting/generate/stream', GEN, 200);
+      await sleep(300);
+    }
+    expect(backgroundDrafts.running(userId)).toBe(2);
+    for (let k = 0; k < 3; k++) {
+      gates[k]!.resolve();
+      await handlerDone(k + 1);
+    }
+    expect(await savedDrafts()).toHaveLength(2);
+    const charged = await netCharged();
+    expect(charged).toBeGreaterThan(6); // two whole drafts, plus the third's sent words
+    expect(charged).toBeLessThan(9);
+  });
+
+  it('the time limit on a background stream: dropped, not charged (not even the words sent)', async () => {
+    const before = backgroundDraftLimits.timeLimitMs;
+    backgroundDraftLimits.timeLimitMs = 700;
+    try {
+      const g = gate<void>();
+      ai.stream = async function* () { yield LONG.slice(0, 3000); await g.promise; yield LONG.slice(3000); };
+      await postThenHangUp('/drafting/generate/stream', GEN, 200);
+      await sleep(900);
+      expect(backgroundDrafts.running(userId)).toBe(0);
+      g.resolve();
+      await handlerDone();
+      await expectDropped();
+    } finally {
+      backgroundDraftLimits.timeLimitMs = before;
+    }
   });
 
   it('the model failing mid-stream charges nothing', async () => {
@@ -246,20 +542,70 @@ describe('POST /drafting/pipeline', () => {
     expect(await netCharged()).toBe(3);
   });
 
-  it('the client hangs up before the pipeline finishes: not charged', async () => {
+  it('the client hangs up before the pipeline finishes: saved in the background with its headings, charged once', async () => {
     const g = gate<unknown>();
     ai.pipeline = () => g.promise;
     await postThenHangUp('/drafting/pipeline', PIPE, 150);
     await sleep(300);
     g.resolve({ draft: { facts: LONG }, blocked: false });
     await handlerDone();
-    expect(await netCharged()).toBe(0);
+    const drafts = await savedDrafts();
+    expect(drafts).toHaveLength(1);
+    expect(drafts[0]!.title).toBe('Bail application, finished while you were away');
+    expect(drafts[0]!.body_text).toBe(`FACTS\n\n${LONG}`);
+    expect(await netCharged()).toBe(3);
+    expect(await notices()).toHaveLength(1);
+  });
+
+  it('the client hangs up and the audit blocks the pipeline draft: not saved, not charged', async () => {
+    const g = gate<unknown>();
+    ai.pipeline = () => g.promise;
+    await postThenHangUp('/drafting/pipeline', PIPE, 150);
+    await sleep(300);
+    g.resolve({ draft: { facts: LONG }, blocked: true });
+    await handlerDone();
+    await expectDropped();
   });
 
   it('a pipeline that produced no text (the orchestrator swallowed an AI failure) charges nothing', async () => {
     ai.pipeline = async () => ({ draft: { facts: '' }, blocked: true });
     await post('/drafting/pipeline', PIPE);
     expect(await spends()).toBe(0);
+  });
+});
+
+describe('POST /drafting/auto', () => {
+  const TRIAGE = { docType: 'Anticipatory bail application', forum: 'Sessions Court', confidence: 'high', reasoning: '', alternatives: [] };
+
+  it('control: a delivered auto draft is charged, not saved', async () => {
+    ai.auto = async () => ({ triage: TRIAGE, pipeline: { draft: { facts: LONG }, blocked: false } });
+    const r = await post('/drafting/auto', { brief: 'facts' });
+    expect(r.status).toBe(200);
+    expect(await netCharged()).toBe(3);
+    expect(await savedDrafts()).toHaveLength(0);
+  });
+
+  it('the client hangs up: saved under the detected document type, charged once', async () => {
+    const g = gate<unknown>();
+    ai.auto = () => g.promise;
+    await postThenHangUp('/drafting/auto', { brief: 'facts' }, 150);
+    await sleep(300);
+    g.resolve({ triage: TRIAGE, pipeline: { draft: { facts: LONG }, blocked: false } });
+    await handlerDone();
+    const drafts = await savedDrafts();
+    expect(drafts.map((d) => d.title)).toEqual(['Anticipatory bail application, finished while you were away']);
+    expect(await netCharged()).toBe(3);
+    expect((await notices())[0]!.body).toBe('Your Anticipatory bail application draft finished while you were away. Open it.');
+  });
+
+  it('the client hangs up and triage asks to confirm the document: nothing saved, nothing charged', async () => {
+    const g = gate<unknown>();
+    ai.auto = () => g.promise;
+    await postThenHangUp('/drafting/auto', { brief: 'facts' }, 150);
+    await sleep(300);
+    g.resolve({ triage: TRIAGE, pipeline: null, needsConfirmation: true });
+    await handlerDone();
+    await expectDropped();
   });
 });
 

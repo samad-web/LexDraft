@@ -6,6 +6,7 @@ import * as live from './efiling-live.service';
 import type { MyCase, PortalList, PortalListKey } from './efiling-live.service';
 import { canTransition, efilingFilingsService, recordFilingEvent } from './efiling-filings.service';
 import { firmIdForUser } from './tenant';
+import { canSeeCase, caseVisible } from './case-access';
 
 // =============================================================================
 // efiling-portal-sync.service
@@ -402,30 +403,34 @@ async function loadFiling(sql: Sql, firmId: string, where: { efilingNo: string }
 }
 
 /** The matter for a portal filing without a DifAi filing: by CNR, or a filing already holding that CNR. */
-async function findCase(sql: Sql, firmId: string, p: PortalFiling): Promise<{ id: string; title: string } | null> {
+async function findCase(sql: Sql, firmId: string, p: PortalFiling, userId: string): Promise<{ id: string; title: string } | null> {
   if (!p.cnr) return null;
+  // 0144: only matters the advocate may see.
   const [c] = await sql<Array<{ id: string; title: string }>>`
-    select id, title from cases
-    where firm_id = ${firmId}::uuid and deleted_at is null and upper(trim(cnr)) = ${p.cnr}
+    select c.id, c.title from cases c
+    where c.firm_id = ${firmId}::uuid and c.deleted_at is null and upper(trim(c.cnr)) = ${p.cnr}
+      and ${caseVisible(sql, 'c', userId)}
     limit 1
   `;
   if (c) return c;
   const [f] = await sql<Array<{ id: string; title: string }>>`
     select c.id, c.title from efiling_filings f join cases c on c.id = f.case_id and c.deleted_at is null
     where f.firm_id = ${firmId}::uuid and upper(f.cnr) = ${p.cnr}
+      and ${caseVisible(sql, 'c', userId)}
     limit 1
   `;
   return f ?? null;
 }
 
 /** DifAi matters that look like this filing (party names, case number), for the advocate to pick. */
-async function candidatesFor(sql: Sql, firmId: string, p: PortalFiling): Promise<Array<{ caseId: string; title: string; cnr: string | null }>> {
+async function candidatesFor(sql: Sql, firmId: string, p: PortalFiling, userId: string): Promise<Array<{ caseId: string; title: string; cnr: string | null }>> {
   const words = (s: string | null) => clean(s).split(' ').filter((w) => w.length >= 3).slice(0, 2).join(' ');
   const patterns = [words(p.petitioner), words(p.respondent), clean(p.caseNo)].filter((x) => x.length >= 3).map((x) => `%${x.replace(/[%_\\]/g, '')}%`);
   if (!patterns.length) return [];
   const rows = await sql<Array<{ id: string; title: string; cnr: string | null }>>`
     select c.id, c.title, c.cnr from cases c
     where c.firm_id = ${firmId}::uuid and c.deleted_at is null
+      and ${caseVisible(sql, 'c', userId)}
       and (c.title ilike any(${sql.array(patterns)}::text[])
         or exists (select 1 from case_parties cp where cp.case_id = c.id and cp.party_name ilike any(${sql.array(patterns)}::text[])))
     order by c.updated_at desc nulls last
@@ -689,11 +694,16 @@ async function applyOne(ctx: ApplyCtx, p: PortalFiling, linkTo?: string): Promis
   const { sql, firmId } = ctx;
   const item = itemOf(p);
   let f = await loadFiling(sql, firmId, { efilingNo: p.efilingNo });
+  // 0144: a DifAi filing on a matter hidden from this advocate is left alone
+  // and shows nothing of that matter.
+  if (f && !(await canSeeCase(f.case_id, firmId, ctx.userId))) {
+    return { item, created: false, changed: false };
+  }
   let created = false;
   if (!f) {
-    const c = linkTo ? { id: linkTo } : await findCase(sql, firmId, p);
+    const c = linkTo ? { id: linkTo } : await findCase(sql, firmId, p, ctx.userId);
     if (!c) {
-      item.candidates = await candidatesFor(sql, firmId, p);
+      item.candidates = await candidatesFor(sql, firmId, p, ctx.userId);
       return { item, created: false, changed: false };
     }
     const id = await createFiling(ctx, c.id, p);
@@ -816,7 +826,8 @@ export async function linkPortalFiling(
   let caseId: string;
   if ('caseId' in target) {
     const [c] = await sql<Array<{ id: string }>>`
-      select id from cases where id::text = ${target.caseId} and firm_id = ${firmId}::uuid and deleted_at is null`;
+      select c.id from cases c where c.id::text = ${target.caseId} and c.firm_id = ${firmId}::uuid and c.deleted_at is null
+        and ${caseVisible(sql, 'c', userId)}`;
     if (!c) throw new EcourtsHttpError(404, 'Matter not found.');
     caseId = c.id;
   } else {

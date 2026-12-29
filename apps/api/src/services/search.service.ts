@@ -2,6 +2,8 @@ import type { SearchResults } from '@lexdraft/types';
 import { db } from '../db/client';
 import { firmIdForUser } from './tenant';
 import { resolveFeatures } from './permissions.service';
+import { caseVisible, linkedRowVisible } from './case-access';
+import { draftReadable } from './drafts.service';
 
 // =============================================================================
 // search.service - the Ctrl+K quick search. Read-only, firm-scoped, and each
@@ -45,6 +47,7 @@ export const searchService = {
                      limit 1) as party
             from cases c
             where c.firm_id = ${firmId}::uuid and c.deleted_at is null
+              and ${caseVisible(sql, 'c', userId)}
               and (c.title ilike ${like} or c.cnr ilike ${like} or c.client ilike ${like}
                    or exists (select 1 from case_parties p
                                where p.case_id = c.id and p.party_name ilike ${like}))
@@ -66,19 +69,30 @@ export const searchService = {
             order by (name ilike ${prefix}) desc, updated_at desc
             limit ${PER_KIND}`
         : Promise.resolve([]),
-      // Drafts are personal: only the caller's own.
+      // review item 11: the caller's own drafts, and drafts filed to a case
+      // they can see (read-only unless they may edit them: opened from the case).
       can('drafting.ai') || can('drafting.basic')
-        ? sql<Array<{ id: string; title: string; doc_type: string }>>`
-            select id, title, doc_type from drafts
-            where firm_id = ${firmId}::uuid and user_id = ${userId}::uuid and title ilike ${like}
-            order by updated_at desc
+        ? sql<Array<{ id: string; title: string; doc_type: string; mine: boolean; can_edit: boolean; case_id: string | null }>>`
+            select d.id, d.title, d.doc_type, (d.user_id = ${userId}::uuid) as mine,
+                   coalesce(d.user_id = ${userId}::uuid or (select user_is_case_admin(${userId}::uuid)), false) as can_edit,
+                   (select c.id from cases c
+                     where c.firm_id = d.firm_id and c.deleted_at is null
+                       and nullif(trim(d.matter), '') is not null
+                       and lower(trim(c.title)) = lower(trim(d.matter))
+                       and ${caseVisible(sql, 'c', userId)}
+                     order by c.updated_at desc limit 1) as case_id
+            from drafts d
+            where d.firm_id = ${firmId}::uuid and d.title ilike ${like}
+              and ${draftReadable(sql, userId)}
+            order by (d.user_id = ${userId}::uuid) desc, d.updated_at desc
             limit ${PER_KIND}`
         : Promise.resolve([]),
       can('shared.documents')
         ? sql<Array<{ id: string; name: string; case_id: string | null; case_label: string }>>`
-            select id, name, case_id, case_label from documents
-            where firm_id = ${firmId}::uuid and deleted_at is null and name ilike ${like}
-            order by updated_at desc
+            select d.id, d.name, d.case_id, d.case_label from documents d
+            where d.firm_id = ${firmId}::uuid and d.deleted_at is null and d.name ilike ${like}
+              and ${linkedRowVisible(sql, { caseIdCol: 'd.case_id', labelCol: 'd.case_label', firmCol: 'd.firm_id' }, userId)}
+            order by d.updated_at desc
             limit ${PER_KIND}`
         : Promise.resolve([]),
     ]);
@@ -91,7 +105,10 @@ export const searchService = {
       })),
       clients: clients.map((c) => ({ id: c.id, name: c.name, type: c.type })),
       leads: leads.map((l) => ({ id: l.id, name: l.name, stage: l.stage })),
-      drafts: drafts.map((d) => ({ id: d.id, title: d.title, docType: d.doc_type })),
+      drafts: drafts.map((d) => ({
+        id: d.id, title: d.title, docType: d.doc_type,
+        ...(d.mine === false ? { readOnly: !d.can_edit, caseId: d.case_id } : {}),
+      })),
       documents: documents.map((d) => ({ id: d.id, name: d.name, caseId: d.case_id, caseLabel: d.case_label })),
     };
   },

@@ -1,26 +1,24 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
 import { Skeleton } from '@lexdraft/ui';
-import { useUIStore } from '@/store/ui';
-import { LEAD_VIEWS, errorText, salesApi, useSalesMeta, useSalesMutation, useTasks } from '../../sales-queries';
-import { fmtDateTime } from '../../sales/describe';
+import { errorText, useSalesMeta, useTasks } from '../../sales-queries';
 import { SalesHeader } from '../../sales/SalesHeader';
+import { TaskItem } from './LeadPanel';
 
-// Open follow-up tasks: made by automations, flows or by hand.
+// Open follow-up tasks: made by automations, flows (Manual steps) or by hand.
 
 export default function SalesTasksView() {
   const [mine, setMine] = useState(false);
   const [showDone, setShowDone] = useState(false);
   const tasks = useTasks(mine, showDone);
   const meta = useSalesMeta();
-  const showToast = useUIStore((s) => s.showToast);
-  const toggle = useSalesMutation((b: { id: string; done: boolean }) => salesApi.setTaskDone(b.id, b.done), LEAD_VIEWS);
-  const now = Date.now();
+  const all = tasks.data ?? [];
+  const manual = all.filter((t) => t.kind === 'MANUAL_MESSAGE' && !t.done);
+  const other = all.filter((t) => !manual.includes(t));
   const who = (id: string | null) => (id ? meta.data?.team.find((m) => m.id === id)?.name ?? 'Someone' : 'Nobody');
 
   return (
     <div className="col" style={{ gap: 20 }}>
-      <SalesHeader title="Tasks" intro="Calls and follow-ups to do. Tick a task when it is done."
+      <SalesHeader title="Tasks" intro="Calls, follow-ups and WhatsApp messages to send by hand. Tick a task when it is done."
         actions={<>
           <label style={{ fontSize: 13, display: 'flex', gap: 6, alignItems: 'center' }}>
             <input type="checkbox" checked={mine} onChange={(e) => setMine(e.target.checked)} /> Mine only
@@ -36,25 +34,24 @@ export default function SalesTasksView() {
       ) : (tasks.data ?? []).length === 0 ? (
         <p className="muted body-sm">Nothing to do right now.</p>
       ) : (
-        <ul className="card" style={{ listStyle: 'none', margin: 0, padding: 0 }}>
-          {tasks.data!.map((t) => {
-            const late = !t.done && new Date(t.dueAt).getTime() < now;
-            return (
-              <li key={t.id} style={{ display: 'flex', gap: 12, alignItems: 'center', padding: '10px 14px', borderBottom: '1px solid var(--border-subtle)' }}>
-                <input type="checkbox" aria-label={`Done: ${t.title}`} checked={t.done}
-                  onChange={(e) => toggle.mutate({ id: t.id, done: e.target.checked }, { onError: (err) => showToast({ type: 'vermillion', text: errorText(err, 'Couldn’t save') }) })} />
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ fontSize: 14, textDecoration: t.done ? 'line-through' : undefined }}>{t.title}</div>
-                  <div className="muted" style={{ fontSize: 12 }}>
-                    {late ? <strong style={{ color: 'var(--text-primary)' }}>Late · </strong> : null}
-                    Due {fmtDateTime(t.dueAt)}{t.priority === 'HIGH' ? ' · high priority' : ''} · {who(t.assignedToId)}
-                  </div>
-                </div>
-                {t.leadId && <Link className="btn btn-ghost btn-sm" to={`/admin/sales?lead=${t.leadId}`}>{t.leadName ?? 'Open lead'}</Link>}
-              </li>
-            );
-          })}
-        </ul>
+        <>
+          {manual.length > 0 && (
+            <section className="card" style={{ padding: '6px 14px' }} aria-label="Messages to send by hand">
+              <h2 style={{ fontSize: 14, fontWeight: 600, margin: '8px 0 0' }}>Send by hand ({manual.length})</h2>
+              <p className="muted" style={{ fontSize: 12, margin: '2px 0 0' }}>A flow’s Manual step: open WhatsApp, send the message from your phone, then mark it sent. The flow carries on.</p>
+              <ul style={{ listStyle: 'none', margin: 0, padding: 0 }}>
+                {manual.map((t) => <TaskItem key={t.id} task={t} assignee={who(t.assignedToId)} leadLink />)}
+              </ul>
+            </section>
+          )}
+          {other.length > 0 && (
+            <section className="card" style={{ padding: '6px 14px' }} aria-label="Tasks">
+              <ul style={{ listStyle: 'none', margin: 0, padding: 0 }}>
+                {other.map((t) => <TaskItem key={t.id} task={t} assignee={who(t.assignedToId)} leadLink />)}
+              </ul>
+            </section>
+          )}
+        </>
       )}
     </div>
   );

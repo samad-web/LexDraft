@@ -2,9 +2,10 @@
  * Lead rows and the small queries every sales module needs (sales-pipeline.md).
  * Kept apart so the pipeline, engine and flows modules don't import each other for this.
  */
-import type { SalesAccountType, SalesLead, SalesLeadCard, SalesSource, SalesStage, SalesTemperature } from '@lexdraft/types';
+import type { CameFrom, SalesAccountType, SalesLead, SalesLeadCard, SalesSource, SalesStage, SalesTemperature } from '@lexdraft/types';
 import { db } from '../../db/client';
 import { hasMarketingConsent } from '../../lib/sales/consent';
+import { channelOfLead } from '../../lib/sales/follow-up';
 
 export type Sql = NonNullable<ReturnType<typeof db>>;
 
@@ -48,6 +49,8 @@ export interface LeadRow {
   topic?: string | null;
   paused_until?: Date | null;
   student_waitlist_at?: Date | null;
+  /** The linked account's first visit, when the query joins users (findLead, board, lists). */
+  came_from?: CameFrom | null;
 }
 
 const num = (v: string | number | null) => (v == null ? null : Number(v));
@@ -58,6 +61,7 @@ export function toCard(r: LeadRow): SalesLeadCard {
     id: r.id, code: r.code, name: r.name, city: r.city, stage: r.stage, temperature: r.temperature,
     source: r.source, accountType: r.account_type, value: num(r.value), assignedToId: r.assigned_to_id,
     nextFollowUpAt: iso(r.next_follow_up_at), lastContactAt: iso(r.last_contact_at),
+    channel: channelOfLead(r.came_from, r.source),
   };
 }
 
@@ -128,7 +132,7 @@ export async function conditionContextFor(r: LeadRow, extra: Record<string, unkn
 export async function findLead(id: string): Promise<LeadRow | null> {
   const sql = db();
   if (!sql) return null;
-  const [r] = await sql<LeadRow[]>`select * from crm_leads where id = ${id}::uuid`;
+  const [r] = await sql<LeadRow[]>`select l.*, u.came_from from crm_leads l left join users u on u.id = l.user_id where l.id = ${id}::uuid`;
   return r ?? null;
 }
 

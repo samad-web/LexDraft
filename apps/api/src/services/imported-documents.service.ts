@@ -11,6 +11,7 @@ import { db } from '../db/client';
 import { extractText } from '../lib/text-extraction';
 import { convertDocToDocx, convertToPdf } from './document-render.service';
 import { documentsService } from './documents.service';
+import { caseVisible } from './case-access';
 import { draftsService } from './drafts.service';
 import { engineClient, type EngineBlock } from './engine-client.service';
 import { storage } from './storage.service';
@@ -108,10 +109,15 @@ export async function assertMatter(matter: string, firmId: string | null): Promi
   if (!m || m === NO_CASE) return '';
   const sql = db();
   if (!sql) return m;
-  const rows = await sql<Array<{ one: number }>>`
-    select 1 as one from cases where firm_id = ${firmId}::uuid and title = ${m} limit 1
+  // 0144: a case the caller can't see is "not found" (a title shared with a
+  // hidden live case is refused too: the filed copy would vanish from them).
+  const rows = await sql<Array<{ visible: boolean; live: boolean }>>`
+    select ${caseVisible(sql, 'c')} as visible, (c.deleted_at is null) as live
+    from cases c where c.firm_id = ${firmId}::uuid and c.title = ${m}
   `;
-  if (!rows.length) throw new ImportError('case_not_found', 404);
+  if (!rows.some((r) => r.visible) || rows.some((r) => !r.visible && r.live)) {
+    throw new ImportError('case_not_found', 404);
+  }
   return m;
 }
 
@@ -179,6 +185,8 @@ export const importedDocumentsService = {
   async saveEditedFile(draftId: string, paragraphs: string[], ctx: Ctx): Promise<DocumentRecord> {
     const draft = await draftsService.get(draftId, { userId: ctx.userId });
     if (!draft) throw new ImportError('draft_not_found', 404);
+    // review item 11: a teammate's draft filed to a shared case is read-only.
+    if (draft.canEdit === false) throw new ImportError('draft_read_only', 403);
     if (!draft.sourceDocumentId && !draft.editedDocumentId) throw new ImportError('not_imported', 409);
     const lines = paragraphs.filter((p) => p.trim());
     if (!lines.length) throw new ImportError('empty');
@@ -204,12 +212,15 @@ export const importedDocumentsService = {
 
   /** Option A: an independent copy (draft + its original + its edited file) in
    *  another case. Nothing is shared with the source, so editing one never
-   *  changes the other. Rolls back the files it made if a later step fails. */
-  async copyToMatter(draftId: string, matterIn: string, ctx: Ctx): Promise<SavedDraft> {
-    const matter = await assertMatter(matterIn, ctx.firmId);
-    if (!matter) throw new ImportError('case_required');
+   *  changes the other. Rolls back the files it made if a later step fails.
+   *  review item 11 "Make a copy": any draft the caller can read (a teammate's
+   *  filed to a case they see) is copied into a draft of their own; with no
+   *  `matterIn` it stays in the same case. No model call, so no AI credits. */
+  async copyToMatter(draftId: string, matterIn: string | undefined, ctx: Ctx): Promise<SavedDraft> {
     const draft = await draftsService.get(draftId, { userId: ctx.userId });
     if (!draft) throw new ImportError('draft_not_found', 404);
+    const matter = await assertMatter(matterIn ?? draft.matter ?? '', ctx.firmId);
+    if (!matter) throw new ImportError('case_required');
     const made: string[] = [];
     const copyDoc = async (id: string | null | undefined, name?: string, parent?: string): Promise<string | undefined> => {
       if (!id) return undefined;
@@ -245,6 +256,10 @@ export const importedDocumentsService = {
    *  original moves too only when it was unfiled — an original that lives in
    *  another case's file stays there. */
   async moveToMatter(draftId: string, matterIn: string, ctx: Ctx): Promise<SavedDraft> {
+    // review item 11: 404 when the caller can't see it, 403 when it is read-only to them.
+    const access = await draftsService.access(draftId, { userId: ctx.userId });
+    if (access === 'none') throw new ImportError('draft_not_found', 404);
+    if (access === 'read') throw new ImportError('draft_read_only', 403);
     const matter = await assertMatter(matterIn, ctx.firmId);
     const moved = await draftsService.setMatter(draftId, matter, { userId: ctx.userId });
     if (!moved) throw new ImportError('draft_not_found', 404);

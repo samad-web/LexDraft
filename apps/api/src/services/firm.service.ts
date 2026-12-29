@@ -10,6 +10,7 @@ import type {
 import { db } from '../db/client';
 import { SEED_ALERTS } from '../data/seed';
 import { hearingsService } from './hearings.service';
+import { caseIdVisible, caseVisible } from './case-access';
 
 /**
  * Firm overview = aggregate of cases, invoices, clients, users, hearings,
@@ -171,33 +172,37 @@ export const firmService = {
     ] = await Promise.all([
       sql<FirmRow[]>`select id, name, seats from firms where id = ${firmId} limit 1`,
       sql<IntRow[]>`select count(*)::int as n from users where firm_id = ${firmId}`,
-      sql<IntRow[]>`select count(*)::int as n from cases where firm_id = ${firmId} and kind = 'matter' and deleted_at is null`,
-      sql<IntRow[]>`select count(*)::int as n from cases where firm_id = ${firmId} and kind = 'matter' and deleted_at is null and status = 'Active'`,
+      sql<IntRow[]>`select count(*)::int as n from cases c where c.firm_id = ${firmId} and c.kind = 'matter' and c.deleted_at is null and ${caseVisible(sql, 'c')}`,
+      sql<IntRow[]>`select count(*)::int as n from cases c where c.firm_id = ${firmId} and c.kind = 'matter' and c.deleted_at is null and c.status = 'Active' and ${caseVisible(sql, 'c')}`,
       sql<IntRow[]>`select count(*)::int as n from clients where firm_id = ${firmId} and status = 'active'`,
       sql<SumRow[]>`
         select coalesce(sum(amount_inr), 0)::bigint as total
-        from invoices
-        where firm_id = ${firmId}
-          and issued_date between ${fy.startCurrent} and ${fy.endCurrent}
+        from invoices i
+        where i.firm_id = ${firmId}
+          and i.issued_date between ${fy.startCurrent} and ${fy.endCurrent}
+          and ${caseIdVisible(sql, 'i.case_id')}
       `,
       sql<SumRow[]>`
         select coalesce(sum(amount_inr), 0)::bigint as total
-        from invoices
-        where firm_id = ${firmId}
-          and issued_date between ${fy.startPrior} and ${fy.endPrior}
+        from invoices i
+        where i.firm_id = ${firmId}
+          and i.issued_date between ${fy.startPrior} and ${fy.endPrior}
+          and ${caseIdVisible(sql, 'i.case_id')}
       `,
       sql<CaseStageRow[]>`
-        select stage, count(*)::int as n
-        from cases
-        where firm_id = ${firmId} and kind = 'matter' and deleted_at is null
-        group by stage
+        select c.stage, count(*)::int as n
+        from cases c
+        where c.firm_id = ${firmId} and c.kind = 'matter' and c.deleted_at is null
+          and ${caseVisible(sql, 'c')}
+        group by c.stage
         order by n desc
       `,
       sql<CaseTypeRow[]>`
-        select type, count(*)::int as n
-        from cases
-        where firm_id = ${firmId} and kind = 'matter' and deleted_at is null
-        group by type
+        select c.type, count(*)::int as n
+        from cases c
+        where c.firm_id = ${firmId} and c.kind = 'matter' and c.deleted_at is null
+          and ${caseVisible(sql, 'c')}
+        group by c.type
         order by n desc
       `,
       sql<UserRow[]>`
@@ -217,6 +222,7 @@ export const firmService = {
           and c.kind = 'matter'
           and c.deleted_at is null
           and c.status in ('Active', 'Pending')
+          and ${caseVisible(sql, 'c')}
         group by ca.user_id
       `,
       // Revenue per practice_area for the current FY. Falls back to NULL
@@ -237,26 +243,30 @@ export const firmService = {
          and c.deleted_at is null
         where i.firm_id = ${firmId}
           and i.issued_date between ${fy.startCurrent} and ${fy.endCurrent}
+          and ${caseIdVisible(sql, 'i.case_id')}
         group by c.practice_area
       `,
       sql<ClientAggRow[]>`
         select i.client,
                coalesce(sum(i.amount_inr), 0)::bigint as total,
                (select count(*)::int from cases c
-                  where c.firm_id = ${firmId} and c.client = i.client and c.deleted_at is null) as matters,
+                  where c.firm_id = ${firmId} and c.client = i.client and c.deleted_at is null
+                    and ${caseVisible(sql, 'c')}) as matters,
                max(i.issued_date)::text as last_issued
         from invoices i
         where i.firm_id = ${firmId}
+          and ${caseIdVisible(sql, 'i.case_id')}
         group by i.client
         order by total desc
         limit 6
       `,
       sql<MonthRow[]>`
-        select to_char(date_trunc('month', issued_date), 'YYYY-MM') as ym,
-               coalesce(sum(amount_inr), 0)::bigint as total
-        from invoices
-        where firm_id = ${firmId}
-          and issued_date >= (current_date - interval '11 months')
+        select to_char(date_trunc('month', i.issued_date), 'YYYY-MM') as ym,
+               coalesce(sum(i.amount_inr), 0)::bigint as total
+        from invoices i
+        where i.firm_id = ${firmId}
+          and i.issued_date >= (current_date - interval '11 months')
+          and ${caseIdVisible(sql, 'i.case_id')}
         group by 1
         order by 1
       `,

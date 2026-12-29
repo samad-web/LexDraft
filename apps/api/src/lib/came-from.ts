@@ -2,6 +2,9 @@ import type { CameFrom } from '@lexdraft/types';
 
 const UTM_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content'] as const;
 const HOST = /^[a-z0-9.-]{1,253}$/;
+const ID = /^[A-Za-z0-9_-]{1,40}$/;
+/** Visitor / session ids made by the web client (lib/track.ts): 8-64 url-safe characters. */
+export const VID = /^[A-Za-z0-9_-]{8,64}$/;
 
 function text(v: unknown, max: number): string | undefined {
   if (typeof v !== 'string') return undefined;
@@ -25,5 +28,23 @@ export function cleanCameFrom(raw: unknown): CameFrom | null {
     const v = text(r[k], 100);
     if (v) out[k] = v;
   }
+  // Booleans only: the click ids themselves are never kept (admin-analytics.md).
+  if (r.fbclid === true) out.fbclid = true;
+  if (r.gclid === true) out.gclid = true;
+  const refCode = text(r.refCode, 40);
+  if (refCode && ID.test(refCode)) out.refCode = refCode;
+  // Analytics visitor id: links the sign-up to its visits.
+  if (typeof r.vid === 'string' && VID.test(r.vid)) out.vid = r.vid;
   return Object.keys(out).length ? out : null;
+}
+
+/** users.came_from / demo_requests.came_from as read back. Sign-ups before
+ *  migration 0142 were stored as a JSON *string* inside the jsonb (double
+ *  encoded); 0142 repairs them, and this reads either shape. */
+export function storedCameFrom(v: unknown): CameFrom | null {
+  let x = v;
+  if (typeof x === 'string') {
+    try { x = JSON.parse(x); } catch { return null; }
+  }
+  return x && typeof x === 'object' && !Array.isArray(x) ? (x as CameFrom) : null;
 }

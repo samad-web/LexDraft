@@ -77,11 +77,15 @@ import { caseloadHealthRouter } from './caseload-health.routes';
 import { exportsRouter } from './exports.routes';
 import { adminErrorsRouter } from './admin-errors.routes';
 import { adminSalesRouter } from './admin-sales.routes';
+import { adminAnalyticsRouter } from './admin-analytics.routes';
+import { adminBillingRouter } from './admin-billing.routes';
+import { adminComplimentaryRouter } from './admin-complimentary.routes';
+import { adminCommandRouter } from './admin-command.routes';
 import { surveyRouter } from './survey.routes';
 import { surveyDraftRouter } from './survey-draft.routes';
 import { calendarFeedLimiter, shareOpenLimiter, signUpLimiter, surveyDraftLimiter } from '../middleware/rateLimit';
 import { publicShareRouter, shareLinksRouter } from './share-links.routes';
-import { requireAuth, requireSuperadmin, optionalAuth } from '../middleware/auth';
+import { requireAuth, requireSuperadmin } from '../middleware/auth';
 import { requireActivePlan } from '../middleware/requireActivePlan';
 
 export const apiRouter: Router = Router();
@@ -233,6 +237,11 @@ apiRouter.use('/diary-assistant', requireAuth, requireActivePlan, diaryAssistant
 apiRouter.use('/archive',     requireAuth, requireActivePlan, archiveRouter);
 apiRouter.use('/physical-documents', requireAuth, requireActivePlan, physicalDocumentsRouter);
 apiRouter.use('/analytics',   requireAuth, requireActivePlan, analyticsRouter);
+// Two-step login. Mounted BEFORE `/me`: `/me` runs requireAuth on every
+// path under it, which refused the anonymous sign-in step
+// (POST /me/mfa/verify-challenge, the client has a challengeId but no token
+// yet). The router applies requireAuth itself to everything else.
+apiRouter.use('/me/mfa', meMfaRouter);
 apiRouter.use('/me/bar-verification', requireAuth, barVerificationRouter);
 apiRouter.use('/me',          requireAuth, meRouter);
 // Plan & billing (Razorpay). Mixed: the webhook, pay page, callback and renew-checkout are
@@ -243,12 +252,6 @@ apiRouter.use('/onboarding', requireAuth, onboardingRouter);
 // In-app notification feed. requireAuth but NOT requireActivePlan — a user
 // with a lapsed plan should still be able to read and clear their bell.
 apiRouter.use('/notifications', requireAuth, notificationsRouter);
-// MFA - `optionalAuth` instead of `requireAuth` because the
-// `verify-challenge` endpoint is the post-password handshake step where the
-// client has a challengeId but no bearer yet. Every other handler in this
-// router enforces `req.user` itself and throws UnauthorizedError when
-// missing, so an attacker can't reach enrolment endpoints unauthenticated.
-apiRouter.use('/me/mfa',      optionalAuth, meMfaRouter);
 apiRouter.use('/me/dpdp',     requireAuth,  meDpdpRouter);
 
 // Sweep B features - statute reference, calculators, conflict + coverage,
@@ -269,3 +272,11 @@ apiRouter.use('/admin', requireAuth, requireSuperadmin, adminRouter);
 apiRouter.use('/admin/errors', requireAuth, requireSuperadmin, adminErrorsRouter);
 // Sales pipeline, automations and WhatsApp flows (sales-pipeline.md).
 apiRouter.use('/admin/sales', requireAuth, requireSuperadmin, adminSalesRouter);
+// Traffic channels, sign-ups by source, active users, live now (admin-analytics.md).
+apiRouter.use('/admin/analytics', requireAuth, requireSuperadmin, adminAnalyticsRouter);
+// Billing ledger + one firm's billing timeline (razorpay-billing.md).
+apiRouter.use('/admin/billing/ledger', requireAuth, requireSuperadmin, adminBillingRouter);
+// Free (complimentary) accounts (complimentary-accounts.md).
+apiRouter.use('/admin/complimentary', requireAuth, requireSuperadmin, adminComplimentaryRouter);
+// Overview "needs attention" list + lead counts (admin-command-center.md).
+apiRouter.use('/admin/command-center', requireAuth, requireSuperadmin, adminCommandRouter);

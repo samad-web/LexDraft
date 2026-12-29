@@ -13,6 +13,7 @@ import { documentsService } from './documents.service';
 import { draftsService } from './drafts.service';
 import { assertMatter, detectKind, fileOf, ImportError, NO_CASE } from './imported-documents.service';
 import { storage } from './storage.service';
+import { linkedRowVisible } from './case-access';
 import { tasksService } from './tasks.service';
 import { notificationsStore as notificationsService } from './notifications.service';
 import { appendBlankPage, blankPdf, imageKind, imageToPdf, mergePdfs } from './review-pages';
@@ -205,6 +206,12 @@ function toDto(r: Row, viewer: string) {
 }
 export type ReviewDto = ReturnType<typeof toDto>;
 
+/** 0144: a review (aliased `r`) filed under a case title hidden from the viewer
+ *  is hidden too (document_reviews link to a case only by case_label). */
+function reviewVisible(sql: NonNullable<ReturnType<typeof db>>) {
+  return linkedRowVisible(sql, { caseIdCol: null, labelCol: 'r.case_label', firmCol: 'r.firm_id' });
+}
+
 function sqlOrThrow() {
   const sql = db();
   if (!sql) throw new ReviewError('database_required', 503);
@@ -239,7 +246,8 @@ async function load(id: string, ctx: Ctx): Promise<Row> {
   const rows = await sql<Row[]>`
     select r.*, d.updated_at as draft_updated_at, u.name as author_name
     from document_reviews r left join drafts d on d.id = r.draft_id left join users u on u.id = r.user_id
-    where r.id::text = ${id} and r.firm_id = ${ctx.firmId}::uuid limit 1`;
+    where r.id::text = ${id} and r.firm_id = ${ctx.firmId}::uuid
+      and ${reviewVisible(sql)} limit 1`;
   if (!rows[0]) throw new ReviewError('review_not_found', 404);
   return rows[0];
 }
@@ -327,6 +335,7 @@ export const reviewsService = {
       select r.*, d.updated_at as draft_updated_at
       from document_reviews r left join drafts d on d.id = r.draft_id
       where r.firm_id = ${ctx.firmId}::uuid ${filter.draftId ? sql`and r.draft_id::text = ${filter.draftId}` : sql``}
+        and ${reviewVisible(sql)}
       order by r.updated_at desc limit 50`;
     return rows.map((r) => toDto(r, ctx.userId));
   },

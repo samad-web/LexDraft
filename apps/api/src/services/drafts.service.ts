@@ -1,7 +1,25 @@
 import type { SavedDraft, SaveDraftRequest } from '@lexdraft/types';
 import { db } from '../db/client';
 import { aiQuotaService } from './ai-quota.service';
+import { caseVisible, linkedRowVisible } from './case-access';
 import { logger } from '../logger';
+
+/*
+ * Who sees a saved draft (review item 11, owner decision 2026-12-29):
+ *
+ *   - The author always sees and edits their own drafts.
+ *   - A draft FILED TO A CASE (drafts.matter names a live case of the firm) is
+ *     also visible to every member of the firm who can see that case. Who can
+ *     see a case is case-access.ts (0144: private cases, "own cases only"),
+ *     never a second rule here. Teammates get it read-only; they change it by
+ *     "Make a copy" (POST /drafts/:id/copy), which makes their own draft.
+ *   - Editing, renaming, deleting and re-filing stay with the author plus the
+ *     firm's case admins (user_is_case_admin, the `matter.private` holders)
+ *     who can see the case, so never an admin on a private case they are not on.
+ *   - A draft that names no case stays private to its author.
+ *
+ * Someone who cannot see the draft gets "not found" everywhere (404), never 403.
+ */
 
 interface Row {
   id: string;
@@ -18,6 +36,11 @@ interface Row {
   edited_document_id?: string | null;
   created_at: string | Date;
   updated_at: string | Date;
+  user_id?: string | null;
+  author_name?: string | null;
+  mine?: boolean | null;
+  can_edit?: boolean | null;
+  word_document_id?: string | null;
 }
 
 function toIso(v: string | Date): string {
@@ -50,6 +73,11 @@ function fromRow(r: Row): SavedDraft {
     editedDocumentId: r.edited_document_id ?? null,
     createdAt: toIso(r.created_at),
     updatedAt: toIso(r.updated_at),
+    ...(r.user_id !== undefined ? { authorId: r.user_id ?? null } : {}),
+    ...(r.author_name !== undefined ? { authorName: r.author_name ?? null } : {}),
+    ...(r.mine != null ? { mine: r.mine } : {}),
+    ...(r.can_edit != null ? { canEdit: r.can_edit } : {}),
+    ...(r.word_document_id !== undefined ? { wordDocumentId: r.word_document_id ?? null } : {}),
   };
 }
 
@@ -61,6 +89,66 @@ interface UserCtx {
   userId: string;
 }
 
+/** What the viewer may do with a draft. */
+export type DraftAccess = 'none' | 'read' | 'edit';
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const isUuid = (v: string | null | undefined): v is string => typeof v === 'string' && UUID_RE.test(v);
+
+type Sql = NonNullable<ReturnType<typeof db>>;
+
+/**
+ * SQL boolean for the draft aliased `d`: it is filed to a case the viewer can
+ * see, in the viewer's own firm. The title must name a live case the viewer
+ * sees (caseVisible) and no live case they can't see (linkedRowVisible, the
+ * same title rule documents and search use), so a title shared by a hidden
+ * case never opens the draft.
+ */
+function sharedWith(sql: Sql, viewer: string) {
+  return sql`(
+    nullif(trim(d.matter), '') is not null
+    and d.firm_id = (select u_v.firm_id from users u_v where u_v.id = ${viewer}::uuid)
+    and exists (select 1 from cases c_d
+                 where c_d.firm_id = d.firm_id and c_d.deleted_at is null
+                   and lower(trim(c_d.title)) = lower(trim(d.matter))
+                   and ${caseVisible(sql, 'c_d', viewer)})
+    and ${linkedRowVisible(sql, { caseIdCol: null, labelCol: 'd.matter', firmCol: 'd.firm_id' }, viewer)}
+  )`;
+}
+
+/** The viewer can read the draft `d`: their own, or shared with them. */
+export function draftReadable(sql: Sql, viewer: string) {
+  return sql`(d.user_id = ${viewer}::uuid or ${sharedWith(sql, viewer)})`;
+}
+
+/** The viewer can change the draft `d`: their own, or a case admin it is shared with. */
+function draftEditable(sql: Sql, viewer: string) {
+  return sql`(d.user_id = ${viewer}::uuid
+    or ((select user_is_case_admin(${viewer}::uuid)) and ${sharedWith(sql, viewer)}))`;
+}
+
+/** The columns every read returns, plus who wrote it and what the viewer may do. */
+function columns(sql: Sql, viewer: string) {
+  return sql`
+    d.id, d.title, d.doc_type, d.language, d.tone, d.fields_json, d.edited_html,
+    d.body_text, d.draft_date, d.matter, d.source_document_id, d.edited_document_id,
+    d.created_at, d.updated_at, d.user_id,
+    (select u_a.name from users u_a where u_a.id = d.user_id) as author_name,
+    coalesce(d.user_id = ${viewer}::uuid, false) as mine,
+    coalesce(d.user_id = ${viewer}::uuid, false)
+      or coalesce((select user_is_case_admin(${viewer}::uuid)), false) as can_edit,
+    coalesce(d.edited_document_id, (
+      select doc.id from documents doc
+       where doc.parent_draft_id = d.id and doc.firm_id = d.firm_id and doc.deleted_at is null
+         and doc.parent_document_id is null and doc.file_mime like '%wordprocessingml%'
+       order by (doc.type = d.doc_type) desc, doc.created_at
+       limit 1)) as word_document_id`;
+}
+
+// RETURNING runs on the updated row (alias `d` from `update drafts d`).
+const RETURNING = `d.id, d.title, d.doc_type, d.language, d.tone, d.fields_json, d.edited_html,
+  d.body_text, d.draft_date, d.matter, d.source_document_id, d.edited_document_id, d.created_at, d.updated_at`;
+
 function deriveTitle(req: SaveDraftRequest): string {
   if (req.title && req.title.trim()) return req.title.trim();
   const first = req.bodyText.split('\n').find((l) => l.trim());
@@ -70,33 +158,71 @@ function deriveTitle(req: SaveDraftRequest): string {
 }
 
 export const draftsService = {
+  /** "My drafts": the viewer's own drafts only. */
   async list(ctx: UserCtx): Promise<SavedDraft[]> {
     const sql = db();
     if (!sql) {
       return Array.from(memory.values()).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
     }
+    if (!isUuid(ctx.userId)) return [];
     const rows = await sql<Row[]>`
-      select id, title, doc_type, language, tone, fields_json, edited_html,
-             body_text, draft_date, matter, source_document_id, edited_document_id, created_at, updated_at
-      from drafts
-      where user_id = ${ctx.userId}
-      order by updated_at desc
+      select ${columns(sql, ctx.userId)}
+      from drafts d
+      where d.user_id = ${ctx.userId}::uuid
+      order by d.updated_at desc
       limit 200
     `;
     return rows.map(fromRow);
   },
 
+  /** The viewer's own drafts plus the drafts filed to cases they can see (the
+   *  Documents list and the case page's file). Newest first. */
+  async listReadable(ctx: UserCtx): Promise<SavedDraft[]> {
+    const sql = db();
+    if (!sql) return this.list(ctx);
+    if (!isUuid(ctx.userId)) return [];
+    const rows = await sql<Row[]>`
+      select ${columns(sql, ctx.userId)}
+      from drafts d
+      where d.user_id = ${ctx.userId}::uuid
+         or (d.firm_id = (select u_f.firm_id from users u_f where u_f.id = ${ctx.userId}::uuid)
+             and d.user_id is distinct from ${ctx.userId}::uuid
+             and ${sharedWith(sql, ctx.userId)})
+      order by d.updated_at desc
+      limit 400
+    `;
+    return rows.map(fromRow);
+  },
+
+  /** A draft the viewer can read (own, or shared with them by its case). */
   async get(id: string, ctx: UserCtx): Promise<SavedDraft | null> {
     const sql = db();
     if (!sql) return memory.get(id) ?? null;
+    if (!isUuid(id) || !isUuid(ctx.userId)) return null;
     const rows = await sql<Row[]>`
-      select id, title, doc_type, language, tone, fields_json, edited_html,
-             body_text, draft_date, matter, source_document_id, edited_document_id, created_at, updated_at
-      from drafts
-      where id = ${id} and user_id = ${ctx.userId}
+      select ${columns(sql, ctx.userId)}
+      from drafts d
+      where d.id = ${id}::uuid and ${draftReadable(sql, ctx.userId)}
       limit 1
     `;
+    // can_edit (see columns) is right here: a readable row that is not the
+    // viewer's own is one shared with them, so a case admin may edit it.
     return rows[0] ? fromRow(rows[0]) : null;
+  },
+
+  /** 'none' (answer 404), 'read' (answer 403 on a change) or 'edit'. */
+  async access(id: string, ctx: UserCtx): Promise<DraftAccess> {
+    const sql = db();
+    if (!sql) return memory.has(id) ? 'edit' : 'none';
+    if (!isUuid(id) || !isUuid(ctx.userId)) return 'none';
+    const rows = await sql<Array<{ editable: boolean }>>`
+      select ${draftEditable(sql, ctx.userId)} as editable
+      from drafts d
+      where d.id = ${id}::uuid and ${draftReadable(sql, ctx.userId)}
+      limit 1
+    `;
+    if (!rows[0]) return 'none';
+    return rows[0].editable ? 'edit' : 'read';
   },
 
   async create(req: SaveDraftRequest, ctx: UserCtx): Promise<SavedDraft> {
@@ -139,6 +265,8 @@ export const draftsService = {
     return fromRow(rows[0]!);
   },
 
+  /** Save the draft's content. Only someone who may edit it (see top);
+   *  null when they can't (the route tells 404 from 403 by `access`). */
   async update(id: string, req: SaveDraftRequest, ctx: UserCtx): Promise<SavedDraft | null> {
     const title = deriveTitle(req);
     const sql = db();
@@ -160,8 +288,9 @@ export const draftsService = {
       memory.set(id, updated);
       return updated;
     }
+    if (!isUuid(id) || !isUuid(ctx.userId)) return null;
     const rows = await sql<Row[]>`
-      update drafts set
+      update drafts d set
         title = ${title},
         doc_type = ${req.docType},
         language = ${req.language},
@@ -170,10 +299,9 @@ export const draftsService = {
         edited_html = ${req.editedHtml},
         body_text = ${req.bodyText},
         draft_date = ${req.draftDate ?? null},
-        matter = coalesce(${req.matter ?? null}::text, matter)
-      where id = ${id} and user_id = ${ctx.userId}
-      returning id, title, doc_type, language, tone, fields_json, edited_html,
-                body_text, draft_date, matter, source_document_id, edited_document_id, created_at, updated_at
+        matter = coalesce(${req.matter ?? null}::text, d.matter)
+      where d.id = ${id}::uuid and ${draftEditable(sql, ctx.userId)}
+      returning ${sql.unsafe(RETURNING)}
     `;
     return rows[0] ? fromRow(rows[0]) : null;
   },
@@ -186,7 +314,9 @@ export const draftsService = {
       if (cur) memory.set(id, { ...cur, editedDocumentId: documentId });
       return;
     }
-    await sql`update drafts set edited_document_id = ${documentId}::uuid where id = ${id} and user_id = ${ctx.userId}`;
+    if (!isUuid(id) || !isUuid(ctx.userId)) return;
+    await sql`update drafts d set edited_document_id = ${documentId}::uuid
+              where d.id = ${id}::uuid and ${draftEditable(sql, ctx.userId)}`;
   },
 
   /** File a draft under another matter ('' = no case). */
@@ -199,10 +329,11 @@ export const draftsService = {
       memory.set(id, next);
       return next;
     }
+    if (!isUuid(id) || !isUuid(ctx.userId)) return null;
     const rows = await sql<Row[]>`
-      update drafts set matter = ${matter} where id = ${id} and user_id = ${ctx.userId}
-      returning id, title, doc_type, language, tone, fields_json, edited_html,
-                body_text, draft_date, matter, source_document_id, edited_document_id, created_at, updated_at
+      update drafts d set matter = ${matter}
+      where d.id = ${id}::uuid and ${draftEditable(sql, ctx.userId)}
+      returning ${sql.unsafe(RETURNING)}
     `;
     return rows[0] ? fromRow(rows[0]) : null;
   },
@@ -210,6 +341,9 @@ export const draftsService = {
   async remove(id: string, ctx: UserCtx): Promise<boolean> {
     const sql = db();
     if (!sql) return memory.delete(id);
+    if (!isUuid(id) || !isUuid(ctx.userId)) return false;
+    // Only someone who may edit it deletes it; anyone else changes nothing.
+    if ((await this.access(id, ctx)) !== 'edit') return false;
     // Tombstone any linked AI-generation rows BEFORE we hard-delete the
     // draft. The on-delete-set-null FK would null out the link if we did it
     // the other way around, leaving us unable to find the rows. The
@@ -221,7 +355,7 @@ export const draftsService = {
       logger.warn({ err, draftId: id }, 'ai-quota tombstone on draft delete failed');
     }
     const rows = await sql<{ id: string }[]>`
-      delete from drafts where id = ${id} and user_id = ${ctx.userId} returning id
+      delete from drafts d where d.id = ${id}::uuid and ${draftEditable(sql, ctx.userId)} returning d.id
     `;
     return rows.length > 0;
   },

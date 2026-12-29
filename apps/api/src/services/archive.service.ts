@@ -1,5 +1,6 @@
 import type { ArchivedMatter } from '@lexdraft/types';
 import { db } from '../db/client';
+import { caseVisible } from './case-access';
 
 interface Row {
   id: string;
@@ -23,12 +24,13 @@ export const archiveService = {
     const sql = db();
     if (!sql) return [];
     const rows = await sql<Row[]>`
-      select id, cnr, title, client, court, outcome, closed_at
-      from cases
-      where firm_id = ${firmId}::uuid
-        and kind = 'matter'
-        and (status = 'Closed' or status = 'Archived')
-      order by closed_at desc nulls last, title asc
+      select c.id, c.cnr, c.title, c.client, c.court, c.outcome, c.closed_at
+      from cases c
+      where c.firm_id = ${firmId}::uuid
+        and c.kind = 'matter'
+        and (c.status = 'Closed' or c.status = 'Archived')
+        and ${caseVisible(sql, 'c')}
+      order by c.closed_at desc nulls last, c.title asc
     `;
     return rows
       .filter((r) => r.outcome !== null)

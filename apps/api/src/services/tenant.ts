@@ -19,6 +19,7 @@
 import { db } from '../db/client';
 import { cacheBroadcaster } from './cache-broadcaster';
 import { dropLiveUserCache } from './live-user.service';
+import { caseVisible } from './case-access';
 
 // 15 seconds. Long enough to amortise the dashboard fan-out (which makes
 // 5-6 firm-scoped queries off one user), short enough that a stale cache
@@ -94,9 +95,13 @@ export async function firmIdForUser(userId: string | undefined): Promise<string 
 export async function caseBelongsToFirm(firmId: string, caseId: string): Promise<boolean> {
   const sql = db();
   if (!sql) return false;
+  if (!isUuid(caseId) || !isUuid(firmId)) return false;
+  // 0144: and the signed-in user may see it (a private case, or "own cases
+  // only"). Callers answer false with 404, so a hidden case is never confirmed.
   const [row] = await sql<{ id: string }[]>`
-    select id from cases
-    where id = ${caseId}::uuid and firm_id = ${firmId}::uuid
+    select c.id from cases c
+    where c.id = ${caseId}::uuid and c.firm_id = ${firmId}::uuid
+      and ${caseVisible(sql, 'c')}
     limit 1
   `;
   return !!row;

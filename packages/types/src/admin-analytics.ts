@@ -129,6 +129,11 @@ export interface AdminAnalyticsOverview {
   devices: AnalyticsBreakdownRow[];
   platforms: AnalyticsBreakdownRow[];
   funnel: AnalyticsFunnelStep[];
+  /** Sign-ups / leads / demos / paid in the period whose source is not known
+   *  (made before came_from existed, manual leads). Counted in the KPIs but in
+   *  no channel row, so channel rows can add up to less than the KPI.
+   *  Optional for older API builds. */
+  unattributed?: { signups: number; leads: number; demos: number; paid: number; revenueInr: number };
 }
 
 export interface AdminLiveUser {
