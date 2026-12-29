@@ -541,11 +541,17 @@ jobs.register('sales.run', async () => {
   const { syncRecentAccounts } = await import('./sales/pipeline.service');
   const { runScheduledAutomations } = await import('./sales/engine');
   const { continueDueRuns } = await import('./sales/flows.engine');
+  const { ensureDefaultsV2 } = await import('./sales/defaults-v2');
+  const { syncTemplateStatuses } = await import('./sales/admin.service');
   await ensureDefaults();
+  await ensureDefaultsV2();
   const synced = await syncRecentAccounts();
   const rules = await runScheduledAutomations();
   const flows = await continueDueRuns();
-  logger.info({ synced, ...rules, ...flows }, 'sales.run complete');
+  // Meta's verdict on submitted templates (whatsapp-nurture-v2.md): at most
+  // every 15 min, alerts the admins once when one is rejected or paused.
+  const templates = await syncTemplateStatuses(15).catch((err) => { logger.warn({ err }, 'sales: template status sync failed'); return null; });
+  logger.info({ synced, ...rules, ...flows, templates }, 'sales.run complete');
 }, { cron: '*/5 * * * *', tz: 'Asia/Kolkata' });
 
 // AI budget alerts to superadmins (admin-ai-spend-guard). Hourly; each threshold
