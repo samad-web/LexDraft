@@ -575,6 +575,13 @@ jobs.register('sales.team', async () => {
   if (Object.values(out).some((n) => n !== 0)) logger.info(out, 'sales.team complete');
 }, { cron: '* * * * *', tz: 'Asia/Kolkata' });
 
+// Sales team morning email (sales-team.md, Phase 2): 08:30 IST Mon-Sat. Once
+// per person per day (sales_morning_sent claim), so a rerun sends only what failed.
+jobs.register('sales.morning', async () => {
+  const { runMorningEmail } = await import('./sales-team/morning');
+  await runMorningEmail();
+}, { cron: '30 8 * * 1-6', tz: 'Asia/Kolkata' });
+
 // AI budget alerts to superadmins (admin-ai-spend-guard). Hourly; each threshold
 // is sent once per month (state in platform_settings), so reruns are harmless.
 jobs.register('ai.budget.check', async () => {
