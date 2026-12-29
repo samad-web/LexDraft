@@ -335,6 +335,13 @@ export interface CameFrom {
   utm_campaign?: string;
   utm_term?: string;
   utm_content?: string;
+  /** The landing URL had fbclid / gclid (the ids themselves are never kept). */
+  fbclid?: boolean;
+  gclid?: boolean;
+  /** ?ref= on a colleague's invite link. */
+  refCode?: string;
+  /** Analytics visitor id (localStorage difai-vid): links the sign-up to its visits (admin-analytics.md). */
+  vid?: string;
 }
 
 export interface DashboardSummary {

@@ -42,6 +42,9 @@ const MAIL = /(^|\.)(mail\.google\.com|outlook\.(live|office)\.com|mail\.yahoo\.
 
 const SOCIAL_SOURCES = /^(ig|insta|instagram|fb|facebook|meta|linkedin|li|twitter|x|youtube|yt|threads|reddit|quora|telegram)$/;
 const SEARCH_SOURCES = /^(google|bing|yahoo|duckduckgo|ddg)$/;
+/** Sources only our Meta ads use (Ads Manager URL parameters: utm_source=meta,
+ *  often with no utm_medium): paid even without a medium. */
+const META_AD_SOURCES = /^(meta|meta_ads|fb_ads|ig_ads|facebook_ads|instagram_ads)$/;
 const PAID_MEDIUM = /^(cpc|ppc|paid|paid_social|paidsocial|paid-social|ads?|cpm|display|sponsored|boost(ed)?)$/;
 
 const norm = (s: string | null | undefined) => (s ?? '').trim().toLowerCase();
@@ -55,6 +58,7 @@ export function classifyChannel(i: ChannelInput): TrafficChannel {
     if (/^(whatsapp|wa|wasi)$/.test(src) || med === 'whatsapp') return 'whatsapp';
     if (med === 'email' || med === 'e-mail' || med === 'newsletter' || src === 'email' || src === 'newsletter') return 'email';
     if (/^(chatgpt|chatgpt\.com|openai|perplexity|gemini|claude|copilot)$/.test(src)) return 'ai_assistant';
+    if (META_AD_SOURCES.test(src) && med !== 'social' && med !== 'organic') return 'paid_social';
     const paid = PAID_MEDIUM.test(med) || !!i.fbclid || !!i.gclid;
     if (SOCIAL_SOURCES.test(src)) return paid ? 'paid_social' : 'organic_social';
     if (SEARCH_SOURCES.test(src)) return paid ? 'paid_search' : 'organic_search';

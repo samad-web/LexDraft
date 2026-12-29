@@ -427,7 +427,8 @@ async function insertUserWithNewFirm(
           ${profile.accountType ?? null}, ${profile.city ?? null}, ${profile.state ?? null},
           ${profile.college ?? null}, ${profile.studyYear ?? null}, ${profile.teamSize ?? null},
           ${unpaid ? null : new Date()},
-          ${record.cameFrom ? JSON.stringify(record.cameFrom) : null}::jsonb
+          -- tx.json: a jsonb object. JSON.stringify here stored a JSON *string* (0142 repairs those rows).
+          ${record.cameFrom ? tx.json(record.cameFrom as never) : null}::jsonb
         )
         returning id, name, email, role, is_superadmin, password_hash, firm_id,
                   enrolment, primary_court, practice_areas

@@ -18,6 +18,12 @@ describe('classifyChannel', () => {
     [{ utm_source: 'ig', utm_medium: 'cpc' }, 'paid_social'],
     [{ utm_source: 'facebook', fbclid: true }, 'paid_social'],
     [{ utm_source: 'instagram', utm_medium: 'social' }, 'organic_social'],
+    // Our Meta ad links: utm_source=meta, usually no utm_medium (owner's Ads Manager setup).
+    [{ utm_source: 'meta', utm_campaign: 'difai_awareness_dec2026', utm_content: 'video15' }, 'paid_social'],
+    [{ utm_source: 'Meta' }, 'paid_social'],
+    [{ utm_source: 'fb_ads' }, 'paid_social'],
+    [{ utm_source: 'ig_ads', utm_medium: 'story' }, 'paid_social'],
+    [{ utm_source: 'meta', utm_medium: 'social' }, 'organic_social'],
     [{ utm_source: 'whatsapp', utm_campaign: 'signup_day1' }, 'whatsapp'],
     [{ utm_source: 'google', utm_medium: 'cpc' }, 'paid_search'],
     [{ gclid: true }, 'paid_search'],
