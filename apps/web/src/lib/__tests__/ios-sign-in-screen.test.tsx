@@ -111,7 +111,7 @@ describe('iPhone sign-in styles', () => {
     const selectors = css.replace(/\/\*[\s\S]*?\*\//g, '').match(/^[^{}@\n][^{}]*\{/gm) ?? [];
     for (const sel of selectors) {
       for (const part of sel.replace('{', '').split(',')) {
-        expect(part.trim()).toMatch(/^(html\.ios-app |\.auth-social)/);
+        expect(part.trim()).toMatch(/^(html\.ios-app(\[data-theme='dark'\])? |\.auth-social)/);
       }
     }
   });
