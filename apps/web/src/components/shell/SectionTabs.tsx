@@ -31,7 +31,9 @@ export function SectionTabs() {
       <PillNav
         items={tabs.map((t) => ({ id: t.to, label: t.label }))}
         value={active.to}
-        onChange={(to) => navigate(to)}
+        // A tab strip, not a link: switching replaces the history entry, so
+        // Back leaves the section instead of stepping through its tabs.
+        onChange={(to) => navigate(to, { replace: true })}
         ariaLabel={`${section.label} sections`}
       />
     </div>

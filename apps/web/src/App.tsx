@@ -15,6 +15,7 @@ import { MobileNav } from '@/components/shell/MobileNav';
 import { IosNavBar } from '@/components/shell/IosNavBar';
 import { MorePage } from '@/components/shell/MorePage';
 import { isIOSUI } from '@/lib/ios-ui';
+import { LegalBackBar, isLegalPath } from '@/components/shell/LegalBackBar';
 import { Gate } from '@/components/Gate';
 import { NativeAuthGate } from '@/components/NativeAuthGate';
 import { FreePlanLocked } from '@/components/FreePlanLocked';
@@ -254,6 +255,7 @@ export function App() {
   if (isPublic) {
     return (
       <>
+        {ios && isLegalPath(location.pathname) && <LegalBackBar />}
         <Suspense fallback={pageFallback}>
           <Routes>
             {/* The marketing page is for the website; the Android app opens
