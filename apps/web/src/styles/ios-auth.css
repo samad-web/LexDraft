@@ -115,6 +115,9 @@ html.ios-app .auth-page .auth-social-btn {
 .auth-social-btn svg { flex: none; }
 .auth-social-btn--apple { background: #000; color: #fff; border: 1px solid #000; }
 .auth-social-btn--google { background: #fff; color: #1f1f1f; border: 1px solid #c7c7cc; }
+/* Dark appearance: Apple's HIG wants the white Sign in with Apple button on
+   dark backgrounds (never black on black). */
+html[data-theme='dark'] .auth-social-btn--apple { background: #fff; color: #000; border-color: #fff; }
 
 html.ios-app .auth-or { font-size: 13px; letter-spacing: 0.02em; text-transform: none; margin: 4px 0; }
 
