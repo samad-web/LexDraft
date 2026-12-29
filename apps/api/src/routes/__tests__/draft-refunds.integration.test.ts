@@ -207,9 +207,21 @@ describe('POST /drafting/generate/stream', () => {
     expect(await netCharged()).toBe(3);
   });
 
-  it('the client hangs up mid-stream: nothing is charged (the old req "close" check never fired)', async () => {
+  it('the client hangs up mid-stream: only the words already sent are charged, not the rest', async () => {
     const g = gate<void>();
-    ai.stream = async function* () { yield 'first part '; await g.promise; yield LONG; };
+    ai.stream = async function* () { yield LONG.slice(0, 3000); await g.promise; yield LONG.slice(3000); };
+    await postThenHangUp('/drafting/generate/stream', GEN, 200);
+    await sleep(300);
+    g.resolve();
+    await handlerDone();
+    const charged = await netCharged();
+    expect(charged).toBeGreaterThan(0); // reading part of a draft and leaving is not free
+    expect(charged).toBeLessThan(3); // the part never sent is not charged
+  });
+
+  it('the client hangs up before any text was sent: nothing is charged', async () => {
+    const g = gate<void>();
+    ai.stream = async function* () { await g.promise; yield LONG; };
     await postThenHangUp('/drafting/generate/stream', GEN, 200);
     await sleep(300);
     g.resolve();
@@ -319,15 +331,16 @@ describe('the client leaves while the response is being sent (after the charge)'
     expect(await netCharged()).toBe(0);
   });
 
-  it('a stream whose "done" never reached the client: its charge is given back', async () => {
+  it('a stream whose text was all sent keeps its charge even if "done" was lost', async () => {
     const client = fakeClient();
     const m = await draftMeterService.stream({ firmId, userId }, { client });
     m.push(LONG);
     await m.finish(() => undefined);
+    await m.abandon(); // a late abandon does not charge twice
     await sleep(100);
     client.leave();
     await sleep(300);
-    expect(await netCharged()).toBe(0);
+    expect(await netCharged()).toBe(3);
   });
 
   it('refundDraft is idempotent: a second call gives nothing more back', async () => {

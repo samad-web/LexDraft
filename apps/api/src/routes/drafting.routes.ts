@@ -294,11 +294,11 @@ draftingRouter.post('/generate/stream', requireFeature('drafting.ai'), llmGenera
             tokensIn: u.tokensIn, tokensOut: u.tokensOut,
           }),
       })) {
-        if (aborted()) return;
+        if (aborted()) { await meter.abandon(); return; }
         const out = meter.push(chunk);
         if (out) send('delta', { text: out });
       }
-      if (!aborted()) { await meter.finish(send); send('done', { generatedAt: new Date().toISOString(), notesUsed: notes.length }); }
+      if (!aborted()) { await meter.finish(send); send('done', { generatedAt: new Date().toISOString(), notesUsed: notes.length }); } else await meter.abandon();
     } catch (err) {
       // Log the raw error server-side, ship a generic message to the wire.
       // Provider errors (Anthropic / xAI) frequently embed prompt fragments,
@@ -369,22 +369,22 @@ draftingRouter.post('/agent/stream', requireFeature('drafting.ai'), llmGeneratio
         },
       });
       for await (const chunk of iterator) {
-        if (aborted()) return;
+        if (aborted()) { await meter.abandon(); return; }
         const out = meter.push(chunk);
         if (out) send('delta', { text: out });
       }
-      if (!aborted()) { await meter.finish(send); send('done', { generatedAt: new Date().toISOString(), notesUsed: notes.length }); }
+      if (!aborted()) { await meter.finish(send); send('done', { generatedAt: new Date().toISOString(), notesUsed: notes.length }); } else await meter.abandon();
     } catch (err) {
       if (err instanceof NoProviderError) {
         // No key configured — degrade to the deterministic single-shot path so
         // the dev experience is identical to /generate/stream.
         try {
           for await (const chunk of draftingService.generateStream(draftReq, { provider, notes, facts })) {
-            if (aborted()) return;
+            if (aborted()) { await meter.abandon(); return; }
             const out = meter.push(chunk);
             if (out) send('delta', { text: out });
           }
-          if (!aborted()) { await meter.finish(send); send('done', { generatedAt: new Date().toISOString(), notesUsed: notes.length }); }
+          if (!aborted()) { await meter.finish(send); send('done', { generatedAt: new Date().toISOString(), notesUsed: notes.length }); } else await meter.abandon();
         } catch (inner) {
           logger.warn({ err: inner }, 'drafting agent fallback failed');
           send('error', { message: 'Drafting failed. Please retry.' });

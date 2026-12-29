@@ -132,9 +132,24 @@ export const draftMeterService = {
   /** A streamed draft (credits-not-pages.md): the text streams in full (the
    *  route checked the estimate first); `finish` charges it, and a shortfall
    *  is absorbed because the advocate has already seen the text. */
-  async stream(ctx: CreditCtx, opts: { client?: ClientWatch } = {}): Promise<{ push: (chunk: string) => string; finish: (send: (event: string, data: unknown) => void) => Promise<void> }> {
+  async stream(ctx: CreditCtx, opts: { client?: ClientWatch } = {}): Promise<{ push: (chunk: string) => string; finish: (send: (event: string, data: unknown) => void) => Promise<void>; abandon: () => Promise<void> }> {
     let full = '';
+    let abandoned = false;
     return {
+      /** The advocate stopped the stream (closed the tab, pressed stop, or the
+       *  gateway gave up) after part of the draft reached them: charge the
+       *  words already sent, so reading a draft and leaving just before the
+       *  end is not free. A stream that fails on our side never calls this
+       *  and charges nothing. Never throws. */
+      async abandon() {
+        if (abandoned) return;
+        abandoned = true;
+        const words = countWords(full);
+        if (words === 0) return;
+        await creditService
+          .meterDraft(ctx, `text:${crypto.randomUUID()}`, words, null, { delivered: true })
+          .catch((err) => logger.error({ err }, 'charging a stopped draft stream failed'));
+      },
       push(chunk) {
         full += chunk;
         return chunk;
@@ -142,11 +157,11 @@ export const draftMeterService = {
       async finish() {
         const words = countWords(full);
         if (words === 0) return;
-        // The route calls this only while the client is still there; if it
-        // leaves before `done` reaches it, the charge is given back.
-        const draftKey = `text:${crypto.randomUUID()}`;
-        await creditService.meterDraft(ctx, draftKey, words, null, { delivered: true });
-        refundIfUndelivered(opts.client, draftKey);
+        // The route calls this only while the client is still there. The
+        // words have already been streamed to the advocate, so a connection
+        // lost before `done` arrives does not give the charge back.
+        abandoned = true;
+        await creditService.meterDraft(ctx, `text:${crypto.randomUUID()}`, words, null, { delivered: true });
       },
     };
   },
