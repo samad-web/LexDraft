@@ -277,6 +277,8 @@ describe('phone layout', () => {
     expect(part).toMatch(/@media \(min-width: 900px\) \{\s*\.sl-num-table-wrap \{ display: block; \}\s*\.sl-num-cards \{ display: none; \}/);
     expect(part).toMatch(/\.sl-num-tiles \{[^}]*repeat\(2, minmax\(0, 1fr\)\)/);
     expect(part).not.toMatch(/#[0-9a-f]{3,6}\b/i);
+    // A disabled switch looks disabled (light and dark: opacity, not a colour).
+    expect(css).toMatch(/\.sl-switch:disabled, \.sl-switch\[aria-disabled='true'\] \{[^}]*opacity: 0\.5;[^}]*cursor: not-allowed;/);
     // No fixed widths that could push a 360 px screen sideways.
     expect(part).not.toMatch(/(?<!max-|min-)width: \d{3,}px/);
   });
