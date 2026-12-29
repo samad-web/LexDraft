@@ -1,0 +1,95 @@
+// iPhone app look and feel (owner 2026-12-29: "make it iOS friendly"). One
+// switch for every iOS-only code path: lib/native.ts puts `ios-app` on <html>
+// in the iPhone app (and, in dev builds only, for ?ios-preview=1), so CSS keys
+// on html.ios-app and TSX on isIOSUI(). The website and Android never get it.
+import { SystemBars, SystemBarsStyle } from '@capacitor/core';
+import { useUIStore } from '@/store/ui';
+
+/** True in the iPhone app (and the dev-only iOS preview). */
+export function isIOSUI(): boolean {
+  return typeof document !== 'undefined' && document.documentElement.classList.contains('ios-app');
+}
+
+export const IOS_PREVIEW_KEY = 'difai-ios-preview';
+
+/**
+ * Dev builds only: `?ios-preview=1` turns the iPhone look on in a desktop
+ * browser (remembered in localStorage), `?ios-preview=0` turns it off.
+ * Callers must also check import.meta.env.DEV; this only reads the inputs.
+ */
+export function iosPreviewRequested(search: string, storage: Pick<Storage, 'getItem' | 'setItem' | 'removeItem'> | null): boolean {
+  const q = new URLSearchParams(search).get('ios-preview');
+  try {
+    if (q === '1') storage?.setItem(IOS_PREVIEW_KEY, '1');
+    else if (q === '0') storage?.removeItem(IOS_PREVIEW_KEY);
+    return q === '1' || (q !== '0' && storage?.getItem(IOS_PREVIEW_KEY) === '1');
+  } catch {
+    return q === '1';
+  }
+}
+
+/**
+ * The on-screen keyboard is up. WKWebView does not shrink the window for the
+ * keyboard (window.innerHeight stays), only the visual viewport, so compare
+ * the two. Needs a focused text field too, so a pinch or a toolbar never counts.
+ */
+export function isKeyboardOpen(layoutHeight: number, visualHeight: number, editableFocused: boolean): boolean {
+  return editableFocused && layoutHeight - visualHeight > 150;
+}
+
+function editableFocused(): boolean {
+  const el = document.activeElement as HTMLElement | null;
+  if (!el) return false;
+  if (el.isContentEditable) return true;
+  if (el.tagName === 'TEXTAREA') return true;
+  if (el.tagName !== 'INPUT') return false;
+  return !/^(button|checkbox|radio|range|color|file|submit|reset|image|hidden)$/i.test((el as HTMLInputElement).type);
+}
+
+/** Status bar text: white on the dark theme, black on the light one. */
+export function statusBarStyleFor(theme: string | null): SystemBarsStyle {
+  return theme === 'dark' ? SystemBarsStyle.Dark : SystemBarsStyle.Light;
+}
+
+let started = false;
+
+/** iPhone app chrome: keyboard tracking, status bar colour, system appearance. */
+export function initIosChrome(): void {
+  if (started || typeof window === 'undefined') return;
+  started = true;
+  const root = document.documentElement;
+
+  // Keyboard: hide the tab bar while typing (html.kb-open, globals.css).
+  const vv = window.visualViewport;
+  if (vv) {
+    const track = () => {
+      root.classList.toggle('kb-open', isKeyboardOpen(window.innerHeight, vv.height, editableFocused()));
+    };
+    vv.addEventListener('resize', track);
+    document.addEventListener('focusin', () => setTimeout(track, 350));
+    document.addEventListener('focusout', () => setTimeout(track, 50));
+  }
+
+  // Status bar text follows the app's theme (SystemBars ships inside
+  // @capacitor/core, so the installed build 3 already has it natively).
+  let last = '';
+  const syncBars = () => {
+    const theme = root.getAttribute('data-theme');
+    if (theme === last) return;
+    last = theme ?? '';
+    SystemBars.setStyle({ style: statusBarStyleFor(theme) }).catch(() => { /* web / older shell */ });
+  };
+  syncBars();
+  new MutationObserver(syncBars).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+
+  // Appearance "Automatic" (the default): follow the iPhone's light / dark
+  // setting until the advocate picks one under More > Appearance.
+  const mq = window.matchMedia?.('(prefers-color-scheme: dark)');
+  const follow = () => {
+    const s = useUIStore.getState();
+    if (s.themeMode === 'system') s.applySystemTheme(mq?.matches ? 'dark' : 'light');
+  };
+  follow();
+  mq?.addEventListener?.('change', follow);
+  useUIStore.subscribe((s, prev) => { if (s.themeMode === 'system' && prev.themeMode !== 'system') follow(); });
+}

@@ -59,30 +59,417 @@ html.ios-app .mobile-nav-item:active {
   transition: opacity 0s;
 }
 
-/* Status bar (viewport-fit=cover). The padding for the clock and camera goes
-   on the whole column, not on the topbar, so banners above the topbar (2FA,
-   trial, offline...) start below the clock too. A solid strip stays behind
-   the status bar while the page scrolls under it, and the sticky topbar
-   stops just below it. */
+/* Safe areas as variables, so the dev preview (html.ios-preview, lib/native.ts,
+   dev builds only) can stand in for a real iPhone's status bar and home bar. */
+html.ios-app {
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  /* iOS bar material and colours (light). Tint = the DifAi logo blue. */
+  --ios-tint: #2f5ee6;
+  --ios-bar-bg: rgba(250, 250, 249, 0.9);
+  --ios-separator: rgba(60, 60, 67, 0.29);
+  --ios-gray: #8e8e93;
+  --ios-fill: rgba(118, 118, 128, 0.12);
+  --ios-grouped-bg: var(--bg-base);
+  --ios-cell: var(--bg-surface);
+  --ios-label-2: rgba(60, 60, 67, 0.6);
+  --ios-red: #ff3b30;
+}
+html.ios-app[data-theme='dark'] {
+  --ios-tint: #6d8cff;
+  --ios-bar-bg: rgba(22, 22, 22, 0.88);
+  --ios-separator: rgba(84, 84, 88, 0.65);
+  --ios-gray: #98989d;
+  --ios-fill: rgba(118, 118, 128, 0.24);
+  --ios-cell: #1c1c1e;
+  --ios-label-2: rgba(235, 235, 245, 0.6);
+  --ios-red: #ff453a;
+}
+html.ios-app.ios-preview { --safe-top: 62px; --safe-bottom: 34px; }
+
+/* Status bar (viewport-fit=cover). Screens without the app shell (sign-in,
+   welcome, onboarding) pad the column and keep a solid strip behind the clock;
+   with the shell the nav bar itself reaches under the status bar. */
 html.ios-app body::before {
   content: '';
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
-  height: env(safe-area-inset-top, 0px);
+  height: var(--safe-top);
   background: var(--bg-base);
   z-index: 40;
   pointer-events: none;
 }
-html.ios-app .main { padding-top: env(safe-area-inset-top, 0px); }
+html.ios-app body:has(.ios-navbar)::before { display: none; }
+html.ios-app .main { padding-top: var(--safe-top); }
+html.ios-app .main:has(> .ios-navbar) { padding-top: 0; }
+/* Superadmin console (its own topbar) on the phone. */
 html.ios-app .main > .topbar {
-  top: env(safe-area-inset-top, 0px);
+  top: var(--safe-top);
   padding-top: 0;
-  height: 60px;
-}
-@media (max-width: 767px) {
-  html.ios-app .main > .topbar { height: 56px; }
+  height: 56px;
 }
 /* The menu drawer runs full height: its logo starts below the clock. */
-html.ios-app .sidebar { padding-top: env(safe-area-inset-top, 0px); }
+html.ios-app .sidebar { padding-top: var(--safe-top); }
+
+/* ---- App shell: phone layout at every width (landscape too) ---- */
+html.ios-app .app:has(> .ios-tabbar) { grid-template-columns: minmax(0, 1fr); }
+html.ios-app .app:has(> .ios-tabbar) > .sidebar,
+html.ios-app .app:has(> .ios-tabbar) > .sidebar-scrim,
+html.ios-app .edge-handle,
+html.ios-app .fab { display: none !important; }
+html.ios-app .main > .content {
+  padding-bottom: calc(49px + var(--safe-bottom) + 28px);
+}
+
+/* ---- Navigation bar (components/shell/IosNavBar.tsx) ---- */
+html.ios-app .ios-navbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  height: calc(44px + var(--safe-top));
+  padding: var(--safe-top) 8px 0;
+  /* At the top of a page the bar is the page (iOS scroll-edge look); once
+     content slides under it, it turns to frosted material with a hairline. */
+  background: var(--bg-base);
+  border-bottom: 0.5px solid transparent;
+  transition: background-color 200ms ease, border-color 200ms ease;
+}
+html.ios-app .ios-navbar.is-scrolled {
+  background: var(--ios-bar-bg);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+  border-bottom-color: var(--ios-separator);
+}
+html.ios-app .ios-navbar-side { display: flex; align-items: center; min-width: 0; height: 44px; }
+html.ios-app .ios-navbar-right { justify-content: flex-end; }
+html.ios-app .ios-navbar-title {
+  max-width: 52vw;
+  font-family: var(--font-sans);
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.41px;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: center;
+  opacity: 0;
+  transition: opacity 180ms ease;
+}
+html.ios-app .ios-navbar.has-title .ios-navbar-title { opacity: 1; }
+html.ios-app .ios-navbar-back,
+html.ios-app .ios-navbar-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 44px;
+  min-width: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ios-tint);
+  cursor: pointer;
+  position: relative;
+}
+html.ios-app .ios-navbar-back {
+  justify-content: flex-start;
+  gap: 5px;
+  padding: 0 6px 0 2px;
+  max-width: 100%;
+  min-width: 0;
+  font-family: var(--font-sans);
+  font-size: 17px;
+  letter-spacing: -0.41px;
+}
+html.ios-app .ios-navbar-chevron { flex-shrink: 0; }
+html.ios-app .ios-navbar-back-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html.ios-app .ios-navbar-badge {
+  position: absolute;
+  top: 6px;
+  right: 5px;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border-radius: 9px;
+  /* Ink, not red: red is kept for mandatory issues only. */
+  background: var(--text-primary);
+  color: var(--bg-base);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 17px;
+  text-align: center;
+  box-shadow: 0 0 0 2px var(--bg-base);
+}
+
+/* ---- Tab bar (components/shell/MobileNav.tsx, iOS branch) ---- */
+html.ios-app .ios-tabbar {
+  display: flex !important;
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: calc(49px + var(--safe-bottom));
+  margin: 0;
+  padding: 0 4px var(--safe-bottom);
+  border: 0;
+  border-top: 0.5px solid var(--ios-separator);
+  border-radius: 0;
+  background: var(--ios-bar-bg);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+  box-shadow: none;
+  z-index: 40;
+}
+html.ios-app .ios-tabbar .mobile-nav-item {
+  justify-content: flex-start;
+  gap: 1px;
+  padding-top: 5px;
+  min-height: 49px;
+  color: var(--ios-gray);
+  font-family: var(--font-sans);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.1px;
+}
+html.ios-app .ios-tabbar .mobile-nav-item .mobile-nav-icon,
+html.ios-app .ios-tabbar .mobile-nav-item.active .mobile-nav-icon {
+  width: 30px;
+  height: 28px;
+  margin: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: inherit;
+}
+html.ios-app .ios-tabbar .mobile-nav-item .nav-icon { width: 25px; height: 25px; stroke-width: 1.7; }
+html.ios-app .ios-tabbar .mobile-nav-item.active { color: var(--ios-tint); }
+html.ios-app .ios-tabbar .mobile-nav-item.active .nav-icon { stroke-width: 2.1; }
+/* Tabs don't dim like buttons. */
+html.ios-app .ios-tabbar .mobile-nav-item:active { opacity: 1; }
+/* Keyboard up, or a full-screen tool open: the tab bar steps aside. */
+html.ios-app.kb-open .ios-tabbar,
+html.ios-app.has-fullscreen .ios-tabbar { display: none !important; }
+
+/* ---- Push transition: a new screen slides in a little (not on tab
+   switches or back, which iOS's own swipe animates). backwards fill only, so
+   no transform is left on the page afterwards (it would break position:fixed). */
+@keyframes ios-push-in {
+  from { transform: translateX(32px); opacity: 0.35; }
+  to { transform: none; opacity: 1; }
+}
+html.ios-app[data-nav='push'] .main > .content {
+  animation: ios-push-in 300ms cubic-bezier(0.2, 0.9, 0.3, 1) backwards;
+}
+@media (prefers-reduced-motion: reduce) {
+  html.ios-app[data-nav='push'] .main > .content { animation: none; }
+  html.ios-app .ios-navbar,
+  html.ios-app .ios-navbar-title { transition: none; }
+}
+
+/* ---- More page (components/shell/MorePage.tsx): iOS grouped lists ---- */
+html.ios-app .ios-more { max-width: 640px; margin: 0 auto; padding-bottom: 8px; }
+html.ios-app .ios-large-title {
+  margin: 2px 0 10px;
+  font-family: var(--font-display);
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 41px;
+  letter-spacing: 0.37px;
+  color: var(--text-primary);
+}
+html.ios-app .ios-search-field {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  height: 36px;
+  margin-bottom: 22px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--ios-fill);
+  color: var(--ios-gray);
+  font-family: var(--font-sans);
+  font-size: 17px;
+  letter-spacing: -0.41px;
+  text-align: left;
+}
+html.ios-app .ios-section { margin-top: 22px; }
+html.ios-app .ios-group-title {
+  margin: 0 0 7px 16px;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: -0.08px;
+  text-transform: uppercase;
+  color: var(--ios-label-2);
+}
+html.ios-app .ios-group {
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--ios-cell);
+}
+html.ios-app .ios-section + .ios-group,
+html.ios-app .ios-group + .ios-group { margin-top: 22px; }
+html.ios-app .ios-group-pad { padding: 8px; }
+html.ios-app .ios-group-foot {
+  margin: 7px 16px 0;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--ios-label-2);
+}
+html.ios-app .ios-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 17px;
+  letter-spacing: -0.41px;
+  text-align: left;
+  cursor: pointer;
+}
+/* Separators start at the label, as in iOS (not under the icon). */
+html.ios-app .ios-row + .ios-row::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 57px;
+  right: 0;
+  border-top: 0.5px solid var(--ios-separator);
+}
+html.ios-app .ios-row-account + .ios-row::before { left: 16px; }
+/* iOS highlights a pressed row instead of dimming it. */
+html.ios-app .ios-row:not(.ios-row-static):active { opacity: 1; background: var(--ios-fill); }
+html.ios-app .ios-row-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 29px;
+  height: 29px;
+  border-radius: 7px;
+  background: var(--tint);
+  color: #fff;
+}
+html.ios-app .ios-row-label { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html.ios-app .ios-row-value { color: var(--ios-gray); font-size: 17px; white-space: nowrap; }
+html.ios-app .ios-row-badge {
+  min-width: 22px;
+  height: 22px;
+  padding: 0 7px;
+  border-radius: 11px;
+  background: var(--text-primary);
+  color: var(--bg-base);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 22px;
+  text-align: center;
+}
+html.ios-app .ios-row-chevron { flex-shrink: 0; color: var(--ios-gray); opacity: 0.6; }
+html.ios-app .ios-row-account { min-height: 76px; gap: 14px; }
+html.ios-app .ios-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #2f5ee6, #6e3fe0 55%, #a334cc);
+  color: #fff;
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+}
+html.ios-app .ios-row-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+html.ios-app .ios-row-title { font-size: 20px; font-weight: 600; letter-spacing: -0.45px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html.ios-app .ios-row-sub { font-size: 14px; color: var(--ios-label-2); letter-spacing: -0.15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html.ios-app .ios-row-static { cursor: default; }
+html.ios-app .ios-row-danger { justify-content: center; color: var(--ios-red); }
+html.ios-app .ios-segmented {
+  display: flex;
+  padding: 2px;
+  border-radius: 9px;
+  background: var(--ios-fill);
+}
+html.ios-app .ios-segment {
+  flex: 1;
+  height: 30px;
+  border: 0;
+  border-radius: 7px;
+  background: none;
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: -0.08px;
+}
+html.ios-app .ios-segment.is-on {
+  background: var(--bg-surface);
+  font-weight: 600;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12), 0 3px 1px rgba(0, 0, 0, 0.04);
+}
+html.ios-app[data-theme='dark'] .ios-segment.is-on { background: #636366; }
+
+/* ---- Banners under the nav bar (MFA, trial, offline, update...): inset
+   rounded cards instead of full-width web strips. They set inline styles,
+   hence !important. ---- */
+html.ios-app .main:has(> .ios-navbar) > :not(.ios-navbar):not(.content) {
+  margin: 10px 16px 0 !important;
+  border: 0 !important;
+  border-radius: 14px !important;
+  background: var(--ios-cell) !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+  padding-left: 14px !important;
+  padding-right: 14px !important;
+}
+
+/* ---- Notifications: an iOS sheet (grabber, rounded top, dimmed page) ---- */
+@keyframes ios-sheet-up {
+  from { transform: translateY(100%); }
+  to { transform: none; }
+}
+html.ios-app .notif-panel {
+  position: fixed;
+  top: auto;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  max-height: calc(100dvh - var(--safe-top) - 12px);
+  padding-top: 12px;
+  padding-bottom: var(--safe-bottom);
+  border: 0;
+  border-radius: 16px 16px 0 0;
+  background: var(--ios-cell);
+  box-shadow: 0 0 0 100vmax rgba(0, 0, 0, 0.32);
+  animation: ios-sheet-up 340ms cubic-bezier(0.2, 0.9, 0.3, 1) backwards;
+}
+html.ios-app .notif-panel::before {
+  content: '';
+  position: absolute;
+  top: 5px;
+  left: 50%;
+  width: 36px;
+  height: 5px;
+  margin-left: -18px;
+  border-radius: 3px;
+  background: var(--ios-gray);
+  opacity: 0.45;
+}
+@media (prefers-reduced-motion: reduce) {
+  html.ios-app .notif-panel { animation: none; }
+}

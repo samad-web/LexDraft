@@ -34,8 +34,6 @@
 	<string>DifAi turns your dictation into text for your drafts.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>DifAi uses the camera when you choose to photograph a document to attach.</string>
-	<key>UIUserInterfaceStyle</key>
-	<string>Light</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

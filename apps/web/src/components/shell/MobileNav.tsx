@@ -3,6 +3,8 @@ import type { FeatureKey } from '@lexdraft/types';
 import { Icon, type IconName } from '@lexdraft/ui';
 import { useUIStore } from '@/store/ui';
 import { useMeFeatures } from '@/hooks/useFirmAdmin';
+import { isIOSUI } from '@/lib/ios-ui';
+import { IOS_TABS, tabForPath } from './ios-nav';
 
 interface NavEntry {
   id: string;
@@ -41,6 +43,40 @@ export function MobileNav() {
   const visible = ITEMS.filter(
     (it) => !it.requiresFeature || granted.includes(it.requiresFeature),
   );
+
+  // iPhone app: a standard iOS tab bar. More is a page (/app/more), not the
+  // drawer; every page that is not a tab belongs to More; switching tabs is
+  // not history (replace), and tapping the current tab goes back to its top.
+  if (isIOSUI()) {
+    const current = tabForPath(location.pathname);
+    const onTab = (id: string, to: string) => {
+      if (id !== current) { navigate(to, { replace: true }); return; }
+      const roots = IOS_TABS.find((t) => t.id === id)?.roots as readonly string[] | undefined;
+      if (roots?.includes(location.pathname)) window.scrollTo({ top: 0, behavior: 'smooth' });
+      else navigate(to);
+    };
+    return (
+      <nav className="mobile-nav ios-tabbar" data-tour="mobile-nav" aria-label="Primary mobile">
+        {visible.map((it) => {
+          const to = it.action === 'menu' ? '/app/more' : it.to!;
+          const active = it.id === current;
+          return (
+            <button
+              key={it.id}
+              type="button"
+              onClick={() => onTab(it.id, to)}
+              className={`mobile-nav-item${active ? ' active' : ''}`}
+              aria-label={it.label}
+              aria-current={active ? 'page' : undefined}
+            >
+              <span className="mobile-nav-icon"><Icon name={it.icon} className="nav-icon" size={24} /></span>
+              <span className="mobile-nav-label">{it.label}</span>
+            </button>
+          );
+        })}
+      </nav>
+    );
+  }
 
   return (
     <nav className="mobile-nav" data-tour="mobile-nav" aria-label="Primary mobile">

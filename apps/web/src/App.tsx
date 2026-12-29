@@ -1,5 +1,5 @@
 import { EdgeSwipe } from '@/components/shell/EdgeSwipe';
-import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
+import { Navigate, Route, Routes, useLocation, useNavigate, useNavigationType } from 'react-router-dom';
 import { CreditsLowBanner } from '@/components/CreditsLowBanner';
 import { useEffect, useLayoutEffect, lazy, Suspense } from 'react';
 import { clarityRoute } from '@/lib/clarity';
@@ -11,6 +11,9 @@ import { api } from '@/lib/api';
 import { Sidebar } from '@/components/shell/Sidebar';
 import { Topbar } from '@/components/shell/Topbar';
 import { MobileNav } from '@/components/shell/MobileNav';
+import { IosNavBar } from '@/components/shell/IosNavBar';
+import { MorePage } from '@/components/shell/MorePage';
+import { isIOSUI } from '@/lib/ios-ui';
 import { Gate } from '@/components/Gate';
 import { FreePlanLocked } from '@/components/FreePlanLocked';
 import { Toast } from '@/components/shell/Toast';
@@ -159,6 +162,14 @@ export function App() {
   const navigate = useNavigate();
   const cmdK = useUIStore((s) => s.cmdK);
   const toggleCmdK = useUIStore((s) => s.toggleCmdK);
+  // iPhone app shell (lib/ios-ui.ts): iOS nav bar, tab bar and More page.
+  const ios = isIOSUI();
+  const navType = useNavigationType();
+  // iPhone app: a new screen slides in a little when pushed (styles/ios-app.css);
+  // tab switches (replace) and back (pop, which the swipe gesture animates itself) don't.
+  useLayoutEffect(() => {
+    if (ios) document.documentElement.dataset.nav = navType === 'PUSH' ? 'push' : 'other';
+  }, [ios, navType, location.key]);
 
   // Clarity records public screens only: stop it before a private screen
   // paints (layout effect, same commit as the route change). seo/clarity.mjs
@@ -362,8 +373,11 @@ export function App() {
       <a href="#main-content" className="skip-link">Skip to content</a>
       <div className="app">
         <Sidebar />
-        <EdgeSwipe />
+        {/* iPhone app: no drawer handle or edge swipe (the swipe is iOS's back gesture). */}
+        {!ios && <EdgeSwipe />}
         <div className="main">
+          {/* iPhone app: the nav bar sits first, under the status bar; banners follow it. */}
+          {ios && <IosNavBar />}
           {/* Banners sit over the content column, so the sidebar runs full height. */}
           <OfflineBanner />
           <UpdateReadyBanner />
@@ -376,13 +390,14 @@ export function App() {
           <CreditsLowBanner />
           <MfaPromptBanner />
           <FinishProfileBanner enabled={!actAs && !isAdminRoute} />
-          <Topbar />
+          {!ios && <Topbar />}
           <main className="content" id="main-content" tabIndex={-1} key={location.pathname}>
             <SectionTabs />
             <OfflineGate>
             <Suspense fallback={contentFallback}>
             <Routes>
               <Route path="/app" element={<Navigate to="/app/dashboard" replace />} />
+              <Route path="/app/more" element={ios ? <MorePage /> : <Navigate to="/app/dashboard" replace />} />
               <Route path="/app/dashboard" element={<DashboardView onNav={(v) => navigate(`/app/${v}`)} />} />
               <Route path="/app/cases" element={<CasesListView onOpen={(c) => navigate(`/app/cases/${c.id}`)} />} />
               <Route path="/app/cases/:id" element={<CaseDetailView />} />

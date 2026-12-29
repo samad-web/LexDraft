@@ -1,12 +1,10 @@
-import { lazy, Suspense, useMemo, useState } from 'react';
-import { useAuthStore } from '@/store/auth';
+import { lazy, Suspense, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useIsFetching } from '@tanstack/react-query';
 import { Icon } from '@lexdraft/ui';
 import { useUIStore } from '@/store/ui';
-import { useMeFeatures } from '@/hooks/useFirmAdmin';
 import { ThemeToggle } from '@/components/ThemeToggle';
-import { ROUTE_TITLES, locateInNav, visibleNavGroups } from './nav-config';
+import { usePageMeta } from './page-meta';
 import { useUnreadCount } from '@/store/notifications';
 import { useNotifications } from '@/hooks/useNotifications';
 import { useSignOut } from '@/hooks/useAuth';
@@ -37,20 +35,7 @@ export function Topbar() {
   // any react-query is in flight after the initial paint.
   const fetchingCount = useIsFetching();
 
-  // "Section › Page" straight from the sidebar config, so the Topbar always
-  // names a page exactly as the sidebar does. ROUTE_TITLES covers routes
-  // that aren't in the sidebar (or that this user can't see there).
-  const meFeatures = useMeFeatures();
-  const user = useAuthStore((s) => s.user);
-  const located = useMemo(
-    () => locateInNav(visibleNavGroups(meFeatures.data?.features ?? [], user?.plan), location.pathname),
-    [meFeatures.data, location.pathname, user?.plan],
-  );
-  const segment = location.pathname.split('/')[2] || 'dashboard';
-  const fallback = ROUTE_TITLES[segment] || { title: segment, eyebrow: '' };
-  const meta = located
-    ? { title: located.item.label, eyebrow: located.group.title }
-    : fallback;
+  const meta = usePageMeta();
 
   // Back on every page except the dashboard (the home). Prefer real history
   // so the user lands where they came from; on a fresh tab / deep link fall
