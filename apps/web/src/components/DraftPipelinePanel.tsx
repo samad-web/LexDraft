@@ -87,7 +87,7 @@ export function DraftPipelinePanel({
           rows={5}
           value={brief}
           onChange={(e) => setBrief(e.target.value)}
-          placeholder="e.g. Client Ramesh arrested 5 Aug in FIR 112/2025, alleged cheating of Rs 4,00,000, no prior record, seeks regular bail before the Sessions Court…"
+          placeholder="e.g. Client Mr. A arrested 5 Aug in FIR No. XX/2025, alleged cheating of Rs 4,00,000, no prior record, seeks regular bail before the Sessions Court…"
           style={{ resize: 'vertical' }}
         />
         <div className="row" style={{ gap: 8 }}>

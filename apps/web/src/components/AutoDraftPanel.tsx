@@ -95,7 +95,7 @@ export function AutoDraftPanel({ provider, caseContext, onAccept }: Props) {
           rows={5}
           value={brief}
           onChange={(e) => setBrief(e.target.value)}
-          placeholder="e.g. My client Ramesh was arrested yesterday for cheating; he took ₹4 lakh for a flat that never came. No prior record. We need bail before the Sessions Court."
+          placeholder="e.g. My client Mr. A was arrested yesterday for cheating; he took ₹4 lakh for a flat that never came. No prior record. We need bail before the Sessions Court."
           style={{ resize: 'vertical' }}
         />
         <div className="row" style={{ gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>

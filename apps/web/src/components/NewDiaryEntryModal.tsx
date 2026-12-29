@@ -352,7 +352,7 @@ export function NewDiaryEntryModal({ open, onClose, defaultKind = 'hearing', ent
                 ? 'Loading your matters…'
                 : matterOptions.length > 0
                   ? 'Pick a matter, or type a new one'
-                  : 'e.g. Mehta v. Skyline'
+                  : 'e.g. ABC v. XYZ'
             }
             required
             autoFocus
