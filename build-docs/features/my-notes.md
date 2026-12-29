@@ -6,9 +6,8 @@ add them to that case; or if I draft something separately, I add it to that case
 It should work on an iPad (Apple Pencil), a phone (Galaxy S25 Ultra with the
 S Pen, or a finger) and a computer.
 
-Status: BUILT on branch feat/my-notes-20261229, NOT deployed. It needs
-migration 0171, so it goes out with deploy-api-migrate and only after the
-owner says yes (after the 2026-12-30 demo).
+Status: LIVE on difai.in since 2026-12-29 19:09 UTC (deploy/my-notes-20261230,
+migration 0171 applied 19:07 UTC; security fixes and the share-link fix 19:19 UTC).
 
 ## What the advocate can do
 
