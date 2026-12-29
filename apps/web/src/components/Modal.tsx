@@ -17,6 +17,9 @@ interface ModalProps {
 
 const ANIM_MS = 160;
 
+/** Open dialogs, oldest first (for Escape). */
+const openModals: symbol[] = [];
+
 export function Modal({
   open,
   onClose,
@@ -64,14 +67,24 @@ export function Modal({
     return;
   }, [open, rendered, animMs]);
 
+  // Escape closes only the dialog on top: a pad opened from the Draft dialog
+  // must not close both (review 2026-12-29).
+  const closeRef = useRef(onClose);
+  closeRef.current = onClose;
   useEffect(() => {
     if (!open) return;
+    const me = Symbol('modal');
+    openModals.push(me);
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape' && openModals[openModals.length - 1] === me) closeRef.current();
     };
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [open, onClose]);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      const i = openModals.indexOf(me);
+      if (i >= 0) openModals.splice(i, 1);
+    };
+  }, [open]); // not onClose: re-running would move this dialog to the top
 
   // Scroll lock on the document body for the lifetime of the dialog so the
   // page behind doesn't scroll under the user. Restores the prior overflow

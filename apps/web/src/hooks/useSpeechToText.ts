@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { noteWork } from '@/lib/work-guard';
 
 /**
  * Wraps the Web Speech API's SpeechRecognition with the lifecycle our
@@ -131,6 +132,7 @@ export function useSpeechToText(): UseSpeechToText {
     setSpeechDetected(false);
 
     r.onresult = (ev): void => {
+      noteWork(); // work in progress (court-offline)
       // The engine's `results` list is cumulative across events within one
       // recognition session — results that were finalised in a prior event
       // are STILL in the list with `isFinal=true`. The original

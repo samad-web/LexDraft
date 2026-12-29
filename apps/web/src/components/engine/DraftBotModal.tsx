@@ -34,6 +34,7 @@ import { BriefCheckNote } from './BriefCheckNote';
 import { contextToBriefPreamble, type DraftCaseContext } from '@/lib/draft-case-context';
 import { useCreateDocument } from '@/hooks/useDocuments';
 import { useUIStore } from '@/store/ui';
+import { HandwritingButton } from '@/components/HandwritingPad';
 import { DictateButton } from '../DictateButton';
 import { NeededFieldsPanel, neededFields } from './NeededFieldsPanel';
 import { Modal } from '../Modal';
@@ -708,6 +709,11 @@ export function DraftBotModal({ open, onClose, inline, docLabel, preset, selecte
             label="Voice note"
             chooseLanguage
           />
+          <HandwritingButton
+            onText={(text) => setPrompt((prev) => (prev.trim() ? `${prev.trimEnd()}\n\n${text}` : text))}
+            hint={caseContext?.title}
+            useLabel="Add to my request"
+          />
         </div>
         <textarea
           className="draftbot-modal__prompt"
@@ -943,6 +949,11 @@ export function DraftBotModal({ open, onClose, inline, docLabel, preset, selecte
               onTranscript={(text) => setPrompt((prev) => (prev.trim() ? `${prev.trimEnd()} ${text}` : text))}
               label="Dictate"
               chooseLanguage
+            />
+            <HandwritingButton
+              onText={(text) => setPrompt((prev) => (prev.trim() ? `${prev.trimEnd()}\n\n${text}` : text))}
+              hint={caseContext?.title}
+              useLabel="Add to my request"
             />
             <span className="spacer" />
             <div className="dc-checks-wrap">

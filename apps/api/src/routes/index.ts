@@ -57,6 +57,8 @@ import { archiveRouter } from './archive.routes';
 import { physicalDocumentsRouter } from './physical-documents.routes';
 import { analyticsRouter } from './analytics.routes';
 import { meRouter } from './me.routes';
+import { sessionRouter } from './session.routes';
+import { handwritingRouter } from './handwriting.routes';
 import { billingRouter } from './billing.routes';
 import { creditsRouter } from './credits.routes';
 import { onboardingRouter } from './onboarding.routes';
@@ -196,6 +198,7 @@ apiRouter.use('/hearings', requireAuth, requireActivePlan, idempotency, hearings
 apiRouter.use('/tasks', requireAuth, requireActivePlan, idempotency, tasksRouter);
 apiRouter.use('/documents', requireAuth, requireActivePlan, idempotency, documentsRouter);
 apiRouter.use('/drafting', requireAuth, requireActivePlan, draftingRouter);
+apiRouter.use('/handwriting', requireAuth, requireActivePlan, handwritingRouter); // handwritten-notes
 apiRouter.use('/draft-templates', requireAuth, requireActivePlan, draftTemplatesRouter);
 apiRouter.use('/firm-formats', requireAuth, requireActivePlan, firmFormatsRouter);
 apiRouter.use('/drafts',   requireAuth, requireActivePlan, draftsRouter);
@@ -245,6 +248,7 @@ apiRouter.use('/analytics',   requireAuth, requireActivePlan, analyticsRouter);
 apiRouter.use('/me/mfa', meMfaRouter);
 apiRouter.use('/me/bar-verification', requireAuth, barVerificationRouter);
 apiRouter.use('/me',          requireAuth, meRouter);
+apiRouter.use('/session',     requireAuth, sessionRouter); // session-renew
 // Plan & billing (Razorpay). Mixed: the webhook, pay page, callback and renew-checkout are
 // public, the rest require auth. No requireActivePlan so lapsed firms can pay.
 apiRouter.use('/billing', billingRouter);

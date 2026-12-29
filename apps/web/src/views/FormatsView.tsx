@@ -6,7 +6,7 @@ import { api } from '@/lib/api';
 import { saveDocx, useFormatLibrary, type BlankForm, type LaweForm } from '@/hooks/useFormatLibrary';
 import { useUIStore } from '@/store/ui';
 import { formatFiles } from '@/lib/court/formats';
-import { isOffline } from '@/lib/connectivity';
+import { savedOnly } from '@/lib/court/store';
 
 // Formats (owner, 2026-11-18): the LAWE forms library as its own page. Every
 // form can be viewed inside DifAi and downloaded blank as PDF or Word. The
@@ -71,7 +71,7 @@ export function FormatsView() {
         setViewing({ form: f, blank, pdf, url: URL.createObjectURL(pdf) });
       }
     } catch (err) {
-      showToast({ type: 'amber', text: isOffline() ? (err as Error).message : `Could not prepare ${f.title}. Try again in a moment.` });
+      showToast({ type: 'amber', text: savedOnly() ? (err as Error).message : `Could not prepare ${f.title}. Try again in a moment.` });
     } finally {
       setBusy(null);
     }

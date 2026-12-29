@@ -14,6 +14,7 @@ import { readSettings } from '../services/sales/messaging';
 import { stopRun } from '../services/sales/flows.engine';
 import { ensureDefaults } from '../services/sales/defaults';
 import { ensureDefaultsV2 } from '../services/sales/defaults-v2';
+import { startFlowTestInBackground } from '../services/sales/flow-test';
 
 /**
  * Sales pipeline, automations and WhatsApp flows, superadmin only
@@ -271,6 +272,27 @@ on('patch', '/flows/:id', async (req) => {
 on('delete', '/flows/:id', async (req) => {
   await admin.deleteFlow(idOf(req));
   await audit(req, 'sales.flow.delete', idOf(req));
+});
+// "Test on my phone": the whole flow on the admin's own number, now (services/sales/flow-test.ts).
+const FlowTestInput = z.object({
+  phone: Phone,
+  // The admin confirms the number is theirs: their yes to tips is recorded for it.
+  ownNumber: z.literal(true),
+  facts: z.object({
+    accountType: z.enum(['advocate', 'chambers', 'firm', 'student']).nullish(),
+    channel: z.enum(CHANNELS as [string, ...string[]]).nullish(),
+    topic: z.string().trim().max(40).nullish(),
+    hasDemo: z.boolean().optional(),
+    drafts: z.number().int().min(0).max(1000).optional(),
+    draftsSincePaid: z.number().int().min(0).max(1000).optional(),
+  }).strict().optional(),
+  replyWaitSeconds: z.number().int().min(0).max(300).optional(),
+}).strict();
+on('post', '/flows/:id/test-run', async (req) => {
+  const b = FlowTestInput.parse(req.body);
+  const out = await startFlowTestInBackground(idOf(req), { phone: b.phone, facts: b.facts as never, replyWaitSeconds: b.replyWaitSeconds }, actor(req));
+  await audit(req, 'sales.flow.test', idOf(req), { leadCode: out.leadCode, leadCreated: out.leadCreated, runId: out.runId });
+  return out;
 });
 on('post', '/flows/:id/start', async (req) => {
   const { leadIds } = z.object({ leadIds: z.array(z.string().uuid()).min(1).max(500) }).parse(req.body);

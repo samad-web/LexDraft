@@ -1568,7 +1568,7 @@ export type AuditAction =
   | 'sales.lead.create' | 'sales.lead.update' | 'sales.lead.delete' | 'sales.stage' | 'sales.message.send'
   | 'sales.rule.create' | 'sales.rule.update' | 'sales.rule.delete'
   | 'sales.template.create' | 'sales.template.update' | 'sales.template.delete' | 'sales.template.test' | 'sales.template.submit'
-  | 'sales.flow.create' | 'sales.flow.update' | 'sales.flow.delete' | 'sales.flow.start' | 'sales.flow.stop'
+  | 'sales.flow.create' | 'sales.flow.update' | 'sales.flow.delete' | 'sales.flow.start' | 'sales.flow.stop' | 'sales.flow.test'
   | 'sales.settings.update'
   | 'platform.land_records.set'
   | 'user.credit_cap.set'

@@ -6,7 +6,8 @@
 import { create } from 'zustand';
 import type { AxiosInstance } from 'axios';
 import { isOffline } from '@/lib/connectivity';
-import { localDay, type CourtStore, type StoredRecord } from './store';
+import { useAuthStore } from '@/store/auth';
+import { localDay, OWNER_KEY, type CourtStore, type StoredRecord } from './store';
 import type { SavedCase } from './prepare';
 import type { SavedDraft } from '@lexdraft/types';
 
@@ -33,7 +34,13 @@ export interface OutboxItem {
   error?: string;
   /** Someone else's newer version of the same draft (state 'clash'). */
   theirs?: TheirVersion;
+  /** Who wrote it: only sent with that person's own sign-in (review 2026-12-29). */
+  ownerId?: string;
 }
+
+/** The signed-in person and token, read at send time (tests pass their own). */
+export type SessionNow = () => { userId?: string; token?: string | null };
+const sessionNow: SessionNow = () => { const s = useAuthStore.getState(); return { userId: s.user?.id, token: s.token }; };
 
 interface OutboxState { pending: number; failed: number; lastSent: number }
 export const useOutbox = create<OutboxState>(() => ({ pending: 0, failed: 0, lastSent: 0 }));
@@ -53,9 +60,18 @@ async function refreshCounts(store: CourtStore): Promise<void> {
   useOutbox.setState({ pending: items.filter((i) => i.state === 'waiting').length, failed: items.filter((i) => i.state !== 'waiting').length });
 }
 
+/** Two writes in the same millisecond must still go out in the order written
+ *  (items are sorted by createdAt), so each one is at least 1 ms after the last. */
+let lastCreatedAt = 0;
+export function nextCreatedAt(now = Date.now()): number {
+  lastCreatedAt = Math.max(now, lastCreatedAt + 1);
+  return lastCreatedAt;
+}
+
 /** Keep a write on the phone; it is sent now if there is signal, else later. */
 export async function enqueue(store: CourtStore, op: OutboxOp): Promise<OutboxItem> {
-  const item: OutboxItem = { id: newId(), op, createdAt: Date.now(), state: 'waiting' };
+  const ownerId = sessionNow().userId;
+  const item: OutboxItem = { id: newId(), op, createdAt: nextCreatedAt(), state: 'waiting', ...(ownerId ? { ownerId } : {}) };
   await store.put({ key: keyOf(item.id), kind: 'outbox', caseId: op.caseId, value: item });
   await refreshCounts(store);
   return item;
@@ -71,7 +87,8 @@ export async function discard(store: CourtStore, item: OutboxItem): Promise<void
 /** Retryable = keep it waiting (no signal, server busy, still running). */
 function retryable(err: unknown): boolean {
   const status = (err as { response?: { status?: number } })?.response?.status;
-  return !status || status >= 500 || status === 408 || status === 409 || status === 429;
+  // 401: the session ran out. The item waits for the next sign-in (court-mode-store).
+  return !status || status >= 500 || status === 401 || status === 408 || status === 409 || status === 429;
 }
 function reason(err: unknown): string {
   const e = err as { response?: { data?: { error?: string } }; message?: string };
@@ -79,9 +96,13 @@ function reason(err: unknown): string {
 }
 
 /** Send one item. Several requests of one item each get their own key. */
-async function send(item: OutboxItem, client: AxiosInstance, store: CourtStore): Promise<unknown> {
-  const post = <T>(suffix: string, path: string, body: unknown) =>
-    client.post<T>(`/api${path}`, body, { headers: { 'Idempotency-Key': `${item.id}-${suffix}` } }).then((r) => r.data);
+/** `guard` throws (kept waiting) if the sign-in changed: checked before every
+ *  request, also inside an item with several steps (a photo upload). */
+async function send(item: OutboxItem, client: AxiosInstance, store: CourtStore, guard: () => void = () => undefined): Promise<unknown> {
+  const post = <T>(suffix: string, path: string, body: unknown) => {
+    guard();
+    return client.post<T>(`/api${path}`, body, { headers: { 'Idempotency-Key': `${item.id}-${suffix}` } }).then((r) => r.data);
+  };
   const op = item.op;
   switch (op.kind) {
     case 'note':
@@ -113,6 +134,7 @@ async function send(item: OutboxItem, client: AxiosInstance, store: CourtStore):
         ...(draftDate ? { draftDate } : {}), ...(matter ? { matter } : {}),
         ...(op.base ? { baseUpdatedAt: op.base } : {}),
       };
+      guard();
       return (await client.put<SavedDraft>(`/api/drafts/${op.draftId}`, body)).data;
     }
     case 'file': {
@@ -121,7 +143,9 @@ async function send(item: OutboxItem, client: AxiosInstance, store: CourtStore):
       const doc = await post<{ id: string }>('d', '/documents', { name: op.name, type: op.mime.startsWith('audio/') ? 'Voice note' : 'Photo', updated: '', case: op.caseTitle, caseId: op.caseId });
       // No key here: upload links expire in 15 min, so a retry needs a fresh one
       // (asking for a link creates nothing on the server).
+      guard();
       const up = (await client.post<{ uploadUrl: string; storageKey: string; requiredContentType?: string }>('/api/documents/upload-url', { fileName: op.name, fileMime: op.mime, fileSize: op.size })).data;
+      guard();
       const put = await fetch(up.uploadUrl, { method: 'PUT', headers: { 'Content-Type': up.requiredContentType || op.mime }, body: new Blob([blob.bytes as BlobPart], { type: op.mime }) });
       if (!put.ok) throw Object.assign(new Error(`upload ${put.status}`), { response: { status: put.status } });
       await post('f', `/documents/${doc.id}/finalize`, { storageKey: up.storageKey, fileName: op.name, fileMime: op.mime, fileSize: op.size });
@@ -154,16 +178,28 @@ let flushing: Promise<number> | null = null;
 /** Send everything waiting, oldest first. Stops at the first item that can't go
  *  yet (no signal); an item the server refuses is kept as "failed" with the
  *  reason, never silently dropped. Returns how many were sent. */
-export function flush(store: CourtStore, client: AxiosInstance, online: () => boolean = () => !isOffline()): Promise<number> {
+export function flush(store: CourtStore, client: AxiosInstance, online: () => boolean = () => !isOffline(), session: SessionNow = sessionNow): Promise<number> {
   if (flushing) return flushing;
   flushing = (async () => {
     let sent = 0;
+    const started = session();
     try {
       for (const item of await listOutbox(store)) {
         if (item.state !== 'waiting') continue;
         if (!online()) break;
+        // Signed out or someone else signed in meanwhile: stop. Never send one
+        // person's note with another person's sign-in. (A renewed token for the
+        // same person is fine.)
+        const now = session();
+        if (now.userId !== started.userId || !now.userId) break;
+        // Items from before owners were recorded belong to the phone's owner.
+        const owner = item.ownerId ?? (await store.get<string>(OWNER_KEY))?.value;
+        if (owner && owner !== now.userId) continue;
         try {
-          const result = await send(item, client, store);
+          const result = await send(item, client, store, () => {
+            const n = session();
+            if (n.userId !== started.userId || !n.userId) throw new Error('The sign-in changed while sending'); // no response: stays waiting
+          });
           await reflect(store, item.op, result).catch(() => undefined);
           await store.remove([keyOf(item.id)]);
           sent += 1;

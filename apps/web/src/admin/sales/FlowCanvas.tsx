@@ -18,6 +18,7 @@ import {
 } from './flow-graph';
 import { WF_CSS, WF_EDGE_OPTIONS, WF_NODE_TYPES, WfActions, WfDrawer, WfPicker, type PickOption, type WfNode, type WfView } from './wf-nodes';
 import { placeAfter, readsLeftToRight, stepIcon, stepProblem, tidyLayout, type XY } from './workflow-layout';
+import { FlowTestDialog } from './FlowTestDialog';
 
 // A WhatsApp flow as nodes (n8n style). Press + on a node to add the next
 // step, drag from a dot to a dot to connect, click a node to change it.
@@ -112,6 +113,7 @@ export function FlowCanvas({ flow, meta, templates, onDirtyChange }: {
   const [panel, setPanel] = useState<Panel>(null);
   const [problems, setProblems] = useState<string[] | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [testing, setTesting] = useState(false);
   const save = useSalesMutation(
     (patch: Parameters<typeof salesApi.updateFlow>[1]) => salesApi.updateFlow(flow.id, patch),
     [salesKeys.flows, salesKeys.flow(flow.id)],
@@ -267,6 +269,10 @@ export function FlowCanvas({ flow, meta, templates, onDirtyChange }: {
         <button type="button" className="btn btn-sm" onClick={() => (dirty ? doSave(() => void check()) : void check())} disabled={save.isPending}>
           {dirty ? 'Save and check' : 'Check'}
         </button>
+        <button type="button" className="btn btn-sm" onClick={() => setTesting(true)} disabled={dirty}
+          title={dirty ? 'Save first: the test runs the saved flow' : 'Run the whole flow on your own WhatsApp number now, waits skipped'}>
+          Test on my phone
+        </button>
         <button type="button" className="btn btn-primary btn-sm" onClick={() => doSave()} disabled={save.isPending || !dirty}>
           {save.isPending ? 'Saving…' : dirty ? 'Save' : 'Saved'}
         </button>
@@ -279,6 +285,7 @@ export function FlowCanvas({ flow, meta, templates, onDirtyChange }: {
           </div>
         : <p role="status" className="body-sm" style={{ margin: 0 }}>No problems found. It can be switched on.</p>)}
       {error && <p role="alert" className="body-sm" style={{ margin: 0, fontWeight: 600 }}>{error}</p>}
+      {testing && <FlowTestDialog flow={flow} onClose={() => setTesting(false)} />}
 
       <div ref={box} className="card wf-canvas" style={{ position: 'relative', height: 'max(560px, calc(100vh - 300px))', padding: 0, overflow: 'hidden' }} data-testid="flow-canvas">
         <WfActions.Provider value={actions}>

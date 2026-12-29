@@ -2,14 +2,16 @@
    offline copy of the app (court-mode-app-install.md).
 
    Offline copy: the files listed in /app-version.json are kept in one cache.
-   - /app/* page loads: the network first (5 s), else the saved index.html, so
-     the app opens in court with no signal. Online users always get the live build.
+   - /app/* and /auth page loads: the network first (5 s), else the saved
+     index.html, so the app opens in court with no signal, and the sign-in page
+     says what works offline instead of a browser error (court-offline
+     2026-12-29). Online users always get the live build.
    - /assets/*: saved copy first (file names are hashed, so they never change).
    - Everything else (landing, SEO pages, /api) is never touched. */
 const CACHE = 'difai-app';
 const META = '/app-version.json';
 const NAV_TIMEOUT_MS = 5000;
-const APP_PAGE = /^\/app(\/|$)/;
+const APP_PAGE = /^\/(app|auth)(\/|$)/;
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
