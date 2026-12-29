@@ -2,7 +2,7 @@
 // names instead of `firm · 306bf575`.
 import { describe, expect, it } from 'vitest';
 import type { AuditLogEntry } from '@lexdraft/types';
-import { applyAuditNames, auditIdsToResolve, salesAuditTargetType } from '../audit-names.service';
+import { applyAuditNames, auditIdsToResolve, salesAuditTargetType, savedName } from '../audit-names.service';
 
 const F = '306bf575-0000-4000-8000-000000000001';
 const U = '529b8a38-0000-4000-8000-000000000002';
@@ -102,5 +102,15 @@ describe('audit names', () => {
     expect(withName!.targetName).toBe('Adv. Vikram Sharma');
     expect(without!.targetName).toBeNull();
     expect(without!.actorName).toBeNull();
+  });
+});
+
+describe('savedName', () => {
+  it('reads the name from an object or from JSON text, and nothing else', () => {
+    expect(savedName({ name: 'ABC Lead' })).toBe('ABC Lead');
+    expect(savedName(JSON.stringify({ name: ' XYZ Lead ' }))).toBe('XYZ Lead');
+    expect(savedName('not json')).toBeNull();
+    expect(savedName({ stage: 'CONTACTED' })).toBeNull();
+    expect(savedName(null)).toBeNull();
   });
 });

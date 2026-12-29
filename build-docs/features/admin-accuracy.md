@@ -112,3 +112,4 @@ Firm page → **Internal / test account: left out of all dashboard numbers** (`P
 - Audit details show a lead stage as words ("Demo booked"), not the stored key (`DEMO_BOOKED`).
 - Credit history numbers use tabular figures, not monospace.
 - Final check results: data 720/720 exact; pages about 99.5% with 0 console errors, 0 failed requests, no sideways scroll in 135 views.
+- Every audit row for a deleted lead (stage, edit, message) takes its name from the name its "added" / "deleted" row saved. Older rows are covered too. Payloads stored as JSON text are parsed safely.

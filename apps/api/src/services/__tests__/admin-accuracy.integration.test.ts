@@ -23,6 +23,7 @@ import { userLastActive, firmLastActive } from '../../lib/last-active';
 import { leadNotContacted, personContactActivity } from '../../lib/sales/person-contact';
 import { getBoard, listLeads, logContact, setLeadInternal } from '../sales/pipeline.service';
 import { demoRequestsService } from '../demo-requests.service';
+import { auditNamesService } from '../audit-names.service';
 import { billingService } from '../billing.service';
 import { firm360Service } from '../firm360.service';
 import { evaluatePlanState, getPlanState, invalidatePlanStatusCache } from '../plan-status.service';
@@ -603,5 +604,22 @@ describe('migration 0162', () => {
     await sql().unsafe(await file());
     const [r] = await sql()<{ ended: Date | null }[]>`select complimentary_ended_at as ended from firms where id = ${f.id}::uuid`;
     expect(r!.ended).toBeNull();
+  });
+});
+
+describe('audit names for a deleted lead (fix round 4 polish)', () => {
+  it('names every row of a deleted lead from the name its added / deleted row saved', async () => {
+    const [row] = await sql()<{ id: string }[]>`select gen_random_uuid()::text as id`;
+    const leadId = row!.id;
+    // Payloads are stored as JSON text inside jsonb on live, so the test uses that form.
+    await sql()`insert into audit_log (actor_email, action, target_type, target_id, payload)
+      values ('owner@difai.test', 'sales.lead.create', 'lead', ${leadId}::uuid, to_jsonb(${JSON.stringify({ name: 'ABC Deleted Lead' })}::text)),
+             ('owner@difai.test', 'sales.stage', 'platform', ${leadId}::uuid, to_jsonb(${JSON.stringify({ stage: 'CONTACTED' })}::text)),
+             ('owner@difai.test', 'sales.lead.delete', 'lead', ${leadId}::uuid, null)`;
+    const rows = await auditNamesService.decorate([
+      { id: 'a', actorUserId: null, actorEmail: 'owner@difai.test', action: 'sales.stage', targetType: 'platform', targetId: leadId, payload: { stage: 'CONTACTED' }, createdAt: new Date().toISOString() },
+      { id: 'b', actorUserId: null, actorEmail: 'owner@difai.test', action: 'sales.lead.update', targetType: 'lead', targetId: leadId, payload: { fields: ['city'] }, createdAt: new Date().toISOString() },
+    ] as never);
+    expect(rows.map((r) => r.targetName)).toEqual(['ABC Deleted Lead', 'ABC Deleted Lead']);
   });
 });

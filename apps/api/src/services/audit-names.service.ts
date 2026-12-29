@@ -76,13 +76,22 @@ export function applyAuditNames(entries: AuditLogEntry[], lookup: AuditNameLooku
   });
 }
 
+/** The "name" an audit payload saved. Payloads may be stored as JSON text inside jsonb. */
+export function savedName(payload: unknown): string | null {
+  let p: unknown = payload;
+  if (typeof p === 'string') { try { p = JSON.parse(p); } catch { return null; } }
+  if (!p || typeof p !== 'object') return null;
+  const n = (p as Record<string, unknown>).name;
+  return typeof n === 'string' && n.trim() ? n.trim() : null;
+}
+
 export const auditNamesService = {
   /** Same entries with names added. Without a database, returns them as-is. */
   async decorate(entries: AuditLogEntry[]): Promise<AuditLogEntry[]> {
     const sql = db();
     if (!sql || entries.length === 0) return entries;
     const { firmIds, userIds, templateIds, demoIds, leadIds } = auditIdsToResolve(entries);
-    const [firms, users, templates, demos, leads] = await Promise.all([
+    const [firms, users, templates, demos, leads, savedLeads] = await Promise.all([
       firmIds.length
         ? sql<{ id: string; name: string }[]>`select id::text as id, name from firms where id = any(${firmIds}::uuid[])`
         : Promise.resolve([]),
@@ -102,13 +111,26 @@ export const auditNamesService = {
       leadIds.length
         ? sql<{ id: string; name: string }[]>`select id::text as id, name from crm_leads where id = any(${leadIds}::uuid[])`
         : Promise.resolve([]),
+      // A deleted lead: the name its "added" / "deleted" audit row saved, so its other rows
+      // (stage, edit, message) stay readable too.
+      leadIds.length
+        ? sql<{ id: string; payload: unknown }[]>`
+            select target_id::text as id, payload from audit_log
+            where target_id = any(${leadIds}::uuid[]) and action in ('sales.lead.delete', 'sales.lead.create')
+            order by created_at desc`
+        : Promise.resolve([]),
     ]);
+    const savedLeadNames = new Map<string, string>();
+    for (const r of savedLeads) {
+      const name = savedName(r.payload);
+      if (name && !savedLeadNames.has(r.id)) savedLeadNames.set(r.id, name);
+    }
     return applyAuditNames(entries, {
       firms: new Map(firms.map((r) => [r.id, r.name])),
       users: new Map(users.map((r) => [r.id, { name: r.name, firmName: r.firm_name }])),
       templates: new Map(templates.map((r) => [r.id, r.name])),
       demos: new Map(demos.map((r) => [r.id, { name: r.name, firmName: r.firm_name }])),
-      leads: new Map(leads.map((r) => [r.id, r.name])),
+      leads: new Map([...savedLeadNames, ...leads.map((r) => [r.id, r.name] as [string, string])]),
     });
   },
 };
