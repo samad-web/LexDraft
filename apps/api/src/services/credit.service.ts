@@ -3,6 +3,8 @@ import type { TransactionSql } from 'postgres';
 import type { CreditBalance } from '@lexdraft/types';
 import { db } from '../db/client';
 import { assertAiAllowed } from '../lib/ai-pause';
+import { isNotBillable } from '../lib/billable';
+import type { ClientWatch } from '../lib/client-watch';
 import { HttpError } from '../lib/errors';
 import { FREE_PLAN_ENDS_AT } from '../lib/free-plan';
 import { draftCredits, FREE_LAUNCH_CREDITS, roundUpHalf, WORDS_PER_CREDIT, type CreditAction } from '../lib/credit-costs';
@@ -258,16 +260,54 @@ export const creditService = {
     return { refKey, credits, refund: () => creditService.refund(refKey) };
   },
 
-  /** Charge `credits`, run `fn`, and give the credits back if `fn` throws. */
+  /**
+   * Charge `credits`, run `fn`, and give the credits back when nothing usable
+   * reaches the advocate (code review item 24):
+   * - `fn` throws (incl. a provider timeout);
+   * - the result is empty or unreadable: marked with notBillable() by the
+   *   service, or `opts.usable` says no. The result is still returned;
+   * - `opts.client` is given and the client is gone, or goes before the
+   *   response is fully sent. Pass it only for a result that lives in this
+   *   response alone; leave it out when the result is saved where the advocate
+   *   can reopen it at no cost (a matter brief, a contract review).
+   * Refunds are idempotent: two of these together still refund once.
+   */
   async withCredits<T>(ctx: CreditCtx, action: CreditAction, credits: number, fn: () => Promise<T>,
-    meta: Record<string, unknown> = {}): Promise<T> {
+    meta: Record<string, unknown> = {}, opts: { client?: ClientWatch; usable?: (result: T) => boolean } = {}): Promise<T> {
     const c = await creditService.charge(ctx, action, credits, undefined, meta);
+    const refund = () => c.refund().catch((e) => logger.error({ err: e, refKey: c.refKey }, 'credit refund failed'));
+    let out: T;
+    let usable: boolean;
     try {
-      return await fn();
+      out = await fn();
+      usable = !isNotBillable(out) && (opts.usable ? opts.usable(out) : true);
     } catch (err) {
-      await c.refund().catch((e) => logger.error({ err: e, refKey: c.refKey }, 'credit refund failed'));
+      await refund();
       throw err;
     }
+    if (!usable) {
+      logger.info({ action, refKey: c.refKey }, 'AI result empty or unreadable: not charged');
+      await refund();
+      return out;
+    }
+    await creditService.refundIfUndelivered(c, opts.client, action);
+    return out;
+  },
+
+  /**
+   * For a result that exists only in this response (nothing saved that the
+   * advocate can reopen for free): the charge is given back if the client has
+   * already gone, or goes before the response is fully sent (watchClient).
+   * Never refunds once the response was sent in full. Idempotent.
+   */
+  async refundIfUndelivered(c: Charge, client: ClientWatch | undefined, label: string): Promise<void> {
+    if (!client) return;
+    const giveBack = () => c.refund().then(
+      () => logger.info({ label, refKey: c.refKey }, 'client left before the AI result was delivered: refunded'),
+      (err: unknown) => logger.error({ err, label, refKey: c.refKey }, 'credit refund failed'),
+    );
+    if (client.gone()) { await giveBack(); return; }
+    client.onGone(() => { void giveBack(); });
   },
 
   /** Credits a draft usually needs (credits-not-pages.md): median of the last

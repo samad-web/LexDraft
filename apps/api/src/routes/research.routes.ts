@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { researchService } from '../services/research.service';
 import { requireFeature } from '../services/permissions.service';
 import { firmIdForUser } from '../services/tenant';
+import { watchClient } from '../lib/client-watch';
 import { AiQuotaExceededError, type QuotaStatus } from '../services/ai-quota.service';
 
 const Ask = z.object({ q: z.string().min(2) });
@@ -37,10 +38,12 @@ researchRouter.get('/status', requireFeature('research.basic'), async (_req, res
 });
 
 researchRouter.get('/', requireFeature('research.basic'), async (req, res, next) => {
+  // Before any await: notices the advocate leaving (closed tab, gateway timeout).
+  const client = watchClient(res);
   try {
     const { q } = Ask.parse(req.query);
     const userId = req.user?.id;
-    const ctx = userId ? { firmId: await firmIdForUser(userId), userId } : null;
+    const ctx = userId ? { firmId: await firmIdForUser(userId), userId, client } : null;
     res.json(await researchService.ask(q, ctx));
   } catch (err) {
     if (err instanceof AiQuotaExceededError) {

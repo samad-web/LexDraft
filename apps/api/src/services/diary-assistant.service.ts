@@ -40,6 +40,7 @@ import { CREDIT_COSTS } from '../lib/credit-costs';
 import { aiUsageService } from './ai-usage.service';
 import { type NormalizedUsage } from '../lib/llm-usage';
 import { claudeComplete } from '../lib/anthropic-client';
+import type { ClientWatch } from '../lib/client-watch';
 import { grokComplete } from '../lib/grok-client';
 import { extractText } from '../lib/text-extraction';
 
@@ -513,8 +514,11 @@ export const diaryAssistantService = {
    * Uses the LLM when available (and within quota); otherwise falls back to a
    * deterministic heuristic so the command bar always returns something the
    * user can edit and confirm.
+   *
+   * The proposal is not saved until the user confirms it, so the ½ credit is
+   * given back if `opts.client` leaves before it is delivered (review item 24).
    */
-  async parseCommand(text: string, ctx: { firmId: string | null; userId: string }): Promise<DiaryAssistantProposal> {
+  async parseCommand(text: string, ctx: { firmId: string | null; userId: string }, opts: { client?: ClientWatch } = {}): Promise<DiaryAssistantProposal> {
     const today = todayIso();
 
     if (env.llmProvider !== 'none' && ctx.userId && ctx.firmId) {
@@ -526,8 +530,10 @@ export const diaryAssistantService = {
         const raw = await complete(system, user, 600, diaryUsageSink(ctx.firmId, ctx.userId));
         const obj = parseJsonLoose<ParsedCommand>(raw);
         if (obj) {
+          const proposal = buildProposal(obj, today, providerTag());
+          await creditService.refundIfUndelivered(credit, opts.client, 'diary_assistant');
           recordQuota(ctx.firmId, ctx.userId, 'diary-parse');
-          return buildProposal(obj, today, providerTag());
+          return proposal;
         }
         logger.warn({ raw: raw.slice(0, 200) }, 'diary-assistant parse: unparseable JSON, using heuristic');
         await credit.refund();
@@ -716,12 +722,16 @@ export const diaryAssistantService = {
       cached: false,
     };
 
-    // Only cache a usable result — never persist a degenerate empty summary, so a
-    // one-off thin response can't become a permanent cache hit. A forced re-run
-    // upserts over any prior row (see writeCachedInsight).
-    if (insight.summary) {
-      await writeCachedInsight(firmId, entryId, contentHash, insight);
+    // An empty summary is not an insight: not charged, and the fallback is
+    // shown instead (review item 24). A usable one is cached, so it reopens free
+    // and stays charged even if the client has left by now.
+    if (!insight.summary) {
+      await credit.refund();
+      logger.warn('diary-assistant judgment: empty summary; returning fallback');
+      return fallbackInsight(entryId, text);
     }
+    // A forced re-run upserts over any prior row (see writeCachedInsight).
+    await writeCachedInsight(firmId, entryId, contentHash, insight);
     recordQuota(firmId, userId, 'judgment-insight');
     return insight;
   },

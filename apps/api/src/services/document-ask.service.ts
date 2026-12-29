@@ -23,6 +23,7 @@ import pdfParse from 'pdf-parse';
 import mammoth from 'mammoth';
 import { logger } from '../logger';
 import { complete, parseJsonLoose, providerModel, resolveProvider, type Provider } from '../lib/llm-drafting';
+import { notBillable } from '../lib/billable';
 import { aiUsageService } from './ai-usage.service';
 
 /** Upper bound on document text kept per session (~30k tokens). */
@@ -354,7 +355,8 @@ export const documentAskService = {
     const raw = parseJsonLoose<{ found?: unknown; answer?: unknown; quotes?: unknown }>(result.text);
     if (!raw) {
       logger.warn('document-ask: unparseable JSON');
-      return { found: false, answer: 'The answer could not be read. Try asking again.', quotes: [] };
+      // Empty or unreadable: the route's withCredits gives the ½ credit back.
+      return notBillable({ found: false, answer: 'The answer could not be read. Try asking again.', quotes: [] });
     }
     // A document read without pages is cited "[para N]"; the model sometimes still
     // writes "(p.null para 4)" — drop the empty page.

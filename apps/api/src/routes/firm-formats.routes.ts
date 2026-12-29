@@ -17,6 +17,7 @@ import { firmIdForUser } from '../services/tenant';
 import { requireFeature } from '../services/permissions.service';
 import { creditService } from '../services/credit.service';
 import { CREDIT_COSTS } from '../lib/credit-costs';
+import { watchClient } from '../lib/client-watch';
 import { aiUsageService } from '../services/ai-usage.service';
 import { EngineDisabledError, engineClient } from '../services/engine-client.service';
 import {
@@ -81,18 +82,22 @@ firmFormatsRouter.post(
   llmGenerationLimiter,
   validate({ body: ReadInput }),
   async (req, res, next) => {
+    const client = watchClient(res);
     try {
       const userId = req.user?.id;
       if (!userId) { res.status(401).json({ error: 'Unauthorized' }); return; }
       const firmId = await firmIdForUser(userId);
       const body = req.body as z.infer<typeof ReadInput>;
-      // Reading a format: 2 credits (402 when out), refunded if it can't be read.
+      // Reading a format: 2 credits (402 when out), given back when it can't be
+      // read (a throw or timeout), when the reader found no blocks in what it
+      // called a legal format, or when the advocate leaves before the result
+      // arrives: nothing is saved until they save the format (code review item 24).
       const result = await creditService.withCredits({ firmId, userId }, 'format_read', CREDIT_COSTS.format_read, () => formatReader.read({
         fileName: body.fileName,
         mime: body.mime,
         data: Buffer.from(body.dataBase64, 'base64'),
         ...(body.titleHint ? { titleHint: body.titleHint } : {}),
-      }));
+      }), {}, { client, usable: (r) => !r.isLegalFormat || (Array.isArray(r.spec?.blocks) && r.spec.blocks.length > 0) });
       aiUsageService.recordAsync({
         firmId, userId, feature: 'drafting', provider: 'anthropic', model: result.usage.model,
         ...(result.usage.tokensIn !== undefined ? { tokensIn: result.usage.tokensIn } : {}),

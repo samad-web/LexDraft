@@ -4,6 +4,7 @@ import { logger } from '../logger';
 import { HttpError } from '../lib/errors';
 import { claudeComplete } from '../lib/anthropic-client';
 import { withRetry } from '../lib/retry';
+import type { ClientWatch } from '../lib/client-watch';
 import { citationKey, judgmentCitationsIn } from '../lib/draft-guards';
 import { creditService } from './credit.service';
 import { CREDIT_COSTS } from '../lib/credit-costs';
@@ -205,6 +206,9 @@ function sourcesBlock(hits: JudgmentHit[]): string {
 export interface ResearchContext {
   firmId: string | null;
   userId: string;
+  /** The HTTP caller. An answer is not saved anywhere, so if the caller leaves
+   *  before it is delivered the 2 credits are given back (code review item 24). */
+  client?: ClientWatch;
 }
 
 async function fromJudgments(query: string, ctx: ResearchContext | null): Promise<ResearchAnswer> {
@@ -229,25 +233,33 @@ async function fromJudgments(query: string, ctx: ResearchContext | null): Promis
     };
   }
 
-  // 2 credits (402 when out), refunded if the model call fails.
-  const ask = <T>(fn: () => Promise<T>) => (ctx ? creditService.withCredits(ctx, 'research', CREDIT_COSTS.research, fn) : fn());
-
   const user = `QUESTION: ${query.trim()}\n\nEXTRACTS:\n\n${sourcesBlock(hits)}`;
-  const result = await ask(() => withRetry(
-    () => claudeComplete({ system: SYSTEM, user, maxTokens: 900 }),
-    { onRetry: (err, attempt, waitMs) => logger.warn({ err, attempt, waitMs }, 'research Claude retry') },
-  ));
-  // No 'research' usage feature exists (the admin dashboard's label map is
-  // exhaustive over AiUsageFeature) — research Q&A is the same product area as
-  // the statute search, so it is recorded under 'laws_search'.
-  aiUsageService.recordAsync({
-    firmId: ctx?.firmId ?? null, userId: ctx?.userId ?? null, feature: 'laws_search',
-    provider: 'anthropic', model: env.ANTHROPIC_MODEL,
-    tokensIn: result.tokensIn, tokensOut: result.tokensOut,
-    cacheReadTokens: result.cacheRead, cacheWriteTokens: result.cacheWrite,
-  });
-
-  const checked = postCheckAnswer(result.text.trim(), hits);
+  const run = async () => {
+    // Retries happen inside the one charge: a retried call never charges twice.
+    const result = await withRetry(
+      () => claudeComplete({ system: SYSTEM, user, maxTokens: 900 }),
+      { onRetry: (err, attempt, waitMs) => logger.warn({ err, attempt, waitMs }, 'research Claude retry') },
+    );
+    // No 'research' usage feature exists (the admin dashboard's label map is
+    // exhaustive over AiUsageFeature) — research Q&A is the same product area as
+    // the statute search, so it is recorded under 'laws_search'.
+    aiUsageService.recordAsync({
+      firmId: ctx?.firmId ?? null, userId: ctx?.userId ?? null, feature: 'laws_search',
+      provider: 'anthropic', model: env.ANTHROPIC_MODEL,
+      tokensIn: result.tokensIn, tokensOut: result.tokensOut,
+      cacheReadTokens: result.cacheRead, cacheWriteTokens: result.cacheWrite,
+    });
+    return postCheckAnswer(result.text.trim(), hits);
+  };
+  // 2 credits (402 when out), given back when the model call fails or times
+  // out, when no answer is left (empty, or every sentence cited a judgment we
+  // did not retrieve), or when the caller leaves before the answer reaches it.
+  const checked = ctx
+    ? await creditService.withCredits({ firmId: ctx.firmId, userId: ctx.userId }, 'research', CREDIT_COSTS.research, run, {}, {
+      usable: (c) => c.answer.trim().length > 0,
+      ...(ctx.client ? { client: ctx.client } : {}),
+    })
+    : await run();
   if (checked.removed.length) {
     logger.warn({ removed: checked.removed }, 'research: stripped citations not in the retrieved set');
   }

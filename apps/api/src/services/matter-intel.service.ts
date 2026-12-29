@@ -42,6 +42,7 @@ import { logger } from '../logger';
 import { creditService } from './credit.service';
 import { CREDIT_COSTS } from '../lib/credit-costs';
 import { withRetry } from '../lib/retry';
+import { HttpError } from '../lib/errors';
 import { extractText, SUPPORTED_NOTE_MIME_TYPES } from '../lib/text-extraction';
 import { storage } from './storage.service';
 import { documentsService } from './documents.service';
@@ -552,6 +553,22 @@ async function llmStructured<T>(
   return null;
 }
 
+/**
+ * The model was asked but gave nothing usable (it threw or timed out, or two
+ * answers were empty / unreadable). Thrown instead of storing the "AI is
+ * disabled" stand-in, so a failed regenerate neither replaces a good summary or
+ * brief nor is charged: withCredits gives the 2 credits back on a throw (code
+ * review item 24). With no provider configured the stand-in is still stored.
+ */
+export class MatterIntelAiError extends HttpError {
+  constructor(what: 'summary' | 'brief') {
+    super(502, `The ${what} could not be made just now. No credits were taken; please try again.`, { code: 'ai_failed', expose: true });
+  }
+}
+
+/** True when the model made this summary / brief: only then is it charged. */
+export const madeByAi = (r: { modelUsed: string | null }): boolean => r.modelUsed !== 'fallback:none';
+
 function fallbackSummary(_text: string): ParsedSummary {
   return {
     document_type: 'unknown',
@@ -939,14 +956,16 @@ export const matterIntelService = {
       : row.extracted_text;
 
     const userMsg = `Summarise this document. Return JSON only.\n\n# Document\n${text}`;
-    const parsed = (await llmStructured(SUMMARY_SYSTEM, userMsg, SummarySchema, (u) =>
+    const fromAi = await llmStructured(SUMMARY_SYSTEM, userMsg, SummarySchema, (u) =>
       aiUsageService.recordAsync({
         firmId: input.firmId, userId: input.userId, feature: 'matter_intel',
         provider: env.llmProvider, model: env.llmProvider === 'anthropic' ? env.ANTHROPIC_MODEL : env.XAI_MODEL,
         tokensIn: u.tokensIn, tokensOut: u.tokensOut,
         cacheReadTokens: u.cacheRead, cacheWriteTokens: u.cacheWrite,
       }),
-    )) ?? fallbackSummary(text);
+    );
+    if (!fromAi && env.llmProvider !== 'none') throw new MatterIntelAiError('summary');
+    const parsed = fromAi ?? fallbackSummary(text);
 
     const model = parsed === undefined ? 'fallback:none' : modelTag();
 
@@ -1068,15 +1087,16 @@ export const matterIntelService = {
           .join('\n\n')
           .slice(0, BRIEF_INPUT_CHAR_CAP);
 
-    const parsed = (await llmStructured(BRIEF_SYSTEM, `# Per-document summaries\n\n${blob}\n\nReturn JSON only.`, BriefSchema, (u) =>
+    const fromAi = await llmStructured(BRIEF_SYSTEM, `# Per-document summaries\n\n${blob}\n\nReturn JSON only.`, BriefSchema, (u) =>
       aiUsageService.recordAsync({
         firmId: input.firmId, userId: input.userId, feature: 'matter_intel',
         provider: env.llmProvider, model: env.llmProvider === 'anthropic' ? env.ANTHROPIC_MODEL : env.XAI_MODEL,
         tokensIn: u.tokensIn, tokensOut: u.tokensOut,
         cacheReadTokens: u.cacheRead, cacheWriteTokens: u.cacheWrite,
       }),
-    ))
-      ?? fallbackBrief();
+    );
+    if (!fromAi && env.llmProvider !== 'none') throw new MatterIntelAiError('brief');
+    const parsed = fromAi ?? fallbackBrief();
     const model = env.llmProvider === 'none' ? 'fallback:none' : modelTag();
 
     await sql.begin(async (tx) => {
@@ -1271,14 +1291,15 @@ export async function processMatterDocument(matterDocumentId: string, firmId: st
         select id, email from users where id = ${row.ingested_by}::uuid limit 1
       `;
       if (actor) {
-        // 2 credits, like a summary asked for by hand; skipped (logged) when out.
+        // 2 credits, like a summary asked for by hand; skipped (logged) when out,
+        // given back when the model fails (MatterIntelAiError) or did not run.
         await creditService.withCredits({ firmId, userId: actor.id }, 'matter_intel', CREDIT_COSTS.matter_intel, () =>
           matterIntelService.summariseDocument({
             firmId,
             matterDocumentId,
             userId: actor.id,
             userEmail: actor.email,
-          }));
+          }), {}, { usable: madeByAi });
       }
     } catch (err) {
       logger.warn({ err, matterDocumentId }, 'matter-intel summary auto-trigger failed');
