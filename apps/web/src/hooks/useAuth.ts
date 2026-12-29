@@ -114,7 +114,7 @@ export function useAppleSignIn() {
   const setSession = useAuthStore((s) => s.setSession);
   const setForceMfaEnrollment = useUIStore((s) => s.setForceMfaEnrollment);
   const qc = useQueryClient();
-  return useMutation<SignInResult, Error, { identityToken: string; nonce?: string }>({
+  return useMutation<SignInResult, Error, { identityToken: string; nonce?: string; authorizationCode?: string }>({
     mutationFn: (body) => api.post<SignInResult>('/auth/apple', body),
     onSuccess: (r) => {
       if (isMfaChallenge(r)) return;
@@ -141,14 +141,18 @@ export function jwtSecondsLeft(token: string, now = Date.now()): number {
  *  (the app keeps the provider token from a refused social sign-in and links
  *  it after the password sign-in). Never throws: a failed link is silent. */
 export async function linkSocialAfterSignIn(
-  link: { provider: 'apple'; identityToken: string; nonce?: string } | { provider: 'google'; credential: string },
+  link: { provider: 'apple'; identityToken: string; nonce?: string; authorizationCode?: string } | { provider: 'google'; credential: string },
 ): Promise<boolean> {
   // An expired Google token gets 401 from /auth/google/connect, and any 401
   // signs the user out (lib/api.ts): skip tokens that are about to expire.
   if (jwtSecondsLeft(link.provider === 'apple' ? link.identityToken : link.credential) < 60) return false;
   try {
     if (link.provider === 'apple') {
-      await api.post('/auth/apple/connect', { identityToken: link.identityToken, ...(link.nonce ? { nonce: link.nonce } : {}) });
+      await api.post('/auth/apple/connect', {
+        identityToken: link.identityToken,
+        ...(link.nonce ? { nonce: link.nonce } : {}),
+        ...(link.authorizationCode ? { authorizationCode: link.authorizationCode } : {}),
+      });
     } else {
       await api.post('/auth/google/connect', { credential: link.credential });
     }
