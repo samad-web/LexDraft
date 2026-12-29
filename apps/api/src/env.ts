@@ -190,6 +190,10 @@ const Schema = z.object({
    *  separated (web client first; add the Android client id when the native
    *  app gets Google sign-in). Blank disables Google sign-in. */
   GOOGLE_CLIENT_IDS: z.string().optional().default(''),
+  /** Sign in with Apple (iPhone app, build 4+): the audience(s) an Apple
+   *  identity token must carry, comma separated. For the native app this is
+   *  the bundle id. Blank turns Sign in with Apple off. */
+  APPLE_CLIENT_IDS: z.string().optional().default('in.sirahdigital.difai'),
   /** Demo booking on the owner's Google Calendar (owner 2026-12-27): the web
    *  OAuth client's secret (same client as GOOGLE_CLIENT_IDS' first id unless
    *  GOOGLE_CALENDAR_CLIENT_ID is set). Blank = the Google embed stays. */
@@ -441,6 +445,7 @@ export const env = {
     parsed.data.NODE_ENV !== 'production'
     && parsed.data.DEV_AUTH_AUTO_PROVISION === 'true',
   googleClientIds: parsed.data.GOOGLE_CLIENT_IDS.split(',').map((s) => s.trim()).filter(Boolean),
+  appleClientIds: parsed.data.APPLE_CLIENT_IDS.split(',').map((s) => s.trim()).filter(Boolean),
   signupTestPhones: parsed.data.SIGNUP_TEST_PHONES.split(',')
     .map((s) => s.replace(/\D/g, '').slice(-10)).filter((d) => d.length === 10).map((d) => `+91${d}`),
   signupTestEmails: parsed.data.SIGNUP_TEST_EMAILS.split(',').map((e) => e.trim().toLowerCase()).filter((e) => e.includes('@')),

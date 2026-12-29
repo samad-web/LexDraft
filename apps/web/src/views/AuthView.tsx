@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent } from 'react';
 import { TermsAgree } from '@/components/TermsConsent';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Icon, FieldError, validators } from '@lexdraft/ui';
 import {
   isGoogleSignupRequired,
+  linkSocialAfterSignIn,
+  useAppleSignIn,
   useFirmEnquiry,
   useGoogleSignIn,
   useEmailSignupComplete,
@@ -18,8 +20,11 @@ import {
 } from '@/hooks/useAuth';
 import { useMfaVerifyChallenge } from '@/hooks/useMfa';
 import { isMfaChallenge, type SignInResult } from '@/lib/auth-types';
-import { googleSignInAvailable, isIOSApp, isNativeApp } from '@/lib/google';
+import { googleSignInAvailable, isIOSApp, isNativeApp, nativeGoogleCredential } from '@/lib/google';
 import { NATIVE_COPY } from '@/lib/play-policy';
+import { appleCredential, appleSignInAvailable, isCancelError, type AppleCredential } from '@/lib/apple';
+import { iosBinarySupportsSocialLogin, iosBinarySupportsSocialLoginSync } from '@/lib/native-caps';
+import '@/styles/ios-auth.css';
 import { GoogleButton } from '@/components/GoogleWhatsAppVerify';
 import { ForgotPassword } from '@/components/ForgotPassword';
 import { CodeSentTo, CodeWait } from '@/components/CodeWait';
@@ -87,6 +92,58 @@ const PLAN_REASON_MESSAGES: Record<string, string> = {
   account_inactive: 'Your access to DifAi has been turned off. Contact your firm admin.',
 };
 
+/** The API error code of a failed request ('' if none). */
+const errorCode = (err: unknown): string =>
+  (err as { response?: { data?: { code?: string } } } | null)?.response?.data?.code ?? '';
+
+/** A social sign-in the app keeps for a moment, to link it to the account the
+ *  user signs in to next with email + password (Apple: no account / password
+ *  account; Google: password account). */
+type PendingLink = ({ provider: 'apple' } & AppleCredential) | { provider: 'google'; credential: string };
+
+/**
+ * iPhone app: whether this binary can run Sign in with Apple / Google
+ * (lib/native-caps.ts; build 3 cannot). False until known.
+ */
+function useIosSocialLogin(ios: boolean): boolean {
+  const [ok, setOk] = useState(() => ios && iosBinarySupportsSocialLoginSync());
+  useEffect(() => {
+    if (!ios || ok) return;
+    let live = true;
+    void iosBinarySupportsSocialLogin().then((v) => { if (live) setOk(v); });
+    return () => { live = false; };
+  }, [ios, ok]);
+  return ok;
+}
+
+/**
+ * iPhone app: the keyboard does not shrink the WebView, so after a field is
+ * focused (or the keyboard grows) scroll just enough that the form's main
+ * button sits above the keyboard.
+ */
+function useKeepSubmitAboveKeyboard(active: boolean) {
+  useEffect(() => {
+    if (!active || typeof window === 'undefined' || !window.visualViewport) return;
+    const vv = window.visualViewport;
+    let timer = 0;
+    const keepVisible = () => {
+      const field = document.activeElement as HTMLElement | null;
+      if (!field || !field.matches('.auth-page input')) return;
+      const target = field.closest('form')?.querySelector<HTMLElement>('button[type="submit"]') ?? field;
+      const overflow = target.getBoundingClientRect().bottom + 16 - (vv.offsetTop + vv.height);
+      if (overflow > 0) window.scrollBy({ top: overflow, behavior: 'smooth' });
+    };
+    const later = () => { window.clearTimeout(timer); timer = window.setTimeout(keepVisible, 320); };
+    vv.addEventListener('resize', later);
+    document.addEventListener('focusin', later);
+    return () => {
+      window.clearTimeout(timer);
+      vv.removeEventListener('resize', later);
+      document.removeEventListener('focusin', later);
+    };
+  }, [active]);
+}
+
 export function AuthView() {
   const navigate = useNavigate();
   const googleSignIn = useGoogleSignIn();
@@ -98,6 +155,25 @@ export function AuthView() {
   const native = isNativeApp();
   // Android app: a Google account with no DifAi account gets a plain notice.
   const [noGoogleAccount, setNoGoogleAccount] = useState(false);
+  // iPhone app (owner 2026-12-29): Sign in with Apple + Google, on binaries
+  // that support them; no website header/card (styles/ios-auth.css).
+  const ios = isIOSApp();
+  const iosSocial = useIosSocialLogin(ios);
+  useKeepSubmitAboveKeyboard(ios);
+  const appleSignIn = useAppleSignIn();
+  const [appleBusy, setAppleBusy] = useState(false);
+  const [noAppleAccount, setNoAppleAccount] = useState(false);
+  const [socialError, setSocialError] = useState<string | null>(null);
+  // Refused social sign-in kept to link after the email + password sign-in.
+  const pendingLink = useRef<PendingLink | null>(null);
+  const [linkPending, setLinkPending] = useState<PendingLink['provider'] | null>(null);
+  const holdForLink = (link: PendingLink | null) => {
+    pendingLink.current = link;
+    setLinkPending(link?.provider ?? null);
+  };
+  const showApple = iosSocial && appleSignInAvailable();
+  // googleSignInAvailable() reads the same binary check; iosSocial re-renders.
+  const showGoogle = googleSignInAvailable() && (!ios || iosSocial);
 
   // Renewal banner. Populated when the api.ts response interceptor redirects
   // to /auth?reason=plan_* after a 402. We read it once into local state so
@@ -125,7 +201,7 @@ export function AuthView() {
   const [renewPlan, setRenewPlan] = useState<PaidPlanId>('advocate');
   const [renewMunshi, setRenewMunshi] = useState(0);
   const renewChosen = SIGNUP_PLANS.find((p) => p.id === renewPlan)!;
-  const renewToken = renewTokenFrom(signIn.error) ?? renewTokenFrom(googleSignIn.error);
+  const renewToken = renewTokenFrom(signIn.error) ?? renewTokenFrom(googleSignIn.error) ?? renewTokenFrom(appleSignIn.error);
   /** Terms + Privacy box on the Google sign-up form. Unticked by default. */
   const [agreedTerms, setAgreedTerms] = useState(false);
 
@@ -204,8 +280,16 @@ export function AuthView() {
   // dashboard - or back on the invite they came from (?next=/invite/<token>,
   // team-join.md). Only invite paths are honoured, so it's no open redirect.
   const nextInvite = /^\/invite\/[A-Za-z0-9_-]{20,128}$/.test(searchParams.get('next') ?? '') ? searchParams.get('next')! : null;
-  const onComplete = (resp?: { user?: { isSuperadmin?: boolean } }) =>
+  const onComplete = async (resp?: { user?: { isSuperadmin?: boolean } }) => {
+    // App: link the Apple ID / Google account the user just tried, now that
+    // the password proved the account (silent if it fails).
+    const link = pendingLink.current;
+    if (link) {
+      holdForLink(null);
+      await linkSocialAfterSignIn(link);
+    }
     navigate(resp?.user?.isSuperadmin ? '/admin' : nextInvite ?? '/app/dashboard');
+  };
 
   // ---- Submitters ---------------------------------------------------------
 
@@ -217,7 +301,7 @@ export function AuthView() {
       setMfaChallenge({ challengeId: resp.challengeId, expiresAt: resp.expiresAt });
       return;
     }
-    onComplete(resp);
+    void onComplete(resp);
   };
 
   // startTrial (declared above) calls the latest handler through this ref.
@@ -226,6 +310,7 @@ export function AuthView() {
   const handleGoogleCredential = (credential: string, asSignup = false) => {
     const fromSignup = asSignup || tab === 'signup';
     setNoGoogleAccount(false);
+    resetSocialNotices();
     googleSignIn.mutate(
       { credential, intent: fromSignup ? 'signup' : 'signin' },
       {
@@ -233,7 +318,10 @@ export function AuthView() {
         // (409 account_exists). Move to Sign in, where the error message
         // ("An account with this email already exists. Sign in instead.") shows.
         onError: (err) => {
-          const code = (err as { response?: { data?: { code?: string } } }).response?.data?.code;
+          const code = errorCode(err);
+          // App: a password account with this Google email. Link Google
+          // after the password sign-in instead of sending them to Settings.
+          if (native && code === 'google_link_required') holdForLink({ provider: 'google', credential });
           if (fromSignup && code === 'account_exists') {
             setTab('signin');
             setStep(0);
@@ -264,12 +352,63 @@ export function AuthView() {
     );
   };
 
+  /** Clear the notices of an earlier Google / Apple attempt. */
+  function resetSocialNotices() {
+    setNoAppleAccount(false);
+    setSocialError(null);
+    holdForLink(null);
+    appleSignIn.reset();
+  }
+
+  // Sign in with Apple (iPhone app). Existing accounts only; an Apple ID with
+  // no DifAi account gets a neutral notice, never a sign-up.
+  const handleApple = async () => {
+    setNoGoogleAccount(false);
+    googleSignIn.reset();
+    resetSocialNotices();
+    setAppleBusy(true);
+    let cred: AppleCredential;
+    try {
+      cred = await appleCredential();
+    } catch (err) {
+      if (!isCancelError(err)) setSocialError((err as Error)?.message || 'Sign in with Apple did not finish. Try again.');
+      setAppleBusy(false);
+      return;
+    }
+    appleSignIn.mutate(cred, {
+      onSuccess: handleSignedIn,
+      onError: (err) => {
+        const code = errorCode(err);
+        if (code === 'apple_account_not_found') {
+          setNoAppleAccount(true);
+          holdForLink({ provider: 'apple', ...cred });
+        } else if (code === 'apple_link_required') {
+          holdForLink({ provider: 'apple', ...cred });
+        }
+      },
+      onSettled: () => setAppleBusy(false),
+    });
+  };
+
+  const googleErrorText = (() => {
+    if (!googleSignIn.isError) return null;
+    if (native && errorCode(googleSignIn.error) === 'google_link_required') return NATIVE_COPY.googleLinkRequired;
+    return googleSignIn.error.message;
+  })();
+  const appleErrorText = (() => {
+    if (!appleSignIn.isError) return null;
+    const code = errorCode(appleSignIn.error);
+    if (code === 'apple_account_not_found') return null; // its own notice below
+    if (code === 'apple_link_required') return NATIVE_COPY.appleLinkRequired;
+    return appleSignIn.error.message;
+  })();
+
   // Called by the MFA sub-step after a successful challenge exchange. The
   // useMfaVerifyChallenge hook has already set the session; we just need to
   // navigate to the right landing page.
   const handleMfaSuccess = (user: { isSuperadmin?: boolean }) => {
     setMfaChallenge(null);
-    onComplete({ user });
+    void onComplete({ user });
   };
 
   const handleSignIn = (e: FormEvent<HTMLFormElement>) => {
@@ -524,12 +663,18 @@ export function AuthView() {
               </div>
             )}
             <form onSubmit={handleSignIn} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+              {/* One rounded group on iPhone (styles/ios-auth.css); two underlined rows elsewhere. */}
+              <div className="auth-fields" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
               <label className="auth-field">
                 <Icon name="clients" size={16} />
                 <input
                   type="email"
                   inputMode="email"
                   autoComplete="username"
+                  autoCapitalize="none"
+                  autoCorrect="off"
+                  spellCheck={false}
+                  enterKeyHint="next"
                   placeholder="Email"
                   aria-label="Email"
                   required
@@ -542,6 +687,10 @@ export function AuthView() {
                 <input
                   type={showPassword ? 'text' : 'password'}
                   autoComplete="current-password"
+                  autoCapitalize="none"
+                  autoCorrect="off"
+                  spellCheck={false}
+                  enterKeyHint="go"
                   placeholder="Password"
                   aria-label="Password"
                   required
@@ -557,6 +706,12 @@ export function AuthView() {
                   <Icon name={showPassword ? 'eyeOff' : 'eye'} size={16} />
                 </button>
               </label>
+              </div>
+              {linkPending && !signIn.isError && (
+                <p role="status" className="body-sm muted" style={{ margin: 0 }}>
+                  {linkPending === 'apple' ? NATIVE_COPY.appleLinkAfterSignIn : NATIVE_COPY.googleLinkAfterSignIn}
+                </p>
+              )}
               {signIn.isError && !renewToken && (
                 !native && (signIn.error as { response?: { data?: { code?: string } } }).response?.data?.code === 'account_not_found' ? (
                   <div role="alert" style={noticeStyle}>
@@ -581,23 +736,44 @@ export function AuthView() {
               </div>
             </form>
             {/* Google sign-in back on the card (owner 2026-11-17), under SIGN IN. */}
-            {/* No Google in the iPhone app (google.ts isIOSApp). */}
-            {!isIOSApp() && (<>
+            {!ios ? (<>
             <div className="auth-or" aria-hidden><span>or</span></div>
             {googleSignInAvailable() ? (
               <div className="auth-google"><GoogleButton onCredential={handleGoogleCredential} text="continue_with" shape="pill" theme="filled_black" logoAlignment="center" /></div>
             ) : (
               <span className="auth-foot-g"><GoogleG /> Google (not configured)</span>
             )}
+            </>) : (showApple || showGoogle) && (<>
+              {/* iPhone app: Sign in with Apple + Google (owner 2026-12-29), same
+                  size, Apple first (App Store 4.8, Apple HIG). Hidden on binaries
+                  without the native setup (build 3), which stay email-only. */}
+              <div className="auth-or" aria-hidden><span>or</span></div>
+              <div className="auth-social">
+                {showApple && (
+                  <button type="button" className="auth-social-btn auth-social-btn--apple" onClick={() => void handleApple()} disabled={appleBusy || appleSignIn.isPending}>
+                    <AppleLogo /> {appleBusy || appleSignIn.isPending ? 'Signing in…' : 'Sign in with Apple'}
+                  </button>
+                )}
+                {showGoogle && <IosGoogleButton onCredential={handleGoogleCredential} disabled={googleSignIn.isPending} onError={setSocialError} />}
+              </div>
             </>)}
             {googleSignIn.isPending && (
               <p className="body-sm muted">Checking your Google account…</p>
             )}
-            {googleSignIn.isError && !renewToken && (
-              <div role="alert" style={noticeStyle}>{googleSignIn.error.message}</div>
+            {googleErrorText && !renewToken && (
+              <div role="alert" style={noticeStyle}>{googleErrorText}</div>
+            )}
+            {appleErrorText && !renewToken && (
+              <div role="alert" style={noticeStyle}>{appleErrorText}</div>
+            )}
+            {socialError && (
+              <div role="alert" style={noticeStyle}>{socialError}</div>
             )}
             {noGoogleAccount && (
               <div role="alert" style={noticeStyle}>{NATIVE_COPY.noGoogleAccount}</div>
+            )}
+            {noAppleAccount && (
+              <div role="alert" style={noticeStyle}>{NATIVE_COPY.noAppleAccount}</div>
             )}
             {!native && (<>
             <p className="auth-signin-foot">
@@ -1012,7 +1188,12 @@ export function AuthView() {
         </div>
       </div>
       <p className="body-xs muted auth-page-terms" style={{ textAlign: 'center', margin: 0 }}>
-        By continuing you agree to DifAi&rsquo;s <a href="/terms" target="_blank" rel="noopener noreferrer" style={{ color: "inherit", textDecoration: "underline" }}>terms of service</a> and <a href="/privacy" target="_blank" rel="noopener noreferrer" style={{ color: "inherit", textDecoration: "underline" }}>privacy policy</a>.
+        {native ? (
+          // The app has no pop-up windows: open the pages inside the app.
+          <>By continuing you agree to DifAi&rsquo;s <Link to="/terms" style={{ color: 'inherit', textDecoration: 'underline' }}>terms of service</Link> and <Link to="/privacy" style={{ color: 'inherit', textDecoration: 'underline' }}>privacy policy</Link>.</>
+        ) : (
+          <>By continuing you agree to DifAi&rsquo;s <a href="/terms" target="_blank" rel="noopener noreferrer" style={{ color: "inherit", textDecoration: "underline" }}>terms of service</a> and <a href="/privacy" target="_blank" rel="noopener noreferrer" style={{ color: "inherit", textDecoration: "underline" }}>privacy policy</a>.</>
+        )}
       </p>
 
       {/* Trust strip - sits below the card, reinforces the legal-tech
@@ -1248,5 +1429,39 @@ function GoogleG() {
       <path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/>
       <path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/>
     </svg>
+  );
+}
+
+/** Apple logo for the Sign in with Apple button (white on black, per Apple HIG). */
+function AppleLogo() {
+  return (
+    <svg width="17" height="20" viewBox="0 0 17 20" aria-hidden fill="currentColor">
+      <path d="M14.06 10.63c-.02-2.3 1.88-3.41 1.97-3.46-1.07-1.57-2.74-1.78-3.33-1.8-1.42-.14-2.77.83-3.49.83-.72 0-1.83-.81-3.01-.79-1.55.02-2.98.9-3.78 2.29-1.61 2.8-.41 6.94 1.16 9.21.77 1.11 1.68 2.36 2.88 2.31 1.16-.05 1.6-.75 3-.75 1.4 0 1.79.75 3.01.73 1.24-.02 2.03-1.13 2.79-2.25.88-1.29 1.24-2.53 1.26-2.6-.03-.01-2.42-.93-2.46-3.72zM11.77 3.88c.64-.77 1.07-1.85.95-2.92-.92.04-2.03.61-2.69 1.38-.59.68-1.1 1.77-.97 2.82 1.03.08 2.07-.52 2.71-1.28z" />
+    </svg>
+  );
+}
+
+/** iPhone app: native Google account picker, styled to match the Apple button. */
+function IosGoogleButton({ onCredential, disabled, onError }: {
+  onCredential: (credential: string) => void;
+  disabled?: boolean;
+  onError: (message: string | null) => void;
+}) {
+  const [busy, setBusy] = useState(false);
+  const start = async () => {
+    setBusy(true);
+    onError(null);
+    try {
+      onCredential(await nativeGoogleCredential());
+    } catch (err) {
+      if (!isCancelError(err)) onError((err as Error)?.message || 'Google sign-in did not finish. Try again.');
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <button type="button" className="auth-social-btn auth-social-btn--google" onClick={() => void start()} disabled={busy || disabled}>
+      <GoogleG /> {busy ? 'Opening Google…' : 'Sign in with Google'}
+    </button>
   );
 }

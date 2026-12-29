@@ -19,10 +19,12 @@ const config: CapacitorConfig = {
       insetsHandling: 'native',
       style: 'LIGHT',
     },
-    // Native Google sign-in (Credential Manager). Only Google is bundled, so
-    // no Facebook SDK / advertising-id permission ends up in the APK.
+    // Native Google sign-in (Credential Manager on Android, GoogleSignIn on
+    // iOS) and, from iOS build 4, Sign in with Apple (system
+    // AuthenticationServices, no SDK; the plugin refuses Apple at runtime
+    // while this is false). No Facebook SDK / advertising-id permission.
     SocialLogin: {
-      providers: { google: true, facebook: false, apple: false, twitter: false },
+      providers: { google: true, facebook: false, apple: true, twitter: false },
       logLevel: 1,
     },
     // Court Mode saved cases (court-mode-store): SQLite encrypted with
