@@ -53,6 +53,10 @@ services:
     # Named so land-worker runs the same build (no second image build).
     image: lexdraft-api:latest
     restart: unless-stopped
+    # On SIGTERM the API lets running drafts finish for up to 60 s, then
+    # closes (apps/api/src/index.ts DRAFT_DRAIN_MS). Docker's default 10 s
+    # would kill it first.
+    stop_grace_period: 90s
     env_file:
       - apps/api/.env.docker
     environment:

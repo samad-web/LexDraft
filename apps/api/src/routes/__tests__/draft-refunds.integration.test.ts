@@ -485,6 +485,32 @@ describe('POST /drafting/generate/stream', () => {
     expect(await savedDrafts()).toHaveLength(0);
   });
 
+  it('a Stop that overtakes its draft request: the draft starts stopped, is not continued in the background, charges nothing', async () => {
+    ai.stream = async function* () { yield LONG.slice(0, 3000); await sleep(200); yield LONG.slice(3000); };
+    const runId = crypto.randomUUID();
+    // The cancel reaches the server first (it came on another connection).
+    expect(JSON.parse((await post('/drafting/cancel', { runId })).text)).toEqual({ cancelled: false });
+    await postThenHangUp('/drafting/generate/stream', { ...GEN, runId }, 300);
+    await sleep(800);
+    await expectDropped();
+    expect(backgroundDrafts.running(userId)).toBe(0);
+  });
+
+  it('a remembered early Stop applies once, and only to its own run id and user', async () => {
+    const fake: ClientWatch = { gone: () => false, onGone: () => undefined };
+    const runId = crypto.randomUUID();
+    expect(backgroundDrafts.cancel(userId, runId)).toBe(false);
+    const other = backgroundDrafts.begin(crypto.randomUUID(), runId, fake);
+    expect(other.cancelled).toBe(false); // someone else's run with the same id
+    other.end();
+    const first = backgroundDrafts.begin(userId, runId, fake);
+    expect(first.cancelled).toBe(true);
+    first.end();
+    const again = backgroundDrafts.begin(userId, runId, fake);
+    expect(again.cancelled).toBe(false);
+    again.end();
+  });
+
   it('a cancel for an unknown run, or someone else\'s, does nothing', async () => {
     expect(JSON.parse((await post('/drafting/cancel', { runId: crypto.randomUUID() })).text)).toEqual({ cancelled: false });
     expect((await post('/drafting/cancel', { runId: 'not-a-uuid' })).status).toBe(400);
