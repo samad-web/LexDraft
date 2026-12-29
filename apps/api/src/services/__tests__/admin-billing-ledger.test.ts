@@ -18,7 +18,7 @@ vi.mock('../../db/client', () => {
   return { db: () => sql };
 });
 
-import { adminBillingService, eventInfo, expectsInvoice, nowOn, STATUS_KINDS } from '../admin-billing.service';
+import { adminBillingService, eventInfo, expectsInvoice, nowOn, rowAmounts, STATUS_KINDS } from '../admin-billing.service';
 
 const NOW = new Date('2026-12-29T06:00:00Z');
 const FIRM = '00000000-0000-4000-8000-0000000000f1';
@@ -136,5 +136,33 @@ describe('firm timeline', () => {
     const t = await adminBillingService.firmTimeline(FIRM, NOW);
     expect(t.items.at(-1)!.label).toBe('Free access ends 31 Mar 2027');
     expect(t.items[1]!.detail).toContain('pilot');
+  });
+});
+
+describe('one amount per row (admin polish 2026-12-29)', () => {
+  it('incl. GST everywhere, with its ex-GST value; the invoice is exact', () => {
+    // A payment: stored incl. GST (₹824.82), ex-GST worked out at 18%.
+    expect(rowAmounts({ kind: 'subscription_active', amount_inr: 825, amount_paise: 82482 })).toEqual({ inclGstInr: 824.82, exGstInr: 699, exGstExact: false });
+    // With its GST invoice: both from the invoice.
+    expect(rowAmounts({ kind: 'subscription_active', amount_inr: 825, amount_paise: 82482, invoice_taxable_paise: 69900, invoice_total_paise: 82482 }))
+      .toEqual({ inclGstInr: 824.82, exGstInr: 699, exGstExact: true });
+    // An old "opened the payment page" row held the plan price before GST.
+    expect(rowAmounts({ kind: 'checkout_started', amount_inr: 699, amount_paise: null })).toEqual({ inclGstInr: 824.82, exGstInr: 699, exGstExact: true });
+    // A new one holds what Razorpay will charge, incl. GST.
+    expect(rowAmounts({ kind: 'checkout_started', amount_inr: 825, amount_paise: 82482 })).toMatchObject({ inclGstInr: 824.82, exGstInr: 699 });
+    expect(rowAmounts({ kind: 'signup', amount_inr: null, amount_paise: null })).toEqual({ inclGstInr: null, exGstInr: null, exGstExact: false });
+    expect(rowAmounts({ kind: 'complimentary', amount_inr: 0, amount_paise: 0 })).toMatchObject({ inclGstInr: 0, exGstInr: 0 });
+  });
+
+  it('a free account given by an admin shows the customer, with the admin apart', async () => {
+    h.answers.push(['group by e.kind', []]);
+    h.answers.push(['order by e.created_at desc', [{ ...ev(7, 'complimentary', '2026-12-28T10:00:00Z', { amount_inr: 0, amount_paise: 0, provider: 'admin' }),
+      firm_id: FIRM, firm_name: 'Rao Chambers', user_name: 'Asha Rao', email: 'asha@x', phone: null, by_admin: 'Support',
+      selected_plan: 'advocate', custom_plan_name: null, plan_status: 'active', free_plan: false, complimentary: true,
+      complimentary_until: null, renews_at: null, mrr_inr: 0 }]]);
+    const page = await adminBillingService.activity({});
+    const list = h.queries.find((q) => q.includes('order by e.created_at desc, e.id desc'))!;
+    expect(list).toContain('by_admin');
+    expect(page.items[0]).toMatchObject({ userName: 'Asha Rao', byAdmin: 'Support', amountInclGstInr: 0 });
   });
 });

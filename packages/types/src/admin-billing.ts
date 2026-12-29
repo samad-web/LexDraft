@@ -46,8 +46,17 @@ export interface AdminBillingActivityRow {
   plan: string | null;
   planLabel: string | null;
   cycle: string | null;
-  /** Amount charged, GST included (₹, 2 decimals). */
+  /** Amount as stored (₹, 2 decimals): GST included for payments, but an old
+   *  "opened the payment page" row holds the price before GST. Prefer amountInclGstInr. */
   amountInr: number | null;
+  /** One amount for every row: GST included (₹, 2 decimals). Optional for older API builds. */
+  amountInclGstInr?: number | null;
+  /** The same amount before GST (₹, 2 decimals). */
+  amountExGstInr?: number | null;
+  /** Ex-GST from the GST invoice (or the stored plan price); false = worked out at 18%. */
+  amountExGstExact?: boolean;
+  /** The DifAi admin who gave the free account or recorded the row by hand ("given by …"). */
+  byAdmin?: string | null;
   /** payment_mismatch: what should have been paid. */
   expectedInr: number | null;
   provider: string;

@@ -5,6 +5,7 @@ import type { AdminBillingActivityRow, BillingActivityStatus } from '@lexdraft/t
 import { useAdminBilling } from '../queries';
 import { adminApi } from '../api';
 import { fmtDay, fmtWhen, inr, istDay, useBillingActivity, useBillingInvoices } from '../billing-queries';
+import { fmtAdminDate, fmtAdminTime } from '../dates';
 
 // =============================================================================
 // Billing - plans and payments in the order they happen (razorpay-billing.md,
@@ -33,6 +34,37 @@ const PLAN_OPTIONS = [
   { value: 'enterprise', label: 'Enterprise (custom)' },
   { value: 'credits', label: 'AI credits (offline)' },
 ];
+
+/** Short pill text so a status never wraps; the full label is its tooltip. */
+const SHORT_LABEL: Record<string, string> = {
+  checkout_started: 'Opened payment page',
+  subscription_active: 'Paid · plan started',
+  payment_mismatch: 'Wrong amount · review',
+  on_hold: 'Renewal on hold',
+  complimentary: 'Free account given',
+  complimentary_ended: 'Free account ended',
+};
+
+/** ₹824.82, or ₹699 when there are no paise. */
+export function rupees(n: number | null | undefined): string {
+  if (n == null) return '—';
+  const whole = Math.abs(n - Math.round(n)) < 0.005;
+  return `₹${(whole ? Math.round(n) : n).toLocaleString('en-IN', { minimumFractionDigits: whole ? 0 : 2, maximumFractionDigits: whole ? 0 : 2 })}`;
+}
+
+/** The one amount a ledger row shows: incl. GST, with the ex-GST value for a second line / tooltip. */
+export function rowMoney(e: Pick<AdminBillingActivityRow, 'amountInr' | 'amountInclGstInr' | 'amountExGstInr' | 'amountExGstExact' | 'status'>):
+  { main: string; ex: string | null; title: string | undefined } {
+  const incl = e.amountInclGstInr !== undefined ? e.amountInclGstInr : e.amountInr;
+  if (e.status === 'free') return { main: '₹0', ex: null, title: 'Free account: no charge' };
+  if (!incl) return { main: '—', ex: null, title: undefined };
+  const ex = e.amountExGstInr ?? null;
+  return {
+    main: rupees(incl),
+    ex: ex != null && Math.abs(ex - incl) >= 0.005 ? `${rupees(ex)} ex-GST` : null,
+    title: ex != null ? `${rupees(incl)} incl. GST · ${rupees(ex)} before GST${e.amountExGstExact ? '' : ' (worked out at 18%)'}` : undefined,
+  };
+}
 
 type Range = 'all' | '7' | '30' | 'month' | 'custom';
 const RANGES: Array<[Range, string]> = [['7', 'Last 7 days'], ['30', 'Last 30 days'], ['month', 'This month'], ['all', 'All time'], ['custom', 'Pick dates']];
@@ -198,11 +230,11 @@ export function BillingView() {
 
       <section aria-label="Money in this period" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 12 }}>
         {[
-          ['Collected (ex-GST)', inr(totals?.collectedExGstInr), `${totals?.invoices ?? 0} GST invoices in this period`],
-          ['GST', inr(totals?.gstInr), 'CGST + SGST + IGST'],
-          ['Total received', inr(totals?.totalInr), 'Including GST'],
+          ['Collected in period (ex-GST)', rupees(totals?.collectedExGstInr), `${totals?.invoices ?? 0} GST invoices in this period`],
+          ['GST', rupees(totals?.gstInr), 'CGST + SGST + IGST'],
+          ['Total received', rupees(totals?.totalInr), 'Including GST'],
           // Refunds are not recorded in DifAi: never show ₹0 as if it were a fact.
-          ['Refunds', totals?.refundsTracked ? inr(totals.refundsInr) : 'Not tracked', 'Refunds are not tracked in DifAi yet: check the Razorpay dashboard'],
+          ['Refunds', totals?.refundsTracked ? rupees(totals.refundsInr) : 'Not tracked', 'Refunds are not tracked in DifAi yet: check the Razorpay dashboard'],
         ].map(([l, v, hint]) => (
           <div key={l} className="card" style={{ padding: 16 }}>
             <div className="eyebrow">{l}</div>
@@ -214,7 +246,7 @@ export function BillingView() {
 
       {totals?.leftOut && totals.leftOut.invoices > 0 && (
         <p className="muted body-sm" role="note" style={{ margin: '-12px 0 0' }}>
-          Internal and test payments left out: {inr(totals.leftOut.totalInr)} on {totals.leftOut.invoices} GST invoice{totals.leftOut.invoices === 1 ? '' : 's'} (incl. GST).
+          Internal and test payments left out: {rupees(totals.leftOut.totalInr)} on {totals.leftOut.invoices} GST invoice{totals.leftOut.invoices === 1 ? '' : 's'} (incl. GST).
           These totals plus that amount match the GST invoice register. Payment counts above leave out test (₹1 or less, simulated) payments too.
         </p>
       )}
@@ -230,51 +262,68 @@ export function BillingView() {
             <p className="muted body-sm" style={{ margin: 0 }}>The latest payment page per person who is not paying now. Tap the number to message them on WhatsApp.</p>
           )}
           {activity.isError ? <div role="alert" className="card" style={{ padding: 16 }}>Could not load billing. {(activity.error as Error)?.message}</div> : (
-            <table className="tbl">
-              <thead>
-                <tr><th>When</th><th>Who</th><th>What happened</th><th>Plan</th><th>Amount</th><th>Invoice</th><th>Now on</th></tr>
-              </thead>
-              <tbody>
-                {activity.isLoading && <tr><td colSpan={7}><Skeleton height={40} /></td></tr>}
-                {rows.map((e) => (
-                  <tr key={e.id}>
-                    <td className="mono" style={{ fontSize: 12, whiteSpace: 'nowrap' }}>{fmtWhen(e.createdAt)}</td>
-                    <td>
-                      <Link to={`/admin/firms/${e.firmId}`}>{e.firmName ?? e.userName ?? 'Firm'}</Link>
-                      {e.internal && <span className="badge badge-vermillion mono" style={{ marginLeft: 6, fontSize: 9 }} title="Internal / test account: not in the counts or totals">INTERNAL</span>}
-                      {e.userName && e.userName !== e.firmName && <div style={{ fontSize: 12 }}>{e.userName}</div>}
-                      <div className="muted mono" style={{ fontSize: 11 }}>
-                        {e.email ?? ''}
-                        {e.phone && <> · <a href={`https://wa.me/${e.phone.replace(/^\+/, '')}`} target="_blank" rel="noreferrer">{e.phone}</a></>}
-                      </div>
-                    </td>
-                    <td style={{ fontSize: 12 }}>
-                      <Badge tone={STATUS_TONE[e.status]}>{e.label}</Badge>
-                      {(e.status === 'review' || e.status === 'free' || e.status === 'ended') && e.note && (
-                        <div className="muted" style={{ fontSize: 11, marginTop: 4, maxWidth: 320 }}>{e.note}</div>
-                      )}
-                    </td>
-                    <td style={{ fontSize: 12 }}>
-                      {e.planLabel ?? '—'}
-                      {e.cycle && e.cycle !== 'one-time' && <span className="muted"> · {e.cycle === 'annual' ? 'yearly' : e.cycle}</span>}
-                    </td>
-                    <td className="mono tabular" style={{ fontSize: 12 }}>
-                      {e.amountInr ? inr(e.amountInr) : e.status === 'free' ? '₹0' : '—'}
-                      {e.status === 'review' && e.expectedInr != null && <div className="muted" style={{ fontSize: 11 }}>expected {inr(e.expectedInr)}</div>}
-                    </td>
-                    <td style={{ fontSize: 12 }}>
-                      {e.invoice
-                        ? <button type="button" className="btn btn-ghost btn-sm mono" onClick={() => void downloadPdf(e.invoice!.id, e.invoice!.invoiceNo)}>{e.invoice.invoiceNo}</button>
-                        : e.invoiceMissing ? <Badge tone="vermillion">Missing</Badge> : <span className="muted">—</span>}
-                    </td>
-                    <td style={{ fontSize: 12 }}>{e.nowOn}</td>
-                  </tr>
-                ))}
-                {!activity.isLoading && rows.length === 0 && (
-                  <tr><td colSpan={7} className="muted" style={{ textAlign: 'center', padding: 32 }}>Nothing for these filters.</td></tr>
-                )}
-              </tbody>
-            </table>
+            <div className="admin-tablewrap" style={{ overflowX: 'auto', maxWidth: '100%' }}>
+              <table className="tbl">
+                <thead>
+                  <tr><th>When</th><th>Who</th><th>What happened</th><th>Plan</th><th style={{ textAlign: 'right', whiteSpace: 'nowrap' }} title="What the customer pays, GST included. Before GST is on the second line.">Amount incl. GST</th><th>Invoice</th><th>Now on</th></tr>
+                </thead>
+                <tbody>
+                  {activity.isLoading && <tr><td colSpan={7}><Skeleton height={40} /></td></tr>}
+                  {rows.map((e) => { const money = rowMoney(e); return (
+                    <tr key={e.id}>
+                      <td className="mono" style={{ fontSize: 12, whiteSpace: 'nowrap' }} title={fmtWhen(e.createdAt)}>
+                        <div>
+                          {fmtAdminDate(e.createdAt)}
+                          <div className="muted" style={{ fontSize: 11 }}>{fmtAdminTime(e.createdAt)}</div>
+                        </div>
+                      </td>
+                      <td>
+                        <div>
+                          <Link to={`/admin/firms/${e.firmId}`}>{e.firmName ?? e.userName ?? 'Firm'}</Link>
+                          {e.internal && <span className="badge badge-vermillion mono" style={{ marginLeft: 6, fontSize: 9 }} title="Internal / test account: not in the counts or totals">INTERNAL</span>}
+                          {e.userName && e.userName !== e.firmName && <div style={{ fontSize: 12 }}>{e.userName}</div>}
+                          {e.byAdmin && <div className="muted" style={{ fontSize: 11 }}>{e.status === 'free' ? 'given' : 'recorded'} by {e.byAdmin}</div>}
+                          <div className="muted mono" style={{ fontSize: 11 }}>
+                            {e.email ?? ''}
+                            {e.phone && <> · <a href={`https://wa.me/${e.phone.replace(/^\+/, '')}`} target="_blank" rel="noreferrer">{e.phone}</a></>}
+                        </div>
+                        </div>
+                      </td>
+                      <td style={{ fontSize: 12 }}>
+                        <div>
+                          <Badge tone={STATUS_TONE[e.status]} title={e.label} style={{ whiteSpace: 'nowrap' }}>{SHORT_LABEL[e.kind] ?? e.label}</Badge>
+                          {(e.status === 'review' || e.status === 'free' || e.status === 'ended') && e.note && (
+                            <div className="muted" style={{ fontSize: 11, marginTop: 4, maxWidth: 320 }}>{e.note}</div>
+                          )}
+                        </div>
+                      </td>
+                      <td style={{ fontSize: 12 }}>
+                        <div>
+                          {e.planLabel ?? '—'}
+                          {e.cycle && e.cycle !== 'one-time' && <span className="muted"> · {e.cycle === 'annual' ? 'yearly' : e.cycle}</span>}
+                        </div>
+                      </td>
+                      <td className="mono tabular" style={{ fontSize: 12, textAlign: 'right', whiteSpace: 'nowrap' }} title={money.title}>
+                        <div>
+                          {money.main}
+                          {money.ex && <div className="muted" style={{ fontSize: 11 }}>{money.ex}</div>}
+                          {e.status === 'review' && e.expectedInr != null && <div className="muted" style={{ fontSize: 11 }}>expected {rupees(e.expectedInr)}</div>}
+                        </div>
+                      </td>
+                      <td style={{ fontSize: 12 }}>
+                        {e.invoice
+                          ? <button type="button" className="btn btn-ghost btn-sm mono" onClick={() => void downloadPdf(e.invoice!.id, e.invoice!.invoiceNo)}>{e.invoice.invoiceNo}</button>
+                          : e.invoiceMissing ? <Badge tone="vermillion">Missing</Badge> : <span className="muted">—</span>}
+                      </td>
+                      <td style={{ fontSize: 12, minWidth: 130 }}>{e.nowOn}</td>
+                    </tr>
+                  ); })}
+                  {!activity.isLoading && rows.length === 0 && (
+                    <tr><td colSpan={7} className="muted" style={{ textAlign: 'center', padding: 32 }}>Nothing for these filters.</td></tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
           )}
           {activity.hasNextPage && (
             <button type="button" className="btn" style={{ alignSelf: 'center' }} disabled={activity.isFetchingNextPage} onClick={() => void activity.fetchNextPage()}>
@@ -285,29 +334,31 @@ export function BillingView() {
       ) : (
         <section className="col" style={{ gap: 12 }}>
           {invoices.isError ? <div role="alert" className="card" style={{ padding: 16 }}>Could not load invoices.</div> : (
-            <table className="tbl">
-              <thead>
-                <tr><th>Date</th><th>Invoice no.</th><th>Practice</th><th>Plan</th><th style={{ textAlign: 'right' }}>Ex-GST</th><th style={{ textAlign: 'right' }}>GST</th><th style={{ textAlign: 'right' }}>Total</th><th /></tr>
-              </thead>
-              <tbody>
-                {invoices.isLoading && <tr><td colSpan={8}><Skeleton height={40} /></td></tr>}
-                {invoiceRows.map((inv) => (
-                  <tr key={inv.id}>
-                    <td style={{ fontSize: 12, whiteSpace: 'nowrap' }}>{fmtDay(inv.issuedAt)}</td>
-                    <td className="mono" style={{ fontSize: 12 }}>{inv.invoiceNo}</td>
-                    <td style={{ fontSize: 12 }}><Link to={`/admin/firms/${inv.firmId}`}>{inv.practice ?? 'Firm'}</Link></td>
-                    <td style={{ fontSize: 12 }}>{inv.planLabel}{inv.cycle && inv.cycle !== 'one-time' && <span className="muted"> · {inv.cycle === 'annual' ? 'yearly' : inv.cycle}</span>}</td>
-                    <td className="mono tabular" style={{ fontSize: 12, textAlign: 'right' }}>{inr(inv.taxableInr)}</td>
-                    <td className="mono tabular" style={{ fontSize: 12, textAlign: 'right' }}>{inr(inv.taxInr)}</td>
-                    <td className="mono tabular" style={{ fontSize: 12, textAlign: 'right' }}>{inr(inv.totalInr)}</td>
-                    <td><button type="button" className="btn btn-ghost btn-sm" onClick={() => void downloadPdf(inv.id, inv.invoiceNo)}>PDF</button></td>
-                  </tr>
-                ))}
-                {!invoices.isLoading && invoiceRows.length === 0 && (
-                  <tr><td colSpan={8} className="muted" style={{ textAlign: 'center', padding: 24 }}>No invoices for these filters.</td></tr>
-                )}
-              </tbody>
-            </table>
+            <div className="admin-tablewrap" style={{ overflowX: 'auto', maxWidth: '100%' }}>
+              <table className="tbl">
+                <thead>
+                  <tr><th>Date</th><th>Invoice no.</th><th>Practice</th><th>Plan</th><th style={{ textAlign: 'right' }}>Ex-GST</th><th style={{ textAlign: 'right' }}>GST</th><th style={{ textAlign: 'right' }}>Total</th><th /></tr>
+                </thead>
+                <tbody>
+                  {invoices.isLoading && <tr><td colSpan={8}><Skeleton height={40} /></td></tr>}
+                  {invoiceRows.map((inv) => (
+                    <tr key={inv.id}>
+                      <td style={{ fontSize: 12, whiteSpace: 'nowrap' }}>{fmtDay(inv.issuedAt)}</td>
+                      <td className="mono" style={{ fontSize: 12 }}>{inv.invoiceNo}</td>
+                      <td style={{ fontSize: 12 }}><Link to={`/admin/firms/${inv.firmId}`}>{inv.practice ?? 'Firm'}</Link></td>
+                      <td style={{ fontSize: 12 }}>{inv.planLabel}{inv.cycle && inv.cycle !== 'one-time' && <span className="muted"> · {inv.cycle === 'annual' ? 'yearly' : inv.cycle}</span>}</td>
+                      <td className="mono tabular" style={{ fontSize: 12, textAlign: 'right' }}>{inr(inv.taxableInr)}</td>
+                      <td className="mono tabular" style={{ fontSize: 12, textAlign: 'right' }}>{inr(inv.taxInr)}</td>
+                      <td className="mono tabular" style={{ fontSize: 12, textAlign: 'right' }}>{inr(inv.totalInr)}</td>
+                      <td><button type="button" className="btn btn-ghost btn-sm" onClick={() => void downloadPdf(inv.id, inv.invoiceNo)}>PDF</button></td>
+                    </tr>
+                  ))}
+                  {!invoices.isLoading && invoiceRows.length === 0 && (
+                    <tr><td colSpan={8} className="muted" style={{ textAlign: 'center', padding: 24 }}>No invoices for these filters.</td></tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
           )}
           {invoices.hasNextPage && (
             <button type="button" className="btn" style={{ alignSelf: 'center' }} disabled={invoices.isFetchingNextPage} onClick={() => void invoices.fetchNextPage()}>

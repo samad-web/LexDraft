@@ -17,6 +17,7 @@ import { db } from '../db/client';
 import { BadRequestError, NotFoundError } from '../lib/errors';
 import { internalFirm, internalLists } from '../lib/internal-accounts';
 import { dateOnly, istDateOnly } from '../lib/date-only';
+import { GST_PCT } from '../lib/plans';
 import { planName } from './firm360.service';
 
 // ---- event classification --------------------------------------------------
@@ -124,6 +125,35 @@ interface EventRow extends FirmNow {
   note: string | null; created_at: Date; firm_id: string; firm_name: string | null; user_name: string | null;
   email: string | null; phone: string | null; invoice_id: string | null; invoice_no: string | null;
   internal?: boolean;
+  /** The linked GST invoice's exact amounts (activity list only). */
+  invoice_taxable_paise?: string | number | null; invoice_total_paise?: string | number | null;
+  /** The DifAi admin who gave the free account or recorded the row by hand (activity list only). */
+  by_admin?: string | null;
+}
+
+/**
+ * One amount per row, incl. GST, and its ex-GST value (admin polish 2026-12-29).
+ * The ledger mixed both: an old "opened the payment page" row stored the plan
+ * price ex-GST (₹699, amount_inr only), payments store what was charged incl.
+ * GST (₹824.82, amount_paise). The GST invoice is exact when linked; otherwise
+ * the other side is worked out at 18% (exGstExact false).
+ */
+export function rowAmounts(r: Pick<EventRow, 'kind' | 'amount_inr' | 'amount_paise' | 'invoice_taxable_paise' | 'invoice_total_paise'>):
+  { inclGstInr: number | null; exGstInr: number | null; exGstExact: boolean } {
+  const r2 = (n: number) => Math.round(n * 100) / 100;
+  if (r.invoice_total_paise != null && r.invoice_taxable_paise != null) {
+    return { inclGstInr: rupees(r.invoice_total_paise), exGstInr: rupees(r.invoice_taxable_paise), exGstExact: true };
+  }
+  if (r.amount_paise != null) {
+    const incl = rupees(r.amount_paise);
+    return { inclGstInr: incl, exGstInr: r2((incl * 100) / (100 + GST_PCT)), exGstExact: false };
+  }
+  if (r.amount_inr != null) {
+    // Before amount_paise (0107) the payment page row held the plan price before GST.
+    if (r.kind === 'checkout_started') return { inclGstInr: r2((r.amount_inr * (100 + GST_PCT)) / 100), exGstInr: r.amount_inr, exGstExact: true };
+    return { inclGstInr: r.amount_inr, exGstInr: r2((r.amount_inr * 100) / (100 + GST_PCT)), exGstExact: false };
+  }
+  return { inclGstInr: null, exGstInr: null, exGstExact: false };
 }
 
 /** A payment that should carry a GST invoice (paid, real money, not an old Autopay subscription event). */
@@ -137,15 +167,19 @@ export function expectsInvoice(r: Pick<EventRow, 'kind' | 'provider' | 'provider
 function toRow(r: EventRow, now = new Date()): AdminBillingActivityRow {
   const info = eventInfo(r.kind);
   const amountInr = r.amount_paise != null ? rupees(r.amount_paise) : r.amount_inr;
+  const money = rowAmounts(r);
   return {
     id: r.id, kind: r.kind, step: info.step, status: info.status, label: info.label,
     plan: r.plan, planLabel: planLabel(r.plan), cycle: r.cycle,
-    amountInr: amountInr ?? null, expectedInr: r.expected_paise == null ? null : rupees(r.expected_paise),
+    amountInr: amountInr ?? null,
+    amountInclGstInr: money.inclGstInr, amountExGstInr: money.exGstInr, amountExGstExact: money.exGstExact,
+    expectedInr: r.expected_paise == null ? null : rupees(r.expected_paise),
     provider: r.provider, note: r.note, createdAt: r.created_at.toISOString(),
     firmId: r.firm_id, firmName: r.firm_name, userName: r.user_name, email: r.email, phone: r.phone,
     invoice: r.invoice_id ? { id: r.invoice_id, invoiceNo: r.invoice_no! } : null,
     invoiceMissing: !r.invoice_id && expectsInvoice(r, now),
     nowOn: nowOn(r, now),
+    byAdmin: r.by_admin ?? null,
     ...(r.internal ? { internal: true } : {}),
   };
 }
@@ -180,15 +214,20 @@ export const adminBillingService = {
            or u.name ilike ${term} or u.email ilike ${term}
            or (${digits}::text is not null and (o.phone like '%' || ${digits} || '%' or u.phone like '%' || ${digits} || '%')))`;
     const owner = sql`left join lateral (select name, email, phone from users where firm_id = e.firm_id order by created_at limit 1) o on true`;
+    const byHand = sql`(e.provider in ('manual', 'admin') or coalesce(u.is_superadmin, false))`;
 
     const [rows, counts, money] = await Promise.all([
       sql<EventRow[]>`
         select e.id, e.kind, e.plan, e.cycle, e.amount_inr, e.amount_paise, e.expected_paise, e.provider, e.provider_ref,
                e.note, e.created_at, e.firm_id, f.name as firm_name,
-               -- An admin-recorded row stores the admin as user_id: show the customer instead.
-               case when e.provider = 'manual' then o.name else coalesce(u.name, o.name) end as user_name,
-               case when e.provider = 'manual' then o.email else coalesce(u.email, o.email) end as email,
-               case when e.provider = 'manual' then o.phone else coalesce(u.phone, o.phone) end as phone,
+               -- An admin-recorded row (manual, an old 'admin' script row, or any row whose user is a
+               -- DifAi superadmin) stores the admin as user_id: show the customer, and the admin apart.
+               case when ${byHand} then o.name else coalesce(u.name, o.name) end as user_name,
+               case when ${byHand} then o.email else coalesce(u.email, o.email) end as email,
+               case when ${byHand} then o.phone else coalesce(u.phone, o.phone) end as phone,
+               coalesce(case when coalesce(u.is_superadmin, false) then u.name end,
+                        case when e.kind = 'complimentary' then (select g.name from users g where g.id = f.complimentary_granted_by) end) as by_admin,
+               i.taxable_paise as invoice_taxable_paise, i.total_paise as invoice_total_paise,
                f.selected_plan, f.custom_plan_name, f.plan_status, f.free_plan, f.complimentary, f.complimentary_until,
                f.renews_at, f.mrr_inr, i.id as invoice_id, i.invoice_no, ${internalFirm(sql, 'f')} as internal
         from billing_events e

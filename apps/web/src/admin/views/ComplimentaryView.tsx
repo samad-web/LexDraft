@@ -114,20 +114,22 @@ export function ComplimentaryView() {
       </div>
 
       {isError ? <div role="alert" className="card" style={{ padding: 16 }}>Could not load free accounts. {errMsg(error, '')}</div> : (
-        <table className="tbl">
-          <thead>
-            <tr><th>Who</th><th>Plan</th><th>Credits this month</th><th>Last active</th><th>Given</th><th>Ends</th><th>Follow-up</th><th>Actions</th></tr>
-          </thead>
-          <tbody>
-            {isLoading && <tr><td colSpan={8}><Skeleton height={48} /></td></tr>}
-            {items.map((a) => <AccountRow key={a.firmId} a={a} onEdit={(kind) => setEditing({ kind, account: a })} />)}
-            {!isLoading && items.length === 0 && (
-              <tr><td colSpan={8} className="muted" style={{ textAlign: 'center', padding: 32 }}>
-                {view === 'current' ? 'No free accounts right now. Use "Give a free account" to add one.' : 'Nothing here.'}
-              </td></tr>
-            )}
-          </tbody>
-        </table>
+        <div className="admin-tablewrap" style={{ overflowX: 'auto', maxWidth: '100%' }}>
+          <table className="tbl">
+            <thead>
+              <tr><th>Who</th><th>Plan</th><th>Credits this month</th><th>Last active</th><th>Given</th><th>Ends</th><th>Follow-up</th><th>Actions</th></tr>
+            </thead>
+            <tbody>
+              {isLoading && <tr><td colSpan={8}><Skeleton height={48} /></td></tr>}
+              {items.map((a) => <AccountRow key={a.firmId} a={a} onEdit={(kind) => setEditing({ kind, account: a })} />)}
+              {!isLoading && items.length === 0 && (
+                <tr><td colSpan={8} className="muted" style={{ textAlign: 'center', padding: 32 }}>
+                  {view === 'current' ? 'No free accounts right now. Use "Give a free account" to add one.' : 'Nothing here.'}
+                </td></tr>
+              )}
+            </tbody>
+          </table>
+        </div>
       )}
 
       {giving && <GiveModal onClose={() => setGiving(false)} />}
@@ -151,14 +153,14 @@ function AccountRow({ a, onEdit }: { a: AdminComplimentaryAccount; onEdit: (k: '
           {a.ownerPhone && <> · <a href={`https://wa.me/${a.ownerPhone.replace(/^\+/, '')}`} target="_blank" rel="noreferrer">{a.ownerPhone}</a></>}
         </div>
         {a.note && (
-          <div className="muted" title={a.note} style={{ fontSize: 11, maxWidth: 280, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+          <div className="muted" title={a.note} style={{ fontSize: 11, maxWidth: 200, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
             Why: {a.note}
           </div>
         )}
         {a.leadId && <Link className="body-sm" to={`/admin/sales?lead=${a.leadId}`}>Sales lead</Link>}
       </td>
       <td style={{ fontSize: 13 }}>{a.planLabel}</td>
-      <td style={{ fontSize: 12, minWidth: 140 }}>
+      <td style={{ fontSize: 12, minWidth: 110 }}>
         <span className="mono tabular">{a.creditsUsedThisMonth.toLocaleString('en-IN')}</span>
         <span className="muted"> of {credits(a.creditsPerMonth)}</span>
         {a.creditsPerMonth != null && a.creditsPerMonth < DEFAULT_CREDITS && (
@@ -168,12 +170,12 @@ function AccountRow({ a, onEdit }: { a: AdminComplimentaryAccount; onEdit: (k: '
         )}
       </td>
       <td style={{ fontSize: 12 }}>{ago(a.lastActiveAt)}</td>
-      <td style={{ fontSize: 12, whiteSpace: 'nowrap' }} title={given.title}>
-        {given.line}
-        {given.by && <span className="muted"> · {given.by}</span>}
+      <td style={{ fontSize: 12 }} title={given.title}>
+        <div style={{ whiteSpace: 'nowrap' }}>{given.line}</div>
+        {given.by && <div className="muted" style={{ fontSize: 11, maxWidth: 130, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{given.by}</div>}
       </td>
       <td style={{ fontSize: 12 }}>{stateBadge(a)}</td>
-      <td style={{ fontSize: 12, minWidth: 200 }}>
+      <td style={{ fontSize: 12, minWidth: 170 }}>
         {a.openTasks.length === 0 ? <span className="muted">No open tasks</span> : (
           <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: 6 }}>
             {a.openTasks.map((t) => (
