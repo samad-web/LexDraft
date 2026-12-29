@@ -1,0 +1,108 @@
+import { useEffect } from 'react';
+import { MemoryRouter, useNavigate, type NavigateFunction } from 'react-router-dom';
+import { act } from 'react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { mountHeadless, settle } from './headless-react';
+
+// useNativePush as mounted in App (iPhone app, build 4). react-router's
+// navigate() changes identity on every page change (BrowserRouter /
+// MemoryRouter), which must not restart the push set-up.
+const env = vi.hoisted(() => ({ platform: 'ios', build: '4', receive: 'granted' as string }));
+const push = vi.hoisted(() => ({
+  register: vi.fn(async () => undefined),
+  checkPermissions: vi.fn(async () => ({ receive: env.receive })),
+  requestPermissions: vi.fn(async () => ({ receive: 'granted' })),
+  addListener: vi.fn(async () => ({ remove: vi.fn(async () => undefined) })),
+}));
+const post = vi.hoisted(() => vi.fn(async () => ({})));
+
+vi.mock('@capacitor/core', async (orig) => {
+  const real = await orig<typeof import('@capacitor/core')>();
+  return { ...real, Capacitor: { ...real.Capacitor, getPlatform: () => env.platform, isNativePlatform: () => true } };
+});
+vi.mock('@capacitor/app', () => ({ App: { getInfo: vi.fn(async () => ({ build: env.build })) } }));
+vi.mock('@capacitor/push-notifications', () => ({ PushNotifications: push }));
+vi.mock('@/lib/api', () => ({ api: { post } }));
+
+let go: NavigateFunction = () => undefined;
+
+async function mount(start: string) {
+  vi.resetModules();
+  const { useNativePush } = await import('../useNativePush');
+  function Probe() {
+    const navigate = useNavigate();
+    useEffect(() => { go = navigate; });
+    useNativePush('user-1');
+    return null;
+  }
+  return mountHeadless(<MemoryRouter initialEntries={[start]}><Probe /></MemoryRouter>);
+}
+
+const visit = async (path: string) => { await act(async () => { go(path); }); await settle(); };
+
+beforeEach(() => {
+  env.platform = 'ios'; env.build = '4'; env.receive = 'granted';
+  vi.clearAllMocks();
+  push.addListener.mockImplementation(async () => ({ remove: vi.fn(async () => undefined) }));
+});
+afterEach(() => { vi.useRealTimers(); });
+
+describe('useNativePush in the app shell', () => {
+  it('registers once per sign-in, not again on every page', async () => {
+    const m = await mount('/app/dashboard');
+    await settle();
+    expect(push.register).toHaveBeenCalledTimes(1);
+    await visit('/app/cases');
+    await visit('/app/calendar');
+    await visit('/app/more');
+    expect(push.register).toHaveBeenCalledTimes(1);
+    expect(push.addListener).toHaveBeenCalledTimes(2); // registration + tap, once
+    await m.unmount();
+  });
+
+  it('iPhone: the permission question comes on the second app page', async () => {
+    env.receive = 'prompt';
+    const m = await mount('/app/dashboard');
+    await settle();
+    await visit('/app/cases');
+    await act(async () => { await new Promise((r) => setTimeout(r, 1_700)); });
+    await settle();
+    expect(push.requestPermissions).toHaveBeenCalledTimes(1);
+    await m.unmount();
+  });
+
+  it('signed out while setting up: the listeners it added are removed', async () => {
+    let open!: () => void;
+    const gate = new Promise<void>((r) => { open = r; });
+    const removes: Array<ReturnType<typeof vi.fn>> = [];
+    push.addListener.mockImplementation(async () => {
+      await gate; // the native bridge answers after the sign-out
+      const remove = vi.fn(async () => undefined);
+      removes.push(remove);
+      return { remove };
+    });
+    const m = await mount('/app/dashboard');
+    await settle();
+    expect(push.addListener).toHaveBeenCalled(); // set-up is waiting on the plugin
+    await m.unmount();
+    open();
+    await settle();
+    expect(removes.length).toBeGreaterThan(0);
+    for (const r of removes) expect(r).toHaveBeenCalledTimes(1);
+    expect(push.register).not.toHaveBeenCalled();
+  });
+
+  it('build 3 (the 1.0 shell): never touches the push plugin', async () => {
+    env.build = '3';
+    env.receive = 'prompt';
+    const m = await mount('/app/dashboard');
+    await settle();
+    await visit('/app/cases');
+    await act(async () => { await new Promise((r) => setTimeout(r, 1_700)); });
+    expect(push.addListener).not.toHaveBeenCalled();
+    expect(push.checkPermissions).not.toHaveBeenCalled();
+    expect(push.requestPermissions).not.toHaveBeenCalled();
+    expect(push.register).not.toHaveBeenCalled();
+    await m.unmount();
+  });
+});

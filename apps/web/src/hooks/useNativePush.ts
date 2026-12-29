@@ -68,7 +68,13 @@ export function shouldAskOnPage(firstAppPath: string | null, pathname: string): 
 interface AskState { armed: boolean; asked: boolean; firstAppPath: string | null }
 
 export function useNativePush(userId: string | undefined): void {
+  // react-router's navigate() is a new function after every page change
+  // (BrowserRouter): read it through a ref, so the set-up below runs once per
+  // signed-in user and not again on each page (which re-registered the token
+  // every time and reset the iPhone's "ask on the second page" timer).
   const navigate = useNavigate();
+  const nav = useRef(navigate);
+  nav.current = navigate;
   const { pathname } = useLocation();
   const path = useRef(pathname);
   path.current = pathname;
@@ -91,10 +97,12 @@ export function useNativePush(userId: string | undefined): void {
         });
         const tap = await PushNotifications.addListener('pushNotificationActionPerformed', (a) => {
           const p = appPathFromUrl(a.notification.data?.url);
-          if (p) navigate(p);
+          if (p) nav.current(p);
         });
+        // Signed out (or another user) while the listeners were being added:
+        // the cleanup below has already run, so remove them here.
+        if (cancelled) { void reg.remove(); void tap.remove(); return; }
         cleanups.push(() => void reg.remove(), () => void tap.remove());
-        if (cancelled) return;
         const perm = await PushNotifications.checkPermissions();
         if (cancelled) return;
         if (perm.receive === 'granted') {
@@ -120,7 +128,7 @@ export function useNativePush(userId: string | undefined): void {
       setArmed(false);
       cleanups.forEach((c) => c());
     };
-  }, [userId, navigate]);
+  }, [userId]);
 
   useEffect(() => {
     const a = ask.current;
