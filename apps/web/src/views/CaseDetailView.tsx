@@ -66,6 +66,25 @@ const CASE_TABS = [
 type CaseTab = (typeof CASE_TABS)[number]['id'];
 const CASE_TAB_IDS: readonly CaseTab[] = CASE_TABS.map((t) => t.id);
 
+/**
+ * scrollLeft for a sideways tab strip so the tab at [tabLeft, tabLeft+tabWidth]
+ * (in strip content coordinates) is fully visible with a little margin.
+ */
+export function tabScrollLeft(scrollLeft: number, viewWidth: number, tabLeft: number, tabWidth: number, pad = 16): number {
+  if (tabLeft - pad < scrollLeft) return Math.max(0, tabLeft - pad);
+  if (tabLeft + tabWidth + pad > scrollLeft + viewWidth) return tabLeft + tabWidth + pad - viewWidth;
+  return scrollLeft;
+}
+
+/** Phones: the 8-tab strip scrolls sideways, so keep the selected tab on screen. */
+function revealActiveTab(el: HTMLButtonElement | null): void {
+  const strip = el?.parentElement;
+  if (!el || !strip || strip.scrollWidth <= strip.clientWidth) return;
+  const left = el.getBoundingClientRect().left - strip.getBoundingClientRect().left + strip.scrollLeft;
+  const next = tabScrollLeft(strip.scrollLeft, strip.clientWidth, left, el.offsetWidth);
+  if (next !== strip.scrollLeft) strip.scrollLeft = next;
+}
+
 export function CaseDetailView() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
@@ -362,6 +381,7 @@ export function CaseDetailView() {
             role="tab"
             aria-selected={current === t.id}
             className={`matter-intel-tab${current === t.id ? ' is-active' : ''}`}
+            ref={current === t.id ? revealActiveTab : undefined}
             onClick={() => setActiveTab(t.id)}
           >
             {t.label}

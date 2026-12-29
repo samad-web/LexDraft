@@ -1,0 +1,46 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { describe, expect, it } from 'vitest';
+
+// iPhone simulator check 2026-12-30: offline strip over the clock, dialog
+// titles under the clock with the keyboard open, Terms page header under the
+// clock, and keyboard-key hints in the search panel.
+const read = (p: string) => readFileSync(resolve(__dirname, '../..', p), 'utf8');
+const iosCss = read('styles/ios-app.css');
+const globals = read('styles/globals.css');
+
+describe('iPhone layout fixes (2026-12-30)', () => {
+  it('offline strip: sticky from a class (so CSS can move it), below the nav bar in the app', () => {
+    const banner = read('components/OfflineBanner.tsx');
+    expect(banner).toMatch(/className="offline-banner"/);
+    expect(banner).not.toMatch(/position: 'sticky'/);
+    expect(globals).toMatch(/\.offline-banner \{ position: sticky; top: 0; z-index: 60; \}/);
+    expect(iosCss).toMatch(/html\.ios-app \.main:has\(> \.ios-navbar\) > \.offline-banner \{ top: calc\(44px \+ var\(--safe-top\)\); \}/);
+  });
+
+  it('keyboard open: dialogs follow the visible area and stay clear of the clock', () => {
+    expect(iosCss).toMatch(/html\.ios-app\.kb-open \.modal-overlay \{[^}]*top: var\(--vv-top, 0px\);[^}]*height: var\(--vv-height, 100%\);/);
+    expect(iosCss).toMatch(/html\.ios-app\.kb-open \.modal-shell \{[^}]*max-height: calc\(var\(--vv-height, 100vh\) - var\(--safe-top\) - 8px\);/);
+    const ui = read('lib/ios-ui.ts');
+    expect(ui).toMatch(/setProperty\('--vv-top'/);
+    expect(ui).toMatch(/setProperty\('--vv-height'/);
+    expect(ui).toMatch(/vv\.addEventListener\('scroll', track\)/);
+  });
+
+  it('legal pages start below the clock; search hides keyboard-key hints', () => {
+    expect(iosCss).toMatch(/html\.ios-app \.legal-page \{ padding-top: var\(--safe-top\); \}/);
+    expect(iosCss).toMatch(/html\.ios-app \.cmdk-keyhint \{ display: none; \}/);
+    const cmdk = read('components/shell/CmdK.tsx');
+    expect(cmdk.match(/cmdk-keyhint/g)?.length).toBe(3);
+  });
+
+  it('touch wording: no "Click", "in your browser" or drag-only text on these screens', () => {
+    expect(read('components/DayHearingsModal.tsx')).not.toMatch(/'Click any hearing/);
+    expect(read('views/CauseListView.tsx')).not.toMatch(/'Click a hearing/);
+    expect(read('views/ContractReviewView.tsx')).not.toMatch(/extracted in your browser/);
+    expect(read('views/LeadsView.tsx')).not.toMatch(/Drop a card here/);
+    expect(read('views/PhysicalDocsView.tsx')).not.toMatch(/'Click "Add document"/);
+    expect(read('components/FormatPickerModal.tsx')).not.toMatch(/description="Click a format/);
+    expect(read('views/MockArgumentsView.tsx')).toMatch(/Capacitor\.isNativePlatform\(\)\s*\n\s*\? 'Open your phone’s Settings, find DifAi, turn on Microphone, then try again\.'/);
+  });
+});

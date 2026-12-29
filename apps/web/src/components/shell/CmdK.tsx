@@ -355,7 +355,7 @@ export function CmdK() {
             aria-controls="cmdk-list"
             aria-activedescendant={`cmdk-item-${activeIdx}`}
           />
-          <span className="mono" style={{ fontSize: 10, color: 'var(--text-tertiary)' }}>ESC</span>
+          <span className="mono cmdk-keyhint" style={{ fontSize: 10, color: 'var(--text-tertiary)' }}>ESC</span>
         </div>
         <div
           ref={listRef}
@@ -411,8 +411,8 @@ export function CmdK() {
             color: 'var(--text-tertiary)',
           }}
         >
-          <span><kbd className="kbd">↑</kbd> <kbd className="kbd">↓</kbd> navigate</span>
-          <span><kbd className="kbd">Enter</kbd> select</span>
+          <span className="cmdk-keyhint"><kbd className="kbd">↑</kbd> <kbd className="kbd">↓</kbd> navigate</span>
+          <span className="cmdk-keyhint"><kbd className="kbd">Enter</kbd> select</span>
           <span style={{ flex: 1 }} />
           <span>{filtered.length} results</span>
         </div>

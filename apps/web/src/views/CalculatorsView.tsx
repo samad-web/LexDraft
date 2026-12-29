@@ -64,7 +64,7 @@ function VerificationBadge({ verification }: { verification: { verified: boolean
   return (
     <div className="row" style={{ gap: 6, alignItems: 'flex-start', flex: '1 1 260px', minWidth: 0 }}>
       <Icon name="flag" size={13} className="muted" style={{ marginTop: 2, flexShrink: 0 }} />
-      <span className="body-xs muted" style={{ lineHeight: 1.5 }}>
+      <span className="body-xs muted" style={{ lineHeight: 1.5, flex: '1 1 0', minWidth: 0 }}>
         Indicative estimate - schedules change by gazette notification. Confirm with {verification.source || 'the court schedule'} before filing.
       </span>
     </div>
@@ -360,7 +360,8 @@ function CalcSheet({
                 autoFocus
               />
             )}
-            <div className="row" style={{ gap: 8, alignItems: 'center' }}>
+            {/* Wraps on a phone: the line total drops below rather than squeezing the amount box. */}
+            <div className="row calc-line-inputs" style={{ gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
               {l.mode === 'percent' ? (
                 <>
                   <input
@@ -385,7 +386,7 @@ function CalcSheet({
                     placeholder={formatINR(value)}
                     value={l.basis}
                     onChange={(e) => update(l.id, { basis: e.target.value })}
-                    style={{ flex: 1, minWidth: 0, fontFamily: 'var(--font-mono)' }}
+                    style={{ flex: '1 1 120px', minWidth: 120, fontFamily: 'var(--font-mono)' }}
                   />
                 </>
               ) : (
@@ -405,7 +406,7 @@ function CalcSheet({
                   />
                 </>
               )}
-              <span className="mono body-sm tabular" style={{ minWidth: 96, textAlign: 'right', fontWeight: 600 }}>
+              <span className="mono body-sm tabular" style={{ marginLeft: 'auto', whiteSpace: 'nowrap', textAlign: 'right', fontWeight: 600 }}>
                 ₹{formatINR(Math.round(lineAmount(l, value)))}
               </span>
             </div>

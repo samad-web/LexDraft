@@ -248,7 +248,7 @@ export function FormatPickerModal({ open, onClose, current, onPick, onOpenBlank 
       width={920}
       eyebrow="Formats"
       title="Forms library"
-      description="Click a format’s name to draft it from the case. PDF downloads the blank form; Word opens it in the editor so you can fill it in, then download."
+      description="Choose a format’s name to draft it from the case. PDF downloads the blank form; Word opens it in the editor so you can fill it in, then download."
       footer={<button type="button" className="btn" onClick={onClose}>Done</button>}
     >
       {!enabled && (

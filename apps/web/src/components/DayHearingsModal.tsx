@@ -67,7 +67,7 @@ export function DayHearingsModal({ open, onClose, iso, onAdd, onEdit }: Props) {
       description={
         hearings.length === 0
           ? 'Nothing listed yet. Add the first hearing for this date.'
-          : 'Click any hearing to edit it, or add another.'
+          : 'Open any hearing to edit it, or add another.'
       }
       width={680}
       footer={

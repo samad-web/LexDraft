@@ -38,10 +38,8 @@ export function OfflineBanner() {
     <div
       role="status"
       aria-live="polite"
+      className="offline-banner"
       style={{
-        position: 'sticky',
-        top: 0,
-        zIndex: 60,
         background: 'var(--bg-inverse)',
         color: 'var(--bg-base)',
         padding: '6px 16px',

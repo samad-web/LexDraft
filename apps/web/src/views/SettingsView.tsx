@@ -32,6 +32,27 @@ import { useNativePushStatus, type NativePushState } from '@/hooks/useNativePush
 import { api } from '@/lib/api';
 import { GoogleButton } from '@/components/GoogleWhatsAppVerify';
 import { googleSignInAvailable } from '@/lib/google';
+import { isIOSUI } from '@/lib/ios-ui';
+
+/** Other ways in besides the password: the iPhone app also has Sign in with Apple. */
+export function otherSignIns(ios: boolean = isIOSUI()): string {
+  return ios ? 'Google or Apple' : 'Google';
+}
+
+const CONSENT_LABELS: Record<string, string> = {
+  ai_processing: 'AI processing',
+  terms_privacy: 'Terms and Privacy Policy',
+  terms: 'Terms of Service',
+  whatsapp_updates: 'WhatsApp updates',
+};
+
+/** Consent history name: "AI processing", not "Ai Processing" from the raw code. */
+export function consentLabel(type: string): string {
+  const known = CONSENT_LABELS[type];
+  if (known) return known;
+  const words = type.replace(/_/g, ' ').trim();
+  return words ? words.charAt(0).toUpperCase() + words.slice(1) : type;
+}
 
 type TabId = 'account' | 'letterhead' | 'privacy';
 
@@ -584,7 +605,7 @@ function SecurityPanel() {
       title: 'Turn off two-step login?',
       message: required
         ? 'Admin accounts need two-step login. If you turn it off, admin features stop working until you set it up again.'
-        : 'You will sign in with only your password or Google account.',
+        : `You will sign in with only your password or ${otherSignIns()} account.`,
       confirmLabel: 'Turn off',
       cancelLabel: 'Keep it on',
       danger: true,
@@ -637,7 +658,7 @@ function SecurityPanel() {
               <span className="fm-status-mark is-off" aria-hidden><Icon name="shield" size={16} /></span>
               <div>
                 <div className="fm-status-title">Not set up</div>
-                <div className="fm-status-sub">Signing in with only your password or Google account</div>
+                <div className="fm-status-sub">Signing in with only your password or {otherSignIns()} account</div>
               </div>
             </div>
             {status.data.required && (
@@ -912,7 +933,7 @@ function ConsentTable({ rows }: { rows: ConsentRecord[] }) {
       <tbody>
         {rows.map((r) => (
           <tr key={r.id}>
-            <td><span className="fm-cell-title" style={{ textTransform: 'capitalize' }}>{r.consentType.replace(/_/g, ' ')}</span></td>
+            <td><span className="fm-cell-title">{consentLabel(r.consentType)}</span></td>
             <td><span className="fm-code">{r.consentVersion}</span></td>
             <td>
               <span className={`fm-pill ${r.granted ? 'is-solid' : 'is-dashed'}`}>

@@ -47,6 +47,9 @@ function inferDocType(filename: string): string {
   return 'Other';
 }
 
+/** Shown in the empty CNR box: the format, not a made-up TEMP- number. */
+export const CNR_EXAMPLE = 'e.g. ABCD010012342026';
+
 function placeholderCnr(): string {
   const today = new Date().toISOString().slice(0, 10).replace(/-/g, '');
   const rand = Math.floor(1000 + Math.random() * 9000);
@@ -391,7 +394,7 @@ export function NewCaseModal({ open, onClose, defaultType, prefill }: NewCaseMod
                 className="input mono"
                 value={cnr}
                 onChange={(e) => setCnr(e.target.value.replace(/[\s-]/g, '').toUpperCase())}
-                placeholder={placeholderCnr()}
+                placeholder={CNR_EXAMPLE}
                 style={{ paddingRight: 34, width: '100%', boxSizing: 'border-box' }}
               />
               {cnrValid && (

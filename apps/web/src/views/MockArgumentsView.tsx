@@ -1,3 +1,4 @@
+import { Capacitor } from '@capacitor/core';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Icon, Select, type SelectOption } from '@lexdraft/ui';
 import { useCases } from '@/hooks/useCases';
@@ -1446,7 +1447,9 @@ function explainSttError(code: string): { title: string; hint: string } {
     case 'service-not-allowed':
       return {
         title: 'Microphone permission was denied',
-        hint: 'Click the lock / camera icon in the address bar, set Microphone to Allow, then refresh.',
+        hint: Capacitor.isNativePlatform()
+          ? 'Open your phone’s Settings, find DifAi, turn on Microphone, then try again.'
+          : 'Click the lock / camera icon in the address bar, set Microphone to Allow, then refresh.',
       };
     case 'audio-capture':
       return {
