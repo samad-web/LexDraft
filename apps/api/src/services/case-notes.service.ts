@@ -31,7 +31,8 @@ import { logger } from '../logger';
 
 interface NoteRow {
   id: string;
-  case_id: string;
+  case_id: string | null;
+  case_title?: string | null;
   author_user_id: string;
   author_name: string | null;
   visibility: CaseNoteVisibility;
@@ -56,7 +57,7 @@ function iso(v: Date | string | null | undefined): string {
 function rowToNote(r: NoteRow): CaseNote {
   const note: CaseNote = {
     id: r.id,
-    caseId: r.case_id,
+    caseId: r.case_id ?? null,
     authorId: r.author_user_id,
     authorName: r.author_name ?? '',
     visibility: r.visibility,
@@ -66,6 +67,7 @@ function rowToNote(r: NoteRow): CaseNote {
     updatedAt: iso(r.updated_at),
   };
   if (r.title) note.title = r.title;
+  if (r.case_title) note.caseTitle = r.case_title;
   if (r.source === 'uploaded' && r.storage_key) {
     note.file = {
       name: r.file_name ?? '',
@@ -95,14 +97,15 @@ export interface NoteAccessCtx {
 }
 
 export interface CreateTypedNoteInput {
-  caseId: string;
+  /** my-notes (0170): left out = a note that is not on a case yet (always private). */
+  caseId?: string | undefined;
   title?: string | undefined;
   body: string;
   visibility?: CaseNoteVisibility | undefined;
 }
 
 export interface FinalizeUploadedNoteInput {
-  caseId: string;
+  caseId?: string | undefined;
   title?: string | undefined;
   visibility?: CaseNoteVisibility | undefined;
   storageKey: string;
@@ -115,6 +118,34 @@ export interface UpdateNoteInput {
   title?: string | undefined;
   body?: string | undefined;
   visibility?: CaseNoteVisibility | undefined;
+  /** my-notes: a case id adds the note to that case (or moves it); null
+   *  takes it off its case (it becomes private). Left out = unchanged. */
+  caseId?: string | null | undefined;
+}
+
+export type MyNotesFilter = 'all' | 'loose' | 'on-case';
+
+export interface MyNotesQuery {
+  filter?: MyNotesFilter | undefined;
+  q?: string | undefined;
+  limit?: number | undefined;
+}
+
+/** A note with no case is only ever private (0170 check). */
+function visibilityFor(caseId: string | null | undefined, wanted: CaseNoteVisibility | undefined): CaseNoteVisibility {
+  return caseId ? wanted ?? 'shared' : 'private';
+}
+
+/** ILIKE pattern for a plain search text (%, _ and \ taken literally). */
+export function likePattern(q: string): string {
+  return `%${q.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
+}
+
+/** Upload keys this firm's notes may use: the case's folder, or the
+ *  author's own "my notes" folder. A key from anywhere else is refused, so
+ *  finalize can never read another firm's (or person's) file. */
+export function noteKeyPrefix(firmId: string, caseId: string | null | undefined, userId: string): string {
+  return caseId ? `case-notes/${firmId}/${caseId}/` : `case-notes/${firmId}/mine/${userId}/`;
 }
 
 /** The case is this firm's and (0144) visible to the viewer. */
@@ -206,14 +237,14 @@ export const caseNotesService = {
   ): Promise<CaseNote | undefined> {
     const sql = db();
     if (!sql) throw new Error('case-notes service requires DATABASE_URL');
-    if (!(await caseBelongsToFirm(input.caseId, ctx.firmId, ctx.viewerUserId))) return undefined;
+    if (input.caseId && !(await caseBelongsToFirm(input.caseId, ctx.firmId, ctx.viewerUserId))) return undefined;
 
-    const visibility = input.visibility ?? 'shared';
+    const visibility = visibilityFor(input.caseId, input.visibility);
     const rows = await sql<Array<{ id: string }>>`
       insert into case_notes (
         firm_id, case_id, author_user_id, visibility, source, title, body
       ) values (
-        ${ctx.firmId}::uuid, ${input.caseId}::uuid, ${ctx.viewerUserId}::uuid,
+        ${ctx.firmId}::uuid, ${input.caseId ?? null}::uuid, ${ctx.viewerUserId}::uuid,
         ${visibility}::case_note_visibility, 'typed'::case_note_source,
         ${input.title ?? null}, ${input.body}
       )
@@ -235,9 +266,10 @@ export const caseNotesService = {
   ): Promise<CaseNote | undefined> {
     const sql = db();
     if (!sql) throw new Error('case-notes service requires DATABASE_URL');
-    if (!(await caseBelongsToFirm(input.caseId, ctx.firmId, ctx.viewerUserId))) return undefined;
+    if (input.caseId && !(await caseBelongsToFirm(input.caseId, ctx.firmId, ctx.viewerUserId))) return undefined;
+    if (!input.storageKey.startsWith(noteKeyPrefix(ctx.firmId, input.caseId, ctx.viewerUserId))) return undefined;
 
-    const visibility = input.visibility ?? 'shared';
+    const visibility = visibilityFor(input.caseId, input.visibility);
 
     // Run extraction BEFORE the insert so we can write the body and status
     // atomically. Failed extraction yields an empty body + status='failed'.
@@ -275,7 +307,7 @@ export const caseNotesService = {
         storage_key, file_name, file_mime, file_size,
         extraction_status, extraction_error
       ) values (
-        ${ctx.firmId}::uuid, ${input.caseId}::uuid, ${ctx.viewerUserId}::uuid,
+        ${ctx.firmId}::uuid, ${input.caseId ?? null}::uuid, ${ctx.viewerUserId}::uuid,
         ${visibility}::case_note_visibility, 'uploaded'::case_note_source,
         ${input.title ?? null}, ${body},
         ${input.storageKey}, ${input.fileName}, ${input.fileMime}, ${input.fileSize},
@@ -302,11 +334,21 @@ export const caseNotesService = {
   ): Promise<CaseNote | undefined> {
     const sql = db();
     if (!sql) throw new Error('case-notes service requires DATABASE_URL');
+    const move = patch.caseId !== undefined;
+    const target = patch.caseId ?? null;
+    // my-notes: the new case must be this firm's and visible to the author.
+    if (move && target && !(await caseBelongsToFirm(target, ctx.firmId, ctx.viewerUserId))) return undefined;
+    const wanted = (patch.visibility ?? null) as string | null;
     const rows = await sql<Array<{ id: string }>>`
       update case_notes n set
         title      = coalesce(${patch.title ?? null}, title),
         body       = coalesce(${patch.body ?? null}, body),
-        visibility = coalesce(${(patch.visibility ?? null) as string | null}::case_note_visibility, visibility)
+        case_id    = case when ${move} then ${target}::uuid else case_id end,
+        visibility = case
+          when (case when ${move} then ${target}::uuid else case_id end) is null then 'private'::case_note_visibility
+          when ${move} and case_id is null and ${wanted}::case_note_visibility is null then 'shared'::case_note_visibility
+          else coalesce(${wanted}::case_note_visibility, visibility)
+        end
       where id::text = ${noteId}
         and firm_id = ${ctx.firmId}::uuid
         and author_user_id = ${ctx.viewerUserId}::uuid
@@ -314,6 +356,41 @@ export const caseNotesService = {
       returning id
     `;
     return rows[0] ? this.get(rows[0].id, ctx) : undefined;
+  },
+
+  /**
+   * my-notes: the viewer's own notes across every case they can still see,
+   * plus the ones not on a case yet. Most recently changed first. A colleague's
+   * shared notes stay on the case page; this is "what I wrote".
+   */
+  async mine(ctx: NoteAccessCtx, query: MyNotesQuery = {}): Promise<CaseNote[]> {
+    const sql = db();
+    if (!sql) return [];
+    const filter = query.filter ?? 'all';
+    const q = query.q?.trim() ?? '';
+    const limit = Math.min(Math.max(query.limit ?? 200, 1), 500);
+    const rows = await sql<NoteRow[]>`
+      select n.id, n.case_id, c.title as case_title, n.author_user_id, u.name as author_name,
+             n.visibility, n.source, n.title, n.body,
+             n.storage_key, n.file_name, n.file_mime, n.file_size,
+             n.extraction_status, n.extraction_error,
+             n.created_at, n.updated_at
+      from case_notes n
+      left join users u on u.id = n.author_user_id
+      left join cases c on c.id = n.case_id and c.firm_id = n.firm_id
+      where n.firm_id = ${ctx.firmId}::uuid
+        and n.author_user_id = ${ctx.viewerUserId}::uuid
+        and (n.case_id is null or c.id is not null)
+        and ${caseIdVisible(sql, 'n.case_id', ctx.viewerUserId)}
+        and (${filter} = 'all'
+          or (${filter} = 'loose' and n.case_id is null)
+          or (${filter} = 'on-case' and n.case_id is not null))
+        and (${q} = '' or n.title ilike ${likePattern(q)} or n.body ilike ${likePattern(q)}
+          or c.title ilike ${likePattern(q)} or n.file_name ilike ${likePattern(q)})
+      order by n.updated_at desc
+      limit ${limit}
+    `;
+    return rows.map(rowToNote);
   },
 
   async delete(noteId: string, ctx: NoteAccessCtx): Promise<boolean> {
