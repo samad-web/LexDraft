@@ -44,7 +44,7 @@ html.ios-app[data-ui='chambers'] {
   --btn-px: 16px;
   --btn-shadow: none;
   --btn-primary-shadow: none;
-  --btn-sm-h: 34px;
+  /* --btn-sm-h stays 44px (chambers.css touch rules). */
   --btn-sm-fs: 14px;
   --btn-sm-r: 9px;
   --btn-lg-h: 50px;
@@ -109,8 +109,13 @@ html.ios-app .page-header-meta {
   color: var(--ios-label-2);
 }
 html.ios-app .page-header-back { display: none; } /* the nav bar has Back */
-html.ios-app .page-header-actions { width: 100%; display: flex; gap: 10px; flex-wrap: nowrap; }
-html.ios-app .page-header-actions > .btn { flex: 1 1 0; min-width: 0; }
+/* Two buttons a row (2 = one row, 4 = a 2 × 2 grid), never squeezed. */
+html.ios-app .page-header-actions { width: 100%; display: flex; gap: 10px; flex-wrap: wrap; }
+html.ios-app .page-header-actions > .btn,
+html.ios-app .page-header-actions > .more-menu,
+html.ios-app .page-header-actions > [role='tablist'] { flex: 1 1 calc(50% - 5px); min-width: 0; }
+html.ios-app .page-header-actions > .more-menu > .btn { width: 100%; }
+html.ios-app .page-header-actions .btn { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 html.ios-app .page-header-actions > .btn,
 html.ios-app .page-header-actions > * > .btn { height: 44px; font-size: 15px; font-weight: 600; }
 /* A plain button next to the primary one: iOS "gray" button. */
@@ -127,13 +132,16 @@ html.ios-app .btn:active { transform: none; }
 
 /* ---------- Search field ---------- */
 html.ios-app .page-search { min-width: 0; }
+/* 36pt field drawn inside a 44pt tap box (transparent border). */
 html.ios-app .page-search .input {
-  height: 36px;
-  min-height: 36px;
+  height: 44px;
+  min-height: 44px;
   padding: 0 10px 0 34px;
-  border: 0;
-  border-radius: 10px;
+  border: 4px solid transparent;
+  border-width: 4px 0;
+  border-radius: 14px;
   background: var(--ios-fill);
+  background-clip: padding-box;
   box-shadow: none;
   font-size: 17px;
   color: var(--text-primary);
@@ -144,12 +152,15 @@ html.ios-app .page-search-icon { left: 10px; width: 16px; height: 16px; color: v
 html.ios-app input[type='search']::-webkit-search-decoration { -webkit-appearance: none; }
 
 /* ---------- Chips: a horizontally scrolling row that bleeds to the edges ---------- */
+/* 36pt pill drawn inside the 44pt tap box (chambers.css touch rules). */
 html.ios-app .chip {
-  height: 32px;
+  height: 44px;
   padding: 0 14px;
-  border: 0;
-  border-radius: 16px;
+  border: 4px solid transparent;
+  border-width: 4px 0;
+  border-radius: 22px;
   background: var(--ios-fill);
+  background-clip: padding-box;
   color: var(--text-primary);
   font-size: 15px;
   font-weight: 500;
@@ -171,27 +182,33 @@ html.ios-app[data-ui='chambers'] .section-tabs .pill-nav {
   display: flex;
   width: 100%;
   gap: 0;
-  padding: 2px;
+  padding: 0;
   border: 0;
-  border-radius: 9px;
+  border-radius: 10px;
   background: var(--ios-fill);
   box-shadow: none;
 }
 html.ios-app[data-ui='chambers'] .section-tabs .pill-nav button {
   flex: 1 1 0;
   min-width: 0;
-  height: 32px;
+  height: 44px;
   padding: 0 6px;
-  border-radius: 7px;
-  font-size: 13px;
+  border-radius: 10px;
+  font-size: 14px;
   font-weight: 500;
   color: var(--text-primary);
 }
 html.ios-app[data-ui='chambers'] .section-tabs .pill-nav button.active { font-weight: 600; }
-html.ios-app[data-ui='chambers'] .section-tabs .pill-nav-indicator {
+/* The thumb sits 2pt inside the 44pt segment (transparent border). */
+html.ios-app[data-ui='chambers'] .section-tabs .pill-nav-indicator,
+html.ios-app[data-ui='chambers'] .fm-settings > .pill-nav .pill-nav-indicator {
+  box-sizing: border-box;
+  border: 2px solid transparent;
+  border-radius: 10px;
   background: var(--ios-seg-on);
-  border-radius: 7px;
-  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12), 0 3px 1px rgba(0, 0, 0, 0.04);
+  background-clip: padding-box;
+  box-shadow: none;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.12));
 }
 /* Hearings: large title first, then the segmented control, then the page. */
 html.ios-app .content:has(> .section-tabs + .ct) { display: flex; flex-direction: column; gap: 16px; }
@@ -204,8 +221,8 @@ html.ios-app .content:has(> .section-tabs + .ct) .page-header-actions { order: -
 
 /* ---------- Pull-down sort (Select) ---------- */
 html.ios-app .cs-sort .select-trigger {
-  height: 32px;
-  min-height: 32px;
+  height: 44px;
+  min-height: 44px;
   padding: 0 4px 0 8px;
   border: 0;
   background: transparent;
@@ -273,7 +290,7 @@ html.ios-app .adv-head-actions .more-menu > .btn::before {
 
 /* Section headers: iOS 17 style (bold, sentence case) with the action on the right. */
 html.ios-app .adv-kpi-wrap { gap: 8px; }
-html.ios-app .adv-kpi-bar { padding: 0 4px; min-height: 34px; }
+html.ios-app .adv-kpi-bar { padding: 0 4px; min-height: 44px; }
 html.ios-app .adv-kpi-bar-label {
   font-size: 22px;
   line-height: 28px;
@@ -283,7 +300,7 @@ html.ios-app .adv-kpi-bar-label {
   color: var(--text-primary);
 }
 html.ios-app .adv-kpi-bar .btn {
-  min-height: 34px;
+  min-height: 44px;
   padding: 0 4px;
   font-size: 17px;
   font-weight: 400;
@@ -358,6 +375,27 @@ html.ios-app[data-ui='chambers'] .adv-kpi-value {
   letter-spacing: 0;
   font-variant-numeric: tabular-nums;
 }
+/* Never wider than the tile: long figures (₹12,50,000, "—") drop to
+   their own row at 22pt, and anything still too wide ends in "…". */
+html.ios-app .adv-kpi { min-width: 0; overflow: hidden; box-sizing: border-box; }
+html.ios-app .adv-kpi-value {
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+html.ios-app .adv-kpi[data-long],
+html.ios-app[data-ui='chambers'] .adv-kpi[data-long] {
+  grid-template-areas: 'icon .' 'value value' 'label label';
+  row-gap: 4px;
+}
+html.ios-app .adv-kpi[data-long] .adv-kpi-value,
+html.ios-app[data-ui='chambers'] .adv-kpi[data-long] .adv-kpi-value {
+  justify-self: start;
+  font-size: 22px;
+  line-height: 28px;
+}
 html.ios-app .adv-kpi-value small,
 html.ios-app[data-ui='chambers'] .adv-kpi-value small { display: none; }
 html.ios-app .adv-kpi-note,
@@ -393,7 +431,7 @@ html.ios-app[data-ui='chambers'] .adv-card-title {
 html.ios-app .adv-link {
   display: inline-flex;
   align-items: center;
-  min-height: 34px;
+  min-height: 44px;
   font-size: 17px;
   font-weight: 400;
   color: var(--text-primary);
@@ -685,8 +723,8 @@ html.ios-app .ct-toolbar,
 html.ios-app[data-ui='chambers'] .ct-toolbar {
   display: flex;
   gap: 0;
-  padding: 2px;
-  border-radius: 9px;
+  padding: 0;
+  border-radius: 10px;
   background: var(--ios-fill);
   flex-wrap: nowrap;
 }
@@ -694,12 +732,14 @@ html.ios-app .ct-toolbar .chip,
 html.ios-app[data-ui='chambers'] .ct-toolbar .chip {
   flex: 1 1 0;
   min-width: 0;
-  height: 32px;
+  height: 44px;
   padding: 0 4px;
   gap: 5px;
   justify-content: center;
-  border-radius: 7px;
+  border: 2px solid transparent;
+  border-radius: 10px;
   background: transparent;
+  background-clip: padding-box;
   font-size: 13px;
   font-weight: 500;
   color: var(--text-primary);
@@ -707,9 +747,11 @@ html.ios-app[data-ui='chambers'] .ct-toolbar .chip {
 html.ios-app .ct-toolbar .chip.active,
 html.ios-app[data-ui='chambers'] .ct-toolbar .chip.active {
   background: var(--ios-seg-on);
+  background-clip: padding-box;
   color: var(--text-primary);
   font-weight: 600;
-  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12), 0 3px 1px rgba(0, 0, 0, 0.04);
+  box-shadow: none;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.12));
 }
 html.ios-app .ct-chip-count { font-size: 12px; font-weight: 500; color: var(--ios-label-2); opacity: 1; }
 html.ios-app .ct-toolbar-note { display: none; } /* "Click a hearing…" */
@@ -777,3 +819,307 @@ html.ios-app[data-ui='chambers'] .ct-pill {
 }
 html.ios-app[data-ui='chambers'] .ct-pill.is-ink { background: var(--text-primary); color: var(--bg-surface); }
 html.ios-app[data-ui='chambers'] .ct-pill.is-quiet { color: var(--ios-label-2); }
+
+/* =================================================================
+   Everywhere: cards are grouped cells (no outline, no shadow)
+   ================================================================= */
+html.ios-app .card,
+html.ios-app[data-ui='chambers'] .cs .card {
+  border-color: transparent;
+  border-radius: 12px;
+  box-shadow: none;
+}
+html.ios-app .adv-eyebrow,
+html.ios-app .fm-eyebrow,
+html.ios-app .ct-eyebrow { letter-spacing: 0.02em; }
+
+/* =================================================================
+   Product tour (components/tour/ProductTour.tsx): a phone-sized card,
+   44pt buttons, a tap on the dimmed screen closes it.
+   ================================================================= */
+html.ios-app .tour-card {
+  padding: 20px 20px 16px;
+  border-radius: 14px;
+  border: 0;
+  /* Never taller than the screen between the status bar and home bar. */
+  max-height: calc(100vh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 24px);
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+html.ios-app .tour-title { font-size: 20px; line-height: 25px; }
+html.ios-app .tour-body { font-size: 15px; line-height: 21px; }
+html.ios-app .tour-count { font-size: 13px; letter-spacing: 0; text-transform: none; color: var(--ios-label-2); }
+html.ios-app .tour-actions .btn { min-height: 44px; height: 44px; padding: 0 14px; font-size: 15px; }
+html.ios-app .tour-actions .btn-ghost { padding: 0 6px; color: var(--ios-label-2); }
+
+/* =================================================================
+   Case detail (CaseDetailView)
+   ================================================================= */
+html.ios-app .cs-hero,
+html.ios-app[data-ui='chambers'] .cs-hero {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: 'main' 'next' 'actions';
+  gap: 14px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+html.ios-app .cs-hero .adv-eyebrow,
+html.ios-app[data-ui='chambers'] .cs-hero .adv-eyebrow {
+  font-size: 15px;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: capitalize;
+  color: var(--ios-label-2);
+}
+html.ios-app .cs-hero-title,
+html.ios-app[data-ui='chambers'] .cs-hero-title {
+  margin: 2px 0 0;
+  font-family: var(--font-display);
+  font-size: 28px;
+  line-height: 34px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+html.ios-app .cs-hero-sub,
+html.ios-app[data-ui='chambers'] .cs-hero-sub { margin-top: 6px; font-size: 15px; line-height: 20px; color: var(--ios-label-2); }
+html.ios-app .cs-hero-sub strong { color: var(--text-primary); font-weight: 500; }
+html.ios-app .cs-hero-tags,
+html.ios-app[data-ui='chambers'] .cs-hero-tags { margin-top: 10px; gap: 6px; }
+html.ios-app .cs-hero-tags .adv-pill,
+html.ios-app .cs-hero-tags .badge {
+  height: 26px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 13px;
+  background: var(--ios-fill);
+  font-size: 13px;
+}
+html.ios-app .cs-next,
+html.ios-app[data-ui='chambers'] .cs-next {
+  padding: 12px 16px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--bg-surface);
+}
+html.ios-app[data-ui='chambers'] .cs-next.is-today { background: var(--text-primary); }
+html.ios-app .cs-next-d,
+html.ios-app[data-ui='chambers'] .cs-next-d { font-family: var(--font-display); font-size: 34px; font-weight: 700; }
+html.ios-app[data-ui='chambers'] .cs-next-my,
+html.ios-app[data-ui='chambers'] .cs-next-none { font-family: var(--font-display); }
+html.ios-app .cs-hero-actions,
+html.ios-app[data-ui='chambers'] .cs-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-top: 0;
+  border-top: 0;
+}
+html.ios-app .cs-hero-actions > .btn-primary,
+html.ios-app[data-ui='chambers'] .cs-hero-actions > .btn-primary {
+  order: -1;
+  flex: 1 1 100%;
+  margin: 0;
+  height: 50px;
+  font-size: 17px;
+}
+html.ios-app .cs-hero-actions > .btn:not(.btn-primary),
+html.ios-app .cs-hero-actions > .more-menu { flex: 1 1 calc(50% - 5px); min-width: 0; }
+html.ios-app .cs-hero-actions > .more-menu > .btn { width: 100%; }
+html.ios-app .cs-hero-actions .btn:not(.btn-primary) { background: var(--ios-fill); border-color: transparent; }
+
+/* Section tabs: a chip row that scrolls sideways from edge to edge. */
+html.ios-app .cs-tabs,
+html.ios-app[data-ui='chambers'] .cs-tabs {
+  position: static;
+  margin: 0 -16px;
+  padding: 0 16px;
+  gap: 8px;
+  border: 0;
+  background: transparent;
+  overflow-x: auto;
+  scrollbar-width: none;
+  scroll-padding-left: 16px;
+}
+html.ios-app .cs-tabs::-webkit-scrollbar { display: none; }
+html.ios-app .cs-tabs .matter-intel-tab,
+html.ios-app[data-ui='chambers'] .cs-tabs .matter-intel-tab {
+  flex-shrink: 0;
+  min-height: 44px;
+  height: 44px;
+  margin: 0;
+  padding: 0 14px;
+  border: 4px solid transparent;
+  border-width: 4px 0;
+  border-radius: 22px;
+  background: var(--ios-fill);
+  background-clip: padding-box;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+html.ios-app[data-ui='chambers'] .cs-tabs .matter-intel-tab.is-active { background: var(--text-primary); color: var(--bg-surface); }
+html.ios-app[data-ui='chambers'] .cs-tabs .case-tab-count { border: 0; background: transparent; color: inherit; opacity: 0.7; }
+html.ios-app[data-ui='chambers'] .cs-tabs .matter-intel-tab.is-active .case-tab-count { background: transparent; color: inherit; }
+html.ios-app .cs-ov .card,
+html.ios-app[data-ui='chambers'] .cs .card { padding: 16px; }
+html.ios-app .cs-card-title,
+html.ios-app[data-ui='chambers'] .cs-card-title { font-family: var(--font-display); font-size: 20px; font-weight: 700; letter-spacing: 0; }
+html.ios-app .cs-fact,
+html.ios-app .cs-parties li,
+html.ios-app .cs-diary-row { border-top-width: 0.5px; border-top-color: var(--ios-sep); }
+html.ios-app .cs-fact dt { font-size: 15px; color: var(--ios-label-2); }
+html.ios-app .cs-fact dd { font-size: 15px; }
+
+/* =================================================================
+   Hearings: Calendar and Court Diary
+   ================================================================= */
+html.ios-app .ct-seg,
+html.ios-app[data-ui='chambers'] .ct-seg {
+  display: flex;
+  padding: 0;
+  gap: 0;
+  border: 0;
+  border-radius: 10px;
+  background: var(--ios-fill);
+  height: 44px;
+  align-items: stretch;
+}
+html.ios-app .ct-seg button,
+html.ios-app[data-ui='chambers'] .ct-seg button {
+  flex: 1 1 0;
+  height: auto;
+  border: 2px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  background-clip: padding-box;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+html.ios-app .ct-seg button[aria-selected='true'],
+html.ios-app[data-ui='chambers'] .ct-seg button[aria-selected='true'] {
+  background: var(--ios-seg-on);
+  background-clip: padding-box;
+  color: var(--text-primary);
+  font-weight: 600;
+  box-shadow: none;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.12));
+}
+html.ios-app[data-ui='chambers'] .ct-card-title { font-family: var(--font-display); font-size: 20px; font-weight: 700; letter-spacing: 0; }
+html.ios-app[data-ui='chambers'] .ct-card-sub { font-size: 15px; color: var(--ios-label-2); }
+html.ios-app[data-ui='chambers'] .ct-section-title { font-family: var(--font-display); font-size: 20px; font-weight: 700; letter-spacing: 0; }
+/* Court Diary: "New entry" is the nav bar's "+". */
+html.ios-app .ct-diary .page-header-actions > .btn-primary { display: none; }
+html.ios-app .ct-diary .page-header-actions > .btn { flex: 0 0 auto; padding: 0 16px; }
+html.ios-app[data-ui='chambers'] .ct-erow { border-bottom-width: 0.5px; border-bottom-color: var(--ios-sep); }
+html.ios-app[data-ui='chambers'] .ct-erow-detail { font-size: 15px; }
+html.ios-app[data-ui='chambers'] .ct-erow-actions .btn { min-width: 44px; min-height: 44px; }
+
+/* =================================================================
+   Settings (SettingsView): grouped sections, header above, note below
+   ================================================================= */
+html.ios-app .fm-settings > .pill-nav,
+html.ios-app[data-ui='chambers'] .fm-settings > .pill-nav {
+  display: flex;
+  width: 100%;
+  padding: 0;
+  gap: 0;
+  border: 0;
+  border-radius: 10px;
+  background: var(--ios-fill);
+  box-shadow: none;
+}
+html.ios-app[data-ui='chambers'] .fm-settings > .pill-nav button {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 44px;
+  padding: 0 4px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+html.ios-app[data-ui='chambers'] .fm-settings > .pill-nav button.active { font-weight: 600; color: var(--text-primary); }
+html.ios-app .fm-set-row,
+html.ios-app[data-ui='chambers'] .fm-set-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 0;
+  margin: 0 0 22px;
+  border: 0;
+}
+html.ios-app .fm-set-intro { display: contents; }
+html.ios-app .fm-set-row .fm-eyebrow { display: none; }
+html.ios-app .fm-set-title,
+html.ios-app[data-ui='chambers'] .fm-set-title {
+  order: 1;
+  margin: 0;
+  padding: 0 16px;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: uppercase;
+  color: var(--ios-label-2);
+}
+html.ios-app .fm-set-card,
+html.ios-app[data-ui='chambers'] .fm-set-card {
+  order: 2;
+  padding: 14px 16px;
+  gap: 12px;
+  border: 0;
+  border-radius: 12px;
+  box-shadow: none;
+}
+html.ios-app[data-ui='chambers'] .fm-set-card.is-flush { padding: 0; }
+html.ios-app .fm-set-desc,
+html.ios-app[data-ui='chambers'] .fm-set-desc {
+  order: 3;
+  margin: 0;
+  padding: 0 16px;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--ios-label-2);
+}
+html.ios-app[data-ui='chambers'] .fm-set-row.is-danger .fm-set-card { border: 0; }
+html.ios-app .fm-set-row.is-danger .btn-primary,
+html.ios-app .fm-set-row.is-danger .btn-danger { background: var(--ios-red); border-color: var(--ios-red); color: #fff; }
+html.ios-app[data-ui='chambers'] .fm-set-actions .btn { flex: 1 1 auto; min-height: 44px; }
+html.ios-app .fm-kv-row { min-height: 44px; }
+
+/* =================================================================
+   Draft (DraftingView composer)
+   ================================================================= */
+html.ios-app .dc-composer,
+html.ios-app .dc-card,
+html.ios-app[data-ui='chambers'] .dc-composer,
+html.ios-app[data-ui='chambers'] .dc-card {
+  padding: 16px;
+  border: 0;
+  border-radius: 12px;
+  box-shadow: none;
+}
+html.ios-app .dc-title { font-size: 20px; font-weight: 700; }
+html.ios-app .dc-sub { font-size: 15px; color: var(--ios-label-2); }
+html.ios-app .dc-input { border-radius: 10px; background: var(--ios-fill); border-color: transparent; }
+html.ios-app .dc-textarea { font-size: 17px; line-height: 1.45; min-height: 150px; }
+html.ios-app .dc-starters { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 0 16px; }
+html.ios-app .dc-starters::-webkit-scrollbar { display: none; }
+html.ios-app .dc-starter {
+  flex-shrink: 0;
+  height: 44px;
+  padding: 0 14px;
+  border: 4px solid transparent;
+  border-width: 4px 0;
+  border-radius: 22px;
+  background: var(--ios-fill);
+  background-clip: padding-box;
+  font-size: 15px;
+}
+html.ios-app .dc-starters-label { display: none; }
+html.ios-app .dc-input-bar .btn { min-height: 40px; }

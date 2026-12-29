@@ -1,4 +1,5 @@
 import { useEffect, useRef, type ReactNode } from 'react';
+import { Capacitor } from '@capacitor/core';
 import { unlock, useLockStore } from '@/lib/app-lock';
 import { Wordmark } from '@/components/brand/Logo';
 import { useSplashStore } from '@/components/Splash';
@@ -14,6 +15,7 @@ export function AppLock({ children }: { children: ReactNode }) {
   const insecure = useLockStore((s) => s.insecureDevice);
   const splashing = useSplashStore((s) => s.showing);
   const appRef = useRef<HTMLDivElement>(null);
+  const ios = Capacitor.getPlatform() === 'ios';
 
   useEffect(() => {
     // React 18 has no `inert` prop.
@@ -33,8 +35,8 @@ export function AppLock({ children }: { children: ReactNode }) {
           <h1 id="app-lock-title" className="app-lock-title">DifAi is locked</h1>
           <p className="app-lock-sub">
             {insecure
-              ? 'Set a screen lock on this phone to protect client data.'
-              : 'Use your fingerprint, face or phone PIN to open your matters.'}
+              ? (ios ? 'Set a passcode on this iPhone to protect client data.' : 'Set a screen lock on this phone to protect client data.')
+              : (ios ? 'Use Face ID or your passcode to open your matters.' : 'Use your fingerprint, face or phone PIN to open your matters.')}
           </p>
           <button type="button" className="btn btn-primary btn-lg" onClick={() => void unlock()} disabled={busy}>
             {busy ? 'Waiting…' : 'Unlock'}
