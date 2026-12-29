@@ -2,6 +2,7 @@ import { Icon } from '@lexdraft/ui';
 import { useFirmRoles } from '@/hooks/useFirmAdmin';
 import { Pagination } from '@/components/Pagination';
 import { usePagination } from '@/hooks/usePagination';
+import { isIOSUI } from '@/lib/ios-ui';
 
 export function ManageRolesPanel() {
   const roles = useFirmRoles();
@@ -62,6 +63,8 @@ export function ManageRolesPanel() {
 }
 
 export function PhaseTwoBanner({ title, copy }: { title: string; copy: string }) {
+  // The iPhone app never announces unfinished features (App Store 2.1).
+  if (isIOSUI()) return null;
   return (
     <div className="fm-note">
       <span className="fm-note-icon" aria-hidden><Icon name="sparkle" size={14} /></span>

@@ -9,6 +9,7 @@ import { BACK_EVENT } from '@/lib/back-event';
 import { useMeFeatures } from '@/hooks/useFirmAdmin';
 import { useQuickSearch } from '@/hooks/useQuickSearch';
 import { visibleNavGroups } from './nav-config';
+import { isIOSUI } from '@/lib/ios-ui';
 
 interface Command {
   id: string;
@@ -170,8 +171,11 @@ export function CmdK() {
     const hint = (to: string) => (
       <span className="mono" style={{ fontSize: 10, color: 'var(--text-tertiary)' }}>{to}</span>
     );
+    // iPhone app: no Land Records search entry (it is "coming soon" for most
+    // firms; the More page lists it once it is on). App Store 2.1.
+    const ios = isIOSUI();
     const navCommands: Command[] = visibleNavGroups(granted, useAuthStore.getState().user?.plan).flatMap((g) =>
-      g.items.flatMap((i): Command[] =>
+      g.items.filter((i) => !(ios && i.id === 'land-records')).flatMap((i): Command[] =>
         i.tabs
           ? i.tabs.map((t) => ({
               id: `nav.${t.to}`,
