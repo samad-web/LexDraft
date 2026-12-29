@@ -123,6 +123,20 @@ describe('court-mode-outbox: kept on the phone, sent later', () => {
     expect(second.calls[0]!.key).toBe(first.calls[1]!.key);
   });
 
+  it('Terms or setup still to do (403 terms_required / onboarding_required): every item keeps waiting, not "failed"', async () => {
+    await enqueue(store, { kind: 'note', caseId: 'A', body: 'one' });
+    await enqueue(store, { kind: 'note', caseId: 'A', body: 'two' });
+    for (const code of ['terms_required', 'onboarding_required']) {
+      const refused = Object.assign(new Error('Agree to the Terms first'), { response: { status: 403, data: { error: 'Agree to the Terms first', code } } });
+      const c = client(() => refused);
+      expect(await flush(store, c.c)).toBe(0);
+      expect(c.calls).toHaveLength(1); // stops at the first: the rest are not tried
+      expect((await listOutbox(store)).map((i) => i.state)).toEqual(['waiting', 'waiting']);
+    }
+    const after = client();
+    expect(await flush(store, after.c)).toBe(2);
+  });
+
   it('session ran out (401): the item keeps waiting for the next sign-in, not "failed"', async () => {
     await enqueue(store, { kind: 'note', caseId: 'A', body: 'written in court' });
     expect(await flush(store, client(() => httpError(401, 'Invalid or expired token')).c)).toBe(0);

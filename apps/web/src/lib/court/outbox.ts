@@ -86,8 +86,12 @@ export async function discard(store: CourtStore, item: OutboxItem): Promise<void
 
 /** Retryable = keep it waiting (no signal, server busy, still running). */
 function retryable(err: unknown): boolean {
-  const status = (err as { response?: { status?: number } })?.response?.status;
+  const res = (err as { response?: { status?: number; data?: { code?: string } } })?.response;
+  const status = res?.status;
   // 401: the session ran out. The item waits for the next sign-in (court-mode-store).
+  // 403 terms_required / onboarding_required: the Terms (e.g. a new version) or
+  // setup must be done first; the item waits until then, it is not refused.
+  if (status === 403 && (res?.data?.code === 'terms_required' || res?.data?.code === 'onboarding_required')) return true;
   return !status || status >= 500 || status === 401 || status === 408 || status === 409 || status === 429;
 }
 function reason(err: unknown): string {
