@@ -23,7 +23,7 @@ export function CallFigures({ data }: { data: AdminCommandCenter }) {
         label="Never contacted"
         icon="chat"
         value={u ? fmtNum(u.uncontacted) : '—'}
-        note={u && u.total ? `of ${fmtNum(u.total)} not paid yet · open lead over 24 h old, no call or message by a person` : undefined}
+        note={u && u.total ? `of ${fmtNum(u.total)} not paid yet · open lead over 24 h old, no call or message by a person${offListText(u) ? ` · ${offListText(u)}` : ''}` : undefined}
       />
       <KpiTile
         label="Lead response time"
@@ -36,6 +36,22 @@ export function CallFigures({ data }: { data: AdminCommandCenter }) {
       />
     </div>
   );
+}
+
+/**
+ * When the call list's "never contacted" (sign-ups) differs from the "Leads nobody has
+ * contacted" bucket (all leads), say why: "15 of the 16 leads nobody has contacted signed
+ * up and are on this list; 1 booked a demo without signing up". Null when they are the same.
+ */
+export function offListText(u: Pick<NonNullable<AdminCommandCenter['unpaidSignups']>, 'uncontacted' | 'uncontactedLeads' | 'uncontactedOffList'>): string | null {
+  if (u.uncontactedLeads == null || u.uncontactedLeads === u.uncontacted) return null;
+  const o = u.uncontactedOffList;
+  const why = o ? [
+    o.demoNoSignup ? `${fmtNum(o.demoNoSignup)} booked a demo without signing up` : null,
+    o.noSignup ? `${fmtNum(o.noSignup)} came in another way (WhatsApp, added by hand…) without signing up` : null,
+    o.signedUpNotListed ? `${fmtNum(o.signedUpNotListed)} signed up but ${o.signedUpNotListed === 1 ? 'is' : 'are'} not "not paid yet" (paying, or signed up over 90 days ago)` : null,
+  ].filter(Boolean) : [];
+  return `${fmtNum(u.uncontacted)} of the ${fmtNum(u.uncontactedLeads)} leads nobody has contacted signed up and are on this list${why.length ? `; ${why.join('; ')}` : ''}`;
 }
 
 /** "40% within 24 h (of 10 leads at least a day old)": the share counts only leads that have had their 24 hours. */

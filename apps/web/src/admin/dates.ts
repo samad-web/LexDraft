@@ -55,6 +55,20 @@ export function fmtAdminDay(v: string | Date | null | undefined, empty = '-'): s
   return fmtAdminDate(v, empty);
 }
 
+/** The day activity tracking (sign-ins, active days) started: the API's lib/last-active
+ *  ACTIVITY_TRACKING_SINCE. One date for every "tracking started" note (Overview, Users, firm page). */
+export const ACTIVITY_TRACKING_SINCE = '2026-12-29';
+
+/** "Activity tracking started 29 Dec 2026; earlier days use AI use only." */
+export const activityTrackingNote = (): string =>
+  `Activity tracking started ${fmtAdminDay(ACTIVITY_TRACKING_SINCE)}; earlier days use AI use only.`;
+
+/** Last active: a day-only record (an active day, no time) shows the day only, never "12:00 am". */
+export function fmtLastActive(at: string | null | undefined, dayOnly: boolean | null | undefined, empty = 'No activity recorded'): string {
+  if (!at) return empty;
+  return dayOnly ? fmtAdminDay(at, empty) : fmtAdminDateTime(at, empty);
+}
+
 /** The India calendar day of a timestamp, or a "YYYY-MM-DD" as it is. */
 export function istDayOf(v: string | Date): string {
   if (isDateOnly(v)) return v;

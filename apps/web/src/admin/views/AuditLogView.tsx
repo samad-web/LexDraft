@@ -120,7 +120,7 @@ export function AuditLogView() {
                   <tr key={e.id}>
                     <td style={{ fontSize: 12.5, whiteSpace: 'nowrap' }}>{fmtAdminDateTime(e.createdAt)}</td>
                     <td>
-                      <span className="audit-action" title={e.action}>{auditActionLabel(e.action)}</span>
+                      <span className="audit-action" title={e.action}>{auditActionLabel(e.action, e.payload)}</span>
                     </td>
                     <td>
                       <div className="log-cell">

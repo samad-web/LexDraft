@@ -91,6 +91,16 @@ export function parseStatuses(v: string | null): FirmCustomerStatus[] {
 /** The Overview's "Not paid yet" set (lib/firm-status on the API, admin-command NOT_PAID_STATUSES). */
 export const NOT_PAID_STATUSES: FirmCustomerStatus[] = ['unpaid', 'trial', 'trial_ended', 'past_due'];
 
+/**
+ * The chips' numbers, all on ONE scope (fix round 3): the firms that pass the plan filter,
+ * the search and `?days=` (`base`). "All" is that scope (internal / test left out while
+ * hidden), each status chip is its part, and the "No users" note counts the same scope.
+ */
+export function chipCounts(base: FirmSummary[], hideInternal: boolean): { all: number; byStatus: Record<FirmCustomerStatus, number>; noUsers: number } {
+  const byStatus = statusCounts(base);
+  return { all: hideInternal ? base.length - byStatus.internal : base.length, byStatus, noUsers: byStatus.no_users };
+}
+
 /** `?days=90`: signed up in the last N days (same window as the Overview tile, now - N × 24 h). */
 export function signedUpWithin(f: Pick<FirmSummary, 'createdAt'>, days: number | null, now = Date.now()): boolean {
   return days == null || Date.parse(f.createdAt) > now - days * 86_400_000;
@@ -126,9 +136,10 @@ export function FirmsView() {
     () => firms.filter((f) => matchesFilter(f, filter) && matchesSearch(f, q) && signedUpWithin(f, days)),
     [firms, filter, q, days],
   );
-  const counts = useMemo(() => statusCounts(base), [base]);
+  const chips = useMemo(() => chipCounts(base, hideInternal), [base, hideInternal]);
+  const counts = chips.byStatus;
   const internalCount = counts.internal;
-  const noUsers = useMemo(() => firms.filter((f) => statusOf(f) === 'no_users').length, [firms]);
+  const noUsers = chips.noUsers;
   const shown = useMemo(
     () => base.filter((f) => {
       const st = statusOf(f);
@@ -139,7 +150,7 @@ export function FirmsView() {
     [base, statuses.join(','), hideInternal],
   );
   const pager = usePagination(shown);
-  const allCount = hideInternal ? base.length - internalCount : base.length;
+  const allCount = chips.all;
 
   return (
     <div className="col stagger" style={{ gap: 20 }}>
@@ -187,7 +198,7 @@ export function FirmsView() {
 
       <div className="acc-firms-chips" role="group" aria-label="Status">
         <button type="button" className={`chip chip-sm${status === 'all' ? ' active' : ''}`} aria-pressed={status === 'all'} onClick={() => setStatus('all')}>
-          All · {allCount}
+          All{days != null ? ` (last ${days} days)` : ''} · {allCount}
         </button>
         {status === 'several' && (
           <button type="button" className="chip chip-sm active" aria-pressed onClick={() => setStatus('all')} title="Show every status">

@@ -14,11 +14,11 @@ import { FilterBar } from '../analytics/FilterBar';
 import { useFilterState } from '../analytics/useFilterState';
 import { isNotReady, useAnalyticsOverview, useCommandCenter } from '../analytics/queries';
 import { BarList, KpiSkeleton, KpiTile, LoadFailed, NotReady, Section } from '../analytics/parts';
-import { CallList, hoursText, responseShare } from '../analytics/CallList';
+import { CallList, hoursText, offListText, responseShare } from '../analytics/CallList';
 import { channelLabel, platformLabel } from '../analytics/channels';
 import { fmtInr, fmtInrCompact, fmtNum, signupRateText, trackingStartedNote } from '../analytics/format';
 import { rangeText, todayIst } from '../analytics/filters';
-import { fmtAdminDateTime } from '../dates';
+import { activityTrackingNote, fmtAdminDateTime } from '../dates';
 import { auditActionLabel, auditTargetLabel } from './audit-format';
 
 // The superadmin Overview (admin-command-center.md), ordered for an owner
@@ -188,6 +188,7 @@ function CallNote({ data }: { data: AdminCommandCenter }) {
   const r = data.responseTime;
   const parts = [
     u && u.total ? `${fmtNum(u.uncontacted)} of ${fmtNum(u.total)} not contacted by a person yet (open lead over 24 h old)` : null,
+    u ? offListText(u) : null,
     r && r.leads > 0 ? `lead response time ${r.medianHours == null ? 'no calls yet' : hoursText(r.medianHours)} (median, first call or message) · ${responseShare(r)}` : null,
   ].filter(Boolean);
   return <>Newest first; a call in the first day is the best chance of a sale.{parts.length ? ` ${parts.join(' · ')}.` : ''}</>;
@@ -416,8 +417,7 @@ function UsersBlock({ analytics, compare }: { analytics: ReturnType<typeof useAn
       )}
       {analytics.data && (
         <p className="acc-card-note" role="note" style={{ margin: 0 }}>
-          Active users count people who signed in or used AI that India day. Activity tracking started{' '}
-          {analytics.data.activityTrackingSince ? fmtDayText(analytics.data.activityTrackingSince) : '29 Dec 2026'}; earlier days use AI use only.
+          Active users count people who signed in or used AI that India day. {activityTrackingNote()}
         </p>
       )}
       <div className="acc-grid-2">
@@ -453,7 +453,7 @@ function AiTokensCard() {
         <Icon name="arrow" size={16} />
       </div>
       <div className="acc-kpi-value">{t(ai.totalTokens)} <span className="acc-kpi-unit">tokens</span></div>
-      <div className="acc-card-note">About {fmtInr(ai.estCostInr)} in AI cost</div>
+      <div className="acc-card-note">About {fmtInr(ai.estCostInr)} in AI cost · internal / test accounts left out, like AI usage</div>
     </Link>
   );
 }
@@ -525,12 +525,6 @@ export function auditTargetText(e: { targetType: string; targetId?: string | nul
   return `${auditTargetLabel(e.targetType)} (no longer exists)`;
 }
 
-/** "2026-12-29" → "29 Dec 2026". */
-function fmtDayText(day: string): string {
-  const [y, m, d] = day.split('-').map(Number);
-  return new Date(Date.UTC(y!, m! - 1, d!)).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
-}
-
 function RecentAudit() {
   const { data, isLoading } = usePlatformStats();
   if (isLoading || !data) return <KpiSkeleton count={1} />;
@@ -553,7 +547,7 @@ function RecentAudit() {
             <tbody>
               {data.recentAudit.slice(0, 5).map((e) => (
                 <tr key={e.id}>
-                  <td className="acc-cell-title" title={e.action}>{auditActionLabel(e.action)}</td>
+                  <td className="acc-cell-title" title={e.action}>{auditActionLabel(e.action, e.payload)}</td>
                   <td className="body-sm" style={{ whiteSpace: 'nowrap' }}>{fmtAdminDateTime(e.createdAt)}</td>
                   <td className="body-sm">{auditTargetText(e)}</td>
                   <td className="body-sm">{e.actorName || e.actorEmail || 'DifAi (automatic)'}</td>

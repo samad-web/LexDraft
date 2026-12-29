@@ -119,8 +119,18 @@ function capitalise(s: string): string {
   return s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
 }
 
-/** "firm.complimentary.grant" → "Free account given"; unknown keys read as words. */
-export function auditActionLabel(action: string): string {
+/** The internal / test switches: one action key for both ways, the payload's `internal` says which. */
+const INTERNAL_SWITCH: Record<string, { on: string; off: string }> = {
+  'firm.internal': { on: 'Marked internal / test', off: 'Removed internal / test mark' },
+  'lead.internal': { on: 'Lead marked internal / test', off: 'Lead: removed internal / test mark' },
+  'demo.internal': { on: 'Demo booking marked internal / test', off: 'Demo booking: removed internal / test mark' },
+};
+
+/** "firm.complimentary.grant" → "Free account given"; unknown keys read as words. Pass the
+ *  payload so a switch that goes both ways (firm / lead / demo internal) reads the right way. */
+export function auditActionLabel(action: string, payload?: Record<string, unknown> | null): string {
+  const sw = INTERNAL_SWITCH[action];
+  if (sw && payload && typeof payload.internal === 'boolean') return payload.internal ? sw.on : sw.off;
   const known = ACTION_LABELS[action];
   if (known) return known;
   // Fallback: "case.create" → "Case added", "firm.notes_added" → "Firm: notes added".

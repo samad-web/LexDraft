@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import type { AdminAnalyticsOverview, AdminCommandCenter, AdminLiveNow, AnalyticsFilter } from '@lexdraft/types';
+import type { AdminAnalyticsOverview, AdminCommandCenter, AdminLiveNow, AnalyticsFilter, CommandBucket } from '@lexdraft/types';
 import { api } from '@/lib/api';
 
 // /admin/analytics/* comes from the analytics release (admin-analytics.md).
@@ -37,6 +37,16 @@ export const useLiveNow = (everyMs = 30_000) =>
     refetchInterval: (q) => (isNotReady(q.state.error) ? false : everyMs),
     refetchIntervalInBackground: false,
     refetchOnWindowFocus: true,
+  });
+
+/** One to-do bucket in full, for Billing ?focus= (same rule and count as the Overview card). */
+export const useCommandBucket = (key: 'payment_problems' | 'plans_ending' | null) =>
+  useQuery({
+    queryKey: [...analyticsKeys.command, 'bucket', key] as const,
+    queryFn: () => api.get<CommandBucket>(`/admin/command-center/bucket/${key}`),
+    enabled: !!key,
+    retry,
+    staleTime: 60_000,
   });
 
 export const useCommandCenter = () =>

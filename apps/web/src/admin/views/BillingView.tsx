@@ -1,13 +1,15 @@
 import { useMemo, useState } from 'react';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import './admin-fix2-b.css';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { Badge, DatePicker, Select, Skeleton, type BadgeTone } from '@lexdraft/ui';
 import type { AdminBillingActivityRow, BillingActivityStatus } from '@lexdraft/types';
 import { useAdminBilling } from '../queries';
 import { adminApi } from '../api';
 import { fmtDay, fmtWhen, inr, istDay, useBillingActivity, useBillingInvoices } from '../billing-queries';
 import { fmtAdminDate, fmtAdminTime } from '../dates';
+import { useCommandBucket } from '../analytics/queries';
+import { itemMeta } from '../analytics/NeedsAttention';
 
 // =============================================================================
 // Billing - plans and payments in the order they happen (razorpay-billing.md,
@@ -26,7 +28,7 @@ const STATUS_TONE: Record<AdminBillingActivityRow['status'], BadgeTone> = {
 };
 
 const STATUS_CHIPS: Array<[Exclude<BillingActivityStatus, 'all'> | 'all', string]> = [
-  ['all', 'All'], ['signup', 'Sign-ups'], ['checkout', 'Opened payment page'], ['paid', 'Paid'], ['failed', 'Payment failed'],
+  ['all', 'All'], ['signup', 'Sign-ups'], ['checkout', 'Opened payment page, not paying'], ['paid', 'Paid'], ['failed', 'Payment failed'],
   ['review', 'Wrong amount'], ['ended', 'Ended'], ['free', 'Free accounts'],
 ];
 
@@ -42,14 +44,15 @@ const PLAN_OPTIONS = [
 /** Rows shown at first on a phone; "Show more" adds this many again. */
 export const PHONE_PAGE = 20;
 
-/** "Plans picked by the 20 sign-ups of the last 30 days: No plan picked yet 12 · Advocate 6 · Chambers 2". */
-export function signupsByPlanText(byPlan: Record<string, number>): string | null {
+/** "Plans picked by the 20 sign-ups in this period: No plan picked yet 12 · Advocate 6 · Chambers 2".
+ *  `byPlan` is the ledger's own (same filters as the "Sign-ups" chip), so the N is the chip's. */
+export function signupsByPlanText(byPlan: Record<string, number>, period = 'in this period'): string | null {
   const entries = Object.entries(byPlan).filter(([, n]) => n > 0);
   if (entries.length === 0) return null;
   const total = entries.reduce((n, [, v]) => n + v, 0);
   const name = (p: string) => (p === 'none' || p === 'unknown' ? 'No plan picked yet' : PLAN_OPTIONS.find((o) => o.value === p)?.label ?? p);
   const parts = entries.sort((a, b) => b[1] - a[1]).map(([p, n]) => `${name(p)} ${n}`);
-  return `Plans picked by the ${total} sign-up${total === 1 ? '' : 's'} of the last 30 days: ${parts.join(' · ')}`;
+  return `Plans picked by the ${total} sign-up${total === 1 ? '' : 's'} ${period}: ${parts.join(' · ')}`;
 }
 
 /** Short pill text so a status never wraps; the full label is its tooltip. */
@@ -103,10 +106,62 @@ export function rangeDates(r: Range, custom: { from: string; to: string }): { fr
   return {};
 }
 
+/** Billing ?focus= views opened from the Overview's to-do cards. */
+export const FOCUS_VIEWS = ['payment_problems', 'plans_ending'] as const;
+export type FocusView = (typeof FOCUS_VIEWS)[number];
+const STATUS_VALUES = new Set<string>(STATUS_CHIPS.map(([v]) => v));
+
+/** ?focus= and ?status= from the address bar (unknown values ignored). */
+export function billingParams(sp: URLSearchParams): { focus: FocusView | null; status: BillingActivityStatus } {
+  const f = sp.get('focus');
+  const s = sp.get('status');
+  return {
+    focus: (FOCUS_VIEWS as readonly string[]).includes(f ?? '') ? (f as FocusView) : null,
+    status: s && STATUS_VALUES.has(s) ? (s as BillingActivityStatus) : 'all',
+  };
+}
+
+/** The full list behind an Overview to-do card: same rule and count, every firm. */
+function FocusList({ focus, onClose }: { focus: FocusView; onClose: () => void }) {
+  const q = useCommandBucket(focus);
+  const b = q.data;
+  return (
+    <section className="card col" style={{ padding: 20, gap: 10 }} aria-labelledby="bill-focus">
+      <div className="row" style={{ justifyContent: 'space-between', alignItems: 'baseline', gap: 8, flexWrap: 'wrap' }}>
+        <h2 id="bill-focus" className="eyebrow" style={{ margin: 0 }}>
+          {b ? `${b.label} · ${b.count}` : focus === 'payment_problems' ? 'Payment problems' : 'Plans ending in 7 days'}
+        </h2>
+        <button type="button" className="btn btn-ghost btn-sm" onClick={onClose}>Show all billing</button>
+      </div>
+      {b?.hint && <p className="muted body-sm" style={{ margin: 0 }}>{b.hint}</p>}
+      {q.isLoading && <Skeleton height={40} />}
+      {q.isError && <div role="alert">Could not load this list.</div>}
+      {b && b.items.length === 0 && <p className="muted body-sm" style={{ margin: 0 }}>Nothing here right now.</p>}
+      {b && b.items.length > 0 && (
+        <ul className="col" style={{ listStyle: 'none', margin: 0, padding: 0, gap: 6 }}>
+          {b.items.map((it) => (
+            <li key={it.id} className="row" style={{ gap: 8, justifyContent: 'space-between', flexWrap: 'wrap', borderTop: '1px solid var(--border-subtle)', paddingTop: 6 }}>
+              <Link to={it.to}>{it.title}</Link>
+              <span className="muted body-sm">{itemMeta(it)}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+      {b?.extra && b.extra.count > 0 && (
+        <p className="muted body-sm" style={{ margin: 0 }}>
+          {b.extra.count} · {b.extra.label} · <Link to={b.extra.to}>Free accounts</Link>
+        </p>
+      )}
+    </section>
+  );
+}
+
 export function BillingView() {
   const { data: overview, isLoading: summaryLoading } = useAdminBilling();
+  const [params, setParams] = useSearchParams();
+  const fromUrl = billingParams(params);
   const [tab, setTab] = useState<'activity' | 'invoices'>('activity');
-  const [status, setStatus] = useState<BillingActivityStatus>('all');
+  const [status, setStatus] = useState<BillingActivityStatus>(fromUrl.status);
   const [plan, setPlan] = useState('');
   const [range, setRange] = useState<Range>('30');
   const [custom, setCustom] = useState({ from: '', to: '' });
@@ -121,17 +176,9 @@ export function BillingView() {
   const invoices = useBillingInvoices(filters);
   const totals = activity.data?.pages[0]?.totals;
 
-  const rows = useMemo(() => {
-    const all = activity.data?.pages.flatMap((p) => p.items) ?? [];
-    if (status !== 'checkout') return all;
-    // Follow-up list: the latest payment page per firm, only for people not paying now.
-    const seen = new Set<string>();
-    return all.filter((r) => {
-      if (seen.has(r.firmId) || r.internal || /paid until|Free account/.test(r.nowOn)) return false;
-      seen.add(r.firmId);
-      return true;
-    });
-  }, [activity.data, status]);
+  // The server filters each chip to exactly the rows it counts ("Opened payment page,
+  // not paying" = the latest payment page in the range per firm not paying now).
+  const rows = useMemo(() => activity.data?.pages.flatMap((p) => p.items) ?? [], [activity.data]);
   const invoiceRows = invoices.data?.pages.flatMap((p) => p.items) ?? [];
   // Phones: the newest 20 first, "Show more" for the rest (server paging stays the same).
   const shownRows = phone ? rows.slice(0, phoneRows) : rows;
@@ -144,14 +191,17 @@ export function BillingView() {
     { label: 'Renewal due', value: String(s.renewalsDue ?? 0), hint: 'Paid plans ending in 7 days' },
     { label: 'Ended, not renewed', value: String(s.endedRecently ?? 0), hint: 'Paid plans that ran out (30 days)' },
     { label: 'Free accounts', value: String(s.complimentaryFirms ?? 0), hint: 'Given by DifAi, running now · not revenue', to: '/admin/complimentary' },
-    { label: 'Follow up', value: String(s.abandonedCheckouts), hint: 'Opened payment page, not paying (30 days)' },
+    { label: 'Follow up', value: String(s.abandonedCheckouts), hint: 'Opened payment page, not paying now (last 30 days)' },
     ...((s.paymentsToReview ?? 0) > 0 ? [{ label: 'Payments to review', value: String(s.paymentsToReview), hint: 'Wrong amount: nothing applied (30 days)' }] : []),
   ] : [];
 
   const c = totals?.counts;
+  // The footer uses the ledger's own split (same filters as the "Sign-ups" chip, so the same N);
+  // an older API without it falls back to the 30-day summary.
+  const footerByPlan = totals?.signupsByPlan ?? (range === '30' && !plan && !q ? s?.signupsByPlan : undefined);
   const steps: Array<{ n: number; label: string; value: string; status?: BillingActivityStatus }> = [
     { n: 1, label: 'Signed up', value: String(c?.signup ?? '—'), status: 'signup' },
-    { n: 2, label: 'Plan chosen', value: c ? `${c.checkout} opened payment` : '—', status: 'checkout' },
+    { n: 2, label: 'Plan chosen', value: c ? `${c.checkout} opened payment, not paying` : '—', status: 'checkout' },
     { n: 3, label: 'Payment', value: c ? `${c.paid} paid · ${c.failed} payment failed${c.review ? ` · ${c.review} wrong amount` : ''}` : '—', status: 'paid' },
     { n: 4, label: 'GST invoice', value: totals ? `${totals.invoices} issued` : '—' },
     { n: 5, label: 'Renewal due', value: s ? `${s.renewalsDue ?? 0} in 7 days` : '—' },
@@ -169,6 +219,10 @@ export function BillingView() {
           counted on their own and never as revenue.
         </p>
       </header>
+
+      {fromUrl.focus && (
+        <FocusList focus={fromUrl.focus} onClose={() => { const next = new URLSearchParams(params); next.delete('focus'); setParams(next, { replace: true }); }} />
+      )}
 
       {summaryLoading || !s ? <Skeleton width="100%" height={96} /> : (
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 12 }}>
@@ -290,7 +344,7 @@ export function BillingView() {
       {tab === 'activity' ? (
         <section className="col" style={{ gap: 12 }}>
           {status === 'checkout' && (
-            <p className="muted body-sm" style={{ margin: 0 }}>The latest payment page per person who is not paying now. Tap the number to message them on WhatsApp.</p>
+            <p className="muted body-sm" style={{ margin: 0 }}>One row per person: their latest payment page in this period, only people not paying now and without a free account. Tap the number to message them on WhatsApp.</p>
           )}
           {activity.isError ? <div role="alert" className="card" style={{ padding: 16 }}>Could not load billing. {(activity.error as Error)?.message}</div> : (
             <div className="admin-tablewrap" style={{ overflowX: 'auto', maxWidth: '100%' }}>
@@ -404,8 +458,8 @@ export function BillingView() {
         </section>
       )}
 
-      {s && signupsByPlanText(s.signupsByPlan) && (
-        <p className="muted" style={{ fontSize: 12, margin: 0 }}>{signupsByPlanText(s.signupsByPlan)}.</p>
+      {footerByPlan && signupsByPlanText(footerByPlan) && (
+        <p className="muted" style={{ fontSize: 12, margin: 0 }}>{signupsByPlanText(footerByPlan)}.</p>
       )}
     </div>
   );

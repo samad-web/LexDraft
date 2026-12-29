@@ -6,7 +6,7 @@ import type { AdminUserSummary, UserStatus } from '@lexdraft/types';
 import { adminApi } from '../api';
 import { campaignText, cameFromLabel, cameFromRaw } from '../came-from-label';
 import { useAdminUsers, useDeleteUser, useResetMfa, useResetPassword, useSetFirmFreePlan, useUpdateUser } from '../queries';
-import { fmtAdminDate } from '../dates';
+import { activityTrackingNote, fmtAdminDate } from '../dates';
 import { RowMenu, type RowMenuItem } from '../RowMenu';
 import { istToday } from '../ist-today';
 import './admin-fix2-a.css';
@@ -533,7 +533,7 @@ export function UsersView() {
         </tbody>
       </table>
       </div>
-      <p className="muted acc-users-track-note">Activity tracking started 29 Dec 2026; earlier activity is AI use only.</p>
+      <p className="muted acc-users-track-note">{activityTrackingNote()}</p>
       {!isLoading && users.length > 0 && (
         <Pagination
           page={pager.page}

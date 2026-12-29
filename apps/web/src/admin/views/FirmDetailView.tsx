@@ -8,7 +8,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { DatePicker, Icon, Select } from '@lexdraft/ui';
 import { FirmStatusBadge, statusOf } from './FirmsView';
 import { RowMenu, type RowMenuItem } from '../RowMenu';
-import { fmtAdminDateTime, fmtAdminDay } from '../dates';
+import { activityTrackingNote, fmtAdminDateTime, fmtAdminDay, fmtLastActive } from '../dates';
 import { whatsappLink } from '../analytics/filters';
 import type {
   BillingStatus, FeatureFlag, FeatureModule, FirmPlanTier, FirmStatus,
@@ -166,8 +166,8 @@ function CustomerCard({ firm }: { firm: Firm }) {
     ['AI drafts made', c ? c.aiDrafts.toLocaleString('en-IN') : '…'],
     ['Came from', c ? (c.cameFromLabel ? <span title={c.cameFromRaw || undefined}>{c.cameFromLabel}</span> : 'Not recorded') : '…'],
     ['Signed up', fmtAdminDay(firm.createdAt)],
-    // Sign-in, AI use or an active day; tracking of sign-ins started 29 Dec 2026 (earlier days use AI use only).
-    ['Last active', <span key="la" title="Activity tracking started 29 Dec 2026; earlier days use AI use only.">{c?.lastActiveAt ? fmtAdminDateTime(c.lastActiveAt) : 'No activity recorded'}</span>],
+    // Sign-in, AI use or an active day (lib/last-active); a day-only record shows the day, not a time.
+    ['Last active', <span key="la" title={`${c?.lastActiveDayOnly ? 'Active that day (the time is not recorded). ' : ''}${activityTrackingNote()}`}>{fmtLastActive(c?.lastActiveAt, c?.lastActiveDayOnly)}</span>],
   ];
   return (
     <section className="card acc-customer" aria-labelledby="firm-customer-h">
@@ -340,8 +340,8 @@ function MembersCard({ firm }: { firm: NonNullable<ReturnType<typeof useFirm>['d
         <div className="muted">No members yet.</div>
       ) : (
         <div className="firm-tablewrap">
-          <table className="tbl firm-members-tbl">
-            <colgroup><col style={{ width: '30%' }} /><col style={{ width: '38%' }} /><col style={{ width: '17%' }} /><col style={{ width: '15%' }} /></colgroup>
+          <table className="tbl firm-members-tbl firm-tbl-tight">
+            <colgroup><col style={{ width: '34%' }} /><col /><col className="firm-col-role" /><col className="firm-col-status" /></colgroup>
             <thead>
               <tr>
                 <th>Name</th>
@@ -355,7 +355,7 @@ function MembersCard({ firm }: { firm: NonNullable<ReturnType<typeof useFirm>['d
                 <tr key={m.id}>
                   <td><span className="firm-ellipsis" title={m.name}>{m.name}{m.isSuperadmin && <span className="badge badge-vermillion" style={{ marginLeft: 8, fontSize: 10 }}>Super</span>}</span></td>
                   <td style={{ fontSize: 12 }}><span className="firm-ellipsis" title={m.email}>{m.email}</span></td>
-                  <td><span className="firm-ellipsis" title={m.role}>{m.role}</span></td>
+                  <td><span className="firm-wrap">{m.role}</span></td>
                   <td>
                     <span className={`badge firm-nowrap ${m.status === 'active' ? 'badge-sage' : 'badge-vermillion'}`}>{memberStatus(m.status)}</span>
                   </td>
@@ -373,6 +373,13 @@ function MembersCard({ firm }: { firm: NonNullable<ReturnType<typeof useFirm>['d
 export const memberStatus = (s: string) => (s ? s.charAt(0).toUpperCase() + s.slice(1).replace(/_/g, ' ') : '—');
 
 // ---------- internal / test account --------------------------------------------
+
+/** "Marked internal by Asha on 29 Dec 2026, 4:10 pm" (firms.internal_marked_by / _at), or null. */
+export function internalMarkedText(f: { internalMarked?: boolean; internalMarkedBy?: string | null; internalMarkedAt?: string | null }): string | null {
+  if (!f.internalMarked || (!f.internalMarkedBy && !f.internalMarkedAt)) return null;
+  return ['Marked internal', f.internalMarkedBy ? `by ${f.internalMarkedBy}` : null, f.internalMarkedAt ? `on ${fmtAdminDateTime(f.internalMarkedAt)}` : null]
+    .filter(Boolean).join(' ') + '.';
+}
 
 /** "Internal / test account": left out of every dashboard number (admin accuracy, migration 0162). */
 export function InternalCard({ firm }: { firm: NonNullable<ReturnType<typeof useFirm>['data']> }) {
@@ -417,6 +424,9 @@ export function InternalCard({ firm }: { firm: NonNullable<ReturnType<typeof use
           </span>
         </span>
       </label>
+      {marked && internalMarkedText(firm) && (
+        <p className="muted" role="note" style={{ fontSize: 13, marginTop: 12, marginBottom: 0 }}>{internalMarkedText(firm)}</p>
+      )}
       {byRule && (
         <p className="muted" role="note" style={{ fontSize: 13, marginTop: 12, marginBottom: 0 }}>
           Already left out automatically: {firm.internalReason ? INTERNAL_REASON[firm.internalReason].toLowerCase() : 'internal by the rule'}.
@@ -575,7 +585,7 @@ function RecentAuditCard({ entries }: { entries: NonNullable<ReturnType<typeof u
           {entries.map((e) => (
             <li key={e.id} style={{ display: 'flex', justifyContent: 'space-between', gap: 16, fontSize: 13, paddingBottom: 8, borderBottom: '1px solid var(--border-subtle)' }}>
               <div style={{ minWidth: 0 }}>
-                <div style={{ fontWeight: 500 }} title={e.action}>{auditActionLabel(e.action)}</div>
+                <div style={{ fontWeight: 500 }} title={e.action}>{auditActionLabel(e.action, e.payload)}</div>
                 <div className="muted" style={{ fontSize: 11 }}>
                   {[e.targetType === 'user' && e.targetName ? e.targetName : null, `by ${e.actorName || e.actorEmail || 'DifAi (automatic)'}`].filter(Boolean).join(' · ')}
                 </div>
@@ -592,11 +602,20 @@ function RecentAuditCard({ entries }: { entries: NonNullable<ReturnType<typeof u
 // ---------- field helper -----------------------------------------------------
 
 /** "₹699 ex-GST · 1 GST invoice", plus payments that have no invoice; "Nothing yet" only when nothing real was paid. */
-export function paidInTotalText(c: { paidTotalExGstInr: number; invoices: number; paymentsWithoutInvoice?: number }): string {
+/** "₹1 test payment not counted" / "2 test payments (₹2) not counted", or null. */
+export function testPaymentsNote(t: { count: number; totalInr: number } | undefined): string | null {
+  if (!t || t.count <= 0) return null;
+  const amount = `₹${t.totalInr.toLocaleString('en-IN', { maximumFractionDigits: 2 })}`;
+  return t.count === 1 ? `${amount} test payment not counted` : `${t.count} test payments (${amount}) not counted`;
+}
+
+/** Real money only (the API leaves ₹1 / simulated test payments out of the total and says so). */
+export function paidInTotalText(c: { paidTotalExGstInr: number; invoices: number; paymentsWithoutInvoice?: number; testPaymentsLeftOut?: { count: number; totalInr: number } }): string {
   const n = c.paymentsWithoutInvoice ?? 0;
   const loose = n ? `${n} payment${n === 1 ? '' : 's'} without a GST invoice (see Payments & invoices)` : null;
-  if (!c.invoices) return loose ?? 'Nothing yet';
-  return [`₹${Math.round(c.paidTotalExGstInr).toLocaleString('en-IN')} ex-GST · ${c.invoices} GST invoice${c.invoices === 1 ? '' : 's'}`, loose].filter(Boolean).join(' · ');
+  const test = testPaymentsNote(c.testPaymentsLeftOut);
+  if (!c.invoices) return [loose ?? 'Nothing yet', test].filter(Boolean).join(' · ');
+  return [`₹${Math.round(c.paidTotalExGstInr).toLocaleString('en-IN')} ex-GST · ${c.invoices} GST invoice${c.invoices === 1 ? '' : 's'}`, loose, test].filter(Boolean).join(' · ');
 }
 
 function Field({ label, wide, children }: { label: string; wide?: boolean; children: React.ReactNode }) {
