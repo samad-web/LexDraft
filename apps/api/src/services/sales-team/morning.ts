@@ -4,8 +4,13 @@
  *
  * - Off for everyone when platform_settings.sales_team.morningEmail is false.
  * - Goes to sales staff who are active (users.status), not removed, have set
- *   a password, have the email on (sales_staff.morning_email) and are not on
+ *   a password, have the email on (sales_staff.morning_email), work today
+ *   (their own work days, or the company's Mon-Sat: hours.ts) and are not on
  *   time off today. Superadmins get none (no staff row).
+ * - Retries: morningJob() throws when any send failed (after trying everyone),
+ *   so pg-boss runs it again (jobs.service: 3 retries, 5 min apart). The
+ *   claims stop duplicates. From 10:00 IST a run sends nothing and logs
+ *   it: the working day has started and Today in /sales has the same list.
  * - Once per person per day: the day is claimed with sales_morning_sent
  *   (insert ... on conflict do nothing returning) and the email goes only
  *   when this run made the claim. When sending fails, the claim is removed,
@@ -24,6 +29,7 @@ import { env } from '../../env';
 import { logger } from '../../logger';
 import { emailService } from '../email.service';
 import { sqlOrThrow } from '../sales/leads.repo';
+import { hoursOrCompany, istMinuteOfDay, istWeekday } from './hours';
 import { MEETING_MODES } from './meetings';
 import { addDays, istDay, istStart, salesNumbers } from './numbers';
 import { maskPhone, readTeamSettings, type Viewer } from './scope';
@@ -231,8 +237,9 @@ export async function buildMorningEmail(person: MorningPerson, now = new Date())
 export async function morningRecipients(now = new Date()): Promise<MorningPerson[]> {
   const sql = sqlOrThrow();
   const todayIst = istDay(now);
-  return sql<MorningPerson[]>`
-    select u.id, u.name, u.email, u.sales_role as role
+  const weekday = istWeekday(now);
+  const rows = await sql<Array<MorningPerson & { work_hours: unknown }>>`
+    select u.id, u.name, u.email, u.sales_role as role, s.work_hours
     from users u join sales_staff s on s.user_id = u.id
     where u.sales_role is not null and u.status = 'active' and s.removed_at is null
       and s.password_set_at is not null and s.morning_email
@@ -240,10 +247,19 @@ export async function morningRecipients(now = new Date()): Promise<MorningPerson
         select 1 from sales_time_off o
         where o.user_id = u.id and o.cancelled_at is null and o.starts_on <= ${todayIst}::date and o.ends_on >= ${todayIst}::date)
     order by u.name, u.id`;
+  // Not their working day (their own hours, or the company's when they have none).
+  return rows
+    .filter((r) => hoursOrCompany(r.work_hours).days.includes(weekday))
+    .map(({ id, name, email, role }) => ({ id, name, email, role }));
 }
+
+/** From this time (IST, minutes after midnight) a run sends nothing. */
+export const MORNING_CUTOFF_MIN = 10 * 60;
 
 export interface MorningRun {
   off: boolean;
+  /** Run at or after 10:00 IST: nothing sent. */
+  late: boolean;
   recipients: number;
   sent: number;
   /** A rep with nothing today. */
@@ -254,10 +270,14 @@ export interface MorningRun {
 }
 
 export async function runMorningEmail(now = new Date()): Promise<MorningRun> {
-  const out: MorningRun = { off: false, recipients: 0, sent: 0, nothingToday: 0, alreadySent: 0, failed: 0 };
+  const out: MorningRun = { off: false, late: false, recipients: 0, sent: 0, nothingToday: 0, alreadySent: 0, failed: 0 };
   if (!(await readTeamSettings()).morningEmail) {
     logger.info({ ...out, off: true }, 'sales.morning: switched off');
     return { ...out, off: true };
+  }
+  if (istMinuteOfDay(now) >= MORNING_CUTOFF_MIN) {
+    logger.warn({ ...out, late: true, at: now.toISOString() }, 'sales.morning: after 10:00 IST, not sending (the day has started)');
+    return { ...out, late: true };
   }
   const sql = sqlOrThrow();
   const day = istDay(now);
@@ -283,4 +303,17 @@ export async function runMorningEmail(now = new Date()): Promise<MorningRun> {
   }
   logger.info(out, 'sales.morning complete');
   return out;
+}
+
+export class MorningEmailFailed extends Error {
+  constructor(readonly run: MorningRun) {
+    super(`sales.morning: ${run.failed} email(s) failed; the job will retry`);
+  }
+}
+
+/** The job: one run, then a throw when any send failed, so pg-boss retries it. */
+export async function morningJob(now = new Date()): Promise<MorningRun> {
+  const run = await runMorningEmail(now);
+  if (run.failed > 0) throw new MorningEmailFailed(run);
+  return run;
 }
