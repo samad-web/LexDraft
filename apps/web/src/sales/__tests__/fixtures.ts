@@ -33,7 +33,7 @@ export const meeting = (over: Partial<SalesMeeting> = {}): SalesMeeting => ({
   id: 'm1', leadId: 'l1', leadName: 'Advocate Ramesh', leadCity: 'Chennai', assignedToId: 'u-rep', assignedToName: 'Priya',
   demoRequestId: null, mode: 'VISIT', startsAt: '2026-12-30T05:30:00Z', durationMin: 30, address: '12 High Court Road, Chennai',
   mapUrl: 'https://maps.google.com/?q=12', joinUrl: null, status: 'SCHEDULED', outcome: null, outcomeAt: null,
-  outcomeMissing: false, note: null, createdAt: '2026-12-29T05:00:00Z',
+  outcomeMissing: false, note: null, createdAt: '2026-12-29T05:00:00Z', leadLanguage: 'en',
   onWayAt: null, checkIn: null, checkOutAt: null, site: null, ...over,
 });
 

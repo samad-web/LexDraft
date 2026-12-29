@@ -23,7 +23,7 @@
 import type {
   SalesMeeting, SalesVisitActionResult, SalesVisitMessageResult, SalesVisitMessages, SalesVisitTemplateKey,
 } from '@lexdraft/types';
-import { ConflictError, ForbiddenError, NotFoundError, isHttpError } from '../../lib/errors';
+import { BadRequestError, ConflictError, ForbiddenError, NotFoundError, isHttpError } from '../../lib/errors';
 import { firstName, formatDate, formatTime } from '../../lib/sales/rules';
 import { addActivity, findLead, sqlOrThrow, type LeadRow, type Sql } from '../sales/leads.repo';
 import { COUNTED_STATUSES, readSettings, templateSendable } from '../sales/messaging';
@@ -39,6 +39,9 @@ export const CHECK_IN_AFTER_END_MS = 4 * HOUR;
 /** Over this, managers hear about it. */
 export const FAR_M = 1000;
 const RESEND_MIN = 10;
+/** "Send reminder" says "starts in about 15 minutes": only from 20 minutes before the start to 5 minutes after. */
+export const REMIND_BEFORE_MS = 20 * MIN;
+export const REMIND_AFTER_START_MS = 5 * MIN;
 
 export const VISIT_TEMPLATE_KEYS: readonly SalesVisitTemplateKey[] = ['visit_confirmed', 'meeting_reminder', 'visit_on_my_way', 'rep_changed'];
 
@@ -325,13 +328,28 @@ export async function checkOut(v: Viewer, id: string): Promise<SalesVisitActionR
   return { meeting: out, message: null };
 }
 
-/** Send confirmation / Send reminder: the meeting's own date, time and person. */
-export async function sendMeetingMessage(v: Viewer, id: string, template: 'visit_confirmed' | 'meeting_reminder'): Promise<SalesVisitActionResult> {
+/**
+ * Send confirmation / Send reminder: the meeting's own date, time and person.
+ * The confirmation says "{{rep}} will come to your office", so only for visits
+ * (video and phone demos booked on difai.in get the booker's own confirmation
+ * email and invite). The reminder says "in about 15 minutes", so only then.
+ */
+export async function sendMeetingMessage(v: Viewer, id: string, template: 'visit_confirmed' | 'meeting_reminder', now = new Date()): Promise<SalesVisitActionResult> {
   const m = await visibleMeeting(v, id);
   requireScheduled(m);
   if (!isAssignee(v, m) && !isManager(v)) requireAssignee(v, m);
-  const lead = await leadOfMeeting(m);
   const start = new Date(m.startsAt);
+  if (template === 'visit_confirmed') {
+    if (m.mode !== 'VISIT') {
+      throw new BadRequestError('The confirmation tells the client someone will come to their office, so it is only for office visits.', { code: 'not_a_visit' });
+    }
+    if (m.checkIn || now.getTime() >= start.getTime()) throw new ConflictError('This visit has started already.', { code: 'too_late' });
+  } else {
+    const t = now.getTime() - start.getTime();
+    if (t < -REMIND_BEFORE_MS) throw new ConflictError('The reminder can go from 20 minutes before the meeting.', { code: 'too_early' });
+    if (t > REMIND_AFTER_START_MS || m.checkIn) throw new ConflictError('The meeting has started already.', { code: 'too_late' });
+  }
+  const lead = await leadOfMeeting(m);
   const message = await sendButtonMessage(v, lead, template, { rep: await repFirstName(v, m), date: formatDate(start), time: formatTime(start) });
   return { meeting: await reload(v, id), message };
 }
@@ -347,11 +365,10 @@ export async function introduce(v: Viewer, leadId: string): Promise<{ message: S
 /** For the web: which buttons show "Waiting for WhatsApp approval". */
 export async function messageReadiness(): Promise<SalesVisitMessages> {
   const { sendMode } = await readSettings();
-  const rows = await templateStates([...VISIT_TEMPLATE_KEYS]);
-  // The English copy, by the sender's own rule: when it can go, every lead can get the message (a Tamil
-  // lead falls back to it); when it cannot, the button waits (a Tamil lead may then still have the _ta copy).
+  const rows = await templateStates(VISIT_TEMPLATE_KEYS.flatMap((k) => [k, `${k}_ta`]));
+  // Each copy by the sender's own rule; the web picks the copy a lead would get, as pickTemplate does.
   const ok = (key: string) => rows.some((r) => r.key === key && templateSendable(r, sendMode));
-  const ready = Object.fromEntries(VISIT_TEMPLATE_KEYS.map((k) => [k, ok(k)])) as Record<SalesVisitTemplateKey, boolean>;
+  const ready = Object.fromEntries(VISIT_TEMPLATE_KEYS.map((k) => [k, { en: ok(k), ta: ok(`${k}_ta`) }])) as SalesVisitMessages['ready'];
   return { sendMode, ready };
 }
 

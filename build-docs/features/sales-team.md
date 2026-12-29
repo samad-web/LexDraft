@@ -108,14 +108,19 @@ mounted inside `/api/sales` with the same wrapper (`routes/sales-kit.ts`) and sc
 - **Visits and meeting buttons** (`visits.ts`, web `sales/visits/`). On my way
   (optionally tells the lead on WhatsApp), Check in (the phone's location, taken
   once when pressed, distance to the map pin when the map link has coordinates,
-  managers alerted when more than 1 km away), Check out (opens the meeting form).
-  Send confirmation / reminder / Introduce yourself. One send per button per
-  lead per 10 minutes. Missed list: visits without check-in.
+  managers alerted and the card warns when more than 1 km away), Check out (opens
+  the meeting form; a checked-out meeting counts as "form missing" until it is
+  saved, like an ended one). Send confirmation (office visits only, before the
+  start; video and phone demos get the booker's own confirmation), Send reminder
+  (20 minutes before to 5 minutes after the start, any mode), Introduce
+  yourself. No pre-meeting buttons after check-in. One send per button per lead
+  per 10 minutes. Missed list: visits without check-in.
 - **Templates** (`services/sales/templates-sales-team.ts`, seed key `sales_team`):
   visit_confirmed, meeting_reminder, visit_on_my_way, rep_changed, each with a
   Tamil copy (`_ta`, `crm_message_templates.language` 'ta'). All UTILITY. Sent only
   once approved by Meta (in simulated mode too), and the buttons say "Waiting for
-  WhatsApp approval" until then. Submit with
+  WhatsApp approval" until then (readiness is per copy, `{ en, ta }`; a Tamil
+  lead gets the Tamil copy when it can go, else the English one). Submit with
   `node dist/scripts/nurture-v2-submit.js --keys <keys>` (a plain run never picks them).
 - **Numbers** (`numbers.ts`, web `sales/numbers/`): per person and team for a
   period (IST days); definitions in the header of numbers.ts. Reps see only

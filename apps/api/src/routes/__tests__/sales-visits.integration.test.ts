@@ -263,6 +263,10 @@ describe('check in', () => {
     expect(await alertsFor(manager, m)).toEqual([{ kind: 'info', title: 'Arun Rep checked in 3.2 km from the map pin for Adv. Far Away' }]);
     expect(await alertsFor(repA, m)).toEqual([]);
     expect(await activities(l.id)).toContain('Checked in for the visit (3.2 km from the map pin)');
+    // The meeting carries the distance for the warning on the rep's and the managers' screens.
+    const seen = await api<{ meetings: Array<{ id: string; checkIn: { distanceM: number } | null }> }>(manager, 'GET', `/leads/${l.id}`);
+    expect(seen.status).toBe(200);
+    expect(seen.body.meetings.find((x) => x.id === m)!.checkIn!.distanceM).toBeGreaterThan(3100);
   });
 });
 
@@ -280,6 +284,24 @@ describe('check out', () => {
     expect((await api(repA, 'POST', `/meetings/${m}/check-out`)).body).toMatchObject({ code: 'already_checked_out' });
     expect((await activities(l.id)).some((t) => /^Checked out of the visit \(\d+ min at the office\)$/.test(t))).toBe(true);
     expect((await api(manager, 'POST', `/meetings/${m}/check-out`)).status).toBe(403);
+  });
+
+  it('checked out before the end: the form is due now (outcomeMissing on the meeting and the lead), until it is saved', async () => {
+    const l = await leadOf(repA);
+    const m = await visit(l.id, repA, { starts_at: new Date(Date.now() - 10 * MIN), duration_min: 60 });
+    await api(repA, 'POST', `/meetings/${m}/check-in`, north(30));
+    const before = await api<{ meetings: Array<{ id: string; outcomeMissing: boolean }>; outcomeMissing: boolean }>(repA, 'GET', `/leads/${l.id}`);
+    expect(before.body.meetings.find((x) => x.id === m)!.outcomeMissing).toBe(false);
+    const out = await api<SalesVisitActionResult>(repA, 'POST', `/meetings/${m}/check-out`);
+    expect(out.body.meeting.outcomeMissing).toBe(true);
+    const lead = await api<{ meetings: Array<{ id: string; outcomeMissing: boolean }>; outcomeMissing: boolean }>(repA, 'GET', `/leads/${l.id}`);
+    expect(lead.body.meetings.find((x) => x.id === m)!.outcomeMissing).toBe(true);
+    expect(lead.body.outcomeMissing).toBe(true);
+    // The same rule blocks a stage move that needs the form (MEETING_ENDED_NO_OUTCOME).
+    await sql()`update crm_meetings set outcome = ${sql().json({ held: 'held' } as never)}, status = 'HELD' where id = ${m}::uuid`;
+    const after = await api<{ meetings: Array<{ id: string; outcomeMissing: boolean }>; outcomeMissing: boolean }>(repA, 'GET', `/leads/${l.id}`);
+    expect(after.body.meetings.find((x) => x.id === m)!.outcomeMissing).toBe(false);
+    expect(after.body.outcomeMissing).toBe(false);
   });
 });
 
@@ -362,7 +384,12 @@ describe('On my way', () => {
   });
 
   it('readiness uses the sender\'s own rule, in both modes: ready exactly when the send would go', async () => {
-    const ready = async () => (await api<SalesVisitMessages>(repA, 'GET', '/visits/messages')).body;
+    const body = async () => (await api<SalesVisitMessages>(repA, 'GET', '/visits/messages')).body;
+    // The English copies (what a non-Tamil lead gets); the Tamil ones are checked below.
+    const ready = async () => {
+      const b = await body();
+      return { sendMode: b.sendMode, ready: Object.fromEntries(Object.entries(b.ready).map(([k, v]) => [k, v.en])) as Record<string, boolean> };
+    };
     for (const k of ['visit_confirmed', 'meeting_reminder', 'visit_on_my_way', 'rep_changed']) {
       await setTemplate(k, { wasi_status: null, wasi_template: null, active: true });
       await setTemplate(`${k}_ta`, { wasi_status: null, wasi_template: null, active: true });
@@ -370,7 +397,7 @@ describe('On my way', () => {
     // Simulated: not approved is refused by the sender, so it is not ready either.
     expect((await ready()).ready).toEqual({ visit_confirmed: false, meeting_reminder: false, visit_on_my_way: false, rep_changed: false });
     const l = await leadOf(repA);
-    const m = await visit(l.id, repA);
+    const m = await visit(l.id, repA, { starts_at: new Date(Date.now() + 10 * MIN) });
     expect((await api<SalesVisitActionResult>(repA, 'POST', `/meetings/${m}/send`, { template: 'meeting_reminder' })).body.message)
       .toMatchObject({ sent: false, reason: 'template_not_approved' });
 
@@ -382,9 +409,10 @@ describe('On my way', () => {
     await setTemplate('meeting_reminder', { wasi_template: 'difai_meeting_reminder' });
     expect((await ready()).ready.meeting_reminder).toBe(true);
 
-    // Only the Tamil copy approved: an English lead's send would be refused, so the button waits.
+    // Only the Tamil copy approved: reported per language, so the web lets a Tamil lead have it and makes the others wait.
     await setTemplate('visit_on_my_way_ta', { wasi_status: 'approved', wasi_template: 'difai_visit_on_my_way_ta' });
-    expect((await ready()).ready.visit_on_my_way).toBe(false);
+    expect((await body()).ready.visit_on_my_way).toEqual({ en: false, ta: true });
+    expect((await body()).ready.meeting_reminder).toEqual({ en: true, ta: false });
     // Switched off: never ready, even when approved.
     await setTemplate('meeting_reminder', { active: false });
     expect((await ready()).ready.meeting_reminder).toBe(false);
@@ -424,6 +452,38 @@ describe('On my way', () => {
 });
 
 describe('Send confirmation / reminder, Introduce yourself', () => {
+  it('the confirmation is for office visits only (it says someone will come): video and phone answer 400, nothing stored', async () => {
+    await setTemplate('visit_confirmed', { wasi_status: 'approved' });
+    for (const mode of ['VIDEO', 'PHONE']) {
+      const l = await leadOf(repA);
+      const m = await visit(l.id, repA, { mode, map_url: null, address: null });
+      const r = await api(repA, 'POST', `/meetings/${m}/send`, { template: 'visit_confirmed' });
+      expect(r.status).toBe(400);
+      expect(r.body).toMatchObject({ code: 'not_a_visit' });
+      expect(await outMessages(l.id)).toEqual([]);
+    }
+    // Not once the visit has started.
+    const l = await leadOf(repA);
+    const started = await visit(l.id, repA, { starts_at: new Date(Date.now() - 2 * MIN) });
+    expect((await api(repA, 'POST', `/meetings/${started}/send`, { template: 'visit_confirmed' })).body).toMatchObject({ code: 'too_late' });
+  });
+
+  it('the reminder ("in about 15 minutes") only from 20 minutes before to 5 minutes after the start, any mode', async () => {
+    await setTemplate('meeting_reminder', { wasi_status: 'approved', active: true });
+    const l = await leadOf(repA);
+    const early = await visit(l.id, repA, { starts_at: new Date(Date.now() + 30 * MIN) });
+    expect((await api(repA, 'POST', `/meetings/${early}/send`, { template: 'meeting_reminder' })).body).toMatchObject({ code: 'too_early' });
+    const late = await visit(l.id, repA, { starts_at: new Date(Date.now() - 7 * MIN) });
+    expect((await api(repA, 'POST', `/meetings/${late}/send`, { template: 'meeting_reminder' })).body).toMatchObject({ code: 'too_late' });
+    expect(await outMessages(l.id)).toEqual([]);
+    const l2 = await leadOf(repA, { name: 'Adv. Ravi' });
+    const video = await visit(l2.id, repA, { mode: 'VIDEO', map_url: null, starts_at: new Date(Date.now() + 15 * MIN) });
+    const ok = await api<SalesVisitActionResult>(repA, 'POST', `/meetings/${video}/send`, { template: 'meeting_reminder' });
+    expect(ok.status).toBe(200);
+    expect(ok.body.message).toEqual({ sent: false, reason: 'simulated', templateKey: 'meeting_reminder' });
+    expect((await outMessages(l2.id))[0]!.body).toMatch(/^Hi Ravi, your DifAi demo with Arun starts in about 15 minutes\./);
+  });
+
   it("confirmation carries the meeting's date, time and person", async () => {
     const l = await leadOf(repA, { name: 'Adv. Lakshmi Narayanan' });
     const start = new Date('2027-01-05T05:30:00Z'); // Tue 5 Jan, 11:00 am IST
