@@ -13,24 +13,26 @@ import { getStore } from '@/lib/court/store';
 import { discard, enqueue, listOutbox, retry, useOutbox, type OutboxItem } from '@/lib/court/outbox';
 import { sendWaiting } from '@/lib/court/auto-prepare';
 import {
-  MY_NOTES, filterNotes, saveMyNotes, savedMyNotes, waitingAsNotes, type MyNotesFilter,
+  MY_NOTES, MY_NOTES_KEEP, filterNotes, saveMyNotes, savedMyNotes, waitingAsNotes, type MyNotesFilter,
 } from '@/lib/my-notes';
 
 export type ListedNote = CaseNote & { waiting?: true; outboxId?: string; failed?: string };
 
-/** Send now if there is signal; true when this item has left the device. A
- *  run already going may have started before the item was written, so a
- *  second run is tried once. The server refusing it (kept as "failed") throws
- *  with the reason, so the advocate is not told it is merely waiting. */
-async function sendNow(store: NonNullable<Awaited<ReturnType<typeof getStore>>>, itemId: string): Promise<boolean> {
+export type SaveResult = { status: 'sent' | 'waiting' } | { status: 'refused'; reason: string };
+
+/** Send now if there is signal. A run already going may have started before
+ *  the item was written, so a second run is tried once. 'refused': the server
+ *  said no; the note is kept in the list as "Not sent" (the only copy, so the
+ *  editor must close rather than offer Save again). */
+async function sendNow(store: NonNullable<Awaited<ReturnType<typeof getStore>>>, itemId: string): Promise<SaveResult> {
   const state = async () => (await listOutbox(store)).find((i) => i.id === itemId);
   for (let i = 0; i < 2; i++) {
     await sendWaiting();
     const it = await state();
-    if (!it) return true;
-    if (it.state !== 'waiting') throw new Error(`Kept on this device, the server refused it: ${it.error || 'could not be sent'}`);
+    if (!it) return { status: 'sent' };
+    if (it.state !== 'waiting') return { status: 'refused', reason: it.error || 'could not be sent' };
   }
-  return false;
+  return { status: 'waiting' };
 }
 
 /** The search sent to the server waits until typing pauses. */
@@ -59,7 +61,7 @@ export function useMyNotes(filter: MyNotesFilter, q: string) {
 
   const live = useQuery({
     queryKey: ['my-notes', filter, sq],
-    queryFn: () => api.get<{ items: CaseNote[] }>('/case-notes/mine', { filter, ...(sq ? { q: sq } : {}) }),
+    queryFn: () => api.get<{ items: CaseNote[] }>('/case-notes/mine', { filter, limit: MY_NOTES_KEEP, ...(sq ? { q: sq } : {}) }),
     select: (r) => r.items,
     enabled: !!user && !savedOnly,
     staleTime: 15_000,
@@ -72,8 +74,13 @@ export function useMyNotes(filter: MyNotesFilter, q: string) {
 
   // The device copy and what is still waiting to be sent. Read again whenever
   // the outbox changes (a note written, sent or failed).
+  // The key stays the same and the query is read again on every outbox change,
+  // so the list never goes empty for a moment (an open note would close).
+  useEffect(() => {
+    void qc.invalidateQueries({ queryKey: ['my-notes-local'] });
+  }, [qc, outbox.pending, outbox.failed, outbox.lastSent]);
   const local = useQuery({
-    queryKey: ['my-notes-local', user?.id, outbox.pending, outbox.failed, outbox.lastSent],
+    queryKey: ['my-notes-local', user?.id],
     queryFn: async () => {
       const store = await getStore();
       if (!store) return { notes: [] as CaseNote[], savedAt: null as number | null, waiting: [] as OutboxItem[] };
@@ -109,6 +116,9 @@ export function useMyNotes(filter: MyNotesFilter, q: string) {
     savedAt: local.data?.savedAt ?? null,
     loading: fromDevice ? local.isLoading : live.isLoading && !local.data?.notes.length,
     error: !savedOnly && live.isError,
+    /** The list may still change by itself (a search on its way, the device
+     *  copy being read): a missing note is not gone yet. */
+    settling: local.isPending || (!fromDevice && (live.isPlaceholderData || live.isFetching || sq !== q.trim())),
   };
 }
 
@@ -127,15 +137,15 @@ export interface NewNote { title?: string; body: string; caseId: string | null; 
 export function useCreateMyNote() {
   const invalidate = useInvalidate();
   return useMutation({
-    mutationFn: async (n: NewNote): Promise<'sent' | 'waiting'> => {
+    mutationFn: async (n: NewNote): Promise<SaveResult> => {
       const store = await getStore();
       if (!store) {
         // No device storage (a private window): send directly.
         await api.post('/case-notes', { ...(n.caseId ? { caseId: n.caseId, ...(n.visibility ? { visibility: n.visibility } : {}) } : {}), ...(n.title?.trim() ? { title: n.title.trim() } : {}), body: n.body });
-        return 'sent';
+        return { status: 'sent' };
       }
       const item = await enqueue(store, { kind: 'my-note', caseId: n.caseId ?? MY_NOTES, ...(n.caseId && n.caseTitle ? { caseTitle: n.caseTitle } : {}), ...(n.title?.trim() ? { title: n.title.trim() } : {}), body: n.body, ...(n.visibility ? { visibility: n.visibility } : {}) });
-      return (await sendNow(store, item.id)) ? 'sent' : 'waiting';
+      return sendNow(store, item.id);
     },
     onSettled: (_r, _e, n) => invalidate([n.caseId]),
   });
@@ -146,7 +156,7 @@ export function useCreateMyNote() {
 export function useSaveNotePages() {
   const invalidate = useInvalidate();
   return useMutation({
-    mutationFn: async (input: { pictures: Blob[]; title?: string; caseId: string | null; caseTitle?: string; visibility?: CaseNoteVisibility }): Promise<'sent' | 'waiting'> => {
+    mutationFn: async (input: { pictures: Blob[]; title?: string; caseId: string | null; caseTitle?: string; visibility?: CaseNoteVisibility }): Promise<SaveResult> => {
       const store = await getStore();
       if (!store) throw new Error('This browser cannot keep the pages. Read them now with signal instead.');
       const stamp = Date.now();
@@ -164,7 +174,7 @@ export function useSaveNotePages() {
         await store.removeBlobs(put).catch(() => undefined); // never left behind unqueued
         throw err;
       }
-      return (await sendNow(store, itemId)) ? 'sent' : 'waiting';
+      return sendNow(store, itemId);
     },
     onSettled: (_r, _e, n) => invalidate([n.caseId]),
   });

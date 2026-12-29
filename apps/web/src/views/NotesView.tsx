@@ -34,6 +34,11 @@ function waitText(signInAgain: boolean, lead: string): string {
   return `Saved on this device. ${lead} ${lead === 'It' ? 'will be sent' : 'saved as a note'} ${signInAgain ? 'after you sign in again' : 'when the signal is back'}.`;
 }
 
+/** The server said no: the note is kept once, in the list, as "Not sent". */
+function refusedText(reason: string): string {
+  return `Not sent: ${reason}. It is kept in your notes as “Not sent”, where you can send it again or remove it.`;
+}
+
 function when(iso: string): string {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return '';
@@ -48,7 +53,7 @@ export function NotesView() {
   const [params, setParams] = useSearchParams();
   const [filter, setFilter] = useState<MyNotesFilter>('all');
   const [q, setQ] = useState('');
-  const { notes, loading, fromDevice, savedAt, error } = useMyNotes(filter, q);
+  const { notes, loading, fromDevice, savedAt, error, settling } = useMyNotes(filter, q);
   const selectedId = params.get('note');
   const writing = params.get('new') === '1';
   const selected = useMemo(() => notes.find((n) => n.id === selectedId) ?? null, [notes, selectedId]);
@@ -65,7 +70,7 @@ export function NotesView() {
   // (Only one that was shown: a link to a note not loaded yet stays open.)
   const seen = useRef<string | null>(null);
   if (selected) seen.current = selected.id;
-  const gone = !writing && !!selectedId && !selected && seen.current === selectedId;
+  const gone = !writing && !!selectedId && !selected && !loading && !settling && seen.current === selectedId;
   useEffect(() => {
     if (gone) select(null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -129,7 +134,7 @@ export function NotesView() {
           <NoteEditor key={`new-${params.get('case') ?? ''}`} preset={params.get('case') ? { id: params.get('case')!, title: params.get('caseTitle') || 'This case' } : null} onDone={closeNew} />
         )}
         {!writing && selected && <NoteDetail key={selected.id} note={selected} onClose={() => select(null)} />}
-        {!writing && selectedId && !selected && !gone && !loading && (
+        {!writing && selectedId && !selected && !gone && !loading && !settling && seen.current !== selectedId && (
           <div className="notes-panel"><p className="body-sm muted" style={{ margin: 0 }}>This note is not in your list.</p><button type="button" className="btn" onClick={() => select(null)}>Close</button></div>
         )}
       </div>
@@ -190,7 +195,8 @@ function NoteEditor({ preset, onDone }: { preset: PickedCase | null; onDone: (sa
     if (!body.trim() || create.isPending) return;
     try {
       const r = await create.mutateAsync({ title, body: body.trim(), caseId: picked?.id ?? null, ...(picked ? { caseTitle: picked.title, visibility } : {}) });
-      showToast({ type: 'sage', text: r === 'sent' ? (picked ? 'Note saved on the case' : 'Note saved') : waitText(signInAgain, 'It') });
+      if (r.status === 'refused') showToast({ type: 'amber', text: refusedText(r.reason) });
+      else showToast({ type: 'sage', text: r.status === 'sent' ? (picked ? 'Note saved on the case' : 'Note saved') : waitText(signInAgain, 'It') });
       onDone(true);
     } catch (err) {
       showToast({ type: 'vermillion', text: errText(err, 'The note could not be saved') });
@@ -242,7 +248,8 @@ function NoteEditor({ preset, onDone }: { preset: PickedCase | null; onDone: (sa
         {...(offline ? {
           onSavePictures: async (pictures: Blob[]) => {
             const r = await savePages.mutateAsync({ pictures, title, caseId: picked?.id ?? null, ...(picked ? { caseTitle: picked.title, visibility } : {}) });
-            showToast({ type: 'sage', text: r === 'sent' ? 'Pages read and saved as a note' : waitText(signInAgain, 'They will be read and') });
+            if (r.status === 'refused') showToast({ type: 'amber', text: refusedText(r.reason) });
+            else showToast({ type: 'sage', text: r.status === 'sent' ? 'Pages read and saved as a note' : waitText(signInAgain, 'They will be read and') });
             if (!body.trim()) onDone(true);
           },
           saveLabel: 'Read when back online',
@@ -361,11 +368,14 @@ function NoteDetail({ note, onClose }: { note: ListedNote; onClose: () => void }
           {note.waiting ? (
             <>
               {note.failed && <button type="button" className="btn btn-sm" onClick={() => void waitingNote.retry(note.outboxId!)}>Send again</button>}
-              {/* While it may be on its way (signal, not refused) it can't be taken back. */}
-              {(note.failed || offline) && <button type="button" className="btn btn-sm" onClick={() => void (async () => {
-                if (await confirm({ title: 'Remove this note from the device?', message: 'It has not been sent, so it will be lost.', confirmLabel: 'Remove', danger: true })) { await waitingNote.discard(note.outboxId!); onClose(); }
-              })()}>Remove</button>}
               {!note.failed && !offline && <span className="body-sm muted">Sending…</span>}
+              <button type="button" className="btn btn-sm" onClick={() => void (async () => {
+                // With signal it may be on its way right now: say so honestly.
+                const message = note.failed || offline
+                  ? 'It has not been sent, so it will be lost.'
+                  : 'It is being sent. If it already reached the server it stays there; otherwise it will be lost.';
+                if (await confirm({ title: 'Remove this note from the device?', message, confirmLabel: 'Remove', danger: true })) { await waitingNote.discard(note.outboxId!); onClose(); }
+              })()}>Remove</button>
             </>
           ) : (
             <>

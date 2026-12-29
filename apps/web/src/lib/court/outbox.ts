@@ -259,7 +259,7 @@ export function flush(store: CourtStore, client: AxiosInstance, online: () => bo
             const n = session();
             if (n.userId !== started.userId || !n.userId) throw new Error('The sign-in changed while sending'); // no response: stays waiting
           });
-          await reflect(store, item.op, result, item.ownerId).catch(() => undefined);
+          await reflect(store, item.op, result, owner ?? now.userId).catch(() => undefined);
           await store.remove([keyOf(item.id)]);
           sent += 1;
         } catch (err) {
