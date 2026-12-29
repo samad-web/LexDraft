@@ -68,4 +68,4 @@ API with migration **0142** first (tables, `demo_requests.came_from`, and the re
 
 ## Privacy text
 
-The published Privacy Policy and DPDP notice currently say usage analytics run only on public web pages through Clarity and "we do not run usage analytics" inside the app. In-app page views and the signed-in heartbeat need that text updated (owner / legal) before or with this release. The App Store privacy label and Play Data safety form should list "App activity / Product interaction (analytics, not linked to tracking)".
+Privacy text updated 2026-12-29 with the owner's OK (no version bump, so nobody is asked to agree again): the Privacy Policy data table has an "App and website usage (DifAi's own records)" row, the DPDP notice says DifAi keeps its own usage records, and the sub-processor paragraph says they stay on DifAi's servers. Still to do by hand: the App Store privacy label and the Play Data safety form should list "App activity / Product interaction (analytics, not used for tracking)".
