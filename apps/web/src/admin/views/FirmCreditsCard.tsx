@@ -1,3 +1,4 @@
+import { istToday } from '../ist-today';
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { CreditBalance } from '@lexdraft/types';
@@ -5,7 +6,8 @@ import { api } from '@/lib/api';
 import { useUIStore } from '@/store/ui';
 import { PAYMENT_MODES, type PaymentMode } from './CustomPlanCard';
 
-const today = () => new Date().toISOString().slice(0, 10);
+// India's today: the UTC day is yesterday between 00:00 and 05:30 IST.
+const today = () => istToday();
 const money = (n: number) => `₹${n.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
 /** Price for `credits` at `rate` ₹/credit: whole rupees ex-GST (what the

@@ -1,6 +1,6 @@
 import type { AnalyticsFunnelStep } from '@lexdraft/types';
 import { DeltaBadge } from './parts';
-import { fmtNum, fmtPct, fmtPer100 } from './format';
+import { fmtNum, fmtPct, signupRateText, trackingStartedNote } from './format';
 
 /**
  * Visit → paying. The API sends context numbers first (visitors, opened the
@@ -16,7 +16,14 @@ export function splitFunnel(steps: AnalyticsFunnelStep[]): { context: AnalyticsF
   return { context: steps.filter(isContext), cohort: steps.filter((s) => !isContext(s)) };
 }
 
-export function Funnel({ steps, compare }: { steps: AnalyticsFunnelStep[]; compare: boolean }) {
+export function Funnel({ steps, compare, rateKnown = true, trackedSignups, trackingSince }: {
+  steps: AnalyticsFunnelStep[]; compare: boolean;
+  /** False when the period starts before visit tracking ("—"). */
+  rateKnown?: boolean;
+  /** Sign-ups that came from a tracked visit (the rate's top); defaults to all sign-ups. */
+  trackedSignups?: number;
+  trackingSince?: string | null;
+}) {
   if (!steps.length) return <div className="acc-empty">No visits in this period.</div>;
   const { context, cohort } = splitFunnel(steps);
   const visitors = context.find((s) => s.key === 'visited')?.count ?? 0;
@@ -36,7 +43,8 @@ export function Funnel({ steps, compare }: { steps: AnalyticsFunnelStep[]; compa
           {base && visitors > 0 && (
             <div style={{ display: 'flex', gap: 6, alignItems: 'baseline' }}>
               <dt className="acc-funnel-label">Sign-ups per 100 visitors</dt>
-              <dd className="tabular" style={{ margin: 0, fontWeight: 600 }}>{fmtPer100(signups, visitors)}</dd>
+              <dd className="tabular" style={{ margin: 0, fontWeight: 600 }}>{signupRateText(trackedSignups ?? signups, visitors, rateKnown)}</dd>
+              {!rateKnown && trackingStartedNote(trackingSince) && <dd className="acc-card-note" style={{ margin: 0 }}>{trackingStartedNote(trackingSince)}</dd>}
             </div>
           )}
         </dl>

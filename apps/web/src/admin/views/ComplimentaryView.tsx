@@ -7,6 +7,7 @@ import { Field, Modal } from '@/components/Modal';
 import { useUIStore } from '@/store/ui';
 import { adminApi } from '../api';
 import { freeAccountLabel } from '../free-account';
+import { istToday } from '../ist-today';
 import {
   fmtDay, istDay, useCompTaskDone, useComplimentary, useEndComplimentary, useGrantComplimentary, useUpdateComplimentary,
 } from '../billing-queries';
@@ -47,9 +48,11 @@ export function givenText(a: Pick<AdminComplimentaryAccount, 'grantedAt' | 'gran
   return { line: day, by, title };
 }
 
-function ago(iso: string | null): string {
+/** "Today" / "Yesterday" / "5 days ago" in India calendar days (a visit at 11 pm yesterday is "Yesterday", not "Today"). */
+export function ago(iso: string | null, now = new Date()): string {
   if (!iso) return 'Never';
-  const days = Math.floor((Date.now() - new Date(iso).getTime()) / 86_400_000);
+  const dayNo = (d: Date) => Math.floor(Date.parse(istToday(d)) / 86_400_000);
+  const days = dayNo(now) - dayNo(new Date(iso));
   if (days <= 0) return 'Today';
   if (days === 1) return 'Yesterday';
   return days < 60 ? `${days} days ago` : fmtDay(iso);
@@ -78,7 +81,7 @@ export function ComplimentaryView() {
     <div className="col stagger complimentary-view" style={{ gap: 24 }}>
       <header className="row" style={{ gap: 16, flexWrap: 'wrap', alignItems: 'flex-end' }}>
         <div style={{ flex: '1 1 320px' }}>
-          <div className="eyebrow" style={{ marginBottom: 8 }}>Billing</div>
+          <div className="eyebrow" style={{ marginBottom: 8 }}>Clients</div>
           <h1 className="display-md">Free accounts</h1>
           <p className="muted" style={{ fontSize: 13, marginTop: 8, maxWidth: 640, lineHeight: 1.55 }}>
             Accounts DifAi gives at no charge. Each one makes follow-up tasks for the team (a welcome call, a usage check
@@ -156,7 +159,8 @@ function AccountRow({ a, onEdit }: { a: AdminComplimentaryAccount; onEdit: (k: '
           {a.ownerEmail}
           {a.ownerPhone && <> · <a href={`https://wa.me/${a.ownerPhone.replace(/^\+/, '')}`} target="_blank" rel="noreferrer">{a.ownerPhone}</a></>}
         </div>
-        {a.note && (
+        {/* A short note is already the badge ("Free account · Partner account"): say it once. */}
+        {a.note && freeAccountLabel(a.note) === 'Free account' && (
           <div className="muted" title={a.note} style={{ fontSize: 11, maxWidth: 200, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
             Why: {a.note}
           </div>

@@ -1,3 +1,4 @@
+import { istToday } from '../ist-today';
 import { useMemo, useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { api } from '@/lib/api';
@@ -7,7 +8,8 @@ export type PaymentMode = 'upi' | 'bank_transfer' | 'cheque' | 'cash';
 export const PAYMENT_MODES: Array<{ id: PaymentMode; label: string }> = [
   { id: 'upi', label: 'UPI' }, { id: 'bank_transfer', label: 'Bank transfer' }, { id: 'cheque', label: 'Cheque' }, { id: 'cash', label: 'Cash' },
 ];
-const today = () => new Date().toISOString().slice(0, 10);
+// India's today: the UTC day is yesterday between 00:00 and 05:30 IST.
+const today = () => istToday();
 const inr = (n: number) => `₹${n.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
 interface Result { periodEnd: string; mrrInr: number; invoiceIssued: boolean; duplicate: boolean }

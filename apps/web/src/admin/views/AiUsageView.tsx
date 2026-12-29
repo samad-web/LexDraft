@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { AiUsageUsersTable } from './AiUsageUsersTable';
 import { AiSpendCard } from './AiSpendCard';
 import type { AdminAiUsageResponse, AiUsageByFeature, AiUsageByFirm } from '@lexdraft/types';
-import { monthStartUtcIso, useAiUsage } from '../queries';
+import { monthStartUtcIso } from '../queries';
+import { useAiUsageReport } from './ai-usage-queries';
 import { TrendChart } from '../analytics/TrendChart';
 import { aiFeatureLabel, fmtAiInr, fmtAiUsd, usdToInr } from '../ai-money';
 import { fmtAdminDate } from '../dates';
@@ -41,9 +42,18 @@ export function rateOf(data: Pick<AdminAiUsageResponse, 'totals'> & { usdInr?: n
 const inrOf = (row: { estCostUsd: number; estCostInr?: number }, rate: number) =>
   row.estCostInr ?? usdToInr(row.estCostUsd, rate);
 
+/** "· Internal / test accounts left out: 1.2M tokens, about ₹340" (the toggle's note). */
+export function internalNote(data: Pick<AdminAiUsageResponse, 'internalLeftOut' | 'includeInternal'>, includeInternal: boolean): string {
+  if (includeInternal) return '· internal / test accounts are in every number on this page';
+  const out = data.internalLeftOut;
+  if (!out || out.totalTokens === 0) return '· no internal / test use in this period';
+  return `· Internal / test accounts left out: ${formatTokens(out.totalTokens)} tokens, about ${fmtAiInr(out.estCostInr)}`;
+}
+
 export function AiUsageView() {
   const [range, setRange] = useState<Range>('month');
-  const { data, isLoading } = useAiUsage(range);
+  const [includeInternal, setIncludeInternal] = useState(false);
+  const { data, isLoading } = useAiUsageReport(range, includeInternal);
   const period = rangeLabel(range);
 
   return (
@@ -90,10 +100,15 @@ export function AiUsageView() {
               <StatCard label="Input tokens" value={formatTokens(data.totals.tokensIn)} sub="Prompt + context" />
               <StatCard label="Output tokens" value={formatTokens(data.totals.tokensOut)} sub="Generated" />
             </div>
-            {range !== 'month' && (
+            <label className="row body-sm" style={{ gap: 8, alignItems: 'center', flexWrap: 'wrap', cursor: 'pointer' }}>
+              <input type="checkbox" role="switch" aria-checked={includeInternal} checked={includeInternal} onChange={(e) => setIncludeInternal(e.target.checked)} />
+              <span>Include internal / test accounts</span>
+              <span className="muted">{internalNote(data, includeInternal)}</span>
+            </label>
+            {(range !== 'month' || !includeInternal) && (
               <p className="body-sm muted" style={{ margin: 0 }}>
-                “AI spend this month” below counts the calendar month, so its total differs from this one.
-                Pick <strong>This month</strong> to see the same number here.
+                “AI spend this month” below counts the calendar month and every account (it is the bill), so its total differs from this one.
+                Pick <strong>This month</strong> with <strong>Include internal / test accounts</strong> on to see the same number here.
               </p>
             )}
           </section>
@@ -101,7 +116,7 @@ export function AiUsageView() {
           <section className="card ai-chart-card" aria-labelledby="ai-trend-h">
             <div className="ai-card-head">
               <h2 id="ai-trend-h" className="heading-lg">Daily tokens</h2>
-              <span className="body-sm muted">{period} · days in UTC</span>
+              <span className="body-sm muted">{period} · India days (IST)</span>
             </div>
             {data.trend.length === 0 ? (
               <div className="muted" style={{ padding: 'var(--space-7)', textAlign: 'center' }}>
@@ -130,6 +145,7 @@ export function AiUsageView() {
         days={range === 'month' ? 30 : range}
         from={range === 'month' ? monthStartUtcIso() : undefined}
         periodLabel={period}
+        includeInternal={includeInternal}
       />
 
       <div className="body-sm muted">

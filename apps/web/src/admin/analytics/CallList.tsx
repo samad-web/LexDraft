@@ -13,16 +13,17 @@ export function CallFigures({ data }: { data: AdminCommandCenter }) {
   return (
     <div className="acc-kpis">
       <KpiTile
-        label="Signed up, not paid"
+        label={`Not paid yet (${u?.days ?? 90} days)`}
         icon="user"
         value={u ? fmtNum(u.total) : '—'}
-        note={u ? (u.total ? 'last 90 days, call them first (internal / test accounts left out)' : 'everyone who signed up has paid') : 'not available'}
+        note={u ? (u.total ? 'never paid, trial, trial ended or payment failed · internal, test and free accounts left out' : 'everyone who signed up is paying or on a free account') : 'not available'}
+        to={`/admin/firms?status=unpaid,trial,trial_ended,past_due&days=${u?.days ?? 90}`}
       />
       <KpiTile
         label="Never contacted"
         icon="chat"
         value={u ? fmtNum(u.uncontacted) : '—'}
-        note={u && u.total ? `of ${fmtNum(u.total)} unpaid sign-ups · no call or message by a person yet` : undefined}
+        note={u && u.total ? `of ${fmtNum(u.total)} not paid yet · open lead over 24 h old, no call or message by a person` : undefined}
       />
       <KpiTile
         label="Lead response time"
@@ -30,8 +31,8 @@ export function CallFigures({ data }: { data: AdminCommandCenter }) {
         value={!r ? '—' : r.medianHours == null ? 'No calls yet' : hoursText(r.medianHours)}
         note={!r ? 'not available'
           : r.leads === 0 ? 'no leads in the last 90 days'
-          : `median to the first call or message by a person · ${responseShare(r)} · ${fmtNum(r.uncontacted)} waiting`}
-        to="/admin/sales/leads"
+          : `median to the first call or message by a person · ${responseShare(r)} · ${fmtNum(r.waiting ?? r.uncontacted)} waiting`}
+        to="/admin/sales/leads?contact=none"
       />
     </div>
   );
@@ -46,14 +47,14 @@ export function responseShare(r: NonNullable<AdminCommandCenter['responseTime']>
 
 export const hoursText = (h: number) => (h < 1 ? `${Math.max(1, Math.round(h * 60))} min` : h < 48 ? `${Math.round(h)} h` : `${Math.round(h / 24)} days`);
 
-/** "Signed up, not paid: call them". `limit`: show the newest few with "See all N" (the Overview shows 5). */
+/** "Not paid yet: call them". `limit`: show the newest few with "See all N" (the Overview shows 5). */
 export function CallList({ data, limit, note }: { data: AdminCommandCenter['unpaidSignups']; limit?: number; note?: ReactNode }) {
   const [all, setAll] = useState(false);
   if (!data) return null;
   if (data.items.length === 0) {
     return (
       <div className="acc-allclear" role="status">
-        <Icon name="check" size={18} /> Everyone who signed up in the last 90 days has paid. Nobody to chase today.
+        <Icon name="check" size={18} /> Everyone who signed up in the last 90 days is paying or on a free account. Nobody to chase today.
       </div>
     );
   }
@@ -63,7 +64,7 @@ export function CallList({ data, limit, note }: { data: AdminCommandCenter['unpa
     <div className="card acc-tablecard acc-calllist" id="acc-calls">
       <div className="acc-tablecard-head">
         <div>
-          <h3 className="acc-card-title">Signed up, not paid: call them</h3>
+          <h3 className="acc-card-title">Not paid yet: call them</h3>
           <div className="acc-card-note">
             {note ?? 'Newest first. A call in the first day is the best chance of a sale.'}
             {data.total > items.length ? ` Showing ${items.length} of ${fmtNum(data.total)}.` : ''}
@@ -100,6 +101,11 @@ export function CallList({ data, limit, note }: { data: AdminCommandCenter['unpa
   );
 }
 
+/** Shown under "Payment page" when the firm is not simply "never paid". */
+const CALL_STATUS: Record<NonNullable<UnpaidSignup['status']>, string> = {
+  unpaid: 'Never paid', trial: 'Trial running', trial_ended: 'Trial ended', past_due: 'Payment failed',
+};
+
 function CallRow({ s }: { s: UnpaidSignup }) {
   const wa = whatsappLink(s.phone, `Hello ${s.name.split(' ')[0]}, this is DifAi. You signed up recently. Can I help you get started?`);
   const tel = s.phone ? `tel:${s.phone.replace(/[^\d+]/g, '')}` : null;
@@ -111,7 +117,10 @@ function CallRow({ s }: { s: UnpaidSignup }) {
         <span className="acc-cell-sub">{s.email}{s.phone ? ` · ${s.phone}` : ''}</span>
       </td>
       <td>{s.planPicked ? <span className="badge">{s.planPicked}</span> : <span className="acc-cell-sub">No plan picked</span>}</td>
-      <td>{s.checkoutStarted ? <strong>Reached it</strong> : <span className="acc-cell-sub">Not reached</span>}</td>
+      <td>
+        {s.checkoutStarted ? <strong>Reached it</strong> : <span className="acc-cell-sub">Not reached</span>}
+        {s.status && s.status !== 'unpaid' && <span className="acc-cell-sub">{CALL_STATUS[s.status]}</span>}
+      </td>
       <td className="tabular">{s.daysSince === 0 ? 'Today' : s.daysSince === 1 ? 'Yesterday' : `${s.daysSince} days ago`}</td>
       <td>{s.lastContactAt ? fmtAgo(s.lastContactAt) : <strong>Not yet</strong>}</td>
       <td>

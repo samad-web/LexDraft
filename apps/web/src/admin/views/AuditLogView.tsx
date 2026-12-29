@@ -5,14 +5,19 @@ import { useAuditLog } from '../queries';
 import { Pagination } from '@/components/Pagination';
 import { usePagination } from '@/hooks/usePagination';
 import { fmtAdminDateTime } from '../dates';
-import { auditActionLabel, auditPayloadLines, auditPayloadSummary, auditTargetLabel } from './audit-format';
+import { auditActionLabel, auditActionOptions, auditPayloadLines, auditPayloadSummary, auditTargetLabel } from './audit-format';
 import './admin-logs.css';
+import './admin-fix2-a.css';
 
-// Narrow the dropdown to a runtime-checkable subset of AuditTargetType. The
-// full union is open enough that a hand-typed action string from the search
-// box can't be statically narrowed — see the cast guard below.
-const TARGET_TYPES = ['', 'firm', 'user', 'template', 'platform'] as const;
+// The target dropdown: a runtime-checkable subset of AuditTargetType.
+const TARGET_TYPES = ['', 'firm', 'user', 'lead', 'demo_request', 'template', 'platform'] as const;
 type TargetFilter = typeof TARGET_TYPES[number];
+
+/** Action dropdown (fix round 2): plain-English actions instead of a typed key. */
+export const ACTION_OPTIONS: Array<{ value: string; label: string }> = [
+  { value: '', label: 'All actions' },
+  ...auditActionOptions().map(([value, label]) => ({ value, label })),
+];
 
 /** Name of the firm / user / template; the API adds it (null = the row is gone). */
 function targetText(e: AuditLogEntry): string {
@@ -27,11 +32,8 @@ function targetText(e: AuditLogEntry): string {
 export function AuditLogView() {
   const [targetType, setTargetType] = useState<TargetFilter>('');
   const [actionFilter, setActionFilter] = useState('');
-  // The action filter is a free-text input; it's validated server-side
-  // against the AuditAction union. Cast at the boundary with the narrowest
-  // type we can express — undefined when empty, otherwise the string as
-  // the API contract expects (AuditAction). A bad value 404s gracefully.
-  const action = actionFilter.trim() ? (actionFilter.trim() as AuditAction) : undefined;
+  // Every choice is a key from the plain-English list, so the cast holds.
+  const action = actionFilter ? (actionFilter as AuditAction) : undefined;
   const { data: entries = [], isLoading } = useAuditLog({
     targetType: (targetType || undefined) as AuditTargetType | undefined,
     action,
@@ -55,18 +57,23 @@ export function AuditLogView() {
               { value: '', label: 'All targets' },
               { value: 'firm', label: 'Firm' },
               { value: 'user', label: 'User' },
+              { value: 'lead', label: 'Lead' },
+              { value: 'demo_request', label: 'Demo booking' },
               { value: 'template', label: 'Template' },
               { value: 'platform', label: 'Platform' },
             ]}
           />
         </div>
-        <input
-          className="input"
-          style={{ flex: 1, minWidth: 220 }}
-          placeholder="Filter by action key (e.g. firm.suspend)…"
-          value={actionFilter}
-          onChange={(e) => setActionFilter(e.target.value)}
-        />
+        <div className="fix2-audit-action" style={{ flex: 1, maxWidth: 360 }}>
+          <label htmlFor="audit-action-filter" className="sr-only">Filter by action</label>
+          <Select
+            id="audit-action-filter"
+            value={actionFilter}
+            onChange={setActionFilter}
+            options={ACTION_OPTIONS}
+            menuWidth={320}
+          />
+        </div>
       </div>
 
       {isLoading ? (

@@ -1,0 +1,33 @@
+/* Admin fix round 2 (admin-accuracy.md): billing tiles, firm page tables, AI usage, traffic. */
+
+/* Billing: money tiles and counts in the same weight as the other tiles, no monospace. */
+.bill-tile-value { font-size: 26px; font-weight: 600; margin-top: 6px; font-variant-numeric: tabular-nums; }
+.bill-money-value { font-size: 22px; font-weight: 600; margin-top: 6px; font-variant-numeric: tabular-nums; }
+.bill-internal-toggle { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; cursor: pointer; }
+.bill-internal-toggle input { margin: 0; }
+@media (max-width: 640px) {
+  .bill-tile-value { font-size: 22px; }
+  .bill-money-value { font-size: 18px; }
+}
+
+/* Firm page: tables that fit their card at 1280 / 1440. */
+.firm-tablewrap { overflow-x: auto; max-width: 100%; }
+.firm-members-tbl { table-layout: fixed; width: 100%; }
+.firm-members-tbl td, .firm-members-tbl th { vertical-align: top; }
+.firm-members-tbl .firm-ellipsis { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.firm-members-tbl .firm-nowrap, .firm-pay-tbl .firm-nowrap { white-space: nowrap; }
+.firm-pay-tbl td { font-size: 13px; }
+.firm-pay-tbl .firm-when { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.firm-pay-tbl .firm-when-time { display: block; font-size: 11px; color: var(--text-tertiary); }
+.firm-pay-note { display: block; font-size: 11px; color: var(--text-tertiary); margin-top: 2px; }
+.firm-audit-when { font-size: 11px; color: var(--text-tertiary); white-space: nowrap; }
+.firm-id-field { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; font-size: 13px; }
+.firm-id-field code { font-size: 12px; overflow-wrap: anywhere; }
+
+/* Traffic chart: today's partial day. */
+.trend-partial-note { font-size: 11px; color: var(--text-tertiary); }
+
+/* Trend chart: today's part day drawn dashed and lighter. */
+[data-ui='chambers'] .acc-line.trend-partial-line { stroke-dasharray: 4 4; opacity: 0.55; }
+[data-ui='chambers'] .acc-dot.trend-partial-dot { fill: var(--bg-surface); stroke: var(--text-primary); stroke-width: 2; }
+.trend-partial-note { margin: 6px 0 0; }

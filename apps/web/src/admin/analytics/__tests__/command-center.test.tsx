@@ -33,7 +33,7 @@ vi.mock('../../queries', () => ({
   useComposeQuality: () => ({ data: { rows: [] } }),
 }));
 
-import { AdminDashboardView, OVERVIEW_SECTIONS, leadValueNote, topChannels } from '../../views/AdminDashboardView';
+import { AdminDashboardView, OVERVIEW_SECTIONS, auditTargetText, leadValueNote, notPaidBreakdown, topChannels } from '../../views/AdminDashboardView';
 import { TrafficView } from '../../views/TrafficView';
 import { LiveView } from '../../views/LiveView';
 import { sortBuckets } from '../NeedsAttention';
@@ -65,17 +65,17 @@ describe('Overview', () => {
   it('Business today: six tiles, each linked, MRR first', () => {
     const html = render(<AdminDashboardView />);
     const strip = html.slice(html.indexOf('acc-kpis--6'), html.indexOf('id="acc-todo-h"'));
-    for (const l of ['Monthly revenue', 'Paying firms', 'Sign-ups', 'Signed up, not paid', 'Free accounts', 'Active users today']) expect(text(strip)).toContain(l);
+    for (const l of ['Monthly revenue', 'Paying firms', 'Sign-ups', 'Not paid yet (90 days)', 'Free accounts', 'Active users today']) expect(text(strip)).toContain(l);
     expect((strip.match(/class="acc-kpi acc-kpi--link/g) ?? []).length).toBe(6);
-    for (const to of ['/admin/billing', '/admin/firms?status=paying', '/admin/users', '#acc-calls', '/admin/complimentary', '/admin/live']) expect(strip).toContain(`href="${to}"`);
+    for (const to of ['/admin/billing', '/admin/firms?status=paying', '/admin/users', '/admin/firms?status=unpaid,trial,trial_ended,past_due&amp;days=90', '/admin/complimentary', '/admin/live']) expect(strip).toContain(`href="${to}"`);
     // Sign-ups compare with the previous period, in words.
     expect(strip).toContain('up 89% on the previous period');
   });
 
   it('call list shows the newest 5 with "See all", plus never contacted and response time in one line', () => {
     const t = text(render(<AdminDashboardView />));
-    expect(t).toContain('Signed up, not paid: call them');
-    expect(t).toMatch(/never contacted by a person/);
+    expect(t).toContain('Not paid yet: call them');
+    expect(t).toMatch(/not contacted by a person yet \(open lead over 24 h old\)/);
     expect(t).toContain('lead response time no calls yet');
   });
 
@@ -136,8 +136,24 @@ describe('Overview', () => {
 describe('To-do helpers', () => {
   it('open buckets first by severity, empty and unavailable ones in "All clear"', () => {
     const { open, clear } = sortBuckets(commandFixture.buckets);
-    expect(open.map((b) => b.key)).toEqual(['leads_uncontacted', 'sales_tasks', 'demos', 'free_accounts', 'templates_unapproved']);
+    expect(open.map((b) => b.key)).toEqual(['leads_uncontacted', 'sales_tasks', 'demos', 'templates_unapproved']);
     expect(clear.map((b) => b.key)).toContain('errors_24h');
+    // Free accounts are a business number (the Overview tile), not a to-do.
+    expect([...open, ...clear].map((b) => b.key)).not.toContain('free_accounts');
+  });
+
+  it('"Not paid yet" tile: one line per status, zeros left out', () => {
+    expect(notPaidBreakdown({ days: 90, total: 5, uncontacted: 1, items: [], byStatus: { unpaid: 3, trial: 1, trial_ended: 0, past_due: 1 } }))
+      .toBe('3 never paid · 1 trial running · 1 payment failed');
+    expect(notPaidBreakdown({ days: 90, total: 0, uncontacted: 0, items: [], byStatus: { unpaid: 0, trial: 0, trial_ended: 0, past_due: 0 } }))
+      .toBe('everyone who signed up is paying or on a free account');
+  });
+
+  it('recent admin activity names the target, never a raw id', () => {
+    expect(auditTargetText({ targetType: 'firm', targetId: 'f1', targetName: 'Nair & Associates' })).toBe('Nair & Associates');
+    expect(auditTargetText({ targetType: 'user', targetId: 'u1', targetName: 'Asha', targetFirmName: 'Nair & Associates' })).toBe('Asha · Nair & Associates');
+    expect(auditTargetText({ targetType: 'platform', targetId: null })).toBe('Whole platform');
+    expect(auditTargetText({ targetType: 'firm', targetId: '529b8a38-3862-4051-8b0a-dcbca4dc0293' })).not.toContain('529b8a38');
   });
 
   it('call list: plan, payment page, days, call / WhatsApp / lead actions', () => {

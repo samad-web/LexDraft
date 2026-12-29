@@ -8,6 +8,8 @@ import { campaignText, cameFromLabel, cameFromRaw } from '../came-from-label';
 import { useAdminUsers, useDeleteUser, useResetMfa, useResetPassword, useSetFirmFreePlan, useUpdateUser } from '../queries';
 import { fmtAdminDate } from '../dates';
 import { RowMenu, type RowMenuItem } from '../RowMenu';
+import { istToday } from '../ist-today';
+import './admin-fix2-a.css';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { useAuthStore } from '@/store/auth';
 import { useUIStore } from '@/store/ui';
@@ -39,9 +41,54 @@ export function planLabel(u: Pick<AdminUserSummary, 'freePlan' | 'planStatus' | 
     const name = u.planTier ? `${u.planTier} trial` : 'Trial';
     return u.trialEndsAt ? `${name} · ends ${formatDate(u.trialEndsAt)}` : name;
   }
-  if (!u.planTier) return '-';
+  if (!u.planTier) return '—';
   return u.planStatus && u.planStatus !== 'active' ? `${u.planTier} · ${u.planStatus.replace('_', ' ')}` : u.planTier;
 }
+
+/** Plan column (fix round 2): from the firm's one status, so it reads the
+ *  same as the Firms and Billing pages. Falls back to planLabel() for rows
+ *  from an older API that has no firm status. */
+export function usersPlanText(u: Pick<AdminUserSummary, 'freePlan' | 'planStatus' | 'planTier' | 'trialEndsAt' | 'firmStatus' | 'firmStatusLabel' | 'planName'>): string {
+  if (!u.firmStatus) return planLabel(u);
+  const label = u.firmStatusLabel ?? '';
+  // The API sends "—" for a firm with no plan picked: treat it as no name.
+  const name = u.planName?.trim().replace(/^[—–-]$/, '') || '';
+  switch (u.firmStatus) {
+    case 'paying': return name ? `${name} · Paying` : 'Paying';
+    case 'trial': return name ? `${name} · ${label || 'Trial'}` : label || 'Trial';
+    case 'unpaid': return `${name || 'No plan picked'} · Never paid`;
+    default: return label || '—';
+  }
+}
+
+/** Last time we saw them do anything: the API's latest of sign-in, AI use
+ *  and active days, else the old last-seen time. */
+export const lastActive = (u: Pick<AdminUserSummary, 'lastActiveAt' | 'lastSeenAt'>): string | null =>
+  u.lastActiveAt ?? u.lastSeenAt ?? null;
+
+/** "Active 29 Dec 2026" by the India calendar day, or "Not active yet". */
+export function activeLine(u: Pick<AdminUserSummary, 'lastActiveAt' | 'lastSeenAt'>): string {
+  const at = lastActive(u);
+  return at ? `Active ${formatDate(at)}` : 'Not active yet'; // fmtAdminDate is the India day
+}
+
+const INTERNAL_REASON_LABEL: Record<NonNullable<AdminUserSummary['internalReason']>, string> = {
+  superadmin: 'a DifAi superadmin',
+  sales_team: 'on the DifAi sales team',
+  company_email: 'a company email address (difai.in, sirahdigital.in)',
+  test_list: 'on the test email / phone list',
+  firm: 'their firm is marked internal / test',
+};
+export const internalTitle = (u: Pick<AdminUserSummary, 'internalReason'>): string =>
+  `Internal / test: ${u.internalReason ? INTERNAL_REASON_LABEL[u.internalReason] : 'left out'}. Not in any customer number.`;
+
+/** "On free plan" filter: the launch plan or a free (complimentary) account. */
+export const isFreeUser = (u: Pick<AdminUserSummary, 'freePlan' | 'firmStatus'>): boolean =>
+  !!u.freePlan || u.firmStatus === 'free';
+
+/** Status pill text, only when not active ("Suspended", "Deactivated"). */
+export const statusPill = (s: AdminUserSummary['status']): string | null =>
+  s === 'active' ? null : s.charAt(0).toUpperCase() + s.slice(1);
 
 /** Second line under the name: who they are, from the sign-up profile. */
 function profileLine(u: AdminUserSummary): string {
@@ -112,7 +159,8 @@ function detailRows(u: AdminUserSummary): [string, string][] {
     ['GSTIN', u.gstin ?? ''],
     ['Address', u.addressLine ?? ''],
     ['PIN code', u.pincode ?? ''],
-    ['Plan', planLabel(u)],
+    ['Plan', usersPlanText(u)],
+    ['Internal / test', u.internal ? `Yes: ${u.internalReason ? INTERNAL_REASON_LABEL[u.internalReason] : 'left out'}` : ''],
     ['Plan chosen at sign-up', u.selectedPlan ? u.selectedPlan.charAt(0).toUpperCase() + u.selectedPlan.slice(1) : ''],
     ['Billing cycle', u.billingCycle === 'annual' ? 'Yearly' : u.billingCycle === 'monthly' ? 'Monthly' : ''],
     ['Renews on', u.renewsAt ? formatDate(u.renewsAt) : ''],
@@ -125,8 +173,8 @@ function detailRows(u: AdminUserSummary): [string, string][] {
     ['Campaign tags', campaignText(u.cameFrom)],
     ['First visit', u.cameFrom?.firstSeen ? formatDate(u.cameFrom.firstSeen) : ''],
     ['Joined', formatDate(u.createdAt)],
-    ['Last active', formatDate(u.lastSeenAt)],
-    ['Status', u.status],
+    ['Last active', lastActive(u) ? formatDate(lastActive(u)) : ''],
+    ['Status', u.status.charAt(0).toUpperCase() + u.status.slice(1)],
   ];
 }
 
@@ -139,7 +187,7 @@ function downloadCsv(users: AdminUserSummary[]) {
   const blob = new Blob(['\ufeff' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = `lexdraft-users-${new Date().toISOString().slice(0, 10)}.csv`;
+  a.download = `lexdraft-users-${istToday()}.csv`;
   a.click();
   URL.revokeObjectURL(a.href);
 }
@@ -173,13 +221,17 @@ export function UsersView() {
   );
   const users = useMemo(() => {
     const filtered = allUsers.filter((u) =>
-      (!typeFilter ? true : typeFilter === 'free' ? u.freePlan : u.accountType === typeFilter)
+      (!typeFilter ? true : typeFilter === 'free' ? isFreeUser(u) : u.accountType === typeFilter)
       && (!stateFilter ? true : stateFilter === '-' ? !u.state?.trim() : u.state?.trim() === stateFilter));
     if (sort === 'storage') return [...filtered].sort((a, b) => (b.storageBytes ?? 0) - (a.storageBytes ?? 0));
-    if (sort === 'active') return [...filtered].sort((a, b) => (b.lastSeenAt ?? '').localeCompare(a.lastSeenAt ?? ''));
+    if (sort === 'active') return [...filtered].sort((a, b) => (lastActive(b) ?? '').localeCompare(lastActive(a) ?? ''));
     return filtered;
   }, [allUsers, typeFilter, stateFilter, sort]);
   const pager = usePagination(users);
+  // Heading counts real users only; internal / sales team accounts are
+  // still listed but counted apart (fix round 2).
+  const internalCount = users.filter((u) => u.internal).length;
+  const capped = allUsers.length >= 500;
   const setFirmFreePlan = useSetFirmFreePlan();
   const startImpersonation = useAuthStore((s) => s.startImpersonation);
   const qc = useQueryClient();
@@ -299,7 +351,12 @@ export function UsersView() {
       <header>
         <div className="eyebrow" style={{ marginBottom: 8 }}>Users</div>
         <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 12 }}>
-          <h1 className="display-md">Cross-firm directory · {users.length >= 500 ? 'newest 500' : users.length}</h1>
+          <h1 className="display-md">
+            Cross-firm directory · {capped ? 'newest 500' : users.length - internalCount}
+            {internalCount > 0 && (
+              <span className="muted acc-users-internal-count"> (+{internalCount} internal / sales team)</span>
+            )}
+          </h1>
           <button type="button" className="btn btn-sm" disabled={users.length === 0} onClick={() => downloadCsv(users)}>
             Export CSV
           </button>
@@ -323,7 +380,7 @@ export function UsersView() {
               { value: 'advocate', label: 'Advocates' },
               { value: 'student', label: 'Law students' },
               { value: 'firm', label: 'Firms' },
-              { value: 'free', label: 'On free plan' },
+              { value: 'free', label: 'Free (launch plan or free account)' },
             ]}
           />
         </div>
@@ -410,6 +467,9 @@ export function UsersView() {
                       {u.name}
                     </button>
                     {u.isSuperadmin && <span className="badge badge-vermillion acc-users-chip">Super</span>}
+                    {u.internal && !u.isSuperadmin && !u.salesRole && (
+                      <span className="badge acc-users-chip" title={internalTitle(u)}>Internal</span>
+                    )}
                     {u.salesRole && (
                       <span className="badge acc-users-chip" title={`DifAi sales team (${u.salesRole === 'manager' ? 'manager' : 'rep'}): internal, not in any customer number`}>DifAi sales team</span>
                     )}
@@ -429,7 +489,7 @@ export function UsersView() {
                 </td>
                 <td>
                   <div className="acc-users-cell">
-                    <div className="acc-users-clamp">{planLabel(u)}</div>
+                    <div className="acc-users-clamp">{usersPlanText(u)}</div>
                     {(u.storageBytes ?? 0) > 0 && (
                       <div className="acc-users-sub">
                         {formatBytes(u.storageBytes ?? 0)} used
@@ -439,16 +499,18 @@ export function UsersView() {
                   </div>
                 </td>
                 <td title={[cameFromLabel(u.cameFrom, u.cameFromChannel), cameFromRaw(u.cameFrom)].filter(Boolean).join('\n') || undefined}>
-                  <div className="acc-users-cell acc-users-clamp">{cameFromLabel(u.cameFrom, u.cameFromChannel) || '-'}</div>
+                  <div className="acc-users-cell acc-users-clamp">{cameFromLabel(u.cameFrom, u.cameFromChannel) || '—'}</div>
                 </td>
                 <td>
                   <div className="acc-users-cell">
                     <div>{formatDate(u.createdAt)}</div>
-                    <div className="acc-users-sub">{u.lastSeenAt ? `Active ${formatDate(u.lastSeenAt)}` : 'Not active yet'}</div>
+                    <div className="acc-users-sub">{activeLine(u)}</div>
                   </div>
                 </td>
                 <td>
-                  <span className={`badge ${u.status === 'active' ? 'badge-sage' : 'badge-vermillion'} acc-users-chip`}>{u.status}</span>
+                  {statusPill(u.status)
+                    ? <span className="badge badge-vermillion acc-users-chip">{statusPill(u.status)}</span>
+                    : <span className="acc-users-sub" title="The account is on: they can sign in">Can sign in</span>}
                 </td>
                 <td className="acc-users-actions">
                   {phone ? (
@@ -471,6 +533,7 @@ export function UsersView() {
         </tbody>
       </table>
       </div>
+      <p className="muted acc-users-track-note">Activity tracking started 29 Dec 2026; earlier activity is AI use only.</p>
       {!isLoading && users.length > 0 && (
         <Pagination
           page={pager.page}

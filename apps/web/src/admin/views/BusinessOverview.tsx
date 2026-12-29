@@ -27,20 +27,20 @@ export function BusinessOverview({ plansOnly = false }: { plansOnly?: boolean } 
               {data.planMix.map((p) => (
                 <tr key={p.plan}>
                   <td>{p.label === '—' ? 'No plan picked yet' : p.label}</td>
-                  <td className="mono tabular" style={{ textAlign: 'right' }}>{p.firms}</td>
-                  <td className="mono tabular" style={{ textAlign: 'right' }}>{p.paidFirms}</td>
-                  <td className="mono tabular" style={{ textAlign: 'right' }}>{inr(p.mrrInr)}</td>
+                  <td className="tabular" style={{ textAlign: 'right' }}>{p.firms}</td>
+                  <td className="tabular" style={{ textAlign: 'right' }}>{p.paidFirms}</td>
+                  <td className="tabular" style={{ textAlign: 'right' }}>{inr(p.mrrInr)}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         )}
         <p className="muted body-sm" style={{ margin: '8px 0 0' }}>
-          Left out: {[
-            'suspended firms',
+          {[
+            data.suspendedFirms == null ? 'suspended firms' : data.suspendedFirms ? `${data.suspendedFirms} suspended firm${data.suspendedFirms === 1 ? '' : 's'}` : null,
             data.internalFirms ? `${data.internalFirms} internal / test firm${data.internalFirms === 1 ? '' : 's'}` : null,
             data.noUserFirms ? `${data.noUserFirms} firm${data.noUserFirms === 1 ? '' : 's'} with no users` : null,
-          ].filter(Boolean).join(' · ')}.
+          ].filter(Boolean).map((x, i) => (i === 0 ? `Left out: ${x}` : x)).join(' · ') || 'Nothing left out'}.
         </p>
       </section>
   );

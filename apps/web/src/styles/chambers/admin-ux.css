@@ -108,3 +108,10 @@
   [data-ui='chambers'] .acc-demo-contact { min-width: 200px; max-width: 240px; }
   [data-ui='chambers'] .acc-demo-when .acc-demo-sent { white-space: normal; max-width: 190px; }
 }
+/* Phones: each cell's column name above its lines (several lines per cell do not fit beside the name). */
+@media (max-width: 640px) {
+  [data-ui='chambers'] .acc-demo-tbl > tbody > tr > td { display: block; text-align: left; padding: 6px 0; }
+  [data-ui='chambers'] .acc-demo-tbl > tbody > tr > td::before { display: block; max-width: none; margin-bottom: 2px; }
+  [data-ui='chambers'] .acc-demo-tbl .acc-demo-status { width: 100%; min-width: 0; }
+  [data-ui='chambers'] .acc-demo-tbl .acc-demo-internal { white-space: normal !important; }
+}

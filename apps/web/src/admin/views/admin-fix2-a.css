@@ -1,0 +1,17 @@
+/* Fix round 2 (web part A): users heading count, activity note and the
+   audit log action filter. */
+
+.acc-users-internal-count {
+  font-size: 0.55em;
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.acc-users-track-note {
+  font-size: 12px;
+  margin: -12px 0 0;
+}
+
+.fix2-audit-action {
+  min-width: 220px;
+}

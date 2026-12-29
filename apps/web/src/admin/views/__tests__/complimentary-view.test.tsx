@@ -20,7 +20,7 @@ vi.mock('../../billing-queries', async (orig) => {
   };
 });
 
-import { ComplimentaryView } from '../ComplimentaryView';
+import { ago, ComplimentaryView } from '../ComplimentaryView';
 
 const account = (over: Partial<AdminComplimentaryAccount> = {}): AdminComplimentaryAccount => ({
   firmId: 'f1', firmName: 'Rao Chambers', ownerId: 'u1', ownerName: 'Asha Rao', ownerEmail: 'asha@example.test', ownerPhone: '+919876543210',
@@ -65,5 +65,15 @@ describe('Free accounts dates (admin polish 2026-12-29)', () => {
     expect(html).toMatch(/title="Given 28 Dec 2026 by Support[^"]*"><div style="white-space:nowrap">28 Dec 2026<\/div><div class="muted"[^>]*>by Support<\/div><\/td>/);
     expect(html).toContain('Until 27 Jun 2027');
     expect(html).not.toMatch(/5:30|am<|pm</);
+  });
+});
+
+describe('last active by India calendar day (fix round 2)', () => {
+  const now = new Date('2026-12-30T04:00:00Z'); // 30 Dec, 9:30 am IST
+  it('counts calendar days, not 24-hour blocks', () => {
+    expect(ago('2026-12-29T19:00:00Z', now)).toBe('Today'); // 30 Dec 00:30 IST
+    expect(ago('2026-12-29T17:00:00Z', now)).toBe('Yesterday'); // 29 Dec 22:30 IST
+    expect(ago('2026-12-27T04:00:00Z', now)).toBe('3 days ago');
+    expect(ago(null, now)).toBe('Never');
   });
 });

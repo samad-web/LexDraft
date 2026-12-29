@@ -24,6 +24,9 @@ const ACTION_LABELS: Record<string, string> = {
   'firm.complimentary_granted': 'Free account given',
   'firm.complimentary.update': 'Free account changed',
   'firm.complimentary.end': 'Free account ended',
+  'firm.internal': 'Marked internal / test',
+  'lead.internal': 'Lead marked internal / test',
+  'demo.internal': 'Demo booking marked internal / test',
   'user.update': 'User details changed',
   'user.suspend': 'User suspended',
   'user.suspended': 'User suspended',
@@ -68,7 +71,33 @@ const ACTION_LABELS: Record<string, string> = {
   'sales.flow.start': 'WhatsApp flow switched on',
   'sales.flow.stop': 'WhatsApp flow switched off',
   'sales.settings.update': 'Sales settings changed',
+  'sales.flow.test': 'WhatsApp flow test sent',
+  'sales.phone.reveal': 'Lead phone number opened',
+  'sales.staff.create': 'Sales team member added',
+  'sales.staff.update': 'Sales team member changed',
+  'sales.staff.invite': 'Sales team invite sent',
+  'sales.staff.pause': 'Sales team member paused',
+  'sales.staff.resume': 'Sales team member resumed',
+  'sales.staff.remove': 'Sales team member removed',
 };
+
+/**
+ * The action filter's choices: one per plain-English label, sorted by label.
+ * Where two keys share a label (an old and a new spelling), the canonical
+ * dotted key wins: most dots, then the shorter key ("user.suspend" over
+ * "user.suspended", "firm.plan.update" over "firm.plan_updated").
+ */
+export function auditActionOptions(): Array<[key: string, label: string]> {
+  const byLabel = new Map<string, string>();
+  const dots = (k: string) => k.split('.').length;
+  for (const [key, label] of Object.entries(ACTION_LABELS)) {
+    const have = byLabel.get(label);
+    if (!have || dots(key) > dots(have) || (dots(key) === dots(have) && key.length < have.length)) byLabel.set(label, key);
+  }
+  return [...byLabel.entries()]
+    .map(([label, key]): [string, string] => [key, label])
+    .sort((a, b) => a[1].localeCompare(b[1], 'en'));
+}
 
 const WORD_FIX: Record<string, string> = { mfa: 'two-step login', ai: 'AI', otp: 'OTP', gst: 'GST', id: 'ID', whatsapp: 'WhatsApp', pdf: 'PDF', url: 'URL' };
 
@@ -107,6 +136,7 @@ const TARGET_LABELS: Record<string, string> = {
   firm: 'Firm', user: 'User', template: 'Document template', platform: 'Whole platform',
   case: 'Case', client: 'Client', invoice: 'Invoice', lead: 'Lead', hearing: 'Hearing', document: 'Document',
   limitation: 'Limitation', expense: 'Expense', case_note: 'Case note', title_report: 'Title report',
+  demo_request: 'Demo booking',
 };
 
 export function auditTargetLabel(targetType: string): string {

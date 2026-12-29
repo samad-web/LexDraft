@@ -47,7 +47,7 @@ export const STATUS_ORDER: FirmCustomerStatus[] = [
 ];
 export const STATUS_NAMES: Record<FirmCustomerStatus, string> = {
   paying: 'Paying', free: 'Free account', free_launch: 'Free launch', trial: 'Trial', trial_ended: 'Trial ended',
-  past_due: 'Payment failed / past due', unpaid: 'Signed up, not paid', plan_ended: 'Plan ended', suspended: 'Suspended',
+  past_due: 'Payment failed', unpaid: 'Never paid', plan_ended: 'Plan ended', suspended: 'Suspended',
   internal: 'Internal', no_users: 'No users',
 };
 export const STATUS_TONE: Record<FirmCustomerStatus, BadgeTone> = {
@@ -82,13 +82,30 @@ export function statusCounts(firms: FirmSummary[]): Record<FirmCustomerStatus, n
 
 const isStatus = (v: string | null): v is FirmCustomerStatus => !!v && (STATUS_ORDER as string[]).includes(v);
 
+/** `?status=` may name several statuses ("unpaid,trial,trial_ended,past_due", the Overview's
+ *  "Not paid yet" link); unknown names are dropped. Empty = every status. */
+export function parseStatuses(v: string | null): FirmCustomerStatus[] {
+  return [...new Set((v ?? '').split(',').map((s) => s.trim()).filter(isStatus))];
+}
+
+/** The Overview's "Not paid yet" set (lib/firm-status on the API, admin-command NOT_PAID_STATUSES). */
+export const NOT_PAID_STATUSES: FirmCustomerStatus[] = ['unpaid', 'trial', 'trial_ended', 'past_due'];
+
+/** `?days=90`: signed up in the last N days (same window as the Overview tile, now - N × 24 h). */
+export function signedUpWithin(f: Pick<FirmSummary, 'createdAt'>, days: number | null, now = Date.now()): boolean {
+  return days == null || Date.parse(f.createdAt) > now - days * 86_400_000;
+}
+
 export function FirmsView() {
   const { data: firms = [], isLoading } = useFirms();
   const [creating, setCreating] = useState(false);
   const [createdResult, setCreatedResult] = useState<AdminCreateFirmResponse | null>(null);
   const [params, setParams] = useSearchParams();
-  const statusParam = params.get('status');
-  const status: FirmCustomerStatus | 'all' = isStatus(statusParam) ? statusParam : 'all';
+  const statuses = parseStatuses(params.get('status'));
+  const status: FirmCustomerStatus | 'all' | 'several' = statuses.length === 0 ? 'all' : statuses.length === 1 ? statuses[0]! : 'several';
+  const daysParam = Number(params.get('days'));
+  const days = Number.isInteger(daysParam) && daysParam > 0 && daysParam <= 3650 ? daysParam : null;
+  const notPaidSet = status === 'several' && statuses.length === NOT_PAID_STATUSES.length && NOT_PAID_STATUSES.every((s) => statuses.includes(s));
   const [filter, setFilter] = useState<FirmFilter>('all');
   const [q, setQ] = useState('');
   // Internal / test accounts are hidden by default (they are in no admin number
@@ -99,10 +116,15 @@ export function FirmsView() {
     if (s === 'all') next.delete('status'); else next.set('status', s);
     setParams(next, { replace: true });
   };
+  const clearDays = () => {
+    const next = new URLSearchParams(params);
+    next.delete('days');
+    setParams(next, { replace: true });
+  };
 
   const base = useMemo(
-    () => firms.filter((f) => matchesFilter(f, filter) && matchesSearch(f, q)),
-    [firms, filter, q],
+    () => firms.filter((f) => matchesFilter(f, filter) && matchesSearch(f, q) && signedUpWithin(f, days)),
+    [firms, filter, q, days],
   );
   const counts = useMemo(() => statusCounts(base), [base]);
   const internalCount = counts.internal;
@@ -110,10 +132,11 @@ export function FirmsView() {
   const shown = useMemo(
     () => base.filter((f) => {
       const st = statusOf(f);
-      if (status !== 'all') return st === status;
+      if (statuses.length) return statuses.includes(st);
       return !hideInternal || st !== 'internal';
     }),
-    [base, status, hideInternal],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [base, statuses.join(','), hideInternal],
   );
   const pager = usePagination(shown);
   const allCount = hideInternal ? base.length - internalCount : base.length;
@@ -166,6 +189,16 @@ export function FirmsView() {
         <button type="button" className={`chip chip-sm${status === 'all' ? ' active' : ''}`} aria-pressed={status === 'all'} onClick={() => setStatus('all')}>
           All · {allCount}
         </button>
+        {status === 'several' && (
+          <button type="button" className="chip chip-sm active" aria-pressed onClick={() => setStatus('all')} title="Show every status">
+            {notPaidSet ? 'Not paid yet' : statuses.map((k) => STATUS_NAMES[k]).join(' + ')} · {shown.length} ✕
+          </button>
+        )}
+        {days != null && (
+          <button type="button" className="chip chip-sm active" aria-pressed onClick={clearDays} title="Show every sign-up day">
+            Signed up in the last {days} days ✕
+          </button>
+        )}
         {STATUS_ORDER.filter((k) => counts[k] > 0 || status === k).map((k) => (
           <button key={k} type="button" className={`chip chip-sm${status === k ? ' active' : ''}`} aria-pressed={status === k} onClick={() => { setStatus(k); pager.setPage(1); }}>
             {STATUS_NAMES[k]} · {counts[k]}
@@ -277,10 +310,10 @@ function FirmRow({ f }: { f: FirmSummary }) {
       <td>
         {f.ownerName || f.ownerEmail ? (
           <div className="acc-firms-cell">
-            <div className="acc-firms-ellipsis" title={f.ownerName ?? undefined}>{f.ownerName ?? '-'}</div>
+            <div className="acc-firms-ellipsis" title={f.ownerName ?? undefined}>{f.ownerName ?? '—'}</div>
             <div className="acc-firms-sub acc-firms-ellipsis" title={f.ownerEmail ?? undefined}>{f.ownerEmail ?? ''}</div>
           </div>
-        ) : <span className="muted">-</span>}
+        ) : <span className="muted">—</span>}
       </td>
       <td><FirmStatusBadge f={f} /></td>
       <td className="acc-firms-ellipsis" title={f.planName}>{f.planName}</td>

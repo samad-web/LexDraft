@@ -1,9 +1,11 @@
+import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Skeleton } from '@lexdraft/ui';
 import { api } from '@/lib/api';
 import { useUIStore } from '@/store/ui';
 import { DemoCalendarPanel } from './DemoCalendarPanel';
 import { fmtAdminDateTime } from '../dates';
+import { DEMO_INTERNAL_REASON } from './sales/internal-queries';
 
 // =============================================================================
 // Demo requests (api: demo-requests.service): the old "Get a demo" form,
@@ -32,6 +34,22 @@ export interface DemoRequestRow {
   isAdvocate?: boolean | null;
   phoneVerified?: boolean;
   meetUrl?: string | null;
+  /** Internal / test booking (marked by hand, a company / test address): left out of every admin number. */
+  internal?: boolean;
+  internalMarked?: boolean;
+  internalReason?: string | null;
+}
+
+/** Rows to show: real bookings, plus internal / test ones when `showInternal`. Counts on the page use the same rows. */
+export function visibleDemos<T extends Pick<DemoRequestRow, 'internal'>>(rows: T[], showInternal: boolean): { rows: T[]; hidden: number } {
+  const hidden = rows.filter((r) => r.internal).length;
+  return showInternal ? { rows, hidden: 0 } : { rows: rows.filter((r) => !r.internal), hidden };
+}
+
+/** "Already left out automatically: a company email address (…)" for a booking internal by the rule, else null. */
+export function demoInternalNote(r: Pick<DemoRequestRow, 'internal' | 'internalMarked' | 'internalReason'>): string | null {
+  if (!r.internal || r.internalMarked) return null;
+  return `Already left out automatically: ${r.internalReason ? DEMO_INTERNAL_REASON[r.internalReason] ?? 'internal by the rule' : 'internal by the rule'}.`;
 }
 
 const STATUS_LABEL: Record<DemoStatus, string> = {
@@ -72,7 +90,20 @@ export function DemoRequestsView() {
     onSuccess: () => qc.invalidateQueries({ queryKey: KEY }),
     onError: (err) => showToast({ type: 'vermillion', text: (err as Error)?.message || 'Couldn’t change the status' }),
   });
-  const items = data?.items ?? [];
+  const setInternal = useMutation({
+    mutationFn: (b: { id: string; internal: boolean }) =>
+      api.patch<DemoRequestRow>(`/admin/demo-requests/${b.id}/internal`, { internal: b.internal }),
+    onSuccess: () => Promise.all([
+      qc.invalidateQueries({ queryKey: KEY }),
+      qc.invalidateQueries({ queryKey: ['admin', 'command-center'] }),
+      qc.invalidateQueries({ queryKey: ['admin', 'analytics'] }),
+      qc.invalidateQueries({ queryKey: ['admin', 'sales'] }),
+    ]),
+    onError: (err) => showToast({ type: 'vermillion', text: (err as Error)?.message || 'Couldn’t change the internal mark' }),
+  });
+  const [showInternal, setShowInternal] = useState(false);
+  const all = data?.items ?? [];
+  const { rows: items, hidden } = visibleDemos(all, showInternal);
   const DEMO_LIST_CAP = 200;
   const fresh = items.filter((r) => r.status === 'new').length;
 
@@ -86,8 +117,14 @@ export function DemoRequestsView() {
           The booking hours are at the bottom of the page.
           {!isLoading && !isError && <> {fresh === 0 ? 'Nothing new.' : `${fresh} new, not contacted yet.`}</>}
           {/* The server sends the newest 200 (demo-requests.service list): counts here are of those. */}
-          {items.length >= DEMO_LIST_CAP && <> Showing the newest {DEMO_LIST_CAP}; the counts are of these.</>}
+          {all.length >= DEMO_LIST_CAP && <> Showing the newest {DEMO_LIST_CAP}; the counts are of these.</>}
         </p>
+        {!isLoading && !isError && (hidden > 0 || showInternal) && (
+          <label className="muted" style={{ display: 'inline-flex', gap: 6, alignItems: 'center', fontSize: 13, marginTop: 8 }}>
+            <input type="checkbox" checked={showInternal} onChange={(e) => setShowInternal(e.target.checked)} />
+            Show internal / test bookings{hidden > 0 ? ` (${hidden} hidden)` : ''}
+          </label>
+        )}
       </header>
 
       <section className="card" style={{ padding: 0, overflowX: 'auto' }}>
@@ -98,7 +135,7 @@ export function DemoRequestsView() {
         ) : isError ? (
           <p className="body-sm" role="alert" style={{ padding: 20 }}>Couldn’t load demo requests. Refresh to try again.</p>
         ) : items.length === 0 ? (
-          <p className="body-sm muted" style={{ padding: 20 }}>No demo requests yet.</p>
+          <p className="body-sm muted" style={{ padding: 20 }}>{hidden ? 'No real demo requests yet (only internal / test ones).' : 'No demo requests yet.'}</p>
         ) : (
           <table className="tbl acc-demo-tbl" style={{ width: '100%', fontSize: 13 }}>
             <thead>
@@ -112,7 +149,10 @@ export function DemoRequestsView() {
                 return (
                 <tr key={r.id}>
                   <td className="acc-demo-who">
-                    <div style={{ fontWeight: 600 }}>{r.name}</div>
+                    <div style={{ fontWeight: 600 }}>
+                      {r.name}
+                      {r.internal && <span className="badge badge-vermillion" style={{ marginLeft: 6, fontSize: 10 }} title="Internal / test booking: left out of the dashboard numbers">Internal</span>}
+                    </div>
                     {r.firmName && <div className="muted">{r.firmName}</div>}
                     {(r.city || r.practiceSize) && <div className="muted">{[r.city, r.practiceSize].filter(Boolean).join(' · ')}</div>}
                     {r.isAdvocate && <div className="muted">Enrolled advocate</div>}
@@ -147,6 +187,14 @@ export function DemoRequestsView() {
                         <option key={s} value={s}>{STATUS_LABEL[s]}</option>
                       ))}
                     </select>
+                    <label className="acc-demo-internal" title="Internal / test booking: left out of all dashboard numbers"
+                      style={{ display: 'flex', gap: 6, alignItems: 'center', fontSize: 12, marginTop: 8, whiteSpace: 'nowrap' }}>
+                      <input type="checkbox" role="switch" checked={!!r.internalMarked} aria-checked={!!r.internalMarked}
+                        disabled={setInternal.isPending}
+                        onChange={(e) => setInternal.mutate({ id: r.id, internal: e.target.checked })} />
+                      Internal / test booking
+                    </label>
+                    {demoInternalNote(r) && <div className="muted" style={{ fontSize: 11, marginTop: 4, maxWidth: 200 }}>{demoInternalNote(r)}</div>}
                   </td>
                 </tr>
                 );

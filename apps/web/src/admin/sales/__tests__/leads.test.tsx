@@ -14,7 +14,7 @@ import { metaApproval } from '../describe';
 import { blankStep, outputsOf, summarizeStep } from '../flow-graph';
 import { stepIcon, stepProblem } from '../workflow-layout';
 import { PIPELINE, buildTimeline, followUpText, nextStepText, stagesInOrder, toIstInput, fromIstInput, waMeLink } from '../leads';
-import { LeadTable } from '../../views/sales/SalesLeadsView';
+import { InternalToggle, LeadTable } from '../../views/sales/SalesLeadsView';
 import { TaskItem } from '../../views/sales/LeadPanel';
 
 const render = (ui: ReactNode) => renderToStaticMarkup(
@@ -122,5 +122,15 @@ describe('Meta approval status', () => {
     expect(metaApproval(t, [{ name: 'other', status: 'APPROVED' }])).toBe('pending');
     expect(metaApproval(t, undefined)).toBe('unknown');
     expect(metaApproval({ ...t, approvalStatus: 'rejected' } as never, undefined)).toBe('rejected');
+  });
+});
+
+describe('internal / test leads toggle (fix round 2)', () => {
+  it('says how many are hidden and offers Show; nothing when none', () => {
+    const hidden = render(<InternalToggle hidden={3} shown={false} onChange={() => undefined} />);
+    expect(hidden).toContain('3 internal / test leads hidden');
+    expect(hidden).toContain('Show');
+    expect(render(<InternalToggle hidden={0} shown={false} onChange={() => undefined} />)).toBe('');
+    expect(render(<InternalToggle hidden={0} shown onChange={() => undefined} />)).toContain('Hide them');
   });
 });

@@ -4,7 +4,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it } from 'vitest';
 import type { FirmSummary, UnpaidSignup } from '@lexdraft/types';
-import { FirmStatusBadge, matchesSearch, statusCounts, statusOf } from '../FirmsView';
+import { FirmStatusBadge, matchesSearch, parseStatuses, signedUpWithin, statusCounts, statusOf } from '../FirmsView';
 import { stageValueText } from '../sales/SalesBoardView';
 import { freeAccountLabel } from '../../free-account';
 import { fmtAdminDay, fmtWhenDay, isDateOnly } from '../../dates';
@@ -58,7 +58,7 @@ describe('firm status on the Firms list', () => {
   it('the badge shows the API label, e.g. a partner free account', () => {
     const html = renderToStaticMarkup(<FirmStatusBadge f={firm({ customerStatus: 'free', customerStatusLabel: 'Free account · Partner account' })} />);
     expect(text(html)).toBe('Free account · Partner account');
-    expect(text(renderToStaticMarkup(<FirmStatusBadge f={firm({ customerStatus: 'unpaid' })} />))).toBe('Signed up, not paid');
+    expect(text(renderToStaticMarkup(<FirmStatusBadge f={firm({ customerStatus: 'unpaid' })} />))).toBe('Never paid');
   });
 });
 
@@ -98,6 +98,25 @@ describe('to-do item line', () => {
     expect(itemMeta({ detail: 'Advocate · free until', at: '2027-06-01' })).toBe('Advocate · free until 1 Jun 2027');
     expect(itemMeta({ detail: 'Advocate', at: null })).toBe('Advocate');
   });
+
+  it('dates are short enough for a card line', () => {
+    const now = new Date('2026-12-30T06:00:00Z'); // 11:30 am IST
+    expect(itemMeta({ detail: 'Demo', at: '2026-12-30T10:00:00Z' }, now)).toBe('Demo · Today 3:30 pm');
+    expect(itemMeta({ detail: 'Lead', at: '2026-12-29T05:00:00Z' }, now)).toBe('Lead · Yesterday');
+    expect(itemMeta({ detail: 'Lead', at: '2026-12-26T05:00:00Z' }, now)).toBe('Lead · 26 Dec');
+  });
+});
+
+describe('Firms list filters from the Overview', () => {
+  it('?status= takes several statuses; ?days= keeps recent sign-ups', () => {
+    expect(parseStatuses('unpaid,trial,trial_ended,past_due')).toEqual(['unpaid', 'trial', 'trial_ended', 'past_due']);
+    expect(parseStatuses('paying')).toEqual(['paying']);
+    expect(parseStatuses('nonsense,trial')).toEqual(['trial']);
+    expect(parseStatuses(null)).toEqual([]);
+    const now = new Date('2026-12-30T06:00:00Z');
+    expect(signedUpWithin(firm({ createdAt: '2026-11-01T00:00:00Z' }), 90, now.getTime())).toBe(true);
+    expect(signedUpWithin(firm({ createdAt: '2026-09-01T00:00:00Z' }), 90, now.getTime())).toBe(false);
+  });
 });
 
 describe('call list on the Overview: newest 5', () => {
@@ -127,5 +146,15 @@ describe('lead values are not revenue', () => {
     expect(stageValueText('LOST', '₹1,398')).toBe('₹1,398 a month lost potential value');
     expect(stageValueText('WON', '₹699')).toBe('₹699 a month in lead values');
     expect(stageValueText('NEW', '₹699')).toBe('₹699 a month expected value');
+  });
+});
+
+describe('firm page: Paid in total', () => {
+  it('never "Nothing yet" next to a real payment', async () => {
+    const { paidInTotalText } = await import('../FirmDetailView');
+    expect(paidInTotalText({ paidTotalExGstInr: 699, invoices: 1 })).toBe('₹699 ex-GST · 1 GST invoice');
+    expect(paidInTotalText({ paidTotalExGstInr: 0, invoices: 0, paymentsWithoutInvoice: 0 })).toBe('Nothing yet');
+    expect(paidInTotalText({ paidTotalExGstInr: 0, invoices: 0, paymentsWithoutInvoice: 1 })).toBe('1 payment without a GST invoice (see Payments & invoices)');
+    expect(paidInTotalText({ paidTotalExGstInr: 1398, invoices: 2, paymentsWithoutInvoice: 2 })).toBe('₹1,398 ex-GST · 2 GST invoices · 2 payments without a GST invoice (see Payments & invoices)');
   });
 });

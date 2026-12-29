@@ -34,6 +34,25 @@ export function fmtPer100(signups: number, visitors: number): string {
   return r >= 10 ? String(Math.round(r)) : r.toFixed(1);
 }
 
+/**
+ * The sign-up rate (sign-ups per 100 visitors) as the admin shows it
+ * (admin-accuracy.md): "—" when the period starts before visit tracking
+ * (`known` false: sign-ups then include people visits could not see), else
+ * tracked sign-ups (their browser was a tracked visitor) per 100 visitors.
+ */
+export function signupRateText(trackedSignups: number, visitors: number, known: boolean | undefined): string {
+  if (known === false) return '—';
+  return fmtPer100(trackedSignups, visitors);
+}
+
+/** "visit tracking started 29 Dec" (India day of trackingSince), or null. */
+export function trackingStartedNote(trackingSince: string | null | undefined): string | null {
+  if (!trackingSince) return null;
+  const d = new Date(trackingSince);
+  if (Number.isNaN(d.getTime())) return null;
+  return `visit tracking started ${d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', timeZone: 'Asia/Kolkata' })}`;
+}
+
 /** YYYY-MM-DD → "29 Dec" */
 export function fmtDay(d: string): string {
   const [y, m, day] = d.split('-').map(Number);

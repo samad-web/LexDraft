@@ -4,12 +4,12 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import type { AuditLogEntry } from '@lexdraft/types';
-import { auditActionLabel, auditPayloadLines, auditPayloadSummary, auditTargetLabel } from '../audit-format';
+import { auditActionLabel, auditActionOptions, auditPayloadLines, auditPayloadSummary, auditTargetLabel } from '../audit-format';
 
 const state = vi.hoisted(() => ({ entries: [] as AuditLogEntry[] }));
 vi.mock('../../queries', () => ({ useAuditLog: () => ({ data: state.entries, isLoading: false }) }));
 
-import { AuditLogView } from '../AuditLogView';
+import { ACTION_OPTIONS, AuditLogView } from '../AuditLogView';
 
 describe('auditActionLabel', () => {
   it.each([
@@ -78,5 +78,36 @@ describe('AuditLogView', () => {
     const html = renderToStaticMarkup(<AuditLogView />);
     expect(html).toContain('User (no longer exists)');
     expect(html).toContain('DifAi (automatic)');
+  });
+});
+
+describe('action filter (fix round 2)', () => {
+  it('internal / test switches have plain labels; demo bookings are a target', () => {
+    expect(auditActionLabel('firm.internal')).toBe('Marked internal / test');
+    expect(auditActionLabel('lead.internal')).toBe('Lead marked internal / test');
+    expect(auditActionLabel('demo.internal')).toBe('Demo booking marked internal / test');
+    expect(auditTargetLabel('demo_request')).toBe('Demo booking');
+  });
+
+  it('one choice per label, sorted, canonical dotted key for shared labels', () => {
+    const opts = auditActionOptions();
+    const labels = opts.map(([, l]) => l);
+    expect(new Set(labels).size).toBe(labels.length);
+    expect([...labels].sort((a, b) => a.localeCompare(b, 'en'))).toEqual(labels);
+    const keyOf = (label: string) => opts.find(([, l]) => l === label)?.[0];
+    expect(keyOf('Plan changed')).toBe('firm.plan.update');
+    expect(keyOf('AI credits given')).toBe('firm.credits.grant');
+    expect(keyOf('Free account given')).toBe('firm.complimentary.grant');
+    expect(keyOf('User suspended')).toBe('user.suspend');
+    expect(keyOf('Signed in as user')).toBe('user.impersonate.start');
+    expect(keyOf('Lead marked internal / test')).toBe('lead.internal');
+  });
+
+  it('the page has an action dropdown, not a typed key box', () => {
+    state.entries = [];
+    expect(ACTION_OPTIONS[0]).toEqual({ value: '', label: 'All actions' });
+    const html = renderToStaticMarkup(<AuditLogView />);
+    expect(html).toContain('Filter by action');
+    expect(html).not.toContain('Filter by action key');
   });
 });

@@ -16,9 +16,10 @@ import { isNotReady, useAnalyticsOverview, useCommandCenter } from '../analytics
 import { BarList, KpiSkeleton, KpiTile, LoadFailed, NotReady, Section } from '../analytics/parts';
 import { CallList, hoursText, responseShare } from '../analytics/CallList';
 import { channelLabel, platformLabel } from '../analytics/channels';
-import { fmtInr, fmtInrCompact, fmtNum, fmtPer100 } from '../analytics/format';
+import { fmtInr, fmtInrCompact, fmtNum, signupRateText, trackingStartedNote } from '../analytics/format';
 import { rangeText, todayIst } from '../analytics/filters';
 import { fmtAdminDateTime } from '../dates';
+import { auditActionLabel, auditTargetLabel } from './audit-format';
 
 // The superadmin Overview (admin-command-center.md), ordered for an owner
 // (admin polish 2026-12-29): the business today first, then what needs you,
@@ -154,7 +155,8 @@ function BusinessToday({ analytics, command, compare }: {
       ) : (
         <KpiTile label="Sign-ups" icon="user" value={sc ? fmtNum(sc.total) : '…'} note={sc ? `last ${sc.days} days` : undefined} to="/admin/users" />
       )}
-      <KpiTile label="Signed up, not paid" icon="phone" value={u ? fmtNum(u.total) : '—'} note="last 90 days · call them" href="#acc-calls" />
+      <KpiTile label={`Not paid yet (${u?.days ?? 90} days)`} icon="phone" value={u ? fmtNum(u.total) : '—'} note={u ? notPaidBreakdown(u) : undefined}
+        to={`/admin/firms?status=${NOT_PAID.join(',')}&days=${u?.days ?? 90}`} />
       <KpiTile label="Free accounts" icon="handshake" value={free && !free.unavailable ? fmtNum(free.count) : '—'} note="given by DifAi · not revenue" to="/admin/complimentary" />
       <KpiTile
         label="Active users today"
@@ -167,12 +169,25 @@ function BusinessToday({ analytics, command, compare }: {
   );
 }
 
+/** The Overview's "Not paid yet" set, in the Firms list's status names (lib/firm-status). */
+const NOT_PAID = ['unpaid', 'trial', 'trial_ended', 'past_due'] as const;
+
+/** "12 never paid · 4 trial running · 2 trial ended · 2 payment failed" (zeros left out). */
+export function notPaidBreakdown(u: NonNullable<AdminCommandCenter['unpaidSignups']>): string {
+  const b = u.byStatus;
+  if (!b) return 'real firms not paying, not free accounts';
+  const parts = [
+    [b.unpaid, 'never paid'], [b.trial, 'trial running'], [b.trial_ended, 'trial ended'], [b.past_due, 'payment failed'],
+  ].filter(([n]) => Number(n) > 0).map(([n, l]) => `${fmtNum(Number(n))} ${l}`);
+  return parts.length ? parts.join(' · ') : 'everyone who signed up is paying or on a free account';
+}
+
 /** One line over the call list: never contacted and how fast a person first replies. */
 function CallNote({ data }: { data: AdminCommandCenter }) {
   const u = data.unpaidSignups;
   const r = data.responseTime;
   const parts = [
-    u && u.total ? `${fmtNum(u.uncontacted)} of ${fmtNum(u.total)} never contacted by a person` : null,
+    u && u.total ? `${fmtNum(u.uncontacted)} of ${fmtNum(u.total)} not contacted by a person yet (open lead over 24 h old)` : null,
     r && r.leads > 0 ? `lead response time ${r.medianHours == null ? 'no calls yet' : hoursText(r.medianHours)} (median, first call or message) · ${responseShare(r)}` : null,
   ].filter(Boolean);
   return <>Newest first; a call in the first day is the best chance of a sale.{parts.length ? ` ${parts.join(' · ')}.` : ''}</>;
@@ -201,7 +216,11 @@ function ChannelSummary({ analytics, command }: { analytics: ReturnType<typeof u
         <div>
           <h3 className="acc-card-title">Top channels</h3>
           <div className="acc-card-note">
-            {fmtNum(k.visitors.value)} visitors · {fmtNum(k.signups.value)} sign-ups ({fmtPer100(k.signups.value, k.visitors.value)} per 100 visitors) · {fmtNum(k.paid.value)} first payments
+            {fmtNum(k.visitors.value)} visitors · {fmtNum(k.signups.value)} sign-up{k.signups.value === 1 ? '' : 's'} (
+            {d.signupRateKnown === false
+              ? <>sign-up rate —: {trackingStartedNote(d.trackingSince) ?? 'visit tracking started later'}</>
+              : <>{signupRateText(k.trackedSignups?.value ?? k.signups.value, k.visitors.value, d.signupRateKnown)} per 100 visitors</>}
+            ) · {fmtNum(k.paid.value)} first payment{k.paid.value === 1 ? '' : 's'}
           </div>
         </div>
       </div>
@@ -343,7 +362,7 @@ function RevenueBlock({ periodRevenue, paid, compare, period }: {
           icon="sparkle"
           value={periodRevenue ? fmtInrCompact(periodRevenue.value) : '—'}
           metric={compare && periodRevenue ? periodRevenue : undefined}
-          note={`${paid ? `${fmtNum(paid.value)} new customers · ` : ''}${period} · ex-GST, yearly plans paid in full, so not comparable with MRR (Billing has all money collected)`}
+          note={`${paid ? `${fmtNum(paid.value)} new customer${paid.value === 1 ? '' : 's'} · ` : ''}${period} · ex-GST, yearly plans paid in full, so not comparable with MRR (Billing has all money collected)`}
         />
       </div>
       <BusinessOverview plansOnly />
@@ -373,7 +392,11 @@ function UsersBlock({ analytics, compare }: { analytics: ReturnType<typeof useAn
           </>
         )}
         <KpiTile label="Firms" icon="building" value={s ? fmtNum(s.firms.total) : '…'}
-          note={s ? `${fmtNum(s.firms.suspended)} suspended${noUsers ? ` · ${fmtNum(noUsers)} with no users left out` : ''}` : undefined} to="/admin/firms" />
+          note={s ? [
+            s.firms.suspended ? `${fmtNum(s.firms.suspended)} suspended` : null,
+            s.internalFirms ? `${fmtNum(s.internalFirms)} internal / test left out` : 'internal / test left out',
+            noUsers ? `${fmtNum(noUsers)} with no users left out` : null,
+          ].filter(Boolean).join(' · ') : undefined} to="/admin/firms" />
         <KpiTile label="Matters" icon="cases" value={s ? fmtNum(s.caseCount) : '…'} note="not deleted, real customers' firms" />
       </div>
       {analytics.data && analytics.data.platforms.length > 0 && (
@@ -390,6 +413,12 @@ function UsersBlock({ analytics, compare }: { analytics: ReturnType<typeof useAn
             rows={analytics.data.platforms.map((p) => ({ key: p.key, label: platformLabel(p.key), value: p.activeUsers, note: `${fmtNum(p.visitors)} visitors` }))}
           />
         </div>
+      )}
+      {analytics.data && (
+        <p className="acc-card-note" role="note" style={{ margin: 0 }}>
+          Active users count people who signed in or used AI that India day. Activity tracking started{' '}
+          {analytics.data.activityTrackingSince ? fmtDayText(analytics.data.activityTrackingSince) : '29 Dec 2026'}; earlier days use AI use only.
+        </p>
       )}
       <div className="acc-grid-2">
         <AiSpendCard compact />
@@ -488,6 +517,20 @@ function DraftingQuality() {
   );
 }
 
+/** "Nair & Associates", "Whole platform", or "Firm (no longer exists)": never a raw id. */
+export function auditTargetText(e: { targetType: string; targetId?: string | null; targetName?: string | null; targetFirmName?: string | null }): string {
+  if (e.targetName) return e.targetFirmName && e.targetFirmName !== e.targetName ? `${e.targetName} · ${e.targetFirmName}` : e.targetName;
+  if (e.targetType === 'platform') return 'Whole platform';
+  if (!e.targetId) return '—';
+  return `${auditTargetLabel(e.targetType)} (no longer exists)`;
+}
+
+/** "2026-12-29" → "29 Dec 2026". */
+function fmtDayText(day: string): string {
+  const [y, m, d] = day.split('-').map(Number);
+  return new Date(Date.UTC(y!, m! - 1, d!)).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+}
+
 function RecentAudit() {
   const { data, isLoading } = usePlatformStats();
   if (isLoading || !data) return <KpiSkeleton count={1} />;
@@ -497,22 +540,23 @@ function RecentAudit() {
         <div className="acc-empty">No activity yet.</div>
       ) : (
         <div className="acc-tablecard-body">
+          {/* Same words and names as the Audit log page (views/audit-format, audit-names on the API). */}
           <table className="tbl acc-tbl">
             <thead>
               <tr>
-                <th scope="col">What</th>
+                <th scope="col">What happened</th>
                 <th scope="col">When</th>
-                <th scope="col">On</th>
-                <th scope="col">By</th>
+                <th scope="col">Firm / user</th>
+                <th scope="col">Done by</th>
               </tr>
             </thead>
             <tbody>
               {data.recentAudit.slice(0, 5).map((e) => (
                 <tr key={e.id}>
-                  <td><span className="badge">{e.action.replace(/[._]/g, ' ')}</span></td>
-                  <td className="mono" style={{ fontSize: 12, whiteSpace: 'nowrap' }}>{fmtAdminDateTime(e.createdAt)}</td>
-                  <td className="body-sm">{e.targetType}{e.targetId ? ` · ${e.targetId.slice(0, 8)}` : ''}</td>
-                  <td className="body-sm">{e.actorEmail}</td>
+                  <td className="acc-cell-title" title={e.action}>{auditActionLabel(e.action)}</td>
+                  <td className="body-sm" style={{ whiteSpace: 'nowrap' }}>{fmtAdminDateTime(e.createdAt)}</td>
+                  <td className="body-sm">{auditTargetText(e)}</td>
+                  <td className="body-sm">{e.actorName || e.actorEmail || 'DifAi (automatic)'}</td>
                 </tr>
               ))}
             </tbody>

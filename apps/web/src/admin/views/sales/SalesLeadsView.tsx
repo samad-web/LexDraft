@@ -18,7 +18,7 @@ import { AddLeadModal } from './SalesBoardView';
 // On phones the table becomes cards (.tbl). ?lead=<id> opens the lead.
 // =============================================================================
 
-const FILTER_KEYS = ['q', 'stage', 'source', 'channel', 'temperature', 'assigned', 'followUp', 'optIn', 'sort', 'page'] as const;
+const FILTER_KEYS = ['q', 'stage', 'source', 'channel', 'temperature', 'assigned', 'followUp', 'optIn', 'contact', 'internal', 'sort', 'page'] as const;
 const SORTS: Array<{ key: SalesLeadSort; label: string }> = [
   { key: 'next', label: 'What to do next' }, { key: 'newest', label: 'Newest first' }, { key: 'oldest', label: 'Oldest first' },
   { key: 'followup', label: 'Follow-up date' }, { key: 'name', label: 'Name' }, { key: 'value', label: 'Monthly value' },
@@ -46,7 +46,8 @@ export default function SalesLeadsView() {
     setParams(next, { replace: 'lead' in patch ? !patch.lead : true });
   };
   const openLead = (id: string | null) => set({ lead: id });
-  const active = FILTER_KEYS.filter((k) => k !== 'sort' && k !== 'page' && params.get(k)).length;
+  const active = FILTER_KEYS.filter((k) => k !== 'sort' && k !== 'page' && k !== 'internal' && params.get(k)).length;
+  const hidden = list.data?.hiddenInternal ?? 0;
   const data = list.data;
 
   return (
@@ -72,6 +73,11 @@ export default function SalesLeadsView() {
         <button type="button" className={`chip${query.temperature === 'HOT' ? ' active' : ''}`} onClick={() => set({ temperature: query.temperature === 'HOT' ? null : 'HOT' })}>Hot</button>
         <button type="button" className={`chip${query.stage === 'NEW' ? ' active' : ''}`} onClick={() => set({ stage: query.stage === 'NEW' ? null : 'NEW' })}>New</button>
         <button type="button" className={`chip${query.assigned === 'me' ? ' active' : ''}`} onClick={() => set({ assigned: query.assigned === 'me' ? null : 'me' })}>Mine</button>
+        <button type="button" className={`chip${query.contact === 'none' ? ' active' : ''}`}
+          title="Open leads (any stage before Paid) that came in over 24 hours ago and nobody at DifAi has reached by a call or a message"
+          aria-pressed={query.contact === 'none'} onClick={() => set({ contact: query.contact === 'none' ? null : 'none' })}>
+          {query.contact === 'none' ? <>Nobody has contacted them (open, over 24 h) <span aria-hidden>×</span></> : 'Nobody has contacted them'}
+        </button>
       </div>
 
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
@@ -97,13 +103,14 @@ export default function SalesLeadsView() {
       ) : list.isError || !data || !meta.data ? (
         <p className="body-sm" role="alert">{errorText(list.error, 'Couldn’t load the leads. Refresh to try again.')}</p>
       ) : data.total === 0 ? (
-        <div className="card"><EmptyState icon="leads" title={active ? 'No lead matches these filters' : 'No leads yet'}
+        <div className="card">{hidden > 0 && <p className="muted" style={{ fontSize: 12, margin: '12px 16px 0' }}><InternalToggle hidden={hidden} shown={false} onChange={(on) => set({ internal: on ? 'show' : null })} /></p>}<EmptyState icon="leads" title={active ? 'No lead matches these filters' : 'No leads yet'}
           description={active ? 'Try fewer filters.' : 'Sign-ups, demo bookings and WhatsApp enquiries appear here on their own. You can also add one by hand.'}
           action={active ? <button type="button" className="btn btn-sm" onClick={() => setParams(new URLSearchParams(), { replace: true })}>Clear filters</button> : undefined} /></div>
       ) : (
         <>
           <p className="muted" role="status" style={{ fontSize: 12, margin: 0 }}>
             {data.total} lead{data.total === 1 ? '' : 's'}{data.total > data.pageSize ? ` · page ${data.page} of ${Math.ceil(data.total / data.pageSize)}` : ''}
+            <InternalToggle hidden={hidden} shown={query.internal === 'show'} onChange={(on) => set({ internal: on ? 'show' : null })} />
           </p>
           <LeadTable rows={data.leads} meta={meta.data} onOpen={openLead} />
           {data.total > data.pageSize && (
@@ -118,6 +125,17 @@ export default function SalesLeadsView() {
       {leadId && meta.data && <LeadPanel leadId={leadId} meta={meta.data} onClose={() => openLead(null)} />}
       {adding && meta.data && <AddLeadModal meta={meta.data} onClose={() => setAdding(false)} onCreated={(id) => { setAdding(false); openLead(id); }} />}
     </div>
+  );
+}
+
+/** " · 3 internal / test leads hidden · Show" / " · internal / test leads shown · Hide". */
+export function InternalToggle({ hidden, shown, onChange }: { hidden: number; shown: boolean; onChange: (show: boolean) => void }) {
+  if (!shown && hidden === 0) return null;
+  const link = { background: 'none', border: 0, padding: 0, color: 'inherit', textDecoration: 'underline', cursor: 'pointer', font: 'inherit' } as const;
+  return shown ? (
+    <> · internal / test leads shown <button type="button" style={link} onClick={() => onChange(false)}>Hide them</button></>
+  ) : (
+    <> · {hidden} internal / test lead{hidden === 1 ? '' : 's'} hidden <button type="button" style={link} onClick={() => onChange(true)}>Show</button></>
   );
 }
 
@@ -169,8 +187,8 @@ export function LeadTable({ rows, meta, onOpen }: { rows: SalesLeadRow[]; meta: 
                 <button type="button" className="btn btn-ghost" onClick={(e) => { e.stopPropagation(); onOpen(l.id); }}
                   style={{ padding: 0, height: 'auto', minHeight: 0, fontWeight: 600, fontSize: 14, textAlign: 'left', justifyContent: 'flex-start' }}>{l.name}</button>
                 {l.internal && (
-                  <span className="badge badge-vermillion mono" style={{ marginLeft: 8, fontSize: 9 }}
-                    title="Linked to an internal / test account: left out of the dashboard numbers">INTERNAL</span>
+                  <span className="badge badge-vermillion" style={{ marginLeft: 8, fontSize: 10 }}
+                    title="Internal / test lead: left out of the dashboard numbers">Internal</span>
                 )}
                 <div className="muted" style={{ fontSize: 12 }}>
                   {[l.code, l.city, l.accountType ? accountLabel(l.accountType) : null].filter(Boolean).join(' · ')}

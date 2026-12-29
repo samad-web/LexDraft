@@ -38,10 +38,10 @@ export function FirmBillingTimelineCard({ firmId }: { firmId: string }) {
                   <div className="row" style={{ gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
                     <Badge tone={STEP_TONE[it.step]}>{STEP_LABEL[it.step]}</Badge>
                     <strong style={{ fontSize: 14, fontWeight: 600 }}>{it.label}</strong>
-                    {it.amountInr != null && it.amountInr > 0 && <span className="mono tabular body-sm">{inr(it.amountInr)}</span>}
+                    {it.amountInr != null && it.amountInr > 0 && <span className="tabular body-sm">{inr(it.amountInr)} incl. GST</span>}
                   </div>
                   <div className="muted body-sm" style={{ marginTop: 2 }}>
-                    <span className="mono">{fmtWhen(it.at)}</span>
+                    <span className="tabular">{fmtWhen(it.at)}</span>
                     {it.detail ? ` · ${it.detail}` : ''}
                     {it.derived && it.step !== 'next' ? ' · from the plan dates' : ''}
                   </div>

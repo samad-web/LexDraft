@@ -20,6 +20,9 @@
 [data-ui='chambers'] .acc-firms-nowrap { white-space: nowrap; }
 [data-ui='chambers'] .acc-firms-until { font-family: var(--font-sans); white-space: nowrap; }
 [data-ui='chambers'] .acc-firms-badge { white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; display: inline-block; vertical-align: middle; }
+[data-ui='chambers'] .acc-firms-badge::before { display: inline-block; margin-right: 6px; vertical-align: middle; }
+/* To-do item lines: wrap to a second line instead of cutting the date off. */
+[data-ui='chambers'] .acc-todo-item-meta { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; } /* inline-block drops the badge's flex gap: keep the dot apart from the words */
 @media (min-width: 1024px) {
   [data-ui='chambers'] .acc-firms-tbl { table-layout: fixed; width: 100%; }
   /* Percentages that add up to 100, so the table never runs past its card. */

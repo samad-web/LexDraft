@@ -1,4 +1,6 @@
 import { useMemo, useState } from 'react';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
+import './admin-fix2-b.css';
 import { Link } from 'react-router-dom';
 import { Badge, DatePicker, Select, Skeleton, type BadgeTone } from '@lexdraft/ui';
 import type { AdminBillingActivityRow, BillingActivityStatus } from '@lexdraft/types';
@@ -19,10 +21,12 @@ import { fmtAdminDate, fmtAdminTime } from '../dates';
 
 const STATUS_TONE: Record<AdminBillingActivityRow['status'], BadgeTone> = {
   paid: 'sage', failed: 'amber', review: 'vermillion', checkout: 'cobalt', signup: 'default', ended: 'default', free: 'cream', info: 'default',
+  // A simulated (provider 'test' / ₹0) or ₹1 test payment: never "Paid".
+  test: 'default',
 };
 
 const STATUS_CHIPS: Array<[Exclude<BillingActivityStatus, 'all'> | 'all', string]> = [
-  ['all', 'All'], ['signup', 'Sign-ups'], ['checkout', 'Opened payment page'], ['paid', 'Paid'], ['failed', 'Failed'],
+  ['all', 'All'], ['signup', 'Sign-ups'], ['checkout', 'Opened payment page'], ['paid', 'Paid'], ['failed', 'Payment failed'],
   ['review', 'Wrong amount'], ['ended', 'Ended'], ['free', 'Free accounts'],
 ];
 
@@ -35,12 +39,25 @@ const PLAN_OPTIONS = [
   { value: 'credits', label: 'AI credits (offline)' },
 ];
 
+/** Rows shown at first on a phone; "Show more" adds this many again. */
+export const PHONE_PAGE = 20;
+
+/** "Plans picked by the 20 sign-ups of the last 30 days: No plan picked yet 12 · Advocate 6 · Chambers 2". */
+export function signupsByPlanText(byPlan: Record<string, number>): string | null {
+  const entries = Object.entries(byPlan).filter(([, n]) => n > 0);
+  if (entries.length === 0) return null;
+  const total = entries.reduce((n, [, v]) => n + v, 0);
+  const name = (p: string) => (p === 'none' || p === 'unknown' ? 'No plan picked yet' : PLAN_OPTIONS.find((o) => o.value === p)?.label ?? p);
+  const parts = entries.sort((a, b) => b[1] - a[1]).map(([p, n]) => `${name(p)} ${n}`);
+  return `Plans picked by the ${total} sign-up${total === 1 ? '' : 's'} of the last 30 days: ${parts.join(' · ')}`;
+}
+
 /** Short pill text so a status never wraps; the full label is its tooltip. */
 const SHORT_LABEL: Record<string, string> = {
   checkout_started: 'Opened payment page',
   subscription_active: 'Paid · plan started',
   payment_mismatch: 'Wrong amount · review',
-  on_hold: 'Renewal on hold',
+  on_hold: 'Payment failed (renewal)',
   complimentary: 'Free account given',
   complimentary_ended: 'Free account ended',
 };
@@ -95,9 +112,12 @@ export function BillingView() {
   const [custom, setCustom] = useState({ from: '', to: '' });
   const [search, setSearch] = useState('');
   const [q, setQ] = useState('');
+  const [showInternal, setShowInternal] = useState(false);
+  const phone = useMediaQuery('(max-width: 640px)');
+  const [phoneRows, setPhoneRows] = useState(PHONE_PAGE);
 
   const filters = { plan: plan || undefined, q: q || undefined, ...rangeDates(range, custom) };
-  const activity = useBillingActivity({ ...filters, status });
+  const activity = useBillingActivity({ ...filters, status, ...(showInternal ? { internal: 'show' as const } : {}) });
   const invoices = useBillingInvoices(filters);
   const totals = activity.data?.pages[0]?.totals;
 
@@ -113,6 +133,9 @@ export function BillingView() {
     });
   }, [activity.data, status]);
   const invoiceRows = invoices.data?.pages.flatMap((p) => p.items) ?? [];
+  // Phones: the newest 20 first, "Show more" for the rest (server paging stays the same).
+  const shownRows = phone ? rows.slice(0, phoneRows) : rows;
+  const hiddenInternal = totals?.hiddenInternal ?? 0;
 
   const s = overview?.summary;
   const tiles: Array<{ label: string; value: string; hint: string; to?: string }> = s ? [
@@ -129,7 +152,7 @@ export function BillingView() {
   const steps: Array<{ n: number; label: string; value: string; status?: BillingActivityStatus }> = [
     { n: 1, label: 'Signed up', value: String(c?.signup ?? '—'), status: 'signup' },
     { n: 2, label: 'Plan chosen', value: c ? `${c.checkout} opened payment` : '—', status: 'checkout' },
-    { n: 3, label: 'Payment', value: c ? `${c.paid} paid · ${c.failed} failed${c.review ? ` · ${c.review} wrong amount` : ''}` : '—', status: 'paid' },
+    { n: 3, label: 'Payment', value: c ? `${c.paid} paid · ${c.failed} payment failed${c.review ? ` · ${c.review} wrong amount` : ''}` : '—', status: 'paid' },
     { n: 4, label: 'GST invoice', value: totals ? `${totals.invoices} issued` : '—' },
     { n: 5, label: 'Renewal due', value: s ? `${s.renewalsDue ?? 0} in 7 days` : '—' },
     { n: 6, label: 'Ended', value: String(c?.ended ?? '—'), status: 'ended' },
@@ -153,7 +176,7 @@ export function BillingView() {
             const body = (
               <>
                 <div className="eyebrow">{t.label}</div>
-                <div className="display tabular" style={{ fontSize: 26, fontWeight: 600, marginTop: 6 }}>{t.value}</div>
+                <div className="tabular bill-tile-value">{t.value}</div>
                 <div className="muted" style={{ fontSize: 11, marginTop: 4 }}>{t.hint}</div>
               </>
             );
@@ -210,7 +233,7 @@ export function BillingView() {
         <div className="row" style={{ gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
           <form style={{ flex: '2 1 240px', display: 'flex', gap: 8, minWidth: 0 }} onSubmit={(e) => { e.preventDefault(); setQ(search.trim()); }}>
             <input className="input" type="search" value={search} onChange={(e) => { setSearch(e.target.value); if (!e.target.value) setQ(''); }}
-              placeholder="Firm, name, email, phone or invoice no." aria-label="Search billing" style={{ flex: 1, minWidth: 0 }} />
+              placeholder="Search firm, person, invoice" title="Firm, name, email, phone or invoice no." aria-label="Search billing: firm, name, email, phone or invoice no." style={{ flex: 1, minWidth: 0 }} />
             <button type="submit" className="btn">Search</button>
           </form>
           <div style={{ flex: '1 1 180px', minWidth: 160 }}>
@@ -220,11 +243,19 @@ export function BillingView() {
         {tab === 'activity' && (
           <div className="row" style={{ gap: 6, flexWrap: 'wrap' }} role="group" aria-label="What happened">
             {STATUS_CHIPS.map(([v, l]) => (
-              <button key={v} type="button" className={`chip chip-sm${status === v ? ' active' : ''}`} aria-pressed={status === v} onClick={() => setStatus(v)}>
+              <button key={v} type="button" className={`chip chip-sm${status === v ? ' active' : ''}`} aria-pressed={status === v} onClick={() => { setStatus(v); setPhoneRows(PHONE_PAGE); }}>
                 {l}{c && v !== 'all' ? ` · ${c[v]}` : ''}
               </button>
             ))}
           </div>
+        )}
+        {tab === 'activity' && (
+          <label className="bill-internal-toggle body-sm">
+            <input type="checkbox" role="switch" aria-checked={showInternal} checked={showInternal} onChange={(e) => setShowInternal(e.target.checked)} />
+            <span>Show internal / test accounts</span>
+            {!showInternal && hiddenInternal > 0 && <span className="muted"> · {hiddenInternal} internal / test row{hiddenInternal === 1 ? '' : 's'} hidden</span>}
+            {showInternal && <span className="muted"> · shown with an Internal badge, never in the counts or totals</span>}
+          </label>
         )}
       </section>
 
@@ -238,7 +269,7 @@ export function BillingView() {
         ].map(([l, v, hint]) => (
           <div key={l} className="card" style={{ padding: 16 }}>
             <div className="eyebrow">{l}</div>
-            <div className="mono tabular" style={{ fontSize: 20, fontWeight: 600, marginTop: 6 }}>{activity.isLoading ? '…' : v}</div>
+            <div className="tabular bill-money-value">{activity.isLoading ? '…' : v}</div>
             <div className="muted" style={{ fontSize: 11, marginTop: 4 }}>{hint}</div>
           </div>
         ))}
@@ -269,9 +300,9 @@ export function BillingView() {
                 </thead>
                 <tbody>
                   {activity.isLoading && <tr><td colSpan={7}><Skeleton height={40} /></td></tr>}
-                  {rows.map((e) => { const money = rowMoney(e); return (
+                  {shownRows.map((e) => { const money = rowMoney(e); return (
                     <tr key={e.id}>
-                      <td className="mono" style={{ fontSize: 12, whiteSpace: 'nowrap' }} title={fmtWhen(e.createdAt)}>
+                      <td className="tabular" style={{ fontSize: 12, whiteSpace: 'nowrap' }} title={fmtWhen(e.createdAt)}>
                         <div>
                           {fmtAdminDate(e.createdAt)}
                           <div className="muted" style={{ fontSize: 11 }}>{fmtAdminTime(e.createdAt)}</div>
@@ -280,10 +311,10 @@ export function BillingView() {
                       <td>
                         <div>
                           <Link to={`/admin/firms/${e.firmId}`}>{e.firmName ?? e.userName ?? 'Firm'}</Link>
-                          {e.internal && <span className="badge badge-vermillion mono" style={{ marginLeft: 6, fontSize: 9 }} title="Internal / test account: not in the counts or totals">INTERNAL</span>}
+                          {e.internal && <span className="badge badge-vermillion" style={{ marginLeft: 6, fontSize: 10 }} title="Internal / test account: not in the counts or totals">Internal</span>}
                           {e.userName && e.userName !== e.firmName && <div style={{ fontSize: 12 }}>{e.userName}</div>}
                           {e.byAdmin && <div className="muted" style={{ fontSize: 11 }}>{e.status === 'free' ? 'given' : 'recorded'} by {e.byAdmin}</div>}
-                          <div className="muted mono" style={{ fontSize: 11 }}>
+                          <div className="muted" style={{ fontSize: 11 }}>
                             {e.email ?? ''}
                             {e.phone && <> · <a href={`https://wa.me/${e.phone.replace(/^\+/, '')}`} target="_blank" rel="noreferrer">{e.phone}</a></>}
                         </div>
@@ -291,7 +322,7 @@ export function BillingView() {
                       </td>
                       <td style={{ fontSize: 12 }}>
                         <div>
-                          <Badge tone={STATUS_TONE[e.status]} title={e.label} style={{ whiteSpace: 'nowrap' }}>{SHORT_LABEL[e.kind] ?? e.label}</Badge>
+                          <Badge tone={STATUS_TONE[e.status] ?? 'default'} title={e.label} style={{ whiteSpace: 'nowrap' }}>{e.status === 'test' ? e.label : SHORT_LABEL[e.kind] ?? e.label}</Badge>
                           {(e.status === 'review' || e.status === 'free' || e.status === 'ended') && e.note && (
                             <div className="muted" style={{ fontSize: 11, marginTop: 4, maxWidth: 320 }}>{e.note}</div>
                           )}
@@ -303,7 +334,7 @@ export function BillingView() {
                           {e.cycle && e.cycle !== 'one-time' && <span className="muted"> · {e.cycle === 'annual' ? 'yearly' : e.cycle}</span>}
                         </div>
                       </td>
-                      <td className="mono tabular" style={{ fontSize: 12, textAlign: 'right', whiteSpace: 'nowrap' }} title={money.title}>
+                      <td className="tabular" style={{ fontSize: 12, textAlign: 'right', whiteSpace: 'nowrap' }} title={money.title}>
                         <div>
                           {money.main}
                           {money.ex && <div className="muted" style={{ fontSize: 11 }}>{money.ex}</div>}
@@ -312,7 +343,7 @@ export function BillingView() {
                       </td>
                       <td style={{ fontSize: 12 }}>
                         {e.invoice
-                          ? <button type="button" className="btn btn-ghost btn-sm mono" onClick={() => void downloadPdf(e.invoice!.id, e.invoice!.invoiceNo)}>{e.invoice.invoiceNo}</button>
+                          ? <button type="button" className="btn btn-ghost btn-sm tabular" onClick={() => void downloadPdf(e.invoice!.id, e.invoice!.invoiceNo)}>{e.invoice.invoiceNo}</button>
                           : e.invoiceMissing ? <Badge tone="vermillion">Missing</Badge> : <span className="muted">—</span>}
                       </td>
                       <td style={{ fontSize: 12, minWidth: 130 }}>{e.nowOn}</td>
@@ -325,7 +356,12 @@ export function BillingView() {
               </table>
             </div>
           )}
-          {activity.hasNextPage && (
+          {phone && rows.length > shownRows.length && (
+            <button type="button" className="btn" style={{ alignSelf: 'center' }} onClick={() => setPhoneRows((n) => n + PHONE_PAGE)}>
+              Show more ({rows.length - shownRows.length} more loaded)
+            </button>
+          )}
+          {activity.hasNextPage && (!phone || rows.length <= shownRows.length) && (
             <button type="button" className="btn" style={{ alignSelf: 'center' }} disabled={activity.isFetchingNextPage} onClick={() => void activity.fetchNextPage()}>
               {activity.isFetchingNextPage ? 'Loading…' : 'Show older'}
             </button>
@@ -344,12 +380,12 @@ export function BillingView() {
                   {invoiceRows.map((inv) => (
                     <tr key={inv.id}>
                       <td style={{ fontSize: 12, whiteSpace: 'nowrap' }}>{fmtDay(inv.issuedAt)}</td>
-                      <td className="mono" style={{ fontSize: 12 }}>{inv.invoiceNo}</td>
+                      <td className="tabular" style={{ fontSize: 12 }}>{inv.invoiceNo}</td>
                       <td style={{ fontSize: 12 }}><Link to={`/admin/firms/${inv.firmId}`}>{inv.practice ?? 'Firm'}</Link></td>
                       <td style={{ fontSize: 12 }}>{inv.planLabel}{inv.cycle && inv.cycle !== 'one-time' && <span className="muted"> · {inv.cycle === 'annual' ? 'yearly' : inv.cycle}</span>}</td>
-                      <td className="mono tabular" style={{ fontSize: 12, textAlign: 'right' }}>{inr(inv.taxableInr)}</td>
-                      <td className="mono tabular" style={{ fontSize: 12, textAlign: 'right' }}>{inr(inv.taxInr)}</td>
-                      <td className="mono tabular" style={{ fontSize: 12, textAlign: 'right' }}>{inr(inv.totalInr)}</td>
+                      <td className="tabular" style={{ fontSize: 12, textAlign: 'right' }}>{inr(inv.taxableInr)}</td>
+                      <td className="tabular" style={{ fontSize: 12, textAlign: 'right' }}>{inr(inv.taxInr)}</td>
+                      <td className="tabular" style={{ fontSize: 12, textAlign: 'right' }}>{inr(inv.totalInr)}</td>
                       <td><button type="button" className="btn btn-ghost btn-sm" onClick={() => void downloadPdf(inv.id, inv.invoiceNo)}>PDF</button></td>
                     </tr>
                   ))}
@@ -368,10 +404,8 @@ export function BillingView() {
         </section>
       )}
 
-      {s && Object.keys(s.signupsByPlan).length > 0 && (
-        <p className="muted" style={{ fontSize: 12, margin: 0 }}>
-          Plans picked at sign-up in the last 30 days: {Object.entries(s.signupsByPlan).map(([p, n]) => `${PLAN_OPTIONS.find((o) => o.value === p)?.label ?? p} ${n}`).join(' · ')}
-        </p>
+      {s && signupsByPlanText(s.signupsByPlan) && (
+        <p className="muted" style={{ fontSize: 12, margin: 0 }}>{signupsByPlanText(s.signupsByPlan)}.</p>
       )}
     </div>
   );

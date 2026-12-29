@@ -11,15 +11,29 @@ const SEVERITY: Record<CommandSeverity, { label: string; rank: number }> = {
   info: { label: 'Worth a look', rank: 2 },
 };
 
-/** Buckets with something in them first (act now → today → worth a look), keeping the server's order inside each. */
+/** Buckets that are not a to-do. Free accounts are a business number (the Overview's
+ *  "Free accounts" tile and the Free accounts page), not something to act on today. */
+export const NOT_TODO = new Set(['free_accounts']);
+
+/** Short enough for a card line: "Today 4:30 pm", "Tomorrow 11:00 am", "Yesterday", "27 Dec". */
+export function fmtWhenShort(iso: string, now = new Date()): string {
+  const full = fmtWhen(iso, now);
+  if (/^(Today|Tomorrow) /.test(full) || !/\d:\d\d/.test(full)) return full;
+  if (full.startsWith('Yesterday')) return 'Yesterday';
+  return new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', timeZone: 'Asia/Kolkata' });
+}
+
 /** "Advocate · 4 Jan", or "Advocate · free until 4 Jan" when the detail leads into the day. */
-export function itemMeta(it: { detail?: string | null; at?: string | null }): string {
-  const at = it.at ? fmtWhen(it.at) : null;
+export function itemMeta(it: { detail?: string | null; at?: string | null }, now = new Date()): string {
+  const at = it.at ? fmtWhenShort(it.at, now) : null;
   if (it.detail && at && /\buntil$/.test(it.detail)) return `${it.detail} ${at}`;
   return [it.detail, at].filter(Boolean).join(' · ');
 }
 
-export function sortBuckets(buckets: CommandBucket[]): { open: CommandBucket[]; clear: CommandBucket[] } {
+/** Buckets with something in them first (act now → today → worth a look), keeping the server's order inside each.
+ *  Buckets that are not a to-do (NOT_TODO) are left out. */
+export function sortBuckets(all: CommandBucket[]): { open: CommandBucket[]; clear: CommandBucket[] } {
+  const buckets = all.filter((b) => !NOT_TODO.has(b.key));
   const open = buckets
     .map((b, i) => ({ b, i }))
     .filter(({ b }) => (b.count > 0 || (b.extra?.count ?? 0) > 0) && !b.unavailable)
