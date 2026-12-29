@@ -28,16 +28,30 @@ declare global {
          *  (either MFA isn't enrolled or hasn't been verified yet for this
          *  token). `requireMfa` middleware reads this. */
         mfaVerifiedAt?: number;
+        /** Unix seconds of the sign-in this session started from (kept
+         *  across session renewals; session-renew caps the total age). */
+        authTime?: number;
       };
     }
   }
+}
+
+/** court-offline (2026-12-29): a code the web app reads to tell "this
+ *  session ran out" from other 401s (a wrong MFA code, a share-link password). */
+export const SESSION_EXPIRED = 'session_expired';
+
+/** The first sign-in time: `authTime` on a renewed token, else its `iat`. */
+function authTimeOf(claims: object): { authTime?: number } {
+  const c = claims as { authTime?: unknown; iat?: unknown };
+  const t = typeof c.authTime === 'number' ? c.authTime : typeof c.iat === 'number' ? c.iat : undefined;
+  return t === undefined ? {} : { authTime: t };
 }
 
 export function requireAuth(req: Request, res: Response, next: NextFunction): void {
   const header = req.header('authorization') || '';
   const [scheme, token] = header.split(' ');
   if (scheme !== 'Bearer' || !token) {
-    res.status(401).json({ error: 'Missing bearer token' });
+    res.status(401).json({ error: 'Missing bearer token', code: 'session_expired' });
     return;
   }
   try {
@@ -49,7 +63,7 @@ export function requireAuth(req: Request, res: Response, next: NextFunction): vo
     // clears its token and re-authenticates cleanly, rather than seeing
     // "Couldn't load matter" 500s across the app.
     if (env.hasDatabase && !isUuid(claims.sub)) {
-      res.status(401).json({ error: 'Invalid or expired token' });
+      res.status(401).json({ error: 'Invalid or expired token', code: 'session_expired' });
       return;
     }
     req.user = {
@@ -59,6 +73,7 @@ export function requireAuth(req: Request, res: Response, next: NextFunction): vo
       isSuperadmin: claims.isSuperadmin,
       ...(claims.actAs ? { actAs: claims.actAs } : {}),
       ...(typeof claims.mfaVerifiedAt === 'number' ? { mfaVerifiedAt: claims.mfaVerifiedAt } : {}),
+      ...authTimeOf(claims),
     };
     // The rest of the request runs as this user, so every case-linked read
     // applies the case visibility rule (services/case-access.ts).
@@ -80,7 +95,7 @@ export function requireAuth(req: Request, res: Response, next: NextFunction): vo
       runAsViewer(viewerId, next);
     }, () => runAsViewer(viewerId, next));
   } catch {
-    res.status(401).json({ error: 'Invalid or expired token' });
+    res.status(401).json({ error: 'Invalid or expired token', code: 'session_expired' });
   }
 }
 

@@ -14,7 +14,8 @@ export const AUTO_EVERY_MS = 2 * 60 * 60_000;
 
 /** Send what's waiting in the outbox (signed in, online). */
 export async function sendWaiting(): Promise<number> {
-  if (!useAuthStore.getState().token || isOffline()) return 0;
+  const { token, signInAgain } = useAuthStore.getState();
+  if (!token || signInAgain || isOffline()) return 0; // ran-out sign-in: it waits for the next one
   const store = await getStore();
   return store ? flush(store, apiClient).catch(() => 0) : 0;
 }
@@ -43,14 +44,14 @@ export const prepApi: PrepareApi = {
 const onWifi = () => (navigator as Navigator & { connection?: { type?: string } }).connection?.type !== 'cellular';
 
 export async function runPrepare(force = false): Promise<PrepStatus | null> {
-  const { token, user } = useAuthStore.getState();
+  const { token, user, signInAgain } = useAuthStore.getState();
   if (!token || !user?.id) return null;
   const store = await getStore();
   if (!store) return null;
   // Always read when cases were last saved, offline too ("Ready for court · 8:40 AM").
   const last = (await store.get<PrepStatus>(STATUS_KEY))?.value ?? null;
   usePrep.setState({ last });
-  if (isOffline() || usePrep.getState().running) return last;
+  if (isOffline() || signInAgain || usePrep.getState().running) return last;
   if (!force && !isDue(last, Date.now(), localDay())) return last;
 
   const run = async () => {
@@ -94,5 +95,8 @@ export function initAutoPrepare(): void {
   void getStore().then((st) => st && listOutbox(st).then((items) => useOutbox.setState({
     pending: items.filter((i) => i.state === 'waiting').length, failed: items.filter((i) => i.state === 'failed').length,
   })));
-  useAuthStore.subscribe((s, prev) => { if (s.token && !prev.token) void runPrepare(); });
+  // A sign-in (first, or again after one ran out): send what waited, then save cases.
+  useAuthStore.subscribe((s, prev) => {
+    if (s.token && !s.signInAgain && (!prev.token || prev.signInAgain)) void runPrepare(true);
+  });
 }

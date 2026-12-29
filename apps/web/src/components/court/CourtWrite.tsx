@@ -6,6 +6,8 @@ import { getStore, localDay } from '@/lib/court/store';
 import { sendWaiting } from '@/lib/court/auto-prepare';
 import { discard, enqueue, listOutbox, resolveClash, retry, type OutboxItem, type OutboxOp } from '@/lib/court/outbox';
 import { addAiRequest } from '@/lib/court/ai-requests';
+import { HandwritingPad } from '@/components/HandwritingPad';
+import { pictureName } from '@/lib/handwriting';
 
 // court-mode-outbox: write in court with no signal. Everything is kept on the
 // phone and sent by itself when the signal is back.
@@ -59,6 +61,7 @@ export function CourtWrite({ caseId, caseTitle, court, hearings = [] }: {
   const [form, setForm] = useState<Form>(null);
   const [compare, setCompare] = useState<OutboxItem | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [pad, setPad] = useState(false);
   const [f, setF] = useState({ date: '', time: '10:30', purpose: 'Hearing', text: '', title: '', at: '' });
   const set = (k: keyof typeof f) => (e: { target: { value: string } }) => setF({ ...f, [k]: e.target.value });
   const refresh = () => qc.invalidateQueries({ queryKey: ['court'] });
@@ -121,6 +124,41 @@ export function CourtWrite({ caseId, caseTitle, court, hearings = [] }: {
     }
   };
 
+  // handwritten-notes: pages written in court are kept as pictures (offline OK)
+  // and filed in the case documents when the signal is back.
+  const savePictures = async (pictures: Blob[]) => {
+    const st = await storeOrThrow();
+    const now = new Date();
+    // All pictures are put on the phone first; if one can't be (phone full),
+    // none is queued, so trying again never files a page twice (review 2026-12-29).
+    const ids = pictures.map((_, i) => `pending-file:${caseId}:${now.getTime()}-${i}`);
+    const put: string[] = [];
+    try {
+      for (const [i, b] of pictures.entries()) {
+        await st.putBlob({ id: ids[i]!, caseIds: [], mime: b.type || 'image/png' }, new Uint8Array(await b.arrayBuffer()));
+        put.push(ids[i]!);
+      }
+    } catch (err) {
+      await st.removeBlobs(put).catch(() => undefined);
+      throw err;
+    }
+    let queued = 0;
+    try {
+      for (const [i, b] of pictures.entries()) {
+        const mime = b.type || 'image/png';
+        await write({ kind: 'file', caseId, caseTitle, name: pictureName(now, i, pictures.length, mime), mime, size: b.size, blobId: ids[i]! });
+        queued += 1;
+      }
+    } finally {
+      if (queued < ids.length) await st.removeBlobs(ids.slice(queued)).catch(() => undefined); // never left behind unqueued
+      await refresh();
+    }
+  };
+  const saveReadNote = async (text: string) => {
+    setError(null);
+    try { await write({ kind: 'note', caseId, body: text }); await refresh(); } catch (err) { setError((err as Error).message); }
+  };
+
   const act = async (fn: (st: Awaited<ReturnType<typeof storeOrThrow>>) => Promise<void>) => {
     await fn(await storeOrThrow());
     void sendWaiting();
@@ -136,6 +174,8 @@ export function CourtWrite({ caseId, caseTitle, court, hearings = [] }: {
       <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
         <button type="button" className="btn btn-sm" onClick={() => { setError(null); setForm('next-date'); }}>Next date</button>
         <button type="button" className="btn btn-sm" onClick={() => { setError(null); setForm('note'); }}>Note</button>
+        <button type="button" className="btn btn-sm" onClick={() => { setError(null); setPad(true); }}
+          title="Write with the Apple Pencil, a stylus or your finger. Works without signal.">Write by hand</button>
         <button type="button" className="btn btn-sm" onClick={() => { setError(null); setForm('reminder'); }}>Reminder</button>
         <button type="button" className="btn btn-sm" onClick={() => { setError(null); setForm('ai'); }}>Ask AI later</button>
         <label className="btn btn-sm" style={{ cursor: 'pointer' }}>
@@ -144,6 +184,15 @@ export function CourtWrite({ caseId, caseTitle, court, hearings = [] }: {
         </label>
       </div>
       {error && !form && <p className="body-sm" role="alert" style={{ marginTop: 8 }}>{error}</p>}
+      <HandwritingPad
+        open={pad}
+        onClose={() => setPad(false)}
+        title="Write by hand"
+        hint={caseTitle}
+        onSavePictures={savePictures}
+        onText={(t) => void saveReadNote(t)}
+        useLabel="Save as case note"
+      />
 
       {(items.data?.length ?? 0) > 0 && (
         <ul className="col" style={{ gap: 6, margin: '12px 0 0', padding: 0, listStyle: 'none' }}>

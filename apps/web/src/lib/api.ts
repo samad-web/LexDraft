@@ -27,7 +27,7 @@ export const apiClient = axios.create({
 });
 
 // AI calls change the credit balance: refresh the meter after each one.
-const AI_PATHS = /\/(drafting|research|matter-chat|matter-intel|mock-arguments|reviews?|diary-assistant|title-reports|firm-formats|credits)\b/;
+const AI_PATHS = /\/(drafting|handwriting|research|matter-chat|matter-intel|mock-arguments|reviews?|diary-assistant|title-reports|firm-formats|credits)\b/;
 
 // court-mode-connectivity: a read still waiting after 5 s means the signal is
 // lagging, so check the connection (AI calls are slow by nature: never counted).
@@ -77,11 +77,32 @@ apiClient.interceptors.response.use(
     ]);
 
     if (status === 401) {
-      useAuthStore.getState().clear();
-      // phase3: an account the firm turned off says so on the sign-in page.
-      if (code === 'account_inactive' && typeof window !== 'undefined' && !window.location.pathname.startsWith('/auth')) {
-        window.location.assign('/auth?reason=account_inactive');
+      const auth = useAuthStore.getState();
+      const sentWith = String(err.config?.headers?.Authorization ?? '').replace(/^Bearer /, '');
+      // A late answer to a call made with an older token (before a new sign-in
+      // or a renewal) says nothing about the session now: ignore it.
+      const current = !!sentWith && sentWith === auth.token;
+      if (current && code === 'account_inactive') {
+        // An account the firm turned off deletes everything on the phone,
+        // and the sign-in page says why.
+        auth.clear();
+        if (typeof window !== 'undefined' && !window.location.pathname.startsWith('/auth')) {
+          window.location.assign('/auth?reason=account_inactive');
+        }
+      } else if (current && code === 'session_expired') {
+        const u = auth.user;
+        if (u && auth.token && !auth.actAs && !u.isSuperadmin && !u.needsTermsAcceptance && !u.needsOnboarding) {
+          // court-offline (owner 2026-12-29): a sign-in that ran out does not
+          // sign the advocate out. Saved cases and offline work stay; DifAi
+          // asks to sign in again.
+          auth.markSignInAgain();
+        } else {
+          // Admin console, impersonation, or set-up screens: sign in afresh.
+          auth.clear('expired');
+        }
       }
+      // Any other 401 (a wrong MFA code, a share-link password) is the
+      // caller's to show; the session is fine.
     } else if (status === 402 && code === 'seat_cap_exceeded') {
       // Seat cap reached on an invite/accept. Surface an upgrade prompt
       // modal; do NOT log the user out. The current session is still valid.
@@ -94,7 +115,7 @@ apiClient.interceptors.response.use(
     } else if (status === 402 && INACTIVE_PLAN_CODES.has(code)) {
       // Plan inactive (cancelled / past due / past renews_at). Forced logout
       // with a reason on the next URL so the login page can show a banner.
-      useAuthStore.getState().clear();
+      useAuthStore.getState().clear('expired');
       if (typeof window !== 'undefined' && !window.location.pathname.startsWith('/auth')) {
         window.location.assign(`/auth?reason=${encodeURIComponent(code || 'plan_inactive')}`);
       }

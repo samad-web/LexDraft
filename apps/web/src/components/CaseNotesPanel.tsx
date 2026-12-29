@@ -14,6 +14,7 @@ import { useUIStore } from '@/store/ui';
 import { useDictation } from '@/hooks/useDictation';
 import { Modal, Field } from './Modal';
 import { useConfirm } from './ConfirmDialog';
+import { HandwritingButton } from './HandwritingPad';
 import { DictateButton } from './DictateButton';
 
 // =============================================================================
@@ -179,6 +180,7 @@ function NoteRow({ note, isLast, caseId }: NoteRowProps) {
                   label="Voice note"
                   onTranscript={(t) => setDraftBody((prev) => (prev.trim() ? `${prev.trimEnd()} ${t}` : t))}
                 />
+                <HandwritingButton onText={(t) => setDraftBody((prev) => (prev.trim() ? `${prev.trimEnd()}\n\n${t}` : t))} useLabel="Add to note" />
               </div>
               <textarea
                 className="input"

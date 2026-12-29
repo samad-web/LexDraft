@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Capacitor } from '@capacitor/core';
+import { noteWork } from '@/lib/work-guard';
 
 // Minimal Web Speech API surface — progressive enhancement. Browsers that lack
 // it report `supported: false` and the hook no-ops.
@@ -192,7 +193,9 @@ export function useDictation(lang = 'en-IN'): Dictation {
   }, []);
 
   const start = useCallback(
-    (onResult: (text: string) => void) => {
+    (onResultIn: (text: string) => void) => {
+      // Dictated text is work in progress: DifAi won't switch pages by itself (court-offline).
+      const onResult = (text: string) => { noteWork(); onResultIn(text); };
       if (native) {
         stop();
         wantRef.current = true;
