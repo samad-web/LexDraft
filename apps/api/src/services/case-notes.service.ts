@@ -97,7 +97,7 @@ export interface NoteAccessCtx {
 }
 
 export interface CreateTypedNoteInput {
-  /** my-notes (0170): left out = a note that is not on a case yet (always private). */
+  /** my-notes (0171): left out = a note that is not on a case yet (always private). */
   caseId?: string | undefined;
   title?: string | undefined;
   body: string;
@@ -131,7 +131,7 @@ export interface MyNotesQuery {
   limit?: number | undefined;
 }
 
-/** A note with no case is only ever private (0170 check). */
+/** A note with no case is only ever private (0171 check). */
 function visibilityFor(caseId: string | null | undefined, wanted: CaseNoteVisibility | undefined): CaseNoteVisibility {
   return caseId ? wanted ?? 'shared' : 'private';
 }

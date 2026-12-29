@@ -1,5 +1,5 @@
 -- =============================================================================
--- 0170_my_notes.sql  (my-notes, 2026-12-29)
+-- 0171_my_notes.sql  (my-notes, 2026-12-29)
 -- =============================================================================
 -- "My notes": an advocate can write a note before knowing which case it
 -- belongs to (in court, on the phone, on an iPad with the Pencil) and add it

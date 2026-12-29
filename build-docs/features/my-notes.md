@@ -7,7 +7,7 @@ It should work on an iPad (Apple Pencil), a phone (Galaxy S25 Ultra with the
 S Pen, or a finger) and a computer.
 
 Status: BUILT on branch feat/my-notes-20261229, NOT deployed. It needs
-migration 0170, so it goes out with deploy-api-migrate and only after the
+migration 0171, so it goes out with deploy-api-migrate and only after the
 owner says yes (after the 2026-12-30 demo).
 
 ## What the advocate can do
@@ -53,7 +53,7 @@ owner says yes (after the 2026-12-30 demo).
   signing in on the same device never sees them, even before the background
   clear-out has run.
 
-## Server (migration 0170)
+## Server (migration 0171)
 
 - `case_notes.case_id` can be null.
 - Check constraint `case_notes_loose_private`: a note with no case must be

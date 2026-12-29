@@ -570,7 +570,7 @@ export type CaseNoteExtractionStatus = 'pending' | 'ok' | 'failed';
 
 export interface CaseNote {
   id: ID;
-  /** my-notes (0170): null = not on a case yet (then always private). */
+  /** my-notes (0171): null = not on a case yet (then always private). */
   caseId: ID | null;
   /** The case's title, sent by GET /case-notes/mine. */
   caseTitle?: string;

@@ -26,7 +26,7 @@ const ListQuery = z.object({
   caseId: z.string().uuid(),
 });
 
-// my-notes (0170): caseId is optional on create/upload. Left out, the note
+// my-notes (0171): caseId is optional on create/upload. Left out, the note
 // is "not on a case yet" and only its author sees it.
 const MyNotesQuery = z.object({
   filter: z.enum(['all', 'loose', 'on-case']).optional(),
