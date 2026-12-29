@@ -3,6 +3,8 @@ import { Icon } from '@lexdraft/ui';
 import { AdminSidebar } from './AdminSidebar';
 import { useUIStore } from '@/store/ui';
 import { adminLabelFor } from './nav';
+import { MfaPromptBanner } from '@/components/MfaPromptBanner';
+import { MfaGateDialog } from '@/components/MfaGateDialog';
 
 export function AdminShell() {
   const location = useLocation();
@@ -12,6 +14,9 @@ export function AdminShell() {
     <div className="app">
       <AdminSidebar />
       <div className="main">
+        {/* Two-step login for admins (review item 18). */}
+        <MfaPromptBanner />
+        <MfaGateDialog />
         <header className="admin-header">
           <button
             type="button"

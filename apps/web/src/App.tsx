@@ -100,6 +100,7 @@ const GuestCaseDetailView = lazy(() => import('@/views/GuestCaseDetailView').the
 const PracticeAnalyticsView = lazy(() => import('@/views/PracticeAnalyticsView').then((m) => ({ default: m.PracticeAnalyticsView })));
 const EngagementTemplatesView = lazy(() => import('@/views/EngagementTemplatesView').then((m) => ({ default: m.EngagementTemplatesView })));
 import { MfaPromptBanner } from '@/components/MfaPromptBanner';
+import { MfaGateDialog } from '@/components/MfaGateDialog';
 import { FinishProfileBanner } from '@/components/FinishProfileBanner';
 import { DeletionScheduledBanner } from '@/components/DeletionScheduledBanner';
 import { TrialBanner } from '@/components/TrialBanner';
@@ -376,6 +377,7 @@ export function App() {
           <NotifyPrompt variant="banner" />
           <CreditsLowBanner />
           <MfaPromptBanner />
+          <MfaGateDialog />
           <FinishProfileBanner enabled={!actAs && !isAdminRoute} />
           <Topbar />
           <main className="content" id="main-content" tabIndex={-1} key={location.pathname}>

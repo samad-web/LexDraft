@@ -1,14 +1,17 @@
 import { useState, type FormEvent } from 'react';
 import { useAdminSignIn } from '@/hooks/useAuth';
 import { isMfaChallenge } from '@/lib/auth-types';
+import { MfaChallengeStep } from '@/components/MfaChallengeStep';
 
 // Superadmin console sign-in, shown at /admin when signed out. Username +
 // password only (no Google); the api refuses anyone who isn't a superadmin.
+// With two-step login set up, the code from the authenticator app comes next.
 export function AdminLoginView() {
   const signIn = useAdminSignIn();
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [problem, setProblem] = useState<string | null>(null);
+  const [challenge, setChallenge] = useState<{ challengeId: string; expiresAt: string } | null>(null);
 
   const onSubmit = (e: FormEvent) => {
     e.preventDefault();
@@ -17,12 +20,29 @@ export function AdminLoginView() {
       { username: username.trim(), password },
       {
         onSuccess: (r) => {
-          if (isMfaChallenge(r)) setProblem('This account uses two-factor authentication. Sign in from the main sign-in page.');
+          if (isMfaChallenge(r)) setChallenge({ challengeId: r.challengeId, expiresAt: r.expiresAt });
         },
         onError: (err) => setProblem(err.message || 'Invalid username or password'),
       },
     );
   };
+
+  if (challenge) {
+    // The hook inside MfaChallengeStep starts the session; the app then
+    // renders the console because the address is still /admin.
+    return (
+      <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16, background: 'var(--bg-base)' }}>
+        <div className="card" style={{ width: 380, maxWidth: '100%', padding: 28 }}>
+          <MfaChallengeStep
+            challengeId={challenge.challengeId}
+            expiresAt={challenge.expiresAt}
+            onSuccess={() => setChallenge(null)}
+            onCancel={() => { setChallenge(null); setPassword(''); }}
+          />
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16, background: 'var(--bg-base)' }}>

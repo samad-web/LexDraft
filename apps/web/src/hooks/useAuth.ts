@@ -9,6 +9,14 @@ import { isMfaChallenge, type SignInResult } from '@/lib/auth-types';
 import { useOutbox } from '@/lib/court/outbox';
 import { useConfirmOrNative } from '@/components/ConfirmDialog';
 
+/** After a sign-in: the two-step login banner for admins who have not set
+ *  it up, and straight to set-up once their 14 days are over. */
+function applyMfaFlags(r: { mustEnrollMfa?: boolean; mfaSetupRequired?: boolean }) {
+  const ui = useUIStore.getState();
+  ui.setForceMfaEnrollment(!!r.mustEnrollMfa);
+  ui.setMfaGate(r.mfaSetupRequired ? 'setup' : null);
+}
+
 /**
  * Auth mutations always wipe the React Query cache before swapping the session.
  *
@@ -19,7 +27,6 @@ import { useConfirmOrNative } from '@/components/ConfirmDialog';
  */
 export function useSignIn() {
   const setSession = useAuthStore((s) => s.setSession);
-  const setForceMfaEnrollment = useUIStore((s) => s.setForceMfaEnrollment);
   const qc = useQueryClient();
   return useMutation<SignInResult, Error, SignInRequest>({
     mutationFn: (body) => api.post<SignInResult>('/auth/sign-in', body),
@@ -34,15 +41,9 @@ export function useSignIn() {
       qc.clear();
       setSession(r.user, r.token);
 
-      // Role mandates MFA but the user has no factor on file. Flip the UI
-      // flag so the MfaPromptBanner stays mounted and the user is nudged
-      // into enrolment on first action.
-      if (r.mustEnrollMfa) {
-        setForceMfaEnrollment(true);
-      } else {
-        // Belt-and-braces: clear any stale flag from a prior session.
-        setForceMfaEnrollment(false);
-      }
+      // Admin without two-step login: the banner (and set-up once the 14
+      // days are over). Clears any stale flag from a prior session too.
+      applyMfaFlags(r);
     },
   });
 }
@@ -50,7 +51,6 @@ export function useSignIn() {
 /** Superadmin console sign-in (/admin): username + password, no Google. */
 export function useAdminSignIn() {
   const setSession = useAuthStore((s) => s.setSession);
-  const setForceMfaEnrollment = useUIStore((s) => s.setForceMfaEnrollment);
   const qc = useQueryClient();
   return useMutation<SignInResult, Error, { username: string; password: string }>({
     mutationFn: (body) => api.post<SignInResult>('/auth/admin/sign-in', body),
@@ -58,7 +58,7 @@ export function useAdminSignIn() {
       if (isMfaChallenge(r)) return;
       qc.clear();
       setSession(r.user, r.token);
-      setForceMfaEnrollment(!!r.mustEnrollMfa);
+      applyMfaFlags(r);
     },
   });
 }
@@ -94,7 +94,6 @@ export function isGoogleSignupRequired(r: GoogleSignInResult): r is GoogleSignup
  *  New Google account: no session; the caller runs the WhatsApp step. */
 export function useGoogleSignIn() {
   const setSession = useAuthStore((s) => s.setSession);
-  const setForceMfaEnrollment = useUIStore((s) => s.setForceMfaEnrollment);
   const qc = useQueryClient();
   return useMutation<GoogleSignInResult, Error, { credential: string; intent?: 'signin' | 'signup' }>({
     mutationFn: (body) => api.post<GoogleSignInResult>('/auth/google', body),
@@ -102,7 +101,7 @@ export function useGoogleSignIn() {
       if (isGoogleSignupRequired(r) || isMfaChallenge(r)) return;
       qc.clear();
       setSession(r.user, r.token);
-      setForceMfaEnrollment(!!r.mustEnrollMfa);
+      applyMfaFlags(r);
     },
   });
 }
@@ -119,13 +118,12 @@ export function useGoogleSignupCheck() {
 /** Starts the session for a sign-in result obtained by useGoogleSignupCheck. */
 export function useApplySignIn() {
   const setSession = useAuthStore((s) => s.setSession);
-  const setForceMfaEnrollment = useUIStore((s) => s.setForceMfaEnrollment);
   const qc = useQueryClient();
   return (r: SignInResult) => {
     if (isMfaChallenge(r)) return;
     qc.clear();
     setSession(r.user, r.token);
-    setForceMfaEnrollment(!!r.mustEnrollMfa);
+    applyMfaFlags(r);
   };
 }
 
@@ -258,6 +256,7 @@ export function useSignOut() {
     clear();
     // The mfa-must-enrol nag is a property of the session, not the device.
     setForceMfaEnrollment(false);
+    useUIStore.getState().setMfaGate(null);
   };
 }
 

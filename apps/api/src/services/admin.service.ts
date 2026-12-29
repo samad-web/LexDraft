@@ -131,6 +131,8 @@ interface FlagRow {
 
 interface UserRow {
   id: string;
+  /** listUsers only. */
+  mfa_enrolled?: boolean;
   name: string;
   email: string;
   role: string;
@@ -608,7 +610,8 @@ export const adminService = {
              f.renews_at, f.billing_cycle, f.selected_plan,
              u.id_document_type, u.id_document_number, (u.id_document_key is not null) as has_id_document,
              u.bar_council, u.bar_verification_status,
-             u.gstin, u.address_line, u.pincode
+             u.gstin, u.address_line, u.pincode,
+             (u.totp_secret is not null) as mfa_enrolled
       from users u
       left join firms f on f.id = u.firm_id
       where (${filter.firmId ?? null}::uuid is null or u.firm_id = ${filter.firmId ?? null}::uuid)
@@ -627,6 +630,7 @@ export const adminService = {
       ...rowToUserSummary(r),
       storageBytes: r.firm_id ? storage.get(r.firm_id) ?? 0 : 0,
       storageLimitBytes: r.free_plan ? FREE_STORAGE_LIMIT_BYTES : null,
+      mfaEnrolled: r.mfa_enrolled === true,
     }));
   },
 

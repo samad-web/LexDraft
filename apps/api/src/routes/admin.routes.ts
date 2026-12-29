@@ -21,6 +21,7 @@ import { composeOutcomesService } from '../services/compose-outcomes.service';
 import { templatesService } from '../services/templates.service';
 import { impersonationService } from '../services/impersonation.service';
 import { auditService } from '../services/audit.service';
+import { mfaService } from '../services/mfa.service';
 import { creditService } from '../services/credit.service';
 import { analyticsRefreshService } from '../services/analytics-refresh.service';
 import { demoRequestsService, DEMO_STATUSES } from '../services/demo-requests.service';
@@ -463,6 +464,15 @@ adminRouter.delete('/users/:id', async (req, res, next) => {
 adminRouter.post('/users/:id/reset-password', async (req, res, next) => {
   try {
     res.json(await adminService.resetUserPassword(req.params.id!, actor(req)));
+  } catch (err) { next(err); }
+});
+
+// Two-step login recovery (review item 18): the user lost their phone and
+// backup codes. Clears it and restarts their 14 days; audit-logged.
+adminRouter.post('/users/:id/mfa/reset', async (req, res, next) => {
+  try {
+    const out = await mfaService.resetForUser(req.params.id!, actor(req), 'admin_console');
+    res.json({ ok: true, wasEnrolled: out.wasEnrolled });
   } catch (err) { next(err); }
 });
 
