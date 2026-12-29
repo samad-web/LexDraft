@@ -19,6 +19,7 @@ import { KeyboardShortcuts } from '@/components/KeyboardShortcuts';
 import { OfflineBanner } from '@/components/OfflineBanner';
 import { UpdateReadyBanner } from '@/components/UpdateReadyBanner';
 import { OfflineGate } from '@/components/OfflineGate';
+import { SharedDraftRoute } from '@/components/SharedDraftRoute';
 import { AiRequestsBar } from '@/components/court/AiRequests';
 import { SuperadminBanner } from '@/components/shell/SuperadminBanner';
 import { CapExceededModal } from '@/components/CapExceededModal';
@@ -386,7 +387,7 @@ export function App() {
               <Route path="/app/dashboard" element={<DashboardView onNav={(v) => navigate(`/app/${v}`)} />} />
               <Route path="/app/cases" element={<CasesListView onOpen={(c) => navigate(`/app/cases/${c.id}`)} />} />
               <Route path="/app/cases/:id" element={<CaseDetailView />} />
-              <Route path="/app/draft" element={<DraftingView />} />
+              <Route path="/app/draft" element={<SharedDraftRoute><DraftingView /></SharedDraftRoute>} />
               <Route path="/app/review/:id" element={<ReviewView />} />
               <Route path="/app/review" element={<ContractReviewView />} />
               <Route path="/app/review-queue" element={<ReviewQueueView />} />

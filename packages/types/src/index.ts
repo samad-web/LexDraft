@@ -131,8 +131,11 @@ export interface DocumentRecord {
   /** Distinguishes uploaded physical documents from in-app drafts so the
    *  viewer can pick the right preview path. Optional for backwards-compat. */
   kind?: 'document' | 'draft';
-  /** An edited Word copy of the viewer's own imported draft: Edit opens this draft. */
+  /** An edited Word copy of an imported draft: Edit opens this draft. */
   draftId?: ID;
+  /** The draft behind this row (a `kind: 'draft'` row, or `draftId`) is a
+   *  teammate's, read-only to the viewer: open it, or "Make a copy". */
+  draftReadOnly?: boolean;
   /** review-copy: this PDF is a saved review; "Open review" opens it. */
   reviewId?: ID;
   /** True when an uploaded file is attached. Set by the list endpoint so the
@@ -387,7 +390,9 @@ export interface SearchResults {
   cases: Array<{ id: ID; title: string; cnr: string; court: string; client: string; matchedParty?: string }>;
   clients: Array<{ id: ID; name: string; type: string }>;
   leads: Array<{ id: ID; name: string; stage: string }>;
-  drafts: Array<{ id: ID; title: string; docType: string }>;
+  /** The viewer's own drafts and those filed to cases they can see.
+   *  `readOnly`: a teammate's (open from its case, `caseId`). */
+  drafts: Array<{ id: ID; title: string; docType: string; readOnly?: boolean; caseId?: ID | null }>;
   documents: Array<{ id: ID; name: string; caseId: ID | null; caseLabel: string }>;
 }
 
@@ -997,6 +1002,18 @@ export interface SavedDraft {
   editedDocumentId?: string | null;
   createdAt: string;
   updatedAt: string;
+  /** Who wrote it (review item 11: a draft filed to a case is visible to the
+   *  people who can see the case). Null when the author left. */
+  authorId?: string | null;
+  authorName?: string | null;
+  /** The viewer is its author. */
+  mine?: boolean;
+  /** The viewer may edit, rename, delete or re-file it (its author, or a firm
+   *  admin who can see its case). False = read-only: "Make a copy" to change it. */
+  canEdit?: boolean;
+  /** Its Word copy in Documents (the file saved with a case-linked draft, or an
+   *  imported draft's edited copy), for "Download Word copy". */
+  wordDocumentId?: string | null;
 }
 
 export interface SaveDraftRequest {

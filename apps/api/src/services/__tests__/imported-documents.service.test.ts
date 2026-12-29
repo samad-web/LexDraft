@@ -49,6 +49,10 @@ vi.mock('../documents.service', () => ({
 vi.mock('../drafts.service', () => ({
   draftsService: {
     get: vi.fn(async (id: string) => drafts.get(id) ?? null),
+    access: vi.fn(async (id: string) => {
+      const d = drafts.get(id);
+      return !d ? 'none' : d.canEdit === false ? 'read' : 'edit';
+    }),
     create: vi.fn(async (req: Partial<SavedDraft>) => {
       const d = { ...req, id: `draft-${++n}`, editedDocumentId: null, sourceDocumentId: req.sourceDocumentId ?? null } as SavedDraft;
       drafts.set(d.id, d);
@@ -296,5 +300,24 @@ describe('moveToMatter ("Add to a case")', () => {
     const d = savedDraft({ matter: 'Case A', sourceDocumentId: 'orig' });
     await svc.moveToMatter(d.id, 'Case B', ctx);
     expect(docs.get('orig')!.case).toBe('Case A');
+  });
+});
+
+describe("review item 11: a teammate's draft filed to a shared case is read-only", () => {
+  it('saving its edited file or moving it is refused (403); nothing changes', async () => {
+    docs.set('edited', { id: 'edited', name: 'e', type: 't', case: 'Ravi v. State', updated: '', fileName: 'r.docx', body: DOCX });
+    const d = savedDraft({ sourceDocumentId: 'orig', editedDocumentId: 'edited', canEdit: false, mine: false });
+    expect(await code(svc.saveEditedFile(d.id, ['x'], ctx))).toBe('draft_read_only');
+    expect(await code(svc.moveToMatter(d.id, 'Kumar v. State', ctx))).toBe('draft_read_only');
+    expect(drafts.get(d.id)!.matter).toBe('Ravi v. State');
+    expect(await code(svc.moveToMatter('nope', 'Kumar v. State', ctx))).toBe('draft_not_found');
+  });
+
+  it('"Make a copy" with no case named copies it into the same case, as the caller\'s own', async () => {
+    const d = savedDraft({ canEdit: false, mine: false });
+    const copy = await svc.copyToMatter(d.id, undefined, ctx);
+    expect(copy.id).not.toBe(d.id);
+    expect(copy.matter).toBe('Ravi v. State');
+    expect(vi.mocked(draftsService.create).mock.calls.at(-1)![1]).toEqual({ userId: ctx.userId });
   });
 });

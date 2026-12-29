@@ -87,6 +87,11 @@ export function DocumentsView() {
   const showToast = useUIStore((s) => s.showToast);
 
   const handleEdit = (d: DocumentRecord) => {
+    if (d.draftReadOnly) {
+      // review item 11: a teammate's draft opens read-only ("Make a copy" there).
+      setViewing(d);
+      return;
+    }
     if (d.draftId) {
       // an imported document's edited Word copy: edit its draft
       navigate('/app/draft', { state: { draftId: d.draftId } });
@@ -397,7 +402,7 @@ export function DocumentsView() {
                                 className="btn btn-sm btn-ghost"
                                 onClick={() => handleEdit(d)}
                                 disabled={!docId}
-                                title={d.kind === 'draft' || d.draftId ? 'Edit draft' : 'Edit metadata'}
+                                title={d.draftReadOnly ? "A teammate's draft: open it to read or make a copy" : d.kind === 'draft' || d.draftId ? 'Edit draft' : 'Edit metadata'}
                                 aria-label={`Edit ${d.name}`}
                               >
                                 <Icon name="edit" size={13} />
@@ -406,8 +411,8 @@ export function DocumentsView() {
                                 type="button"
                                 className="btn btn-sm btn-ghost"
                                 onClick={() => handleDelete(d)}
-                                disabled={!docId || deleteDocument.isPending || deleteDraft.isPending}
-                                title="Delete"
+                                disabled={!docId || !!d.draftReadOnly || deleteDocument.isPending || deleteDraft.isPending}
+                                title={d.draftReadOnly ? "Only its author or a firm admin can delete this draft" : 'Delete'}
                                 aria-label={`Delete ${d.name}`}
                               >
                                 <Icon name="trash" size={13} />
