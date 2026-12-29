@@ -67,10 +67,10 @@ export function SanhitaView() {
       <div className="ai-note" role="note">
         <Icon name="flag" size={14} />
         <span>
-          <strong>Check before you rely on it.</strong> These mappings are drawn from the new
-          Sanhitas and public commentary on them. Entries marked
-          <em> &ldquo;UNVERIFIED&rdquo;</em> still need counsel review. Confirm any mapping against
-          the bare Act before using it in a filing or in advice.
+          <strong>Check every mapping before you rely on it.</strong> These mappings are a research
+          aid compiled from public commentary on the new Sanhitas, and entries marked
+          <em> &ldquo;UNVERIFIED&rdquo;</em> have not yet had counsel review. Confirm any mapping
+          against the bare Act before using it in a filing, advice or argument.
         </span>
       </div>
 

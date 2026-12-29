@@ -10,11 +10,13 @@ describe('firm dashboard query is asked for only when it can be shown', () => {
   it('the hook takes an enabled flag', () => {
     expect(read('hooks/useFirmDashboard.ts')).toMatch(/export function useFirmDashboard\(enabled = true\)[\s\S]*enabled,/);
   });
-  it('Home KPIs ask only in the firm view and with the right', () => {
-    expect(read('components/dashboard/DashboardKpis.tsx')).toMatch(/useFirmDashboard\(scope === 'firm' && canFirmDashboard\)/);
+  it('Home KPIs ask only in the firm view', () => {
+    expect(read('components/dashboard/DashboardKpis.tsx')).toMatch(/useFirmDashboard\(scope === 'firm'\)/);
   });
-  it('team workload asks only with the right', () => {
-    expect(read('views/AdvocateDashboardView.tsx')).toMatch(/useFirmDashboard\(useCan\('firm\.dashboard\.view'\)\)/);
+  it('the firm view is the firm.dashboard.view check (useCan or the server\'s canSeeFirm), and team workload renders only there', () => {
+    const v = read('views/AdvocateDashboardView.tsx');
+    expect(v).toMatch(/const canFirm = useCan\('firm\.dashboard\.view'\) \|\| !!data\?\.canSeeFirm;/);
+    expect(v).toMatch(/\{scope === 'firm' && <TeamWorkload/);
   });
   it('no other caller asks unconditionally on Home', () => {
     const kpis = read('components/dashboard/DashboardKpis.tsx');

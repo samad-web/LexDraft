@@ -149,6 +149,12 @@ html.ios-app.kb-open .modal-overlay {
 html.ios-app.kb-open .modal-shell {
   max-height: calc(var(--vv-height, 100vh) - var(--safe-top) - 8px);
 }
+/* Wider than a phone (landscape, iPad) the overlay keeps its 16px padding. */
+@media (min-width: 641px) {
+  html.ios-app.kb-open .modal-shell {
+    max-height: calc(var(--vv-height, 100vh) - var(--safe-top) - 40px);
+  }
+}
 /* Terms / Privacy / Refunds open outside the app frame: start below the clock. */
 html.ios-app .legal-page { padding-top: var(--safe-top); }
 /* Search panel: no keyboard-key hints on a touch screen. */

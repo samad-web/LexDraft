@@ -62,13 +62,19 @@ export function initIosChrome(): void {
   // Keyboard: hide the tab bar while typing (html.kb-open, globals.css).
   const vv = window.visualViewport;
   if (vv) {
+    let lastTop = '';
+    let lastHeight = '';
     const track = () => {
       const open = isKeyboardOpen(window.innerHeight, vv.height, editableFocused());
       root.classList.toggle('kb-open', open);
       // The visible area above the keyboard, so a sheet can sit inside it
       // (ios-app.css, html.ios-app.kb-open .modal-overlay).
-      root.style.setProperty('--vv-top', `${Math.round(vv.offsetTop)}px`);
-      root.style.setProperty('--vv-height', `${Math.round(vv.height)}px`);
+      // Written only when they change: visual-viewport scroll events fire
+      // continuously while scrolling with the keyboard up.
+      const top = `${Math.round(vv.offsetTop)}px`;
+      const height = `${Math.round(vv.height)}px`;
+      if (top !== lastTop) { lastTop = top; root.style.setProperty('--vv-top', top); }
+      if (height !== lastHeight) { lastHeight = height; root.style.setProperty('--vv-height', height); }
     };
     vv.addEventListener('resize', track);
     vv.addEventListener('scroll', track);
