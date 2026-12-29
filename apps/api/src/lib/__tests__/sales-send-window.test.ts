@@ -10,11 +10,14 @@ const ist = (date: string, h: number, m = 0) => new Date(Date.parse(`${date}T00:
 const H = 3_600_000;
 
 describe('send windows', () => {
-  it('instant: 07:30-23:30 every day, the end is exclusive', () => {
+  it('instant: 07:30-21:00 every day (no marketing late at night), the end is exclusive', () => {
     expect(nextAllowed('instant', ist('2027-01-03', 12))).toEqual(ist('2027-01-03', 12)); // a Sunday is fine
     expect(nextAllowed('instant', ist('2027-01-04', 6))).toEqual(ist('2027-01-04', 7, 30));
-    expect(nextAllowed('instant', ist('2027-01-04', 23, 30))).toEqual(ist('2027-01-05', 7, 30));
-    expect(nextAllowed('instant', ist('2027-01-04', 23, 29))).toEqual(ist('2027-01-04', 23, 29));
+    expect(nextAllowed('instant', ist('2027-01-04', 21))).toEqual(ist('2027-01-05', 7, 30));
+    expect(nextAllowed('instant', ist('2027-01-04', 23))).toEqual(ist('2027-01-05', 7, 30));
+    expect(nextAllowed('instant', ist('2027-01-04', 20, 59))).toEqual(ist('2027-01-04', 20, 59));
+    // A Sunday 22:00 (an admin marking a demo done late) waits for Monday morning.
+    expect(nextAllowed('instant', ist('2027-01-03', 22))).toEqual(ist('2027-01-04', 7, 30));
     expect(inWindow('instant', ist('2027-01-04', 7, 30))).toBe(true);
   });
 

@@ -1,7 +1,8 @@
 /**
  * When a flow message may go out (whatsapp-nurture-v2.md), in IST. Pure.
  *
- *   instant  07:30-23:30 every day: the answer to something the lead just did
+ *   instant  07:30-21:00 every day: the answer to something the lead just did
+ *            (one 21:00 end for marketing and utility: no marketing late at night)
  *   evening  19:00-20:45 Monday to Saturday: scheduled marketing, after court;
  *            never on a skip date (platform_settings 'sales_skip_dates')
  *   utility  09:00-21:00 every day: their demo, their payment
@@ -17,7 +18,7 @@ const DAY_MS = 86_400_000;
 interface WindowDef { from: number; to: number; days: readonly number[]; skipDates: boolean }
 /** Minutes after IST midnight; days are 0 = Sunday ... 6 = Saturday. */
 export const WINDOWS: Record<SendWindow, WindowDef> = {
-  instant: { from: 7 * 60 + 30, to: 23 * 60 + 30, days: [0, 1, 2, 3, 4, 5, 6], skipDates: false },
+  instant: { from: 7 * 60 + 30, to: 21 * 60, days: [0, 1, 2, 3, 4, 5, 6], skipDates: false },
   evening: { from: 19 * 60, to: 20 * 60 + 45, days: [1, 2, 3, 4, 5, 6], skipDates: true },
   utility: { from: 9 * 60, to: 21 * 60, days: [0, 1, 2, 3, 4, 5, 6], skipDates: false },
 };

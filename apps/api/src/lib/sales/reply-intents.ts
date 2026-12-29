@@ -9,7 +9,7 @@
  */
 
 export type ReplyIntent =
-  | 'stop_marketing' | 'stop_all' | 'start' | 'consent_yes' | 'consent_no' | 'wrong_number' | 'who_is_this'
+  | 'stop_marketing' | 'stop_all' | 'start' | 'consent_yes' | 'consent_no' | 'student_waitlist' | 'wrong_number' | 'who_is_this'
   | 'price' | 'call_me' | 'data_safety' | 'voice_or_media' | 'emoji_ack' | 'other';
 
 /** The button text on marketing templates (templates-v2.ts STOP_PROMOTIONS). */
@@ -17,6 +17,8 @@ export const STOP_PROMOTIONS_TEXT = 'stop promotions';
 /** The consent question's buttons (askConsent). */
 export const CONSENT_YES = 'Yes, send tips';
 export const CONSENT_NO = 'No thanks';
+/** The quick reply on student_day0_v2 (templates-v2.ts): "tell me when a student plan opens". */
+export const STUDENT_WAITLIST = 'Tell me first';
 
 /** Lower case, one space, no punctuation. */
 function plainText(text: string): string {
@@ -54,11 +56,26 @@ export const START_PHRASES = new Set(['start', 'unstop', 'subscribe']);
 
 const words = (list: string[]) => new RegExp(`(?:^|[^\\p{L}\\p{M}\\p{N}])(?:${list.map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})(?=$|[^\\p{L}\\p{M}\\p{N}])`, 'u');
 
-const WRONG_NUMBER = words(['wrong number', 'wrong no', 'wrong num', 'galat number', 'galat no', 'not me', 'thavaru', 'thappu number', 'thavarana number', 'गलत नंबर', 'தவறான எண்', 'not my number', 'i am not an advocate', 'im not an advocate']);
-const WHO_IS_THIS = words(['who is this', 'who r u', 'who are you', 'who is it', 'aap kaun', 'kaun ho', 'kaun hai', 'kon ho', 'kaun', 'yaaru', 'yaar neenga', 'neenga yaaru', 'which company', 'what is difai', 'what is this', 'आप कौन', 'कौन', 'யார்', 'யாரு']);
-const PRICE = words(['price', 'prices', 'pricing', 'rate', 'rates', 'cost', 'costs', 'fee', 'fees', 'charges', 'charge', 'kitna', 'kitne', 'kitni', 'kinna', 'evlo', 'evvalavu', 'evvalo', 'vilai', 'how much', 'plan cost', 'subscription cost', 'कितना', 'कितने', 'कीमत', 'दाम', 'எவ்வளவு', 'விலை', 'rs', 'inr']);
+/**
+ * Wrong number: the WHOLE message only ("wrong number", "galat number hai").
+ * Inside a sentence ("not me, my junior booked it") it is a person's job.
+ */
+const WRONG_NUMBER_EXACT = new Set([
+  'wrong number', 'wrong no', 'wrong num', 'its a wrong number', 'it is a wrong number', 'this is a wrong number', 'sorry wrong number', 'wrong number sorry',
+  'galat number', 'galat no', 'galat number hai', 'ye galat number hai', 'yeh galat number hai', 'गलत नंबर', 'गलत नंबर है',
+  'thavaru number', 'thavarana number', 'thappu number', 'thavaru', 'தவறான எண்', 'தப்பு நம்பர்',
+  'not my number', 'this is not my number', 'this is not my no',
+]);
+const WHO_IS_THIS = words(['who is this', 'who r u', 'who are you', 'who is it', 'aap kaun', 'kaun ho', 'kaun hai', 'kon ho', 'yaaru', 'yaar neenga', 'neenga yaaru', 'which company', 'what is difai', 'आप कौन', 'कौन हो', 'कौन है', 'யார்', 'யாரு']);
+/** "What is this?" alone is a who-is-this; "what is this draft format" is not. */
+const WHO_IS_THIS_EXACT = new Set(['what is this', 'what is this number', 'whats this', 'what is this about']);
+// No "charge" (charge sheet), "rs" / "rate" / "fee" (cheque amounts, interest, court fee): a person reads those.
+const PRICE = words(['price', 'prices', 'pricing', 'plan price', 'cost', 'costs', 'fees', 'kitna', 'kitne', 'kitni', 'kinna', 'evlo', 'evvalavu', 'evvalo', 'vilai', 'how much', 'plan cost', 'subscription cost', 'कितना', 'कितने', 'कीमत', 'दाम', 'எவ்வளவு', 'விலை']);
+/** ₹ followed by a number ("₹699 plan?"), not a bare ₹. */
+const RUPEE_AMOUNT = /₹\s?\d/u;
 const CALL_ME = words(['call me', 'call pannunga', 'call pannu', 'phone karo', 'phone kijiye', 'call karo', 'call kijiye', 'call kariye', 'ring me', 'call at', 'call back', 'callback', 'give me a call', 'call cheyyandi', 'कॉल करो', 'फोन करो', 'கால் பண்ணுங்க']);
-const DATA_SAFETY = words(['data', 'confidential', 'confidentiality', 'privacy', 'private', 'secure', 'security', 'safe', 'safety', 'nda', 'dpa', 'stored', 'storage', 'train', 'training', 'client details', 'client data', 'leak', 'hack', 'डेटा', 'सुरक्षित', 'பாதுகாப்பு']);
+// "train" only as "train on" / "training data" (not "on the train"); "safe" only in "is it safe" / "data safe".
+const DATA_SAFETY = words(['data', 'confidential', 'confidentiality', 'privacy', 'private', 'secure', 'security', 'is it safe', 'data safe', 'safety', 'nda', 'dpa', 'stored', 'storage', 'train on', 'training data', 'client details', 'client data', 'leak', 'hack', 'डेटा', 'सुरक्षित', 'பாதுகாப்பு']);
 const ACK_WORDS = new Set(['ok', 'okay', 'okk', 'okie', 'k', 'kk', 'thanks', 'thank you', 'thankyou', 'thx', 'tq', 'ty', 'noted', 'sure', 'fine', 'nandri', 'dhanyavad', 'shukriya', 'धन्यवाद', 'நன்றி', 'ok thanks', 'ok thank you', 'okay thanks']);
 // Thumbs up, folded hands, OK hand, smiles, heart, clap, tick; skin tones and the emoji variation selector allowed.
 const ACK_EMOJI = /^(?:\u{1F44D}|\u{1F64F}|\u{1F44C}|\u{1F60A}|\u{1F642}|\u{2764}|\u{1F44F}|\u{2705}|\u{1F3FB}|\u{1F3FC}|\u{1F3FD}|\u{1F3FE}|\u{1F3FF}|\u{FE0F}|\s)+$/u;
@@ -78,10 +95,11 @@ export function classify(text: string, opts: { media?: boolean } = {}): ReplyInt
   if (START_PHRASES.has(t)) return 'start';
   if (plain === plainText(CONSENT_YES)) return 'consent_yes';
   if (plain === plainText(CONSENT_NO) || plain === 'no thank you') return 'consent_no';
-  if (WRONG_NUMBER.test(t)) return 'wrong_number';
+  if (plain === plainText(STUDENT_WAITLIST)) return 'student_waitlist';
+  if (WRONG_NUMBER_EXACT.has(t)) return 'wrong_number';
   if (ACK_WORDS.has(plain) || ACK_WORDS.has(t) || ACK_EMOJI.test(raw)) return 'emoji_ack';
-  if (WHO_IS_THIS.test(t)) return 'who_is_this';
-  if (PRICE.test(t) || raw.includes('₹')) return 'price';
+  if (WHO_IS_THIS.test(t) || WHO_IS_THIS_EXACT.has(t)) return 'who_is_this';
+  if (PRICE.test(t) || RUPEE_AMOUNT.test(raw)) return 'price';
   if (CALL_ME.test(t)) return 'call_me';
   if (DATA_SAFETY.test(t)) return 'data_safety';
   if (opts.media) return 'voice_or_media';

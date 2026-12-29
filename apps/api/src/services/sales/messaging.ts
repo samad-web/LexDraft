@@ -7,13 +7,16 @@
  *   live       - inside 24 hours of the customer's last message: free text,
  *                with reply buttons when the step has them;
  *                outside it: the template's approved Wasi template, else it fails.
+ *                A nurture v2 template (seed_key 'v2') always goes as its approved
+ *                Wasi template, inside the window too, so its buttons and footer
+ *                are kept; not approved: SkipError 'template_not_approved'.
  *
  * Nurture v2 (whatsapp-nurture-v2.md): an AUTOMATED MARKETING message needs the
  * lead's recorded WhatsApp consent and no "Stop promotions"; UTILITY needs only
  * message_opt_in. A refusal that is not a fault throws SkipError (lib/sales/consent.ts).
  */
 import crypto from 'node:crypto';
-import type { SalesSettings } from '@lexdraft/types';
+import type { SalesReplyRouter, SalesSettings } from '@lexdraft/types';
 import { db } from '../../db/client';
 import { env } from '../../env';
 import { logger } from '../../logger';
@@ -29,7 +32,10 @@ import { addActivity, findLead, managerIds, sqlOrThrow, type LeadRow } from './l
 export type Vars = Record<string, string | number | null | undefined>;
 
 const SETTINGS_KEY = 'sales';
-const DEFAULTS: Omit<SalesSettings, 'webhookReady'> = { sendMode: 'simulated', liveSince: null, liveBy: null, testPhone: null };
+const DEFAULTS: Omit<SalesSettings, 'webhookReady'> = { sendMode: 'simulated', liveSince: null, liveBy: null, testPhone: null, replyRouter: 'off' };
+const REPLY_ROUTER_MODES: readonly SalesReplyRouter[] = ['off', 'tasks', 'replies'];
+/** Anything but a known mode is 'off': a deploy never turns the router on by itself. */
+export const replyRouterMode = (v: unknown): SalesReplyRouter => (REPLY_ROUTER_MODES.includes(v as SalesReplyRouter) ? (v as SalesReplyRouter) : 'off');
 const WINDOW_MS = 24 * 3_600_000;
 
 export async function readSettings(): Promise<SalesSettings> {
@@ -37,15 +43,17 @@ export async function readSettings(): Promise<SalesSettings> {
   const webhookReady = !!env.WASI_WEBHOOK_SECRET;
   if (!sql) return { ...DEFAULTS, webhookReady };
   const [r] = await sql<{ value: Partial<SalesSettings> }[]>`select value from platform_settings where key = ${SETTINGS_KEY}`;
-  return { ...DEFAULTS, ...(r?.value ?? {}), webhookReady };
+  const merged = { ...DEFAULTS, ...(r?.value ?? {}) };
+  return { ...merged, replyRouter: replyRouterMode(merged.replyRouter), webhookReady };
 }
 
 export async function writeSettings(next: Omit<SalesSettings, 'webhookReady'>, actorId: string | null): Promise<void> {
   const sql = sqlOrThrow();
   const { sendMode, liveSince, liveBy, testPhone } = next;
+  const replyRouter = replyRouterMode(next.replyRouter);
   await sql`
     insert into platform_settings (key, value, updated_at, updated_by)
-    values (${SETTINGS_KEY}, ${sql.json({ sendMode, liveSince, liveBy, testPhone } as never)}, now(), ${actorId})
+    values (${SETTINGS_KEY}, ${sql.json({ sendMode, liveSince, liveBy, testPhone, replyRouter } as never)}, now(), ${actorId})
     on conflict (key) do update set value = excluded.value, updated_at = now(), updated_by = excluded.updated_by`;
 }
 
@@ -69,12 +77,15 @@ export async function leadVars(lead: LeadRow, extra: Vars = {}): Promise<Vars> {
 export const windowOpen = (lead: Pick<LeadRow, 'last_inbound_at'>, now = new Date()) =>
   !!lead.last_inbound_at && now.getTime() - lead.last_inbound_at.getTime() < WINDOW_MS;
 
-interface TemplateRow { key: string; body: string; wasi_template: string | null; active: boolean; category: string | null; wasi_status: string | null }
+interface TemplateRow { key: string; body: string; wasi_template: string | null; active: boolean; category: string | null; wasi_status: string | null; seed_key: string | null }
+
+/** A nurture v2 row (defaults-v2.ts SEED_V2): always sent as its approved Wasi template, never as free text. */
+const isV2 = (t: Pick<TemplateRow, 'seed_key'> | null): boolean => t?.seed_key === 'v2';
 
 /** A message template as the senders need it, or null. */
 export async function loadTemplate(key: string): Promise<TemplateRow | null> {
   const sql = sqlOrThrow();
-  const [t] = await sql<TemplateRow[]>`select key, body, wasi_template, active, category, wasi_status from crm_message_templates where key = ${key}`;
+  const [t] = await sql<TemplateRow[]>`select key, body, wasi_template, active, category, wasi_status, seed_key from crm_message_templates where key = ${key}`;
   return t ?? null;
 }
 
@@ -139,7 +150,9 @@ export async function sendToLead(lead: LeadRow, input: SendInput): Promise<{ mes
     const blocked = consentBlock(lead, category);
     if (blocked) throw new SkipError(blocked);
   }
-  // Outside the window only a template goes, and Meta has not approved this one.
+  // A v2 template always goes as its approved Wasi template (buttons and footer included), so it needs Meta's approval
+  // inside the window too. Older templates: outside the window only a template goes, and Meta has not approved this one.
+  if (isV2(tpl) && tpl!.wasi_status !== 'approved') throw new SkipError('template_not_approved');
   if (tpl?.wasi_status && tpl.wasi_status !== 'approved' && !windowOpen(lead)) throw new SkipError('template_not_approved');
   if (input.automated && input.checkCap && category === 'MARKETING' && capFreeAt(await marketingSendTimes(lead.id), new Date())) {
     throw new SkipError('marketing_cap');
@@ -161,13 +174,15 @@ export async function sendToLead(lead: LeadRow, input: SendInput): Promise<{ mes
 
   try {
     let msg: SalesWhatsApp;
-    if (windowOpen(lead)) {
+    if (windowOpen(lead) && !isV2(tpl)) {
       const buttons = (input.buttons ?? []).filter((b) => b.trim());
       msg = buttons.length ? { type: 'buttons', body, buttons } : { type: 'text', body };
     } else {
       const name = tpl?.wasi_template?.trim();
+      if (!name && isV2(tpl)) throw new SkipError('template_not_approved');
       if (!name) throw new Error('More than 24 hours since the customer last wrote, and this message has no approved Wasi template');
       const params = await wasiParams(name);
+      if (!params && isV2(tpl)) throw new SkipError('template_not_approved');
       if (!params) throw new Error(`Wasi template "${name}" is not approved yet`);
       const filled: Record<string, string> = {};
       for (const p of params) {
@@ -239,6 +254,31 @@ export async function stopMarketing(lead: LeadRow, why: string, opts: { log?: bo
   await addActivity(lead.id, { type: 'SYSTEM', title: `No more WhatsApp tips or updates (${why})` });
 }
 
+/**
+ * START after an earlier STOP / STOP ALL: messages are back on. It never
+ * creates consent: marketing goes again only if the lead had consent before
+ * (whatsapp_consent_at is kept by STOP). Recorded in DifAi only.
+ */
+export async function resumeAfterStop(lead: LeadRow): Promise<{ marketing: boolean }> {
+  const sql = sqlOrThrow();
+  await sql`update crm_leads set message_opt_in = true, marketing_opt_out_at = null where id = ${lead.id}::uuid`;
+  if (lead.whatsapp_consent_at && lead.marketing_opt_out_at) await logConsent(lead, true);
+  return { marketing: !!lead.whatsapp_consent_at };
+}
+
+/**
+ * Runs `fn` while holding a per-lead advisory lock (transaction-scoped), so
+ * two webhook deliveries handled at once can't both claim the same thing.
+ * `fn` gets the transaction; only the claim belongs in it, not the send.
+ */
+export async function withLeadLock<T>(leadId: string, what: string, fn: (tx: ReturnType<typeof sqlOrThrow>) => Promise<T>): Promise<T> {
+  const sql = sqlOrThrow();
+  return sql.begin(async (tx) => {
+    await tx`select pg_advisory_xact_lock(hashtext(${`sales:${what}:${leadId}`}))`;
+    return fn(tx as unknown as ReturnType<typeof sqlOrThrow>);
+  }) as Promise<T>;
+}
+
 export const CONSENT_QUESTION = 'One quick question: may DifAi send you a few set-up tips and an occasional update on this number? You can reply STOP at any time.';
 const ASKED_TITLE = 'Asked for WhatsApp tips consent';
 
@@ -248,17 +288,16 @@ const ASKED_TITLE = 'Asked for WhatsApp tips consent';
  * the 24-hour window. Returns what happened.
  */
 export async function askConsent(leadId: string, opts: { sentBy?: string | null } = {}): Promise<'sent' | 'has_consent' | 'opted_out' | 'window_closed' | 'asked_before'> {
-  const sql = sqlOrThrow();
   const lead = await findLead(leadId);
   if (!lead || !lead.message_opt_in || lead.marketing_opt_out_at) return 'opted_out';
   if (lead.whatsapp_consent_at) return 'has_consent';
   if (!windowOpen(lead)) return 'window_closed';
-  // Claim the ask first (the activity row), so two callers never both ask.
-  const claimed = await sql<{ id: string }[]>`
+  // Claim the ask first (the activity row), under a per-lead lock, so two callers never both ask.
+  const claimed = await withLeadLock(lead.id, 'ask_consent', (tx) => tx<{ id: string }[]>`
     insert into crm_activities (lead_id, user_id, type, title)
     select ${lead.id}::uuid, ${opts.sentBy ?? null}, 'SYSTEM', ${ASKED_TITLE}
     where not exists (select 1 from crm_activities where lead_id = ${lead.id}::uuid and type = 'SYSTEM' and title = ${ASKED_TITLE})
-    returning id`;
+    returning id`);
   if (!claimed.length) return 'asked_before';
   await sendToLead(lead, { text: CONSENT_QUESTION, buttons: [CONSENT_YES, CONSENT_NO], automated: true, sentBy: opts.sentBy ?? null });
   return 'sent';

@@ -11,7 +11,7 @@ import { conditionSchema, flowProblems, flowSettingsSchema, graphSchema, ruleSch
 describe('greeting name', () => {
   it.each([
     ['Ravi Kumar', 'Ravi'], ['ADV. RAVI KUMAR', 'Ravi'], ['Adv Priya', 'Priya'], ['advocate meena s', 'Meena'], ['(Adv) Karthik', 'Karthik'],
-    ['Adviti Rao', 'Adviti'], ['R. Kumar', 'Kumar'], ['ravi123', 'Ravi'], ['+919876543210', 'there'], ['', 'there'], ['🙂', 'there'],
+    ['Adviti Rao', 'Adviti'], ['R. Kumar', 'Kumar'], ['ravi123', 'Ravi'], ['+910000005555', 'there'], ['', 'there'], ['🙂', 'there'],
     ['Dr. Anand', 'Anand'], ["o'brien", "O'brien"], ['सुरेश कुमार', 'सुरेश'],
   ])('%s -> %s', (name, out) => {
     expect(cleanFirstName(name)).toBe(out);

@@ -13,7 +13,7 @@ import { db } from '../../db/client';
 import { logger } from '../../logger';
 import { evaluateConditions, formatDate, formatTime, inQuietHours } from '../../lib/sales/rules';
 import { CLOSED_STAGES } from '../../lib/sales/stages';
-import { isSkip } from '../../lib/sales/consent';
+import { isDifaiMarketingSkip } from '../../lib/sales/consent';
 import { addActivity, conditionContextFor, findLead, managerIds, sqlOrThrow, type LeadRow } from './leads.repo';
 import { flowMessagedRecently, grantWhatsappConsent, notifyAssignee, notifyUsers, sendToLead, stopMarketing, type Vars } from './messaging';
 import { startFlowsForTrigger } from './flows.engine';
@@ -113,8 +113,9 @@ export async function runAction(action: SalesAction, lead: LeadRow, ctx: Pick<Fi
         // A rule cannot wait for the caps to free up: over them, the message is skipped.
         await sendToLead(lead, { templateKey: action.templateKey, vars: ctx.vars, automated: true, checkCap: true });
       } catch (err) {
-        // No consent, stopped promotions, over the caps: like an opt-out, not an error.
-        if (!isSkip(err)) throw err;
+        // No consent, stopped promotions, over the caps (MARKETING only): like an opt-out, not an error.
+        // Wasi refusals, a template Meta has not approved, and any UTILITY failure stay errors (automation_runs ERROR).
+        if (!isDifaiMarketingSkip(err)) throw err;
         await addActivity(lead.id, { type: 'AUTOMATION', title: `Message "${action.templateKey}" skipped (${source.name})`, body: err.message });
       }
       return;

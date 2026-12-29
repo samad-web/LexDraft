@@ -281,9 +281,19 @@ export interface SalesSettings {
   liveBy: string | null;
   /** Owner's number for test sends. */
   testPhone: string | null;
+  /**
+   * Nurture v2 reply router (whatsapp-nurture-v2.md). 'off' (the default):
+   * replies are handled as before v2, plus STOP / STOP ALL / START and the
+   * button replies. 'tasks': the router also makes tasks for a person.
+   * 'replies': tasks plus the automatic answers (price, who is this, the
+   * acknowledgement, wrong number).
+   */
+  replyRouter?: SalesReplyRouter;
   /** Whether Wasi's message webhook secret is set on the server (replies, STOP). */
   webhookReady: boolean;
 }
+
+export type SalesReplyRouter = 'off' | 'tasks' | 'replies';
 
 // ---- WhatsApp flows ------------------------------------------------------
 

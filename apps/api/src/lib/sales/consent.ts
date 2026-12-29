@@ -33,6 +33,14 @@ export const SKIP_TEXT: Record<SkipReason, string> = {
 export const isSkip = (err: unknown): err is SkipError => err instanceof SkipError;
 
 /**
+ * Skips DifAi itself decides for a MARKETING message (no consent, "Stop
+ * promotions", over the caps). A rule swallows only these; a Wasi refusal or a
+ * template Meta has not approved is an error there, as before v2.
+ */
+export const DIFAI_MARKETING_SKIPS: ReadonlySet<SkipReason> = new Set(['no_whatsapp_consent', 'marketing_opt_out', 'marketing_cap']);
+export const isDifaiMarketingSkip = (err: unknown): err is SkipError => isSkip(err) && DIFAI_MARKETING_SKIPS.has(err.reason);
+
+/**
  * The category a template counts as. Rows saved before migration 0146 may have
  * none: the same rule as that migration (demo messages and replies to someone
  * who wrote in are UTILITY, the rest MARKETING).
