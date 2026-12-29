@@ -14,6 +14,11 @@ describe('court-mode-app-install: app-version.json', () => {
     expect(m.files).toEqual(['assets/LandingView-x1.js', 'index.html']);
   });
 
+  it('leaves the Terms + Privacy PDF out of the offline copy (the apps open it from the live site)', () => {
+    const m = appVersionManifest(['index.html', 'legal/DifAi-Terms-and-Privacy.pdf']);
+    expect(m.files).toEqual(['index.html']);
+  });
+
   it('same files give the same version; a changed file name gives a new one', () => {
     const a = appVersionManifest(['index.html', 'assets/x-111.js']);
     const b = appVersionManifest(['assets/x-111.js', 'index.html']);

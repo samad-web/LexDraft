@@ -4,7 +4,10 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it } from 'vitest';
-import { OPERATOR, PrivacyPolicyView, TermsView } from '../LegalView';
+import {
+  ContactView, DeleteAccountView, LEGAL_DOCUMENT_TITLE, LEGAL_EFFECTIVE, LEGAL_PDF_PATH, LEGAL_VERSION, LegalDocumentView, OPERATOR,
+  PrivacyPolicyView, RefundPolicyView, TermsView,
+} from '../LegalView';
 
 // build-docs/features/legal-pages.md — acceptance criteria 1–6.
 
@@ -12,6 +15,7 @@ const html = (C: () => JSX.Element) => renderToStaticMarkup(createElement(Memory
 const text = (s: string) => s.replace(/<[^>]+>/g, ' ').replace(/&[a-z]+;|&#\d+;/g, ' ');
 const terms = html(TermsView);
 const privacy = html(PrivacyPolicyView);
+const combined = html(LegalDocumentView);
 const web = (p: string) => readFileSync(resolve(__dirname, '../../..', p), 'utf8');
 
 describe('legal pages', () => {
@@ -43,6 +47,20 @@ describe('legal pages', () => {
     expect(privacy).toContain(OPERATOR.grievanceOfficer);
   });
 
+  // Owner 2026-12-29, on the advocate's advice: no person's name on the legal
+  // pages; the operator is "Sirah Digital, a sole proprietorship" with its GSTIN,
+  // and the Grievance Officer is a designation.
+  it('no legal page names a person: operator is a sole proprietorship, Grievance Officer is a designation', () => {
+    expect(OPERATOR.form).toBe('a sole proprietorship');
+    expect(OPERATOR.grievanceOfficer).toBe('Grievance Officer, Sirah Digital');
+    for (const C of [TermsView, PrivacyPolicyView, LegalDocumentView, RefundPolicyView, ContactView, DeleteAccountView]) {
+      expect(html(C)).not.toMatch(/riyaz|riaz/i);
+    }
+    expect(web('src/lib/legal.ts')).not.toMatch(/riyaz|riaz/i);
+    expect(web('src/views/LegalView.tsx')).not.toMatch(/riyaz|riaz/i);
+    expect(html(ContactView)).toContain(`${OPERATOR.name}, ${OPERATOR.form}`);
+  });
+
   it('AC4: privacy page names both AI providers', () => {
     expect(privacy).toContain('Anthropic');
     expect(privacy).toContain('OpenAI');
@@ -60,6 +78,50 @@ describe('legal pages', () => {
     expect(app).toContain('<Route path="/legal/terms" element={<Navigate to="/terms" replace />} />');
     expect(app).toContain("location.pathname === '/terms'");
     expect(web('nginx.conf')).toMatch(/\|terms\|/);
+  });
+
+  it('/legal: one document with the full Terms then the full Privacy Policy, from the same text', () => {
+    expect(combined).toContain(`<h1 class="heading-lg" style="margin:0;margin-bottom:24px">${LEGAL_DOCUMENT_TITLE}</h1>`);
+    expect(combined).toContain(`Version ${LEGAL_VERSION} · Effective ${LEGAL_EFFECTIVE}`);
+    expect(combined).toContain(`data-legal-version="${LEGAL_VERSION}"`);
+    const order = ['id="terms"', 'Part A: Terms of Service', 'Part D: Cookie and Device Permissions Notice', 'Part E: Subscription, Refund and Cancellation Policy',
+      'id="privacy"', 'Part B: Privacy Policy', 'Part C: DPDP Act Notice, Consent and Your Rights', 'id="grievance-officer"'];
+    const at = order.map((s) => combined.lastIndexOf(s));
+    expect(at.every((i) => i > 0)).toBe(true);
+    expect([...at].sort((a, b) => a - b)).toEqual(at);
+    // Every clause of both pages, word for word.
+    const body = (page: string) => text(page.slice(page.indexOf('>', page.indexOf('id="part-')) + 1));
+    const rest = text(combined);
+    for (const page of [terms, privacy]) {
+      const clauses = body(page).split(/\s{2,}/).map((s) => s.trim()).filter((s) => s.length > 40);
+      for (const c of clauses) expect(rest).toContain(c);
+    }
+    expect(combined).toContain(OPERATOR.gstin);
+    expect(combined).toContain('a sole proprietorship');
+    expect(text(combined)).not.toMatch(/\[[^\]]*\]/);
+    // Links between the parts stay inside the document (and the PDF).
+    expect(combined).toContain('href="#part-d"');
+    expect(combined).not.toContain('href="/terms#part-d"');
+    expect(combined).toContain(`href="${LEGAL_PDF_PATH}"`);
+    expect(privacy).toContain('href="/terms#part-d"');
+  });
+
+  it('/legal is a public route with its own shell, and nginx serves the PDF as a file', () => {
+    const app = web('src/App.tsx');
+    expect(app).toContain('<Route path="/legal" element={<LegalDocumentView />} />');
+    const nginx = web('nginx.conf');
+    expect(nginx).toMatch(/location ~ \^\/\(privacy\|terms\|[^)]*\blegal\b[^)]*\)\$/);
+    const pdfAt = nginx.indexOf('location ~* ^/legal/[^/]+\\.pdf$');
+    expect(pdfAt).toBeGreaterThan(0);
+    expect(pdfAt).toBeLessThan(nginx.indexOf('^/(app|admin'));
+    expect(LEGAL_PDF_PATH).toBe('/legal/DifAi-Terms-and-Privacy.pdf');
+  });
+
+  it('/terms, /privacy and /contact link to the combined document and its PDF', () => {
+    for (const page of [terms, privacy, html(ContactView)]) {
+      expect(page).toContain('href="/legal"');
+      expect(page).toContain(`href="${LEGAL_PDF_PATH}"`);
+    }
   });
 
   it('AC6: landing, sign-up and settings link to /terms and /privacy', () => {

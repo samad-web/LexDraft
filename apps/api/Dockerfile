@@ -158,6 +158,9 @@ COPY --from=build --chown=lexdraft:lexdraft /deploy/package.json  ./package.json
 # the .sql files alongside the app so `docker compose exec api ...` can
 # apply them inside the container.
 COPY --from=build --chown=lexdraft:lexdraft /workspace/apps/api/migrations ./migrations
+# Files the API reads at run time (assets/legal/: the Terms + Privacy PDF,
+# printed by apps/web/scripts/build-legal-pdf.mjs).
+COPY --from=build --chown=lexdraft:lexdraft /workspace/apps/api/assets ./assets
 
 # Uploads directory - STORAGE_LOCAL_DIR defaults to ./uploads in env.ts.
 # Bind-mount this in docker-compose so files survive container restarts.
