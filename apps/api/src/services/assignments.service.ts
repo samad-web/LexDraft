@@ -1,5 +1,6 @@
 import { db } from '../db/client';
 import { caseVisible } from './case-access';
+import { userCan } from './permissions.service';
 import { BadRequestError, ForbiddenError, NotFoundError, UnprocessableEntityError } from '../lib/errors';
 
 // =============================================================================
@@ -91,8 +92,8 @@ export const assignmentsService = {
     const sql = db();
     if (!sql) throw new UnprocessableEntityError('Database not configured');
 
-    const [matter] = await sql<Array<{ id: string }>>`
-      select c.id from cases c
+    const [matter] = await sql<Array<{ id: string; is_private: boolean }>>`
+      select c.id, c.is_private from cases c
       where c.id = ${caseId}::uuid and c.firm_id = ${firmId}::uuid and ${caseVisible(sql, 'c')}
       limit 1
     `;
@@ -100,10 +101,22 @@ export const assignmentsService = {
 
     const target = await this.requireTeammate(targetUserId, firmId);
 
-    if (!isHeadRole(actor)) {
+    // A private case follows the "People on this case" rule (case-people
+    // .service): only a firm admin (matter.private) or the case's lead puts
+    // someone on it. A firm head without matter.private may still hand over
+    // any open case, as before.
+    if (!actor.isSuperadmin) {
       const current = await this.getCaseLead(caseId, firmId);
-      if (!current || current.id !== actor.id) {
-        throw new ForbiddenError('Only the current lead or a firm head can reassign this matter');
+      const isCurrentLead = current?.id === actor.id;
+      const mayReassign =
+        isCurrentLead ||
+        (matter.is_private ? await userCan(actor.id, 'matter.private') : isHeadRole(actor));
+      if (!mayReassign) {
+        throw new ForbiddenError(
+          matter.is_private
+            ? 'Only a firm admin or the lead on this private case can hand it over'
+            : 'Only the current lead or a firm head can reassign this matter',
+        );
       }
     }
 

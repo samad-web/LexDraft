@@ -31,6 +31,7 @@ import { llmGenerationLimiter } from '../middleware/rateLimit';
 import { validate, uuidParam } from '../middleware/validate';
 import { UnauthorizedError, UnprocessableEntityError } from '../lib/errors';
 import { logger } from '../logger';
+import { watchClient } from '../lib/client-watch';
 import { storageUsageService } from '../services/storage-usage.service';
 
 const Role = z.enum([
@@ -256,6 +257,9 @@ mockArgumentsRouter.post(
   llmGenerationLimiter,
   validate({ params: uuidParam, body: TurnInput }),
   async (req, res, next) => {
+    // Watches the response: req 'close' fires as soon as the body is read
+    // (Node 16+), so it never told a hang-up apart from a normal request.
+    const client = watchClient(res);
     try {
       const ctx = await ctxOrThrow(req);
       const sessionId = req.params['id'] as string;
@@ -275,6 +279,7 @@ mockArgumentsRouter.post(
       res.flushHeaders?.();
 
       const send = (event: string, data: unknown): void => {
+        if (client.gone()) return;
         res.write(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`);
       };
 
@@ -283,15 +288,16 @@ mockArgumentsRouter.post(
       send('user_turn', userTurn);
       send('citations', { citations });
 
-      let aborted = false;
-      req.on('close', () => { aborted = true; });
-
       try {
+        // Gone already (left while the user turn was saved): never start the AI.
+        if (client.gone()) { await stream.return(); return; }
         for await (const chunk of stream) {
-          if (aborted) return;
+          // The advocate left: leaving the loop closes the AI stream (no
+          // more tokens paid for); the service keeps the part generated.
+          if (client.gone()) return;
           send('delta', { text: chunk });
         }
-        if (!aborted) {
+        if (!client.gone()) {
           const aiTurn = await finalAiTurn;
           send('ai_turn', aiTurn);
           send('done', { generatedAt: new Date().toISOString() });

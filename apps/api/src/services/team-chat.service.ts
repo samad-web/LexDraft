@@ -14,8 +14,9 @@ import { db } from '../db/client';
 import { logger } from '../logger';
 import { BadRequestError, ForbiddenError, NotFoundError, UnprocessableEntityError } from '../lib/errors';
 import { auditService } from './audit.service';
-import { assignmentsService, isHeadRole } from './assignments.service';
+import { assignmentsService } from './assignments.service';
 import { canSeeCase, currentViewerId, linkedRowVisible } from './case-access';
+import { casePeopleService } from './case-people.service';
 import { draftReadable } from './drafts.service';
 import { jobs } from './jobs.service';
 import { notificationsStore } from './notifications.service';
@@ -27,9 +28,11 @@ import { teamChatRealtime } from './team-chat-realtime';
 // Access model
 //   direct / group  - active rows in conversation_members.
 //   matter          - live from case_assignments: exactly the users assigned to
-//                     the matter (lead, collaborators, co-counsel guests). Firm
-//                     heads who are not assigned do not see the discussion, but
-//                     can assign themselves.
+//                     the matter (lead, collaborators, co-counsel guests).
+//                     People are added (and removed) by the same rule as
+//                     POST /cases/:id/people (case-people.service): firm admins
+//                     (matter.private) and the case's lead only, and never on
+//                     a case hidden from the caller (0144).
 //   Every "you can't see this" path returns 404, never 403, so conversation
 //   ids don't leak existence.
 //
@@ -855,8 +858,10 @@ export const teamChatService = {
       throw new NotFoundError('Matter not found');
     }
 
-    const isLead = assignees.some((a) => a.user_id === viewer.id && a.role_on_case === 'lead');
-    const canManageMembers = sameFirm && (isLead || isHeadRole(viewer));
+    // The rule of "People on this case" (case-people.service), not a second
+    // one: a firm admin or the case's lead. A Practice Group Lead or other
+    // head without matter.private no longer adds people here.
+    const canManageMembers = sameFirm && (await casePeopleService.canManage(caseId, viewer.id));
 
     let conversation: ConversationDetail | null = null;
     if (isMember) {
@@ -879,17 +884,15 @@ export const teamChatService = {
     };
   },
 
-  /** Assign a firm member to the matter as a collaborator (joins its discussion). */
+  /** Assign a firm member to the matter as a collaborator (joins its
+   *  discussion). The same rule and write as POST /cases/:id/people. */
   async addMatterMember(viewer: Viewer, caseId: string, userId: string): Promise<MatterDiscussionAccess> {
+    // 404 for a case hidden from the caller (and a guest's other matters).
     const access = await this.getMatterDiscussion(viewer, caseId);
-    if (!access.canManageMembers) throw new ForbiddenError('Only the matter lead or a firm head can add people');
-    await assignmentsService.requireTeammate(userId, viewer.firmId!);
-    const sql = requireSql();
-    await sql`
-      insert into case_assignments (case_id, user_id, role_on_case)
-      values (${caseId}::uuid, ${userId}::uuid, 'collaborator')
-      on conflict (case_id, user_id) do nothing
-    `;
+    if (!access.canManageMembers) throw new ForbiddenError('Only a firm admin or the lead on this case can add people to it');
+    // Checks again (visible to the caller, admin or lead, an active member of
+    // the firm) and adds them as a collaborator.
+    await casePeopleService.add(caseId, viewer.firmId, userId, viewer.id);
     await this.publishMatterUpdate(caseId);
     return this.getMatterDiscussion(viewer, caseId);
   },
@@ -899,7 +902,7 @@ export const teamChatService = {
   async removeMatterMember(viewer: Viewer, caseId: string, userId: string): Promise<MatterDiscussionAccess> {
     const access = await this.getMatterDiscussion(viewer, caseId);
     const self = userId === viewer.id;
-    if (!access.canManageMembers && !self) throw new ForbiddenError('Only the matter lead or a firm head can remove people');
+    if (!access.canManageMembers && !self) throw new ForbiddenError('Only a firm admin or the lead on this case can remove people from it');
     const sql = requireSql();
     const before = access.assignees.map((a) => a.userId);
     const removed = await sql`

@@ -11,6 +11,7 @@ import { PageHeader } from '@/components/PageHeader';
 import { DraftPipelinePanel } from '@/components/DraftPipelinePanel';
 import { DraftChatPanel } from '@/components/DraftChatPanel';
 import { DraftAwayPrompt } from '@/components/DraftAwayPrompt';
+import { DraftStopControl } from '@/components/DraftStopControl';
 import { DraftCasePicker } from '@/components/DraftCasePicker';
 import { type DraftCaseContext } from '@/lib/draft-case-context';
 import { DraftMissingFields } from '@/components/DraftMissingFields';
@@ -2245,6 +2246,7 @@ export function DraftingView() {
                   ) : null}
                 </div>
               </div>
+              <DraftStopControl stream={stream} />
               {hasOutput && !streaming && (
                 <div className="dw-head-actions">
                   <div className="dc-seg" role="tablist" aria-label="View">

@@ -1654,6 +1654,9 @@ export const mockArgumentsService = {
 
     const wrappedStream = (async function* (): AsyncGenerator<string, void, void> {
       let collected = '';
+      // False while the reply is still coming: the route stopping early (the
+      // advocate left) ends the generator in the `finally` below.
+      let settled = false;
       try {
         if (env.llmProvider === 'none') {
           const fallback = fallbackAiTurn({
@@ -1674,6 +1677,7 @@ export const mockArgumentsService = {
             yield chunk;
           }
         }
+        settled = true;
         const persisted = await persistAiTurn(collected || '[no response]');
         resolveFinal(persisted);
         // Rolling-summary regen runs AFTER the AI turn is persisted so the
@@ -1682,6 +1686,7 @@ export const mockArgumentsService = {
         // prompt has more verbatim history, not that the session breaks.
         await maybeRegenerateSummary(sql, sessionId, ctx, session);
       } catch (err) {
+        settled = true;
         // Persist whatever we collected before the error so the user can see
         // the partial reply on refresh; mark with a sentinel suffix.
         try {
@@ -1694,6 +1699,17 @@ export const mockArgumentsService = {
           rejectFinal(persistErr);
         }
         throw err;
+      } finally {
+        // The route stopped reading (the advocate's connection closed), which
+        // also closed the AI stream. Keep the part already generated, so the
+        // session shows it on return. Never throws.
+        if (!settled && collected.trim()) {
+          try {
+            resolveFinal(await persistAiTurn(`${collected.trim()}\n\n[reply cut short: the connection closed]`));
+          } catch (persistErr) {
+            logger.warn({ err: persistErr }, 'mock-args: saving a cut-short reply failed');
+          }
+        }
       }
     })();
 
