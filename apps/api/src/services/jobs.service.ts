@@ -563,6 +563,15 @@ jobs.register('sales.run', async () => {
   logger.info({ synced, ...rules, ...flows, templates }, 'sales.run complete');
 }, { cron: '*/5 * * * *', tz: 'Asia/Kolkata' });
 
+// Sales team (sales-team.md): accept timeouts back to the manager, "meeting
+// in 15 minutes" alerts, overdue tasks and the round-robin backstop. Every
+// minute; each step claims its rows, so an overlapping run is harmless.
+jobs.register('sales.team', async () => {
+  const { runSalesTeamJobs } = await import('./sales-team/jobs');
+  const out = await runSalesTeamJobs();
+  if (Object.values(out).some((n) => n !== 0)) logger.info(out, 'sales.team complete');
+}, { cron: '* * * * *', tz: 'Asia/Kolkata' });
+
 // AI budget alerts to superadmins (admin-ai-spend-guard). Hourly; each threshold
 // is sent once per month (state in platform_settings), so reruns are harmless.
 jobs.register('ai.budget.check', async () => {
