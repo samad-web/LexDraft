@@ -225,6 +225,35 @@ export interface SalesVisitCheckIn {
   distanceM: number | null;
 }
 
+/** The WhatsApp templates the meeting buttons send (the Tamil copy is `<key>_ta`). */
+export type SalesVisitTemplateKey = 'visit_confirmed' | 'meeting_reminder' | 'visit_on_my_way' | 'rep_changed';
+
+/**
+ * What happened to a WhatsApp message a button asked for. sent = it left for
+ * WhatsApp. Otherwise reason: 'simulated' (test mode: stored, not sent),
+ * 'opted_out', 'template_not_approved', 'template_missing', or the error text.
+ */
+export interface SalesVisitMessageResult {
+  sent: boolean;
+  reason: string | null;
+  /** The template used ('visit_on_my_way' or 'visit_on_my_way_ta'...). */
+  templateKey: string | null;
+}
+
+/** POST /meetings/:id/on-my-way, /check-in, /check-out, /send. */
+export interface SalesVisitActionResult {
+  meeting: SalesMeeting;
+  /** Null when no message was asked for. */
+  message: SalesVisitMessageResult | null;
+}
+
+/** GET /visits/messages: whether each button's template can be sent now. */
+export interface SalesVisitMessages {
+  sendMode: 'simulated' | 'live';
+  /** false = live mode and neither the English nor the Tamil copy is approved by Meta: "Waiting for WhatsApp approval". */
+  ready: Record<SalesVisitTemplateKey, boolean>;
+}
+
 export interface SalesMeetingInput {
   leadId: string;
   mode: SalesMeetingMode;

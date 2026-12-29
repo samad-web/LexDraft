@@ -137,6 +137,8 @@ export interface TemplateRow {
   category: SalesTemplateCategory | null; footer: string | null; buttons: SalesTemplateButton[] | null; samples: Record<string, string> | null;
   header_type: HeaderType | null; header_media_key: string | null; wasi_template_id: string | null; wasi_status: WasiApprovalStatus | null;
   wasi_category: string | null; wasi_reason: string | null; wasi_submitted_at: Date | null; wasi_status_at: Date | null; seed_key: string | null;
+  // 0172: Meta language ('en', 'ta').
+  language?: string | null;
 }
 const iso = (d: Date | null) => (d ? d.toISOString() : null);
 /** jsonb may come back as a string on some drivers / old rows. */
@@ -247,6 +249,7 @@ export function draftFor(t: TemplateRow): MetaTemplateDraft {
     samples: json<Record<string, string>>(t.samples, {}),
     headerType: t.header_type ?? 'NONE',
     headerMediaKey: t.header_media_key ?? null,
+    language: t.language ?? 'en',
   };
 }
 

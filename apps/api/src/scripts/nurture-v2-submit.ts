@@ -9,6 +9,12 @@
 //   node dist/scripts/nurture-v2-submit.js --keys a --force  submit again even if pending / approved
 //   node dist/scripts/nurture-v2-submit.js --status          refresh and print every v2 template's status
 //
+// The sales team's meeting templates (templates-sales-team.ts: visit_confirmed,
+// meeting_reminder, visit_on_my_way, rep_changed, their _ta Tamil copies and
+// demo_keep_open_ta) are known here too, but only by name: --dry-run and
+// --status show them, a submit takes them only with --keys, e.g.
+//   node dist/scripts/nurture-v2-submit.js --dry-run --keys visit_confirmed,visit_confirmed_ta
+//
 // Runs inside the api container with its env (DATABASE_URL, WHATSAPP_PROVIDER,
 // WASI_API_KEY). Uses the same function as POST /admin/sales/templates/:id/
 // submit-approval, 400 ms apart. A template Wasi already has under that name
@@ -19,6 +25,7 @@
 import { closeDb, db } from '../db/client';
 import { draftFor, refreshApprovalStatus, submitTemplateForApproval, type TemplateRow } from '../services/sales/admin.service';
 import { SEED_V2 } from '../services/sales/defaults-v2';
+import { SEED_SALES_TEAM } from '../services/sales/templates-sales-team';
 import { requestBodyFor, validateForMeta, wasiConfigured } from '../services/sales/wasi-templates.service';
 
 export interface CliArgs { dryRun: boolean; status: boolean; force: boolean; keys: string[] | null; help: boolean }
@@ -45,17 +52,23 @@ const cell = (v: unknown) => String(v ?? '-').replace(/\s*\n\s*/g, ' ').replace(
 export const line = (cols: unknown[]) => cols.map(cell).join(' | ');
 const errText = (err: unknown) => (err instanceof Error ? err.message : String(err));
 
-/** v2 rows, optionally only `keys`. Without keys and not --status: only the ones never submitted. */
+/**
+ * v2 and sales team rows, optionally only `keys`. Without keys and not
+ * --status / --dry-run: only the v2 ones never submitted (sales team
+ * templates are submitted only when named with --keys).
+ */
 async function pick(args: CliArgs): Promise<TemplateRow[]> {
   const sql = db();
   if (!sql) throw new Error('No database configured (DATABASE_URL)');
-  const rows = await sql<TemplateRow[]>`select * from crm_message_templates where seed_key = ${SEED_V2} order by key`;
+  const rows = await sql<TemplateRow[]>`
+    select * from crm_message_templates where seed_key = any(${[SEED_V2, SEED_SALES_TEAM]}::text[]) order by key`;
   if (args.keys) {
     const missing = args.keys.filter((k) => !rows.some((r) => r.key === k));
-    if (missing.length) throw new Error(`Not v2 templates in this database: ${missing.join(', ')}`);
+    if (missing.length) throw new Error(`Not v2 or sales team templates in this database: ${missing.join(', ')}`);
     return rows.filter((r) => args.keys!.includes(r.key));
   }
-  return args.status || args.dryRun ? rows : rows.filter((r) => r.wasi_status == null);
+  if (args.status || args.dryRun) return rows;
+  return rows.filter((r) => r.seed_key === SEED_V2 && r.wasi_status == null);
 }
 
 export async function run(args: CliArgs, print: (s: string) => void = (s) => console.log(s)): Promise<number> {

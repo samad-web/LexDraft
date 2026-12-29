@@ -12,6 +12,7 @@ import { RETURN_REASONS } from './assignment';
 import { cardsWhere, MEETING_ENDED_NO_OUTCOME, OPEN_STAGES, tasksWhere } from './leads';
 import { MEETING_MODES, OBJECTIONS, meetingsWhere } from './meetings';
 import { readTeamSettings, requireManager, type Viewer } from './scope';
+import { visitsWithoutCheckIn } from './visits';
 
 const SOURCE_LABELS: Record<SalesSource, string> = {
   SIGNUP: 'Signed up', DEMO: 'Demo booking', WHATSAPP: 'WhatsApp', WEBSITE: 'Website', REFERRAL: 'Referral', MANUAL: 'Added by hand', OTHER: 'Other',
@@ -76,16 +77,17 @@ export async function missed(v: Viewer, now = new Date()): Promise<SalesMissed> 
   requireManager(v);
   const sql = sqlOrThrow();
   const twoHoursAgo = new Date(now.getTime() - 2 * HOUR);
-  const [notAccepted, noOutcome, overdueTasks, unanswered, unassigned] = await Promise.all([
+  const [notAccepted, noOutcome, overdueTasks, unanswered, unassigned, noCheckIn] = await Promise.all([
     cardsWhere(v, sql`l.assigned_to_id is not null and l.accepted_at is null and l.accept_due_at is not null`),
     meetingsWhere(v, sql`${MEETING_ENDED_NO_OUTCOME(sql)} and m.starts_at + make_interval(mins => m.duration_min) < ${twoHoursAgo}`, 100),
     tasksWhere(v, sql`not t.done and t.due_at < ${now}`, 100),
     cardsWhere(v, sql`l.stage = any(${OPEN_STAGES}::text[]) and ${UNANSWERED(sql)} and l.last_inbound_at < ${twoHoursAgo}
       and l.last_inbound_at > ${new Date(now.getTime() - 14 * 24 * HOUR)}`),
     cardsWhere(v, sql`l.stage = any(${OPEN_STAGES}::text[]) and l.assigned_to_id is null`),
+    // Phase 2: visits that ended in the last 7 days with no check-in (visits.ts).
+    visitsWithoutCheckIn(v, sql, now),
   ]);
-  // noCheckIn: Phase 2 visits (visits.ts fills it).
-  return { notAccepted, noOutcome, overdueTasks, unanswered, unassigned, noCheckIn: [] };
+  return { notAccepted, noOutcome, overdueTasks, unanswered, unassigned, noCheckIn };
 }
 
 interface StaffRow {

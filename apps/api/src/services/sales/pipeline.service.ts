@@ -15,6 +15,7 @@ import { BOARD_STAGES, PLAN_VALUE, STAGES, STAGE_KEYS, isForward, stageLabel } f
 
 const STAGE_KEYS_OPEN = STAGE_KEYS.filter((k) => STAGES[k].kind === 'open');
 import { formatDate, formatTime } from '../../lib/sales/rules';
+import { SkipError } from '../../lib/sales/consent';
 import { sourceSnapshot } from '../../lib/sales/lead-source';
 import { CALL_OUTCOMES, compareLeads, fillTemplate, nextActionOf, sendBlockReason } from '../../lib/sales/follow-up';
 import { CHANNEL_LABELS, channelOfCameFrom, sourceName } from '../../lib/traffic-channel';
@@ -231,21 +232,28 @@ export async function addNote(id: string, note: string, actorId: string | null):
   await addActivity(id, { type: 'NOTE', userId: actorId, title: 'Note', body: note.trim().slice(0, 2000) });
 }
 
-/** A person sends a WhatsApp message from the lead page. Counts as contact. */
-export async function sendManual(id: string, input: { templateKey?: string | null; text?: string | null }, actorId: string): Promise<{ status: string; messageId: string }> {
+/**
+ * A person sends a WhatsApp message from the lead page (or a meeting button,
+ * which passes the meeting's {{date}} / {{time}} / {{rep}} in `vars`). Counts
+ * as contact. A refusal that is a decision (not approved, opted out...) keeps
+ * its reason as the error code.
+ */
+export async function sendManual(
+  id: string, input: { templateKey?: string | null; text?: string | null; vars?: Record<string, string | null | undefined> }, actorId: string,
+): Promise<{ status: string; messageId: string }> {
   const sql = sqlOrThrow();
   const lead = await findLead(id);
   if (!lead) throw new NotFoundError('Lead not found');
   if (!lead.message_opt_in) throw new BadRequestError('This customer opted out of WhatsApp messages.');
   try {
-    const r = await sendToLead(lead, { templateKey: input.templateKey ?? null, text: input.text ?? null, automated: false, sentBy: actorId });
+    const r = await sendToLead(lead, { templateKey: input.templateKey ?? null, text: input.text ?? null, vars: input.vars, automated: false, sentBy: actorId });
     await sql`update crm_leads set last_contact_at = now() where id = ${id}::uuid`;
     await addActivity(id, { type: 'MESSAGE', userId: actorId, title: r.status === 'SIMULATED' ? 'WhatsApp message stored (simulated)' : 'WhatsApp message sent', body: input.templateKey ? `Template: ${input.templateKey}` : null });
     // A person answered a lead with no consent yet: ask once whether DifAi may send tips (inside the 24-hour window only).
     await askConsent(id, { sentBy: actorId }).catch((err) => logger.warn({ err, leadId: id }, 'sales: consent question not sent'));
     return { status: r.status, messageId: r.messageId };
   } catch (err) {
-    throw new BadRequestError(`Not sent: ${err instanceof Error ? err.message : String(err)}`);
+    throw new BadRequestError(`Not sent: ${err instanceof Error ? err.message : String(err)}`, err instanceof SkipError ? { code: err.reason } : undefined);
   }
 }
 

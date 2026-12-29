@@ -12,6 +12,7 @@ import type {
 import { db } from '../../db/client';
 import { logger } from '../../logger';
 import { DEMO_DONE_REASONS, NOTPAID_REASONS, V2_TEMPLATES } from './templates-v2';
+import { ensureSalesTeamTemplates } from './templates-sales-team';
 
 export const SEED_V2 = 'v2';
 export const SEEDED_V2_KEY = 'sales_seeded_v2';
@@ -298,6 +299,8 @@ export async function ensureDefaultsV2(): Promise<void> {
   } catch (err) {
     logger.error({ err }, 'sales: seeding v2 defaults failed');
   }
+  // The sales team's meeting templates (templates-sales-team.ts): their own claim, so a database seeded before them gets them too.
+  await ensureSalesTeamTemplates();
 }
 
 /** Tests only: forget that this process already seeded. */

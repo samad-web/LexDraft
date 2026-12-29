@@ -98,3 +98,12 @@ create table if not exists sales_morning_sent (
 update platform_settings
 set value = '{"matchCityLanguage": true, "morningEmail": true}'::jsonb || value
 where key = 'sales_team';
+
+-- visits and templates
+-- 7. A message template's language for Meta ('en', 'ta'...): sent as the
+--    language when the template is submitted through Wasi. The Tamil copies of
+--    the sales meeting templates (key suffix _ta) are 'ta'. Wasi sends a
+--    template by its name, and each language copy has its own name.
+alter table crm_message_templates add column if not exists language text not null default 'en';
+alter table crm_message_templates drop constraint if exists crm_message_templates_language_check;
+alter table crm_message_templates add constraint crm_message_templates_language_check check (language ~ '^[a-z]{2}(_[A-Z]{2})?$');

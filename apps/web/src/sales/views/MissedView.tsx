@@ -16,6 +16,7 @@ function Leads({ title, leads, me, empty }: { title: string; leads: SalesTeamLea
 }
 
 export function MissedLists({ missed, me }: { missed: SalesMissed; me: SalesMe | undefined }) {
+  const noCheckIn = missed.noCheckIn ?? [];
   return (
     <>
       <Leads title="Not accepted" leads={missed.notAccepted} me={me} empty="Every new deal was accepted." />
@@ -42,6 +43,22 @@ export function MissedLists({ missed, me }: { missed: SalesMissed; me: SalesMe |
                 <div className="sl-row-sub">
                   {t.leadId ? <Link to={`/sales/leads/${t.leadId}`}>{t.leadName ?? 'Lead'}</Link> : t.leadName} · due {fmtWhen(t.dueAt)}
                   {' · '}{me?.team.find((p) => p.id === t.assignedToId)?.name ?? 'Unassigned'}
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+      <section aria-label="Visits without check-in">
+        <h3 className="sl-section-title">Visits without check-in ({noCheckIn.length})</h3>
+        {noCheckIn.length === 0 ? <div className="sl-card sl-empty">Every visit in the last 7 days has a check-in.</div> : (
+          <ul className="sl-list">
+            {noCheckIn.map((m) => (
+              <li key={m.id} className="sl-card">
+                <Link to={`/sales/leads/${m.leadId}`} className="sl-row-title">{m.leadName}</Link>
+                <div className="sl-row-sub">
+                  {fmtWhen(m.startsAt)} · {m.assignedToName ?? 'Unassigned'}{m.leadCity ? ` · ${m.leadCity}` : ''}
+                  {' · '}{m.status === 'HELD' ? 'Form says held' : 'No form yet'}
                 </div>
               </li>
             ))}
