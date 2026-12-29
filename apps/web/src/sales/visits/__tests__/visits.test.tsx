@@ -35,7 +35,7 @@ vi.mock('@/components/Modal', () => ({
 }));
 
 import { GeoHelp, IntroduceButton, MeetingActions } from '../MeetingActions';
-import { geoHelp, geoProblem, LOCATION_NOTE, messageText, readLocation, showIntroduce, visitButtons, visitStateLines } from '../logic';
+import { geoHelp, geoProblem, LOCATION_NOTE, messageText, readLocation, runVisitAction, showIntroduce, visitButtons, visitStateLines } from '../logic';
 import { MissedLists } from '../../views/MissedView';
 
 const render = (ui: ReactNode) => renderToStaticMarkup(
@@ -161,7 +161,19 @@ describe('messages and Introduce yourself', () => {
     expect(messageText({ sent: false, reason: 'simulated', templateKey: 'x' }, 'Reminder')!.text).toMatch(/Test mode is on/);
     expect(messageText({ sent: false, reason: 'template_not_approved', templateKey: 'x' }, 'Reminder')).toEqual({ ok: false, text: 'Not sent: waiting for whatsapp approval.' });
     expect(messageText({ sent: false, reason: 'opted_out', templateKey: null }, 'Reminder')!.text).toMatch(/said STOP/);
+    expect(messageText({ sent: false, reason: 'already_sent', templateKey: null }, 'On my way')).toEqual({ ok: false, text: 'Not sent again: it went to them a few minutes ago.' });
     expect(messageText(null, 'x')).toBeNull();
+  });
+  it('refreshes the meeting after a button call, also when it fails', async () => {
+    const refresh = vi.fn();
+    const onError = vi.fn();
+    await expect(runVisitAction(async () => 'ok', { refresh, onError })).resolves.toBe('ok');
+    expect(refresh).toHaveBeenCalledTimes(1);
+    expect(onError).not.toHaveBeenCalled();
+    const boom = new Error('409');
+    await expect(runVisitAction(async () => { throw boom; }, { refresh, onError })).resolves.toBeNull();
+    expect(refresh).toHaveBeenCalledTimes(2);
+    expect(onError).toHaveBeenCalledWith(boom);
   });
   it('shows for the new person on the deal, within 3 days, when someone else had it before', () => {
     const now = new Date('2026-12-30T06:00:00Z');

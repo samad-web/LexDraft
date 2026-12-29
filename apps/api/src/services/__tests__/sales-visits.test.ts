@@ -7,6 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { arrivalTime, fmtDistance, haversineM, parseMapUrl } from '../sales-team/visits';
 import { SALES_TEAM_KEYS, SALES_TEAM_TEMPLATES } from '../sales/templates-sales-team';
 import { V2_KEYS } from '../sales/templates-v2';
+import { templateSendable } from '../sales/messaging';
 import { bodyVariables, buildWasiBody, validateForMeta } from '../sales/wasi-templates.service';
 
 describe('parseMapUrl', () => {
@@ -76,15 +77,34 @@ describe('haversineM', () => {
   });
 });
 
+describe('templateSendable (readiness = the sender\'s gate)', () => {
+  const t = (o: Partial<Parameters<typeof templateSendable>[0]>) => ({ active: true, seed_key: 'sales_team', wasi_status: null, wasi_template: null, ...o });
+  it('sales team and v2: approved in both modes; live also needs the Wasi name; off is never', () => {
+    for (const seed_key of ['sales_team', 'v2']) {
+      expect(templateSendable(t({ seed_key }), 'simulated')).toBe(false);
+      expect(templateSendable(t({ seed_key, wasi_status: 'pending' }), 'simulated')).toBe(false);
+      expect(templateSendable(t({ seed_key, wasi_status: 'approved' }), 'simulated')).toBe(true);
+      expect(templateSendable(t({ seed_key, wasi_status: 'approved' }), 'live')).toBe(false);
+      expect(templateSendable(t({ seed_key, wasi_status: 'approved', wasi_template: 'difai_x' }), 'live')).toBe(true);
+      expect(templateSendable(t({ seed_key, wasi_status: 'approved', wasi_template: 'difai_x', active: false }), 'live')).toBe(false);
+    }
+  });
+  it('older templates keep their own rule (the 24-hour window decides at send time)', () => {
+    expect(templateSendable(t({ seed_key: null }), 'live')).toBe(true);
+    expect(templateSendable(t({ seed_key: 'v1', active: false }), 'simulated')).toBe(false);
+  });
+});
+
 describe('sales team meeting templates', () => {
-  it('has an English and a Tamil copy of every button template, plus demo_keep_open_ta; no key clashes with v2', () => {
+  it('has an English and a Tamil copy of every button template and nothing else; no key clashes with v2', () => {
     const keys = SALES_TEAM_TEMPLATES.map((t) => t.key);
     for (const k of SALES_TEAM_KEYS) {
       expect(keys).toContain(k);
       expect(keys).toContain(`${k}_ta`);
     }
-    expect(keys).toContain('demo_keep_open_ta');
-    expect(V2_KEYS.has('demo_keep_open')).toBe(true);
+    // demo_keep_open_ta waits until the flow's reply matching knows Tamil.
+    expect(keys).not.toContain('demo_keep_open_ta');
+    expect(keys).toHaveLength(SALES_TEAM_KEYS.length * 2);
     expect(keys.filter((k) => V2_KEYS.has(k))).toEqual([]);
     expect(new Set(keys).size).toBe(keys.length);
   });
@@ -101,7 +121,7 @@ describe('sales team meeting templates', () => {
   });
 
   it('the Tamil copy uses the same variables as the English one', () => {
-    for (const t of SALES_TEAM_TEMPLATES.filter((x) => x.key.endsWith('_ta') && x.key !== 'demo_keep_open_ta')) {
+    for (const t of SALES_TEAM_TEMPLATES.filter((x) => x.key.endsWith('_ta'))) {
       const en = SALES_TEAM_TEMPLATES.find((x) => x.key === t.key.slice(0, -3))!;
       expect(bodyVariables(t.body).sort()).toEqual(bodyVariables(en.body).sort());
     }

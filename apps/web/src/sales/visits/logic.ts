@@ -60,10 +60,26 @@ export function visitStateLines(m: SalesMeeting): string[] {
   return out;
 }
 
-/** False = live mode and the template is not approved by Meta yet. Unknown (still loading) counts as ready. */
+/** False = sending would be refused (not approved by WhatsApp yet, or switched off). Unknown (still loading) counts as ready. */
 export const templateReady = (ready: SalesVisitMessages | undefined, key: keyof SalesVisitMessages['ready']) => ready?.ready[key] !== false;
 
 export const WAITING_APPROVAL = 'Waiting for WhatsApp approval';
+
+/**
+ * Runs a meeting button's call. The meeting is refreshed whether it worked or
+ * not: part of an action may be saved before a later step fails (e.g. "On the
+ * way" before its message), and the screen must show what the server has.
+ */
+export async function runVisitAction<T>(fn: () => Promise<T>, h: { onError: (err: unknown) => void; refresh: () => void }): Promise<T | null> {
+  try {
+    return await fn();
+  } catch (err) {
+    h.onError(err);
+    return null;
+  } finally {
+    h.refresh();
+  }
+}
 
 /** A toast for what happened to the WhatsApp message. */
 export function messageText(r: SalesVisitMessageResult | null | undefined, what: string): { ok: boolean; text: string } | null {
@@ -73,6 +89,7 @@ export function messageText(r: SalesVisitMessageResult | null | undefined, what:
     case 'simulated': return { ok: true, text: `${what} saved. Test mode is on, so nothing went to WhatsApp.` };
     case 'opted_out': return { ok: false, text: `Not sent: this client said STOP to WhatsApp messages.` };
     case 'template_not_approved': return { ok: false, text: `Not sent: ${WAITING_APPROVAL.toLowerCase()}.` };
+    case 'already_sent': return { ok: false, text: 'Not sent again: it went to them a few minutes ago.' };
     case 'template_missing': return { ok: false, text: 'Not sent: this message is switched off. Ask your manager.' };
     default: return { ok: false, text: `Not sent: ${r.reason ?? 'unknown reason'}` };
   }

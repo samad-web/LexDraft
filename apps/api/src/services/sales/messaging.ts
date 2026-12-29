@@ -96,6 +96,19 @@ interface TemplateRow { key: string; body: string; wasi_template: string | null;
  */
 const isV2 = (t: Pick<TemplateRow, 'seed_key'> | null): boolean => t?.seed_key === 'v2' || t?.seed_key === 'sales_team';
 
+/**
+ * Whether sendToLead lets this template through its own gate (the v2 / sales
+ * team rule in sendToLead: approved by Meta, in simulated mode too; live also
+ * needs the Wasi name). Consent, opt-out and the 24-hour window come on top.
+ * The meeting buttons use it for "Waiting for WhatsApp approval".
+ */
+export function templateSendable(t: Pick<TemplateRow, 'active' | 'seed_key' | 'wasi_status' | 'wasi_template'>, sendMode: SalesSettings['sendMode']): boolean {
+  if (!t.active) return false;
+  if (!isV2(t)) return true;
+  if (t.wasi_status !== 'approved') return false;
+  return sendMode !== 'live' || !!t.wasi_template?.trim();
+}
+
 /** A message template as the senders need it, or null. */
 export async function loadTemplate(key: string): Promise<TemplateRow | null> {
   const sql = sqlOrThrow();

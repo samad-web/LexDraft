@@ -12,13 +12,18 @@ vi.hoisted(() => { Object.assign(process.env, { WEB_PUBLIC_BASE_URL: 'https://di
 const wa = vi.hoisted(() => ({
   sent: [] as Array<{ phone: string; msg: { type: string; template?: string; params?: Record<string, string>; body?: string } }>,
   templates: [] as Array<{ name: string; status: string; category: string | null; language: string | null; body: string | null; params: string[] }>,
+  failNext: false,
 }));
 vi.mock('../../services/whatsapp.service', () => ({
   WindowClosedError: class extends Error {},
   whatsappService: {
     sendOtp: async () => null,
     sendTemplate: async () => undefined,
-    sendSales: async (phone: string, msg: never) => { wa.sent.push({ phone, msg }); return { id: 'wasi-1', wamid: `wamid.${Math.random()}` }; },
+    sendSales: async (phone: string, msg: never) => {
+      if (wa.failNext) { wa.failNext = false; throw new Error('Wasi is down'); }
+      wa.sent.push({ phone, msg });
+      return { id: 'wasi-1', wamid: `wamid.${Math.random()}` };
+    },
     listTemplates: async () => wa.templates,
     setConsent: async () => undefined,
   },
@@ -95,6 +100,8 @@ const alertsFor = async (userId: string, meetingId: string) => sql()<{ kind: str
   select kind, title from crm_notifications where user_id = ${userId}::uuid and meeting_id = ${meetingId}::uuid order by created_at`;
 const outMessages = async (leadId: string) => sql()<{ template_key: string | null; status: string; body: string }[]>`
   select template_key, status, body from crm_messages where lead_id = ${leadId}::uuid and direction = 'OUT' order by created_at, id`;
+const claims = async (leadId: string) => (await sql()<{ key: string }[]>`
+  select key from platform_settings where key like ${`sales_button_claim:${leadId}:%`}`).map((r) => r.key);
 const setTemplate = (key: string, fields: { wasi_status?: string | null; wasi_template?: string | null; active?: boolean }) =>
   sql()`update crm_message_templates set ${sql()(fields as never, Object.keys(fields) as never)} where key = ${key}`;
 const sendMode = (mode: 'simulated' | 'live') => sql()`
@@ -134,6 +141,7 @@ afterAll(async () => {
 });
 beforeEach(async () => {
   wa.sent.length = 0;
+  wa.failNext = false;
   await sendMode('simulated');
 });
 
@@ -290,7 +298,7 @@ describe('On my way', () => {
     expect(await outMessages(l.id)).toEqual([]);
   });
 
-  it('notify in simulated mode: not approved is a reason, approved is stored (simulated), filled in; a second one within 10 min is 409 already_sent', async () => {
+  it('notify in simulated mode: not approved is a reason (and frees the 10-minute claim), approved is stored (simulated), filled in; a second one within 10 min is a reason, not an error', async () => {
     const l = await leadOf(repA, { name: 'Adv. Selvaraj Kumar' });
     const m = await visit(l.id, repA);
     await setTemplate('visit_on_my_way', { wasi_status: null });
@@ -308,10 +316,13 @@ describe('On my way', () => {
     expect(msgs[0]!.body).toMatch(/^Hi Selvaraj, Arun from DifAi is on the way to your office and will reach around \d{1,2}:\d{2} [ap]m\./);
     expect(wa.sent).toHaveLength(0);
 
-    const again = await api(repA, 'POST', `/meetings/${m}/on-my-way`, { notifyLead: true });
-    expect(again.status).toBe(409);
-    expect(again.body).toMatchObject({ code: 'already_sent' });
+    // "On the way" is saved anyway, so the second press answers 200 with the reason and the meeting.
+    const again = await api<SalesVisitActionResult>(repA, 'POST', `/meetings/${m}/on-my-way`, { notifyLead: true });
+    expect(again.status).toBe(200);
+    expect(again.body.message).toEqual({ sent: false, reason: 'already_sent', templateKey: null });
+    expect(again.body.meeting.onWayAt).toBeTruthy();
     expect(await outMessages(l.id)).toHaveLength(1);
+    expect(await claims(l.id)).toEqual([]);
   });
 
   it('opted out: a reason, the action still works', async () => {
@@ -340,20 +351,75 @@ describe('On my way', () => {
     expect(msg).toMatchObject({ template_key: 'visit_on_my_way_ta', status: 'SENT' });
     expect(msg!.body).toMatch(/^வணக்கம் Murugan, DifAi குழுவைச் சேர்ந்த Arun /);
 
-    // Readiness for the web: live mode, only the Tamil on-my-way is approved.
-    await setTemplate('visit_on_my_way', { wasi_status: null });
-    const ready = await api<SalesVisitMessages>(repA, 'GET', '/visits/messages');
-    expect(ready.body.sendMode).toBe('live');
-    expect(ready.body.ready).toEqual({ visit_confirmed: false, meeting_reminder: false, visit_on_my_way: true, rep_changed: false });
     // Live and not approved: the button's send is refused with the reason, nothing goes.
+    await setTemplate('visit_confirmed', { wasi_status: null });
     const l2 = await leadOf(repA);
     const m2 = await visit(l2.id, repA);
     wa.sent.length = 0;
     const r2 = await api<SalesVisitActionResult>(repA, 'POST', `/meetings/${m2}/send`, { template: 'visit_confirmed' });
     expect(r2.body.message).toMatchObject({ sent: false, reason: 'template_not_approved' });
     expect(wa.sent).toHaveLength(0);
-    await sendMode('simulated');
-    expect((await api<SalesVisitMessages>(repA, 'GET', '/visits/messages')).body.ready).toEqual({ visit_confirmed: true, meeting_reminder: true, visit_on_my_way: true, rep_changed: true });
+  });
+
+  it('readiness uses the sender\'s own rule, in both modes: ready exactly when the send would go', async () => {
+    const ready = async () => (await api<SalesVisitMessages>(repA, 'GET', '/visits/messages')).body;
+    for (const k of ['visit_confirmed', 'meeting_reminder', 'visit_on_my_way', 'rep_changed']) {
+      await setTemplate(k, { wasi_status: null, wasi_template: null, active: true });
+      await setTemplate(`${k}_ta`, { wasi_status: null, wasi_template: null, active: true });
+    }
+    // Simulated: not approved is refused by the sender, so it is not ready either.
+    expect((await ready()).ready).toEqual({ visit_confirmed: false, meeting_reminder: false, visit_on_my_way: false, rep_changed: false });
+    const l = await leadOf(repA);
+    const m = await visit(l.id, repA);
+    expect((await api<SalesVisitActionResult>(repA, 'POST', `/meetings/${m}/send`, { template: 'meeting_reminder' })).body.message)
+      .toMatchObject({ sent: false, reason: 'template_not_approved' });
+
+    // Approved: ready in simulated mode; in live mode only with its Wasi name too.
+    await setTemplate('meeting_reminder', { wasi_status: 'approved' });
+    expect((await ready()).ready).toMatchObject({ meeting_reminder: true, visit_confirmed: false });
+    await sendMode('live');
+    expect((await ready())).toMatchObject({ sendMode: 'live', ready: { meeting_reminder: false } });
+    await setTemplate('meeting_reminder', { wasi_template: 'difai_meeting_reminder' });
+    expect((await ready()).ready.meeting_reminder).toBe(true);
+
+    // Only the Tamil copy approved: an English lead's send would be refused, so the button waits.
+    await setTemplate('visit_on_my_way_ta', { wasi_status: 'approved', wasi_template: 'difai_visit_on_my_way_ta' });
+    expect((await ready()).ready.visit_on_my_way).toBe(false);
+    // Switched off: never ready, even when approved.
+    await setTemplate('meeting_reminder', { active: false });
+    expect((await ready()).ready.meeting_reminder).toBe(false);
+    await setTemplate('meeting_reminder', { active: true });
+  });
+
+  it('the 10-minute claim: a send in progress blocks a second tap, a failed send frees it for a retry, a stale one never blocks', async () => {
+    const l = await leadOf(repA);
+    const m = await visit(l.id, repA);
+    await setTemplate('visit_confirmed', { wasi_status: 'approved', wasi_template: 'difai_visit_confirmed', active: true });
+    wa.templates = [{ name: 'difai_visit_confirmed', status: 'APPROVED', category: 'UTILITY', language: 'en', body: null, params: ['name', 'date', 'time', 'rep'] }];
+    clearWasiCache();
+    await sendMode('live');
+    const claimKey = `sales_button_claim:${l.id}:visit_confirmed`;
+
+    // Another tap is sending right now.
+    await sql()`insert into platform_settings (key, value) values (${claimKey}, ${sql().json({ at: new Date().toISOString() } as never)})`;
+    expect((await api(repA, 'POST', `/meetings/${m}/send`, { template: 'visit_confirmed' })).body).toMatchObject({ code: 'already_sent' });
+    expect(wa.sent).toHaveLength(0);
+    // Left over from a crash 11 minutes ago: ignored.
+    await sql()`update platform_settings set value = ${sql().json({ at: new Date(Date.now() - 11 * MIN).toISOString() } as never)} where key = ${claimKey}`;
+
+    // WhatsApp fails: nothing counted, the claim is gone, the retry goes.
+    wa.failNext = true;
+    const failed = await api<SalesVisitActionResult>(repA, 'POST', `/meetings/${m}/send`, { template: 'visit_confirmed' });
+    expect(failed.body.message?.sent ?? false).toBe(false);
+    expect(await claims(l.id)).toEqual([]);
+    const retry = await api<SalesVisitActionResult>(repA, 'POST', `/meetings/${m}/send`, { template: 'visit_confirmed' });
+    expect(retry.status).toBe(200);
+    expect(retry.body.message).toEqual({ sent: true, reason: null, templateKey: 'visit_confirmed' });
+    expect(wa.sent).toHaveLength(1);
+    expect(await claims(l.id)).toEqual([]);
+    // Sent: now the message itself blocks a resend.
+    expect((await api(repA, 'POST', `/meetings/${m}/send`, { template: 'visit_confirmed' })).body).toMatchObject({ code: 'already_sent' });
+    expect(wa.sent).toHaveLength(1);
   });
 });
 
