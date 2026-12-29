@@ -177,11 +177,11 @@ export const V2_FLOWS: SeedFlow[] = [
     graph: graph((g) => {
       const { node, edge } = g;
       node('start', 'start', start('DEMO_MISSED'));
-      node('m0', 'message', msg('demo_missed', 'utility'));
+      node('m0', 'message', msg('demo_missed_v3', 'utility'));
       node('w2', 'wait', wait(2 * DAY));
       node('m2', 'message', msg('demo_missed_short', 'evening'));
       node('w7', 'wait', wait(5 * DAY));
-      node('m7', 'message', msg('demo_keep_open', 'utility'));
+      node('m7', 'message', msg('demo_keep_open_v3', 'utility'));
       node('r7', 'wait_reply', { options: ['Keep it open', 'Close it'], timeoutMinutes: 3 * DAY });
       node('end', 'end', {});
       edge('start', 'm0'); edge('m0', 'w2'); edge('w2', 'm2'); edge('m2', 'w7'); edge('w7', 'm7'); edge('m7', 'r7');

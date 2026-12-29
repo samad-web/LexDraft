@@ -160,6 +160,24 @@ export const V2_TEMPLATES: V2Template[] = [
       + 'Tap Keep it open and we will call when you are free, or pick a time yourself with the button below. If now is not the time, no problem.',
     buttons: [qr('Keep it open'), qr('Close it'), link('Pick a time', '/signup?intent=demo', 'demo_keep_open')],
   }),
+  // Strict utility versions (2026-12-29): Meta refused demo_missed and demo_keep_open with 131049, the
+  // per-person PROMOTIONAL limit, while the payment and demo-day reminders went through in the same minute,
+  // so Meta treats them as marketing (a sign-up link, no booking details, persuasive lines). These name
+  // the person's own booking, have reply buttons only and no link or persuasion. The v2 Demo missed flow uses them.
+  util({
+    key: 'demo_missed_v3', name: 'Demo · missed, same day (booking details only)', planIds: ['missed.1'], videoKey: null,
+    samples: { name: 'Selvaraj', date: 'Mon, 5 Jan', time: '11:00 am' },
+    body: 'Hi {{name}}, your DifAi demo call booked for {{date}} at {{time}} did not take place, as we could not reach you on this number.\n\n'
+      + 'To book a new time, tap Reschedule or reply with a day and time. To cancel the request, tap Cancel demo.',
+    buttons: [qr('Reschedule'), qr('Cancel demo')],
+  }),
+  util({
+    key: 'demo_keep_open_v3', name: 'Demo · missed, day 7 · request still open (booking details only)', planIds: ['missed.3'], videoKey: null,
+    samples: { name: 'Selvaraj', date: 'Mon, 5 Jan' },
+    body: 'Hi {{name}}, your DifAi demo request for the call on {{date}} is still open, as the call has not taken place yet.\n\n'
+      + 'Tap Keep it open and we will call you to fix a new time, or tap Close it to close the request.',
+    buttons: [qr('Keep it open'), qr('Close it')],
+  }),
   mkt({
     key: 'demo_done_day0', name: 'Demo done · same evening', planIds: ['done.1'], videoKey: 'v4', samples: N,
     body: 'Hi {{name}}, thank you for your time on the call today.\n\n'
