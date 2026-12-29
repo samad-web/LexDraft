@@ -1,7 +1,7 @@
 import { useNavigate } from 'react-router-dom';
 import { belongsToMatter } from '@/lib/matter-match';
 import { EmptyState, Icon } from '@lexdraft/ui';
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import type { MatterTimelineEvent, Task } from '@lexdraft/types';
 import { FilingsList } from '@/components/efiling/FilingsList';
 import { CaseFilingHistory } from '@/components/efiling/CaseFilingHistory';
@@ -10,6 +10,7 @@ import { useLimitations } from '@/hooks/useLimitations';
 import { useCan } from '@/hooks/useFirmAdmin';
 import { useInvoices } from '@/hooks/useInvoices';
 import { useExpenses } from '@/hooks/useExpenses';
+import { AdjournHearingModal, type AdjournTarget } from '@/components/AdjournHearingModal';
 
 // =============================================================================
 // The matter-scoped tabs of CaseDetailView: Hearings, Filings, Tasks &
@@ -56,9 +57,12 @@ function SectionHead({ title, count, sub, action }: { title: string; count?: num
 // ---- Hearings ---------------------------------------------------------------
 
 export function CaseHearingsTab({
-  timeline, isLoading, onAddHearing,
-}: { timeline: MatterTimelineEvent[] | undefined; isLoading: boolean; onAddHearing: () => void }) {
+  timeline, isLoading, onAddHearing, caseTitle = '',
+}: { timeline: MatterTimelineEvent[] | undefined; isLoading: boolean; onAddHearing: () => void; caseTitle?: string }) {
   const today = localToday();
+  const [adjourning, setAdjourning] = useState<AdjournTarget | null>(null);
+  const onAdjourn = (h: MatterTimelineEvent) =>
+    h.hearingId && setAdjourning({ id: h.hearingId, date: h.hearingDate ?? '', caseLabel: caseTitle });
   const hearings = (timeline ?? []).filter((e) => e.kind === 'hearing');
   const upcoming = hearings.filter((h) => h.at.slice(0, 10) >= today).sort((a, b) => a.at.localeCompare(b.at));
   const past = hearings.filter((h) => h.at.slice(0, 10) < today);
@@ -86,24 +90,32 @@ export function CaseHearingsTab({
         <SectionHead title="Upcoming" count={upcoming.length} sub="Posted dates for this matter, soonest first." action={addBtn} />
         {upcoming.length === 0
           ? <p className="cs-muted">No upcoming hearing. Post the next date so it shows on the cause list.</p>
-          : <HearingList rows={upcoming} today={today} />}
+          : <HearingList rows={upcoming} today={today} onAdjourn={onAdjourn} />}
       </section>
       {past.length > 0 && (
         <section className="card">
           <SectionHead title="History" count={past.length} sub="What happened at each earlier hearing." />
-          <HearingList rows={past} today={today} />
+          {/* Only the latest earlier hearing offers "Adjourned", to keep the history quiet. */}
+          <HearingList rows={past} today={today} onAdjourn={onAdjourn} adjournFirstOnly />
         </section>
       )}
+      <AdjournHearingModal target={adjourning} onClose={() => setAdjourning(null)} />
     </div>
   );
 }
 
-function HearingList({ rows, today }: { rows: MatterTimelineEvent[]; today: string }) {
+function HearingList({ rows, today, onAdjourn, adjournFirstOnly = false }: {
+  rows: MatterTimelineEvent[];
+  today: string;
+  onAdjourn?: (h: MatterTimelineEvent) => void;
+  adjournFirstOnly?: boolean;
+}) {
   return (
     <ul className="cs-lines">
-      {rows.map((h) => {
+      {rows.map((h, i) => {
         const d = new Date(h.at);
         const isToday = h.at.slice(0, 10) === today;
+        const canAdjourn = !!onAdjourn && !!h.hearingId && !h.adjournedTo && (!adjournFirstOnly || i === 0);
         return (
           <li key={h.id} className="cs-line">
             <span className={`adv-dateblock${isToday ? ' is-today' : ''}`} aria-hidden="true">
@@ -118,6 +130,18 @@ function HearingList({ rows, today }: { rows: MatterTimelineEvent[]; today: stri
               </span>
               {h.body && <span className="cs-line-sub">{h.body}</span>}
             </span>
+            {canAdjourn && (
+              <span className="cs-line-end">
+                <button
+                  type="button"
+                  className="btn btn-sm"
+                  onClick={() => onAdjourn!(h)}
+                  title="Record that this hearing was adjourned, and to which date"
+                >
+                  Adjourned
+                </button>
+              </span>
+            )}
           </li>
         );
       })}

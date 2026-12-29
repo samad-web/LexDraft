@@ -99,3 +99,23 @@ export function useDeleteHearing() {
     },
   });
 }
+
+export interface AdjournHearingInput {
+  id: string;
+  /** YYYY-MM-DD, after the hearing's date and not before today. */
+  to: string;
+  reason?: string;
+}
+
+/** "Adjourned to <date>": marks the hearing adjourned, adds the next hearing,
+ *  moves the case's next date and logs it in the case's diary. */
+export function useAdjournHearing() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, ...body }: AdjournHearingInput) =>
+      api.post<{ hearing: CalendarHearing; next: CalendarHearing | null }>(`/hearings/${id}/adjourn`, body),
+    onSuccess: () => {
+      refreshMatterData(qc);
+    },
+  });
+}

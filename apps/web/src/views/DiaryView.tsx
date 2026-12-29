@@ -257,7 +257,7 @@ export function DiaryView() {
                 <span className="ct-icon-tile"><Icon name="bell" size={15} /></span>
                 <div className="col" style={{ gap: 4, minWidth: 0 }}>
                   <div className="row" style={{ gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
-                    <MatterLink className="ct-title" label={entry.caseLabel} />
+                    <MatterLink className="ct-title" caseId={entry.caseId} label={entry.caseLabel} />
                     {due && <span className="ct-pill is-ink">Due</span>}
                   </div>
                   <div className="ct-meta">
@@ -306,7 +306,7 @@ export function DiaryView() {
                     <span className="ct-icon-tile" aria-hidden><Icon name={meta.icon} size={15} /></span>
                     <div className="ct-erow-body">
                       <div className="ct-erow-head">
-                        <MatterLink className="ct-title" label={e.caseLabel} />
+                        <MatterLink className="ct-title" caseId={e.caseId} label={e.caseLabel} />
                         <span className={`ct-pill${e.kind === 'judgment' ? ' is-strong' : ''}`}>{meta.label}</span>
                       </div>
                       {e.detail && <div className="ct-erow-detail">{e.detail}</div>}

@@ -174,13 +174,21 @@ async function carryRename(
       `;
     }
   }
+  // Diary entries are linked by id (migration 0138). Their trigger keeps the
+  // link while the label still names the linked case, so they follow the
+  // rename even when the new title is shared with another case.
+  await tx`
+    update diary_entries set case_label = ${newTitle}
+    where firm_id = ${firmId}::uuid
+      and (case_id = ${caseId}::uuid
+           or (${onlyThis} and case_id is null
+               and lower(trim(case_label)) = lower(trim(${oldTitle}))))
+  `;
   if (onlyThis) {
-    for (const table of ['diary_entries', 'document_reviews'] as const) {
-      await tx`
-        update ${tx(table)} set case_label = ${newTitle}
-        where firm_id = ${firmId}::uuid and lower(trim(case_label)) = lower(trim(${oldTitle}))
-      `;
-    }
+    await tx`
+      update document_reviews set case_label = ${newTitle}
+      where firm_id = ${firmId}::uuid and lower(trim(case_label)) = lower(trim(${oldTitle}))
+    `;
   }
 }
 

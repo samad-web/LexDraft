@@ -7,6 +7,7 @@ import { useUIStore } from '@/store/ui';
 import { useAuthStore } from '@/store/auth';
 import { hearingMessage, openWhatsAppText } from '@/lib/whatsapp-share';
 import { Modal } from './Modal';
+import { AdjournHearingModal, niceDate, type AdjournTarget } from './AdjournHearingModal';
 
 // =============================================================================
 // DayHearingsModal - opens when the user clicks any day in the calendar grid.
@@ -37,6 +38,7 @@ export function DayHearingsModal({ open, onClose, iso, onAdd, onEdit }: Props) {
   const showToast = useUIStore((s) => s.showToast);
   const me = useAuthStore((s) => s.user?.name);
   const [confirmId, setConfirmId] = useState<string | null>(null);
+  const [adjourning, setAdjourning] = useState<AdjournTarget | null>(null);
   const dayQuery = useCalendarDay(open ? iso : undefined);
   const hearings = dayQuery.data ?? [];
 
@@ -103,6 +105,12 @@ export function DayHearingsModal({ open, onClose, iso, onAdd, onEdit }: Props) {
                     {h.purpose}{h.purpose && h.court ? <span className="ct-meta-dot" /> : null}{h.court}
                     {h.judge ? <><span className="ct-meta-dot" />{h.judge}</> : null}
                   </span>
+                  {h.outcome === 'adjourned' && (
+                    <span className="ct-meta" title={h.outcomeNote ?? undefined}>
+                      <strong>Adjourned{h.adjournedTo ? ` to ${niceDate(h.adjournedTo)}` : ''}</strong>
+                      {h.outcomeNote ? <><span className="ct-meta-dot" />{h.outcomeNote}</> : null}
+                    </span>
+                  )}
                 </div>
                 <div className="ct-dayrow-actions">
                   {isConfirming ? (
@@ -136,6 +144,17 @@ export function DayHearingsModal({ open, onClose, iso, onAdd, onEdit }: Props) {
                       >
                         <Icon name="chat" size={12} /> WhatsApp
                       </button>
+                      {h.outcome !== 'adjourned' && hid && (
+                        <button
+                          type="button"
+                          className="btn btn-sm"
+                          onClick={() => setAdjourning({ id: hid, date: h.date || iso, caseLabel: h.case })}
+                          aria-label={`Mark the hearing at ${h.time} adjourned`}
+                          title="Record that this hearing was adjourned, and to which date"
+                        >
+                          Adjourned
+                        </button>
+                      )}
                       <button
                         type="button"
                         className="btn btn-sm"
@@ -161,6 +180,7 @@ export function DayHearingsModal({ open, onClose, iso, onAdd, onEdit }: Props) {
           })}
         </ul>
       )}
+      <AdjournHearingModal target={adjourning} onClose={() => setAdjourning(null)} />
     </Modal>
   );
 }

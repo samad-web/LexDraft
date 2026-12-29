@@ -49,7 +49,7 @@ export interface PipelineSnapshot {
   currentIndex: number;
 }
 
-export type TimelineEventKind = 'stage' | 'hearing' | 'document' | 'note' | 'application';
+export type TimelineEventKind = 'stage' | 'hearing' | 'document' | 'note' | 'application' | 'diary';
 
 export interface TimelineEvent {
   id: string;
@@ -59,6 +59,10 @@ export interface TimelineEvent {
   body: string;
   actorName?: string;
   visibleToPortal: boolean;
+  /** kind 'hearing': the row's id and date, and the adjourned-to date. */
+  hearingId?: string;
+  hearingDate?: string | null;
+  adjournedTo?: string | null;
 }
 
 /** Map a free-text `cases.type` value to a catalog key. Soft match — order
@@ -557,6 +561,24 @@ interface HearingRow {
   purpose: string;
   status: string;
   created_at: string | Date;
+  outcome: string | null;
+  adjourned_to: string | Date | null;
+  outcome_note: string | null;
+}
+
+interface DiaryRow {
+  id: string;
+  entry_date: string | Date;
+  kind: string;
+  detail: string;
+  forum: string;
+  next_hearing_date: string | Date | null;
+  created_at: string | Date;
+}
+
+function ymd(v: string | Date | null): string | null {
+  if (!v) return null;
+  return v instanceof Date ? v.toISOString().slice(0, 10) : String(v).slice(0, 10);
 }
 
 interface DocumentRow {
@@ -678,7 +700,7 @@ export const casePipelineService = {
 
     const portalFilter = viewerScope === 'portal';
 
-    const [stageRows, hearingRows, docRows, noteRows, appRows] = await Promise.all([
+    const [stageRows, hearingRows, docRows, noteRows, appRows, diaryRows] = await Promise.all([
       sql<StageEventRow[]>`
         select id, case_id, from_stage, to_stage, actor_user_id, actor_name,
                note, visible_to_portal, created_at
@@ -688,7 +710,8 @@ export const casePipelineService = {
         order by created_at desc
       `,
       sql<HearingRow[]>`
-        select id, hearing_date, hearing_time, court, purpose, status, created_at
+        select id, hearing_date, hearing_time, court, purpose, status, created_at,
+               outcome, adjourned_to, outcome_note
         from hearings
         where case_id = ${caseId}::uuid
         order by coalesce(hearing_date::timestamptz, created_at) desc
@@ -717,6 +740,16 @@ export const casePipelineService = {
           ${portalFilter ? sql`and visible_to_portal = true` : sql``}
         order by created_at desc
       `,
+      // The case's court diary (migration 0138 links entries by case_id).
+      // Advocate-side only, like notes.
+      portalFilter
+        ? Promise.resolve([] as DiaryRow[])
+        : sql<DiaryRow[]>`
+            select id, entry_date, kind, detail, forum, next_hearing_date, created_at
+            from diary_entries
+            where case_id = ${caseId}::uuid
+            order by entry_date desc, created_at desc
+          `,
     ]);
 
     const events: TimelineEvent[] = [];
@@ -735,18 +768,36 @@ export const casePipelineService = {
     }
 
     for (const r of hearingRows) {
-      const dateLabel = r.hearing_date
-        ? (r.hearing_date instanceof Date
-            ? r.hearing_date.toISOString().slice(0, 10)
-            : String(r.hearing_date).slice(0, 10))
-        : null;
+      const dateLabel = ymd(r.hearing_date);
+      const adjournedTo = r.outcome === 'adjourned' ? ymd(r.adjourned_to) : null;
+      const base = dateLabel ? `Hearing — ${dateLabel}` : 'Hearing scheduled';
       events.push({
         id: `hearing:${r.id}`,
         at: toIso(r.hearing_date ?? r.created_at),
         kind: 'hearing',
-        title: dateLabel ? `Hearing — ${dateLabel}` : 'Hearing scheduled',
-        body: [r.court, r.purpose, r.hearing_time].filter(Boolean).join(' · '),
+        title: r.outcome === 'adjourned' ? `${base} · Adjourned${adjournedTo ? ` to ${adjournedTo}` : ''}` : base,
+        body: [
+          r.court, r.purpose, r.hearing_time,
+          // The reason is the advocate's note; the portal sees the date only.
+          !portalFilter && r.outcome === 'adjourned' && r.outcome_note ? `Reason: ${r.outcome_note}` : '',
+        ].filter(Boolean).join(' · '),
         visibleToPortal: true,
+        hearingId: r.id,
+        hearingDate: dateLabel,
+        ...(r.outcome === 'adjourned' ? { adjournedTo } : {}),
+      });
+    }
+
+    for (const r of diaryRows) {
+      const kind = r.kind.charAt(0).toUpperCase() + r.kind.slice(1);
+      const next = ymd(r.next_hearing_date);
+      events.push({
+        id: `diary:${r.id}`,
+        at: toIso(r.entry_date),
+        kind: 'diary',
+        title: `Diary — ${kind}${next ? ` · next date ${next}` : ''}`,
+        body: [r.detail, r.forum].filter(Boolean).join(' · '),
+        visibleToPortal: false,
       });
     }
 

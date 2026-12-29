@@ -1,4 +1,5 @@
 import type { CalendarHearing, CalendarMonth, CalendarWeek, Hearing } from '@lexdraft/types';
+import type { ISql, TransactionSql } from 'postgres';
 import { db } from '../db/client';
 import { logger } from '../logger';
 import { SEED_HEARINGS } from '../data/seed';
@@ -11,6 +12,10 @@ interface HearingRow {
   purpose: string;
   status: Hearing['status'];
   judge: string | null;
+  /** migration 0138; absent on reads that don't select them. */
+  outcome?: string | null;
+  adjourned_to?: string | Date | null;
+  outcome_note?: string | null;
 }
 
 interface HearingDateRow extends HearingRow {
@@ -53,6 +58,10 @@ function fromRow(r: HearingRow): Hearing {
     purpose: r.purpose,
     status: r.status,
     judge: r.judge,
+    // Only when an outcome is recorded, so existing payloads keep their shape.
+    ...(r.outcome === 'adjourned'
+      ? { outcome: 'adjourned' as const, adjournedTo: r.adjourned_to ? dateOnly(r.adjourned_to) : null, outcomeNote: r.outcome_note ?? null }
+      : {}),
   };
 }
 
@@ -102,14 +111,104 @@ function placeholderCnr(): string {
  * next_hearing directly from eCourts' own "next hearing" field - this closes
  * the same gap for manually-entered hearings.
  */
-async function syncCaseNextHearing(sql: NonNullable<ReturnType<typeof db>>, caseId: string): Promise<void> {
+export async function syncCaseNextHearing(sql: ISql<{}>, caseId: string): Promise<void> {
   await sql`
     update cases set next_hearing = (
       select min(hearing_date) from hearings
       where case_id = ${caseId}::uuid and hearing_date >= current_date
+        and outcome is distinct from 'adjourned'
     )
     where id = ${caseId}::uuid
   `;
+}
+
+type Tx = TransactionSql<{}>;
+
+/**
+ * Moves a case's next date forward to a date just recorded (a diary next date,
+ * or the date a hearing was adjourned to), sensibly:
+ *  - the new next date is the earliest of: that date, any other hearing of the
+ *    case still to come, and the case's current next date if still to come;
+ *  - "still to come" means today or later AND after `after` (the day the
+ *    diary entry or the adjourned hearing was about - that day's business is
+ *    done), and never an adjourned hearing;
+ *  - it never moves to a past date and never clears the date.
+ */
+export async function advanceCaseNextHearing(tx: Tx, caseId: string, date: string, after: string | null): Promise<void> {
+  const floor = after ?? '0001-01-01';
+  await tx`
+    update cases c set next_hearing = x.d
+    from (
+      select min(u.d) as d from (
+        select h.hearing_date as d from hearings h
+         where h.case_id = ${caseId}::uuid
+           and h.hearing_date >= current_date and h.hearing_date > ${floor}::date
+           and h.outcome is distinct from 'adjourned'
+        union all
+        select ${date}::date where ${date}::date >= current_date
+        union all
+        select c2.next_hearing from cases c2
+         where c2.id = ${caseId}::uuid
+           and c2.next_hearing >= current_date and c2.next_hearing > ${floor}::date
+           and not exists (
+             select 1 from hearings h2
+              where h2.case_id = c2.id and h2.hearing_date = c2.next_hearing and h2.outcome = 'adjourned')
+      ) u
+    ) x
+    where c.id = ${caseId}::uuid and x.d is not null and c.next_hearing is distinct from x.d
+  `;
+}
+
+/**
+ * Adds a hearing for a case on `date` unless the case already has one that
+ * day (any source), the case is deleted / in another firm, or the date is
+ * past. Returns the new row's id, or null when nothing was added. Does not
+ * touch cases.next_hearing (see advanceCaseNextHearing).
+ */
+export async function addHearingOnDate(tx: Tx, input: {
+  firmId: string;
+  caseId: string;
+  date: string;
+  time?: string | null;
+  court?: string | null;
+  purpose?: string | null;
+  judge?: string | null;
+  /** 'diary' (made from a diary next date) or 'manual'. Neither is deleted by
+   *  the eCourts sync, which only replaces 'ecourts' / 'next-date' rows. */
+  source: 'diary' | 'manual';
+  diaryEntryId?: string | null;
+}): Promise<string | null> {
+  const rows = await tx<Array<{ id: string }>>`
+    insert into hearings (case_id, firm_id, case_label, hearing_time, court, purpose, status,
+                          hearing_date, judge, source, diary_entry_id)
+    select c.id, c.firm_id,
+           coalesce(nullif(trim(c.title), ''), c.cnr, 'Case'),
+           coalesce(nullif(trim(${input.time ?? ''}), ''), '10:30'),
+           coalesce(nullif(trim(${input.court ?? ''}), ''), c.court, ''),
+           coalesce(nullif(trim(${input.purpose ?? ''}), ''), nullif(trim(c.stage), ''), 'Hearing'),
+           (case when ${input.date}::date = current_date then 'today' else 'upcoming' end)::hearing_status,
+           ${input.date}::date,
+           nullif(trim(${input.judge ?? ''}), ''),
+           ${input.source},
+           ${input.diaryEntryId ?? null}::uuid
+    from cases c
+    where c.id = ${input.caseId}::uuid
+      and c.firm_id = ${input.firmId}::uuid
+      and c.deleted_at is null
+      and ${input.date}::date >= current_date
+      and not exists (
+        select 1 from hearings h where h.case_id = c.id and h.hearing_date = ${input.date}::date
+      )
+    returning id
+  `;
+  return rows[0]?.id ?? null;
+}
+
+function prettyDate(iso: string): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
+  if (!m) return iso;
+  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  return `${Number(m[3])} ${months[Number(m[2]) - 1]} ${m[1]}`;
 }
 
 /**
@@ -238,6 +337,7 @@ export const hearingsService = {
       const todayIso = isoOfLocal(new Date());
       const rows = await sql<Array<HearingRow & { case_id: string; assigned_to_user_id: string | null }>>`
         select h.id, h.case_label, h.hearing_time, h.court, h.purpose, h.status, h.judge,
+               h.outcome, h.adjourned_to, h.outcome_note,
                h.case_id,
                -- An unassigned hearing belongs to the matter's lead (see assignments.service).
                coalesce(h.assigned_to_user_id, (
@@ -268,7 +368,8 @@ export const hearingsService = {
     const sql = db();
     if (sql) {
       const rows = await sql<HearingRow[]>`
-        select h.id, h.case_label, h.hearing_time, h.court, h.purpose, h.status, h.judge
+        select h.id, h.case_label, h.hearing_time, h.court, h.purpose, h.status, h.judge,
+               h.outcome, h.adjourned_to, h.outcome_note
         from hearings h
         join cases c on c.id = h.case_id and c.deleted_at is null
         where c.firm_id = ${firmId}::uuid
@@ -309,8 +410,8 @@ export const hearingsService = {
     }
 
     const rows = await sql<HearingDateRow[]>`
-      select h.id, h.case_label, h.hearing_time, h.court, h.purpose, h.status,
-             h.hearing_date, h.judge
+      select h.id, h.case_id, h.case_label, h.hearing_time, h.court, h.purpose, h.status,
+             h.hearing_date, h.judge, h.outcome, h.adjourned_to, h.outcome_note
       from hearings h
       join cases c on c.id = h.case_id and c.deleted_at is null
       where h.hearing_date between ${startStr}::date and ${endStr}::date
@@ -352,8 +453,8 @@ export const hearingsService = {
     if (!sql) return { year, month, monthStart: startStr, days, hearings: [] };
 
     const rows = await sql<HearingDateRow[]>`
-      select h.id, h.case_label, h.hearing_time, h.court, h.purpose, h.status,
-             h.hearing_date, h.judge
+      select h.id, h.case_id, h.case_label, h.hearing_time, h.court, h.purpose, h.status,
+             h.hearing_date, h.judge, h.outcome, h.adjourned_to, h.outcome_note
       from hearings h
       join cases c on c.id = h.case_id and c.deleted_at is null
       where h.hearing_date between ${startStr}::date and ${endStr}::date
@@ -374,8 +475,8 @@ export const hearingsService = {
     const sql = db();
     if (!sql) return [];
     const rows = await sql<HearingDateRow[]>`
-      select h.id, h.case_label, h.hearing_time, h.court, h.purpose, h.status,
-             h.hearing_date, h.judge
+      select h.id, h.case_id, h.case_label, h.hearing_time, h.court, h.purpose, h.status,
+             h.hearing_date, h.judge, h.outcome, h.adjourned_to, h.outcome_note
       from hearings h
       join cases c on c.id = h.case_id and c.deleted_at is null
       where h.hearing_date = ${iso}::date and c.firm_id = ${firmId}::uuid
@@ -393,7 +494,7 @@ export const hearingsService = {
     if (!sql) return [];
     const rows = await sql<HearingDateRow[]>`
       select h.id, h.case_id, h.case_label, h.hearing_time, h.court, h.purpose, h.status,
-             h.hearing_date, h.judge
+             h.hearing_date, h.judge, h.outcome, h.adjourned_to, h.outcome_note
       from hearings h
       join cases c on c.id = h.case_id
       where h.hearing_date between ${fromIso}::date and ${toIso}::date
@@ -519,7 +620,7 @@ export const hearingsService = {
         and h.id = ${id}::uuid
         and c.firm_id = ${firmId}::uuid
       returning h.id, h.case_label, h.hearing_time, h.court, h.purpose, h.status,
-                h.hearing_date, h.judge
+                h.hearing_date, h.judge, h.outcome, h.adjourned_to, h.outcome_note
     `;
     const row = rows[0];
     if (!row) {
@@ -555,5 +656,93 @@ export const hearingsService = {
       throw Object.assign(new Error('Hearing not found'), { status: 404 });
     }
     await syncCaseNextHearing(sql, rows[0]!.case_id);
+  },
+
+  /**
+   * "Adjourned to <date>": marks the hearing adjourned (with an optional
+   * reason), adds the hearing on the new date (unless the case already has
+   * one that day), moves the case's next date, and logs a diary entry on the
+   * case. One transaction.
+   *
+   * A hearing the eCourts sync wrote becomes a 'manual' row here, so the
+   * next sync keeps the recorded outcome instead of re-inserting it blank.
+   */
+  async adjourn(
+    id: string,
+    input: { to: string; reason?: string; time?: string },
+    firmId: string | null,
+  ): Promise<{ hearing: CalendarHearing; next: CalendarHearing | null }> {
+    if (!firmId) {
+      throw Object.assign(new Error('No firm attached - cannot update hearing'), { status: 422 });
+    }
+    const sql = db();
+    if (!sql) throw Object.assign(new Error('Database not configured'), { status: 503 });
+    const reason = (input.reason ?? '').trim().slice(0, 500);
+    return sql.begin(async (tx) => {
+      const [h] = await tx<Array<HearingDateRow & { case_id: string; cnr: string | null; title: string; past: boolean; today_iso: string }>>`
+        select h.id, h.case_id, h.case_label, h.hearing_time, h.court, h.purpose, h.status,
+               h.hearing_date, h.judge, h.outcome, h.adjourned_to, h.outcome_note,
+               c.cnr, c.title,
+               ${input.to}::date < current_date as past,
+               to_char(current_date, 'YYYY-MM-DD') as today_iso
+        from hearings h
+        join cases c on c.id = h.case_id and c.deleted_at is null
+        where h.id = ${id}::uuid and c.firm_id = ${firmId}::uuid
+        for update of h
+      `;
+      if (!h) throw Object.assign(new Error('Hearing not found'), { status: 404 });
+      if (h.outcome === 'adjourned') {
+        const to = h.adjourned_to ? prettyDate(dateOnly(h.adjourned_to)) : 'another date';
+        throw Object.assign(new Error(`This hearing is already marked adjourned to ${to}`), { status: 409 });
+      }
+      const heardOn = h.hearing_date ? dateOnly(h.hearing_date) : null;
+      if (heardOn && input.to <= heardOn) {
+        throw Object.assign(new Error('The new date must be after the hearing date'), { status: 400 });
+      }
+      if (h.past) {
+        throw Object.assign(new Error('The new date must be today or later'), { status: 400 });
+      }
+
+      const [marked] = await tx<HearingDateRow[]>`
+        update hearings set
+          outcome      = 'adjourned',
+          adjourned_to = ${input.to}::date,
+          outcome_note = ${reason || null},
+          source       = case when source in ('ecourts', 'next-date') then 'manual' else source end
+        where id = ${id}::uuid
+        returning id, case_id, case_label, hearing_time, court, purpose, status,
+                  hearing_date, judge, outcome, adjourned_to, outcome_note
+      `;
+
+      await addHearingOnDate(tx, {
+        firmId, caseId: h.case_id, date: input.to,
+        time: input.time || h.hearing_time, court: h.court, purpose: h.purpose, judge: h.judge,
+        source: 'manual',
+      });
+      await advanceCaseNextHearing(tx, h.case_id, input.to, heardOn ?? h.today_iso);
+
+      // The record on the case: a diary entry for the day of the hearing.
+      const cnr = (h.cnr ?? '').trim();
+      await tx`
+        insert into diary_entries
+          (firm_id, case_id, entry_date, entry_time, kind, case_label, cnr, detail, forum, bench, next_hearing_date)
+        values
+          (${firmId}::uuid, ${h.case_id}::uuid, ${heardOn ?? h.today_iso}::date, ${h.hearing_time ?? ''}, 'hearing',
+           ${h.title || h.case_label}, ${cnr.startsWith('TEMP-') ? '' : cnr},
+           ${`Adjourned to ${prettyDate(input.to)}${reason ? `. Reason: ${reason}` : ''}`},
+           ${h.court ?? ''}, ${h.judge ?? ''}, ${input.to}::date)
+      `;
+
+      const [next] = await tx<HearingDateRow[]>`
+        select id, case_id, case_label, hearing_time, court, purpose, status,
+               hearing_date, judge, outcome, adjourned_to, outcome_note
+        from hearings
+        where case_id = ${h.case_id}::uuid and hearing_date = ${input.to}::date
+          and outcome is distinct from 'adjourned'
+        order by created_at
+        limit 1
+      `;
+      return { hearing: fromDateRow(marked!), next: next ? fromDateRow(next) : null };
+    });
   },
 };
