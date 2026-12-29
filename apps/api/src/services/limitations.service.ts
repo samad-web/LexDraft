@@ -196,8 +196,8 @@ export const limitationsService = {
           forum         = case
                             when ${linking}::boolean
                              and (trim(coalesce(${patch.forum ?? null}, forum)) = ''
-                                  or coalesce(${patch.forum ?? null}, forum)
-                                   = coalesce((select o.court from cases o where o.id = limitations.case_id), ''))
+                                  or upper(trim(coalesce(${patch.forum ?? null}, forum)))
+                                   = upper(trim(coalesce((select o.court from cases o where o.id = limitations.case_id), ''))))
                               then ${link?.court ?? ''}
                             else coalesce(${patch.forum ?? null}, forum)
                           end,

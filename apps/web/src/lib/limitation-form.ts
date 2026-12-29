@@ -44,6 +44,21 @@ export interface DeadlineFormValues {
  * (also for a case closed since, and the shown "Title (CNR)" never replaces
  * the saved name). A typed name is sent as typed, without an id, as before.
  */
+/**
+ * The CNR the server will save, when the form cannot change it: a picked case
+ * sent by id that has its own CNR (the server files the deadline with the
+ * case's CNR). An edit that keeps the case sends no id, so its CNR stays
+ * editable. Empty string: the CNR field is free.
+ */
+export function lockedCnr(
+  pick: CasePick,
+  editing: LimitationRow | null,
+  cases: ReadonlyArray<{ id: string; cnr?: string | null }>,
+): string {
+  if (!pick.caseId || (editing && pick.caseId === editing.caseId)) return '';
+  return (cases.find((c) => c.id === pick.caseId)?.cnr ?? '').trim();
+}
+
 export function limitationBody(v: DeadlineFormValues, editing: LimitationRow | null): CreateLimitationInput {
   const keepCase = !!editing && !!v.pick.caseId && v.pick.caseId === editing.caseId;
   return {

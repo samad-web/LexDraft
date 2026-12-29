@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { CasePicker, type CasePick, type PickedCase } from '@/components/CasePicker';
 import { useCases } from '@/hooks/useCases';
-import { applyCasePick, limitationBody } from '@/lib/limitation-form';
+import { applyCasePick, limitationBody, lockedCnr } from '@/lib/limitation-form';
 import { DatePicker } from '@lexdraft/ui';
 import { useCreateLimitation, useUpdateLimitation, type LimitationRow } from '@/hooks/useLimitations';
 import { useUIStore } from '@/store/ui';
@@ -39,6 +39,8 @@ export function NewLimitationModal({ open, onClose, limitation = null, forCase =
   // The case picked last: its CNR / court are replaced when another is picked.
   const [lastPicked, setLastPicked] = useState<PickedCase | null>(null);
   const cases = useCases();
+  // A picked case's own CNR is the one saved: show it, not editable here.
+  const caseCnr = lockedCnr(pick, limitation, cases.data ?? []);
 
   const reset = () => {
     setPick({ caseId: null, label: '' });
@@ -128,11 +130,12 @@ export function NewLimitationModal({ open, onClose, limitation = null, forCase =
         <CasePicker value={pick} onChange={onPickCase} required allowFreeText autoFocus={!editing && !forCase} />
       </Field>
       <div className="form-row">
-        <Field label="CNR" hint="Optional">
+        <Field label="CNR" hint={caseCnr ? 'From the case' : 'Optional'}>
           <input
             className="input mono"
-            value={cnr}
+            value={caseCnr || cnr}
             onChange={(e) => setCnr(e.target.value)}
+            readOnly={!!caseCnr}
             placeholder="e.g. KAHC0100012345/2024"
           />
         </Field>

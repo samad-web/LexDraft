@@ -32,7 +32,7 @@ import {
   isEstimateRule, NI138_COMPLAINT, NI138_NOTICE, planForFiling, planForRule, saveTracked, splitReference,
   trackInput, TrackDeadline, type TrackDraft, type TrackPlan,
 } from '../TrackDeadline';
-import { applyCasePick, limitationBody, type CaseFields } from '@/lib/limitation-form';
+import { applyCasePick, limitationBody, lockedCnr, type CaseFields } from '@/lib/limitation-form';
 import { localCalc } from '@/lib/court/calculators';
 import { CaseWorkTab } from '../case/CaseTabs';
 
@@ -308,5 +308,23 @@ describe('case page: Add deadline', () => {
   it('with the limitation tracker switched off, no deadlines section', () => {
     h.features = new Set(['matter.create']);
     expect(tab()).not.toContain('Limitation deadlines');
+  });
+});
+
+describe('Add / Edit deadline form: the CNR comes from the picked case', () => {
+  const list = [{ id: 'c1', cnr: ' KAHC010001/2024 ' }, { id: 'c2', cnr: '' }, { id: 'c3', cnr: null }];
+  const row = { id: 'l1', caseId: 'c1', caseLabel: 'Ravi v. State' } as unknown as LimitationRow;
+  it('a picked case with a CNR fixes it (that is what the server saves)', () => {
+    expect(lockedCnr({ caseId: 'c1', label: 'Ravi v. State' }, null, list)).toBe('KAHC010001/2024');
+  });
+  it('a case without a CNR, a typed name, or no case: the field stays free', () => {
+    expect(lockedCnr({ caseId: 'c2', label: 'X' }, null, list)).toBe('');
+    expect(lockedCnr({ caseId: 'c3', label: 'Y' }, null, list)).toBe('');
+    expect(lockedCnr({ caseId: null, label: 'Typed case' }, null, list)).toBe('');
+    expect(lockedCnr({ caseId: 'gone', label: 'Z' }, null, list)).toBe('');
+  });
+  it('an edit that keeps its case sends no id, so its CNR stays editable; moving it locks the new one', () => {
+    expect(lockedCnr({ caseId: 'c1', label: 'Ravi v. State' }, row, list)).toBe('');
+    expect(lockedCnr({ caseId: 'c1', label: 'Ravi v. State' }, { ...row, caseId: 'c2' } as LimitationRow, list)).toBe('KAHC010001/2024');
   });
 });
