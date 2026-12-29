@@ -5,10 +5,11 @@
  * node:crypto, and let jsonwebtoken check signature, issuer, audience and
  * expiry. No extra dependency.
  *
- * Nonce: the app makes a random raw nonce, hands SHA-256(raw) (hex) to Apple
- * and sends the raw value to the API with the token. Apple copies the hashed
- * value into the token's `nonce` claim, so a token lifted from a log cannot be
- * replayed without the raw value.
+ * Nonce (required): the app makes a random raw nonce, hands SHA-256(raw) (hex)
+ * to Apple and sends the raw value to the API with the token. Apple copies the
+ * hashed value into the token's `nonce` claim, so a token lifted from a log
+ * cannot be replayed without the raw value. A token without a nonce is
+ * refused: it could be replayed by anyone holding it until it expires.
  *
  * https://developer.apple.com/documentation/signinwithapple/verifying-a-user
  */
@@ -74,7 +75,7 @@ function sameString(a: string, b: string): boolean {
 export function verifyAppleClaims(
   idToken: string,
   key: KeyObject,
-  opts: { audiences: string[]; rawNonce?: string | null; now?: number },
+  opts: { audiences: string[]; rawNonce: string | null | undefined; now?: number },
 ): AppleIdentity {
   if (opts.audiences.length === 0) {
     throw new HttpError(503, 'Sign in with Apple is not configured on this server.');
@@ -93,13 +94,10 @@ export function verifyAppleClaims(
   if (typeof claims.sub !== 'string' || !claims.sub) {
     throw new UnauthorizedError('Apple sign-in expired or was invalid. Try again.');
   }
-  // Nonce: required whenever the app sent one; a token carrying a nonce must
-  // always be presented with its raw value.
+  // Nonce: always required, and the token's must be SHA-256 of the raw one.
   const tokenNonce = typeof claims.nonce === 'string' ? claims.nonce : null;
-  if (opts.rawNonce || tokenNonce) {
-    if (!opts.rawNonce || !tokenNonce || !sameString(tokenNonce, sha256Hex(opts.rawNonce))) {
-      throw new UnauthorizedError('Apple sign-in expired or was invalid. Try again.');
-    }
+  if (!opts.rawNonce || !tokenNonce || !sameString(tokenNonce, sha256Hex(opts.rawNonce))) {
+    throw new UnauthorizedError('Apple sign-in expired or was invalid. Try again.');
   }
   const email = typeof claims.email === 'string' && claims.email.includes('@') ? claims.email.trim().toLowerCase() : null;
   return {
@@ -110,7 +108,7 @@ export function verifyAppleClaims(
   };
 }
 
-export async function verifyAppleIdToken(idToken: string, rawNonce?: string | null): Promise<AppleIdentity> {
+export async function verifyAppleIdToken(idToken: string, rawNonce: string): Promise<AppleIdentity> {
   if (env.appleClientIds.length === 0) {
     throw new HttpError(503, 'Sign in with Apple is not configured on this server.');
   }

@@ -813,7 +813,7 @@ export const authService = {
    *   4. Nothing -> 404 apple_account_not_found (neutral notice in the app).
    * Same response shape as /sign-in (session, MFA challenge, 402 plan gate).
    */
-  async appleSignIn(identityToken: string, rawNonce?: string | null): Promise<SignInResult> {
+  async appleSignIn(identityToken: string, rawNonce: string): Promise<SignInResult> {
     const apple = await verifyAppleIdToken(identityToken, rawNonce);
     const sql = db();
     if (!sql) throw new Error('DATABASE_URL not configured');
@@ -854,7 +854,7 @@ export const authService = {
    * its nonce) proves the Apple ID. Errors are 400/409, never 401, so a failed
    * link never signs the user out.
    */
-  async connectApple(userId: string, identityToken: string, rawNonce?: string | null): Promise<{ connected: true }> {
+  async connectApple(userId: string, identityToken: string, rawNonce: string): Promise<{ connected: true }> {
     let apple: AppleIdentity;
     try {
       apple = await verifyAppleIdToken(identityToken, rawNonce);

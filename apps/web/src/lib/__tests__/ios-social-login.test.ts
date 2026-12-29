@@ -22,6 +22,12 @@ vi.mock('@capacitor/app', () => ({
   },
 }));
 
+const social = vi.hoisted(() => ({
+  initialize: vi.fn(async () => undefined),
+  login: vi.fn(async (_o: { provider: string; options: Record<string, unknown> }) => ({ provider: 'apple', result: { idToken: 'apple.id.token' } })),
+}));
+vi.mock('@capgo/capacitor-social-login', () => ({ SocialLogin: social }));
+
 async function load() {
   vi.resetModules();
   const caps = await import('../native-caps');
@@ -98,6 +104,33 @@ describe('apple helpers', () => {
   it('sha256Hex matches the server hash (hex of SHA-256)', async () => {
     const { apple } = await load();
     expect(await apple.sha256Hex('abc')).toBe('ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad');
+  });
+  it('Apple always gets a nonce: SHA-256 (hex) of the raw one the API receives', async () => {
+    env.platform = 'ios';
+    const { caps, apple } = await load();
+    await caps.iosBinarySupportsSocialLogin();
+    social.login.mockClear();
+    const cred = await apple.appleCredential();
+    expect(cred.identityToken).toBe('apple.id.token');
+    expect(cred.nonce).toMatch(/^[0-9a-f]{64}$/);
+    const sent = social.login.mock.calls[0]![0].options;
+    expect(sent.nonce).toBe(await apple.sha256Hex(cred.nonce));
+    expect(sent.nonce).not.toBe(cred.nonce);
+  });
+  it('no crypto.subtle: the Apple sheet is not opened (no nonce-less token)', async () => {
+    env.platform = 'ios';
+    const { caps, apple } = await load();
+    await caps.iosBinarySupportsSocialLogin();
+    social.login.mockClear();
+    const subtle = Object.getOwnPropertyDescriptor(globalThis.crypto, 'subtle');
+    Object.defineProperty(globalThis.crypto, 'subtle', { value: undefined, configurable: true });
+    try {
+      await expect(apple.appleCredential()).rejects.toThrow(/not available/);
+    } finally {
+      if (subtle) Object.defineProperty(globalThis.crypto, 'subtle', subtle);
+      else delete (globalThis.crypto as { subtle?: unknown }).subtle;
+    }
+    expect(social.login).not.toHaveBeenCalled();
   });
   it('a closed sheet is not an error', async () => {
     const { apple } = await load();
