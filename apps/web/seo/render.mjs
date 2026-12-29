@@ -4,6 +4,7 @@
 
 import { OFFER } from './pages.mjs';
 import { CAME_FROM_SNIPPET } from './came-from.mjs';
+import { TRACK_SNIPPET } from './track.mjs';
 import { claritySnippet } from './clarity.mjs';
 
 export const ORIGIN = 'https://difai.in';
@@ -214,6 +215,7 @@ ${canonical ? `<meta property="og:url" content="${canonical}" />` : ''}
 ${schema ? `<script type="application/ld+json">${JSON.stringify(schema).replace(/</g, '\\u003c')}</script>` : ''}
 <style>${CSS}</style>
 <script>${CAME_FROM_SNIPPET}</script>
+<script>${TRACK_SNIPPET}</script>
 <script>${claritySnippet(false)}</script>
 </head>
 <body>

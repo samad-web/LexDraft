@@ -3,6 +3,7 @@ import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-
 import { CreditsLowBanner } from '@/components/CreditsLowBanner';
 import { useEffect, useLayoutEffect, lazy, Suspense } from 'react';
 import { clarityRoute } from '@/lib/clarity';
+import { useTrack } from '@/lib/track';
 import { useQuery } from '@tanstack/react-query';
 import { Capacitor } from '@capacitor/core';
 import type { User } from '@lexdraft/types';
@@ -165,6 +166,7 @@ export function App() {
   useLayoutEffect(() => {
     clarityRoute(location.pathname);
   }, [location.pathname]);
+  useTrack(location.pathname); // first-party analytics: page views + signed-in heartbeat (admin-analytics.md)
 
   // Shared loading screens while a code-split route chunk downloads:
   // full-screen outside the app shell, content-column inside it.
