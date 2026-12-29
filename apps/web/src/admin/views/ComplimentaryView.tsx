@@ -28,10 +28,22 @@ type View = 'current' | 'ending' | 'ended' | 'all';
 const errMsg = (e: unknown, fallback: string) => (e as Error)?.message || fallback;
 const credits = (n: number | null) => (n == null ? 'plan default' : n >= DEFAULT_CREDITS ? `${n.toLocaleString('en-IN')} (no real limit)` : n.toLocaleString('en-IN'));
 
-function stateBadge(a: AdminComplimentaryAccount) {
-  if (a.state === 'ended') return <Badge>Ended{a.endedAt ? ` ${fmtDay(a.endedAt)}` : a.until ? ` ${fmtDay(a.until)}` : ''}</Badge>;
-  if (a.state === 'ending_soon') return <Badge tone="amber">Ends {fmtDay(a.until!)}</Badge>;
-  return <Badge tone="sage">{a.until ? `Until ${fmtDay(a.until)}` : 'No end date'}</Badge>;
+const ONE_LINE = { whiteSpace: 'nowrap' } as const;
+
+/** The end of a free account, one line, the day only (fmtDay never shows a time). */
+export function stateBadge(a: Pick<AdminComplimentaryAccount, 'state' | 'until' | 'endedAt'>) {
+  if (a.state === 'ended') return <Badge style={ONE_LINE}>Ended{a.endedAt ? ` ${fmtDay(a.endedAt)}` : a.until ? ` ${fmtDay(a.until)}` : ''}</Badge>;
+  if (a.state === 'ending_soon') return <Badge tone="amber" style={ONE_LINE}>Ends {fmtDay(a.until!)}</Badge>;
+  return <Badge tone="sage" style={ONE_LINE}>{a.until ? `Until ${fmtDay(a.until)}` : 'No end date'}</Badge>;
+}
+
+/** "Given" cell: one line (the day, by whom); the reason and who asked go in the tooltip
+ *  and, for the reason, one line under the person (admin polish 2026-12-29). */
+export function givenText(a: Pick<AdminComplimentaryAccount, 'grantedAt' | 'grantedBy' | 'note' | 'requestedBy'>): { line: string; by: string; title: string } {
+  const day = a.grantedAt ? fmtDay(a.grantedAt) : '—';
+  const by = a.grantedBy ? `by ${a.grantedBy}` : a.grantedAt ? '(server script)' : '';
+  const title = [`Given ${day}${by ? ` ${by}` : ''}`, a.note ? `Why: ${a.note}` : '', a.requestedBy ? `Asked by ${a.requestedBy}` : ''].filter(Boolean).join('\n');
+  return { line: day, by, title };
 }
 
 function ago(iso: string | null): string {
@@ -127,6 +139,7 @@ export function ComplimentaryView() {
 function AccountRow({ a, onEdit }: { a: AdminComplimentaryAccount; onEdit: (k: 'extend' | 'credits' | 'end') => void }) {
   const done = useCompTaskDone();
   const showToast = useUIStore((st) => st.showToast);
+  const given = givenText(a);
   const pct = a.creditsPerMonth ? Math.min(100, Math.round((a.creditsUsedThisMonth / a.creditsPerMonth) * 100)) : 0;
   return (
     <tr>
@@ -137,6 +150,11 @@ function AccountRow({ a, onEdit }: { a: AdminComplimentaryAccount; onEdit: (k: '
           {a.ownerEmail}
           {a.ownerPhone && <> · <a href={`https://wa.me/${a.ownerPhone.replace(/^\+/, '')}`} target="_blank" rel="noreferrer">{a.ownerPhone}</a></>}
         </div>
+        {a.note && (
+          <div className="muted" title={a.note} style={{ fontSize: 11, maxWidth: 280, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+            Why: {a.note}
+          </div>
+        )}
         {a.leadId && <Link className="body-sm" to={`/admin/sales?lead=${a.leadId}`}>Sales lead</Link>}
       </td>
       <td style={{ fontSize: 13 }}>{a.planLabel}</td>
@@ -150,10 +168,9 @@ function AccountRow({ a, onEdit }: { a: AdminComplimentaryAccount; onEdit: (k: '
         )}
       </td>
       <td style={{ fontSize: 12 }}>{ago(a.lastActiveAt)}</td>
-      <td style={{ fontSize: 12, maxWidth: 260 }}>
-        {a.grantedAt ? fmtDay(a.grantedAt) : '—'}{a.grantedBy ? ` by ${a.grantedBy}` : a.grantedAt ? ' (server script)' : ''}
-        {a.note && <div className="muted" style={{ fontSize: 11 }}>{a.note}</div>}
-        {a.requestedBy && <div className="muted" style={{ fontSize: 11 }}>Asked by {a.requestedBy}</div>}
+      <td style={{ fontSize: 12, whiteSpace: 'nowrap' }} title={given.title}>
+        {given.line}
+        {given.by && <span className="muted"> · {given.by}</span>}
       </td>
       <td style={{ fontSize: 12 }}>{stateBadge(a)}</td>
       <td style={{ fontSize: 12, minWidth: 200 }}>

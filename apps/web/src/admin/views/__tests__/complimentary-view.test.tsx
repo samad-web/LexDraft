@@ -57,3 +57,13 @@ describe('ComplimentaryView', () => {
     expect(html).toContain('No free accounts right now');
   });
 });
+
+describe('Free accounts dates (admin polish 2026-12-29)', () => {
+  it('"Given" is one line with the day only; the end is a day, never a time', () => {
+    state.list = { items: [account({ until: '2027-06-27T00:00:00Z', state: 'active' })], summary: { active: 1, endingSoon: 0, ended: 0, openTasks: 1, overdueTasks: 0 } };
+    const html = render();
+    expect(html).toMatch(/white-space:nowrap" title="Given 28 Dec 2026 by Support[^"]*">28 Dec 2026<span class="muted"> · by Support<\/span><\/td>/);
+    expect(html).toContain('Until 27 Jun 2027');
+    expect(html).not.toMatch(/5:30|am<|pm</);
+  });
+});
