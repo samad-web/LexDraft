@@ -372,7 +372,10 @@ async function getBrowser(): Promise<Browser> {
     browserPromise = chromium.launch({
       executablePath: process.env.CHROMIUM_PATH || undefined,
       headless: true,
-      args: ['--disable-dev-shm-usage'],
+      args: [
+        '--disable-dev-shm-usage',
+        '--disable-blink-features=AutomationControlled',
+      ],
     }).then((b) => {
       b.once('disconnected', () => {
         browserPromise = null;
@@ -410,6 +413,11 @@ async function openHome(): Promise<HomePage> {
     await context.addInitScript('window.__name = window.__name || function (f) { return f; };');
     // Set English as the preferred language so the page starts in English.
     await context.addInitScript("try { localStorage.setItem('siteLang', 'en'); } catch (e) {}");
+    // Hide Playwright automation markers so the Cap proof-of-work widget's
+    // instrumentation iframe does not block.
+    await context.addInitScript(() => {
+      Object.defineProperty(navigator, 'webdriver', { get: () => undefined });
+    });
     await context.route('**/*', (route) => {
       const req = route.request();
       let onHome = false;
