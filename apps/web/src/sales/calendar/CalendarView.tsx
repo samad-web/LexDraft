@@ -16,7 +16,7 @@ import {
 
 // Team calendar (sales-team.md Phase 2) at /sales/calendar.
 // Phone: a week strip, then that day's meetings (the Meetings list rows).
-// From 1200 px: a week grid, one colour per person, with a legend.
+// From 1260 px: a week grid, one colour per person, with a legend.
 // Reps see their own; managers see everyone, or one person.
 
 export function CalendarView() {
@@ -54,7 +54,7 @@ export function CalendarView() {
   );
 }
 
-/** Both layouts; CSS shows the strip + agenda on phones and tablets, and the grid from 1200 px. */
+/** Both layouts; CSS shows the strip + agenda on phones and tablets, and the grid from 1260 px. */
 export function CalendarBody({ cal, me, day, onDay, who, onOutcome, now = new Date() }: {
   cal: SalesCalendar; me: SalesMe | undefined; day: string; onDay: (d: string) => void; who: string;
   onOutcome: (m: SalesMeeting) => void; now?: Date;

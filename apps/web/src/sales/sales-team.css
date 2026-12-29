@@ -392,8 +392,8 @@ html[data-sl-keyboard='open'] .sl-app[data-page='chat'] .sl-main { padding-top: 
 [data-c='none'] { --sl-pc: var(--sl-pnone); }
 
 .sl-cal-wide { display: none; }
-/* The grid from 1200 px: below that a day column is under ~120 px, two side by side split names mid-word. */
-@media (min-width: 1200px) {
+/* The grid from 1260 px: below that a day column is under ~130 px, two side by side split names mid-word. */
+@media (min-width: 1260px) {
   .sl-cal-phone { display: none; }
   .sl-cal-wide { display: block; }
 }
