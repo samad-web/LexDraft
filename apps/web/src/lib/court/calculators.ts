@@ -26,9 +26,10 @@ export const localCalc = {
     return calculate(input);
   },
   rules: () => ({ items: getRules() }),
-  computeDeadline(input: { matterType: string; computedFrom: string }) {
+  computeDeadline(input: { matterType: string; computedFrom: string; noticeReceivedDate?: string }) {
     need(!!input.matterType, 'matterType is required');
     need(ISO.test(input.computedFrom ?? ''), 'computedFrom must be ISO YYYY-MM-DD');
+    if (input.noticeReceivedDate) need(ISO.test(input.noticeReceivedDate), 'noticeReceivedDate must be ISO YYYY-MM-DD');
     return computeDeadline(input);
   },
   states: () => ({ items: calculatorsService.listStates() }),

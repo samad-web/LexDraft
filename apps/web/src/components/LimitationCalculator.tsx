@@ -57,6 +57,12 @@ export function LimitationCalculator() {
     [rules.data, matterType],
   );
 
+  // NI §138 has no single deadline: the last day turns on when the drawer
+  // received the notice, so both modes ask for that date.
+  const needsNoticeDate = mode === 'filing'
+    ? filingTypeId === 'ni138-dishonor'
+    : selectedRule?.ladder === 'ni138';
+
   function onSubmit(e: FormEvent<HTMLFormElement>): void {
     e.preventDefault();
     if (!triggerDate) return;
@@ -65,7 +71,7 @@ export function LimitationCalculator() {
       calc.mutate({ filingTypeId, triggerDate, ...(filingTypeId === 'ni138-dishonor' && noticeReceived ? { noticeReceivedDate: noticeReceived } : {}) });
     } else {
       if (!matterType) return;
-      ruleCalc.mutate({ matterType, computedFrom: triggerDate });
+      ruleCalc.mutate({ matterType, computedFrom: triggerDate, ...(selectedRule?.ladder === 'ni138' && noticeReceived ? { noticeReceivedDate: noticeReceived } : {}) });
     }
   }
 
@@ -155,7 +161,7 @@ export function LimitationCalculator() {
           />
         </label>
 
-        {mode === 'filing' && filingTypeId === 'ni138-dishonor' && (
+        {needsNoticeDate && (
           <label>
             <span className="eyebrow">Date the drawer received the notice (optional)</span>
             <input
@@ -206,10 +212,12 @@ function RuleResult({ result }: { result: ComputeDeadlineResult }) {
   const expired = result.daysRemaining < 0;
   const critical = !expired && result.daysRemaining <= 7;
   const warning = !expired && !critical && result.daysRemaining <= 30;
+  const steps = result.steps ?? [];
+  const warnings = result.warnings ?? [];
   return (
     <div className="ct-calc-result">
       <div className="ct-calc-stats">
-        <Stat label="Deadline" value={result.deadline} mono />
+        <Stat label={result.isEstimate ? 'Estimated last day' : 'Deadline'} value={result.deadline} mono />
         <Stat
           label="Days remaining"
           value={`${result.daysRemaining}d`}
@@ -218,6 +226,10 @@ function RuleResult({ result }: { result: ComputeDeadlineResult }) {
         />
         <Stat label="Basis" value={`${result.basisStatute}, ${result.basisSection}`} small />
       </div>
+      <Steps steps={steps} />
+      {warnings.map((w, i) => (
+        <Notice key={`w${i}`} tone={/passed/i.test(w) ? 'danger' : 'warning'}>{w}</Notice>
+      ))}
       {result.notes && <Notice tone="info">{result.notes}</Notice>}
       {expired && <Notice tone="danger">This deadline has already passed. Consider whether condonation under §5 of the Limitation Act is available.</Notice>}
       {!expired && critical && <Notice tone="warning">Deadline is within 7 days - file urgently.</Notice>}
@@ -229,12 +241,14 @@ function Result({ result }: { result: LimitationCalculation }) {
   const expired = result.daysRemaining < 0;
   const critical = !expired && result.daysRemaining <= 7;
   const warning = !expired && !critical && result.daysRemaining <= 30;
+  // The s.138 ladder without the notice-received date rests on an assumption.
+  const estimate = result.steps.some((s) => /\(estimate\)/.test(s.label));
 
   return (
     <div className="ct-calc-result">
       <div className="ct-calc-stats">
         <Stat
-          label="Deadline"
+          label={estimate ? 'Estimated last day' : 'Deadline'}
           value={result.deadline}
           mono
         />
@@ -247,20 +261,7 @@ function Result({ result }: { result: LimitationCalculation }) {
         <Stat label="Reference" value={result.filingType.reference} small />
       </div>
 
-      {result.steps.length > 0 && (
-        <div className="ct-steps">
-          {result.steps.map((s, i) => (
-            <div key={i} className="ct-step">
-              <div className="col" style={{ gap: 2, minWidth: 0 }}>
-                <span style={{ fontWeight: 500, fontSize: 13.5 }}>{s.label}</span>
-                {s.notes && <span className="body-xs muted">{s.notes}</span>}
-              </div>
-              <span className="ct-step-d">{s.date}</span>
-              <span className="ct-step-n">+{s.daysFromTrigger}d</span>
-            </div>
-          ))}
-        </div>
-      )}
+      <Steps steps={result.steps} />
 
       {(result.warnings.length > 0 || (result.filingType.notes && result.filingType.notes.length > 0)) && (
         <div className="col" style={{ gap: 8 }}>
@@ -272,6 +273,24 @@ function Result({ result }: { result: LimitationCalculation }) {
           ))}
         </div>
       )}
+    </div>
+  );
+}
+
+function Steps({ steps }: { steps: LimitationCalculation['steps'] }) {
+  if (steps.length === 0) return null;
+  return (
+    <div className="ct-steps">
+      {steps.map((s, i) => (
+        <div key={i} className="ct-step">
+          <div className="col" style={{ gap: 2, minWidth: 0 }}>
+            <span style={{ fontWeight: 500, fontSize: 13.5 }}>{s.label}</span>
+            {s.notes && <span className="body-xs muted">{s.notes}</span>}
+          </div>
+          <span className="ct-step-d">{s.date}</span>
+          <span className="ct-step-n">+{s.daysFromTrigger}d</span>
+        </div>
+      ))}
     </div>
   );
 }

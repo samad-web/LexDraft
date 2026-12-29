@@ -55,6 +55,7 @@ const CalculateInput = z.object({
 const ComputeRuleInput = z.object({
   matterType: z.string().min(1),
   computedFrom: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'computedFrom must be ISO YYYY-MM-DD'),
+  noticeReceivedDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'noticeReceivedDate must be ISO YYYY-MM-DD').optional(),
 });
 
 export const limitationsRouter: Router = Router();

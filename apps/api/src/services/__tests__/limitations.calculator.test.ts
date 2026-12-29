@@ -6,9 +6,12 @@ import {
   applyPeriod,
   calculate,
   closedDayReason,
+  computeDeadline,
   daysBetween,
   FILING_TYPES,
   getFilingType,
+  getRule,
+  getRules,
 } from '../limitations.calculator';
 
 describe('date helpers', () => {
@@ -167,5 +170,126 @@ describe('calculate - NI Act §138 ladder (build-docs/features/limitation-ladder
     expect(notes).toMatch(/Saketh India/);
     expect(notes).toMatch(/refused or unclaimed/);
     expect(notes).toMatch(/Check the court calendar/);
+  });
+});
+
+// QA 2026-12-29: periods the Limitation Act states in days were stored as
+// months, and several article numbers were wrong.
+describe('matter-type rules (computeDeadline) - legal correctness', () => {
+  const now = new Date(2026, 5, 1);
+  const due = (matterType: string, computedFrom: string) =>
+    computeDeadline({ matterType, computedFrom, now }).deadline;
+
+  it('Art. 116(a): 90 days, not 3 months - decree 01-06-2026 gives 30-08-2026', () => {
+    expect(due('First appeal to High Court (civil)', '2026-06-01')).toBe('2026-08-30');
+  });
+
+  it('day-based periods: 116(b), 117, 122, 123, 124 = 30 days; 131, SLP = 90 days; ITAT = 60 days', () => {
+    expect(due('First appeal to subordinate civil court', '2026-01-31')).toBe('2026-03-02');
+    expect(due('Letters Patent / intra-court appeal', '2026-01-31')).toBe('2026-03-02');
+    expect(due('Restoration of suit dismissed for default', '2026-01-31')).toBe('2026-03-02');
+    expect(due('Setting aside an ex parte decree', '2026-01-31')).toBe('2026-03-02');
+    expect(due('Review application', '2026-01-31')).toBe('2026-03-02');
+    expect(due('Civil revision application', '2026-06-01')).toBe('2026-08-30');
+    expect(due('Special Leave Petition (civil)', '2026-06-01')).toBe('2026-08-30');
+    expect(due('Income-Tax appeal to ITAT', '2026-01-01')).toBe('2026-03-02');
+    expect(due('Income-Tax appeal to CIT(A)', '2026-01-31')).toBe('2026-03-02');
+  });
+
+  it('every rule whose notes state "N days" stores exactly that as periodDays (no months)', () => {
+    for (const r of getRules()) {
+      const m = /^(\d+) days\b/.exec(r.notes ?? '');
+      if (!m) continue;
+      expect(r.periodDays, r.matterType).toBe(Number(m[1]));
+      expect(r.periodMonths, r.matterType).toBe(0);
+    }
+  });
+
+  it('both modes agree for the articles they share', () => {
+    const pairs: Array<[string, string]> = [
+      ['art-116-civil-appeal-hc', 'First appeal to High Court (civil)'],
+      ['art-116-civil-appeal-other', 'First appeal to subordinate civil court'],
+      ['art-117-letters-patent', 'Letters Patent / intra-court appeal'],
+      ['art-124-review', 'Review application'],
+      ['art-131-revision', 'Civil revision application'],
+      ['art-122-restoration', 'Restoration of suit dismissed for default'],
+      ['art-123-ex-parte', 'Setting aside an ex parte decree'],
+      ['art-133-slp', 'Special Leave Petition (civil)'],
+      ['art-19-money-lent', 'Recovery of money lent (loan)'],
+      ['art-18-work-done', 'Price of work done'],
+      ['art-23-money-paid', 'Money paid on behalf of the defendant'],
+      ['art-14-goods-sold', 'Price of goods sold and delivered'],
+      ['art-35-demand-instrument', 'Suit on a cheque or promissory note payable on demand'],
+      ['art-55-breach', 'Compensation for breach of contract (general)'],
+      ['art-113-tort-other', 'Compensation for tort with no specific article'],
+      ['art-72-statutory-act', 'Compensation for an act done under a statute'],
+      ['art-74-malicious-prosecution', 'Compensation for malicious prosecution'],
+      ['mv-166-mact', 'Motor accident claim (MACT)'],
+      ['art-65-possession', 'Possession of immovable property based on title'],
+      ['arb-s34', 'Application to set aside arbitral award (§34 A&C Act)'],
+    ];
+    for (const trigger of ['2026-01-31', '2026-06-01', '2024-02-29']) {
+      for (const [id, matterType] of pairs) {
+        expect(due(matterType, trigger), `${id} / ${matterType} from ${trigger}`)
+          .toBe(calculate({ filingTypeId: id, triggerDate: trigger, now }).deadline);
+      }
+    }
+  });
+
+  it('article numbers match the Schedule (Art. 19 money lent, 18 work done, 23 money paid, 113 residuary tort)', () => {
+    expect(getRule('Recovery of money lent (loan)')!.section).toBe('Article 19');
+    expect(getRule('Price of work done')!.section).toBe('Article 18');
+    expect(getRule('Money paid on behalf of the defendant')!.section).toBe('Article 23');
+    expect(getRule('Compensation for tort with no specific article')!.section).toMatch(/^Article 113/);
+    expect(getRule('Compensation for personal injury (not a motor accident)')!.section).toMatch(/^Article 113/);
+    expect(getRule('Share in joint family property after exclusion')!.computedFrom).toMatch(/became known/);
+    expect(getFilingType('art-19-money-lent')!.reference).toMatch(/Art\. 19$/);
+    expect(getFilingType('art-23-money-paid')!.label).toMatch(/Money paid for the defendant/);
+    // Art. 72 is acts under a statute, not a general tort article.
+    expect(FILING_TYPES.some((t) => /Compensation for tort \(Art\. 72\)/.test(t.label))).toBe(false);
+    expect(getRules().some((r) => /Article 18/.test(r.section) && /money lent/i.test(r.notes ?? ''))).toBe(false);
+  });
+
+  it('MV Act s.166(3): 6 months, and the note does not claim there is no outer limit', () => {
+    expect(due('Motor accident claim (MACT)', '2026-06-01')).toBe('2026-12-01');
+    const notes = getRule('Motor accident claim (MACT)')!.notes!;
+    expect(notes).toMatch(/six months/);
+    expect(notes).toMatch(/Bhagirathi Dash/);
+    expect(JSON.stringify(getRules())).not.toMatch(/no outer bar/i);
+  });
+
+  it('warns when the deadline lands on a weekend', () => {
+    // 2026-02-01 + 90 days = 2026-05-02 (Saturday).
+    const r = computeDeadline({ matterType: 'First appeal to High Court (civil)', computedFrom: '2026-02-01', now });
+    expect(r.deadline).toBe('2026-05-02');
+    expect(r.warnings.some((w) => /Saturday/.test(w))).toBe(true);
+  });
+});
+
+describe('matter-type NI §138 rule - no single confident deadline', () => {
+  const now = new Date(2026, 0, 1);
+
+  it('without the notice date it is flagged as an estimate and shows the ladder', () => {
+    const r = computeDeadline({ matterType: 'Complaint under §138 NI Act (full ladder)', computedFrom: '2026-01-01', now });
+    expect(r.isEstimate).toBe(true);
+    expect(r.steps.map((s) => s.date)).toEqual(['2026-01-31', '2026-02-15', '2026-02-16', '2026-03-16']);
+    expect(r.warnings.some((w) => /assume the drawer received the notice/.test(w))).toBe(true);
+  });
+
+  it('with the notice date it matches the filing-type ladder exactly (Saketh India)', () => {
+    const viaRule = computeDeadline({
+      matterType: 'Complaint under §138 NI Act (full ladder)',
+      computedFrom: '1995-09-10', noticeReceivedDate: '1995-09-29', now: new Date(1995, 8, 30),
+    });
+    expect(viaRule.isEstimate).toBe(false);
+    expect(viaRule.deadline).toBe('1995-11-15');
+    const viaFiling = calculate({ filingTypeId: 'ni138-dishonor', triggerDate: '1995-09-10', noticeReceivedDate: '1995-09-29', now: new Date(1995, 8, 30) });
+    expect(viaRule.steps).toEqual(viaFiling.steps);
+  });
+
+  it('the rule no longer stores a flat 75-day period', () => {
+    const rule = getRule('Complaint under §138 NI Act (full ladder)')!;
+    expect(rule.ladder).toBe('ni138');
+    expect(rule.periodDays ?? 0).toBe(0);
   });
 });

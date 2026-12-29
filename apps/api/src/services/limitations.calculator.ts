@@ -64,22 +64,36 @@ export interface CalculationResult {
 
 export const FILING_TYPES: ReadonlyArray<FilingType> = [
   // ---- Money / contract --------------------------------------------------
+  // Article numbers and wording checked against the Schedule to the
+  // Limitation Act 1963 (India Code / Indian Kanoon text, 2026-12-29).
   {
-    id: 'art-19-money-paid',
+    id: 'art-19-money-lent',
     category: 'Money & contract',
-    label: 'Money paid for the plaintiff (Art. 19)',
+    label: 'Money lent (Art. 19)',
     period: { unit: 'years', count: 3 },
     reference: 'Limitation Act 1963, Sch. I, Art. 19',
-    triggerLabel: 'Date the money was paid',
+    triggerLabel: 'Date the loan was made',
+    notes: [
+      'A loan payable on demand (Art. 21) also runs from the date of the loan, not the date of demand. Where the lender gave a cheque, Art. 20 runs from when the cheque is paid.',
+      'A written, signed acknowledgment (s.18) or a part-payment (s.19) made before the period ends starts a fresh period.',
+    ],
   },
   {
-    id: 'art-23-money-lent',
+    id: 'art-18-work-done',
     category: 'Money & contract',
-    label: 'Money lent - without instrument (Art. 22 / 23)',
+    label: 'Price of work done (Art. 18)',
     period: { unit: 'years', count: 3 },
-    reference: 'Limitation Act 1963, Sch. I, Art. 22/23',
-    triggerLabel: 'Date the loan was advanced',
-    notes: ['If a written agreement fixes a different demand date, anchor on that instead.'],
+    reference: 'Limitation Act 1963, Sch. I, Art. 18',
+    triggerLabel: 'Date the work was done',
+    notes: ['Applies where no time was fixed for payment.'],
+  },
+  {
+    id: 'art-23-money-paid',
+    category: 'Money & contract',
+    label: 'Money paid for the defendant (Art. 23)',
+    period: { unit: 'years', count: 3 },
+    reference: 'Limitation Act 1963, Sch. I, Art. 23',
+    triggerLabel: 'Date the money was paid',
   },
   {
     id: 'art-14-goods-sold',
@@ -88,6 +102,18 @@ export const FILING_TYPES: ReadonlyArray<FilingType> = [
     period: { unit: 'years', count: 3 },
     reference: 'Limitation Act 1963, Sch. I, Art. 14',
     triggerLabel: 'Date of delivery',
+    notes: ['Where no fixed period of credit was agreed. With a fixed credit period, Art. 15 runs from when it ends.'],
+  },
+  {
+    id: 'art-35-demand-instrument',
+    category: 'Money & contract',
+    label: 'Suit on a cheque / promissory note payable on demand (Art. 35)',
+    period: { unit: 'years', count: 3 },
+    reference: 'Limitation Act 1963, Sch. I, Art. 35',
+    triggerLabel: 'Date written on the cheque or note',
+    notes: [
+      'Civil suit, separate from a s.138 complaint. Most High Courts run Art. 35 from the cheque date, not the date of dishonour; some decisions differ, so check your High Court.',
+    ],
   },
   {
     id: 'art-55-breach',
@@ -96,6 +122,7 @@ export const FILING_TYPES: ReadonlyArray<FilingType> = [
     period: { unit: 'years', count: 3 },
     reference: 'Limitation Act 1963, Sch. I, Art. 55',
     triggerLabel: 'Date the contract was broken',
+    notes: ['For successive breaches, from the breach sued on; for a continuing breach, from when it ends.'],
   },
   {
     id: 'art-54-specific-performance',
@@ -108,21 +135,65 @@ export const FILING_TYPES: ReadonlyArray<FilingType> = [
   },
 
   // ---- Tort & misc personal claims --------------------------------------
+  // Arts. 72-91 cover specific torts only; there is no general tort article,
+  // so a tort (or personal injury) with no specific article falls under the
+  // residuary Art. 113 (3 years).
   {
-    id: 'art-72-tort',
+    id: 'art-113-tort-other',
     category: 'Tort',
-    label: 'Compensation for tort (Art. 72)',
+    label: 'Tort or personal injury with no specific article (Art. 113)',
+    period: { unit: 'years', count: 3 },
+    reference: 'Limitation Act 1963, Sch. I, Art. 113 (residuary)',
+    triggerLabel: 'Date the right to sue accrued',
+    notes: [
+      'Use a specific article where one applies: Art. 72 (act under a statute), 73 (false imprisonment), 74 (malicious prosecution), 75/76 (libel/slander) - all 1 year; Art. 82 (Fatal Accidents Act death claim) - 2 years.',
+      'Motor accident claims are governed by s.166(3) Motor Vehicles Act, not this article.',
+    ],
+  },
+  {
+    id: 'art-72-statutory-act',
+    category: 'Tort',
+    label: 'Compensation for an act done under a statute (Art. 72)',
     period: { unit: 'years', count: 1 },
     reference: 'Limitation Act 1963, Sch. I, Art. 72',
-    triggerLabel: 'Date the tort was committed',
+    triggerLabel: 'Date of the act or omission',
+    notes: ['The statute itself may set a shorter period or require prior notice (e.g. s.80 CPC).'],
+  },
+  {
+    id: 'art-74-malicious-prosecution',
+    category: 'Tort',
+    label: 'Compensation for malicious prosecution (Art. 74)',
+    period: { unit: 'years', count: 1 },
+    reference: 'Limitation Act 1963, Sch. I, Art. 74',
+    triggerLabel: 'Date of acquittal / end of the prosecution',
+  },
+  {
+    id: 'art-75-libel',
+    category: 'Tort',
+    label: 'Compensation for libel (Art. 75)',
+    period: { unit: 'years', count: 1 },
+    reference: 'Limitation Act 1963, Sch. I, Art. 75',
+    triggerLabel: 'Date the libel was published',
+    notes: ['Slander is Art. 76: 1 year from when the words were spoken (or the special damage results).'],
   },
   {
     id: 'art-91-injury-property',
     category: 'Tort',
-    label: 'Compensation for injury to movable property (Art. 91)',
+    label: 'Wrongfully taking, injuring or detaining movable property (Art. 91(b))',
     period: { unit: 'years', count: 3 },
-    reference: 'Limitation Act 1963, Sch. I, Art. 91',
-    triggerLabel: 'Date of the wrongful act',
+    reference: 'Limitation Act 1963, Sch. I, Art. 91(b)',
+    triggerLabel: 'Date the property was taken or injured, or detention became unlawful',
+  },
+  {
+    id: 'mv-166-mact',
+    category: 'Tort',
+    label: 'Motor accident claim (MV Act s.166(3))',
+    period: { unit: 'months', count: 6 },
+    reference: 'Motor Vehicles Act 1988, s.166(3) (as amended by Act 32 of 2019, in force 1 April 2022)',
+    triggerLabel: 'Date of the accident',
+    notes: [
+      'On 4 November 2025 the Supreme Court (Bhagirathi Dash v. Union of India, W.P.(C) 166/2024) directed by interim order that claim petitions shall not be dismissed as time-barred under s.166(3) while challenges to it are pending. File within 6 months where possible and check the current status.',
+    ],
   },
 
   // ---- Immoveable property ----------------------------------------------
@@ -193,6 +264,32 @@ export const FILING_TYPES: ReadonlyArray<FilingType> = [
     period: { unit: 'days', count: 90 },
     reference: 'Limitation Act 1963, Sch. I, Art. 131',
     triggerLabel: 'Date of decree or order sought to be revised',
+  },
+  {
+    id: 'art-122-restoration',
+    category: 'Appeals & applications',
+    label: 'Restore a suit / appeal dismissed for default (Art. 122)',
+    period: { unit: 'days', count: 30 },
+    reference: 'Limitation Act 1963, Sch. I, Art. 122',
+    triggerLabel: 'Date of dismissal',
+  },
+  {
+    id: 'art-123-ex-parte',
+    category: 'Appeals & applications',
+    label: 'Set aside an ex parte decree (Art. 123)',
+    period: { unit: 'days', count: 30 },
+    reference: 'Limitation Act 1963, Sch. I, Art. 123',
+    triggerLabel: 'Date of the decree (or date of knowledge if summons not duly served)',
+    notes: ['Where the summons was not duly served, the 30 days run from when the applicant had knowledge of the decree. Substituted service under Order V Rule 20 CPC is not due service for this purpose.'],
+  },
+  {
+    id: 'art-133-slp',
+    category: 'Appeals & applications',
+    label: 'Special leave petition to the Supreme Court (Art. 133(c))',
+    period: { unit: 'days', count: 90 },
+    reference: 'Limitation Act 1963, Sch. I, Art. 133(c); Supreme Court Rules 2013',
+    triggerLabel: 'Date of the High Court judgment or order',
+    notes: ['60 days instead where the High Court refused a certificate of fitness (Art. 133(b), from the refusal order) or in a death-sentence case (Art. 133(a)). Time to obtain a certified copy is excluded (s.12).'],
   },
   {
     id: 'art-137-residual',
@@ -425,22 +522,28 @@ function ni138Ladder(filingType: FilingType, input: CalculateInput): Calculation
 // ---- Matter-type rules table ------------------------------------------------
 //
 // The rules-based path is intended for the "Add deadline" flow: a user picks
-// a matter type (e.g. "Recovery of money - written contract"), enters the
+// a matter type (e.g. "Recovery of money lent (loan)"), enters the
 // cause-of-action date, and the engine returns the statutory deadline plus
-// the basis citation. The rules JSON is plausibility-grade research-stand-in
-// data; counsel must verify before relying on it for filings.
+// the basis citation. Article numbers were checked against the Schedule to
+// the Limitation Act 1963 on 2026-12-29; counsel should still verify the
+// period for the specific facts before relying on it for filings.
 //
 // Period semantics: a rule may specify `periodMonths`, `periodDays`, or both.
-// When both are set the engine adds days first, then months (the NI 138 ladder
-// uses only periodDays = 75 and falls back to the dedicated ladder code path).
+// A period the statute states in DAYS must be stored as periodDays (90 days
+// is not 3 months: 01-06-2026 + 90 days = 30-08-2026, + 3 months =
+// 01-09-2026). When both are set the engine adds days first, then months.
+// A rule with `ladder: 'ni138'` has no single period: it runs the same NI Act
+// s.138 ladder as the filing-type calculator.
 
 export interface LimitationRule {
   matterType: string;
   statute: string;
   section: string;
   periodMonths: number;
-  /** Optional day-precision component for sub-month periods (e.g. 30, 60, 75). */
+  /** Day-precision period for limits the statute states in days (30, 60, 90). */
   periodDays?: number;
+  /** Compound rule computed by a dedicated ladder instead of a fixed period. */
+  ladder?: 'ni138';
   computedFrom: string;
   notes?: string;
 }
@@ -461,6 +564,9 @@ export interface ComputeDeadlineInput {
   matterType: string;
   /** ISO YYYY-MM-DD. */
   computedFrom: string;
+  /** NI §138 rule only: the date the drawer received the notice (or it came
+   *  back refused/unclaimed). Without it the deadline is an estimate. */
+  noticeReceivedDate?: string;
   /** Override "now" - for tests. */
   now?: Date;
 }
@@ -474,6 +580,13 @@ export interface ComputeDeadlineResult {
   daysRemaining: number;
   computedFrom: string;
   notes?: string;
+  /** True when the deadline rests on an assumed date (NI §138 without the
+   *  notice-received date). The UI must label it as an estimate. */
+  isEstimate?: boolean;
+  /** Ladder milestones (NI §138); empty for simple rules. */
+  steps: CalculationStep[];
+  /** Weekend/holiday landing, ladder caveats. */
+  warnings: string[];
 }
 
 /**
@@ -488,10 +601,34 @@ export function computeDeadline(input: ComputeDeadlineInput): ComputeDeadlineRes
     throw Object.assign(new Error(`Unknown matter type: ${input.matterType}`), { status: 422 });
   }
   parseIsoDate(input.computedFrom);
+  const now = input.now ?? new Date();
+  const base = {
+    matterType: rule.matterType,
+    basisStatute: rule.statute,
+    basisSection: rule.section,
+    computedFrom: input.computedFrom,
+    notes: rule.notes,
+  };
 
-  // Apply days first (if any), then months. This ordering matters for hybrid
-  // rules like "3 months + 30 days" (none in the current table, but the
-  // engine should handle the case for free when we add them).
+  // NI §138: same ladder as the filing-type calculator, so both modes agree.
+  if (rule.ladder === 'ni138') {
+    const r = ni138Ladder(getFilingType('ni138-dishonor')!, {
+      filingTypeId: 'ni138-dishonor',
+      triggerDate: input.computedFrom,
+      noticeReceivedDate: input.noticeReceivedDate,
+      now,
+    });
+    return {
+      ...base,
+      deadline: r.deadline,
+      daysRemaining: r.daysRemaining,
+      isEstimate: !input.noticeReceivedDate,
+      steps: r.steps,
+      warnings: r.warnings,
+    };
+  }
+
+  // Apply days first (if any), then months.
   let deadline = input.computedFrom;
   if (rule.periodDays && rule.periodDays > 0) {
     deadline = addDays(deadline, rule.periodDays);
@@ -500,15 +637,17 @@ export function computeDeadline(input: ComputeDeadlineInput): ComputeDeadlineRes
     deadline = addMonths(deadline, rule.periodMonths);
   }
 
-  const daysRemaining = daysBetween(deadline, input.now ?? new Date());
+  const warnings: string[] = [];
+  const closed = closedDayReason(deadline);
+  if (closed) {
+    warnings.push(`Deadline (${deadline}) falls on ${closed}. If the court is closed that day, you may file on the next day it opens (Limitation Act s.4). Check the court calendar for other holidays.`);
+  }
 
   return {
-    matterType: rule.matterType,
-    basisStatute: rule.statute,
-    basisSection: rule.section,
+    ...base,
     deadline,
-    daysRemaining,
-    computedFrom: input.computedFrom,
-    notes: rule.notes,
+    daysRemaining: daysBetween(deadline, now),
+    steps: [],
+    warnings,
   };
 }

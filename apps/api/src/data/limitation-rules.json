@@ -1,19 +1,27 @@
 [
   {
-    "matterType": "Recovery of money - oral contract",
-    "statute": "Limitation Act 1963",
-    "section": "Article 18",
-    "periodMonths": 36,
-    "computedFrom": "Date the money was lent or contract performance fell due",
-    "notes": "3-year period under Schedule I, Article 18 (money payable for money lent)."
-  },
-  {
-    "matterType": "Recovery of money - written contract",
+    "matterType": "Recovery of money lent (loan)",
     "statute": "Limitation Act 1963",
     "section": "Article 19",
     "periodMonths": 36,
-    "computedFrom": "Date the money was paid for the plaintiff",
-    "notes": "If the contract fixes a different due date, anchor on that. 3 years from accrual of cause of action."
+    "computedFrom": "Date the loan was made",
+    "notes": "3 years from when the loan is made (Art. 19). A loan payable on demand (Art. 21) also runs from the date of the loan, not the date of demand. Where the lender gave a cheque, Art. 20 runs from when the cheque is paid. A written, signed acknowledgment of the debt (s.18) or a part-payment (s.19) made before the period ends starts a fresh period."
+  },
+  {
+    "matterType": "Price of work done",
+    "statute": "Limitation Act 1963",
+    "section": "Article 18",
+    "periodMonths": 36,
+    "computedFrom": "Date the work was done",
+    "notes": "3 years under Art. 18, which applies where no time was fixed for payment."
+  },
+  {
+    "matterType": "Money paid on behalf of the defendant",
+    "statute": "Limitation Act 1963",
+    "section": "Article 23",
+    "periodMonths": 36,
+    "computedFrom": "Date the money was paid",
+    "notes": "3 years under Art. 23 (money payable to the plaintiff for money paid for the defendant)."
   },
   {
     "matterType": "Price of goods sold and delivered",
@@ -21,15 +29,15 @@
     "section": "Article 14",
     "periodMonths": 36,
     "computedFrom": "Date of delivery of goods",
-    "notes": ""
+    "notes": "Art. 14 applies where no fixed period of credit was agreed. With a fixed credit period, Art. 15 runs from when the credit period ends."
   },
   {
-    "matterType": "Suit on dishonoured negotiable instrument",
+    "matterType": "Suit on a cheque or promissory note payable on demand",
     "statute": "Limitation Act 1963",
     "section": "Article 35",
     "periodMonths": 36,
-    "computedFrom": "Date of dishonour / date instrument became payable",
-    "notes": "Civil recovery suit on the instrument. Distinct from §138 NI Act criminal complaint window."
+    "computedFrom": "Date written on the cheque or note",
+    "notes": "Civil recovery suit, separate from a s.138 NI Act complaint. Art. 35 runs from the date of the bill or note, and most High Courts apply it to dishonoured cheques from the cheque date, not the date of dishonour. Some decisions have used other articles (Art. 20 or the dishonour date), so check your High Court. A note payable at a fixed time after date is Art. 31 (from the due date). The underlying debt may have its own article, e.g. Art. 19 for a loan."
   },
   {
     "matterType": "Specific performance of contract",
@@ -45,39 +53,71 @@
     "section": "Article 55",
     "periodMonths": 36,
     "computedFrom": "Date the contract was broken",
-    "notes": ""
+    "notes": "3 years under Art. 55. For successive breaches, from the breach sued on; for a continuing breach, from when it ends. Use a specific article first if one fits: loan (Art. 19), goods sold (Art. 14), work done (Art. 18), money paid for the defendant (Art. 23), negotiable instrument (Arts. 31-35). The 1963 Act has no separate longer period for written or registered contracts."
   },
   {
-    "matterType": "Compensation for tort (general)",
+    "matterType": "Compensation for tort with no specific article",
+    "statute": "Limitation Act 1963",
+    "section": "Article 113 (residuary)",
+    "periodMonths": 36,
+    "computedFrom": "Date the right to sue accrues (usually the date of the wrong or the damage)",
+    "notes": "The Schedule has no general article for torts. Use the specific article where one applies: act done under a statute (Art. 72, 1 year), false imprisonment (Art. 73, 1 year), malicious prosecution (Art. 74, 1 year), libel (Art. 75, 1 year), slander (Art. 76, 1 year), trespass on immovable property (Art. 87, 3 years), movable property (Art. 91, 3 years). Otherwise the residuary Art. 113 gives 3 years."
+  },
+  {
+    "matterType": "Compensation for an act done under a statute",
     "statute": "Limitation Act 1963",
     "section": "Article 72",
     "periodMonths": 12,
-    "computedFrom": "Date the tort was committed",
-    "notes": "1-year residual tort period. Specific torts (defamation, malicious prosecution) have their own articles."
+    "computedFrom": "Date of the act or omission",
+    "notes": "1 year, for acts or omissions alleged to be done in pursuance of an enactment in force. The statute itself may set a shorter period or require prior notice (e.g. s.80 CPC notice to the Government)."
   },
   {
-    "matterType": "Compensation for personal injury",
+    "matterType": "Compensation for personal injury (not a motor accident)",
     "statute": "Limitation Act 1963",
-    "section": "Article 72/74",
-    "periodMonths": 12,
+    "section": "Article 113 (residuary)",
+    "periodMonths": 36,
     "computedFrom": "Date of the injury",
-    "notes": "Motor accidents are governed by §166 of the Motor Vehicles Act 1988 (no outer bar after 2019 amendment)."
+    "notes": "The 1963 Schedule has no article for injury to the person, so the residuary Art. 113 (3 years) is generally applied. Specific articles prevail where they fit: false imprisonment (Art. 73, 1 year), malicious prosecution (Art. 74, 1 year), death claims under the Fatal Accidents Act 1855 (Art. 82, 2 years from the death). Motor accident claims: use the MACT rule. Verify for your facts."
+  },
+  {
+    "matterType": "Motor accident claim (MACT)",
+    "statute": "Motor Vehicles Act 1988",
+    "section": "§166(3)",
+    "periodMonths": 6,
+    "computedFrom": "Date of the accident",
+    "notes": "s.166(3), inserted by the Motor Vehicles (Amendment) Act 2019 and in force from 1 April 2022: no claim 'shall be entertained unless it is made within six months of the occurrence of the accident'. On 4 November 2025 the Supreme Court (Bhagirathi Dash v. Union of India, W.P.(C) 166/2024), hearing challenges to s.166(3), directed by interim order that Tribunals and High Courts shall not dismiss claim petitions as time-barred under s.166(3) while the challenge is pending. File within 6 months where possible and check the current status of that case."
+  },
+  {
+    "matterType": "Compensation for false imprisonment",
+    "statute": "Limitation Act 1963",
+    "section": "Article 73",
+    "periodMonths": 12,
+    "computedFrom": "Date the imprisonment ended",
+    "notes": "1 year."
   },
   {
     "matterType": "Compensation for malicious prosecution",
     "statute": "Limitation Act 1963",
     "section": "Article 74",
     "periodMonths": 12,
-    "computedFrom": "Date the prosecution terminated in plaintiff's favour",
-    "notes": ""
+    "computedFrom": "Date the plaintiff was acquitted or the prosecution otherwise ended",
+    "notes": "1 year."
   },
   {
     "matterType": "Compensation for defamation",
     "statute": "Limitation Act 1963",
-    "section": "Article 75",
+    "section": "Article 75 (libel) / Article 76 (slander)",
     "periodMonths": 12,
-    "computedFrom": "Date the libel was published / date the plaintiff knew of slander",
-    "notes": ""
+    "computedFrom": "Libel: date of publication. Slander: date the words were spoken",
+    "notes": "1 year. Libel (Art. 75) runs from publication. Slander (Art. 76) runs from when the words were spoken or, if the words are not actionable in themselves, from when the special damage results."
+  },
+  {
+    "matterType": "Compensation for trespass on immovable property",
+    "statute": "Limitation Act 1963",
+    "section": "Article 87",
+    "periodMonths": 36,
+    "computedFrom": "Date of the trespass",
+    "notes": "3 years."
   },
   {
     "matterType": "Possession of immovable property based on title",
@@ -85,7 +125,7 @@
     "section": "Article 65",
     "periodMonths": 144,
     "computedFrom": "Date possession of the defendant became adverse",
-    "notes": "12-year clock starts only when the defendant's possession turns adverse - not from initial entry."
+    "notes": "12-year clock starts only when the defendant's possession turns adverse to the plaintiff - not from initial entry."
   },
   {
     "matterType": "Possession based on previous possession (dispossession)",
@@ -93,14 +133,14 @@
     "section": "Article 64",
     "periodMonths": 144,
     "computedFrom": "Date of dispossession",
-    "notes": "Suit for possession on the strength of prior possession; 12 years."
+    "notes": "Suit for possession on the strength of prior possession (not title); 12 years."
   },
   {
     "matterType": "Redemption of mortgage",
     "statute": "Limitation Act 1963",
-    "section": "Article 61",
+    "section": "Article 61(a)",
     "periodMonths": 360,
-    "computedFrom": "Date the right to redeem accrued",
+    "computedFrom": "Date the right to redeem or recover possession accrued",
     "notes": "30 years."
   },
   {
@@ -112,12 +152,12 @@
     "notes": ""
   },
   {
-    "matterType": "Suit for partition",
+    "matterType": "Share in joint family property after exclusion",
     "statute": "Limitation Act 1963",
     "section": "Article 110",
     "periodMonths": 144,
-    "computedFrom": "Date of exclusion from joint possession",
-    "notes": "12 years from when the plaintiff's possession of joint property is ousted."
+    "computedFrom": "Date the exclusion became known to the plaintiff",
+    "notes": "12 years under Art. 110, for a person excluded from joint family property. The period runs from when the plaintiff knew of the exclusion, not from the exclusion itself."
   },
   {
     "matterType": "Residual civil suit (catch-all)",
@@ -139,42 +179,73 @@
     "matterType": "First appeal to High Court (civil)",
     "statute": "Limitation Act 1963",
     "section": "Article 116(a)",
-    "periodMonths": 3,
+    "periodMonths": 0,
+    "periodDays": 90,
     "computedFrom": "Date of the decree appealed from",
-    "notes": "90 days. Time for obtaining the certified copy is excluded under §12."
+    "notes": "90 days. Time for obtaining the certified copy is excluded under s.12."
   },
   {
     "matterType": "First appeal to subordinate civil court",
     "statute": "Limitation Act 1963",
     "section": "Article 116(b)",
-    "periodMonths": 1,
+    "periodMonths": 0,
+    "periodDays": 30,
     "computedFrom": "Date of the decree appealed from",
-    "notes": "30 days."
+    "notes": "30 days. Time for obtaining the certified copy is excluded under s.12."
+  },
+  {
+    "matterType": "Letters Patent / intra-court appeal",
+    "statute": "Limitation Act 1963",
+    "section": "Article 117",
+    "periodMonths": 0,
+    "periodDays": 30,
+    "computedFrom": "Date of the decree or order appealed from",
+    "notes": "30 days, for an appeal from a decree or order of a High Court to the same Court."
   },
   {
     "matterType": "Review application",
     "statute": "Limitation Act 1963",
     "section": "Article 124",
-    "periodMonths": 1,
+    "periodMonths": 0,
+    "periodDays": 30,
     "computedFrom": "Date of the decree or order",
-    "notes": "30 days."
+    "notes": "30 days, for review by a court other than the Supreme Court."
   },
   {
     "matterType": "Civil revision application",
     "statute": "Limitation Act 1963",
     "section": "Article 131",
-    "periodMonths": 3,
+    "periodMonths": 0,
+    "periodDays": 90,
     "computedFrom": "Date of the decree or order sought to be revised",
     "notes": "90 days."
   },
   {
+    "matterType": "Restoration of suit dismissed for default",
+    "statute": "Limitation Act 1963",
+    "section": "Article 122",
+    "periodMonths": 0,
+    "periodDays": 30,
+    "computedFrom": "Date of dismissal",
+    "notes": "30 days. Also covers an appeal, review or revision dismissed for default."
+  },
+  {
+    "matterType": "Setting aside an ex parte decree",
+    "statute": "Limitation Act 1963",
+    "section": "Article 123",
+    "periodMonths": 0,
+    "periodDays": 30,
+    "computedFrom": "Date of the decree, or date of knowledge if the summons was not duly served",
+    "notes": "30 days from the decree. Where the summons or notice was not duly served, 30 days from when the applicant had knowledge of the decree. Substituted service under Order V Rule 20 CPC is not treated as due service for this purpose."
+  },
+  {
     "matterType": "Complaint under §138 NI Act (full ladder)",
     "statute": "Negotiable Instruments Act 1881",
-    "section": "§138 provisos and §142(b)",
+    "section": "§138 provisos (b), (c) and §142(1)(b)",
     "periodMonths": 0,
-    "periodDays": 75,
+    "ladder": "ni138",
     "computedFrom": "Date you received the bank's return memo",
-    "notes": "Compound ladder: notice within 30 days of the bank's information; the drawer has 15 days from receiving it; complaint within one calendar month of the next day (Saketh India, (1999) 3 SCC 1). This 75-day figure is a rough estimate only: use the s.138 calculator with the date the notice was received."
+    "notes": "The last day depends on when the drawer received the demand notice: notice within 30 days of the bank's information; the drawer then has 15 days to pay; the complaint is due within one calendar month of the day after those 15 days end (Saketh India v. India Securities, (1999) 3 SCC 1). Enter the date the notice was received for exact dates."
   },
   {
     "matterType": "Application to set aside arbitral award (§34 A&C Act)",
@@ -190,7 +261,7 @@
     "section": "§11 (read with Limitation Act Art. 137)",
     "periodMonths": 36,
     "computedFrom": "Date the right to apply accrued (typically the date the opposite party failed to appoint an arbitrator within 30 days of notice)",
-    "notes": "3 years under Article 137. See Bharat Sanchar Nigam Ltd v. Nortel Networks (2021) for accrual analysis."
+    "notes": "3 years under Article 137. See Bharat Sanchar Nigam Ltd v. Nortel Networks (2021) 5 SCC 738 for accrual analysis."
   },
   {
     "matterType": "Consumer complaint",
@@ -203,10 +274,10 @@
   {
     "matterType": "Writ petition under Article 226",
     "statute": "Constitution of India",
-    "section": "Article 226 (judicial-restraint principle)",
+    "section": "Article 226 (delay and laches)",
     "periodMonths": 36,
     "computedFrom": "Date of the impugned action",
-    "notes": "No statutory limitation. Courts adopt 3 years by analogy to Article 137 of the Limitation Act and apply doctrine of delay & laches."
+    "notes": "No statutory limitation period applies. Courts refuse relief for unexplained delay and laches, and sometimes look to the period for an equivalent civil suit as a guide. The 3-year date shown is only a reference point, not a deadline: file as early as possible and explain any delay."
   },
   {
     "matterType": "Service appeal (general administrative)",
@@ -214,24 +285,25 @@
     "section": "§21",
     "periodMonths": 12,
     "computedFrom": "Date the order was made / communicated, or representation rejected",
-    "notes": "1 year. Service rules and CAT-jurisdiction filters apply separately."
+    "notes": "1 year. If a representation or appeal was made and not decided within 6 months, 1 year from the end of those 6 months. Service rules and CAT-jurisdiction filters apply separately."
   },
   {
     "matterType": "Income-Tax appeal to CIT(A)",
     "statute": "Income-Tax Act 1961",
-    "section": "§249",
+    "section": "§249(2)",
     "periodDays": 30,
     "periodMonths": 0,
     "computedFrom": "Date of service of the assessment order or notice of demand",
-    "notes": "30 days. Form 35 e-filing required. CIT(A) may condone delay on sufficient cause."
+    "notes": "30 days. Form 35 e-filing required. CIT(A) may condone delay on sufficient cause. The Income-tax Act 2025 (from 1 April 2026) keeps 30 days in s.358 (Form 99); which Act governs depends on the year involved."
   },
   {
     "matterType": "Income-Tax appeal to ITAT",
     "statute": "Income-Tax Act 1961",
     "section": "§253(3)",
-    "periodMonths": 2,
-    "computedFrom": "Date of communication of the order appealed against",
-    "notes": "60 days. ITAT may admit a delayed appeal on sufficient cause."
+    "periodMonths": 0,
+    "periodDays": 60,
+    "computedFrom": "Date the order appealed against was communicated",
+    "notes": "60 days under s.253(3) of the 1961 Act. ITAT may admit a delayed appeal on sufficient cause. Under the Income-tax Act 2025 (from 1 April 2026), s.362(3) instead allows two months from the end of the month in which the order is communicated; which Act governs depends on the year involved."
   },
   {
     "matterType": "GST appeal to Appellate Authority",
@@ -243,18 +315,11 @@
   },
   {
     "matterType": "Special Leave Petition (civil)",
-    "statute": "Supreme Court Rules 2013",
-    "section": "Order XXI / Limitation Act Art. 133",
-    "periodMonths": 3,
+    "statute": "Limitation Act 1963 / Supreme Court Rules 2013",
+    "section": "Article 133(c) / Order XXI",
+    "periodMonths": 0,
+    "periodDays": 90,
     "computedFrom": "Date of the impugned judgment / order of the High Court",
-    "notes": "90 days. Time for obtaining a certified copy is excluded."
-  },
-  {
-    "matterType": "Restoration of suit / setting aside ex parte decree",
-    "statute": "Limitation Act 1963",
-    "section": "Article 122 / 123",
-    "periodMonths": 1,
-    "computedFrom": "Date of the dismissal-for-default order / date of knowledge of the ex parte decree",
-    "notes": "30 days. §123 carries a separate accrual rule for ex parte decrees."
+    "notes": "90 days (Art. 133(c)). If the High Court refused a certificate of fitness to appeal, 60 days from the refusal order (Art. 133(b)). Time for obtaining a certified copy is excluded (s.12)."
   }
 ]

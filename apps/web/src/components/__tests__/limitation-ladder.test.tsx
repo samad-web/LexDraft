@@ -7,8 +7,15 @@ const src = readFileSync(resolve(__dirname, '../LimitationCalculator.tsx'), 'utf
 
 describe('limitation ladder (web)', () => {
   it('AC9: s.138 shows an optional notice-received date and sends it only for the ladder', () => {
-    expect(src).toContain("filingTypeId === 'ni138-dishonor' && (");
+    expect(src).toContain("? filingTypeId === 'ni138-dishonor'");
+    expect(src).toContain('{needsNoticeDate && (');
     expect(src).toContain('Date the drawer received the notice (optional)');
     expect(src).toContain("...(filingTypeId === 'ni138-dishonor' && noticeReceived ? { noticeReceivedDate: noticeReceived } : {})");
+  });
+
+  it('the matter-type s.138 rule asks for the same date, sends it, and labels an estimate', () => {
+    expect(src).toContain(": selectedRule?.ladder === 'ni138';");
+    expect(src).toContain("...(selectedRule?.ladder === 'ni138' && noticeReceived ? { noticeReceivedDate: noticeReceived } : {})");
+    expect(src).toContain("result.isEstimate ? 'Estimated last day' : 'Deadline'");
   });
 });

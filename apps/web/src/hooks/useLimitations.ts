@@ -34,6 +34,8 @@ export interface LimitationRule {
   section: string;
   periodMonths: number;
   periodDays?: number;
+  /** Compound rule (NI §138) computed by a ladder instead of a fixed period. */
+  ladder?: 'ni138';
   computedFrom: string;
   notes?: string;
 }
@@ -46,6 +48,11 @@ export interface ComputeDeadlineResult {
   daysRemaining: number;
   computedFrom: string;
   notes?: string;
+  /** True when the deadline rests on an assumed date (NI §138 without the
+   *  notice-received date). */
+  isEstimate?: boolean;
+  steps: LimitationCalculation['steps'];
+  warnings: string[];
 }
 
 export function useLimitations(opts: { enabled?: boolean } = {}) {
@@ -127,7 +134,7 @@ export function useLimitationRules() {
 
 export function useComputeFromRule() {
   return useMutation({
-    mutationFn: async (input: { matterType: string; computedFrom: string }) => localCalc.computeDeadline(input) as unknown as ComputeDeadlineResult,
+    mutationFn: async (input: { matterType: string; computedFrom: string; noticeReceivedDate?: string }) => localCalc.computeDeadline(input) as unknown as ComputeDeadlineResult,
     meta: { offline: true },
   });
 }
