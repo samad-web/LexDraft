@@ -13,8 +13,9 @@ import { db } from '../../db/client';
 import { logger } from '../../logger';
 import { evaluateConditions, formatDate, formatTime, inQuietHours } from '../../lib/sales/rules';
 import { CLOSED_STAGES } from '../../lib/sales/stages';
-import { addActivity, conditionContext, findLead, managerIds, sqlOrThrow, type LeadRow } from './leads.repo';
-import { flowMessagedRecently, notifyAssignee, notifyUsers, sendToLead, type Vars } from './messaging';
+import { isSkip } from '../../lib/sales/consent';
+import { addActivity, conditionContextFor, findLead, managerIds, sqlOrThrow, type LeadRow } from './leads.repo';
+import { flowMessagedRecently, grantWhatsappConsent, notifyAssignee, notifyUsers, sendToLead, stopMarketing, type Vars } from './messaging';
 import { startFlowsForTrigger } from './flows.engine';
 
 /** Flows and rules can trigger each other (a flow moves a stage...). Stop after this many hops. */
@@ -76,7 +77,7 @@ async function runRule(rule: RuleRow, ctx: FireContext): Promise<boolean> {
   const sql = sqlOrThrow();
   // Read again for each rule: an earlier rule may have changed the lead.
   const lead = await findLead(ctx.leadId);
-  if (!lead || !evaluateConditions(rule.conditions, conditionContext(lead, ctx.extra))) return false;
+  if (!lead || !evaluateConditions(rule.conditions, await conditionContextFor(lead, ctx.extra, rule.conditions))) return false;
 
   // Claim the event before acting. A second caller hits the unique key and stops here.
   const [claim] = await sql<{ id: string }[]>`
@@ -108,7 +109,18 @@ export async function runAction(action: SalesAction, lead: LeadRow, ctx: Pick<Fi
     case 'SEND_MESSAGE':
       if (!lead.message_opt_in) return; // opted out: nothing is sent, and that is not an error
       if (source.trigger && YIELD_TO_FLOWS.has(source.trigger) && await flowMessagedRecently(lead.id)) return;
-      await sendToLead(lead, { templateKey: action.templateKey, vars: ctx.vars, automated: true });
+      try {
+        // A rule cannot wait for the caps to free up: over them, the message is skipped.
+        await sendToLead(lead, { templateKey: action.templateKey, vars: ctx.vars, automated: true, checkCap: true });
+      } catch (err) {
+        // No consent, stopped promotions, over the caps: like an opt-out, not an error.
+        if (!isSkip(err)) throw err;
+        await addActivity(lead.id, { type: 'AUTOMATION', title: `Message "${action.templateKey}" skipped (${source.name})`, body: err.message });
+      }
+      return;
+    case 'SET_WHATSAPP_CONSENT':
+      if (action.granted) await grantWhatsappConsent(lead, action.source, { log: true, wasi: { method: 'whatsapp_reply', note: `DifAi: ${source.name}` } });
+      else await stopMarketing(lead, action.source, { log: true });
       return;
     case 'CREATE_TASK':
       await sql`

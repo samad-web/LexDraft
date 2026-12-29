@@ -11,6 +11,7 @@ const wa = vi.hoisted(() => ({
   calls: [] as Array<{ phone: string; msg: { type: string; body?: string; buttons?: string[]; template?: string; params?: Record<string, string> } }>,
   fail: null as string | null,
   templates: [] as Array<{ name: string; status: string; category: string | null; language: string | null; body: string | null; params: string[] }>,
+  consent: [] as Array<{ phone: string; status: string; method: string }>,
 }));
 vi.mock('../whatsapp.service', () => ({
   WindowClosedError: class extends Error {},
@@ -23,6 +24,7 @@ vi.mock('../whatsapp.service', () => ({
       return { id: `wasi-${wa.calls.length}`, wamid: `wamid.out.${wa.calls.length}.${Math.random()}` };
     },
     listTemplates: async () => wa.templates,
+    setConsent: async (phone: string, status: string, method: string) => { wa.consent.push({ phone, status, method }); },
   },
 }));
 vi.mock('../email.service', () => ({ emailService: { send: async () => true } }));
@@ -57,7 +59,8 @@ async function lead(data: Record<string, unknown> = {}) {
   n++;
   const row = {
     name: 'Ravi Kumar', phone: `+9198${String(10_000_000 + n).slice(-8)}`, source: 'MANUAL', stage: 'NEW', temperature: 'COLD',
-    message_opt_in: true, ...data,
+    // Nurture v2: automated marketing needs recorded consent; these leads gave it.
+    message_opt_in: true, whatsapp_consent_at: new Date(), ...data,
   };
   const cols = Object.keys(row);
   const [r] = await sql()<{ id: string; phone: string }[]>`insert into crm_leads ${sql()(row as never, cols as never)} returning id, phone`;
@@ -115,6 +118,7 @@ beforeAll(async () => {
 
 beforeEach(async () => {
   wa.calls.length = 0;
+  wa.consent.length = 0;
   wa.fail = null;
   wa.templates = [{ name: 'difai_welcome', status: 'APPROVED', category: 'Marketing', language: 'en', body: 'Hi {{name}}', params: ['name'] }];
   vi.useRealTimers();
@@ -446,19 +450,23 @@ describe('WhatsApp flows', () => {
     expect(note!.body).toContain('What does it cost');
   });
 
-  it('STOP opts out and ends every run; START opts back in; duplicates are ignored', async () => {
+  it('STOP stops promotions and ends marketing runs; STOP ALL opts out; START opts back in; duplicates are ignored', async () => {
     const f = await flow('MANUAL', [{ id: 'pick', type: 'wait_reply', data: { options: ['Yes'], timeoutMinutes: 60 } }, { id: 'e', type: 'end', data: {} }], [['pick', 'e', 'timeout']], { noChain: ['pick'] });
     const l = await lead();
     await startFlow(f.id, l.id, { refKey: 'k' });
     const id = crypto.randomUUID();
     await inbound(l.phone, 'STOP', id);
     await inbound(l.phone, 'STOP', id); // Wasi redelivers
-    expect((await leadRow(l.id)).message_opt_in).toBe(false);
+    expect((await leadRow(l.id)).message_opt_in).toBe(true); // demo and payment messages still go
+    expect((await leadRow(l.id)).marketing_opt_out_at).not.toBeNull();
     expect(await runOf(l.id)).toMatchObject({ status: 'STOPPED', stop_reason: 'Customer sent STOP' });
     expect((await messages(l.id)).filter((m) => m.direction === 'IN')).toHaveLength(1);
+    await inbound(l.phone, 'stop all');
+    expect((await leadRow(l.id)).message_opt_in).toBe(false);
     expect(await startFlow(f.id, l.id, { refKey: 'k2' })).toBeNull();
     await inbound(l.phone, 'Start');
     expect((await leadRow(l.id)).message_opt_in).toBe(true);
+    expect((await leadRow(l.id)).marketing_opt_out_at).toBeNull();
   });
 
   it('a new number writing in becomes a WhatsApp lead, and the menu flow answers at once', async () => {
@@ -468,7 +476,7 @@ describe('WhatsApp flows', () => {
     await createFlow({ name: menu.name, graph: menu.graph, settings: { stopStages: menu.stopStages }, active: true });
     await rule('MESSAGE_RECEIVED', [TASK]);
     const phone = '+919812300001';
-    await inbound(phone, 'Hi, I saw your ad');
+    await inbound(phone, 'Hi DifAi, I saw your ad'); // a number DifAi does not know must name DifAi (shared WhatsApp number)
     const [l] = await sql()<{ id: string; source: string; last_inbound_at: Date | null }[]>`select id, source, last_inbound_at from crm_leads where phone = ${phone}`;
     expect(l!.source).toBe('WHATSAPP');
     expect((await messages(l!.id)).map((m) => m.direction)).toEqual(['IN', 'OUT']);
