@@ -2,9 +2,10 @@
 // (they open the app), the signal coming back when today isn't saved yet, and
 // the "Get ready for court" button. The advocate never has to remember.
 import { create } from 'zustand';
+import type { User } from '@lexdraft/types';
 import { api, apiClient } from '@/lib/api';
 import { queryClient } from '@/lib/queryClient';
-import { useAuthStore } from '@/store/auth';
+import { useAuthStore, type ActAs } from '@/store/auth';
 import { isOffline, useNet } from '@/lib/connectivity';
 import { getStore, localDay, STATUS_KEY } from './store';
 import type { PrepStatus, PrepareApi } from './prepare';
@@ -12,11 +13,23 @@ import { flush, listOutbox, useOutbox } from './outbox';
 
 export const AUTO_EVERY_MS = 2 * 60 * 60_000;
 
+/** The server answers 403 to a signed-in user who has not agreed to the
+ *  current Terms (terms_required) or not finished setup (onboarding_required).
+ *  Until then there is nothing to save, and an outbox item sent then would be
+ *  refused and kept as "failed": wait for the screen in front to be done. */
+export function canUseApp(s: { user: User | null; actAs: ActAs | null }): boolean {
+  const u = s.user;
+  if (!u) return false;
+  if (u.isSuperadmin || s.actAs) return true;
+  return !u.needsTermsAcceptance && !u.needsOnboarding;
+}
+
 /** Send what's waiting in the outbox (signed in, online). */
 export async function sendWaiting(): Promise<number> {
   const { token, signInAgain } = useAuthStore.getState();
   if (!token || signInAgain || isOffline()) return 0; // ran-out sign-in: it waits for the next one
   const store = await getStore();
+  if (!canUseApp(useAuthStore.getState())) return 0;
   return store ? flush(store, apiClient).catch(() => 0) : 0;
 }
 
@@ -48,6 +61,7 @@ export async function runPrepare(force = false): Promise<PrepStatus | null> {
   if (!token || !user?.id) return null;
   const store = await getStore();
   if (!store) return null;
+  if (!canUseApp(useAuthStore.getState())) return null; // behind the Terms or setup screen
   // Always read when cases were last saved, offline too ("Ready for court · 8:40 AM").
   const last = (await store.get<PrepStatus>(STATUS_KEY))?.value ?? null;
   usePrep.setState({ last });
@@ -86,6 +100,8 @@ export function initAutoPrepare(): void {
     if (prev.status === 'online' && s.status === 'offline') useOutbox.setState({ lastSent: 0 });
     if (prev.status === 'offline' && s.status === 'online') void sendWaiting().then(() => runPrepare());
   });
+  // Terms agreed or setup finished (same sign-in): save now.
+  useAuthStore.subscribe((s, prev) => { if (s.token && prev.token && canUseApp(s) && !canUseApp(prev)) void runPrepare(); });
   // Court Mode screens show the outbox: refresh them whenever it changes (device test 2026-12-02).
   useOutbox.subscribe((s, p) => {
     if (s.pending !== p.pending || s.failed !== p.failed || s.lastSent !== p.lastSent) void queryClient.invalidateQueries({ queryKey: ['court'] });
