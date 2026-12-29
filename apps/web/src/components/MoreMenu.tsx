@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { Icon, type IconName } from '@lexdraft/ui';
+import { isIOSUI } from '@/lib/ios-ui';
 
 export interface MoreMenuItem {
   label: string;
@@ -21,6 +22,18 @@ export function menuAlign(buttonLeft: number, buttonWidth: number, viewportWidth
 }
 
 /**
+ * Open the list upwards when it would not fit below the button: on a phone
+ * the bottom tab bar (bottomReserved) covers the last items otherwise. Only
+ * when there is more room above than below.
+ */
+export function menuOpensUp(buttonTop: number, buttonBottom: number, listHeight: number, viewportHeight: number, bottomReserved = 0): boolean {
+  if (!(viewportHeight > 0)) return false;
+  const below = viewportHeight - bottomReserved - buttonBottom - 6;
+  if (listHeight <= below) return false;
+  return buttonTop - 6 > below;
+}
+
+/**
  * "More ▾" overflow menu for secondary page actions, so a header can keep
  * one or two visible buttons. Closes on outside click, Escape, or selection.
  */
@@ -31,11 +44,16 @@ export function MoreMenu({ items, label = 'More' }: { items: MoreMenuItem[]; lab
   // left edge of a right-hand button runs off a phone screen, so pick the
   // side with more room when the menu opens.
   const [align, setAlign] = useState<'right' | 'left'>('right');
+  const [up, setUp] = useState(false);
 
   useLayoutEffect(() => {
     if (!open || !ref.current) return;
     const r = ref.current.getBoundingClientRect();
     setAlign(menuAlign(r.left, r.width, window.innerWidth || document.documentElement.clientWidth || 0));
+    const list = ref.current.querySelector<HTMLElement>('.more-menu-list');
+    const vh = window.innerHeight || document.documentElement.clientHeight || 0;
+    // iPhone app: 49pt tab bar + home-indicator area.
+    setUp(menuOpensUp(r.top, r.bottom, list?.offsetHeight ?? 0, vh, isIOSUI() ? 90 : 0));
   }, [open]);
 
   useEffect(() => {
@@ -66,7 +84,7 @@ export function MoreMenu({ items, label = 'More' }: { items: MoreMenuItem[]; lab
         {label} <Icon name="chevronD" size={14} />
       </button>
       {open && (
-        <div className={`more-menu-list${align === 'left' ? ' is-left' : ''}`} role="menu">
+        <div className={`more-menu-list${align === 'left' ? ' is-left' : ''}${up ? ' is-up' : ''}`} role="menu">
           {items.map((it) => (
             <button
               key={it.label}
