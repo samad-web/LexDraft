@@ -20,7 +20,6 @@ import type { SalesReplyRouter, SalesSettings } from '@lexdraft/types';
 import { db } from '../../db/client';
 import { env } from '../../env';
 import { logger } from '../../logger';
-import { emailService } from '../email.service';
 import { whatsappService, type SalesWhatsApp } from '../whatsapp.service';
 import { firstName, renderTemplate } from '../../lib/sales/rules';
 import { courtLanguage } from '../../lib/sales/court-language';
@@ -28,6 +27,7 @@ import { capFreeAt } from '../../lib/sales/caps';
 import { SkipError, consentBlock, templateCategory } from '../../lib/sales/consent';
 import { CONSENT_NO, CONSENT_YES } from '../../lib/sales/reply-intents';
 import { addActivity, findLead, managerIds, sqlOrThrow, type LeadRow } from './leads.repo';
+import { alertSales } from '../sales-team/alerts';
 
 export type Vars = Record<string, string | number | null | undefined>;
 
@@ -330,20 +330,14 @@ export async function flowMessagedRecently(leadId: string): Promise<boolean> {
   return (r?.n ?? 0) > 0;
 }
 
-/** In-app alert for each user, plus an email so it is not missed. */
+/**
+ * In-app alert for each user, plus an email so it is not missed. Goes through
+ * the sales team alerts (sales-team.md): the pop-up on /sales, phone push, and
+ * links that open /sales for sales staff and /admin/sales?lead= for a superadmin.
+ */
 export async function notifyUsers(userIds: string[], n: { title: string; body: string; leadId: string | null }): Promise<void> {
   if (!userIds.length) return;
-  const sql = sqlOrThrow();
-  const ids = [...new Set(userIds)];
-  await sql`
-    insert into crm_notifications (user_id, lead_id, title, body)
-    select u, ${n.leadId}::uuid, ${n.title.slice(0, 200)}, ${n.body.slice(0, 1000)} from unnest(${ids}::uuid[]) as u`;
-  const users = await sql<{ email: string }[]>`select email from users where id = any(${ids}::uuid[]) and status = 'active'`;
-  const link = n.leadId ? `${base()}/admin/sales?lead=${n.leadId}` : `${base()}/admin/sales`;
-  for (const u of users) {
-    void emailService.send({ to: u.email, subject: `DifAi sales: ${n.title}`, body: `${n.body}\n\nOpen: ${link}` })
-      .catch((err) => logger.warn({ err }, 'sales: alert email failed'));
-  }
+  await alertSales(userIds, { kind: 'info', title: n.title, body: n.body, leadId: n.leadId, email: true });
 }
 
 export async function notifyAssignee(lead: LeadRow, title: string, body: string): Promise<void> {

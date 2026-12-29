@@ -280,6 +280,9 @@ export interface User {
   /** Plan tier of the user's firm. Absent for users not yet attached to a firm. */
   plan?: UserPlan;
   isSuperadmin?: boolean;
+  /** DifAi sales staff (sales-team.md): signs in at /sales and can use only
+   *  the sales dashboard. Absent for everyone else. */
+  salesRole?: 'rep' | 'manager';
   /** Bar Council enrolment number captured at sign-up. Surfaced so
    *  downstream UI (letterhead designer, profile cards) can avoid
    *  re-asking for it. */
@@ -1570,6 +1573,10 @@ export type AuditAction =
   | 'sales.template.create' | 'sales.template.update' | 'sales.template.delete' | 'sales.template.test' | 'sales.template.submit'
   | 'sales.flow.create' | 'sales.flow.update' | 'sales.flow.delete' | 'sales.flow.start' | 'sales.flow.stop' | 'sales.flow.test'
   | 'sales.settings.update'
+  // Sales team (sales-team.md): a rep or manager opened a lead's full phone number.
+  | 'sales.phone.reveal'
+  // Sales team staff (sales-team.md).
+  | 'sales.staff.create' | 'sales.staff.update' | 'sales.staff.invite' | 'sales.staff.pause' | 'sales.staff.resume' | 'sales.staff.remove'
   | 'platform.land_records.set'
   | 'user.credit_cap.set'
   | 'firm.ai.resumed'
@@ -3389,3 +3396,4 @@ export * from './admin-analytics';
 export * from './admin-command';
 export * from './admin-billing';
 export * from './legal-pack';
+export * from './sales-team';

@@ -12,6 +12,8 @@ import { logger } from '../logger';
 export interface LiveUser {
   active: boolean;
   role: string;
+  /** DifAi sales staff (sales-team.md, migration 0170); null for everyone else. */
+  salesRole: 'rep' | 'manager' | null;
 }
 
 const TTL_MS = 30_000;
@@ -32,10 +34,15 @@ export async function liveUser(userId: string): Promise<LiveUser | null> {
   if (hit && Date.now() - hit.at < TTL_MS) return hit.user;
   const sql = db();
   if (!sql) throw new Error('Database not configured');
-  const [row] = await sql<Array<{ status: string; deleted: boolean; role: string }>>`
-    select status::text as status, (to_jsonb(u) ->> 'deleted_at') is not null as deleted, role
+  const [row] = await sql<Array<{ status: string; deleted: boolean; role: string; sales_role: string | null; sales_removed: boolean }>>`
+    select status::text as status, (to_jsonb(u) ->> 'deleted_at') is not null as deleted, role,
+           (to_jsonb(u) ->> 'sales_role') as sales_role,
+           exists (select 1 from sales_staff s where s.user_id = u.id and s.removed_at is not null) as sales_removed
     from users u where id = ${userId}::uuid`;
-  const user = row ? { active: row.status === 'active' && !row.deleted, role: row.role } : null;
+  const salesRole: LiveUser['salesRole'] = row?.sales_role === 'rep' || row?.sales_role === 'manager' ? row.sales_role : null;
+  const user = row
+    ? { active: row.status === 'active' && !row.deleted && !row.sales_removed, role: row.role, salesRole }
+    : null;
   cache.set(userId, { at: Date.now(), user });
   if (cache.size > 5_000) {
     const old = Date.now() - TTL_MS;

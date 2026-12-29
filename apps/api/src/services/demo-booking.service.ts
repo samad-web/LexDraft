@@ -5,13 +5,18 @@
  *
  * Free times = the demo hours set in the admin, minus calls already booked,
  * minus busy times on the owner's Google Calendar when one is connected.
- * Every booking is saved in demo_requests (unique start time) and emailed to
+ * With a sales team (sales-team.md) a time holds one booking per available
+ * staff member (the owner's calendar no longer blocks it), checked under an
+ * advisory lock, and each booking becomes a meeting for a free rep
+ * (sales-team/demo.ts). Without staff: one booking per time, as before.
+ * Every booking is saved in demo_requests and emailed to
  * the visitor and the owner with a calendar file. With Google Calendar
  * connected the call also goes on that calendar with a Meet link (Google
  * emails the invite). Settings: platform_settings['demo_booking']; the
  * refresh token is encrypted with FIELD_ENCRYPTION_KEY.
  */
-import { salesHooks } from './sales/pipeline.service';
+import { afterDemoBooked, slotCapacity } from './sales-team/demo';
+import type { Sql } from './sales/leads.repo';
 import crypto from 'node:crypto';
 import jwt from 'jsonwebtoken';
 import type { CameFrom } from '@lexdraft/types';
@@ -24,7 +29,6 @@ import {
   calendarAccessToken, calendarAuthUrl, calendarBusy, calendarConfigured, calendarInsertEvent,
   exchangeCalendarCode, GoogleCalendarError,
 } from '../lib/google-calendar';
-import { demoRequestsService } from './demo-requests.service';
 import { emailService } from './email.service';
 import { phoneOtpService } from './phone-otp.service';
 
@@ -118,8 +122,11 @@ export function candidateSlots(hours: DemoHours, minutes: number, now: Date, day
 const overlaps = (s: Date, e: Date, busy: Array<{ start: Date; end: Date }>) =>
   busy.some((b) => b.start < e && b.end > s);
 
+/** How many of the booked calls overlap a slot. */
+const overlapCount = (s: Date, e: Date, busy: Array<{ start: Date; end: Date }>) =>
+  busy.filter((b) => b.start < e && b.end > s).length;
+
 let slotCache: { at: number; value: SlotsResponse } | null = null;
-const inFlight = new Set<string>();
 
 export interface SlotsResponse { minutes: number; timeZone: 'Asia/Kolkata'; days: Array<{ date: string; slots: string[] }> }
 
@@ -148,8 +155,8 @@ async function googleBusy(token: string | null, from: Date, to: Date): Promise<A
 }
 
 /** Calls already booked (not 'lost') between two instants. */
-async function bookedStarts(from: Date, to: Date, minutes: number): Promise<Array<{ start: Date; end: Date }>> {
-  const sql = db();
+async function bookedStarts(from: Date, to: Date, minutes: number, tx?: Sql): Promise<Array<{ start: Date; end: Date }>> {
+  const sql = tx ?? db();
   if (!sql) return [];
   const rows = await sql<{ scheduled_at: Date }[]>`
     select scheduled_at from demo_requests
@@ -290,16 +297,19 @@ export const demoBookingService = {
     const s = await load();
     const minutes = s.minutes ?? DEFAULT_MINUTES;
     const cands = candidateSlots(s.hours ?? DEFAULT_HOURS, minutes, new Date());
-    let taken: Array<{ start: Date; end: Date }> = [];
+    let booked: Array<{ start: Date; end: Date }> = [];
+    let busy: Array<{ start: Date; end: Date }> = [];
+    const { staff, capacity } = db() ? await slotCapacity() : { staff: 0, capacity: 1 };
     if (cands.length) {
       const from = cands[0]!.start;
       const to = new Date(cands[cands.length - 1]!.start.getTime() + minutes * 60_000);
-      const [booked, busy] = await Promise.all([bookedStarts(from, to, minutes), googleBusy(await googleToken(s), from, to)]);
-      taken = [...booked, ...busy];
+      // The owner's calendar counts only while the owner takes the demos (no staff).
+      [booked, busy] = await Promise.all([bookedStarts(from, to, minutes), staff ? [] : googleBusy(await googleToken(s), from, to)]);
     }
     const byDate = new Map<string, string[]>();
     for (const c of cands) {
-      if (overlaps(c.start, new Date(c.start.getTime() + minutes * 60_000), taken)) continue;
+      const end = new Date(c.start.getTime() + minutes * 60_000);
+      if (overlaps(c.start, end, busy) || overlapCount(c.start, end, booked) >= capacity) continue;
       byDate.set(c.date, [...(byDate.get(c.date) ?? []), c.start.toISOString()]);
     }
     const value: SlotsResponse = { minutes, timeZone: 'Asia/Kolkata', days: [...byDate].map(([date, slots]) => ({ date, slots })) };
@@ -336,96 +346,93 @@ export const demoBookingService = {
     const isSlot = candidateSlots(s.hours ?? DEFAULT_HOURS, minutes, new Date()).some((c) => c.start.getTime() === start.getTime());
     if (!isSlot) throw new ConflictError('That time is no longer available. Pick another one.', { code: 'slot_gone' });
     const end = new Date(start.getTime() + minutes * 60_000);
-    const key = start.toISOString();
-    if (inFlight.has(key)) throw new ConflictError('Someone is booking that time right now. Pick another one.', { code: 'slot_gone' });
-    inFlight.add(key);
-    try {
-      const token = await googleToken(s);
-      const taken = [...await bookedStarts(start, end, minutes), ...await googleBusy(token, start, end)];
-      if (overlaps(start, end, taken)) {
-        slotCache = null;
-        throw new ConflictError('That time was just taken. Pick another one.', { code: 'slot_gone' });
-      }
-      const summary = `DifAi demo (${input.name})`;
-      const description = eventDescription(minutes, input, phone);
-      const when = whenLabel(start);
-
-      // Save first: the unique start time is what stops a double booking.
-      const saved = await demoRequestsService.create({
-        name: input.name, email: input.email, phone,
-        preferredTime: when.slice(0, 120),
-        message: input.purpose.slice(0, 2000),
-        demoType: 'schedule',
-        scheduledAt: start, city: input.city, practiceSize: input.practiceSize ? PRACTICE_SIZES[input.practiceSize] : undefined,
-        isAdvocate: input.isAdvocate, phoneVerified,
-      }, meta).catch((err: { code?: string }) => {
-        if (err?.code === '23505') throw new ConflictError('That time was just taken. Pick another one.', { code: 'slot_gone' });
-        throw err;
-      });
+    const sql = db();
+    if (!sql) throw new Error('Demo booking needs the database.');
+    const gone = () => {
       slotCache = null;
-      if (input.cameFrom) {
-        const sql = db();
-        if (sql) {
-          await sql`update demo_requests set came_from = ${sql.json(input.cameFrom as never)} where id = ${saved.id}::uuid`
-            .catch((err: unknown) => logger.warn({ err, demoRequestId: saved.id }, 'demo came_from not saved'));
-        }
-      }
-      salesHooks.demoBooked(saved.id); // the lead moves to Demo booked (sales-pipeline.md)
+      return new ConflictError('That time was just taken. Pick another one.', { code: 'slot_gone' });
+    };
+    const token = await googleToken(s);
+    // The owner's calendar counts only while the owner takes the demos (no staff).
+    const { staff } = await slotCapacity();
+    if (!staff && overlaps(start, end, await googleBusy(token, start, end))) throw gone();
+    const summary = `DifAi demo (${input.name})`;
+    const description = eventDescription(minutes, input, phone);
+    const when = whenLabel(start);
 
-      let meetUrl: string | null = null;
-      if (token) {
-        try {
-          const ev = await calendarInsertEvent(token, { start, end, summary, description, guest: { email: input.email, name: input.name }, requestId: saved.id });
-          meetUrl = ev.meetUrl;
-          const sql = db();
-          if (sql && meetUrl) await sql`update demo_requests set meet_url = ${meetUrl} where id = ${saved.id}::uuid`;
-        } catch (err) {
-          logger.error({ err, demoRequestId: saved.id }, 'demo booked but not added to Google Calendar');
-        }
-      }
+    // Count and save under one lock: two bookings can't both take the last place at a time.
+    const saved = await sql.begin(async (txx) => {
+      const tx = txx as unknown as Sql;
+      await tx`select pg_advisory_xact_lock(hashtext('demo_booking:slots'))`;
+      const { capacity } = await slotCapacity(tx);
+      if (overlapCount(start, end, await bookedStarts(start, end, minutes, tx)) >= capacity) throw gone();
+      const [row] = await tx<{ id: string }[]>`
+        insert into demo_requests (
+          ip_address, user_agent, name, email, phone, preferred_time, message, demo_type,
+          scheduled_at, city, practice_size, is_advocate, phone_verified, came_from
+        ) values (
+          ${meta.ipAddress ?? null}::inet, ${meta.userAgent ?? null}, ${input.name}, ${input.email.toLowerCase()}, ${phone},
+          ${when.slice(0, 120)}, ${input.purpose.slice(0, 2000)}, 'schedule',
+          ${start}, ${input.city ?? null}, ${input.practiceSize ? PRACTICE_SIZES[input.practiceSize] : null}, ${input.isAdvocate ?? null},
+          ${phoneVerified}, ${input.cameFrom ? tx.json(input.cameFrom as never) : null}
+        ) returning id`;
+      return row!;
+    }) as { id: string };
+    slotCache = null;
+    logger.info({ demoRequestId: saved.id, demoType: 'schedule' }, 'demo request captured');
 
-      const ics = (forOwner: boolean) => ({
-        filename: 'difai-demo.ics',
-        contentType: 'text/calendar; charset=utf-8; method=PUBLISH',
-        content: Buffer.from(demoIcs({
-          uid: saved.id, start, end, url: meetUrl,
-          summary: forOwner ? summary : 'DifAi demo call',
-          description: forOwner ? description : `Your ${minutes}-minute DifAi demo.${meetUrl ? `\nJoin: ${meetUrl}` : '\nWe will call you on WhatsApp at this time.'}`,
-        }), 'utf8'),
-      });
-      // Google already emails its own invite when the event went on the calendar.
-      if (!meetUrl) {
-        void emailService.send({
-          to: input.email,
-          subject: `Your DifAi demo: ${when}`,
-          body: [
-            `Hi ${input.name},`,
-            '',
-            `Your DifAi demo call is booked for ${when} (${minutes} minutes).`,
-            `We will call you on WhatsApp at ${phone}.`,
-            '',
-            'The attached calendar file adds it to your calendar.',
-            'Need another time? Just reply to this email.',
-            '',
-            'Team DifAi',
-          ].join('\n'),
-          attachments: [ics(false)],
-        }).catch((err: unknown) => logger.warn({ err }, 'demo confirmation email not sent'));
+    let meetUrl: string | null = null;
+    if (token) {
+      try {
+        const ev = await calendarInsertEvent(token, { start, end, summary, description, guest: { email: input.email, name: input.name }, requestId: saved.id });
+        meetUrl = ev.meetUrl;
+        if (meetUrl) await sql`update demo_requests set meet_url = ${meetUrl} where id = ${saved.id}::uuid`;
+      } catch (err) {
+        logger.error({ err, demoRequestId: saved.id }, 'demo booked but not added to Google Calendar');
       }
-      const owner = env.DEMO_NOTIFY_EMAIL || env.SMTP_USER;
-      if (owner) {
-        void emailService.send({
-          to: owner,
-          replyTo: input.email,
-          subject: `New DifAi demo booked: ${input.name}, ${when}`,
-          body: [`A demo call was booked on difai.in for ${when}.`, '', ...details(input, phone), ...(meetUrl ? ['', `Meet: ${meetUrl}`] : []),
-            ...(phoneVerified ? [] : ['', 'Note: verified by the email code (WhatsApp code not used).'])].join('\n'),
-          ...(meetUrl ? {} : { attachments: [ics(true)] }),
-        }).catch((err: unknown) => logger.warn({ err }, 'demo owner email not sent'));
-      }
-      return { start: start.toISOString(), end: end.toISOString(), minutes, meetUrl, when };
-    } finally {
-      inFlight.delete(key);
     }
+    // The lead moves to Demo booked (sales-pipeline.md) and a free rep gets the meeting (sales-team.md).
+    void afterDemoBooked(saved.id, { start, minutes, meetUrl });
+
+    const ics = (forOwner: boolean) => ({
+      filename: 'difai-demo.ics',
+      contentType: 'text/calendar; charset=utf-8; method=PUBLISH',
+      content: Buffer.from(demoIcs({
+        uid: saved.id, start, end, url: meetUrl,
+        summary: forOwner ? summary : 'DifAi demo call',
+        description: forOwner ? description : `Your ${minutes}-minute DifAi demo.${meetUrl ? `\nJoin: ${meetUrl}` : '\nWe will call you on WhatsApp at this time.'}`,
+      }), 'utf8'),
+    });
+    // Google already emails its own invite when the event went on the calendar.
+    if (!meetUrl) {
+      void emailService.send({
+        to: input.email,
+        subject: `Your DifAi demo: ${when}`,
+        body: [
+          `Hi ${input.name},`,
+          '',
+          `Your DifAi demo call is booked for ${when} (${minutes} minutes).`,
+          `We will call you on WhatsApp at ${phone}.`,
+          '',
+          'The attached calendar file adds it to your calendar.',
+          'Need another time? Just reply to this email.',
+          '',
+          'Team DifAi',
+        ].join('\n'),
+        attachments: [ics(false)],
+      }).catch((err: unknown) => logger.warn({ err }, 'demo confirmation email not sent'));
+    }
+    const owner = env.DEMO_NOTIFY_EMAIL || env.SMTP_USER;
+    if (owner) {
+      void emailService.send({
+        to: owner,
+        replyTo: input.email,
+        subject: `New DifAi demo booked: ${input.name}, ${when}`,
+        body: [`A demo call was booked on difai.in for ${when}.`, '', ...details(input, phone), ...(meetUrl ? ['', `Meet: ${meetUrl}`] : []),
+          ...(phoneVerified ? [] : ['', 'Note: verified by the email code (WhatsApp code not used).'])].join('\n'),
+        ...(meetUrl ? {} : { attachments: [ics(true)] }),
+      }).catch((err: unknown) => logger.warn({ err }, 'demo owner email not sent'));
+    }
+    return { start: start.toISOString(), end: end.toISOString(), minutes, meetUrl, when };
   },
 };
