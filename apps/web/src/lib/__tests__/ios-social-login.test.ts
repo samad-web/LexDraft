@@ -13,6 +13,16 @@ vi.mock('@capacitor/core', async (orig) => {
     Capacitor: { ...real.Capacitor, getPlatform: () => env.platform, isNativePlatform: () => env.platform !== 'web' },
   };
 });
+// The Apple sheet (plugin): `result` is what it answers for the next login() call.
+const social = vi.hoisted(() => {
+  const s = {
+    result: { idToken: 'apple.id.token' } as Record<string, unknown>,
+    initialize: vi.fn(async () => undefined),
+    login: vi.fn(async (_o: { provider: string; options: Record<string, unknown> }) => ({ provider: 'apple', result: s.result })),
+  };
+  return s;
+});
+vi.mock('@capgo/capacitor-social-login', () => ({ SocialLogin: social }));
 vi.mock('@capacitor/app', () => ({
   App: {
     getInfo: vi.fn(async () => {
@@ -22,11 +32,6 @@ vi.mock('@capacitor/app', () => ({
   },
 }));
 
-const social = vi.hoisted(() => ({
-  initialize: vi.fn(async () => undefined),
-  login: vi.fn(async (_o: { provider: string; options: Record<string, unknown> }) => ({ provider: 'apple', result: { idToken: 'apple.id.token' } })),
-}));
-vi.mock('@capgo/capacitor-social-login', () => ({ SocialLogin: social }));
 
 async function load() {
   vi.resetModules();
@@ -41,6 +46,7 @@ beforeEach(() => {
   vi.stubEnv('VITE_GOOGLE_IOS_CLIENT_ID', 'ios-client.apps.googleusercontent.com');
 });
 afterEach(() => {
+  social.result = { idToken: 'apple.id.token' };
   env.platform = 'web';
   env.build = '4';
   vi.unstubAllEnvs();
@@ -137,5 +143,33 @@ describe('apple helpers', () => {
     expect(apple.isCancelError({ code: 'USER_CANCELLED', message: 'The operation couldn’t be completed.' })).toBe(true);
     expect(apple.isCancelError(new Error('The user canceled the sign-in flow.'))).toBe(true);
     expect(apple.isCancelError(new Error('Network down'))).toBe(false);
+  });
+});
+
+describe('appleCredential: authorization code for revoking on account deletion (App Store 5.1.1(v))', () => {
+  async function credential(result: Record<string, unknown>) {
+    env.platform = 'ios';
+    env.build = '4';
+    social.result = result;
+    const m = await load();
+    await m.caps.iosBinarySupportsSocialLogin();
+    return m.apple.appleCredential();
+  }
+
+  it('legacy plugin mode: the code comes in accessToken.token and is passed on', async () => {
+    const c = await credential({ idToken: 'id.tok.en', accessToken: { token: 'c.code-1' }, authorizationCode: null });
+    expect(c.identityToken).toBe('id.tok.en');
+    expect(c.authorizationCode).toBe('c.code-1');
+    expect(c.nonce).toMatch(/^[0-9a-f]{64}$/);
+  });
+
+  it('proper-exchange mode: authorizationCode wins', async () => {
+    const c = await credential({ idToken: 'id.tok.en', accessToken: { token: 'real-access' }, authorizationCode: 'c.code-2' });
+    expect(c.authorizationCode).toBe('c.code-2');
+  });
+
+  it('no code from the sheet: sign-in still works, nothing extra sent', async () => {
+    const c = await credential({ idToken: 'id.tok.en', accessToken: null });
+    expect(c).not.toHaveProperty('authorizationCode');
   });
 });

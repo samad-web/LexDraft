@@ -12,6 +12,7 @@ import { BadRequestError, ConflictError, ForbiddenError, NotFoundError, PaymentR
 import { FREE_PLAN_ENDS_AT } from '../lib/free-plan';
 import { verifyGoogleIdToken, type GoogleIdentity } from '../lib/google-id-token';
 import { verifyAppleIdToken, type AppleIdentity } from '../lib/apple-id-token';
+import { appleTokens } from './apple-tokens.service';
 import { normalizePhone, phoneOtpService } from './phone-otp.service';
 import { billingService } from './billing.service';
 import { auditService } from './audit.service';
@@ -812,8 +813,11 @@ export const authService = {
    *      and links Apple via POST /auth/apple/connect.
    *   4. Nothing -> 404 apple_account_not_found (neutral notice in the app).
    * Same response shape as /sign-in (session, MFA challenge, 402 plan gate).
+   * `authorizationCode` (optional, one-time): swapped for Apple's refresh
+   * token once the account is known, so deleting the account can revoke it
+   * (apple-tokens.service.ts; no-op without a Sign in with Apple key).
    */
-  async appleSignIn(identityToken: string, rawNonce: string): Promise<SignInResult> {
+  async appleSignIn(identityToken: string, rawNonce: string, authorizationCode?: string | null): Promise<SignInResult> {
     const apple = await verifyAppleIdToken(identityToken, rawNonce);
     const sql = db();
     if (!sql) throw new Error('DATABASE_URL not configured');
@@ -822,7 +826,10 @@ export const authService = {
       ${sql.unsafe(USER_SELECT_WITH_FIRM)}
       where u.apple_sub = ${apple.sub} limit 1
     `;
-    if (bySub[0]) return completeSignIn(rowToPublic(bySub[0]));
+    if (bySub[0]) {
+      await appleTokens.remember(bySub[0].id, authorizationCode, apple.sub);
+      return completeSignIn(rowToPublic(bySub[0]));
+    }
 
     if (apple.email && apple.emailVerified && !apple.isPrivateEmail) {
       const [match] = await sql<{ id: string; apple_sub: string | null; google_sub: string | null }[]>`
@@ -839,6 +846,7 @@ export const authService = {
           );
         }
         await sql`update users set apple_sub = ${apple.sub}, updated_at = now() where id = ${match.id}::uuid and apple_sub is null`;
+        await appleTokens.remember(match.id, authorizationCode, apple.sub);
         const [row] = await sql<UserRow[]>`${sql.unsafe(USER_SELECT_WITH_FIRM)} where u.id = ${match.id}::uuid limit 1`;
         if (row) return completeSignIn(rowToPublic(row));
       }
@@ -854,7 +862,7 @@ export const authService = {
    * its nonce) proves the Apple ID. Errors are 400/409, never 401, so a failed
    * link never signs the user out.
    */
-  async connectApple(userId: string, identityToken: string, rawNonce: string): Promise<{ connected: true }> {
+  async connectApple(userId: string, identityToken: string, rawNonce: string, authorizationCode?: string | null): Promise<{ connected: true }> {
     let apple: AppleIdentity;
     try {
       apple = await verifyAppleIdToken(identityToken, rawNonce);
@@ -868,13 +876,17 @@ export const authService = {
     if (!sql) throw new Error('DATABASE_URL not configured');
     const [u] = await sql<{ apple_sub: string | null }[]>`select apple_sub from users where id = ${userId}::uuid`;
     if (!u) throw new BadRequestError('Sign in again.');
-    if (u.apple_sub === apple.sub) return { connected: true };
+    if (u.apple_sub === apple.sub) {
+      await appleTokens.remember(userId, authorizationCode, apple.sub);
+      return { connected: true };
+    }
     if (u.apple_sub) {
       throw new ConflictError('Your account is linked to a different Apple ID.', { code: 'apple_linked_elsewhere' });
     }
     const [other] = await sql<{ id: string }[]>`select id from users where apple_sub = ${apple.sub} and id <> ${userId}::uuid limit 1`;
     if (other) throw new ConflictError('This Apple ID is linked to another DifAi account.', { code: 'apple_linked_elsewhere' });
     await sql`update users set apple_sub = ${apple.sub}, updated_at = now() where id = ${userId}::uuid and apple_sub is null`;
+    await appleTokens.remember(userId, authorizationCode, apple.sub);
     return { connected: true };
   },
 

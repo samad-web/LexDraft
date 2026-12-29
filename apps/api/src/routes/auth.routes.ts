@@ -191,11 +191,14 @@ const AppleSignIn = z.object({
   identityToken: z.string().min(20).max(8192),
   /** Raw nonce (required); the app sent its SHA-256 (hex) to Apple. */
   nonce: z.string().min(16).max(256),
+  /** One-time authorization code from the same Apple sheet: swapped for the
+   *  refresh token that account deletion revokes (App Store 5.1.1(v)). */
+  authorizationCode: z.string().min(1).max(4096).optional(),
 }).strict();
 authRouter.post('/apple', signInLimiter, async (req, res, next) => {
   try {
     const body = AppleSignIn.parse(req.body);
-    res.json(await authService.appleSignIn(body.identityToken, body.nonce));
+    res.json(await authService.appleSignIn(body.identityToken, body.nonce, body.authorizationCode));
   } catch (err) {
     next(err);
   }
@@ -205,7 +208,7 @@ authRouter.post('/apple', signInLimiter, async (req, res, next) => {
 authRouter.post('/apple/connect', requireAuth, signInLimiter, async (req, res, next) => {
   try {
     const body = AppleSignIn.parse(req.body);
-    res.json(await authService.connectApple(req.user!.id, body.identityToken, body.nonce));
+    res.json(await authService.connectApple(req.user!.id, body.identityToken, body.nonce, body.authorizationCode));
   } catch (err) {
     next(err);
   }

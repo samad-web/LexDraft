@@ -194,6 +194,13 @@ const Schema = z.object({
    *  identity token must carry, comma separated. For the native app this is
    *  the bundle id. Blank turns Sign in with Apple off. */
   APPLE_CLIENT_IDS: z.string().optional().default('in.sirahdigital.difai'),
+  /** Sign in with Apple token revocation on account deletion (App Store
+   *  5.1.1(v), lib/apple-siwa.ts): a key from developer.apple.com > Keys with
+   *  "Sign in with Apple" enabled for in.sirahdigital.difai. Its Key ID and the
+   *  base64 of AuthKey_<id>.p8 (a secret, secrets.env). Team = APNS_TEAM_ID.
+   *  Blank = no Apple refresh token is kept and nothing is revoked (no-op). */
+  APPLE_SIWA_KEY_ID: z.string().optional().default(''),
+  APPLE_SIWA_KEY_P8: z.string().optional().default(''),
   /** Demo booking on the owner's Google Calendar (owner 2026-12-27): the web
    *  OAuth client's secret (same client as GOOGLE_CLIENT_IDS' first id unless
    *  GOOGLE_CALENDAR_CLIENT_ID is set). Blank = the Google embed stays. */

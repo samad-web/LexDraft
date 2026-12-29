@@ -136,6 +136,13 @@ describe('gap 3: plan not active at sign-in (402 renew flow)', () => {
       expect(nativeErrorCopy(code)).toBe('Your plan isn’t active.');
     }
   });
+
+  it('locked draft and Munshi-only invite errors: neutral in the app (no Plan & Billing / plan names)', () => {
+    env.native = true;
+    expect(nativeErrorCopy('draft_locked')).toBe(NATIVE_COPY.draftLocked);
+    expect(nativeErrorCopy('munshi_only')).toBe(NATIVE_COPY.munshiOnly);
+    for (const line of [NATIVE_COPY.draftLocked, NATIVE_COPY.munshiOnly]) expect(line).not.toMatch(/plan & billing|associates|unlock it/i);
+  });
 });
 
 describe('gap 4: credits / seats / drafting cap modal', () => {

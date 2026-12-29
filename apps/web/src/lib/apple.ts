@@ -20,6 +20,9 @@ export interface AppleCredential {
   identityToken: string;
   /** Raw nonce (send to the API with the token). */
   nonce: string;
+  /** One-time authorization code (5 min): the API swaps it for the Apple
+   *  refresh token it revokes when the account is deleted (App Store 5.1.1(v)). */
+  authorizationCode?: string;
 }
 
 function randomNonce(): string {
@@ -61,9 +64,12 @@ export async function appleCredential(): Promise<AppleCredential> {
     // Email only matters for matching an existing DifAi account; no name needed.
     options: { scopes: ['email'], nonce: hashed },
   });
-  const result = res.result as { idToken?: string | null };
+  // Legacy mode (useProperTokenExchange off, no redirectUrl): the plugin puts
+  // the authorization code in accessToken.token.
+  const result = res.result as { idToken?: string | null; authorizationCode?: string | null; accessToken?: { token?: string | null } | null };
   if (!result.idToken) throw new Error('Apple sign-in did not return an identity token.');
-  return { identityToken: result.idToken, nonce: raw };
+  const code = result.authorizationCode || result.accessToken?.token || '';
+  return { identityToken: result.idToken, nonce: raw, ...(code ? { authorizationCode: code } : {}) };
 }
 
 /** The user closed the Apple / Google sheet: not an error worth showing. */
