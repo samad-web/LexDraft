@@ -72,7 +72,6 @@ let manager: string;
 
 beforeAll(async () => {
   // Staff have no firm (the sales-alerts branch drops users.firm_id NOT NULL in 0170).
-  await sql()`alter table users alter column firm_id drop not null`;
   const f = await seedFirm('DifAi', 'Firm');
   owner = (await seedUser(f.id, { isSuperadmin: true, name: 'Owner' })).id;
   manager = await staff('Meena Manager', 'manager');

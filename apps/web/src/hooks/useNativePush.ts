@@ -11,7 +11,9 @@ import { api } from '@/lib/api';
 /** App-relative path from a notification's url (/app/… or the sales dashboard /sales…), or null for anything else. */
 export function appPathFromUrl(url: unknown): string | null {
   if (typeof url !== 'string' || url.includes('//')) return null;
-  if (!url.startsWith('/app/') && url !== '/sales' && !url.startsWith('/sales/') && !url.startsWith('/sales?')) return null;
+  // /admin/sales: sales alerts for superadmins (sales-team alerts.ts).
+  if (!url.startsWith('/app/') && url !== '/sales' && !url.startsWith('/sales/') && !url.startsWith('/sales?')
+    && url !== '/admin/sales' && !url.startsWith('/admin/sales?') && !url.startsWith('/admin/sales/')) return null;
   return url;
 }
 

@@ -42,8 +42,9 @@ export const salesTeamApi = {
   templates: () => api.get<SalesTeamTemplate[]>(`${B}/templates`),
   preview: (id: string, body: SalesComposeBody) => api.post<SalesMessagePreview>(`${B}/leads/${id}/messages/preview`, body),
   send: (id: string, body: SalesComposeBody) => api.post<{ status: string }>(`${B}/leads/${id}/messages`, body),
+  // The API records the text that was sent by hand (sales.routes.ts: { text }).
   sentByHand: (id: string, body: { body: string; templateKey?: string | null }) =>
-    api.post<void>(`${B}/leads/${id}/messages/sent-by-hand`, body),
+    api.post<void>(`${B}/leads/${id}/messages/sent-by-hand`, { text: body.body }),
 
   meetings: (from: string, to: string) => api.get<SalesMeeting[]>(`${B}/meetings`, { from, to }),
   bookMeeting: (body: SalesMeetingInput) => api.post<SalesMeeting>(`${B}/meetings`, body),

@@ -86,7 +86,6 @@ const alertsOf = async (userId: string, leadId: string) => sql()<{ kind: string;
 beforeAll(async () => {
   // Staff have no firm. A fresh database has users.firm_id NOT NULL (0043); the
   // sales-alerts branch drops that in 0170. Until the branches meet, do it here.
-  await sql()`alter table users alter column firm_id drop not null`;
   const f = await seedFirm('DifAi', 'Firm');
   owner = (await seedUser(f.id, { isSuperadmin: true, name: 'Owner' })).id;
   roles.set(owner, 'owner');
