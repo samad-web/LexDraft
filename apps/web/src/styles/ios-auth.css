@@ -133,3 +133,19 @@ html.ios-app .auth-page-terms {
   font-size: 12px;
   color: var(--text-tertiary);
 }
+
+/* Simulator check 2026-12-29: the submit button looked disabled (grey, CAPS).
+   iOS primary button: solid ink (black, white in dark via the tokens),
+   sentence case, dims only while actually disabled. */
+html.ios-app .auth-page .auth-submit {
+  background: var(--text-primary);
+  color: var(--bg-surface);
+  border-color: var(--text-primary);
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 600;
+  font-size: 17px;
+  box-shadow: none;
+  opacity: 1;
+}
+html.ios-app .auth-page .auth-submit:disabled { opacity: 0.45; }

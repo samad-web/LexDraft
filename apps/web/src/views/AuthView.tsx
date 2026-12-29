@@ -288,7 +288,8 @@ export function AuthView() {
       holdForLink(null);
       await linkSocialAfterSignIn(link);
     }
-    navigate(resp?.user?.isSuperadmin ? '/admin' : nextInvite ?? '/app/dashboard');
+    // replace: Back (or the iPhone's edge swipe) must not return to sign-in.
+    navigate(resp?.user?.isSuperadmin ? '/admin' : nextInvite ?? '/app/dashboard', { replace: true });
   };
 
   // ---- Submitters ---------------------------------------------------------

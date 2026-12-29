@@ -256,7 +256,8 @@ export function App() {
                 ? (user ? <Navigate to="/app/dashboard" replace /> : <AppWelcomeView />)
                 : <LandingView />}
             />
-            <Route path="/auth/*" element={<AuthView />} />
+            {/* App: a signed-in user who goes Back to sign-in lands on the dashboard. */}
+            <Route path="/auth/*" element={Capacitor.isNativePlatform() && user ? <Navigate to="/app/dashboard" replace /> : <AuthView />} />
             <Route path="/signup" element={Capacitor.isNativePlatform() ? <Navigate to="/" replace /> : <SignupView />} />
             <Route path="/invite/:token" element={<InviteAcceptView />} />
             <Route path="/co-counsel/accept/:token" element={<CoCounselAcceptView />} />
