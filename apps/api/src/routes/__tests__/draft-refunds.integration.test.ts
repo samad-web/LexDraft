@@ -298,19 +298,23 @@ describe('POST /drafting/generate', () => {
     expect(JSON.parse((await get('/drafting/away')).text).items).toEqual([]);
   });
 
-  it('a background draft is filed to the case the request named', async () => {
+  it('a background draft is filed to the case the request named (by id: another case has the same title)', async () => {
     const sql = getIntegrationSql();
-    const [c] = await sql<{ id: string }[]>`insert into cases (firm_id, cnr, title, court, stage, client, status, type)
-      values (${firmId}::uuid, ${`CNR-BG-${Math.random().toString(36).slice(2, 8)}`}, 'Kumar v State', 'Madras HC', 'Filing', 'Client', 'Active', 'Civil') returning id`;
+    const addCase = async () => (await sql<{ id: string }[]>`insert into cases (firm_id, cnr, title, court, stage, client, status, type)
+      values (${firmId}::uuid, ${`CNR-BG-${Math.random().toString(36).slice(2, 8)}`}, 'Kumar v State', 'Madras HC', 'Filing', 'Client', 'Active', 'Civil') returning id`)[0]!;
+    await addCase();
+    const c = await addCase();
     const g = gate<{ text: string }>();
     ai.generate = () => g.promise;
-    await postThenHangUp('/drafting/generate', { ...GEN, caseId: c!.id, includeNotes: false }, 200);
+    await postThenHangUp('/drafting/generate', { ...GEN, caseId: c.id, includeNotes: false }, 200);
     await sleep(300);
     g.resolve({ text: LONG });
     await handlerDone();
     const drafts = await savedDrafts();
     expect(drafts).toHaveLength(1);
     expect(drafts[0]!.matter).toBe('Kumar v State');
+    const [row] = await sql<{ case_id: string | null }[]>`select case_id from drafts where id = ${drafts[0]!.id}::uuid`;
+    expect(row!.case_id).toBe(c.id);
     expect(await netCharged()).toBe(3);
   });
 

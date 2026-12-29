@@ -348,6 +348,7 @@ draftingRouter.post('/generate', requireFeature('drafting.ai'), llmGenerationLim
         language: parsed.language, tone: parsed.tone, fields: parsed.fields,
         ...(parsed.draftDate ? { draftDate: parsed.draftDate } : {}),
         ...(facts?.title ? { matter: facts.title } : {}),
+        ...(facts && parsed.caseId ? { caseId: parsed.caseId } : {}),
         delivered: false,
       }));
       return;
@@ -405,6 +406,7 @@ draftingRouter.post('/generate/stream', requireFeature('drafting.ai'), llmGenera
       language: parsed.language, tone: parsed.tone, fields: parsed.fields,
       ...(parsed.draftDate ? { draftDate: parsed.draftDate } : {}),
       ...(facts?.title ? { matter: facts.title } : {}),
+      ...(facts && parsed.caseId ? { caseId: parsed.caseId } : {}),
       delivered: true,
     });
     const done = () => ({ generatedAt: new Date().toISOString(), notesUsed: notes.length });
@@ -484,6 +486,7 @@ draftingRouter.post('/agent/stream', requireFeature('drafting.ai'), llmGeneratio
       language: parsed.language, tone: parsed.tone, fields: parsed.fields,
       ...(parsed.draftDate ? { draftDate: parsed.draftDate } : {}),
       ...(facts?.title ? { matter: facts.title } : {}),
+      ...(facts && parsed.caseId ? { caseId: parsed.caseId } : {}),
       delivered: true,
     });
     const done = () => ({ generatedAt: new Date().toISOString(), notesUsed: notes.length });

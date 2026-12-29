@@ -234,6 +234,9 @@ export interface FinishedDraft {
   draftDate?: string;
   /** Case title to file the draft under ('' = none). */
   matter?: string;
+  /** The case the request named (and the advocate can see): files the draft
+   *  by id, so two cases with the same title can't be mixed up (0152). */
+  caseId?: string;
   /** The same `delivered` flag the route's own charge uses (streams: true). */
   delivered: boolean;
   /** Words to charge when they differ from `text` (a pipeline's blocks, as
@@ -443,6 +446,7 @@ export const backgroundDrafts = {
         bodyText: d.text,
         ...(d.draftDate ? { draftDate: d.draftDate } : {}),
         ...(d.matter ? { matter: d.matter } : {}),
+        ...(d.caseId ? { caseId: d.caseId } : {}),
       }, { userId: ctx.userId });
     } catch (err) {
       logger.error({ ...log, err }, 'background draft: saving failed, not charged');
