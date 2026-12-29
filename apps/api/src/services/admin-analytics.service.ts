@@ -1,0 +1,431 @@
+/**
+ * /admin/analytics/overview (build-docs/features/admin-analytics.md): visits,
+ * channels, sources, landing pages, devices, sign-ups, leads, demos, first
+ * payments and active users for an IST date range, with the previous period.
+ *
+ * One round of SQL statements run together (visits are aggregated in the
+ * database with GROUPING SETS; sign-ups, leads, demos and payments are few and
+ * come back as rows), one small lookup of the visits linked to those people,
+ * then buildOverview() (pure) puts it together.
+ *
+ * Left out everywhere, the way the activation funnel does it
+ * (firm360Service.activation): superadmins, firms with a superadmin or a
+ * BILLING_TEST_EMAILS member, free-launch firms (sign-ups / payments) and demo
+ * firms. "Visitors" are prospects: visits from a browser / app already linked
+ * to an existing account are that user's activity (DAU / WAU / MAU), not visitors.
+ */
+import type {
+  AdminAnalyticsOverview, AnalyticsBreakdownRow, AnalyticsChannelRow, AnalyticsDailyPoint, AnalyticsFunnelStep,
+  AnalyticsMetric, AnalyticsPageRow, AnalyticsSourceRow, CameFrom, TrafficChannel, TrafficDevice, TrafficPlatform,
+} from '@lexdraft/types';
+import { db } from '../db/client';
+import { env } from '../env';
+import { CHANNELS, CHANNEL_LABELS, channelOfCameFrom, sourceName } from '../lib/traffic-channel';
+import { cleanPath } from '../lib/track-beacon';
+import { storedCameFrom } from '../lib/came-from';
+import { addDays, periodOfInstant, type Period } from '../lib/analytics-period';
+
+// ---- raw rows ------------------------------------------------------------------
+
+type Half = 'cur' | 'prev';
+
+/** One GROUPING SETS row of prospect sessions; g* = 1 when that column is NOT grouped. */
+export interface SessAggRow {
+  period: Half;
+  day: string | null; channel: TrafficChannel | null; source: string | null; medium: string | null; campaign: string | null;
+  landing_path: string | null; device: TrafficDevice | null; platform: TrafficPlatform | null;
+  gd: number; gc: number; gs: number; gl: number; gdev: number; gp: number;
+  visitors: number; sessions: number; page_views: number;
+}
+
+export interface VisitRow {
+  vid: string; channel: TrafficChannel; source: string; medium: string | null; campaign: string | null;
+  landing_path: string | null; platform: TrafficPlatform; device: TrafficDevice | null;
+}
+
+export type PersonKind = 'signup' | 'lead' | 'demo' | 'paid';
+export interface PersonRow {
+  kind: PersonKind;
+  at: Date;
+  cf: CameFrom | null;
+  /** crm_leads.source, leads only. */
+  leadSource?: string | null;
+  /** The lead came through a sign-up or the demo form (so it happened on the website). */
+  viaForm?: boolean;
+  /** Ex-GST, paid only. */
+  revenuePaise?: number;
+  /** The sign-up's firm has made a draft. */
+  hasDraft?: boolean;
+}
+
+export interface OverviewRaw {
+  sessions: SessAggRow[];
+  pathViews: { path: string; n: number }[];
+  signupStarted: { period: Half; n: number }[];
+  people: PersonRow[];
+  visits: VisitRow[];
+  activity: { dau: number; wau: number; mau: number; pdau: number; pwau: number; pmau: number };
+  activeByDay: { key: string; n: number }[];
+  activeByPlatform: { key: string; n: number }[];
+  activeByDevice: { key: string; n: number }[];
+  trackingSince: Date | null;
+}
+
+// ---- attribution ---------------------------------------------------------------
+
+export interface Attribution {
+  channel: TrafficChannel | null;
+  source: string | null;
+  medium: string | null;
+  campaign: string | null;
+  landing: string | null;
+  platform: TrafficPlatform | null;
+  device: TrafficDevice | null;
+}
+
+const LEAD_SOURCE_CHANNEL: Record<string, TrafficChannel> = { WHATSAPP: 'whatsapp', REFERRAL: 'referral' };
+
+/**
+ * Where one person came from. The browser's first visit (came_from) decides the
+ * channel; the visit linked by came_from.vid fills in what came_from lacks
+ * (device, app platform) and decides the channel only when there is no came_from.
+ * Leads with neither fall back to the lead's own source (WhatsApp, referral).
+ */
+export function attribute(p: PersonRow, visit: VisitRow | undefined): Attribution {
+  const cf = p.cf ?? null;
+  const hasCf = !!cf && Object.keys(cf).some((k) => k !== 'vid');
+  if (hasCf) {
+    return {
+      channel: channelOfCameFrom(cf),
+      source: sourceName(cf!),
+      medium: cf!.utm_medium ?? null,
+      campaign: cf!.utm_campaign ?? null,
+      landing: cleanPath(cf!.landing) ?? visit?.landing_path ?? null,
+      platform: visit?.platform ?? 'web',
+      device: visit?.device ?? null,
+    };
+  }
+  if (visit) {
+    return { channel: visit.channel, source: visit.source, medium: visit.medium, campaign: visit.campaign,
+      landing: visit.landing_path, platform: visit.platform, device: visit.device };
+  }
+  const leadChannel = p.kind === 'lead' && p.leadSource ? LEAD_SOURCE_CHANNEL[p.leadSource] ?? null : null;
+  const web = p.kind === 'signup' || p.kind === 'demo' || p.kind === 'paid' || !!p.viaForm;
+  return {
+    channel: leadChannel,
+    source: leadChannel ? (leadChannel === 'whatsapp' ? 'whatsapp' : 'referral') : null,
+    medium: null, campaign: null, landing: null,
+    platform: web ? 'web' : null,
+    device: null,
+  };
+}
+
+// ---- build ---------------------------------------------------------------------
+
+const metric = (value: number, previous: number | null): AnalyticsMetric => ({ value, previous });
+const rate = (a: number, b: number) => (b > 0 ? Math.round((a / b) * 10_000) / 10_000 : 0);
+const rupees = (paise: number) => Math.round(paise / 100);
+
+export function buildOverview(p: Period, raw: OverviewRaw): AdminAnalyticsOverview {
+  const f = p.filter;
+  const compare = f.compare === 'previous';
+  // Visits of the comparison period are unknown when it ended before tracking began.
+  const prevTracked = compare && !!raw.trackingSince && !!p.prevTo && raw.trackingSince.getTime() < p.curStart.getTime();
+
+  // Sessions: pick rows by which columns are grouped.
+  const rows = (half: Half, pick: (r: SessAggRow) => boolean) => raw.sessions.filter((r) => r.period === half && pick(r));
+  const totalRow = (half: Half) => rows(half, (r) => r.gd + r.gc + r.gl + r.gdev + r.gp === 5)[0];
+  const byDay = rows('cur', (r) => r.gd === 0);
+  const byChannel = (half: Half) => rows(half, (r) => r.gc === 0 && r.gs === 1);
+  const bySource = rows('cur', (r) => r.gs === 0);
+  const byLanding = rows('cur', (r) => r.gl === 0);
+  const byDevice = rows('cur', (r) => r.gdev === 0);
+  const byPlatform = rows('cur', (r) => r.gp === 0);
+  const cur = totalRow('cur');
+  const prev = totalRow('prev');
+
+  // People: attribute, then keep those matching the filter.
+  const visitByVid = new Map(raw.visits.map((v) => [v.vid, v]));
+  const people = raw.people.map((row) => {
+    const vid = row.cf?.vid;
+    return { row, half: periodOfInstant(p, row.at), a: attribute(row, vid ? visitByVid.get(vid) : undefined) };
+  }).filter((x) => x.half && (!f.channel || x.a.channel === f.channel)
+    && (!f.platform || x.a.platform === f.platform) && (!f.device || x.a.device === f.device));
+  const count = (half: Half, kind: PersonKind, pred: (x: (typeof people)[number]) => boolean = () => true) =>
+    people.filter((x) => x.half === half && x.row.kind === kind && pred(x)).length;
+  const revenue = (half: Half, pred: (x: (typeof people)[number]) => boolean = () => true) =>
+    rupees(people.filter((x) => x.half === half && x.row.kind === 'paid' && pred(x)).reduce((n, x) => n + (x.row.revenuePaise ?? 0), 0));
+  const pc = (kind: PersonKind) => metric(count('cur', kind), compare ? count('prev', kind) : null);
+
+  const visitors = cur?.visitors ?? 0;
+  const signups = count('cur', 'signup');
+  const prevVisitors = prevTracked ? prev?.visitors ?? 0 : null;
+  const prevSignups = compare ? count('prev', 'signup') : null;
+
+  const kpis: AdminAnalyticsOverview['kpis'] = {
+    visitors: metric(visitors, prevVisitors),
+    sessions: metric(cur?.sessions ?? 0, prevTracked ? prev?.sessions ?? 0 : null),
+    pageViews: metric(cur?.page_views ?? 0, prevTracked ? prev?.page_views ?? 0 : null),
+    signups: pc('signup'),
+    leads: pc('lead'),
+    demos: pc('demo'),
+    paid: pc('paid'),
+    revenueInr: metric(revenue('cur'), compare ? revenue('prev') : null),
+    conversionRate: metric(rate(signups, visitors), prevVisitors != null && prevSignups != null ? rate(prevSignups, prevVisitors) : null),
+    dau: metric(raw.activity.dau, compare ? raw.activity.pdau : null),
+    wau: metric(raw.activity.wau, compare ? raw.activity.pwau : null),
+    mau: metric(raw.activity.mau, compare ? raw.activity.pmau : null),
+  };
+
+  // Daily series (current period, every day present).
+  const dayOf = (x: { row: PersonRow }) => new Date(x.row.at.getTime() + 330 * 60_000).toISOString().slice(0, 10);
+  const series: AnalyticsDailyPoint[] = p.dates.map((date) => {
+    const s = byDay.find((r) => r.day === date);
+    const on = (kind: PersonKind) => people.filter((x) => x.half === 'cur' && x.row.kind === kind && dayOf(x) === date).length;
+    return {
+      date,
+      visitors: s?.visitors ?? 0, sessions: s?.sessions ?? 0, pageViews: s?.page_views ?? 0,
+      signups: on('signup'), leads: on('lead'), demos: on('demo'), paid: on('paid'),
+      activeUsers: raw.activeByDay.find((r) => r.key === date)?.n ?? 0,
+    };
+  });
+
+  // Channels.
+  const channels: AnalyticsChannelRow[] = CHANNELS.map((channel) => {
+    const v = byChannel('cur').find((r) => r.channel === channel);
+    const pv = byChannel('prev').find((r) => r.channel === channel);
+    const is = (x: (typeof people)[number]) => x.a.channel === channel;
+    const su = count('cur', 'signup', is);
+    return {
+      channel, label: CHANNEL_LABELS[channel],
+      visitors: v?.visitors ?? 0, sessions: v?.sessions ?? 0,
+      signups: su, leads: count('cur', 'lead', is), demos: count('cur', 'demo', is), paid: count('cur', 'paid', is),
+      revenueInr: revenue('cur', is),
+      conversionRate: rate(su, v?.visitors ?? 0),
+      previousVisitors: prevTracked ? pv?.visitors ?? 0 : null,
+      previousSignups: compare ? count('prev', 'signup', is) : null,
+    };
+  }).filter((r) => r.visitors || r.sessions || r.signups || r.leads || r.demos || r.paid || r.previousVisitors || r.previousSignups)
+    .sort((a, b) => b.visitors - a.visitors || b.signups - a.signups || b.leads - a.leads);
+
+  // Sources: visits by utm / referrer source, people matched on the same key.
+  const key = (c: string | null, s: string | null, m: string | null, k: string | null) => `${c}|${s}|${m ?? ''}|${k ?? ''}`;
+  const sources = new Map<string, AnalyticsSourceRow>();
+  const sourceRow = (c: TrafficChannel, s: string, m: string | null, k: string | null) => {
+    const id = key(c, s, m, k);
+    let r = sources.get(id);
+    if (!r) { r = { channel: c, source: s, medium: m, campaign: k, visitors: 0, signups: 0, leads: 0, paid: 0 }; sources.set(id, r); }
+    return r;
+  };
+  for (const r of bySource) if (r.channel && r.source) sourceRow(r.channel, r.source, r.medium, r.campaign).visitors += r.visitors;
+  for (const x of people) {
+    if (x.half !== 'cur' || !x.a.channel || x.row.kind === 'demo') continue;
+    const r = sourceRow(x.a.channel, x.a.source ?? '(unknown)', x.a.medium, x.a.campaign);
+    if (x.row.kind === 'signup') r.signups++; else if (x.row.kind === 'lead') r.leads++; else r.paid++;
+  }
+  const sourceList = [...sources.values()]
+    .sort((a, b) => b.visitors - a.visitors || b.signups - a.signups || b.leads - a.leads || b.paid - a.paid).slice(0, 50);
+
+  // Landing pages.
+  const pages = new Map<string, AnalyticsPageRow>();
+  const pageRow = (path: string) => {
+    let r = pages.get(path);
+    if (!r) { r = { path, entrances: 0, pageViews: 0, signups: 0 }; pages.set(path, r); }
+    return r;
+  };
+  for (const r of byLanding) if (r.landing_path) pageRow(r.landing_path).entrances += r.visitors;
+  for (const x of people) if (x.half === 'cur' && x.row.kind === 'signup' && x.a.landing) pageRow(x.a.landing).signups++;
+  for (const r of raw.pathViews) if (pages.has(r.path)) pageRow(r.path).pageViews += r.n;
+  const landingPages = [...pages.values()].sort((a, b) => b.entrances - a.entrances || b.signups - a.signups).slice(0, 50);
+
+  const devices: AnalyticsBreakdownRow[] = (['mobile', 'tablet', 'desktop'] as const).map((d) => ({
+    key: d, visitors: byDevice.find((r) => r.device === d)?.visitors ?? 0, activeUsers: raw.activeByDevice.find((r) => r.key === d)?.n ?? 0,
+  })).filter((r) => r.visitors || r.activeUsers);
+  const platforms: AnalyticsBreakdownRow[] = (['web', 'android', 'ios'] as const).map((k) => ({
+    key: k, visitors: byPlatform.find((r) => r.platform === k)?.visitors ?? 0, activeUsers: raw.activeByPlatform.find((r) => r.key === k)?.n ?? 0,
+  })).filter((r) => r.visitors || r.activeUsers);
+
+  const started = (half: Half) => raw.signupStarted.find((r) => r.period === half)?.n ?? 0;
+  const drafts = (half: Half) => count(half, 'signup', (x) => !!x.row.hasDraft);
+  const funnel: AnalyticsFunnelStep[] = [
+    { key: 'visited', label: 'Visited', count: visitors, previous: prevVisitors },
+    { key: 'signup_started', label: 'Opened sign-up', count: started('cur'), previous: prevTracked ? started('prev') : null },
+    { key: 'signed_up', label: 'Signed up', count: signups, previous: prevSignups },
+    { key: 'demo_booked', label: 'Booked a demo', count: kpis.demos.value, previous: kpis.demos.previous },
+    { key: 'paid', label: 'Paid', count: kpis.paid.value, previous: kpis.paid.previous },
+    { key: 'first_draft', label: 'First AI draft', count: drafts('cur'), previous: compare ? drafts('prev') : null },
+  ];
+
+  const unknown = (kind: PersonKind) => count('cur', kind, (x) => !x.a.channel);
+  return {
+    filter: f,
+    trackingSince: raw.trackingSince ? raw.trackingSince.toISOString() : null,
+    kpis, series, channels, sources: sourceList, landingPages, devices, platforms, funnel,
+    unattributed: { signups: unknown('signup'), leads: unknown('lead'), demos: unknown('demo'), paid: unknown('paid'),
+      revenueInr: revenue('cur', (x) => !x.a.channel) },
+  };
+}
+
+// ---- database ------------------------------------------------------------------
+
+type Sql = NonNullable<ReturnType<typeof db>>;
+
+/** Users / firms the activation funnel leaves out: superadmins and test-email firms. */
+function internalUser(sql: Sql, alias: string, testEmails: string[]) {
+  const a = sql(alias);
+  return sql`(${a}.is_superadmin or lower(${a}.email) = any(${testEmails}::text[])
+    or exists (select 1 from users iu where iu.firm_id = ${a}.firm_id
+               and (iu.is_superadmin or lower(iu.email) = any(${testEmails}::text[]))))`;
+}
+
+async function loadRaw(sql: Sql, p: Period): Promise<OverviewRaw> {
+  const f = p.filter;
+  const testEmails = env.razorpay.testEmails;
+  const internal = (alias: string) => internalUser(sql, alias, testEmails);
+  const sFilter = (alias: string) => {
+    const a = sql(alias);
+    return sql`${f.channel ? sql`and ${a}.channel = ${f.channel}` : sql``}
+      ${f.platform ? sql`and ${a}.platform = ${f.platform}` : sql``}
+      ${f.device ? sql`and ${a}.device = ${f.device}` : sql``}`;
+  };
+  // Prospect sessions: not from a browser / app already linked to an internal
+  // user or to an account made before the visit.
+  const prospects = sql`
+    select s.sid, s.vid, s.channel, s.source, s.medium, s.campaign, s.landing_path, s.platform, s.device, s.page_views,
+           case when s.started_at >= ${p.curStart} then 'cur' else 'prev' end as period,
+           to_char(s.started_at at time zone 'Asia/Kolkata', 'YYYY-MM-DD') as day
+    from web_sessions s
+    where s.started_at >= ${p.start} and s.started_at < ${p.end} ${sFilter('s')}
+      and not exists (select 1 from web_sessions s2 join users u2 on u2.id = s2.user_id
+                      where s2.vid = s.vid and (${internal('u2')} or u2.created_at < s.started_at - interval '1 minute'))`;
+  const platformA = f.platform ? sql`and a.platform = ${f.platform}` : sql``;
+  const lastDay = f.to;
+  const prevLast = p.prevTo ?? f.to;
+  const firstActDay = addDays(prevLast < lastDay ? prevLast : lastDay, -30);
+
+  const [sessions, eventRows, signups, leads, demos, paid, windows, active, since] = await Promise.all([
+    sql<SessAggRow[]>`
+      with s as (${prospects})
+      select period, day, channel, source, medium, campaign, landing_path, device, platform,
+             grouping(day)::int as gd, grouping(channel)::int as gc, grouping(source)::int as gs,
+             grouping(landing_path)::int as gl, grouping(device)::int as gdev, grouping(platform)::int as gp,
+             count(distinct vid)::int as visitors, count(*)::int as sessions, coalesce(sum(page_views), 0)::int as page_views
+      from s
+      group by grouping sets ((period), (period, day), (period, channel), (period, channel, source, medium, campaign),
+                              (period, landing_path), (period, device), (period, platform))`,
+    sql<{ kind: 'path' | 'started'; key: string; n: number }[]>`
+      with s as (${prospects})
+      (select 'path' as kind, e.path as key, count(*)::int as n
+         from web_events e join s on s.sid = e.sid
+         where s.period = 'cur' and e.type = 'page_view' and e.path is not null
+         group by e.path order by n desc limit 500)
+      union all
+      (select 'started' as kind, s.period as key, count(distinct e.vid)::int as n
+         from web_events e join s on s.sid = e.sid
+         where e.type = 'signup_started' group by s.period)`,
+    sql<{ at: Date; cf: CameFrom | null; has_draft: boolean }[]>`
+      select u.created_at as at, u.came_from as cf,
+             -- First AI drafting call (drafts rows are not a reliable signal: 0 in production).
+             (exists (select 1 from ai_token_usage t where t.firm_id = u.firm_id and t.feature = 'drafting')
+              or exists (select 1 from drafts d where d.firm_id = u.firm_id)) as has_draft
+      from users u join firms f on f.id = u.firm_id
+      where u.created_at >= ${p.start} and u.created_at < ${p.end}
+        and not coalesce(f.free_plan, false) and not coalesce(f.is_demo, false)
+        and not exists (select 1 from users o where o.firm_id = u.firm_id and o.created_at < u.created_at)
+        and not ${internal('u')}`,
+    sql<{ at: Date; source: string; cf: CameFrom | null; via_form: boolean }[]>`
+      select l.created_at as at, l.source, coalesce(lu.came_from, d.came_from) as cf,
+             (lu.id is not null or d.id is not null) as via_form
+      from crm_leads l
+      left join users lu on lu.id = l.user_id
+      left join demo_requests d on d.id = l.demo_request_id
+      where l.created_at >= ${p.start} and l.created_at < ${p.end}
+        and (lu.id is null or not ${internal('lu')})`,
+    sql<{ at: Date; cf: CameFrom | null }[]>`
+      select d.submitted_at as at, d.came_from as cf from demo_requests d
+      where d.submitted_at >= ${p.start} and d.submitted_at < ${p.end}
+        and lower(d.email) <> all(${testEmails}::text[])`,
+    sql<{ at: Date; cf: CameFrom | null; taxable_paise: string | number | null }[]>`
+      with fp as (
+        select distinct on (e.firm_id) e.firm_id, e.created_at, e.amount_paise, e.amount_inr, e.provider_ref
+        from billing_events e
+        where e.kind in ('subscription_active', 'renewed', 'plan_changed') and e.provider <> 'test'
+        order by e.firm_id, e.created_at
+      )
+      select fp.created_at as at, ou.came_from as cf,
+             coalesce(si.taxable_paise, round(coalesce(fp.amount_paise, fp.amount_inr * 100) / 1.18)) as taxable_paise
+      from fp
+      join firms f on f.id = fp.firm_id
+      left join subscription_invoices si on si.razorpay_payment_id = fp.provider_ref
+      left join lateral (select u.came_from from users u where u.firm_id = f.id order by u.created_at limit 1) ou on true
+      where fp.created_at >= ${p.start} and fp.created_at < ${p.end}
+        and not coalesce(f.free_plan, false) and not coalesce(f.is_demo, false)
+        and not exists (select 1 from users iu where iu.firm_id = f.id
+                        and (iu.is_superadmin or lower(iu.email) = any(${testEmails}::text[])))`,
+    sql<OverviewRaw['activity'][]>`
+      select count(distinct a.user_id) filter (where a.day = ${lastDay}::date)::int as dau,
+             count(distinct a.user_id) filter (where a.day > ${lastDay}::date - 7 and a.day <= ${lastDay}::date)::int as wau,
+             count(distinct a.user_id) filter (where a.day > ${lastDay}::date - 30 and a.day <= ${lastDay}::date)::int as mau,
+             count(distinct a.user_id) filter (where a.day = ${prevLast}::date)::int as pdau,
+             count(distinct a.user_id) filter (where a.day > ${prevLast}::date - 7 and a.day <= ${prevLast}::date)::int as pwau,
+             count(distinct a.user_id) filter (where a.day > ${prevLast}::date - 30 and a.day <= ${prevLast}::date)::int as pmau
+      from user_activity_days a join users u on u.id = a.user_id
+      where a.day > ${firstActDay}::date and a.day <= ${lastDay}::date and not ${internal('u')} ${platformA}`,
+    sql<{ kind: 'day' | 'platform' | 'device'; key: string; n: number }[]>`
+      select 'day' as kind, to_char(a.day, 'YYYY-MM-DD') as key, count(distinct a.user_id)::int as n
+        from user_activity_days a join users u on u.id = a.user_id
+        where a.day >= ${f.from}::date and a.day <= ${lastDay}::date and not ${internal('u')} ${platformA}
+        group by a.day
+      union all
+      select 'platform', a.platform, count(distinct a.user_id)::int
+        from user_activity_days a join users u on u.id = a.user_id
+        where a.day >= ${f.from}::date and a.day <= ${lastDay}::date and not ${internal('u')} ${platformA}
+        group by a.platform
+      union all
+      select 'device', s.device, count(distinct s.user_id)::int
+        from web_sessions s join users u on u.id = s.user_id
+        where s.started_at >= ${p.curStart} and s.started_at < ${p.end} and s.device is not null
+          and not ${internal('u')} ${f.platform ? sql`and s.platform = ${f.platform}` : sql``} ${f.device ? sql`and s.device = ${f.device}` : sql``}
+        group by s.device`,
+    sql<{ t: Date | null }[]>`select min(started_at) as t from web_sessions`,
+  ]);
+
+  const people: PersonRow[] = [
+    // storedCameFrom: rows from before 0142 may still hold a JSON string.
+    ...signups.map((r): PersonRow => ({ kind: 'signup', at: r.at, cf: storedCameFrom(r.cf), hasDraft: r.has_draft })),
+    ...leads.map((r): PersonRow => ({ kind: 'lead', at: r.at, cf: storedCameFrom(r.cf), leadSource: r.source, viaForm: r.via_form })),
+    ...demos.map((r): PersonRow => ({ kind: 'demo', at: r.at, cf: storedCameFrom(r.cf) })),
+    ...paid.map((r): PersonRow => ({ kind: 'paid', at: r.at, cf: storedCameFrom(r.cf), revenuePaise: Number(r.taxable_paise ?? 0) })),
+  ];
+  const vids = [...new Set(people.map((x) => x.cf?.vid).filter((v): v is string => !!v))];
+  // Each person's first recorded visit (first touch, like came_from).
+  const visits = vids.length ? await sql<VisitRow[]>`
+    select distinct on (vid) vid, channel, source, medium, campaign, landing_path, platform, device
+    from web_sessions where vid = any(${vids}::text[]) order by vid, started_at` : [];
+
+  return {
+    sessions,
+    pathViews: eventRows.filter((r) => r.kind === 'path').map((r) => ({ path: r.key, n: r.n })),
+    signupStarted: eventRows.filter((r) => r.kind === 'started').map((r) => ({ period: r.key as Half, n: r.n })),
+    people,
+    visits,
+    activity: windows[0] ?? { dau: 0, wau: 0, mau: 0, pdau: 0, pwau: 0, pmau: 0 },
+    activeByDay: active.filter((r) => r.kind === 'day'),
+    activeByPlatform: active.filter((r) => r.kind === 'platform'),
+    activeByDevice: active.filter((r) => r.kind === 'device'),
+    trackingSince: since[0]?.t ?? null,
+  };
+}
+
+const EMPTY_RAW: OverviewRaw = {
+  sessions: [], pathViews: [], signupStarted: [], people: [], visits: [],
+  activity: { dau: 0, wau: 0, mau: 0, pdau: 0, pwau: 0, pmau: 0 },
+  activeByDay: [], activeByPlatform: [], activeByDevice: [], trackingSince: null,
+};
+
+export const adminAnalyticsService = {
+  async overview(p: Period): Promise<AdminAnalyticsOverview> {
+    const sql = db();
+    return buildOverview(p, sql ? await loadRaw(sql, p) : EMPTY_RAW);
+  },
+};

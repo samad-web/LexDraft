@@ -14,6 +14,7 @@
 import { salesHooks } from './sales/pipeline.service';
 import crypto from 'node:crypto';
 import jwt from 'jsonwebtoken';
+import type { CameFrom } from '@lexdraft/types';
 import { db } from '../db/client';
 import { env } from '../env';
 import { logger } from '../logger';
@@ -174,6 +175,8 @@ export interface BookInput {
   practiceSize?: PracticeSize;
   isAdvocate?: boolean;
   purpose: string;
+  /** Where the booker first came from (came-from.md, admin-analytics.md). */
+  cameFrom?: CameFrom;
 }
 
 function details(b: BookInput, phone: string): string[] {
@@ -360,6 +363,13 @@ export const demoBookingService = {
         throw err;
       });
       slotCache = null;
+      if (input.cameFrom) {
+        const sql = db();
+        if (sql) {
+          await sql`update demo_requests set came_from = ${sql.json(input.cameFrom as never)} where id = ${saved.id}::uuid`
+            .catch((err: unknown) => logger.warn({ err, demoRequestId: saved.id }, 'demo came_from not saved'));
+        }
+      }
       salesHooks.demoBooked(saved.id); // the lead moves to Demo booked (sales-pipeline.md)
 
       let meetUrl: string | null = null;
