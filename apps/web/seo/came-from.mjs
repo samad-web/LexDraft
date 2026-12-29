@@ -22,6 +22,11 @@ export function captureFirstVisit(w) {
       var v = q.get(k);
       if (v) o[k] = v.slice(0, 100);
     });
+    // Only whether an ad click id was there, never its value (admin-analytics.md).
+    if (q.get('fbclid')) o.fbclid = true;
+    if (q.get('gclid')) o.gclid = true;
+    var rc = q.get('ref');
+    if (rc && /^[A-Za-z0-9_-]{1,40}$/.test(rc)) o.refCode = rc;
     w.localStorage.setItem(key, JSON.stringify(o));
   } catch (e) {}
 }

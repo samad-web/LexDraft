@@ -29,6 +29,7 @@ import { useRenewCheckout } from '@/hooks/useBilling';
 import { passwordProblem, PASSWORD_RULE } from '@/lib/password';
 import { FOREIGN_NUMBER_MESSAGE, isIndianMobile, readIndianMobile, toE164India } from '@/lib/indian-phone';
 import type { BillingCycle, PaidPlanId } from '@lexdraft/types';
+import { trackEvent } from '@/lib/track';
 
 // =============================================================================
 // AuthView - Sign in / Sign up + 3-step onboarding
@@ -117,6 +118,8 @@ export function AuthView() {
 
   // /auth?signup=1 (landing page CTA) opens the sign-up form directly.
   const [tab, setTab] = useState<AuthTab>(() => (!native && searchParams.get('signup') ? 'signup' : 'signin'));
+  // Analytics funnel (admin-analytics.md): the sign-up form opened, once a session.
+  useEffect(() => { if (tab === 'signup') trackEvent('signup_started'); }, [tab]);
   const [step, setStep] = useState<0 | 1 | 2>(0);
   const [role, setRole] = useState<Role | null>(null);
   // Step 1 of sign-up: the plan, and (Free) whether advocate or student.
