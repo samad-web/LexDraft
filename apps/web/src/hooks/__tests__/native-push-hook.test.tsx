@@ -7,7 +7,7 @@ import { mountHeadless, settle } from './headless-react';
 // useNativePush as mounted in App (iPhone app, build 4). react-router's
 // navigate() changes identity on every page change (BrowserRouter /
 // MemoryRouter), which must not restart the push set-up.
-const env = vi.hoisted(() => ({ platform: 'ios', build: '4', receive: 'granted' as string }));
+const env = vi.hoisted(() => ({ platform: 'ios', build: '4' as string | null, receive: 'granted' as string }));
 const push = vi.hoisted(() => ({
   register: vi.fn(async () => undefined),
   checkPermissions: vi.fn(async () => ({ receive: env.receive })),
@@ -20,7 +20,13 @@ vi.mock('@capacitor/core', async (orig) => {
   const real = await orig<typeof import('@capacitor/core')>();
   return { ...real, Capacitor: { ...real.Capacitor, getPlatform: () => env.platform, isNativePlatform: () => true } };
 });
-vi.mock('@capacitor/app', () => ({ App: { getInfo: vi.fn(async () => ({ build: env.build })) } }));
+vi.mock('@capacitor/app', () => ({
+  App: {
+    // build null: the shell has no App plugin answer ("not implemented").
+    getInfo: vi.fn(async () => { if (env.build === null) throw new Error('"App" plugin is not implemented on ios'); return { build: env.build }; }),
+    addListener: vi.fn(async () => ({ remove: vi.fn(async () => undefined) })),
+  },
+}));
 vi.mock('@capacitor/push-notifications', () => ({ PushNotifications: push }));
 vi.mock('@/lib/api', () => ({ api: { post } }));
 
@@ -99,6 +105,30 @@ describe('useNativePush in the app shell', () => {
     await settle();
     await visit('/app/cases');
     await act(async () => { await new Promise((r) => setTimeout(r, 1_700)); });
+    expect(push.addListener).not.toHaveBeenCalled();
+    expect(push.checkPermissions).not.toHaveBeenCalled();
+    expect(push.requestPermissions).not.toHaveBeenCalled();
+    expect(push.register).not.toHaveBeenCalled();
+    await m.unmount();
+  });
+});
+
+describe('the 1.0 shell (build 3) running this web code', () => {
+  it.each([['3'], [null]] as const)('build %s: no push set-up, Settings says update the app, no plugin call', async (build) => {
+    env.build = build;
+    env.receive = 'prompt';
+    vi.resetModules();
+    const { useNativePush, useNativePushStatus } = await import('../useNativePush');
+    const seen: string[] = [];
+    function Probe() {
+      useNativePush('user-1');
+      const s = useNativePushStatus();
+      useEffect(() => { seen.push(s.state); }, [s.state]);
+      return null;
+    }
+    const m = await mountHeadless(<MemoryRouter initialEntries={['/app/settings']}><Probe /></MemoryRouter>);
+    await settle();
+    expect(seen.at(-1)).toBe('update-app');
     expect(push.addListener).not.toHaveBeenCalled();
     expect(push.checkPermissions).not.toHaveBeenCalled();
     expect(push.requestPermissions).not.toHaveBeenCalled();
