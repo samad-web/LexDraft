@@ -26,4 +26,12 @@ describe('ComingSoon wrapper', () => {
     expect(html).toContain('eFiling is coming soon');
     expect(html).not.toContain('REAL EFILING PAGE');
   });
+  it('always prop shows coming soon regardless of user flag', () => {
+    state.user = {};
+    const html = renderToStaticMarkup(
+      <MemoryRouter><ComingSoon feature="Matter Intelligence" always><p>REAL PAGE</p></ComingSoon></MemoryRouter>,
+    );
+    expect(html).toContain('Matter Intelligence is coming soon');
+    expect(html).not.toContain('REAL PAGE');
+  });
 });
