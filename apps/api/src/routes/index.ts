@@ -84,6 +84,7 @@ import { adminCommandRouter } from './admin-command.routes';
 import { adminLegalPackRouter } from './admin-legal-pack.routes';
 import { adminSalesTeamRouter } from './admin-sales-team.routes';
 import { salesRouter } from './sales.routes';
+import { salesNotificationsRouter, salesStreamRouter } from './sales-alerts.routes';
 import { surveyRouter } from './survey.routes';
 import { surveyDraftRouter } from './survey-draft.routes';
 import { calendarFeedLimiter, shareOpenLimiter, signUpLimiter, surveyDraftLimiter } from '../middleware/rateLimit';
@@ -279,6 +280,9 @@ apiRouter.use('/admin/sales', requireAuth, requireSuperadmin, adminSalesRouter);
 apiRouter.use('/admin/sales-team', requireAuth, requireSuperadmin, adminSalesTeamRouter);
 // Sales dashboard for sales staff and superadmins (sales-team.md). A sales
 // staff session can reach nothing else (requireAuth's SALES_ALLOWED_PATH).
+// Pop-ups and the live stream for /sales (sales-team.md), before the main router.
+apiRouter.use('/sales/notifications', requireAuth, requireSalesAccess, salesNotificationsRouter);
+apiRouter.use('/sales/stream', requireAuth, requireSalesAccess, salesStreamRouter);
 apiRouter.use('/sales', requireAuth, requireSalesAccess, salesRouter);
 // Traffic channels, sign-ups by source, active users, live now (admin-analytics.md).
 apiRouter.use('/admin/analytics', requireAuth, requireSuperadmin, adminAnalyticsRouter);
