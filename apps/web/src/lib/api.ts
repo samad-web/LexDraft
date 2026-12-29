@@ -78,6 +78,10 @@ apiClient.interceptors.response.use(
 
     if (status === 401) {
       useAuthStore.getState().clear();
+      // phase3: an account the firm turned off says so on the sign-in page.
+      if (code === 'account_inactive' && typeof window !== 'undefined' && !window.location.pathname.startsWith('/auth')) {
+        window.location.assign('/auth?reason=account_inactive');
+      }
     } else if (status === 402 && code === 'seat_cap_exceeded') {
       // Seat cap reached on an invite/accept. Surface an upgrade prompt
       // modal; do NOT log the user out. The current session is still valid.

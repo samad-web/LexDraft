@@ -6,6 +6,7 @@
  */
 
 import { useEffect, useState, type FormEvent } from 'react';
+import { MatterCombobox } from '@/components/MatterCombobox';
 import { useCreateCoverage } from '@/hooks/useCoverage';
 import { useUIStore } from '@/store/ui';
 import { Modal, Field } from './Modal';
@@ -96,14 +97,7 @@ export function RequestCoverageModal({ open, onClose, defaults }: Props) {
       }
     >
       <Field label="CASE" required wide>
-        <input
-          className="input"
-          value={caseLabel}
-          onChange={(e) => setCaseLabel(e.target.value)}
-          placeholder="e.g. Mehta v. Skyline"
-          required
-          autoFocus={!defaults?.caseLabel}
-        />
+        <MatterCombobox value={caseLabel} onChange={setCaseLabel} required autoFocus={!defaults?.caseLabel} />
       </Field>
       <div className="form-row">
         <Field label="DATE" required>

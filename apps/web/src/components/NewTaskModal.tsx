@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
+import { MatterCombobox } from '@/components/MatterCombobox';
 import { Select, DatePicker } from '@lexdraft/ui';
 import type { TaskColumn, TaskPriority } from '@lexdraft/types';
 import { useCreateTask } from '@/hooks/useTasks';
@@ -113,16 +114,7 @@ export function NewTaskModal({ open, onClose, defaultCase, lockCase, assigneeId 
       </Field>
       <div className="form-row">
         <Field label="CASE" required>
-          <input
-            className="input"
-            value={caseLabel}
-            onChange={(e) => setCaseLabel(e.target.value)}
-            placeholder="Case label"
-            required
-            readOnly={lockCase}
-            title={lockCase ? 'Locked to this matter' : undefined}
-            style={lockCase ? { cursor: 'not-allowed', color: 'var(--text-tertiary)' } : undefined}
-          />
+          <MatterCombobox value={caseLabel} onChange={setCaseLabel} required readOnly={lockCase} />
         </Field>
         <Field label="DUE" required>
           <DatePicker value={due} onChange={setDue} />

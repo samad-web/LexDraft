@@ -1,4 +1,5 @@
 import { useMemo, useState, type FormEvent } from 'react';
+import { MatterCombobox } from '@/components/MatterCombobox';
 import { Select, DatePicker, validators } from '@lexdraft/ui';
 import type { ExpenseStatus } from '@lexdraft/types';
 import { useCreateExpense } from '@/hooks/useExpenses';
@@ -125,12 +126,7 @@ export function NewExpenseModal({ open, onClose }: Props) {
           />
         </Field>
         <Field label="CASE" hint="Optional">
-          <input
-            className="input"
-            value={caseLabel}
-            onChange={(e) => setCaseLabel(e.target.value)}
-            placeholder="Tag to a matter"
-          />
+          <MatterCombobox value={caseLabel} onChange={setCaseLabel} placeholder="Tag to a case" />
         </Field>
         <Field label="AMOUNT" hint="₹" required error={amountError}>
           <input

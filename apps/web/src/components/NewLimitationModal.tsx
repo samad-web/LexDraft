@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react';
+import { MatterCombobox } from '@/components/MatterCombobox';
 import { DatePicker } from '@lexdraft/ui';
 import { useCreateLimitation } from '@/hooks/useLimitations';
 import { useUIStore } from '@/store/ui';
@@ -76,14 +77,7 @@ export function NewLimitationModal({ open, onClose }: Props) {
       }
     >
       <Field label="CASE" required wide>
-        <input
-          className="input"
-          value={caseLabel}
-          onChange={(e) => setCaseLabel(e.target.value)}
-          placeholder="e.g. Mehta v. Skyline"
-          required
-          autoFocus
-        />
+        <MatterCombobox value={caseLabel} onChange={setCaseLabel} required autoFocus />
       </Field>
       <div className="form-row">
         <Field label="CNR" hint="Optional">

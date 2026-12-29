@@ -18,6 +18,7 @@
 
 import { db } from '../db/client';
 import { cacheBroadcaster } from './cache-broadcaster';
+import { dropLiveUserCache } from './live-user.service';
 
 // 15 seconds. Long enough to amortise the dashboard fan-out (which makes
 // 5-6 firm-scoped queries off one user), short enough that a stale cache
@@ -52,6 +53,8 @@ export function invalidateTenantCache(userId?: string): void {
   // 1. Local invalidation - immediate, in-process.
   if (userId === undefined) cache.clear();
   else cache.delete(userId);
+  // phase3: the account's live status / role (requireAuth) follows too.
+  dropLiveUserCache(userId);
   // 2. Cross-replica broadcast - fire-and-forget. A failed broadcast
   //    logs a warning but never throws; in the worst case, sister
   //    replicas serve stale state until their own TTL expires.

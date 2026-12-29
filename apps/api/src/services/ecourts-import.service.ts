@@ -66,7 +66,8 @@ export async function importCnrs(firmId: string, raw: Array<{ cnr: string; court
       id = created.id;
       try { await instantiateGraph(created.id, firmId, created.type, created.stage); } catch { /* lazy on read */ }
     } catch (err) {
-      if ((err as { code?: string }).code === 'duplicate_cnr') { result.existing.push(cnr); continue; }
+      const code = (err as { code?: string }).code;
+      if (code === 'duplicate_cnr' || code === 'duplicate_cnr_deleted') { result.existing.push(cnr); continue; }
       throw err;
     }
     result.created.push({ cnr, id });

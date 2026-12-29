@@ -269,6 +269,18 @@ export const casesService = {
         // Surface a clear, actionable 409 instead of a raw 500 "Internal
         // Server Error" with no explanation.
         if (input.cnr && (err as { code?: string }).code === '23505') {
+          // phase4: a deleted case still holds its CNR for 30 days - say where
+          // it is instead of "already in your matters" (which it isn't, visibly).
+          const [gone] = await sql<Array<{ title: string }>>`
+            select title from cases
+            where firm_id = ${firmId}::uuid and upper(trim(cnr)) = upper(trim(${input.cnr})) and deleted_at is not null
+            limit 1`;
+          if (gone) {
+            throw new ConflictError(
+              `This CNR belongs to "${gone.title}", which was deleted. Restore it from Cases → Recently deleted.`,
+              { code: 'duplicate_cnr_deleted' },
+            );
+          }
           throw new ConflictError(`A case with CNR ${input.cnr} is already in your matters.`, { code: 'duplicate_cnr' });
         }
         throw err;
@@ -285,6 +297,29 @@ export const casesService = {
     return c;
   },
 
+  /**
+   * phase4: whoever adds a matter leads it until someone reassigns it. Before
+   * this a new matter had no lead, so a solo advocate got "only the lead can
+   * invite co-counsel" on their own matter. Never fails the save.
+   */
+  async makeCreatorLead(caseId: string, userId: string | undefined, firmId: string | null): Promise<void> {
+    const sql = db();
+    if (!sql || !firmId || !userId) return;
+    try {
+      await sql`
+        update cases set created_by_user_id = coalesce(created_by_user_id, ${userId}::uuid)
+        where id = ${caseId}::uuid and firm_id = ${firmId}::uuid`;
+      await sql`
+        insert into case_assignments (case_id, user_id, role_on_case)
+        select ${caseId}::uuid, u.id, 'lead' from users u
+        where u.id = ${userId}::uuid and u.firm_id = ${firmId}::uuid
+          and not exists (select 1 from case_assignments where case_id = ${caseId}::uuid and role_on_case = 'lead')
+        on conflict (case_id, user_id) do nothing`;
+    } catch {
+      /* the matter is saved; the lead can be set from the matter page */
+    }
+  },
+
   async update(id: string, patch: Partial<Case>, firmId: string | null): Promise<Case | undefined> {
     if (!firmId) return undefined;
     const sql = db();
@@ -298,6 +333,18 @@ export const casesService = {
       // used to throw "Invalid time value", so editing any matter without a
       // next date failed, and a date could never be removed.)
       const nextDate = patch.next ? patch.next : null;
+      // phase2: the next date is being changed - the hearing row that was made
+      // from the old typed date leaves Hearings / Calendar (it stayed for ever).
+      if (patch.next !== undefined) {
+        await sql`
+          delete from hearings h
+          using cases c
+          where c.id = h.case_id and c.id::text = ${id} and c.firm_id = ${firmId}::uuid
+            and h.source = 'next-date'
+            and h.hearing_date = c.next_hearing
+            and c.next_hearing is distinct from ${nextDate}::date
+        `;
+      }
       // doc-sync: a rename carries the matter's documents and drafts along.
       // Documents linked by id always move; unlinked ones (and drafts, which
       // only carry the title) move only when the old title named this matter
