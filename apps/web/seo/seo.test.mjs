@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { PAGES, V5, PRICING_LIVE, buildPages, offerFor } from './pages.mjs';
-import { ORIGIN, WHY, render404, renderLlms, renderPage, renderSitemap, schemaFor } from './render.mjs';
+import { OLD_ORIGIN, ORIGIN, WHY, render404, renderLlms, renderOldSitemap, renderPage, renderSitemap, schemaFor } from './render.mjs';
 
 const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 const published = PAGES.filter((p) => !p.draft);
@@ -384,7 +384,7 @@ describe('prerender script', () => {
     const files = readdirSync(out);
     for (const p of published) expect(files).toContain(`${p.slug}.html`);
     for (const d of drafts) expect(files).not.toContain(`${d.slug}.html`);
-    expect(files).toEqual(expect.arrayContaining(['404.html', 'sitemap.xml', 'llms.txt']));
+    expect(files).toEqual(expect.arrayContaining(['404.html', 'sitemap.xml', 'sitemap-old-domain.xml', 'llms.txt']));
   });
 });
 
@@ -807,5 +807,69 @@ describe('price line in descriptions', () => {
   });
   it('buyer pages keep it', () => {
     for (const s of BUYER) expect(published.find((p) => p.slug === s).description, s).toMatch(/₹/);
+  });
+});
+
+// Page indexing fixes 2026-12-29 (Search Console: 875 crawled, not indexed after the move to difai.in).
+describe('page indexing fixes 2026-12-29', () => {
+  const secs = published.filter((p) => p.kind === 'section');
+  const relOf = (p) => renderPage(p, published).match(/<section class="related"[\s\S]*?<\/section>/)[0];
+  it("no section's text ends with the next group's heading (99 BNS ended \"Of offences affecting life\")", () => {
+    for (const f of ['bns', 'bnss', 'bsa', 'mediation'])
+      for (const s of JSON.parse(readFileSync(new URL(`./statutes/${f}.json`, import.meta.url), 'utf8')).sections)
+        expect(s.text.trim(), `${f} s.${s.n}`).toMatch(/[.;:)\]"”’\-—*]$/);
+  });
+  it('the Gazette group headings are kept on the first section under each one', () => {
+    const at = (slug) => published.find((p) => p.slug === slug).group;
+    expect(at('section-99-bns')).toBe('Of offences against child');
+    expect(at('section-100-bns')).toBe('Of offences affecting life');
+    expect(at('section-303-bns')).toBe('Of theft');
+    expect(at('section-461-bnss')).toBe('Levy of fine');
+  });
+  it('related sections are of the same Act, five of them, never noindex, never already linked in the text', () => {
+    const bySlug = new Map(published.map((p) => [p.slug, p]));
+    for (const p of secs) {
+      const rel = [...relOf(p).matchAll(/href="\/(section-\d+-[a-z-]+)"/g)].map((m) => bySlug.get(m[1]));
+      expect(rel.length, p.slug).toBe(5);
+      for (const r of rel) {
+        expect(r.act, p.slug).toBe(p.act);
+        expect(r.noindex, `${p.slug} -> ${r.slug}`).toBeFalsy();
+        expect(p.body).not.toContain(`href="/${r.slug}"`);
+      }
+    }
+  }, 30_000);
+  it('99 BNS points to other offences against children, not to 99 to 103 BNSS', () => {
+    const rel = relOf(published.find((p) => p.slug === 'section-99-bns'));
+    expect(rel).toContain('/section-97-bns"');
+    expect(rel).not.toContain('-bnss"');
+  });
+  it('a section names its guides, and the guide links back to the section', () => {
+    const s = renderPage(published.find((p) => p.slug === 'section-438-bnss'), published);
+    expect(s).toContain('Which guides and formats deal with Section 438 BNSS?');
+    expect(s).toContain('href="/revision-petition-format"');
+    expect(renderPage(published.find((p) => p.slug === 'revision-petition-format'), published)).toContain('href="/section-438-bnss"');
+  });
+  it('no link sits inside another link, a heading or a document format', () => {
+    for (const p of published.filter((x) => x.kind === 'guide' || x.kind === 'format')) {
+      const html = renderPage(p, published);
+      expect(html, p.slug).not.toMatch(/<a [^>]*>[^<]*<a /);
+      const plain = (h) => h.replace(/<[^>]+>/g, '');
+      for (const [pre] of html.matchAll(/<pre[\s\S]*?<\/pre>/g)) expect(p.body, p.slug).toContain(pre);
+      expect(plain(html).length, p.slug).toBeGreaterThan(plain(p.body).length); // links add no words and drop none
+    }
+  });
+  it('section pages show the plan price in the DifAi box and footer only', () => {
+    const html = renderPage(published.find((p) => p.slug === 'section-99-bns'), published);
+    expect(html.match(/<section class="cta"[\s\S]*?<\/section>/)[0]).not.toContain('₹');
+    expect(html).toContain('Last checked 2026-12-01'); // the law itself was not re-checked
+  });
+  it('the old-address sitemap lists only pages that existed before the move, and robots.txt does not mention it', () => {
+    const xml = renderOldSitemap(published);
+    const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+    expect(locs.every((l) => l.startsWith(`${OLD_ORIGIN}/`))).toBe(true);
+    expect(locs).toContain(`${OLD_ORIGIN}/section-99-bns`);
+    expect(locs).not.toContain(`${OLD_ORIGIN}/second-appeal-section-100-cpc`); // published after the move
+    expect(read('public/robots.txt')).not.toContain('sitemap-old-domain');
+    expect(renderSitemap(published, '2026-12-17')).not.toContain(OLD_ORIGIN);
   });
 });

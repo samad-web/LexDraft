@@ -36,7 +36,7 @@
    "n": 3,
    "heading": "Evidence may be given of facts in issue and relevant facts",
    "chapter": "II",
-   "text": "3. Evidence may be given in any suit or proceeding of the existence or non-existence of every fact in issue and of such other facts as are hereinafter declared to be relevant, and of no others.\nExplanation.—This section shall not enable any person to give evidence of a fact which he is disentitled to prove by any provision of the law for the time being in force relating to civil procedure. Illustrations.\n(a) A is tried for the murder of B by beating him with a club with the intention of causing his death. At A's trial the following facts are in issue:— A's beating B with the club; A's causing B's death by such beating; A's intention to cause B's death.\n(b) A suitor does not bring with him, and have in readiness for production at the first hearing of the case, a bond on which he relies. This section does not enable him to produce the bond or prove its contents at a subsequent stage of the proceedings, otherwise than in accordance with the conditions prescribed by the Code of Civil Procedure, 1908. Closely connected facts",
+   "text": "3. Evidence may be given in any suit or proceeding of the existence or non-existence of every fact in issue and of such other facts as are hereinafter declared to be relevant, and of no others.\nExplanation.—This section shall not enable any person to give evidence of a fact which he is disentitled to prove by any provision of the law for the time being in force relating to civil procedure. Illustrations.\n(a) A is tried for the murder of B by beating him with a club with the intention of causing his death. At A's trial the following facts are in issue:— A's beating B with the club; A's causing B's death by such beating; A's intention to cause B's death.\n(b) A suitor does not bring with him, and have in readiness for production at the first hearing of the case, a bond on which he relies. This section does not enable him to produce the bond or prove its contents at a subsequent stage of the proceedings, otherwise than in accordance with the conditions prescribed by the Code of Civil Procedure, 1908.",
    "old": [
     {
      "ipc": "5"
@@ -48,6 +48,7 @@
    "n": 4,
    "heading": "Relevancy of facts forming part of same transaction",
    "chapter": "II",
+   "group": "Closely connected facts",
    "text": "4. Facts which, though not in issue, are so connected with a fact in issue or a relevant fact as to form part of the same transaction, are relevant, whether they occurred at the same time and place or at different times and places. Illustrations.\n(a) A is accused of the murder of B by beating him. Whatever was said or done by A or B or the bystanders at the beating, or so shortly before or after it as to form part of the transaction, is a relevant fact.\n(b) A is accused of waging war against the Government of India by taking part in an armed insurrection in which property is destroyed, troops are attacked and jails are broken open. The occurrence of these facts is relevant, as forming part of the general transaction, though A may not have been present at all of them.\n(c) A sues B for a libel contained in a letter forming part of a correspondence. Letters between the parties relating to the subject out of which the libel arose, and forming part of the correspondence in which it is contained, are relevant facts, though they do not contain the libel itself.\n(d) The question is, whether certain goods ordered from B were delivered to A. The goods were delivered to several intermediate persons successively. Each delivery is a relevant fact.",
    "old": [
     {
@@ -168,7 +169,7 @@
    "n": 14,
    "heading": "Existence of course of business when relevant",
    "chapter": "II",
-   "text": "14. When there is a question whether a particular act was done, the existence of any course of business, according to which it naturally would have been done, is a relevant fact. Illustrations.\n(a) The question is, whether a particular letter was dispatched. The facts that it was the ordinary course of business for all letters put in a certain place to be carried to the post, and that particular letter was put in that place are relevant.\n(b) The question is, whether a particular letter reached A. The facts that it was posted in due course, and was not returned through the Return Letter Office, are relevant. Admissions",
+   "text": "14. When there is a question whether a particular act was done, the existence of any course of business, according to which it naturally would have been done, is a relevant fact. Illustrations.\n(a) The question is, whether a particular letter was dispatched. The facts that it was the ordinary course of business for all letters put in a certain place to be carried to the post, and that particular letter was put in that place are relevant.\n(b) The question is, whether a particular letter reached A. The facts that it was posted in due course, and was not returned through the Return Letter Office, are relevant.",
    "old": [
     {
      "ipc": "16"
@@ -180,6 +181,7 @@
    "n": 15,
    "heading": "Admission defined",
    "chapter": "II",
+   "group": "Admissions",
    "text": "15. An admission is a statement, oral or documentary or contained in electronic form, which suggests any inference as to any fact in issue or relevant fact, and which is made by any of the persons, and under the circumstances, hereinafter mentioned.",
    "old": [
     {
@@ -315,7 +317,7 @@
    "n": 25,
    "heading": "Admissions not conclusive proof, but may estop",
    "chapter": "II",
-   "text": "25. Admissions are not conclusive proof of the matters admitted but they may operate as estoppels under the provisions hereinafter contained. Statements by persons who cannot be called as witnesses",
+   "text": "25. Admissions are not conclusive proof of the matters admitted but they may operate as estoppels under the provisions hereinafter contained.",
    "old": [],
    "schedule": []
   },
@@ -323,6 +325,7 @@
    "n": 26,
    "heading": "Cases in which statement of relevant fact by person who is dead or cannot be found, etc., is relevant",
    "chapter": "II",
+   "group": "Statements by persons who cannot be called as witnesses",
    "text": "26. Statements, written or verbal, of relevant facts made by a person who is dead, or who cannot be found, or who has become incapable of giving evidence, or whose attendance cannot be procured without an amount of delay or expense which under the circumstances of the case appears to the Court unreasonable, are themselves relevant facts in the following cases, namely:—\n(a) when the statement is made by a person as to the cause of his death, or as to any of the circumstances of the transaction which resulted in his death, in cases in which the cause of that person's death comes into question. Such statements are relevant whether the person who made them was or was not, at the time when they were made, under expectation of death, and whatever may be the nature of the proceeding in which the cause of his death comes into question;\n(b) when the statement was made by such person in the ordinary course of business, and in particular when it consists of any entry or memorandum made by him in books kept in the ordinary course of business, or in the discharge of professional duty; or of an acknowledgement written or signed by him of the receipt of money, goods, securities or property of any kind; or of a document used in commerce written or signed by him; or of the date of a letter or other document usually dated, written or signed by him;\n(c) when the statement is against the pecuniary or proprietary interest of the person making it, or when, if true, it would expose him or would have exposed him to a criminal prosecution or to a suit for damages;\n(d) when the statement gives the opinion of any such person, as to the existence of any public right or custom or matter of public or general interest, of the existence of which, if it existed, he would have been likely to be aware, and when such statement was made before any controversy as to such right, custom or matter had arisen;\n(e) when the statement relates to the existence of any relationship by blood, marriage or adoption between persons as to whose relationship by blood, marriage or adoption the person making the statement had special means of knowledge, and when the statement was made before the question in dispute was raised;\n(f) when the statement relates to the existence of any relationship by blood, marriage or adoption between persons deceased, and is made in any will or deed relating to the affairs of the family to which any such deceased person belonged, or in any family pedigree, or upon any tombstone, family portrait or other thing on which such statements are usually made, and when such statement was made before the question in dispute was raised;\n(g) when the statement is contained in any deed, will or other document which relates to any such transaction as is specified in clause (a) of section 11;\n(h) when the statement was made by a number of persons, and expressed feelings or impressions on their part relevant to the matter in question. Illustrations.\n(a) The question is, whether A was murdered by B; or A dies of injuries received in a transaction in the course of which she was raped. The question is whether she was raped by B; or the question is, whether A was killed by B under such circumstances that a suit would lie against B by A's widow. Statements made by A as to the cause of his or her death, referring respectively to the murder, the rape and the actionable wrong under consideration, are relevant facts.\n(b) The question is as to the date of A's birth. An entry in the diary of a deceased surgeon regularly kept in the course of business, stating that, on a given day he attended A's mother and delivered her of a son, is a relevant fact.\n(c) The question is, whether A was in Nagpur on a given day. A statement in the diary of a deceased solicitor, regularly kept in the course of business, that on a given day the solicitor attended A at a place mentioned, in Nagpur, for the purpose of conferring with him upon specified business, is a relevant fact.\n(d) The question is, whether a ship sailed from Mumbai harbour on a given day. A letter written by a deceased member of a merchant's firm by which she was chartered to their correspondents in Chennai, to whom the cargo was consigned, stating that the ship sailed on a given day from Mumbai port, is a relevant fact.\n(e) The question is, whether rent was paid to A for certain land. A letter from A's deceased agent to A, saying that he had received the rent on A's account and held it at A's orders is a relevant fact.\n(f) The question is, whether A and B were legally married. The statement of a deceased clergyman that he married them under such circumstances that the celebration would be a crime is relevant.\n(g) The question is, whether A, a person who cannot be found, wrote a letter on a certain day. The fact that a letter written by him is dated on that day is relevant.\n(h) The question is, what was the cause of the wreck of a ship. A protest made by the captain, whose attendance cannot be procured, is a relevant fact.\n(i) The question is, whether a given road is a public way. A statement by A, a deceased headman of the village, that the road was public, is a relevant fact.\n(j) The question is, what was the price of grain on a certain day in a particular market. A statement of the price, made by a deceased business person in the ordinary course of his business, is a relevant fact.\n(k) The question is, whether A, who is dead, was the father of B. A statement by A that B was his son, is a relevant fact.\n(l) The question is, what was the date of the birth of A. A letter from A's deceased father to a friend, announcing the birth of A on a given day, is a relevant fact.\n(m) The question is, whether, and when, A and B were married. An entry in a memorandum book by C, the deceased father of B, of his daughter's marriage with A on a given date, is a relevant fact.\n(n) A sues B for a libel expressed in a painted caricature exposed in a shop window. The question is as to the similarity of the caricature and its libellous character. The remarks of a crowd of spectators on these points may be proved.",
    "old": [
     {
@@ -335,7 +338,7 @@
    "n": 27,
    "heading": "Relevancy of certain evidence for proving, in subsequent proceeding, truth of facts therein stated",
    "chapter": "II",
-   "text": "27. Evidence given by a witness in a judicial proceeding, or before any person authorised by law to take it, is relevant for the purpose of proving, in a subsequent judicial proceeding, or in a later stage of the same judicial proceeding, the truth of the facts which it states, when the witness is dead or cannot be found, or is incapable of giving evidence, or is kept out of the way by the adverse party, or if his presence cannot be obtained without an amount of delay or expense which, under the circumstances of the case, the Court considers unreasonable:\nProvided that the proceeding was between the same parties or their representatives in interest; that the adverse party in the first proceeding had the right and opportunity to cross-examine and the questions in issue were substantially the same in the first as in the second proceeding.\nExplanation.—A criminal trial or inquiry shall be deemed to be a proceeding between the prosecutor and the accused within the meaning of this section. Statements made under special circumstances",
+   "text": "27. Evidence given by a witness in a judicial proceeding, or before any person authorised by law to take it, is relevant for the purpose of proving, in a subsequent judicial proceeding, or in a later stage of the same judicial proceeding, the truth of the facts which it states, when the witness is dead or cannot be found, or is incapable of giving evidence, or is kept out of the way by the adverse party, or if his presence cannot be obtained without an amount of delay or expense which, under the circumstances of the case, the Court considers unreasonable:\nProvided that the proceeding was between the same parties or their representatives in interest; that the adverse party in the first proceeding had the right and opportunity to cross-examine and the questions in issue were substantially the same in the first as in the second proceeding.\nExplanation.—A criminal trial or inquiry shall be deemed to be a proceeding between the prosecutor and the accused within the meaning of this section.",
    "old": [
     {
      "ipc": "33"
@@ -347,6 +350,7 @@
    "n": 28,
    "heading": "Entries in books of account when relevant",
    "chapter": "II",
+   "group": "Statements made under special circumstances",
    "text": "28. Entries in the books of account, including those maintained in an electronic form, regularly kept in the course of business are relevant whenever they refer to a matter into which the Court has to inquire, but such statements shall not alone be sufficient evidence to charge any person with liability. Illustration. A sues B for one thousand rupees, and shows entries in his account books showing B to be indebted to him to this amount. The entries are relevant, but are not sufficient, without other evidence, to prove the debt.",
    "old": [],
    "schedule": []
@@ -383,7 +387,7 @@
    "n": 32,
    "heading": "Relevancy of statements as to any law contained in law books including electronic or digital form",
    "chapter": "II",
-   "text": "32. When the Court has to form an opinion as to a law of any country, any statement of such law contained in a book purporting to be printed or published including in electronic or digital form under the authority of the Government of such country and to contain any such law, and any report of a ruling of the Courts of such country contained in a book including in electronic or digital form purporting to be a report of such rulings, is relevant. How much of a statement is to be proved",
+   "text": "32. When the Court has to form an opinion as to a law of any country, any statement of such law contained in a book purporting to be printed or published including in electronic or digital form under the authority of the Government of such country and to contain any such law, and any report of a ruling of the Courts of such country contained in a book including in electronic or digital form purporting to be a report of such rulings, is relevant.",
    "old": [],
    "schedule": []
   },
@@ -391,7 +395,8 @@
    "n": 33,
    "heading": "What evidence to be given when statement forms part of a conversation, document, electronic record, book or series of letters or papers",
    "chapter": "II",
-   "text": "33. When any statement of which evidence is given forms part of a longer statement, or of a conversation or part of an isolated document, or is contained in a document which forms part of a book, or is contained in part of electronic record or of a connected series of letters or papers, evidence shall be given of so much and no more of the statement, conversation, document, electronic record, book or series of letters or papers as the Court considers necessary in that particular case to the full understanding of the nature and effect of the statement, and of the circumstances under which it was made. Judgments of Courts when relevant",
+   "group": "How much of a statement is to be proved",
+   "text": "33. When any statement of which evidence is given forms part of a longer statement, or of a conversation or part of an isolated document, or is contained in a document which forms part of a book, or is contained in part of electronic record or of a connected series of letters or papers, evidence shall be given of so much and no more of the statement, conversation, document, electronic record, book or series of letters or papers as the Court considers necessary in that particular case to the full understanding of the nature and effect of the statement, and of the circumstances under which it was made.",
    "old": [],
    "schedule": []
   },
@@ -399,6 +404,7 @@
    "n": 34,
    "heading": "Previous judgments relevant to bar a second suit or trial",
    "chapter": "II",
+   "group": "Judgments of Courts when relevant",
    "text": "34. The existence of any judgment, order or decree which by law prevents any Court from taking cognizance of a suit or holding a trial, is a relevant fact when the question is whether such Court ought to take cognizance of such suit or to hold such trial.",
    "old": [
     {
@@ -435,7 +441,7 @@
    "n": 38,
    "heading": "Fraud or collusion in obtaining judgment, or incompetency of Court, may be proved",
    "chapter": "II",
-   "text": "38. Any party to a suit or other proceeding may show that any judgment, order or decree which is relevant under section 34, 35 or 36, and which has been proved by the adverse party, was delivered by a Court not competent to deliver it, or was obtained by fraud or collusion. Opinions of third persons when relevant",
+   "text": "38. Any party to a suit or other proceeding may show that any judgment, order or decree which is relevant under section 34, 35 or 36, and which has been proved by the adverse party, was delivered by a Court not competent to deliver it, or was obtained by fraud or collusion.",
    "old": [],
    "schedule": []
   },
@@ -443,6 +449,7 @@
    "n": 39,
    "heading": "Opinions of experts",
    "chapter": "II",
+   "group": "Opinions of third persons when relevant",
    "text": "39. (1) When the Court has to form an opinion upon a point of foreign law or of science or art, or any other field, or as to identity of handwriting or finger impressions, the opinions upon that point of persons specially skilled in such foreign law, science or art, or any other field, or in questions as to identity of handwriting or finger impressions are relevant facts and such persons are called experts. Illustrations.\n(a) The question is, whether the death of A was caused by poison. The opinions of experts as to the symptoms produced by the poison by which A is supposed to have died, are relevant.\n(b) The question is, whether A, at the time of doing a certain act, was, by reason of unsoundness of mind, incapable of knowing the nature of the act, or that he was doing what was either wrong or contrary to law. The opinions of experts upon the question whether the symptoms exhibited by A commonly show unsoundness of mind, and whether such unsoundness of mind usually renders persons incapable of knowing the nature of the acts which they do, or of knowing that what they do is either wrong or contrary to law, are relevant.\n(c) The question is, whether a certain document was written by A. Another document is produced which is proved or admitted to have been written by A. The opinions of experts on the question whether the two documents were written by the same person or by different persons, are relevant.\n(2) When in a proceeding, the court has to form an opinion on any matter relating to any information transmitted or stored in any computer resource or any other electronic or digital form, the opinion of the Examiner of Electronic Evidence referred to in section 79A of the Information Technology Act, 2000, is a relevant fact.\nExplanation.—For the purposes of this sub-section, an Examiner of Electronic Evidence shall be an expert.",
    "old": [
     {
@@ -521,7 +528,7 @@
    "n": 45,
    "heading": "Grounds of opinion, when relevant",
    "chapter": "II",
-   "text": "45. Whenever the opinion of any living person is relevant, the grounds on which such opinion is based are also relevant. Illustration. An expert may give an account of experiments performed by him for the purpose of forming his opinion. Character when relevant",
+   "text": "45. Whenever the opinion of any living person is relevant, the grounds on which such opinion is based are also relevant. Illustration. An expert may give an account of experiments performed by him for the purpose of forming his opinion.",
    "old": [
     {
      "ipc": "51"
@@ -533,6 +540,7 @@
    "n": 46,
    "heading": "In civil cases character to prove conduct imputed, irrelevant",
    "chapter": "II",
+   "group": "Character when relevant",
    "text": "46. In civil cases the fact that the character of any person concerned is such as to render probable or improbable any conduct imputed to him, is irrelevant, except in so far as such character appears from facts otherwise relevant.",
    "old": [
     {
@@ -856,7 +864,7 @@
    "n": 73,
    "heading": "Proof as to verification of digital signature",
    "chapter": "V",
-   "text": "73. In order to ascertain whether a digital signature is that of the person by whom it purports to have been affixed, the Court may direct—\n(a) that person or the Controller or the Certifying Authority to produce the Digital Signature Certificate;\n(b) any other person to apply the public key listed in the Digital Signature Certificate and verify the digital signature purported to have been affixed by that person. Public documents",
+   "text": "73. In order to ascertain whether a digital signature is that of the person by whom it purports to have been affixed, the Court may direct—\n(a) that person or the Controller or the Certifying Authority to produce the Digital Signature Certificate;\n(b) any other person to apply the public key listed in the Digital Signature Certificate and verify the digital signature purported to have been affixed by that person.",
    "old": [
     {
      "ipc": "73A"
@@ -868,6 +876,7 @@
    "n": 74,
    "heading": "Public and private documents",
    "chapter": "V",
+   "group": "Public documents",
    "text": "74. (1) The following documents are public documents:—\n(a) documents forming the acts, or records of the acts—\n(i) of the sovereign authority;\n(ii) of official bodies and tribunals; and\n(iii) of public officers, legislative, judicial and executive of India or of a foreign country;\n(b) public records kept in any State or Union territory of private documents.\n(2) All other documents except the documents referred to in sub-section (1) are private.",
    "old": [
     {
@@ -908,7 +917,7 @@
    "n": 77,
    "heading": "Proof of other official documents",
    "chapter": "V",
-   "text": "77. The following public documents may be proved as follows:—\n(a) Acts, orders or notifications of the Central Government in any of its Ministries and Departments or of any State Government or any Department of any State Government or Union territory Administration—\n(i) by the records of the Departments, certified by the head of those Departments respectively; or\n(ii) by any document purporting to be printed by order of any such Government;\n(b) the proceedings of Parliament or a State Legislature, by the journals of those bodies respectively, or by published Acts or abstracts, or by copies purporting to be printed by order of the Government concerned;\n(c) proclamations, orders or Regulations issued by the President of India or the Governor of a State or the Administrator or Lieutenant Governor of a Union territory, by copies or extracts contained in the Official Gazette;\n(d) the Acts of the Executive or the proceedings of the Legislature of a foreign country, by journals published by their authority, or commonly received in that country as such, or by a copy certified under the seal of the country or sovereign, or by a recognition thereof in any Central Act;\n(e) the proceedings of a municipal or local body in a State, by a copy of such proceedings, certified by the legal keeper thereof, or by a printed book purporting to be published by the authority of such body;\n(f) public documents of any other class in a foreign country, by the original or by a copy certified by the legal keeper thereof, with a certificate under the seal of a Notary Public, or of an Indian Consul or diplomatic agent, that the copy is duly certified by the officer having the legal custody of the original, and upon proof of the character of the document according to the law of the foreign country. Presumptions as to documents",
+   "text": "77. The following public documents may be proved as follows:—\n(a) Acts, orders or notifications of the Central Government in any of its Ministries and Departments or of any State Government or any Department of any State Government or Union territory Administration—\n(i) by the records of the Departments, certified by the head of those Departments respectively; or\n(ii) by any document purporting to be printed by order of any such Government;\n(b) the proceedings of Parliament or a State Legislature, by the journals of those bodies respectively, or by published Acts or abstracts, or by copies purporting to be printed by order of the Government concerned;\n(c) proclamations, orders or Regulations issued by the President of India or the Governor of a State or the Administrator or Lieutenant Governor of a Union territory, by copies or extracts contained in the Official Gazette;\n(d) the Acts of the Executive or the proceedings of the Legislature of a foreign country, by journals published by their authority, or commonly received in that country as such, or by a copy certified under the seal of the country or sovereign, or by a recognition thereof in any Central Act;\n(e) the proceedings of a municipal or local body in a State, by a copy of such proceedings, certified by the legal keeper thereof, or by a printed book purporting to be published by the authority of such body;\n(f) public documents of any other class in a foreign country, by the original or by a copy certified by the legal keeper thereof, with a certificate under the seal of a Notary Public, or of an Indian Consul or diplomatic agent, that the copy is duly certified by the officer having the legal custody of the original, and upon proof of the character of the document according to the law of the foreign country.",
    "old": [
     {
      "ipc": "78"
@@ -920,6 +929,7 @@
    "n": 78,
    "heading": "Presumption as to genuineness of certified copies",
    "chapter": "V",
+   "group": "Presumptions as to documents",
    "text": "78. (1) The Court shall presume to be genuine every document purporting to be a certificate, certified copy or other document, which is by law declared to be admissible as evidence of any particular fact and which purports to be duly certified by any officer of the Central Government or of a State Government:\nProvided that such document is substantially in the form and purports to be executed in the manner directed by law in that behalf.\n(2) The Court shall also presume that any officer by whom any such document purports to be signed or certified, held, when he signed it, the official character which he claims in such paper.",
    "old": [
     {

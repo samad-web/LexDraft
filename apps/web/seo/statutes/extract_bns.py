@@ -82,6 +82,16 @@ def act_sections(path, last):
     secs = [s for s in secs if s["n"] <= last]
     if secs:  # the Act ends with the signing officer's line, which is not part of the last section
         secs[-1]["text"] = re.split(r"[\s—–-]*(?:[A-Z][A-Z .]+,\s*)?Joint Secretary", secs[-1]["text"])[0].rstrip()
+    # a group heading ("Of theft", "B.—Search-warrants") is printed before the first section under it,
+    # so it lands at the end of the section before: move it to where it belongs
+    for s, nx in zip(secs, secs[1:]):
+        if re.search(r'[.;:)\]"”’\-—*]$', s["text"].strip()):
+            continue
+        g = re.search(r'(?<=[.”"’])\s+((?:[A-E]\.—)?[A-Za-z][^.;:]*)$', s["text"])
+        if g:
+            s["text"] = s["text"][:g.start()]
+            name = re.sub(r"^[A-E]\.—", "", g.group(1)).strip()
+            nx["group"] = name[0].upper() + name[1:]
     # heading = margin-note lines from this section's start down to the next start on the page
     for i, s in enumerate(secs):
         pno, y0 = s.pop("_at")

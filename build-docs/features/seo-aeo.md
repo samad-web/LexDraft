@@ -154,3 +154,10 @@ Build order inside P2-H: top 15 format pages → limitation guides → case-stat
 - Libraries: kind `library` with `lists: 'format'|'guide'`; renderer adds a card per published page. Formats/guides reach users via libraries; footer no longer lists them all.
 - Related: next 6 pages of the same kind (spreads links evenly) + libraries + /why-difai + /pricing.
 - Tests: seo.test.mjs P2-J.
+
+## Page indexing after the move to difai.in (2026-12-29)
+- The site moved from difai.sirahdigital.in on 2026-12-16. Google indexed nearly all pages on the old address, so the low count on difai.in is mainly the move in progress. Keep the 301s for at least a year, change no URLs.
+- `sitemap-old-domain.xml` (`renderOldSitemap`) lists pre-move addresses so Google revisits them and sees the redirects. Submit it in the old property only; never add it to robots.txt. Remove it once the old property shows close to zero indexed pages.
+- `updated` = the day the law was checked (shown on the page). `modified` = the day the page changed (sitemap lastmod, dateModified). Never move `updated` without checking the law.
+- Related sections come from the Gazette's group headings (`group` in the Act JSON), then the chapter.
+- Watch weekly: the old property should fall while difai.in rises. If difai.in is not rising by late January 2027, treat the similar section pages as the next cause and publish the reviewed notes.

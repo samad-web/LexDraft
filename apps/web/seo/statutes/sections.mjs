@@ -68,7 +68,9 @@ const ACTS = [
   },
 ];
 
-const UPDATED = '2026-12-01';
+const UPDATED = '2026-12-01'; // law last checked
+// Page last changed (Act text cleaned of the next group's heading, related sections, guide links): sitemap lastmod.
+const MODIFIED = '2026-12-29';
 const esc = (s) =>
   String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const words = (s) => s.trim().split(/\s+/).length;
@@ -357,6 +359,12 @@ export function sectionPages({ unreviewed = false } = {}) {
       const x = byN.get(n);
       return x && !x.held && (live.has(from.n) ? live.has(n) : preview.has(n) || live.has(n)) ? x : null;
     };
+    // The Gazette's group headings ("Of theft"): `group` is on the first section under each one.
+    const groups = new Map();
+    for (const [i, s] of all.entries()) {
+      const before = i && all[i - 1].chapter === s.chapter ? groups.get(all[i - 1].n) : null;
+      groups.set(s.n, s.group ?? before);
+    }
     const pages = [];
     for (const [i, s] of all.entries()) {
       if (s.held || !(preview.has(s.n) || live.has(s.n))) continue;
@@ -368,8 +376,11 @@ export function sectionPages({ unreviewed = false } = {}) {
         act: A.short,
         nav: null,
         order: s.n,
+        chapter: s.chapter,
+        group: groups.get(s.n),
         crumb: `Section ${s.n} ${A.short}`,
         updated: UPDATED,
+        modified: MODIFIED,
         published: UPDATED,
         ...(live.has(s.n) ? {} : { draft: true }),
         ...(noindex.has(s.n) ? { noindex: true } : {}),
@@ -400,7 +411,7 @@ export function sectionPages({ unreviewed = false } = {}) {
           body: bodyFor(A, s, all[i - 1], all[i + 1], relatedFor(A, s, built(s)), note),
           faq: note.faq,
           sources: [...p.sources, ...note.sources],
-          ...(note.reviewedOn ? { updated: note.reviewedOn, reviewedBy: note.reviewedBy } : {}),
+          ...(note.reviewedOn ? { updated: note.reviewedOn, modified: note.reviewedOn > MODIFIED ? note.reviewedOn : MODIFIED, reviewedBy: note.reviewedBy } : {}),
         });
       }
     }

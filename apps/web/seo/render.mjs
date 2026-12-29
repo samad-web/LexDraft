@@ -34,6 +34,8 @@ const esc = (s) =>
 const isArticle = (page) => page.kind === 'guide' || page.kind === 'format' || page.kind === 'section';
 
 export const urlOf = (page) => `${ORIGIN}/${page.slug}`;
+/** When the page last changed. `updated` is the day its law was last checked, which can be earlier. */
+const modifiedOf = (page) => page.modified ?? page.updated;
 
 const LOGO = { '@type': 'ImageObject', url: `${ORIGIN}/brand/app-icon-512.png` };
 // Same @id and facts as the homepage's nodes (index.html), so every page names one organisation and one site.
@@ -83,7 +85,7 @@ export function schemaFor(page, parent, items = []) {
       inLanguage: 'en-IN',
       isPartOf: { '@id': `${ORIGIN}/#website` },
       publisher: { '@id': ORG_ID },
-      dateModified: page.updated,
+      dateModified: modifiedOf(page),
       ...(isArticle(page)
         ? {
             mainEntityOfPage: url,
@@ -286,11 +288,80 @@ function libraryHtml(page, published) {
     .join('')}</div>`;
 }
 
-/** A few pages of the same kind (the next ones, so links spread evenly) + the libraries. */
+/** For a statute section: the closest sections on the same subject (the Gazette's own group heading,
+ * then the chapter, then the Act), leaving out the ones its text already links to. */
+function nearestSections(page, others) {
+  const far = (p) => (p.group === page.group && p.chapter === page.chapter ? 0 : p.chapter === page.chapter ? 1000 : 2000) + Math.abs(p.order - page.order);
+  return others
+    .filter((p) => p.kind === 'section' && p.act === page.act && !p.noindex && !page.body.includes(`href="/${p.slug}"`))
+    .sort((a, b) => far(a) - far(b) || a.order - b.order)
+    .slice(0, 5)
+    .sort((a, b) => a.order - b.order);
+}
+
+/** Statute section slugs a guide or format deals with: linked, or named as "Section 482 BNSS" in its text. */
+const NAMED = /\bSection (\d{1,3})(?:\(\w{1,4}\))* (?:of the )?(BNSS|BNS|BSA)\b/g;
+const slugNamed = (m) => `section-${m[1]}-${m[2].toLowerCase()}`;
+const sectionsIn = (page) =>
+  new Set([
+    ...[...page.body.matchAll(/href="\/(section-\d+-(?:bnss|bns|bsa))"/g)].map((m) => m[1]),
+    ...[...`${page.answer} ${page.body}`.replace(/<[^>]+>/g, ' ').matchAll(NAMED)].map(slugNamed),
+  ]);
+
+/** section slug -> the guides and formats that deal with it (worked out once per list of pages).
+ * The old-to-new number tables name every section, so they are left out. */
+const guideMaps = new WeakMap();
+function guidesFor(page, published) {
+  if (!guideMaps.has(published)) {
+    const map = new Map();
+    for (const g of published) {
+      if ((g.kind !== 'guide' && g.kind !== 'format') || g.slug.endsWith('-section-table')) continue;
+      for (const s of sectionsIn(g)) map.set(s, [...(map.get(s) ?? []), g]);
+    }
+    guideMaps.set(published, map);
+  }
+  return guideMaps.get(published).get(page.slug) ?? [];
+}
+function guidesHtml(page, published) {
+  const items = page.kind === 'section' ? guidesFor(page, published).filter((g) => !page.body.includes(`href="/${g.slug}"`)).slice(0, 6) : [];
+  return items.length
+    ? `<h2>Which guides and formats deal with Section ${page.order} ${esc(page.act)}?</h2><ul>${items
+        .map((g) => `<li><a href="/${g.slug}">${esc(g.h1)}</a></li>`)
+        .join('')}</ul>`
+    : '';
+}
+
+/** In a guide or format, the first mention of each statute section links to that section's page.
+ * Text already in a link, a heading or the document format itself is left alone. */
+function linkSections(page, published) {
+  if ((page.kind !== 'guide' && page.kind !== 'format') || page.slug.endsWith('-section-table')) return page.body;
+  const live = new Set(published.filter((p) => p.kind === 'section' && !p.noindex).map((p) => p.slug));
+  const done = new Set([...page.body.matchAll(/href="\/([^"#]+)"/g)].map((m) => m[1]));
+  let skip = 0;
+  return page.body
+    .split(/(<[^>]+>)/)
+    .map((part) => {
+      const tag = part.match(/^<(\/?)(a|h[1-6]|pre|blockquote)\b/i);
+      if (tag) skip += tag[1] ? -1 : 1;
+      if (part.startsWith('<') || skip > 0) return part;
+      return part.replace(NAMED, (text, n, act) => {
+        const slug = slugNamed([text, n, act]);
+        if (!live.has(slug) || done.has(slug)) return text;
+        done.add(slug);
+        return `<a href="/${slug}">${text}</a>`;
+      });
+    })
+    .join('');
+}
+
+/** A few pages of the same kind (the next ones, so links spread evenly) + the libraries.
+ * Statute sections list the closest sections of their own Act instead. */
 function relatedHtml(page, others) {
   const same = others.filter((p) => p.kind === page.kind);
   const at = same.findIndex((p) => p.slug > page.slug);
-  const next = [...same.slice(Math.max(at, 0)), ...same.slice(0, Math.max(at, 0))].slice(0, 5); // 5 + 3 libraries + 2 hubs = 10
+  const next = page.kind === 'section'
+    ? nearestSections(page, others)
+    : [...same.slice(Math.max(at, 0)), ...same.slice(0, Math.max(at, 0))].slice(0, 5); // 5 + 3 libraries + 2 hubs = 10
   // Libraries: formats and guides everywhere; a statute index (BNS, BNSS ...) only on its own Act's pages.
   const hubs = others.filter(
     (p) => (p.kind === 'library' && (!p.listAct || p.listAct === page.act)) || p.slug === 'why-difai' || p.slug === 'pricing',
@@ -326,7 +397,7 @@ export function renderPage(page, published) {
       : '';
   // Tables scroll sideways inside their own box on phones; h2s get ids for "On this page".
   const { html: content, toc } = withIds(
-    `${tablesWrapped(page.body)}${page.kind === 'library' ? libraryHtml(page, published) : ''}${faq}${sources}`,
+    `${tablesWrapped(linkSections(page, published))}${guidesHtml(page, published)}${page.kind === 'library' ? libraryHtml(page, published) : ''}${faq}${sources}`,
   );
   // Statute sections: the Act's text comes first, the plans box after the sources (review 2026-12-15).
   const whyLast = page.kind === 'section';
@@ -346,7 +417,7 @@ ${toc.length > 1 ? `<p class="rail-h">On this page</p><ol>${toc.map((t) => `<li>
 </div></aside>
 </div>
 <section class="cta" data-nosnippet><h2 style="margin-top:0">${esc(page.cta ?? `Draft your next matter in ${BRAND}`)}</h2>
-<p>${OFFER.line}</p>
+${whyLast ? '' : `<p>${OFFER.line}</p>`}
 <a class="btn" href="${SIGNUP}">Create your ${BRAND} account</a></section>
 ${relatedHtml(page, others)}`;
   return layout({
@@ -378,11 +449,25 @@ export function render404(published) {
 export function renderSitemap(published, homeUpdated) {
   const urls = [
     { loc: `${ORIGIN}/`, lastmod: homeUpdated },
-    ...published.filter((p) => !p.noindex).map((p) => ({ loc: urlOf(p), lastmod: p.updated })),
+    ...published.filter((p) => !p.noindex).map((p) => ({ loc: urlOf(p), lastmod: modifiedOf(p) })),
   ];
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.map((u) => `  <url><loc>${u.loc}</loc><lastmod>${u.lastmod}</lastmod></url>`).join('\n')}
+</urlset>
+`;
+}
+
+/** The site moved from here to ORIGIN on 2026-12-16; every page visit there is a 301 to the same path here. */
+export const OLD_ORIGIN = 'https://difai.sirahdigital.in';
+const MOVED_ON = '2026-12-16';
+/** Old addresses of the pages that existed before the move, so Google revisits them and sees the redirects.
+ * Served on the old host (files with a dot are not redirected); submitted in the old Search Console property only. */
+export function renderOldSitemap(published) {
+  const paths = ['', ...published.filter((p) => (p.published ?? p.updated) <= MOVED_ON).map((p) => p.slug)];
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${paths.map((s) => `  <url><loc>${OLD_ORIGIN}/${s}</loc><lastmod>${MOVED_ON}</lastmod></url>`).join('\n')}
 </urlset>
 `;
 }
