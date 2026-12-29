@@ -31,6 +31,9 @@ import { validate, idParam } from '../middleware/validate';
 import { withAudit } from '../middleware/audit';
 import { requireFeature } from '../services/permissions.service';
 import { notifyCaseLead } from '../services/team-work.service';
+import { db } from '../db/client';
+import { canSeeCase } from '../services/case-access';
+import { casePeopleService } from '../services/case-people.service';
 
 const CaseInput = z.object({
   cnr: z.string(),
@@ -60,6 +63,26 @@ const CaseListQuery = z.object({
 });
 
 export const casesRouter: Router = Router();
+
+/**
+ * 0144: every /cases/:id/... route first checks the caller may see the case
+ * (a private case they're not on, or "own cases only"). A hidden case is
+ * 404, the same as one that doesn't exist, so its existence never leaks.
+ * Deleted cases pass here; the routes themselves decide about those.
+ */
+casesRouter.param('id', async (req, res, next, id) => {
+  try {
+    if (!db()) { next(); return; }
+    const firmId = await firmIdForUser(req.user?.id);
+    if (!(await canSeeCase(String(id), firmId, undefined, { includeDeleted: true }))) {
+      res.status(404).json({ error: 'Case not found' });
+      return;
+    }
+    next();
+  } catch (err) {
+    next(err);
+  }
+});
 
 /**
  * A matter saved with a hearing date: show it on Hearings / Calendar now
@@ -126,6 +149,67 @@ casesRouter.put(
       });
       await notifyCaseLead(firmId, strParam(req.params['id']), lead.id, req.user?.id);
       res.json({ lead });
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
+// ---- People on this case + the Private switch (migration 0144) -------------
+// Anyone who can see the case sees who is on it. Admins (matter.private) and
+// the case's lead add / remove people; only admins switch Private.
+const PersonInput = z.object({ userId: z.string().uuid() });
+const personParam = z.object({ id: z.string().min(1), userId: z.string().uuid() });
+const PrivateInput = z.object({ isPrivate: z.boolean() });
+
+casesRouter.get('/:id/people', requireFeature('matter.view'), validate({ params: idParam }), async (req, res, next) => {
+  try {
+    const firmId = await firmIdForUser(req.user?.id);
+    res.json(await casePeopleService.list(strParam(req.params['id']), firmId, req.user!.id));
+  } catch (err) {
+    next(err);
+  }
+});
+
+casesRouter.post(
+  '/:id/people',
+  requireFeature('matter.view'),
+  validate({ params: idParam, body: PersonInput }),
+  withAudit({ action: 'case.people.add', targetType: 'case' }),
+  async (req, res, next) => {
+    try {
+      const firmId = await firmIdForUser(req.user?.id);
+      res.json(await casePeopleService.add(strParam(req.params['id']), firmId, req.body.userId, req.user!.id));
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
+casesRouter.delete(
+  '/:id/people/:userId',
+  requireFeature('matter.view'),
+  validate({ params: personParam }),
+  withAudit({ action: 'case.people.remove', targetType: 'case' }),
+  async (req, res, next) => {
+    try {
+      const firmId = await firmIdForUser(req.user?.id);
+      res.json(await casePeopleService.remove(strParam(req.params['id']), firmId, strParam(req.params['userId']), req.user!.id));
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
+casesRouter.put(
+  '/:id/private',
+  requireFeature('matter.private'),
+  validate({ params: idParam, body: PrivateInput }),
+  withAudit({ action: 'case.private.set', targetType: 'case' }),
+  async (req, res, next) => {
+    try {
+      const firmId = await firmIdForUser(req.user?.id);
+      res.json(await casePeopleService.setPrivate(strParam(req.params['id']), firmId, req.body.isPrivate, req.user!.id));
     } catch (err) {
       next(err);
     }

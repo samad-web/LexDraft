@@ -3,6 +3,7 @@ import { promisify } from 'node:util';
 import { db } from '../db/client';
 import { logger } from '../logger';
 import { storage } from './storage.service';
+import { linkedRowVisible } from './case-access';
 
 // Secure share links (build-docs/features/secure-share-link.md).
 // The client gets /s/<token>. Only sha256(token) is stored, so the table never
@@ -76,6 +77,14 @@ export interface ShareLinkRow {
   created_at: Date;
 }
 
+/** 0144: a link (aliased `s`) made from a document on a case hidden from the
+ *  viewer is hidden too. Links with no document are always listed. */
+function linkVisible(q: Sql) {
+  return q`(s.document_id is null or not exists (
+    select 1 from documents d where d.id = s.document_id
+      and not ${linkedRowVisible(q, { caseIdCol: 'd.case_id', labelCol: 'd.case_label', firmCol: 'd.firm_id' })}))`;
+}
+
 export const shareLinksService = {
   async create(input: CreateShareInput, sql: Sql | null = db()): Promise<{ id: string; token: string; expiresAt: Date }> {
     const q = need(sql);
@@ -88,10 +97,14 @@ export const shareLinksService = {
     const documentId = input.documentId?.trim() || null;
     if (documentId) {
       if (!UUID_RE.test(documentId)) throw new ShareLinkError('Unknown document', 400);
-      const [doc] = await q<{ deleted_at: Date | null }[]>`
-        select deleted_at from documents where id = ${documentId}::uuid and firm_id = ${input.firmId}::uuid
+      const [doc] = await q<{ deleted_at: Date | null; visible: boolean }[]>`
+        select d.deleted_at,
+               ${linkedRowVisible(q, { caseIdCol: 'd.case_id', labelCol: 'd.case_label', firmCol: 'd.firm_id' })} as visible
+        from documents d where d.id = ${documentId}::uuid and d.firm_id = ${input.firmId}::uuid
       `;
       if (!doc) throw new ShareLinkError('Unknown document', 400);
+      // 0144: a document on a case hidden from the caller is not theirs to share.
+      if (!doc.visible) throw new ShareLinkError('Document not found', 404);
       if (doc.deleted_at) throw new ShareLinkError('This document is in the Bin. Restore it first.', 400);
     }
 
@@ -123,7 +136,8 @@ export const shareLinksService = {
     return need(sql)<ShareLinkRow[]>`
       select id, file_name, file_size, password_hash is not null as has_password,
              expires_at, revoked_at, revoked_reason, view_count, last_viewed_at, created_at
-      from share_links where firm_id = ${firmId}::uuid
+      from share_links s where s.firm_id = ${firmId}::uuid
+        and ${linkVisible(need(sql))}
       order by created_at desc limit 100
     `;
   },
@@ -131,8 +145,9 @@ export const shareLinksService = {
   /** Firm-scoped: another firm's link id simply isn't found. */
   async revoke(id: string, firmId: string, sql: Sql | null = db()): Promise<boolean> {
     const rows = await need(sql)`
-      update share_links set revoked_at = coalesce(revoked_at, now())
-      where id::text = ${id} and firm_id = ${firmId}::uuid returning id
+      update share_links s set revoked_at = coalesce(revoked_at, now())
+      where s.id::text = ${id} and s.firm_id = ${firmId}::uuid
+        and ${linkVisible(need(sql))} returning s.id
     `;
     return rows.length > 0;
   },

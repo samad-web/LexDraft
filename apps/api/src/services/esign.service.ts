@@ -4,6 +4,8 @@ import { env } from '../env';
 import { storage } from './storage.service';
 import { documentRenderService } from './document-render.service';
 import { documentsService } from './documents.service';
+import { caseIdVisible } from './case-access';
+import { caseBelongsToFirm } from './tenant';
 import { emailService } from './email.service';
 import { esignAuditService, type EsignAuditEvent } from './esign-audit.service';
 import { appendAuditSummaryPage } from './esign-pdf.service';
@@ -181,6 +183,10 @@ export const esignService = {
       throw new HttpError(422, 'At least one signer is required');
     }
 
+    // 0144: an envelope on a case the requester can't see: 404.
+    if (input.caseId && !(await caseBelongsToFirm(input.firmId, input.caseId))) {
+      throw new HttpError(404, 'Case not found');
+    }
     const sourceDoc = await documentsService.get(input.sourceDocumentId, input.firmId);
     if (!sourceDoc || !sourceDoc.hasFile) {
       throw new HttpError(404, 'Source document not found or has no file attached');
@@ -233,7 +239,8 @@ export const esignService = {
     const sql = db();
     if (!sql) throw new Error('DATABASE_URL not configured');
     const [row] = await sql<RequestRow[]>`
-      select * from esign_requests where id = ${requestId}::uuid and firm_id = ${firmId}::uuid limit 1
+      select r.* from esign_requests r where r.id = ${requestId}::uuid and r.firm_id = ${firmId}::uuid
+        and ${caseIdVisible(sql, 'r.case_id')} limit 1
     `;
     if (!row) throw new HttpError(404, 'Request not found');
     if (row.status !== 'draft') throw new HttpError(409, `Cannot send a request in status '${row.status}'`);
@@ -464,7 +471,8 @@ export const esignService = {
     const sql = db();
     if (!sql) return null;
     const [row] = await sql<RequestRow[]>`
-      select * from esign_requests where id = ${requestId}::uuid and firm_id = ${firmId}::uuid limit 1
+      select r.* from esign_requests r where r.id = ${requestId}::uuid and r.firm_id = ${firmId}::uuid
+        and ${caseIdVisible(sql, 'r.case_id')} limit 1
     `;
     return row ? requestFromRow(row) : null;
   },
@@ -473,8 +481,10 @@ export const esignService = {
     const sql = db();
     if (!sql) return [];
     const rows = caseId
-      ? await sql<RequestRow[]>`select * from esign_requests where firm_id = ${firmId}::uuid and case_id = ${caseId}::uuid order by created_at desc`
-      : await sql<RequestRow[]>`select * from esign_requests where firm_id = ${firmId}::uuid order by created_at desc`;
+      ? await sql<RequestRow[]>`select r.* from esign_requests r where r.firm_id = ${firmId}::uuid and r.case_id = ${caseId}::uuid
+          and ${caseIdVisible(sql, 'r.case_id')} order by r.created_at desc`
+      : await sql<RequestRow[]>`select r.* from esign_requests r where r.firm_id = ${firmId}::uuid
+          and ${caseIdVisible(sql, 'r.case_id')} order by r.created_at desc`;
     return Promise.all(rows.map(requestFromRow));
   },
 
@@ -492,8 +502,9 @@ export const esignService = {
     const sql = db();
     if (!sql) throw new Error('DATABASE_URL not configured');
     const res = await sql`
-      update esign_requests set status = 'cancelled', updated_at = now()
-      where id = ${requestId}::uuid and firm_id = ${firmId}::uuid and status not in ('completed', 'cancelled')
+      update esign_requests r set status = 'cancelled', updated_at = now()
+      where r.id = ${requestId}::uuid and r.firm_id = ${firmId}::uuid and r.status not in ('completed', 'cancelled')
+        and ${caseIdVisible(sql, 'r.case_id')}
     `;
     if (res.count === 0) throw new HttpError(404, 'Request not found or already final');
     await esignAuditService.record({ requestId, eventType: 'cancelled' });
@@ -502,7 +513,8 @@ export const esignService = {
   async auditTrail(requestId: string, firmId: string): Promise<EsignAuditEvent[]> {
     const sql = db();
     if (!sql) return [];
-    const [row] = await sql<{ id: string }[]>`select id from esign_requests where id = ${requestId}::uuid and firm_id = ${firmId}::uuid`;
+    const [row] = await sql<{ id: string }[]>`select r.id from esign_requests r where r.id = ${requestId}::uuid and r.firm_id = ${firmId}::uuid
+      and ${caseIdVisible(sql, 'r.case_id')}`;
     if (!row) return [];
     return esignAuditService.listForRequest(requestId);
   },

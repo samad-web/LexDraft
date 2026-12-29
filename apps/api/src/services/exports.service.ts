@@ -29,6 +29,7 @@ import type { Invoice, Expense } from '@lexdraft/types';
 import { db } from '../db/client';
 import { invoicesService, invoiceStatusSql } from './invoices.service';
 import { expensesService } from './expenses.service';
+import { caseIdVisible, linkedRowVisible } from './case-access';
 import type { InvoicesExportFilter, ExpensesExportFilter } from '../types/exports.types';
 
 // ---- GST defaults --------------------------------------------------------
@@ -245,6 +246,7 @@ async function fetchInvoicesForExport(filter: InvoicesExportFilter): Promise<Inv
       and (${until}::date is null or i.issued_date <= ${until}::date)
       -- a pending invoice past its due date counts as overdue (as on screen)
       and (${status}::text is null or ${sql.unsafe(invoiceStatusSql('i'))} = ${status}::text)
+      and ${caseIdVisible(sql, 'i.case_id')}
     order by i.issued_date desc, i.invoice_no desc
   `;
   return rows.map((r) => ({
@@ -301,6 +303,7 @@ async function fetchExpensesForExport(filter: ExpensesExportFilter): Promise<Exp
       and (${since}::date is null or e.expense_date >= ${since}::date)
       and (${until}::date is null or e.expense_date <= ${until}::date)
       and (${type}::text  is null or lower(e.category) = lower(${type}::text))
+      and ${linkedRowVisible(sql, { caseIdCol: 'e.case_id', labelCol: 'e.case_label', firmCol: 'e.firm_id' })}
     order by e.expense_date desc, e.expense_no desc
   `;
   return rows.map((r) => ({

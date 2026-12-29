@@ -6,6 +6,7 @@ import type {
 } from '@lexdraft/types';
 import { db } from '../db/client';
 import { storage } from './storage.service';
+import { caseIdVisible, caseVisible } from './case-access';
 import { extractText } from '../lib/text-extraction';
 import { logger } from '../logger';
 
@@ -116,11 +117,13 @@ export interface UpdateNoteInput {
   visibility?: CaseNoteVisibility | undefined;
 }
 
-async function caseBelongsToFirm(caseId: string, firmId: string): Promise<boolean> {
+/** The case is this firm's and (0144) visible to the viewer. */
+async function caseBelongsToFirm(caseId: string, firmId: string, viewerUserId: string): Promise<boolean> {
   const sql = db();
   if (!sql) throw new Error('case-notes service requires DATABASE_URL');
   const rows = await sql<Array<{ id: string }>>`
-    select id from cases where id::text = ${caseId} and firm_id = ${firmId}::uuid limit 1
+    select c.id from cases c where c.id::text = ${caseId} and c.firm_id = ${firmId}::uuid
+      and ${caseVisible(sql, 'c', viewerUserId)} limit 1
   `;
   return rows.length > 0;
 }
@@ -135,7 +138,7 @@ export const caseNotesService = {
   async list(caseId: string, ctx: NoteAccessCtx): Promise<CaseNote[]> {
     const sql = db();
     if (!sql) return [];
-    if (!(await caseBelongsToFirm(caseId, ctx.firmId))) return [];
+    if (!(await caseBelongsToFirm(caseId, ctx.firmId, ctx.viewerUserId))) return [];
 
     const rows = await sql<NoteRow[]>`
       ${sql.unsafe(SELECT_WITH_AUTHOR)}
@@ -162,6 +165,7 @@ export const caseNotesService = {
       ${sql.unsafe(SELECT_WITH_AUTHOR)}
       where n.id::text = ${noteId}
         and n.firm_id = ${ctx.firmId}::uuid
+        and ${caseIdVisible(sql, 'n.case_id', ctx.viewerUserId)}
         and (
           n.visibility = 'shared'
           or n.author_user_id = ${ctx.viewerUserId}::uuid
@@ -186,6 +190,7 @@ export const caseNotesService = {
       where n.firm_id = ${ctx.firmId}::uuid
         and n.case_id = ${caseId}::uuid
         and n.id::text = any(${noteIds}::text[])
+        and ${caseIdVisible(sql, 'n.case_id', ctx.viewerUserId)}
         and (
           n.visibility = 'shared'
           or n.author_user_id = ${ctx.viewerUserId}::uuid
@@ -201,7 +206,7 @@ export const caseNotesService = {
   ): Promise<CaseNote | undefined> {
     const sql = db();
     if (!sql) throw new Error('case-notes service requires DATABASE_URL');
-    if (!(await caseBelongsToFirm(input.caseId, ctx.firmId))) return undefined;
+    if (!(await caseBelongsToFirm(input.caseId, ctx.firmId, ctx.viewerUserId))) return undefined;
 
     const visibility = input.visibility ?? 'shared';
     const rows = await sql<Array<{ id: string }>>`
@@ -230,7 +235,7 @@ export const caseNotesService = {
   ): Promise<CaseNote | undefined> {
     const sql = db();
     if (!sql) throw new Error('case-notes service requires DATABASE_URL');
-    if (!(await caseBelongsToFirm(input.caseId, ctx.firmId))) return undefined;
+    if (!(await caseBelongsToFirm(input.caseId, ctx.firmId, ctx.viewerUserId))) return undefined;
 
     const visibility = input.visibility ?? 'shared';
 
@@ -298,13 +303,14 @@ export const caseNotesService = {
     const sql = db();
     if (!sql) throw new Error('case-notes service requires DATABASE_URL');
     const rows = await sql<Array<{ id: string }>>`
-      update case_notes set
+      update case_notes n set
         title      = coalesce(${patch.title ?? null}, title),
         body       = coalesce(${patch.body ?? null}, body),
         visibility = coalesce(${(patch.visibility ?? null) as string | null}::case_note_visibility, visibility)
       where id::text = ${noteId}
         and firm_id = ${ctx.firmId}::uuid
         and author_user_id = ${ctx.viewerUserId}::uuid
+        and ${caseIdVisible(sql, 'n.case_id', ctx.viewerUserId)}
       returning id
     `;
     return rows[0] ? this.get(rows[0].id, ctx) : undefined;
@@ -316,10 +322,11 @@ export const caseNotesService = {
     // Read storage_key first so we can clean up the blob after the row is
     // gone. We only delete the row if the viewer is the author.
     const rows = await sql<Array<{ storage_key: string | null }>>`
-      delete from case_notes
+      delete from case_notes n
       where id::text = ${noteId}
         and firm_id = ${ctx.firmId}::uuid
         and author_user_id = ${ctx.viewerUserId}::uuid
+        and ${caseIdVisible(sql, 'n.case_id', ctx.viewerUserId)}
       returning storage_key
     `;
     const storageKey = rows[0]?.storage_key;

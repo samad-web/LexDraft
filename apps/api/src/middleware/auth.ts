@@ -4,6 +4,7 @@ import { isUuid } from '../services/tenant';
 import { env } from '../env';
 import { superadminService } from '../services/superadmin.service';
 import { liveUser } from '../services/live-user.service';
+import { runAsSystem, runAsViewer } from '../services/case-access';
 
 export interface ActAs {
   adminId: string;
@@ -61,8 +62,11 @@ export function requireAuth(req: Request, res: Response, next: NextFunction): vo
       ...(claims.actAs ? { actAs: claims.actAs } : {}),
       ...(typeof claims.mfaVerifiedAt === 'number' ? { mfaVerifiedAt: claims.mfaVerifiedAt } : {}),
     };
+    // The rest of the request runs as this user, so every case-linked read
+    // applies the case visibility rule (services/case-access.ts).
+    const viewerId = claims.sub;
     if (!env.hasDatabase) {
-      next();
+      runAsViewer(viewerId, next);
       return;
     }
     // phase3: a suspended / deactivated / removed account is out at once (not
@@ -75,8 +79,8 @@ export function requireAuth(req: Request, res: Response, next: NextFunction): vo
         return;
       }
       user.role = live.role;
-      next();
-    }, () => next());
+      runAsViewer(viewerId, next);
+    }, () => runAsViewer(viewerId, next));
   } catch {
     res.status(401).json({ error: 'Invalid or expired token' });
   }
@@ -100,7 +104,8 @@ export function optionalAuth(req: Request, _res: Response, next: NextFunction): 
       // ignore - leave req.user undefined
     }
   }
-  next();
+  if (req.user) runAsViewer(req.user.id, next);
+  else next();
 }
 
 /** Gate for /api/admin/* routes. Must run AFTER requireAuth.
@@ -135,7 +140,8 @@ export async function requireSuperadmin(req: Request, res: Response, next: NextF
       return;
     }
   }
-  next();
+  // The platform console reads across firms: no per-firm case visibility.
+  runAsSystem(next);
 }
 
 /**

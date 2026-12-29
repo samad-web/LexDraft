@@ -54,6 +54,7 @@ import type {
 } from '@lexdraft/types';
 import { db } from '../db/client';
 import { auditService } from './audit.service';
+import { caseIdVisible, hiddenCaseIds } from './case-access';
 import { aiQuotaService } from './ai-quota.service';
 import { creditService } from './credit.service';
 import { CREDIT_COSTS } from '../lib/credit-costs';
@@ -280,6 +281,7 @@ async function createTitleReport(
   dto: CreateTitleReportDto,
 ): Promise<TitleReport> {
 
+  await assertCaseNotHidden(firmId, dto.caseId);
   const sql = db();
   const reportNumber = await allocateReportNumber(firmId);
   if (!sql) {
@@ -361,6 +363,7 @@ async function update(
   dto: UpdateTitleReportDto,
 ): Promise<TitleReport> {
   assertRoleCan(roleName, 'edit');
+  await assertCaseNotHidden(firmId, dto.caseId);
   const sql = db();
   if (!sql) {
     const idx = memReports.findIndex((r) => r.id === id && r.firmId === firmId);
@@ -372,7 +375,7 @@ async function update(
     return merged;
   }
   const [row] = await sql<TitleReportRow[]>`
-    update title_reports
+    update title_reports tr
     set
       jurisdiction_state = coalesce(${dto.jurisdictionState ?? null}, jurisdiction_state),
       applicant_name     = coalesce(${dto.applicantName ?? null},     applicant_name),
@@ -391,6 +394,7 @@ async function update(
       opinion_summary    = case when ${dto.opinionSummary === undefined ? 1 : 0} = 1 then opinion_summary else ${dto.opinionSummary ?? null} end,
       updated_at         = now()
     where id = ${id}::uuid and firm_id = ${firmId}::uuid
+      and ${caseIdVisible(sql, 'tr.case_id')}
     returning *
   `;
   if (!row) throw new TitleReportNotFound(id);
@@ -427,8 +431,9 @@ async function listForFirm(firmId: string, q: TitleReportListQuery): Promise<Tit
     return { items, total, page, pageSize };
   }
   const rows = await sql<TitleReportRow[]>`
-    select * from title_reports
+    select tr.* from title_reports tr
     where firm_id = ${firmId}::uuid
+      and ${caseIdVisible(sql, 'tr.case_id')}
       and (${q.status ?? null}::title_report_status is null or status = ${q.status ?? null}::title_report_status)
       and (${q.jurisdictionState ?? null}::text is null or jurisdiction_state = ${q.jurisdictionState ?? null})
       and (${q.assignedTo ?? null}::uuid is null or assigned_to = ${q.assignedTo ?? null}::uuid)
@@ -441,8 +446,9 @@ async function listForFirm(firmId: string, q: TitleReportListQuery): Promise<Tit
     limit ${pageSize} offset ${offset}
   `;
   const [count] = await sql<{ total: number }[]>`
-    select count(*)::int as total from title_reports
+    select count(*)::int as total from title_reports tr
     where firm_id = ${firmId}::uuid
+      and ${caseIdVisible(sql, 'tr.case_id')}
       and (${q.status ?? null}::title_report_status is null or status = ${q.status ?? null}::title_report_status)
   `;
   return {
@@ -485,7 +491,8 @@ async function findById(firmId: string, id: string): Promise<TitleReportRow | nu
     };
   }
   const [row] = await sql<TitleReportRow[]>`
-    select * from title_reports where id = ${id}::uuid and firm_id = ${firmId}::uuid limit 1
+    select tr.* from title_reports tr where tr.id = ${id}::uuid and tr.firm_id = ${firmId}::uuid
+      and ${caseIdVisible(sql, 'tr.case_id')} limit 1
   `;
   return row ?? null;
 }
@@ -2140,6 +2147,13 @@ function utcMonthBounds(now = new Date()): { start: Date; end: Date } {
 }
 
 // ---- Internal helpers -----------------------------------------------------
+
+/** 0144: linking a report to a case the caller can't see answers 404. */
+async function assertCaseNotHidden(firmId: string, caseId: string | null | undefined): Promise<void> {
+  if (caseId && (await hiddenCaseIds(firmId)).has(caseId)) {
+    throw new TitleReportError(404, 'case_not_found', 'Case not found');
+  }
+}
 
 async function assertReportInFirm(firmId: string, id: string): Promise<void> {
   const row = await findById(firmId, id);

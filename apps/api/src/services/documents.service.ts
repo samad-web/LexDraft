@@ -2,6 +2,22 @@ import type { DocumentRecord } from '@lexdraft/types';
 import { db } from '../db/client';
 import { SEED_DOCS } from '../data/seed';
 import { storage } from './storage.service';
+import { caseVisible, hiddenCaseIds, linkedRowVisible } from './case-access';
+
+type Sql = NonNullable<ReturnType<typeof db>>;
+/** 0144: the document (aliased `d`) is not on a case hidden from the viewer:
+ *  by case id, or by its case_label when the 0089 trigger left case_id empty. */
+function docVisible(sql: Sql) {
+  return linkedRowVisible(sql, { caseIdCol: 'd.case_id', labelCol: 'd.case_label', firmCol: 'd.firm_id' });
+}
+
+/** 0144: true when `caseId` names a case of the firm hidden from the viewer
+ *  (the route answers 404). A case id that names no case of the firm is not
+ *  "hidden": it is ignored as before. */
+export async function caseHiddenFromViewer(firmId: string | null, caseId: string | null | undefined): Promise<boolean> {
+  if (!firmId || !caseId) return false;
+  return (await hiddenCaseIds(firmId)).has(caseId);
+}
 
 interface DocRow {
   id: string;
@@ -147,6 +163,7 @@ export const documentsService = {
                u.name as created_by_name, d.parent_document_id, d.parent_draft_id, d.created_at
         from documents d left join users u on u.id = d.created_by
         where d.firm_id = ${firmId}::uuid and d.deleted_at is null
+          and ${docVisible(sql)}
         order by d.created_at desc
       `;
       return rows.map(fromRow).map(withFileFlags);
@@ -166,7 +183,8 @@ export const documentsService = {
                d.shared_with_client, d.requires_acknowledgement, d.signed_at,
                u.name as created_by_name, d.parent_document_id, d.parent_draft_id, d.created_at
         from documents d left join users u on u.id = d.created_by
-        where d.id::text = ${id} and d.firm_id = ${firmId}::uuid and d.deleted_at is null limit 1
+        where d.id::text = ${id} and d.firm_id = ${firmId}::uuid and d.deleted_at is null
+          and ${docVisible(sql)} limit 1
       `;
       const row = rows[0];
       return row ? withFileFull(fromRow(row)) : undefined;
@@ -187,8 +205,9 @@ export const documentsService = {
       // live matter has that title (matter_id_for_label, migration 0089).
       const rows = await sql<DocRow[]>`
         with target as (
-          select id, title from cases
-          where id::text = ${input.caseId ?? ''} and firm_id = ${firmId}::uuid and deleted_at is null
+          select c.id, c.title from cases c
+          where c.id::text = ${input.caseId ?? ''} and c.firm_id = ${firmId}::uuid and c.deleted_at is null
+            and ${caseVisible(sql, 'c')}
         )
         insert into documents (firm_id, case_label, case_id, name, type, updated_label,
                                created_by, parent_document_id, parent_draft_id,
@@ -303,7 +322,7 @@ export const documentsService = {
     const sql = db();
     if (sql) {
       const rows = await sql<DocRow[]>`
-        update documents set
+        update documents d set
           storage_key = ${file.storageKey},
           file_name   = ${file.fileName},
           file_mime   = ${file.fileMime},
@@ -317,6 +336,7 @@ export const documentsService = {
           extracted_at          = null,
           updated_label = 'just now'
         where id::text = ${id} and firm_id = ${firmId}::uuid and deleted_at is null
+          and ${docVisible(sql)}
         returning id, case_label, case_id, name, type, updated_label,
                   storage_key, file_name, file_mime, file_size,
                   shared_with_client, requires_acknowledgement, signed_at
@@ -372,10 +392,11 @@ export const documentsService = {
       // to the single live matter with that title (or unlinks).
       const rows = await sql<DocRow[]>`
         with target as (
-          select id, title from cases
-          where id::text = ${patch.caseId ?? ''} and firm_id = ${firmId}::uuid and deleted_at is null
+          select c.id, c.title from cases c
+          where c.id::text = ${patch.caseId ?? ''} and c.firm_id = ${firmId}::uuid and c.deleted_at is null
+            and ${caseVisible(sql, 'c')}
         )
-        update documents set
+        update documents d set
           name          = coalesce(${patch.name ?? null}, name),
           type          = coalesce(${patch.type ?? null}, type),
           case_label    = coalesce((select title from target), ${patch.case ?? null}, case_label),
@@ -386,6 +407,7 @@ export const documentsService = {
                           end,
           updated_label = 'just now'
         where id::text = ${id} and firm_id = ${firmId}::uuid and deleted_at is null
+          and ${docVisible(sql)}
         returning id, case_label, case_id, name, type, updated_label,
                   storage_key, file_name, file_mime, file_size,
                   shared_with_client, requires_acknowledgement, signed_at
@@ -416,8 +438,9 @@ export const documentsService = {
       // otherwise keep opening until they expired. Not undone by restore.
       const binned = await sql<Array<{ id: string }>>`
         with binned as (
-          update documents set deleted_at = now()
+          update documents d set deleted_at = now()
           where id::text = ${id} and firm_id = ${firmId}::uuid and deleted_at is null
+            and ${docVisible(sql)}
           returning id, firm_id
         ), revoked as (
           update share_links s set revoked_at = now(), revoked_reason = 'document_binned'
@@ -449,6 +472,7 @@ export const documentsService = {
                d.deleted_at
         from documents d left join users u on u.id = d.created_by
         where d.firm_id = ${firmId}::uuid and d.deleted_at is not null
+          and ${docVisible(sql)}
         order by d.deleted_at desc
       `;
       return rows.map((r) => ({
@@ -465,8 +489,9 @@ export const documentsService = {
     const sql = db();
     if (sql) {
       const rows = await sql<Array<{ id: string }>>`
-        update documents set deleted_at = null
+        update documents d set deleted_at = null
         where id::text = ${id} and firm_id = ${firmId}::uuid and deleted_at is not null
+          and ${docVisible(sql)}
         returning id
       `;
       return rows.length > 0;
@@ -491,9 +516,10 @@ export const documentsService = {
       // Delete the row first, then the file: a failure in between leaves an
       // unused file, never a row that points at a missing one.
       const deleted = await sql<Array<{ id: string; storage_key: string | null }>>`
-        delete from documents
+        delete from documents d
         where id::text = ${id} and firm_id = ${firmId}::uuid
           and (${!binnedOnly} or deleted_at is not null)
+          and ${docVisible(sql)}
         returning id, storage_key
       `;
       if (deleted.length === 0) return false;
@@ -530,8 +556,9 @@ export const documentsService = {
     const sql = db();
     if (sql) {
       const rows = await sql<Array<{ storage_key: string | null; file_mime: string | null }>>`
-        select storage_key, file_mime from documents
-        where id::text = ${id} and firm_id = ${firmId}::uuid and deleted_at is null limit 1
+        select d.storage_key, d.file_mime from documents d
+        where d.id::text = ${id} and d.firm_id = ${firmId}::uuid and d.deleted_at is null
+          and ${docVisible(sql)} limit 1
       `;
       const row = rows[0];
       if (!row || !row.storage_key) return null;

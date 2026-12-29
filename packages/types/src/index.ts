@@ -38,6 +38,8 @@ export interface Case {
   type: CaseType | string;
   /** Firm-side toggle: surface this matter in the client portal. */
   visibleToClient?: boolean;
+  /** Private case (migration 0144): only the people on it can see it. */
+  isPrivate?: boolean;
 
   // ---- eCourts identity (migration 0053) ----
   // All optional / nullable: rows pre-dating the eCourts sync have nothing
@@ -1499,6 +1501,8 @@ export type AuditAction =
   | 'platform.ai_spend.settings'
   // Tenant-scoped CRUD audit actions.
   | 'case.create'      | 'case.update'      | 'case.delete' | 'case.restore' | 'case.transition' | 'case.sync_from_ecourts' | 'case.ecourts_attach'
+  // Case visibility (migration 0144).
+  | 'case.people.add' | 'case.people.remove' | 'case.private.set' | 'firm.case_visibility.set'
   | 'case.pipeline.node.add'  | 'case.pipeline.node.update'  | 'case.pipeline.node.delete'
   | 'case.pipeline.edge.add'  | 'case.pipeline.edge.update'  | 'case.pipeline.edge.delete'
   | 'case.application.create' | 'case.application.update'    | 'case.application.delete'

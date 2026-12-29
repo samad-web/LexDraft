@@ -4,6 +4,7 @@ import { CREDIT_COSTS } from '../lib/credit-costs';
 import { z } from 'zod';
 import { matterChatService } from '../services/matter-chat.service';
 import { firmIdForUser } from '../services/tenant';
+import { caseHiddenFromViewer } from '../services/documents.service';
 import { validate, uuidParam } from '../middleware/validate';
 import { requireFeature } from '../services/permissions.service';
 import { logger } from '../logger';
@@ -44,6 +45,22 @@ const PostMessageInput = z.object({
 });
 
 export const matterChatRouter: Router = Router();
+
+// 0144: a case hidden from the caller (private, or "own cases only") answers
+// 404 on every /:caseId route, as if it didn't exist. Unknown ids carry on to
+// the handlers unchanged.
+matterChatRouter.param('caseId', async (req, res, next, caseId: string) => {
+  try {
+    const firmId = await firmIdForUser(req.user?.id);
+    if (await caseHiddenFromViewer(firmId, caseId)) {
+      res.status(404).json({ error: 'Case not found' });
+      return;
+    }
+    next();
+  } catch (err) {
+    next(err);
+  }
+});
 
 // ---------------------------------------------------------------------------
 // Threads

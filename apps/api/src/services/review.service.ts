@@ -36,6 +36,7 @@ import { logger } from '../logger';
 import { withRetry } from '../lib/retry';
 import { ForbiddenError, NotFoundError, UnprocessableEntityError } from '../lib/errors';
 import { notify } from './notifications.service';
+import { caseIdVisible, caseVisible } from './case-access';
 import { aiUsageService } from './ai-usage.service';
 import { type NormalizedUsage } from '../lib/llm-usage';
 import { claudeComplete } from '../lib/anthropic-client';
@@ -418,6 +419,7 @@ async function fetchReviewById(id: string, firmId: string): Promise<ReviewRow | 
     left join users a on a.id = r.assigned_to
     left join users d on d.id = r.decided_by
     where r.id = ${id}::uuid and r.firm_id = ${firmId}::uuid
+      and ${caseIdVisible(sql, 'r.case_id')}
     limit 1
   `;
   return rows[0] ?? null;
@@ -436,7 +438,8 @@ async function assertCaseBelongsToFirm(caseId: string, firmId: string): Promise<
   const sql = db();
   if (!sql) return; // in-memory mode trusts the caller
   const rows = await sql<CaseOwnershipRow[]>`
-    select id from cases where id = ${caseId}::uuid and firm_id = ${firmId}::uuid limit 1
+    select c.id from cases c where c.id = ${caseId}::uuid and c.firm_id = ${firmId}::uuid
+      and ${caseVisible(sql, 'c')} limit 1
   `;
   if (rows.length === 0) {
     throw new NotFoundError('Case not found for this firm');
@@ -697,6 +700,7 @@ export const reviewService = {
             left join users a on a.id = r.assigned_to
             left join users d on d.id = r.decided_by
             where r.firm_id = ${firmId}::uuid and r.case_id = ${caseId}::uuid
+              and ${caseIdVisible(sql, 'r.case_id')}
             order by r.created_at desc
             limit 100
           `
@@ -715,6 +719,7 @@ export const reviewService = {
             left join users a on a.id = r.assigned_to
             left join users d on d.id = r.decided_by
             where r.firm_id = ${firmId}::uuid
+              and ${caseIdVisible(sql, 'r.case_id')}
             order by r.created_at desc
             limit 100
           `;
@@ -771,6 +776,7 @@ export const reviewService = {
         left join users a on a.id = r.assigned_to
         left join users d on d.id = r.decided_by
         where r.firm_id = ${firmId}::uuid and r.assigned_to = ${userId}::uuid
+          and ${caseIdVisible(sql, 'r.case_id')}
         order by
           -- pending decisions float to the top so the queue shows work, not
           -- archive. Within a bucket, newest first.
@@ -920,9 +926,10 @@ export const reviewService = {
     const sql = db();
     if (sql) {
       const rows = await sql<{ id: string }[]>`
-        delete from contract_reviews
-        where id = ${id}::uuid and firm_id = ${firmId}::uuid
-        returning id
+        delete from contract_reviews r
+        where r.id = ${id}::uuid and r.firm_id = ${firmId}::uuid
+          and ${caseIdVisible(sql, 'r.case_id')}
+        returning r.id
       `;
       if (rows.length === 0) throw new NotFoundError('Review not found');
       return;

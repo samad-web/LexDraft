@@ -3,6 +3,7 @@ import { logger } from '../logger';
 import { isHttpError, BadRequestError, ConflictError, HttpError, NotFoundError } from '../lib/errors';
 import type { Court } from '../lib/ecourts/types';
 import { jobs } from './jobs.service';
+import { caseVisible, runAsSystem } from './case-access';
 import {
   CNR_RE,
   EcourtsRecordNotFoundError,
@@ -152,6 +153,12 @@ export async function queueLink(caseId: string, firmId: string): Promise<Ecourts
  * exactly the cases that are worth retrying.
  */
 export async function runLinkJob(data: LinkJobPayload): Promise<void> {
+  // A job (0144): not filtered by whoever queued it - in memory mode it runs
+  // inline in that request, possibly before they are made the case's lead.
+  return runAsSystem(() => runLinkJobNow(data));
+}
+
+async function runLinkJobNow(data: LinkJobPayload): Promise<void> {
   const sql = db();
   if (!sql) return;
   const [row] = await sql<Array<{ cnr: string; ecourts_link_status: EcourtsLinkStatus; title: string; created_by_user_id: string | null }>>`
@@ -261,8 +268,9 @@ async function setCnr(caseId: string, firmId: string, cnr: string): Promise<void
   if (!sql) throw new BadRequestError('Linking requires DATABASE_URL to be configured');
   try {
     const rows = await sql<Array<{ id: string }>>`
-      update cases set cnr = ${cnr}, updated_at = now()
+      update cases c set cnr = ${cnr}, updated_at = now()
       where id::text = ${caseId} and firm_id = ${firmId}::uuid and deleted_at is null
+        and ${caseVisible(sql, 'c')}
       returning id
     `;
     if (rows.length === 0) throw new NotFoundError('Case not found');
@@ -343,8 +351,10 @@ export async function linkByCnr(caseId: string, firmId: string, rawCnr: string, 
     const sql = db();
     const [cur] = sql
       ? await sql<Array<{ cnr: string; ecourts_link_status: EcourtsLinkStatus }>>`
-          select cnr, ecourts_link_status from cases
-          where id::text = ${caseId} and firm_id = ${firmId}::uuid and deleted_at is null limit 1`
+          select cnr, ecourts_link_status from cases c
+          where id::text = ${caseId} and firm_id = ${firmId}::uuid and deleted_at is null
+            and ${caseVisible(sql, 'c')}
+          limit 1`
       : [];
     if (cur && cur.ecourts_link_status === 'linked' && normaliseCnr(cur.cnr) && normaliseCnr(cur.cnr) !== cnr) {
       throw new HttpError(
@@ -422,8 +432,9 @@ export async function attachToExistingCase(
   if (!sql) throw new BadRequestError('Linking requires DATABASE_URL to be configured');
 
   const [target] = await sql<Array<{ id: string; cnr: string | null; title: string }>>`
-    select id::text as id, cnr, title from cases
+    select id::text as id, cnr, title from cases c
     where id::text = ${caseId} and firm_id = ${firmId}::uuid and deleted_at is null and kind = 'matter'
+      and ${caseVisible(sql, 'c')}
     limit 1
   `;
   if (!target) throw new NotFoundError('Case not found');
@@ -435,9 +446,12 @@ export async function attachToExistingCase(
     );
   }
 
+  // 0144: a case hidden from the user is still a duplicate, but is not named.
   const [other] = await sql<Array<{ title: string; deleted: boolean }>>`
-    select coalesce(nullif(trim(title), ''), cnr) as title, deleted_at is not null as deleted
-    from cases
+    select case when ${caseVisible(sql, 'c')} then coalesce(nullif(trim(title), ''), cnr)
+                else 'Restricted matter' end as title,
+           deleted_at is not null as deleted
+    from cases c
     where firm_id = ${firmId}::uuid and upper(trim(cnr)) = ${cnr} and id::text <> ${target.id}
     order by deleted_at nulls first
     limit 1

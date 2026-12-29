@@ -2,6 +2,7 @@ import type { SearchResults } from '@lexdraft/types';
 import { db } from '../db/client';
 import { firmIdForUser } from './tenant';
 import { resolveFeatures } from './permissions.service';
+import { caseVisible, linkedRowVisible } from './case-access';
 
 // =============================================================================
 // search.service - the Ctrl+K quick search. Read-only, firm-scoped, and each
@@ -45,6 +46,7 @@ export const searchService = {
                      limit 1) as party
             from cases c
             where c.firm_id = ${firmId}::uuid and c.deleted_at is null
+              and ${caseVisible(sql, 'c', userId)}
               and (c.title ilike ${like} or c.cnr ilike ${like} or c.client ilike ${like}
                    or exists (select 1 from case_parties p
                                where p.case_id = c.id and p.party_name ilike ${like}))
@@ -69,16 +71,18 @@ export const searchService = {
       // Drafts are personal: only the caller's own.
       can('drafting.ai') || can('drafting.basic')
         ? sql<Array<{ id: string; title: string; doc_type: string }>>`
-            select id, title, doc_type from drafts
-            where firm_id = ${firmId}::uuid and user_id = ${userId}::uuid and title ilike ${like}
-            order by updated_at desc
+            select d.id, d.title, d.doc_type from drafts d
+            where d.firm_id = ${firmId}::uuid and d.user_id = ${userId}::uuid and d.title ilike ${like}
+              and ${linkedRowVisible(sql, { caseIdCol: null, labelCol: 'd.matter', firmCol: 'd.firm_id' }, userId)}
+            order by d.updated_at desc
             limit ${PER_KIND}`
         : Promise.resolve([]),
       can('shared.documents')
         ? sql<Array<{ id: string; name: string; case_id: string | null; case_label: string }>>`
-            select id, name, case_id, case_label from documents
-            where firm_id = ${firmId}::uuid and deleted_at is null and name ilike ${like}
-            order by updated_at desc
+            select d.id, d.name, d.case_id, d.case_label from documents d
+            where d.firm_id = ${firmId}::uuid and d.deleted_at is null and d.name ilike ${like}
+              and ${linkedRowVisible(sql, { caseIdCol: 'd.case_id', labelCol: 'd.case_label', firmCol: 'd.firm_id' }, userId)}
+            order by d.updated_at desc
             limit ${PER_KIND}`
         : Promise.resolve([]),
     ]);

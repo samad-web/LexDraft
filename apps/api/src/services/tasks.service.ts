@@ -2,6 +2,7 @@ import type { Task, TaskBoard, TaskColumn } from '@lexdraft/types';
 import { db } from '../db/client';
 import { SEED_TASKS } from '../data/seed';
 import { initialsOf, notifyAssigned, requireMember } from './team-work.service';
+import { linkedRowVisible } from './case-access';
 
 interface TaskRow {
   id: string;
@@ -65,6 +66,7 @@ export const tasksService = {
         from tasks t
         left join users au on au.id::text = to_jsonb(t) ->> 'assignee_user_id'
         where t.firm_id = ${firmId}::uuid
+          and ${linkedRowVisible(sql, { caseIdCol: 't.case_id', labelCol: 't.case_label', firmCol: 't.firm_id' })}
         order by t.created_at
       `;
       const board = emptyBoard();

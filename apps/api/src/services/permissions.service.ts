@@ -121,6 +121,8 @@ const FIRM_ADMIN_FEATURES: ReadonlyArray<FeatureKey> = [
   'reports.billing',
   // Sweep B Firm-tier additions
   'engagement.letters',
+  // Private cases + "own cases only" (migration 0144)
+  'matter.private',
 ];
 
 /** AI features a Munshi never gets, even where they are baseline for everyone. */

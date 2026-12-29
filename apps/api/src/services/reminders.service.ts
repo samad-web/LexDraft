@@ -1,6 +1,7 @@
 import { db } from '../db/client';
 import { BadRequestError, NotFoundError } from '../lib/errors';
 import { logger } from '../logger';
+import { caseIdVisible, caseVisible } from './case-access';
 
 // =============================================================================
 // Reminders an advocate sets by hand (build-docs/features/reminders.md).
@@ -57,6 +58,7 @@ export const remindersService = {
       from reminders r left join cases c on c.id = r.case_id
       where r.user_id = ${userId}::uuid
         and (${caseId ?? null}::uuid is null or r.case_id = ${caseId ?? null}::uuid)
+        and ${caseIdVisible(sql, 'r.case_id')}
         and (r.sent_at is null or r.sent_at > now() - interval '7 days')
       order by (r.sent_at is not null), r.remind_at
       limit 100`;
@@ -74,8 +76,9 @@ export const remindersService = {
     let caseTitle: string | null = null;
     if (input.caseId) {
       const c = await sql<Array<{ title: string }>>`
-        select coalesce(nullif(trim(title), ''), cnr) as title from cases
-        where id = ${input.caseId}::uuid and firm_id = ${firmId}::uuid and deleted_at is null`;
+        select coalesce(nullif(trim(c.title), ''), c.cnr) as title from cases c
+        where c.id = ${input.caseId}::uuid and c.firm_id = ${firmId}::uuid and c.deleted_at is null
+          and ${caseVisible(sql, 'c')}`;
       if (!c[0]) throw new NotFoundError('Case not found');
       caseTitle = c[0].title;
     }
@@ -112,9 +115,14 @@ export const remindersService = {
         for update skip locked
       )
       returning id, firm_id, user_id, case_id, title, note`;
-    const { notificationsStore } = await import('./notifications.service');
+    const { notificationsStore, usersWhoSeeCase } = await import('./notifications.service');
     let sent = 0;
     for (const r of due) {
+      // 0144: a reminder on a case the user can no longer see is dropped.
+      if (r.case_id && !(await usersWhoSeeCase(r.firm_id, [r.user_id], { caseId: r.case_id })).has(r.user_id)) {
+        logger.info({ reminderId: r.id }, 'reminder: case hidden from its owner, not sent');
+        continue;
+      }
       const id = await notificationsStore.create({
         firmId: r.firm_id,
         userId: r.user_id,

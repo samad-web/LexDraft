@@ -15,6 +15,7 @@ import { logger } from '../logger';
 import { BadRequestError, ForbiddenError, NotFoundError, UnprocessableEntityError } from '../lib/errors';
 import { auditService } from './audit.service';
 import { assignmentsService, isHeadRole } from './assignments.service';
+import { canSeeCase, linkedRowVisible } from './case-access';
 import { jobs } from './jobs.service';
 import { notificationsStore } from './notifications.service';
 import { teamChatRealtime } from './team-chat-realtime';
@@ -393,7 +394,10 @@ async function validateAttachments(input: MessageAttachment[] | undefined, firmI
     // Names come from the DB, not the client, so a chip can't be spoofed.
     const rows = a.kind === 'document'
       ? await sql<Array<{ name: string }>>`
-          select name from documents where id = ${a.id}::uuid and firm_id = ${firmId}::uuid and deleted_at is null limit 1
+          select d.name from documents d
+          where d.id = ${a.id}::uuid and d.firm_id = ${firmId}::uuid and d.deleted_at is null
+            and ${linkedRowVisible(sql, { caseIdCol: 'd.case_id', labelCol: 'd.case_label', firmCol: 'd.firm_id' })}
+          limit 1
         `
       : await sql<Array<{ name: string }>>`
           select title as name from drafts where id = ${a.id}::uuid and firm_id = ${firmId}::uuid limit 1
@@ -833,6 +837,11 @@ export const teamChatService = {
     const isMember = assignees.some((a) => a.user_id === viewer.id);
     const sameFirm = viewer.firmId === matter.firm_id;
     if (!sameFirm && !isMember) throw new NotFoundError('Matter not found');
+    // Case visibility (0144): a firm member who is not on a case hidden from
+    // them gets 404 (no assignee list, and no adding themselves to it).
+    if (!isMember && !(await canSeeCase(caseId, matter.firm_id, viewer.id, { includeDeleted: true }))) {
+      throw new NotFoundError('Matter not found');
+    }
 
     const isLead = assignees.some((a) => a.user_id === viewer.id && a.role_on_case === 'lead');
     const canManageMembers = sameFirm && (isLead || isHeadRole(viewer));

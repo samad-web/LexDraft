@@ -3,6 +3,7 @@ import crypto from 'node:crypto';
 import { z } from 'zod';
 import { caseNotesService } from '../services/case-notes.service';
 import { firmIdForUser } from '../services/tenant';
+import { caseHiddenFromViewer } from '../services/documents.service';
 import { storage } from '../services/storage.service';
 import { validate, uuidParam } from '../middleware/validate';
 import { withAudit } from '../middleware/audit';
@@ -116,6 +117,11 @@ caseNotesRouter.post(
       const firmId = await firmIdForUser(req.user?.id);
       if (!firmId) {
         res.status(422).json({ error: 'No firm attached - cannot upload notes' });
+        return;
+      }
+      // 0144: no upload URL for a case the caller can't see.
+      if (await caseHiddenFromViewer(firmId, req.body.caseId)) {
+        res.status(404).json({ error: 'Case not found' });
         return;
       }
       await storageUsageService.assertRoom(firmId, req.body.fileSize);

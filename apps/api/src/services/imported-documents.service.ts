@@ -11,6 +11,7 @@ import { db } from '../db/client';
 import { extractText } from '../lib/text-extraction';
 import { convertDocToDocx, convertToPdf } from './document-render.service';
 import { documentsService } from './documents.service';
+import { caseVisible } from './case-access';
 import { draftsService } from './drafts.service';
 import { engineClient, type EngineBlock } from './engine-client.service';
 import { storage } from './storage.service';
@@ -108,10 +109,15 @@ export async function assertMatter(matter: string, firmId: string | null): Promi
   if (!m || m === NO_CASE) return '';
   const sql = db();
   if (!sql) return m;
-  const rows = await sql<Array<{ one: number }>>`
-    select 1 as one from cases where firm_id = ${firmId}::uuid and title = ${m} limit 1
+  // 0144: a case the caller can't see is "not found" (a title shared with a
+  // hidden live case is refused too: the filed copy would vanish from them).
+  const rows = await sql<Array<{ visible: boolean; live: boolean }>>`
+    select ${caseVisible(sql, 'c')} as visible, (c.deleted_at is null) as live
+    from cases c where c.firm_id = ${firmId}::uuid and c.title = ${m}
   `;
-  if (!rows.length) throw new ImportError('case_not_found', 404);
+  if (!rows.some((r) => r.visible) || rows.some((r) => !r.visible && r.live)) {
+    throw new ImportError('case_not_found', 404);
+  }
   return m;
 }
 

@@ -1,5 +1,6 @@
 import type { CaseApplication, ApplicationKind, ApplicationStatus } from '@lexdraft/types';
 import { db } from '../db/client';
+import { caseIdVisible } from './case-access';
 
 type DbHandle = NonNullable<ReturnType<typeof db>>;
 
@@ -138,7 +139,7 @@ export const caseApplicationsService = {
     const sql = db();
     if (!sql) return null;
     const rows = await sql<CaseApplicationRow[]>`
-      update case_applications set
+      update case_applications ap set
         kind              = coalesce(${patch.kind ?? null}::application_kind, kind),
         label             = ${patch.label !== undefined ? patch.label : sql`label`},
         app_type          = ${patch.appType !== undefined ? patch.appType : sql`app_type`},
@@ -149,6 +150,7 @@ export const caseApplicationsService = {
         visible_to_portal = coalesce(${patch.visibleToPortal ?? null}, visible_to_portal),
         updated_at        = now()
       where id::text = ${id} and firm_id = ${firmId}::uuid
+        and ${caseIdVisible(sql, 'ap.case_id')}
       returning id, case_id, kind, label, app_type, filed_on, status,
                 order_on, notes, position, source, visible_to_portal
     `;
@@ -159,9 +161,10 @@ export const caseApplicationsService = {
     const sql = db();
     if (!sql) return false;
     const rows = await sql<Array<{ id: string }>>`
-      delete from case_applications
-      where id::text = ${id} and firm_id = ${firmId}::uuid
-      returning id
+      delete from case_applications ap
+      where ap.id::text = ${id} and ap.firm_id = ${firmId}::uuid
+        and ${caseIdVisible(sql, 'ap.case_id')}
+      returning ap.id
     `;
     return rows.length > 0;
   },
