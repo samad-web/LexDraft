@@ -37,6 +37,12 @@ const config: CapacitorConfig = {
       iosKeychainPrefix: 'difai',
       iosBiometric: { biometricAuth: false },
     },
+    // A notification that arrives while DifAi is open still shows as a
+    // banner with sound (iOS hides it otherwise). The server sends no badge
+    // number, so 'badge' never leaves a count on the icon (mobile-push.md).
+    PushNotifications: {
+      presentationOptions: ['badge', 'sound', 'alert'],
+    },
   },
 };
 

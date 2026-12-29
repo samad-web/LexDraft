@@ -13,7 +13,7 @@ Started 2026-12-26 (owner has the Apple Developer account). Same Capacitor app a
 | iPhone only (no iPad screenshots / review) | `TARGETED_DEVICE_FAMILY = 1` in `project.pbxproj` |
 | Court Mode SQLCipher on iOS, passphrase in the Keychain | `capacitor.config.ts` `iosIsEncryption`, `iosKeychainPrefix: 'difai'` |
 | App updates kept in Library/web (not Documents, the user-facing folder) | `lib/app-update.ts` `appDir()` |
-| No native push on iOS yet: the plugin gives an APNs token, the server sends via FCM | `hooks/useNativePush.ts` |
+| Push (build 4+): APNs token straight to Apple, no Firebase on iOS; `aps-environment` + Sign in with Apple entitlements; AppDelegate forwards the token ([mobile-push.md](mobile-push.md)) | `hooks/useNativePush.ts`, `App/App.entitlements`, `AppDelegate.swift`, `api/src/lib/apns.ts` |
 | Icon 1024 px RGB (no alpha), launch screen dark D on white | `Assets.xcassets` |
 | Dictation plugin 8.0.0 (7.0.1 had no Swift Package Manager support) | `package.json` (Android gets it too) |
 
@@ -24,7 +24,7 @@ The iOS WebView runs at `capacitor://localhost` (WKWebView can't serve https), s
 `.github/workflows/ios-testflight.yml` on GitHub's macOS runner: newest Xcode (26+ required), `build:mobile`, `cap sync ios`, archive with cloud signing via an App Store Connect API key (Admin role), upload to TestFlight. Push a `release/ios-*` branch to run it. Secrets: `APPLE_TEAM_ID`, `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8`.
 
 ## Later
-- Push: add a Firebase messaging plugin (FCM token on iOS) + `GoogleService-Info.plist` + APNs key in Firebase, then drop the iOS skip in `useNativePush`.
+- Push (done in code 2026-12-29, needs owner steps): enable Push Notifications and Sign in with Apple on the App ID `in.sirahdigital.difai` (Certificates, IDs & Profiles > Identifiers), regenerate the App Store provisioning profile, create an APNs Auth Key (Keys) and set `APNS_KEY_ID` + `APNS_KEY_P8` on the server ([mobile-push.md](mobile-push.md)). Build 3 never asks for notification permission (`IOS_PUSH_MIN_BUILD = 4`).
 - App Store Connect: encryption question (SQLCipher = standard encryption), privacy labels, demo account for review, screenshots (6.9" iPhone).
 - Test on TestFlight: `crypto.subtle` under `capacitor://` (Court Mode file encryption), Face ID lock, dictation, offline start, self-update.
 
