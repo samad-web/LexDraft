@@ -73,6 +73,8 @@ describe('came_from is stored as a jsonb object, read back either way', () => {
     expect(auth).toMatch(/record\.cameFrom \? tx\.json\(record\.cameFrom/);
     expect(auth).not.toMatch(/JSON\.stringify\(record\.cameFrom\)/);
     const demo = src('demo-booking.service.ts');
-    expect(demo).toMatch(/came_from = \$\{sql\.json\(input\.cameFrom/);
+    // Saved with the booking row itself, inside the slot lock (sales-team.md).
+    expect(demo).toMatch(/input\.cameFrom \? tx\.json\(input\.cameFrom/);
+    expect(demo).not.toMatch(/JSON\.stringify\(input\.cameFrom\)/);
   });
 });
