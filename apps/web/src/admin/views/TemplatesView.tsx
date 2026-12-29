@@ -40,7 +40,7 @@ export function TemplatesView() {
     <div className="col stagger" style={{ gap: 24 }}>
       <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', flexWrap: 'wrap', gap: 16 }}>
         <div>
-          <div className="eyebrow" style={{ marginBottom: 8 }}>Templates</div>
+          <div className="eyebrow" style={{ marginBottom: 8 }}>Configuration</div>
           <h1 className="display-md">Document templates · {templates.length}</h1>
         </div>
         <button type="button" className="btn btn-primary" onClick={() => setCreating(true)}>+ New template</button>
