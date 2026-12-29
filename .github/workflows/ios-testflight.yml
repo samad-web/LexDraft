@@ -59,6 +59,10 @@ jobs:
 
       - name: Build the app's web files (mobile mode) and copy them into iOS
         working-directory: apps/web
+        env:
+          # Google sign-in on iPhone (repo variables, not secrets; empty = no
+          # Google button). GOOGLE_IOS_URL_SCHEME is its reversed client id.
+          VITE_GOOGLE_IOS_CLIENT_ID: ${{ vars.GOOGLE_IOS_CLIENT_ID }}
         run: |
           pnpm run build:mobile
           pnpm exec cap sync ios
@@ -119,7 +123,8 @@ jobs:
             -project App.xcodeproj -scheme App -configuration Release \
             -destination 'generic/platform=iOS' \
             -archivePath "$RUNNER_TEMP/DifAi.xcarchive" \
-            MARKETING_VERSION="$IOS_VERSION" CURRENT_PROJECT_VERSION="${{ github.run_number }}"
+            MARKETING_VERSION="$IOS_VERSION" CURRENT_PROJECT_VERSION="${{ github.run_number }}" \
+            GOOGLE_IOS_URL_SCHEME="${{ vars.GOOGLE_IOS_URL_SCHEME || 'in.sirahdigital.difai.nogoogle' }}"
 
       - name: Upload to App Store Connect (TestFlight)
         working-directory: apps/web/ios/App
