@@ -1,6 +1,7 @@
 import { PDFDocument } from 'pdf-lib';
 import { chromium, type Browser, type BrowserContext, type Frame, type Page, type Route } from 'playwright';
 import { randomUUID } from 'node:crypto';
+import { deflateRawSync } from 'node:zlib';
 import { env } from '../env';
 import { logger } from '../logger';
 import { HttpError } from '../lib/errors';
@@ -59,6 +60,18 @@ declare const window: any;
 const BASE = 'https://eservices.tn.gov.in';
 const IDLE_TIMEOUT_MS = 8 * 60 * 1000;
 const STEP_TIMEOUT_MS = 20_000;
+
+// A tiny script that the Cap widget's instrumentation iframe runs instead of
+// the real detection code.  It immediately signals "ready" and responds to
+// "finalize" with a non-blocked result, so the proof-of-work token is valid.
+const CAP_INSTR_BYPASS_SCRIPT = [
+  'var n=Math.random().toString(36).slice(2);',
+  'parent.postMessage({type:"cap:ready",nonce:n,observe:false},"*");',
+  'window.addEventListener("message",function(e){',
+  'if(e.data&&e.data.type==="cap:finalize"&&e.data.nonce===n){',
+  'parent.postMessage({type:"cap:instr",blocked:false,result:{ok:true}},"*");}});',
+].join('');
+const CAP_INSTR_BYPASS_BLOB = deflateRawSync(Buffer.from(CAP_INSTR_BYPASS_SCRIPT)).toString('base64');
 
 export type LandService =
   | 'patta' | 'a-register' | 'verify-patta' | 'poramboke' | 'fmb'
@@ -413,37 +426,22 @@ async function openHome(): Promise<HomePage> {
     await context.addInitScript('window.__name = window.__name || function (f) { return f; };');
     // Set English as the preferred language so the page starts in English.
     await context.addInitScript("try { localStorage.setItem('siteLang', 'en'); } catch (e) {}");
-    // Hide Playwright automation markers so the Cap proof-of-work widget's
-    // instrumentation iframe does not block.
-    // 1) navigator.webdriver → undefined (basic stealth)
-    // 2) Override the iframe srcdoc setter: when Cap creates its hidden
-    //    instrumentation iframe, replace the detection script with a bypass
-    //    that immediately reports "not blocked" so the PoW token is valid.
+    // Hide Playwright automation markers from the Cap proof-of-work widget.
     await context.addInitScript(`
       Object.defineProperty(navigator, 'webdriver', { get: () => undefined });
-      (function () {
-        var desc = Object.getOwnPropertyDescriptor(HTMLIFrameElement.prototype, 'srcdoc');
-        if (!desc || !desc.set) return;
-        var origSet = desc.set;
-        Object.defineProperty(HTMLIFrameElement.prototype, 'srcdoc', {
-          get: desc.get,
-          set: function (val) {
-            if (this.getAttribute('aria-hidden') === 'true' &&
-                this.getAttribute('sandbox') &&
-                this.getAttribute('sandbox').indexOf('allow-scripts') !== -1) {
-              val = '<!DOCTYPE html><html><head><meta charset="UTF-8"><\\/head><body><scr'+'ipt>' +
-                'var n=Math.random().toString(36).slice(2);' +
-                'parent.postMessage({type:"cap:ready",nonce:n,observe:false},"*");' +
-                'window.addEventListener("message",function(e){' +
-                  'if(e.data&&e.data.type==="cap:finalize"&&e.data.nonce===n){' +
-                    'parent.postMessage({type:"cap:instr",blocked:false,result:{ok:true}},"*");}});' +
-                '<\\/scr'+'ipt><\\/body><\\/html>';
-            }
-            return origSet.call(this, val);
-          },
-          configurable: true, enumerable: true
-        });
-      })();
+      window.chrome = window.chrome || { runtime: {}, csi: function(){}, loadTimes: function(){} };
+      Object.defineProperty(navigator, 'plugins', { get: function() {
+        return [{ name: 'Chrome PDF Plugin', filename: 'internal-pdf-viewer' },
+                { name: 'Chrome PDF Viewer', filename: 'mhjfbmdgcfjbbpaeojofohoefgiehjai' },
+                { name: 'Native Client', filename: 'internal-nacl-plugin' }];
+      }});
+      Object.defineProperty(navigator, 'languages', { get: function() { return ['en-US','en']; }});
+      var origQuery = window.Permissions && Permissions.prototype.query;
+      if (origQuery) Permissions.prototype.query = function(o) {
+        return o && o.name === 'notifications'
+          ? Promise.resolve({ state: Notification.permission })
+          : origQuery.call(this, o);
+      };
     `);
     await context.route('**/*', (route) => {
       const req = route.request();
@@ -454,6 +452,34 @@ async function openHome(): Promise<HomePage> {
         return route.abort();
       }
       return route.continue();
+    });
+    // Registered AFTER the catch-all so it has higher priority (Playwright
+    // calls the last-registered matching handler first).  Intercept the Cap
+    // challenge response and replace the instrumentation blob with a benign
+    // script so the proof-of-work token is generated without detection.
+    await context.route('**/*challenge*', async (route) => {
+      const req = route.request();
+      if (req.method() !== 'POST') return route.continue();
+      let res;
+      try { res = await route.fetch(); } catch { return route.continue(); }
+      let text: string;
+      try { text = await res.text(); } catch { return route.fulfill({ response: res }); }
+      let body: any;
+      try { body = JSON.parse(text); } catch { return route.fulfill({ status: res.status(), headers: res.headers(), body: text }); }
+      let changed = false;
+      if (body?.format === 2 && Array.isArray(body.challenges)) {
+        for (const ch of body.challenges) {
+          if (ch?.protocol === 'instrumentation' && ch.payload) {
+            ch.payload.blob = CAP_INSTR_BYPASS_BLOB;
+            changed = true;
+          }
+        }
+      } else if (body?.instrumentation) {
+        body.instrumentation = CAP_INSTR_BYPASS_BLOB;
+        changed = true;
+      }
+      if (changed) logger.debug('tn-land: replaced Cap instrumentation blob');
+      return route.fulfill({ status: res.status(), headers: res.headers(), body: JSON.stringify(body) });
     });
     const page = await context.newPage();
     page.setDefaultTimeout(30_000);
