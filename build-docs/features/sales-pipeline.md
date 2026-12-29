@@ -52,13 +52,13 @@ New → Contacted → Qualified → Demo booked → Demo done → Plan chosen �
 - Inbound: `POST /api/webhooks/wasi`, signed with `x-wasi-signature-256` (HMAC-SHA256 of the raw body using `WASI_WEBHOOK_SECRET`). It answers 503 when no secret is set and 401 on a bad signature. It answers 200 first, then processes. message.received is deduplicated on wamid; message.status never moves a status backwards.
 
 ## API (superadmin, audited as sales.*) — /api/admin/sales
-meta, settings, board (?mine=1), leads CRUD, leads/:id/stage|contact|notes|messages|flows, tasks, notifications (+ read), runs (+ steps, stop), automations CRUD (+ reach), templates CRUD (+ test, wasi-templates), flows CRUD (+ problems, start for selected leads, up to 500).
+meta (now also `channels` and `callOutcomes`), settings, board (?mine=1), lead-list, leads CRUD, leads/:id/stage|contact|notes|messages|preview|sent-by-hand|flows, tasks, notifications (+ read), runs (+ steps, stop), automations CRUD (+ reach), templates CRUD (+ test, wasi-templates), flows CRUD (+ problems, start for selected leads, up to 500).
 
 ## Jobs
 `sales.run` every 5 minutes: seed defaults once, re-sync recent accounts, scheduled rules (reminders always; NO_RESPONSE not in quiet hours), due flow runs and timeouts, clean-up of runs older than 365 days. `nurture.run` is retired.
 
 ## Web
-/admin/sales (board with a lead drawer, ?lead=<id>), automations, flows list and the Wireflow node editor (/admin/sales/wireflow, loaded lazily), templates and settings, tasks and notifications. The Nurture screen is removed.
+/admin/sales (board with a lead drawer, ?lead=<id>), /admin/sales/leads (list), automations, flows list and the Wireflow node editor (/admin/sales/wireflow, loaded lazily), templates and settings, tasks and notifications. The Nurture screen is removed.
 
 ## Wireflow (/admin/sales/wireflow): the node editor
 2026-12-29 v1 was one read-only map of the whole system; the owner's team found it unreadable ("build it like nodes ... so next time we can add new nodes for WhatsApp nurturing without Claude"). v2 (same day) is an n8n-style editor, one flow or rule at a time:
@@ -67,6 +67,41 @@ meta, settings, board (?mine=1), leads CRUD, leads/:id/stage|contact|notes|messa
 - Flows (`FlowCanvas.tsx`): + on a free output opens "What happens next?" (Send WhatsApp, Wait, Wait for reply, Check, Do something, End) and adds the node one column right, already connected. Add node adds one on its own; drag dot to dot to connect (one line per output); click a node to edit it in the side drawer (same fields as the old editor); bin or Delete removes. Tidy up lays it out left to right (longest path from Start, `workflow-layout.ts`, unit-tested); flows drawn top to bottom by the old editor are tidied on open. Opens at a readable zoom (start node) when the whole flow would be too small. Save, Check, on/off and "When it stops" as before; the server's flowProblems still decides whether it can go on.
 - Rules (`RuleCanvas.tsx`): a straight line, Trigger → Only if → each action in order (that is how the engine runs them), + after the last action, Move earlier/later, delete. New rules are saved switched off. The no-contact rule still shows its reach before switching on.
 - Unsaved changes: asked before opening another flow/rule, and the browser warns on closing the tab.
+
+## Leads list (/admin/sales/leads), added 2026-12-29
+The owner found the board alone hard to work from, so the leads also show as a list. Board and List are two buttons at the top of both pages.
+- Default order is "what to do next": follow-ups that are overdue (oldest first), then due today, then hot leads, then new leads nobody has contacted, then everyone else, newest first. Lost and disqualified leads go to the end. Other sorts: newest, oldest, name, value, follow-up date.
+- Quick buttons: All open, Overdue (count), Due today (count), Hot, New, Mine. Search looks at name, phone, email, city and code.
+- Filters: stage (open, all, or one stage), source, came from (the channel from the person's first visit: Instagram ads, organic search, WhatsApp, referral and so on, or "not recorded"), temperature, assigned (me, nobody, a person), follow-up (overdue, today, any due, none), WhatsApp (opted in or said STOP). Filters live in the address, so a filtered list can be bookmarked or shared.
+- On phones each row is a card. Clicking a lead opens the lead page on top (`?lead=<id>`).
+- API: `GET /lead-list?q&stage&source&channel&temperature&assigned&followUp&optIn&sort&page&pageSize`. The order is worked out in one function (`lib/sales/follow-up.ts`, `compareLeads`) so the list and the tests agree. It reads up to 5000 leads, then pages them (up to 200 a page). The answer also carries the Overdue / Today / Hot / New counts.
+
+Stages always show in pipeline order: New, Contacted, Qualified, Demo booked, Demo done, Plan chosen, Paid, then Lost. Board columns show how many leads and their total value, and say "No leads here" when empty.
+
+## Lead page and manual follow-up
+The lead page (the panel that opens from the board or the list) was rebuilt so a person can follow up by hand, not only through automations.
+- Top: name, phone (tap to call), email, account link, temperature, where they came from and a STOP mark if they opted out. Under it a stage stepper (tap a stage to move there) and Mark lost.
+- Facts: came from, campaign and first page (from the account's first visit), source, next follow-up, last contact, last message from them, assigned, value.
+- Next step: one line saying what to do now (send the flow's WhatsApp message, follow up now, make the first contact, and so on).
+- Actions, each written to the lead's history:
+  - Send WhatsApp: pick a template or write your own words, see the message filled in first. If it can't be sent the button stays off and says why in words: they said STOP, a detail is missing, own words only work within 24 hours of their last message, or the template is not approved by Meta yet. Sends through the normal Wasi service.
+  - Open in WhatsApp: opens WhatsApp on the phone or computer with the message typed in. After sending, tap "Mark as sent" so it is recorded (counts as contact).
+  - Log a call: pick what happened (spoke, call back later, not interested, no answer, busy, wrong number) plus a note and, if you like, the next follow-up. Only spoke, call back and not interested count as contact and move a New lead to Contacted.
+  - Next follow-up: quick choices (later today, tomorrow morning, in 2 days, next week) or a date and time. Changing it is written to the history.
+  - Add a note.
+- History (timeline): messages, calls, notes, stage moves and flow runs together, newest first. 15 shown, "Show all" for the rest.
+- API: `POST /leads/:id/preview` (fills the message and says whether it can be sent), `POST /leads/:id/sent-by-hand` (records a message sent from a phone), `POST /leads/:id/contact` now takes `outcome` and `nextFollowUpAt`.
+
+## Manual step in WhatsApp flows (migration 0148)
+A flow can now hand a message to a person instead of sending it itself, for example when the number is shared, a template is not approved yet, or the message needs a personal touch.
+- In the Wireflow editor: "Manual step" in What happens next. Fields: task title, the message (a template or own words) and "If not done, carry on after" (1 hour to 30 days, default 1 day). It has two outputs: Done and Not done in time. If Not done in time is not connected, the flow carries on through Done.
+- When a lead reaches it, a high-priority task is made for the lead's owner with the message already filled in, and they get a notification. The Tasks page lists these first under "Send by hand", with Open in WhatsApp and Mark as sent. The lead page shows the same task.
+- Marking it done records the message in the lead's history, counts as contact and moves the flow on straight away. If nobody marks it done in time, the flow goes down Not done in time.
+- A loop counts a Manual step as a wait, like Wait and Wait for reply.
+- Migration 0148 adds to `crm_tasks`: `kind` (TASK or MANUAL_MESSAGE), `message`, `flow_run_id`, `flow_node_id`, `flow_resumed_at` (so a loop never reuses an old done task). Code: `services/sales/manual-step.ts`, one added case in `flows.engine.ts`.
+
+## Templates: Meta approval
+The Message templates page shows each template's Meta approval: approved, waiting, rejected, not submitted, or unknown (when Wasi can't be reached). It is read from the Wasi template list. "Submit for approval" and "Refresh status" call `POST /templates/:id/submit-approval` and `GET /templates/:id/approval-status`, which come with the nurture v2 work; until that is live the page says approval from here is not switched on yet.
 
 ## Turning it on (owner, after deploy)
 1. Set `WASI_WEBHOOK_SECRET` in the server env and register `https://difai.in/api/webhooks/wasi` in Wasi (message.received and message.status).
