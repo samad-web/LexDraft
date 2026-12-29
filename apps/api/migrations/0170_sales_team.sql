@@ -12,6 +12,8 @@ alter table users drop constraint if exists users_sales_role_check;
 alter table users add constraint users_sales_role_check
   check (sales_role is null or sales_role in ('rep', 'manager'));
 -- Staff never belong to a customer firm and are never superadmins.
+-- 0043 made users.firm_id NOT NULL where no null rows existed; staff need it null.
+alter table users alter column firm_id drop not null;
 alter table users drop constraint if exists users_sales_role_no_firm;
 alter table users add constraint users_sales_role_no_firm
   check (sales_role is null or (firm_id is null and is_superadmin = false));
