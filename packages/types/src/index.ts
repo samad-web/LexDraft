@@ -1569,6 +1569,8 @@ export type AuditAction =
   | 'sales.settings.update'
   // Sales team (sales-team.md): a rep or manager opened a lead's full phone number.
   | 'sales.phone.reveal'
+  // Sales team staff (sales-team.md).
+  | 'sales.staff.create' | 'sales.staff.update' | 'sales.staff.invite' | 'sales.staff.pause' | 'sales.staff.resume' | 'sales.staff.remove'
   | 'platform.land_records.set'
   | 'user.credit_cap.set'
   | 'firm.ai.resumed'

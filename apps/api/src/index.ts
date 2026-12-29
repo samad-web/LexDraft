@@ -5,6 +5,7 @@ import { db } from './db/client';
 import { jobs } from './services/jobs.service';
 import { cacheBroadcaster } from './services/cache-broadcaster';
 import { teamChatRealtime } from './services/team-chat-realtime';
+import { salesRealtime } from './services/sales-team/realtime';
 
 const app = createApp();
 
@@ -71,6 +72,10 @@ cacheBroadcaster.start().catch((err) =>
 teamChatRealtime.start().catch((err) =>
   logger.error({ err }, 'teamChatRealtime.start failed - team chat will not update live'),
 );
+// Sales dashboard pop-ups (sales-team.md): same LISTEN connection.
+salesRealtime.start().catch((err) =>
+  logger.error({ err }, 'salesRealtime.start failed - sales pop-ups will not arrive live'),
+);
 
 // MFA pending challenges are stored in Postgres (table `mfa_pending_challenges`)
 // not in-process, so they don't drift between replicas. Only the firmId +
@@ -82,6 +87,7 @@ const shutdown = (signal: string) => {
   void cacheBroadcaster.stop().catch((err) => logger.warn({ err }, 'cacheBroadcaster.stop failed'));
   // Ends open SSE streams too - otherwise server.close() waits on them.
   void teamChatRealtime.stop().catch((err) => logger.warn({ err }, 'teamChatRealtime.stop failed'));
+  void salesRealtime.stop().catch((err) => logger.warn({ err }, 'salesRealtime.stop failed'));
   // Log advocates out of the eFiling portal first (one session per account
   // there), then stop - bounded so shutdown never hangs on the portal.
   void import('./services/efiling-live.service')

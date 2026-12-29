@@ -62,7 +62,8 @@ export interface SalesMeta {
   /** {{variables}} a message template may use. */
   templateVariables: Array<{ key: string; label: string }>;
   /** Superadmins: who a lead can be assigned to and who gets manager alerts. */
-  team: Array<{ id: string; name: string; email: string }>;
+  /** Superadmins and active sales staff (salesRole set: sales-team.md). */
+  team: Array<{ id: string; name: string; email: string; salesRole?: 'rep' | 'manager' | null }>;
   /** Where leads come from (traffic channels), for the leads list filter. */
   channels?: Array<{ key: TrafficChannel; label: string }>;
   /** Outcomes for "Log a call". */

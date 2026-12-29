@@ -15,6 +15,10 @@ alter table users add constraint users_sales_role_check
 alter table users drop constraint if exists users_sales_role_no_firm;
 alter table users add constraint users_sales_role_no_firm
   check (sales_role is null or (firm_id is null and is_superadmin = false));
+-- 0043 made users.firm_id NOT NULL; only sales staff may be without a firm.
+alter table users alter column firm_id drop not null;
+alter table users drop constraint if exists users_firm_required;
+alter table users add constraint users_firm_required check (firm_id is not null or sales_role is not null);
 create index if not exists users_sales_role_idx on users (sales_role) where sales_role is not null;
 
 create table if not exists sales_staff (
