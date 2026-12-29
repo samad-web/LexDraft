@@ -4,6 +4,9 @@
  */
 import type { FlowAction, SalesAccountType, SalesCondition, SalesSource, SalesTemperature, SalesTrigger } from '@lexdraft/types';
 import { STAGE_KEYS } from './stages';
+import { CHANNELS } from '../traffic-channel';
+import { cleanFirstName } from './names';
+import { STOP_ALL_PHRASES, STOP_MARKETING_EXACT, START_PHRASES } from './reply-intents';
 
 export const TRIGGERS: Record<SalesTrigger, { label: string; kind: 'event' | 'schedule' }> = {
   LEAD_CREATED: { label: 'New lead created', kind: 'event' },
@@ -13,6 +16,10 @@ export const TRIGGERS: Record<SalesTrigger, { label: string; kind: 'event' | 'sc
   APPOINTMENT_BOOKED: { label: 'Demo call booked', kind: 'event' },
   APPOINTMENT_REMINDER: { label: 'Before a demo call', kind: 'schedule' },
   NO_RESPONSE: { label: 'No contact for a period', kind: 'schedule' },
+  // Nurture v2 (whatsapp-nurture-v2.md).
+  SIGNED_UP: { label: 'Account owner signed up', kind: 'event' },
+  CHECKOUT_STARTED: { label: 'Plan checkout opened (not paid yet)', kind: 'event' },
+  DEMO_MISSED: { label: 'Demo call missed', kind: 'event' },
 };
 export const TRIGGER_KEYS = Object.keys(TRIGGERS) as [SalesTrigger, ...SalesTrigger[]];
 export const EVENT_TRIGGERS = TRIGGER_KEYS.filter((t) => TRIGGERS[t].kind === 'event');
@@ -29,6 +36,14 @@ export const CONDITION_FIELDS: Record<string, { label: string; options: readonly
   source: { label: 'Source', options: SOURCES },
   accountType: { label: 'Account type', options: ACCOUNT_TYPES },
   value: { label: 'Monthly value (Rs)', options: null },
+  // Nurture v2: fixed at sign-up (lib/traffic-channel.ts, first landing page).
+  channel: { label: 'Came from (channel)', options: CHANNELS },
+  topic: { label: 'First page topic', options: ['s138'] },
+  whatsappConsent: { label: 'WhatsApp tips consent', options: ['yes', 'no'] },
+  hasDemo: { label: 'Has a demo booked or done', options: ['yes', 'no'] },
+  drafts: { label: 'Drafts made', options: null },
+  draftsSincePaid: { label: 'Drafts made since paying', options: null },
+  casesWithCnr: { label: 'Cases with a CNR', options: null },
 };
 
 export const ACTION_LABELS: Record<FlowAction['type'], string> = {
@@ -37,6 +52,7 @@ export const ACTION_LABELS: Record<FlowAction['type'], string> = {
   NOTIFY_ASSIGNEE: 'Notify assigned person',
   NOTIFY_MANAGERS: 'Notify all admins',
   SET_FOLLOW_UP: 'Set next follow-up date',
+  SET_WHATSAPP_CONSENT: 'Record WhatsApp tips consent',
   SET_TEMPERATURE: 'Set temperature',
   SET_STAGE: 'Move to stage',
 };
@@ -52,6 +68,9 @@ export const TEMPLATE_VARIABLES: Array<{ key: string; label: string }> = [
   { key: 'leadCode', label: 'Lead code' },
   { key: 'date', label: 'Demo date (demo triggers only)' },
   { key: 'time', label: 'Demo time (demo triggers only)' },
+  { key: 'court_language', label: "Their court's language (from the city), else \"your court's language\"" },
+  { key: 'plan_name', label: 'Plan name (checkout trigger only)' },
+  { key: 'amount', label: 'Amount incl. GST, e.g. 824.82 (checkout trigger only)' },
 ];
 
 /** All conditions must match. No conditions = always matches. */
@@ -69,11 +88,8 @@ export function evaluateConditions(conditions: SalesCondition[], ctx: Record<str
   });
 }
 
-/** First name for a greeting, without "Adv." in front. */
-export function firstName(name: string): string {
-  const parts = name.trim().replace(/^(adv\.?|advocate)\s+/i, '').split(/\s+/);
-  return parts[0] || 'there';
-}
+/** First name for a greeting, without "Adv." in front, title case, "there" when none (lib/sales/names.ts). */
+export const firstName = (name: string): string => cleanFirstName(name);
 
 /** Fills {{variables}}. Throws when one has no value: never send a message with a hole in it. */
 export function renderTemplate(body: string, vars: Record<string, string | number | null | undefined>, key = 'message'): string {
@@ -111,8 +127,16 @@ export const formatTime = (d: Date) => new Intl.DateTimeFormat('en-IN', { timeZo
 
 // ---- replies -------------------------------------------------------------
 
-export const STOP_WORDS = new Set(['stop', 'unsubscribe', 'stop all', 'cancel']);
-export const START_WORDS = new Set(['start', 'unstop', 'subscribe']);
+/**
+ * STOP is split (nurture v2): STOP / "Stop promotions" ends marketing only
+ * (demo and payment messages still go); STOP ALL ends every message. The full
+ * word lists, with Hindi and Tamil, are in reply-intents.ts. "cancel" is not a
+ * stop word: it usually means a demo or a plan.
+ */
+export { STOP_MARKETING_EXACT as STOP_MARKETING_WORDS, STOP_ALL_PHRASES as STOP_ALL_WORDS } from './reply-intents';
+/** Every word that stops something (either kind). */
+export const STOP_WORDS: ReadonlySet<string> = new Set([...STOP_MARKETING_EXACT, ...STOP_ALL_PHRASES]);
+export const START_WORDS: ReadonlySet<string> = START_PHRASES;
 export const normaliseReply = (text: string) => text.trim().toLowerCase().replace(/[.!\s]+$/g, '');
 
 /**
