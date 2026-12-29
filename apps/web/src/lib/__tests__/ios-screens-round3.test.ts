@@ -7,7 +7,7 @@ import type { BillingStateResponse } from '@lexdraft/types';
 const env = vi.hoisted(() => ({ native: false }));
 vi.mock('@/lib/google', async (orig) => ({ ...(await orig<typeof import('@/lib/google')>()), isNativeApp: () => env.native }));
 
-import { currentPlanName } from '../current-plan';
+import { currentPlanName, planHeaderText } from '../current-plan';
 import { isPlaceholderCnr, shownCnr } from '../cnr';
 import { creditMeterLabel } from '@/components/DraftMeter';
 import { daysLeftNote, planDateIso, planDateLabel } from '@/views/BillingView';
@@ -26,7 +26,7 @@ describe('Plan & billing in the app', () => {
     expect(currentPlanName(cur())).toBe('Free');
     expect(currentPlanName(cur({ selectedPlan: 'advocate', subscribed: true }))).toBe('Advocate');
     expect(currentPlanName(null)).toBeNull();
-    expect(read('components/shell/MorePage.tsx')).toMatch(/const planName = currentPlanName\(billing\.data\?\.current\);/);
+    expect(read('components/shell/MorePage.tsx')).toMatch(/planHeaderText\(billing\.data\?\.current\)/);
     expect(read('components/shell/MorePage.tsx')).not.toMatch(/user\?\.plan && `\$\{user\.plan\} plan`/);
   });
   it('no "Paid until" / Billing rows in the app, no "- —" pair anywhere', () => {
@@ -121,5 +121,21 @@ describe('Phone layout', () => {
     expect(css).toMatch(/html\.ios-app\[data-ui='chambers'\] \.fm-kpis \{\s*display: grid;/);
     expect(css).toMatch(/html\.ios-app \.keyhint \{ display: none; \}/);
     expect(read('components/Pagination.tsx')).toMatch(/className="pagination-pages" style=\{\{ display: 'flex', gap: 4, alignItems: 'center', flexWrap: 'wrap'/);
+  });
+});
+
+
+describe('More header plan state (review 2026-12-30)', () => {
+  const base = { freePlan: false, selectedPlan: 'advocate', planTier: 'Solo', subscribed: true, planStatus: 'active' } as never;
+  it('active plan: just the name', () => {
+    expect(planHeaderText(base)).toBe('Advocate plan');
+  });
+  it('trial and not-active plans say so, without payment words', () => {
+    expect(planHeaderText({ ...(base as object), planStatus: 'trial' } as never)).toBe('Advocate plan · Trial');
+    expect(planHeaderText({ ...(base as object), planStatus: 'past_due' } as never)).toBe('Advocate plan · Not active');
+    expect(planHeaderText({ ...(base as object), planStatus: 'cancelled' } as never)).toBe('Advocate plan · Not active');
+  });
+  it('unknown billing: nothing', () => {
+    expect(planHeaderText(null)).toBeNull();
   });
 });

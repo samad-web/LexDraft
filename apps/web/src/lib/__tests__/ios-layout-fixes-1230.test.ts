@@ -47,7 +47,7 @@ describe('iPhone layout fixes (2026-12-30)', () => {
 
 describe('iPhone date boxes (2026-12-30 round 2)', () => {
   it('date / time inputs never grow past their column', () => {
-    expect(iosCss).toMatch(/html\.ios-app input\[type='date'\],[\s\S]*?\{ max-width: 100%; min-width: 0; box-sizing: border-box; \}/);
+    expect(iosCss).toMatch(/html\.ios-app input\[type='date'\],[\s\S]*?\{\s*max-width: 100%;\s*min-width: 0;\s*box-sizing: border-box;[\s\S]*?-webkit-appearance: none;/);
     expect(iosCss).toMatch(/html\.ios-app \.fm-date-filter \{[^}]*max-width: 100%;/);
   });
 });
@@ -65,5 +65,19 @@ describe('iPhone disabled buttons (2026-12-30 round 3)', () => {
     const screens = read('styles/ios-screens.css');
     expect(screens).toMatch(/html\.ios-app \.btn-primary:disabled \{\s*opacity: 1;\s*background: rgba\(118, 118, 128, 0\.12\);/);
     expect(screens).toMatch(/html\.ios-app\[data-theme='dark'\] \.btn-primary:disabled \{\s*background: rgba\(118, 118, 128, 0\.24\);/);
+  });
+});
+
+describe('Limitation filters on iPhone (run 52613535853)', () => {
+  it('short labels in the app so four segments fit a small phone; the website keeps the day ranges', () => {
+    const v = read('views/LimitationView.tsx');
+    expect(v).toMatch(/\{ id: 'safe', label: 'Upcoming \(>30d\)', short: 'Upcoming' \}/);
+    expect(v).toMatch(/\{ios \? f\.short : f\.label\}/);
+  });
+});
+
+describe('iPhone sheets on the bottom edge (run 52613535853)', () => {
+  it('phone sheets are pushed to the bottom (margin-top auto), not centred', () => {
+    expect(iosCss).toMatch(/@media \(max-width: 640px\) \{\s*html\.ios-app \.modal-shell \{ margin: auto 0 0; \}/);
   });
 });

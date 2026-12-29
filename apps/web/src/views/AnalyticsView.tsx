@@ -90,7 +90,8 @@ export function AnalyticsView() {
       { label: 'Active matters',      value: String(data.kpis.activeMatters),    delta: '', positive: true },
       { label: 'Billable hours (MTD)', value: String(data.kpis.billableHoursMonth), delta: '', positive: true },
       { label: 'Revenue YTD',         value: formatLakh(data.kpis.revenueYtdInr), delta: '', positive: true },
-      { label: 'Win rate',            value: `${data.kpis.winRatePct}%`,          delta: '', positive: true },
+      // "-" until a case is decided: "Win rate 0%" read as losing every case (iPhone check 12-30).
+      { label: 'Win rate',            value: data.kpis.decidedMatters === 0 ? '-' : `${data.kpis.winRatePct}%`, delta: '', positive: true },
     ];
   }, [data]);
 

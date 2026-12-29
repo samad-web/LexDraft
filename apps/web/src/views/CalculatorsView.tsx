@@ -476,7 +476,7 @@ function CalcSheet({
 }
 
 export function CalculatorsView() {
-  // ?tab=stamp-duty lets other screens (eFiling) link here; Back steps through tabs.
+  // ?tab=stamp-duty lets other screens (eFiling) link here; tab changes replace the history entry.
   const [tab, setTab] = useUrlTab<TabId>(TAB_IDS, 'court-fee');
   const { data: states = [], isLoading: statesLoading, isError: statesError } = useCalculatorStates();
 
@@ -759,7 +759,9 @@ function StampDutyPanel({ states }: { states: StateRef[] }) {
           value={value}
           breakdown={data.breakdown}
           notes={data.notes}
-          verification={data.verification}
+          // The state's source names its Court Fees Act; stamp duty is under its
+          // Stamp Act, so this tab points at that schedule instead (iPhone check 12-30).
+          verification={{ ...data.verification, source: `the ${stateName} stamp duty schedule` }}
           extras={registrationExtras}
           pdf={{
             title: `Stamp duty estimate - ${stateName} ${instrumentLabel}`,

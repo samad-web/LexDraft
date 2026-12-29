@@ -112,7 +112,8 @@ function SettingsRow({
         <h2 className="fm-set-title">{title}</h2>
         {description && <p className="fm-set-desc">{description}</p>}
       </div>
-      <div className={`fm-set-card${flush ? ' is-flush' : ''}`}>{children}</div>
+      {/* No empty rounded card when a row has nothing to tap (iPhone check 12-30). */}
+      {children != null && children !== false && <div className={`fm-set-card${flush ? ' is-flush' : ''}`}>{children}</div>}
     </section>
   );
 }
@@ -237,9 +238,12 @@ function AppNotificationsPanel() {
     unsupported: 'Notifications aren’t available in this version of the app.',
   };
   if (push.state === 'unsupported') return null;
+  // Off in iPhone Settings, still checking, or an old app: the text says what
+  // to do and there is nothing to tap here, so no empty card under it.
+  const hasAction = push.state === 'granted' || push.state === 'prompt';
   return (
     <SettingsRow eyebrow="Notifications" title="Phone notifications" description={text[push.state]}>
-      <div className="fm-set-actions">
+      {hasAction && <div className="fm-set-actions">
         {push.state === 'granted' ? (
           <button
             className="btn"
@@ -266,7 +270,7 @@ function AppNotificationsPanel() {
             {push.busy ? 'Turning on…' : 'Turn on notifications'}
           </button>
         ) : null}
-      </div>
+      </div>}
     </SettingsRow>
   );
 }

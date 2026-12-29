@@ -12,6 +12,8 @@ import {
 import { errMsg } from './format';
 import { useEfilingPortalStore } from '@/store/efilingPortal';
 
+const PORTAL_UNREACHABLE = 'Could not reach the eFiling portal right now. Try again in a few minutes.';
+
 // =============================================================================
 // PortalLoginPanel - the eFiling portal's own Sign In (filing.ecourts.gov.in/
 // pdedev/), as a DifAi card, working over a server-side browser
@@ -103,13 +105,14 @@ export function PortalLoginPanel({ onConnected }: { onConnected?: () => void } =
     try {
       const { sessionId: id } = await startSession.mutateAsync({ state: stateCode, userType });
       // Never ask for a captcha on ".../session/undefined/..." if the portal sent no session.
-      if (!id) throw new Error('no session');
+      // errMsg shows an Error's own text, so this one is worded for the advocate.
+      if (!id) throw new Error(PORTAL_UNREACHABLE);
       setSessionId(id);
       const { captchaImageBase64 } = await refreshCaptcha.mutateAsync(id);
       setCaptchaImage(captchaImageBase64);
       setCaptchaCode('');
     } catch (err) {
-      setMessage(errMsg(err, 'Could not reach the eFiling portal right now. Try again in a few minutes.'));
+      setMessage(errMsg(err, PORTAL_UNREACHABLE));
     } finally {
       opening.current = false;
       setLoadingCaptcha(false);

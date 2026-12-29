@@ -7,7 +7,7 @@ import { useCredits } from '@/hooks/useCredits';
 import { useLandAccess } from '@/hooks/useLandAccess';
 import { useMeFeatures } from '@/hooks/useFirmAdmin';
 import { useBilling } from '@/hooks/useBilling';
-import { currentPlanName } from '@/lib/current-plan';
+import { planHeaderText } from '@/lib/current-plan';
 import { useTeamChatUnreadTotal } from '@/hooks/useTeamChat';
 import { useSignOut } from '@/hooks/useAuth';
 import { useConfirm } from '@/components/ConfirmDialog';
@@ -78,8 +78,8 @@ export function MorePage() {
 
   const initials = (user?.name || 'A').split(' ').map((s) => s[0]).slice(0, 2).join('').toUpperCase();
   // Same plan name as Plan & billing (lib/current-plan), not the raw tier.
-  const planName = currentPlanName(billing.data?.current);
-  const detail = [planName && `${planName} plan`, user?.role].filter(Boolean).join(' · ');
+  // With the plan's state when it is not active (no status badge on this screen).
+  const detail = [planHeaderText(billing.data?.current), user?.role].filter(Boolean).join(' · ');
   const creditText = !credits.data ? '' : credits.data.unlimited ? 'Unlimited' : `${credits.data.balance} left`;
 
   const onSignOut = async () => {

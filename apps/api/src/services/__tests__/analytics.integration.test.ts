@@ -109,6 +109,7 @@ describe('analyticsService.summary', () => {
   it('win rate from closed cases: 1 Won / 2 total = 50%', async () => {
     const out = await analyticsService.summary(firmA.id);
     expect(out.kpis.winRatePct).toBe(50);
+    expect(out.kpis.decidedMatters).toBe(2);
   });
 
   it('revenueYtdInr sums paid + pending invoices for the current year only', async () => {

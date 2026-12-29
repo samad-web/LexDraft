@@ -25,3 +25,16 @@ export function currentPlanName(c: BillingStateResponse['current'] | null | unde
   const id = currentPlanId(c);
   return id ? PLAN_NAME[id] ?? id : null;
 }
+
+/**
+ * iPhone More header: the plan name plus its state when it is not simply
+ * active ("Free plan · Trial", "Advocate plan · Not active"), since that
+ * screen has no status badge. Never mentions paying (app store rules).
+ */
+export function planHeaderText(c: BillingStateResponse['current'] | null | undefined): string | null {
+  const name = currentPlanName(c);
+  if (!c || !name) return null;
+  if (c.planStatus === 'trial' && !c.freePlan) return `${name} plan · Trial`;
+  if (c.planStatus === 'past_due' || c.planStatus === 'cancelled') return `${name} plan · Not active`;
+  return `${name} plan`;
+}
