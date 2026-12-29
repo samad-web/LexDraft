@@ -96,7 +96,7 @@ html.ios-app[data-ui='chambers'] .acc-topbar { top: env(safe-area-inset-top, 0px
 
 /* ---- KPI tiles ------------------------------------------------------- */
 [data-ui='chambers'] .acc-kpis { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
-[data-ui='chambers'] .acc-kpis--7 { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+[data-ui='chambers'] .acc-kpis--7 { grid-template-columns: repeat(auto-fit, minmax(134px, 1fr)); }
 [data-ui='chambers'] .acc-kpi {
   display: flex;
   flex-direction: column;

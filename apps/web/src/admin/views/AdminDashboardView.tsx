@@ -16,7 +16,7 @@ import { useFilterState } from '../analytics/useFilterState';
 import { isNotReady, useAnalyticsOverview, useCommandCenter } from '../analytics/queries';
 import { BarList, KpiSkeleton, KpiTile, LoadFailed, NotReady, Section } from '../analytics/parts';
 import { TrendCard } from '../analytics/TrendCard';
-import { ChannelTable } from '../analytics/tables';
+import { ChannelTable, type Unattributed } from '../analytics/tables';
 import { CallFigures, CallList } from '../analytics/CallList';
 import { MetaAdsCard } from '../analytics/MetaAdsCard';
 import { ChannelInsight } from '../analytics/Insight';
@@ -166,7 +166,7 @@ function Acquisition({ analytics, compare, range, command }: {
       )}
       <TrendCard series={d.series} />
       <ChannelInsight rows={d.channels} />
-      <ChannelTable rows={d.channels} compare={compare} range={range} limit={6} />
+      <ChannelTable rows={d.channels} compare={compare} range={range} limit={6} unattributed={(d as { unattributed?: Unattributed }).unattributed} />
       <div className="acc-grid-2">
         {(() => {
           const ads = d.channels.find((c) => c.channel === 'paid_social');

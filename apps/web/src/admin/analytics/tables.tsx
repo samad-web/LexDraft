@@ -8,17 +8,24 @@ const R = { textAlign: 'right' as const };
 const stamp = (from: string, to: string) => `${from}_to_${to}`;
 
 /** Channels: visitors → sign-ups → paid, with conversion and change vs the previous period. */
-export function ChannelTable({ rows, compare, full = false, range, limit }: {
+/** People counted in the KPIs whose source is not known (sign-ups before tracking, invited members…). */
+export interface Unattributed { signups: number; leads: number; demos: number; paid: number; revenueInr: number }
+
+export function ChannelTable({ rows, compare, full = false, range, limit, unattributed }: {
   rows: AnalyticsChannelRow[];
   compare: boolean;
   full?: boolean;
   range: { from: string; to: string };
   limit?: number;
+  unattributed?: Unattributed | null;
 }) {
   const sorted = [...rows].sort((a, b) => b.visitors - a.visitors || b.signups - a.signups);
-  const shown = limit ? sorted.slice(0, limit) : sorted;
-  const max = Math.max(0, ...rows.map((r) => r.visitors));
   const best = bestChannel(rows);
+  let shown = limit ? sorted.slice(0, limit) : sorted;
+  // The best-converting channel is the point of the table: never cut it off.
+  if (best && !shown.includes(best)) shown = [...shown.slice(0, Math.max(0, shown.length - 1)), best];
+  const max = Math.max(0, ...rows.map((r) => r.visitors));
+  const unknown = unattributed && (unattributed.signups || unattributed.leads || unattributed.paid) ? unattributed : null;
   return (
     <TableCard
       title="Where visitors came from"
@@ -29,6 +36,12 @@ export function ChannelTable({ rows, compare, full = false, range, limit }: {
         rows: sorted,
         toRow: (r) => [r.label || channelLabel(r.channel), r.visitors, r.previousVisitors ?? '', r.sessions, r.signups, r.previousSignups ?? '', r.leads, r.demos, r.paid, r.revenueInr, (r.conversionRate * 100).toFixed(1) + '%'],
       }}
+      footer={unknown ? (
+        <span className="acc-card-note">
+          <strong>Unknown source:</strong> {fmtNum(unknown.signups)} sign-ups, {fmtNum(unknown.leads)} leads, {fmtNum(unknown.paid)} paid
+          {unknown.revenueInr ? ` (${fmtInr(unknown.revenueInr)})` : ''} came in with no known channel (before tracking, or invited by a colleague). They count in the totals above.
+        </span>
+      ) : undefined}
     >
       {rows.length === 0 ? <div className="acc-empty">No visits in this period.</div> : (
         <table className="tbl acc-tbl">

@@ -145,6 +145,17 @@ describe('Traffic & sources', () => {
     expect(t).toContain('iPhone app');
   });
 
+  it('people with no known source show as an "Unknown source" line under the channels', () => {
+    const o = overviewFixture as typeof overviewFixture & { unattributed?: unknown };
+    o.unattributed = { signups: 6, leads: 5, demos: 0, paid: 0, revenueInr: 0 };
+    try {
+      expect(text(render(<TrafficView />, '/admin/traffic'))).toMatch(/Unknown source: 6 sign-ups, 5 leads, 0 paid/);
+    } finally {
+      delete o.unattributed;
+    }
+    expect(text(render(<TrafficView />, '/admin/traffic'))).not.toContain('Unknown source');
+  });
+
   it('404: tracking note instead of an error', () => {
     state.analytics = '404';
     expect(text(render(<TrafficView />, '/admin/traffic'))).toContain('Visitor tracking starts after the next update');

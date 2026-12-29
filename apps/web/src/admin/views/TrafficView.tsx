@@ -5,7 +5,7 @@ import { ChannelInsight } from '../analytics/Insight';
 import { MetaAdsCard } from '../analytics/MetaAdsCard';
 import { KpiSkeleton, KpiTile, LoadFailed, NotReady, Section } from '../analytics/parts';
 import { TrendCard } from '../analytics/TrendCard';
-import { BreakdownTable, ChannelTable, LandingPagesTable, SourcesTable } from '../analytics/tables';
+import { BreakdownTable, ChannelTable, LandingPagesTable, SourcesTable, type Unattributed } from '../analytics/tables';
 import { Funnel } from '../analytics/Funnel';
 import { deviceLabel, platformLabel } from '../analytics/channels';
 import { fmtNum, fmtPct } from '../analytics/format';
@@ -53,7 +53,7 @@ export function TrafficView() {
 
           <Section id="tr-ch" title="Channels" description="Each visit counted once, in the channel that brought it.">
             <ChannelInsight rows={d.channels} />
-            <ChannelTable rows={d.channels} compare={state.compare} range={range} full />
+            <ChannelTable rows={d.channels} compare={state.compare} range={range} full unattributed={(d as { unattributed?: Unattributed }).unattributed} />
             <MetaAdsCard
               meta={command.data?.metaAds ?? null}
               visitors={ads?.visitors ?? 0}

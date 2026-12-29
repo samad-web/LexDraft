@@ -117,7 +117,7 @@ export function TrendChart({ points, label, format = (n) => n.toLocaleString('en
                 <text className="acc-axis" x={m.l - 8} y={y(t)} dy="0.32em" textAnchor="end">{format(t)}</text>
               </g>
             ))}
-            {points.map((p, i) => (i % every === 0 || i === n - 1) && (n - 1 - i >= every / 2 || i === n - 1) ? (
+            {points.map((p, i) => (i % every === 0 || i === n - 1) && (i === n - 1 || n - 1 - i >= every) ? (
               <text key={p.date} className="acc-axis" x={x(i)} y={height - 6} textAnchor={i === 0 && n > 1 ? 'start' : i === n - 1 && n > 1 ? 'end' : 'middle'}>
                 {fmtDay(p.date)}
               </text>
