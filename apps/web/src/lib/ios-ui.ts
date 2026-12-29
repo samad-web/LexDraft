@@ -2,7 +2,7 @@
 // switch for every iOS-only code path: lib/native.ts puts `ios-app` on <html>
 // in the iPhone app (and, in dev builds only, for ?ios-preview=1), so CSS keys
 // on html.ios-app and TSX on isIOSUI(). The website and Android never get it.
-import { SystemBars, SystemBarsStyle } from '@capacitor/core';
+import { Capacitor, SystemBars, SystemBarsStyle } from '@capacitor/core';
 import { useUIStore } from '@/store/ui';
 
 /** True in the iPhone app (and the dev-only iOS preview). */
@@ -46,6 +46,16 @@ function editableFocused(): boolean {
   return !/^(button|checkbox|radio|range|color|file|submit|reset|image|hidden)$/i.test((el as HTMLInputElement).type);
 }
 
+/**
+ * Is the keyboard up? With the Keyboard plugin (iOS build >= 6) the WebView
+ * itself shrinks above the keyboard (resize "native"), so the visual and
+ * layout heights match and only the plugin's events can tell; older builds
+ * have no plugin and are measured instead.
+ */
+export function keyboardOpenNow(pluginActive: boolean, pluginOpen: boolean, layoutHeight: number, visualHeight: number, editable: boolean): boolean {
+  return pluginActive ? pluginOpen : isKeyboardOpen(layoutHeight, visualHeight, editable);
+}
+
 /** Status bar text: white on the dark theme, black on the light one. */
 export function statusBarStyleFor(theme: string | null): SystemBarsStyle {
   return theme === 'dark' ? SystemBarsStyle.Dark : SystemBarsStyle.Light;
@@ -64,8 +74,13 @@ export function initIosChrome(): void {
   if (vv) {
     let lastTop = '';
     let lastHeight = '';
+    // Keyboard plugin (capacitor.config "Keyboard"): the WebView resizes above
+    // the keyboard and the web-style ^ v Done bar is hidden. It announces the
+    // keyboard with window events; builds without it never fire them.
+    const pluginActive = Capacitor.isPluginAvailable('Keyboard');
+    let pluginOpen = false;
     const track = () => {
-      const open = isKeyboardOpen(window.innerHeight, vv.height, editableFocused());
+      const open = keyboardOpenNow(pluginActive, pluginOpen, window.innerHeight, vv.height, editableFocused());
       root.classList.toggle('kb-open', open);
       // The visible area above the keyboard, so a sheet can sit inside it
       // (ios-app.css, html.ios-app.kb-open .modal-overlay).
@@ -78,6 +93,16 @@ export function initIosChrome(): void {
     };
     vv.addEventListener('resize', track);
     vv.addEventListener('scroll', track);
+    if (pluginActive) {
+      window.addEventListener('keyboardWillShow', () => { pluginOpen = true; track(); });
+      window.addEventListener('keyboardWillHide', () => { pluginOpen = false; track(); });
+      // After the WebView has shrunk, bring the field being typed in back into view.
+      window.addEventListener('keyboardDidShow', () => {
+        track();
+        const el = document.activeElement as HTMLElement | null;
+        if (el && editableFocused()) el.scrollIntoView?.({ block: 'nearest' });
+      });
+    }
     document.addEventListener('focusin', () => setTimeout(track, 350));
     document.addEventListener('focusout', () => setTimeout(track, 50));
   }

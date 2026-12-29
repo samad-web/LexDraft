@@ -149,6 +149,13 @@ html.ios-app.kb-open .modal-overlay {
 html.ios-app.kb-open .modal-shell {
   max-height: calc(var(--vv-height, 100vh) - var(--safe-top) - 8px);
 }
+/* Keyboard up: the sheet is short, so its Save / Cancel row scrolls with the
+   form instead of staying pinned over the field being typed in. */
+html.ios-app.kb-open .modal-footer {
+  position: static;
+  margin-bottom: 0;
+  padding-bottom: 0;
+}
 /* Wider than a phone (landscape, iPad) the overlay keeps its 16px padding. */
 @media (min-width: 641px) {
   html.ios-app.kb-open .modal-shell {
