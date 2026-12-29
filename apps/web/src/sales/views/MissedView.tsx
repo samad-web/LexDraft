@@ -26,7 +26,7 @@ export function MissedLists({ missed, me }: { missed: SalesMissed; me: SalesMe |
           <ul className="sl-list">
             {missed.noOutcome.map((m) => (
               <li key={m.id} className="sl-card">
-                <Link to={`/sales/leads/${m.leadId}`} className="sl-row-title">{m.leadName}</Link>
+                <Link to={`/sales/leads/${m.leadId}`} className="sl-row-title sl-tap-link">{m.leadName}</Link>
                 <div className="sl-row-sub">{modeLabel(me, m.mode)} · {fmtWhen(m.startsAt)} · {m.assignedToName ?? 'Unassigned'}</div>
               </li>
             ))}
@@ -41,7 +41,7 @@ export function MissedLists({ missed, me }: { missed: SalesMissed; me: SalesMe |
               <li key={t.id} className="sl-card">
                 <div className="sl-row-title">{t.title}</div>
                 <div className="sl-row-sub">
-                  {t.leadId ? <Link to={`/sales/leads/${t.leadId}`}>{t.leadName ?? 'Lead'}</Link> : t.leadName} · due {fmtWhen(t.dueAt)}
+                  {t.leadId ? <Link to={`/sales/leads/${t.leadId}`} className="sl-tap-link">{t.leadName ?? 'Lead'}</Link> : t.leadName} · due {fmtWhen(t.dueAt)}
                   {' · '}{me?.team.find((p) => p.id === t.assignedToId)?.name ?? 'Unassigned'}
                 </div>
               </li>
@@ -55,7 +55,7 @@ export function MissedLists({ missed, me }: { missed: SalesMissed; me: SalesMe |
           <ul className="sl-list">
             {noCheckIn.map((m) => (
               <li key={m.id} className="sl-card">
-                <Link to={`/sales/leads/${m.leadId}`} className="sl-row-title">{m.leadName}</Link>
+                <Link to={`/sales/leads/${m.leadId}`} className="sl-row-title sl-tap-link">{m.leadName}</Link>
                 <div className="sl-row-sub">
                   {fmtWhen(m.startsAt)} · {m.assignedToName ?? 'Unassigned'}{m.leadCity ? ` · ${m.leadCity}` : ''}
                   {' · '}{m.status === 'HELD' ? 'Form says held' : 'No form yet'}

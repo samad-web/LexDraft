@@ -141,10 +141,28 @@ export async function addTimeOff(v: Viewer, userId: string, input: SalesTimeOffI
   const problem = timeOffProblem(range, istDate(now));
   if (problem) throw new BadRequestError(problem, { code: 'bad_time_off' });
   const sql = sqlOrThrow();
-  const [row] = await sql<TimeOffRow[]>`
-    insert into sales_time_off (user_id, starts_on, ends_on, note, created_by_id)
-    values (${userId}::uuid, ${range.startsOn}::date, ${range.endsOn}::date, ${input.note?.trim() || null}, ${v.id}::uuid)
-    returning id, user_id, ${person.name}::text as user_name, starts_on::text as starts_on, ends_on::text as ends_on, note, created_at`;
+  const row = await sql.begin(async (txx) => {
+    const tx = txx as unknown as Sql;
+    // One add at a time per person, so two quick taps can't both pass the overlap check.
+    await tx`select pg_advisory_xact_lock(hashtext(${`sales_team:time_off:${userId}`}))`;
+    const [clash] = await tx<{ starts_on: string; ends_on: string }[]>`
+      select starts_on::text as starts_on, ends_on::text as ends_on from sales_time_off
+      where user_id = ${userId}::uuid and cancelled_at is null
+        and starts_on <= ${range.endsOn}::date and ends_on >= ${range.startsOn}::date
+      order by starts_on limit 1`;
+    if (clash) {
+      const both: DayRange = {
+        startsOn: clash.starts_on > range.startsOn ? clash.starts_on : range.startsOn,
+        endsOn: clash.ends_on < range.endsOn ? clash.ends_on : range.endsOn,
+      };
+      throw new HttpError(409, `${person.name} already has time off on ${dayRangeLabel(both)}`, { code: 'time_off_overlap' });
+    }
+    const [r] = await tx<TimeOffRow[]>`
+      insert into sales_time_off (user_id, starts_on, ends_on, note, created_by_id)
+      values (${userId}::uuid, ${range.startsOn}::date, ${range.endsOn}::date, ${input.note?.trim() || null}, ${v.id}::uuid)
+      returning id, user_id, ${person.name}::text as user_name, starts_on::text as starts_on, ends_on::text as ends_on, note, created_at`;
+    return r;
+  });
   const [{ n } = { n: 0 }] = await sql<{ n: number }[]>`
     select count(*)::int as n from crm_meetings
     where assigned_to_id = ${userId}::uuid and status = 'SCHEDULED'

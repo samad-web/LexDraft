@@ -7,7 +7,9 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { SalesAvailability, SalesCalendar } from '@lexdraft/types';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import type { SalesAvailability, SalesCalendar, SalesMissed } from '@lexdraft/types';
 import { me, meeting } from '../../__tests__/fixtures';
 
 const h = vi.hoisted(() => ({
@@ -32,18 +34,20 @@ vi.mock('@/components/Modal', () => ({
   ),
 }));
 
-import { salesTeamKeys } from '../../api';
+import { errorText, salesTeamKeys } from '../../api';
 import { newLeadBody } from '../../components/AddLeadSheet';
 import { AwayNotice, MeetingSheet, repAwayMessage, saveMeeting, type MeetingDraft } from '../../components/MeetingSheet';
 import { dealGone, stillMine } from '../../components/AssignmentPopup';
 import { handleSalesEvent } from '../../stream';
 import { calendarKeys } from '../api';
 import {
-  AvailabilityEditor, TimeOffForm, hoursBody, hoursDraftProblem, rangeLabel, statusLine, timeOffDraftProblem, type HoursDraft,
+  AvailabilityEditor, TimeOffForm, TimeOffRow, hoursBody, hoursDraftProblem, rangeLabel, statusLine, timeOffDraftProblem, timeOffOverlap, type HoursDraft,
 } from '../AvailabilityEditor';
-import { CalendarBody, MeetingDetailSheet, WeekStrip } from '../CalendarView';
+import { CalendarBody, MeetingDetailSheet, MeetingPickSheet, WeekGrid, WeekStrip } from '../CalendarView';
+import { MeetingList } from '../../views/MeetingsView';
+import { MissedLists } from '../../views/MissedView';
 import { LeadLanguageSelect } from '../LanguageSelect';
-import { addDays, colourOf, gridHours, mondayOf, offBanner, placeWeek, weekLabel, weekStrip } from '../week';
+import { addDays, blockLines, colourOf, gridHours, MAX_LANES, mondayOf, offBanner, placeWeek, weekLabel, weekStrip } from '../week';
 
 const client = (seed: Array<[readonly unknown[], unknown]> = []) => {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -302,5 +306,106 @@ describe('stale Accept pop-up', () => {
     const qc = client([[salesTeamKeys.notifications, []]]);
     handleSalesEvent(qc, { type: 'lead.updated', leadId: 'l1' }, { onAlert: () => undefined });
     expect(qc.getQueryState(salesTeamKeys.notifications)?.isInvalidated).toBe(true);
+  });
+});
+
+describe('last polish: busy days, time off twice, cancel asks first, deal links', () => {
+  // Seven meetings on Wed 30 Dec from 1:00 am IST, each starting 5 minutes after the last (all overlap).
+  const busy = Array.from({ length: 7 }, (_, i) => meeting({
+    id: `b${i}`, leadId: `l${i}`, leadName: `Advocate Busy ${i}`, durationMin: 30,
+    startsAt: new Date(Date.parse('2026-12-29T19:30:00Z') + i * 5 * 60_000).toISOString(),
+    assignedToId: 'u-rep', assignedToName: 'Priya',
+  }));
+
+  it('at most 3 side by side: two lanes of meetings and a "+N more" chip with the rest, at their time', () => {
+    const range = gridHours(busy);
+    const placed = placeWeek(busy, '2026-12-28', range);
+    expect(placed.every((p) => p.lanes <= MAX_LANES && p.lane < MAX_LANES)).toBe(true);
+    const blocks = placed.filter((p) => !p.more);
+    const chips = placed.filter((p) => p.more);
+    expect(blocks.map((p) => [p.meeting.id, p.lane])).toEqual([['b0', 0], ['b1', 1]]);
+    expect(chips).toHaveLength(1);
+    expect(chips[0]).toMatchObject({ col: 2, lane: 2, lanes: 3 });
+    expect(chips[0]!.more!.map((m) => m.id)).toEqual(['b2', 'b3', 'b4', 'b5', 'b6']);
+    // The chip starts at the first hidden meeting and stays inside the grid.
+    expect(chips[0]!.top).toBeCloseTo(placed.find((p) => p.meeting.id === 'b0')!.top + (10 / (range.end - range.start)) * 100);
+    expect(chips[0]!.top + chips[0]!.height).toBeLessThanOrEqual(100);
+    // Exactly three at once: three lanes, no chip.
+    const three = placeWeek(busy.slice(0, 3), '2026-12-28', gridHours(busy.slice(0, 3)));
+    expect(three.map((p) => [p.lane, p.lanes, !!p.more])).toEqual([[0, 3, false], [1, 3, false], [2, 3, false]]);
+  });
+
+  it('the grid draws the chip; narrow blocks show the name first; short blocks keep to two lines', () => {
+    const cal: SalesCalendar = { from: '2026-12-28', to: '2027-01-03', meetings: busy, timeOff: [], people };
+    const html = render(<WeekGrid cal={cal} meetings={busy} me={me('manager', { id: 'u-mgr' })} monday="2026-12-28" who="all" now={NOW} />);
+    expect(html).toContain('>+5 more</button>');
+    expect(html).toMatch(/class="sl-cal-more"[^>]*aria-label="5 more meetings from 1:10 am: Advocate Busy 2, Advocate Busy 3/);
+    expect(html.match(/class="sl-cal-block"/g)).toHaveLength(2);
+    expect(html).toMatch(/data-narrow="true"[^>]*><span class="sl-cal-block-name">Advocate Busy 0<\/span><span class="sl-cal-block-time">1:00 am<\/span>/);
+    expect(html).toContain('title="Wed 30 Dec, 1:00 am, 30 min · Advocate Busy 0');
+    expect(html).not.toContain('sl-cal-block-meta');
+    // One wide block: time first; a 45-minute block has room for two lines, a 90-minute one for three.
+    const late = meeting({ id: 'late', startsAt: '2026-12-29T14:26:00Z', durationMin: 45 }); // Tue 7:56 pm
+    const long = meeting({ id: 'long', startsAt: '2026-12-31T05:30:00Z', durationMin: 90 });
+    const one = render(<WeekGrid cal={{ ...cal, meetings: [late, long] }} meetings={[late, long]} me={me('manager', { id: 'u-mgr' })} monday="2026-12-28" who="all" now={NOW} />);
+    expect(one).toMatch(/data-short="true"[^>]*><span class="sl-cal-block-time">7:56 pm<\/span><span class="sl-cal-block-name">Advocate Ramesh<\/span><\/button>/);
+    expect(one.match(/sl-cal-block-meta/g)).toHaveLength(1);
+    expect(blockLines({ meeting: late, lanes: 1 })).toBe(2);
+    expect(blockLines({ meeting: long, lanes: 1 })).toBe(3);
+    expect(blockLines({ meeting: long, lanes: 3 })).toBe(2);
+    // Lines never shrink inside a block (a squeezed line clips its text).
+    const css = readFileSync(resolve(__dirname, '../../sales-team.css'), 'utf8');
+    expect(css).toMatch(/\.sl-cal-block > span \{[^}]*flex: none/);
+  });
+
+  it('"+N more" opens a sheet listing those meetings', () => {
+    const html = render(<MeetingPickSheet meetings={busy.slice(2)} me={me('manager', { id: 'u-mgr' })} people={people} onPick={() => undefined} onClose={() => undefined} />);
+    expect(html).toContain('5 meetings at the same time');
+    for (const m of busy.slice(2)) expect(html).toContain(m.leadName);
+    expect(html.match(/class="sl-cal-pick-row"/g)).toHaveLength(5);
+  });
+
+  it('time off twice for the same day is refused in the form, and the server 409 reads the same', () => {
+    const taken = [{ id: 't1', userId: 'u-rep', userName: 'Priya', startsOn: '2026-12-31', endsOn: '2026-12-31', note: null, createdAt: '2026-12-20T00:00:00Z' }];
+    expect(timeOffOverlap({ startsOn: '2026-12-31', endsOn: '', note: '' }, 'Priya', taken)).toBe('Priya already has time off on 31 Dec');
+    expect(timeOffOverlap({ startsOn: '2026-12-30', endsOn: '2027-01-02', note: '' }, 'Priya', taken)).toBe('Priya already has time off on 31 Dec');
+    expect(timeOffOverlap({ startsOn: '2027-01-01', endsOn: '', note: '' }, 'Priya', taken)).toBeNull();
+    expect(errorText({ response: { status: 409, data: { code: 'time_off_overlap', error: 'Priya already has time off on 31 Dec' } } }, 'x'))
+      .toBe('Priya already has time off on 31 Dec');
+    // The editor hands the person's name and time off to the form.
+    const src = readFileSync(resolve(__dirname, '../AvailabilityEditor.tsx'), 'utf8');
+    expect(src).toContain('<TimeOffForm userId={a.userId} name={a.name} timeOff={a.timeOff}');
+    expect(render(<TimeOffForm userId="u-rep" name="Priya" timeOff={taken} onDone={() => undefined} />)).toContain('Add time off');
+  });
+
+  it('"Cancel time off" asks first, in the row: Yes / No', () => {
+    const t = { id: 't1', userId: 'u-rep', userName: 'Priya', startsOn: '2026-12-31', endsOn: '2026-12-31', note: null, createdAt: '2026-12-20T00:00:00Z' };
+    const noop = () => undefined;
+    const idle = render(<ul><TimeOffRow t={t} canEdit asking={false} pending={false} onAsk={noop} onYes={noop} onNo={noop} /></ul>);
+    expect(idle).toContain('>Cancel time off</button>');
+    expect(idle).not.toContain('>Yes</button>');
+    const asking = render(<ul><TimeOffRow t={t} canEdit asking pending={false} onAsk={noop} onYes={noop} onNo={noop} /></ul>);
+    expect(asking).toContain('Cancel time off for 31 Dec?');
+    expect(asking).toContain('>Yes</button>');
+    expect(asking).toContain('>No</button>');
+    expect(asking).not.toContain('>Cancel time off</button>');
+    expect(render(<ul><TimeOffRow t={t} canEdit asking pending onAsk={noop} onYes={noop} onNo={noop} /></ul>)).toContain('Cancelling…');
+    expect(readFileSync(resolve(__dirname, '../AvailabilityEditor.tsx'), 'utf8')).not.toContain('window.confirm');
+  });
+
+  it('deal-name links on calendar cards and the Missed list have a 44 px tap area', () => {
+    const cards = render(<MeetingList meetings={[meeting()]} me={me('rep')} onOutcome={() => undefined} />);
+    expect(cards).toMatch(/<a class="sl-tap-link" href="\/sales\/leads\/l1"/);
+    const missed: SalesMissed = {
+      notAccepted: [], unanswered: [], unassigned: [],
+      noOutcome: [meeting({ id: 'm1' })],
+      overdueTasks: [{ id: 'k1', title: 'Call back', leadId: 'l2', leadName: 'Advocate Lakshmi', dueAt: '2026-12-29T05:30:00Z', assignedToId: 'u-rep' } as SalesMissed['overdueTasks'][number]],
+      noCheckIn: [meeting({ id: 'm9', leadId: 'l9' })],
+    };
+    const html = render(<MissedLists missed={missed} me={me('manager')} />);
+    expect(html.match(/class="[^"]*sl-tap-link[^"]*"/g)).toHaveLength(3);
+    const css = readFileSync(resolve(__dirname, '../../sales-team.css'), 'utf8');
+    // 13 px above and below a ~19 px line: at least 44 px, and nothing moves.
+    expect(css).toMatch(/\.sl-tap-link \{ position: relative; padding-block: 13px; \}/);
   });
 });

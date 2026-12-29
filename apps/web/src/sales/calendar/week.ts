@@ -90,6 +90,9 @@ export function gridHours(meetings: SalesMeeting[], hours?: SalesWorkHours | nul
 /** A block is never shorter than this many minutes (time + name must fit); the CSS min-height matches. */
 export const MIN_BLOCK_MIN = 50;
 
+/** At most this many meetings side by side in a day column; the rest go behind a "+N more" chip. */
+export const MAX_LANES = 3;
+
 export interface Placed {
   meeting: SalesMeeting;
   /** 0 = Monday ... 6 = Sunday. */
@@ -97,22 +100,69 @@ export interface Placed {
   /** Percent of the column height. */
   top: number;
   height: number;
-  /** Side by side when meetings overlap: lane of lanes. */
+  /** Side by side when meetings overlap: lane of lanes (never more than MAX_LANES). */
   lane: number;
   lanes: number;
+  /** A "+N more" chip in place of a block: the meetings it stands for (meeting is the first). */
+  more?: SalesMeeting[];
 }
 
-/** Where each meeting of the week goes in the grid. Overlapping meetings share the width. */
+/**
+ * Lines a block has room for at 52 px an hour (the CSS --sl-cal-hour): time and
+ * name always; the third (how, who) only from 70 minutes and in at most 2 lanes.
+ */
+export const blockLines = (p: Pick<Placed, 'meeting' | 'lanes'>): 2 | 3 => (p.meeting.durationMin >= 70 && p.lanes <= 2 ? 3 : 2);
+
+interface Slot { m: SalesMeeting; s: number; e: number; lane: number }
+
+/**
+ * Where each meeting of the week goes in the grid. Overlapping meetings share
+ * the width, up to MAX_LANES. When more overlap than that, the first two lanes
+ * keep their meetings and the third shows one "+N more" chip per run of the
+ * meetings that did not fit, at their time.
+ */
 export function placeWeek(meetings: SalesMeeting[], monday: string, range: { start: number; end: number }): Placed[] {
   const span = range.end - range.start;
   const out: Placed[] = [];
+  const pct = (s: number, e: number) => ({
+    top: Math.max(0, ((s - range.start) / span) * 100),
+    height: Math.max((Math.min(e, range.end) - Math.max(s, range.start)) / span * 100, 2),
+  });
+  const block = (x: Slot, col: number, lane: number, lanes: number) => out.push({ meeting: x.m, col, ...pct(x.s, x.e), lane, lanes });
   for (let col = 0; col < 7; col++) {
     const day = meetingsOn(meetings, addDays(monday, col));
     // Clusters of meetings that overlap one another; each gets lanes.
-    let cluster: Placed[] = [];
+    let cluster: Slot[] = [];
     let clusterEnd = -1;
     const laneEnds: number[] = [];
-    const close = () => { for (const p of cluster) p.lanes = laneEnds.length; cluster = []; laneEnds.length = 0; };
+    const close = () => {
+      const lanes = laneEnds.length;
+      if (lanes <= MAX_LANES) {
+        for (const x of cluster) block(x, col, x.lane, lanes);
+      } else {
+        const last = MAX_LANES - 1;
+        const over: Slot[] = [];
+        for (const x of cluster) (x.lane < last ? block(x, col, x.lane, MAX_LANES) : over.push(x));
+        // Runs of the meetings that did not fit (in start order): one chip each; a run of one is just a block.
+        let run: Slot[] = [];
+        let runEnd = -1;
+        const flush = () => {
+          if (run.length === 1) block(run[0]!, col, last, MAX_LANES);
+          else if (run.length > 1) {
+            out.push({ meeting: run[0]!.m, col, ...pct(run[0]!.s, runEnd), lane: last, lanes: MAX_LANES, more: run.map((x) => x.m) });
+          }
+          run = [];
+        };
+        for (const x of over) {
+          if (run.length && x.s >= runEnd) flush();
+          run.push(x);
+          runEnd = run.length === 1 ? x.e : Math.max(runEnd, x.e);
+        }
+        flush();
+      }
+      cluster = [];
+      laneEnds.length = 0;
+    };
     for (const m of day) {
       const s = istMinutes(m.startsAt);
       // Blocks are drawn at least MIN_BLOCK_MIN tall, so lanes use that too (no drawn overlap).
@@ -120,14 +170,7 @@ export function placeWeek(meetings: SalesMeeting[], monday: string, range: { sta
       if (cluster.length && s >= clusterEnd) close();
       let lane = laneEnds.findIndex((end) => end <= s);
       if (lane < 0) { lane = laneEnds.length; laneEnds.push(e); } else laneEnds[lane] = e;
-      const p: Placed = {
-        meeting: m, col,
-        top: Math.max(0, ((s - range.start) / span) * 100),
-        height: Math.max((Math.min(e, range.end) - Math.max(s, range.start)) / span * 100, 2),
-        lane, lanes: 1,
-      };
-      cluster.push(p);
-      out.push(p);
+      cluster.push({ m, s, e, lane });
       clusterEnd = Math.max(clusterEnd, e);
     }
     close();
