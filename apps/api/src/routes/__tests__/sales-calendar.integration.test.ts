@@ -208,6 +208,34 @@ describe('checks', () => {
   });
 });
 
+describe('time off twice for the same day (409 time_off_overlap)', () => {
+  it('refuses a range that overlaps time off already there; a cancelled one or another person does not count', async () => {
+    const rep = await staff('Priya Twice', 'rep');
+    const other = await staff('Ravi Other', 'rep');
+    const post = (as: string, who: string, startsOn: string, endsOn: string) =>
+      api<SalesTimeOff & { error: string; code: string }>(as, 'POST', `/availability/${who}/time-off`, { startsOn, endsOn });
+    const first = await post(rep, rep, TUE, TUE);
+    expect(first.status).toBe(201);
+    const again = await post(rep, rep, TUE, TUE);
+    expect(again.status).toBe(409);
+    expect(again.body.code).toBe('time_off_overlap');
+    expect(again.body.error).toMatch(/^Priya Twice already has time off on \d+ \w{3}$/);
+    // A longer range that covers it names only the day that clashes; a manager is refused the same way.
+    const wider = await post(manager, rep, MON, WED);
+    expect(wider.status).toBe(409);
+    expect(wider.body.error).toBe(again.body.error);
+    // Next to it is fine; another person on the same day is fine.
+    expect((await post(rep, rep, WED, WED)).status).toBe(201);
+    expect((await post(other, other, TUE, TUE)).status).toBe(201);
+    // Once cancelled, the day can be added again.
+    expect((await api(rep, 'POST', `/time-off/${first.body.id}/cancel`)).status).toBe(204);
+    expect((await post(rep, rep, TUE, TUE)).status).toBe(201);
+    const rows = await sql()<{ n: number }[]>`
+      select count(*)::int as n from sales_time_off where user_id = ${rep}::uuid and cancelled_at is null`;
+    expect(rows[0]!.n).toBe(2);
+  });
+});
+
 describe('time off with meetings booked', () => {
   it('is saved (201) and the managers get a time_off alert to move them', async () => {
     const rep = await staff('Priya Busy', 'rep');
