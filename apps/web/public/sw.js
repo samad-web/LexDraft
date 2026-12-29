@@ -111,7 +111,8 @@ self.addEventListener('fetch', (event) => {
 self.addEventListener('push', (event) => {
   let data = {};
   try { data = event.data ? event.data.json() : {}; } catch (_) { data = { title: 'DifAi', body: event.data ? event.data.text() : '' }; }
-  const url = typeof data.url === 'string' && data.url.startsWith('/app/') ? data.url : '/app/dashboard';
+  // /app/* pages, and the sales dashboard (/sales, sales-team.md).
+  const url = typeof data.url === 'string' && !data.url.includes('//') && /^\/(app\/|sales(\/|\?|$))/.test(data.url) ? data.url : '/app/dashboard';
   event.waitUntil(self.registration.showNotification(data.title || 'DifAi', {
     body: data.body || '',
     icon: '/apple-touch-icon.png',
