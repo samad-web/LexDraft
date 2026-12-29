@@ -46,6 +46,9 @@ export interface SalesStaffMember {
   pendingAccept: number;
   /** Meetings today (IST) still SCHEDULED. */
   meetingsToday: number;
+  /** Only on POST /staff and POST /staff/:id/invite: whether the invite email went.
+   *  link is set only when it did not (no SMTP), so the owner can share it another way. */
+  invite?: { emailed: boolean; link: string | null };
 }
 
 /** Anyone a lead or meeting can be given to: staff (not removed) + superadmins. */
@@ -353,6 +356,8 @@ export interface SalesStaffRemoval {
   meetingsMoved: number;
   /** The manager it went to, or null (Unassigned). */
   movedToId: string | null;
+  /** Only on GET /staff/:id/removal (the preview for the confirm dialog). */
+  movedToName?: string | null;
 }
 
 // ---- sign-in -------------------------------------------------------------

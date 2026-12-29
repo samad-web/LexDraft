@@ -10,6 +10,7 @@ import { ForbiddenError } from '../lib/errors';
 import { strongPassword } from '../lib/password';
 import { normalizePhone, phoneOtpService } from '../services/phone-otp.service';
 import { cleanCameFrom } from '../lib/came-from';
+import { setPasswordFromInvite } from '../services/sales-team/staff.service';
 
 /** IP + user agent stored with the sign-up consent record. */
 const consentMeta = (req: Request) => ({
@@ -183,6 +184,21 @@ authRouter.post('/sales/sign-in', signInLimiter, async (req, res, next) => {
   try {
     const body = SalesSignIn.parse(req.body);
     res.json(await authService.salesSignIn(body.email, body.password));
+  } catch (err) {
+    next(err);
+  }
+});
+
+// Sales staff set their password from the invite link (one use, 48 hours).
+// Forgot password later: POST /password/forgot + /password/reset (email code).
+const SalesSetPassword = z.object({
+  token: z.string().min(20).max(2000),
+  password: strongPassword,
+}).strict();
+authRouter.post('/sales/set-password', signInLimiter, async (req, res, next) => {
+  try {
+    const body = SalesSetPassword.parse(req.body);
+    res.json(await setPasswordFromInvite(body.token, body.password));
   } catch (err) {
     next(err);
   }

@@ -1001,6 +1001,8 @@ export const authService = {
     const userId = await phoneOtpService.verifyReset({ challengeId: input.challengeId, code: input.code });
     const hash = await bcrypt.hash(input.password, 10);
     await sql`update users set password_hash = ${hash} where id = ${userId}::uuid`;
+    // Sales staff (sales-team.md): a password is set now, and an unused invite link stops working.
+    await sql`update sales_staff set password_set_at = coalesce(password_set_at, now()), invite_nonce = null where user_id = ${userId}::uuid`;
     return { ok: true as const };
   },
 

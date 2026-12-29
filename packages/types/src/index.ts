@@ -1567,6 +1567,8 @@ export type AuditAction =
   | 'sales.template.create' | 'sales.template.update' | 'sales.template.delete' | 'sales.template.test' | 'sales.template.submit'
   | 'sales.flow.create' | 'sales.flow.update' | 'sales.flow.delete' | 'sales.flow.start' | 'sales.flow.stop'
   | 'sales.settings.update'
+  // Sales team staff (sales-team.md).
+  | 'sales.staff.create' | 'sales.staff.update' | 'sales.staff.invite' | 'sales.staff.pause' | 'sales.staff.resume' | 'sales.staff.remove'
   | 'platform.land_records.set'
   | 'user.credit_cap.set'
   | 'firm.ai.resumed'
