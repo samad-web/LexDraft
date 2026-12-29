@@ -126,7 +126,7 @@ export const sourceLabel = (s: string) => LABELS[s] ?? s;
 export const accountLabel = (a: string | null) => (a ? LABELS[a] ?? a : 'Not set');
 
 export const MESSAGE_STATUS_LABEL: Record<string, string> = {
-  QUEUED: 'Sending', SENT: 'Sent', DELIVERED: 'Delivered', READ: 'Read', FAILED: 'Failed',
+  QUEUED: 'Sending', SENT: 'Sent', DELIVERED: 'Delivered', READ: 'Read', FAILED: 'Not delivered',
   SIMULATED: 'Not sent (test mode)', RECEIVED: 'Received',
 };
 export const RUN_STATUS_LABEL: Record<string, string> = {

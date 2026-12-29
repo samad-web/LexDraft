@@ -60,7 +60,8 @@ export function FlowTestDialog({ flow, onClose }: { flow: WaFlow; onClose: () =>
   const done = !!run && ENDED.has(run.status);
   const steps = useQuery({
     queryKey: salesKeys.runSteps(started?.runId ?? ''), queryFn: () => salesApi.runSteps(started!.runId), enabled: !!started,
-    refetchInterval: done ? false : 3000,
+    // Keeps polling while open: the delivery check adds "not delivered" lines after the run ends.
+    refetchInterval: done ? 5000 : 3000,
   });
 
   function facts(): FlowTestFacts {

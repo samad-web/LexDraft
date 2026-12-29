@@ -70,6 +70,7 @@ async function main() {
     console.log(`Lead ${r.leadCode}${r.leadCreated ? ' (new test lead)' : ''} · run ${r.runId}`);
     for (const s of r.steps) console.log(`  ${s.type.padEnd(10)} ${s.outcome}${s.detail && !s.detail.startsWith('{') ? ` · ${s.detail.slice(0, 160)}` : ''}`);
     console.log(`Result: ${r.status}${r.reason ? ` (${r.reason})` : ''} · ${r.sent} WhatsApp message${r.sent === 1 ? '' : 's'} sent`);
+    if (r.delivery) console.log(`WhatsApp says: ${r.delivery.delivered + r.delivery.read} delivered (${r.delivery.read} read), ${r.delivery.failed} not delivered, ${r.delivery.unknown} unknown; ${r.delivery.checked - r.delivery.delivered - r.delivery.read - r.delivery.failed - r.delivery.unknown} still on the way`);
     if (r.status === 'FAILED') code = 1;
   } catch (err) {
     console.error(err instanceof Error ? err.message : String(err));

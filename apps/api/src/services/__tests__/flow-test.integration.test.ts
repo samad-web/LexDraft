@@ -18,6 +18,7 @@ vi.mock('../whatsapp.service', () => ({
     sendSales: async (phone: string, msg: { type: string; body?: string }) => { wa.calls.push({ phone, msg }); return { id: `wasi-${wa.calls.length}`, wamid: `wamid.t.${wa.calls.length}.${Math.random()}` }; },
     listTemplates: async () => [],
     setConsent: async (phone: string, status: string) => { wa.consent.push({ phone, status }); },
+    messageStatus: async () => ({ status: 'delivered', metaErrorCode: null }),
   },
 }));
 vi.mock('../email.service', () => ({ emailService: { send: async () => true } }));
@@ -90,9 +91,11 @@ describe('flow test: the whole flow now', () => {
       [msg('m1', 'ft_tip', 'evening'), wait('w', 2 * 1440), msg('m2', 'ft_two', 'evening'), { id: 'r', type: 'wait_reply', data: { options: ['Yes'], timeoutMinutes: 4320 } }, msg('m3', 'ft_utl', 'utility'), { id: 'end', type: 'end', data: {} }],
       [['r', 'm3', 'timeout']], ['r'],
     );
-    const r = await runFlowTest(f.id, { phone: l.phone, replyWaitSeconds: 0, gapSeconds: 1 }, ACTOR);
+    const r = await runFlowTest(f.id, { phone: l.phone, replyWaitSeconds: 0, gapSeconds: 1, deliveryWaitSeconds: 1 }, ACTOR);
     expect(r.status).toBe('COMPLETED');
-    expect(await outKeys(l.id)).toEqual(['ft_tip:SENT', 'ft_two:SENT', 'ft_utl:SENT']);
+    // The delivery check at the end asked WhatsApp: all three delivered.
+    expect(await outKeys(l.id)).toEqual(['ft_tip:DELIVERED', 'ft_two:DELIVERED', 'ft_utl:DELIVERED']);
+    expect(r.delivery).toMatchObject({ checked: 3, delivered: 3, failed: 0 });
     expect(r.sent).toBe(3);
     const outcomes = r.steps.map((s) => s.outcome);
     expect(outcomes).toContain('test: wait skipped');
@@ -109,7 +112,7 @@ describe('flow test: the whole flow now', () => {
       [{ id: 'c', type: 'condition', data: { conditions: [{ field: 'accountType', op: 'eq', value: 'chambers' }] } }, msg('solo', 'ft_tip'), msg('ch', 'ft_chambers')],
       [['c', 'ch', 'yes'], ['c', 'solo', 'no']], ['c', 'solo'],
     );
-    await runFlowTest(f.id, { phone: l.phone, facts: { accountType: 'chambers' }, gapSeconds: 1 }, ACTOR);
+    await runFlowTest(f.id, { phone: l.phone, facts: { accountType: 'chambers' }, gapSeconds: 1, deliveryWaitSeconds: 0 }, ACTOR);
     expect(await outKeys(l.id)).toEqual(['ft_chambers:SENT']);
   }, 30_000);
 
@@ -121,7 +124,7 @@ describe('flow test: the whole flow now', () => {
       [['r', 'kept', 'opt:0'], ['r', 'none', 'timeout']], ['r', 'kept'],
     );
     const { graph, ...b } = await beginFlowTest(f.id, { phone: l.phone }, ACTOR);
-    const driving = driveFlowTest(b.runId, graph, { phone: l.phone, replyWaitSeconds: 30, gapSeconds: 1 });
+    const driving = driveFlowTest(b.runId, graph, { phone: l.phone, replyWaitSeconds: 30, gapSeconds: 1, deliveryWaitSeconds: 0 });
     const until = Date.now() + 10_000;
     while (Date.now() < until) {
       const [s] = await sql()<{ status: string }[]>`select status from wa_flow_runs where id = ${b.runId}::uuid`;
@@ -152,7 +155,7 @@ describe('flow test: the whole flow now', () => {
     // The worker continued the other lead's run only.
     expect(await outKeys(other.id)).toEqual(['ft_tip:SENT']);
     expect(await outKeys(l.id)).toEqual([]);
-    await driveFlowTest(b.runId, graph, { phone: l.phone, gapSeconds: 1 });
+    await driveFlowTest(b.runId, graph, { phone: l.phone, gapSeconds: 1, deliveryWaitSeconds: 0 });
     expect(await outKeys(l.id)).toEqual(['ft_tip:SENT']);
   }, 30_000);
 });

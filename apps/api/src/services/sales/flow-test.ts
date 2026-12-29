@@ -28,6 +28,7 @@ import { normalizePhone } from '../phone-otp.service';
 import { advance, stopRun, stopStagesOf } from './flows.engine';
 import { addActivity, findLead, sqlOrThrow, type LeadRow } from './leads.repo';
 import { grantWhatsappConsent, readSettings, type Vars } from './messaging';
+import { checkDeliveries, type DeliveryCheck } from './delivery';
 
 export const TEST_REF_PREFIX = 'test:';
 
@@ -48,10 +49,12 @@ export interface FlowTestInput {
   replyWaitSeconds?: number;
   /** Pause between messages so they arrive in order (1-30 s). */
   gapSeconds?: number;
+  /** After the last step, wait this long and ask WhatsApp what it delivered (0-60 s, default 15; 0 = skip). */
+  deliveryWaitSeconds?: number;
 }
 
 export interface FlowTestStart { runId: string; leadId: string; leadCode: string; leadCreated: boolean }
-export interface FlowTestResult extends FlowTestStart { status: string; reason: string | null; sent: number; steps: Array<{ type: string; outcome: string; detail: string | null }> }
+export interface FlowTestResult extends FlowTestStart { status: string; reason: string | null; sent: number; delivery: DeliveryCheck | null; steps: Array<{ type: string; outcome: string; detail: string | null }> }
 
 /** Sample values for the trigger variables (the same as Templates → Send test). */
 export const TEST_VARS: Vars = { date: 'Mon, 5 Jan', time: '11:00 am', plan_name: 'Advocate', amount: '824.82' };
@@ -130,7 +133,7 @@ async function logTestStep(runId: string, nodeId: string, type: FlowNodeType, ou
 }
 
 /** Runs the test run to its end (or the 20-minute limit). Never touches another run. */
-export async function driveFlowTest(runId: string, graph: FlowGraph, input: FlowTestInput, onProgress?: (line: string) => void): Promise<{ status: string; reason: string | null }> {
+export async function driveFlowTest(runId: string, graph: FlowGraph, input: FlowTestInput, onProgress?: (line: string) => void): Promise<{ status: string; reason: string | null; delivery?: DeliveryCheck | null }> {
   const sql = sqlOrThrow();
   const extra = factsToExtra(input.facts);
   const vars = { ...TEST_VARS, ...(input.vars ?? {}) };
@@ -200,8 +203,17 @@ export async function driveFlowTest(runId: string, graph: FlowGraph, input: Flow
       if (after > before) await sleep(gapMs);
     }
     const s = await state();
-    if (!ENDED.has(s.status)) { await stopRun(runId, 'Test stopped: too many steps'); return { status: 'STOPPED', reason: 'Test stopped: too many steps' }; }
-    return { status: s.status, reason: s.stop_reason };
+    if (!ENDED.has(s.status)) await stopRun(runId, 'Test stopped: too many steps');
+    // What WhatsApp really delivered (Meta can refuse a message Wasi accepted): logged on the run.
+    let delivery: DeliveryCheck | null = null;
+    const deliveryWaitMs = clamp(input.deliveryWaitSeconds, 0, 60, 15) * 1000;
+    if (deliveryWaitMs && (await sentCount()) > 0) {
+      say(`Asking WhatsApp in ${Math.round(deliveryWaitMs / 1000)} s which messages were delivered…`);
+      await sleep(deliveryWaitMs);
+      delivery = await checkDeliveries({ runId }).catch(() => null);
+    }
+    if (!ENDED.has(s.status)) return { status: 'STOPPED', reason: 'Test stopped: too many steps', delivery };
+    return { status: s.status, reason: s.stop_reason, delivery };
   } catch (err) {
     logger.error({ err, runId }, 'sales: flow test failed');
     await stopRun(runId, `Test stopped: ${err instanceof Error ? err.message : String(err)}`.slice(0, 300)).catch(() => undefined);
@@ -218,7 +230,7 @@ export async function runFlowTest(flowId: string, input: FlowTestInput, actor: {
     select node_type, outcome, detail from wa_flow_steps where run_id = ${begun.runId}::uuid order by created_at, id`;
   const [c] = await sql<{ n: number }[]>`select count(*)::int as n from crm_messages where flow_run_id = ${begun.runId}::uuid and direction = 'OUT' and status in ('SENT', 'DELIVERED', 'READ')`;
   const n = c?.n ?? 0;
-  return { ...begun, ...end, sent: n, steps: steps.map((r) => ({ type: r.node_type, outcome: r.outcome, detail: r.detail })) };
+  return { ...begun, ...end, delivery: end.delivery ?? null, sent: n, steps: steps.map((r) => ({ type: r.node_type, outcome: r.outcome, detail: r.detail })) };
 }
 
 /** Admin button: starts the test and lets it run in the background; the run's steps show under "Leads in this flow". */
