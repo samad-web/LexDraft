@@ -7,7 +7,7 @@ import { useEffect, useMemo, useState } from 'react';
 import type { DocumentRecord } from '@lexdraft/types';
 import { Icon } from '@lexdraft/ui';
 import { Modal } from './Modal';
-import { useDraft } from '@/hooks/useDrafts';
+import { useDraft, useMakeDraftCopy } from '@/hooks/useDrafts';
 import { useDocument, useDocumentDownloadUrl } from '@/hooks/useDocuments';
 import { useAuthStore } from '@/store/auth';
 import { useUIStore } from '@/store/ui';
@@ -156,6 +156,7 @@ export function DocumentViewerModal({ doc, onClose }: DocumentViewerModalProps) 
   const [sharing, setSharing] = useState(false);
   const [marking, setMarking] = useState(false);
   const navigate = useNavigate();
+  const makeCopy = useMakeDraftCopy();
   const [pdfLock, setPdfLock] = useState<PdfLock>(PDF_LOCK_OFF);
   const matter = doc?.case && doc.case !== '-' ? doc.case : null;
 
@@ -169,6 +170,32 @@ export function DocumentViewerModal({ doc, onClose }: DocumentViewerModalProps) 
     const res = await fetch(url);
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     return res.blob();
+  };
+
+  /** review item 11: a teammate's draft, copied into the caller's own (same
+   *  case, no credits) and opened in the editor. */
+  const copyDraft = () => {
+    if (!draftData) return;
+    makeCopy.mutate(draftData.id, {
+      onSuccess: (copy) => {
+        showToast({ type: 'sage', text: `Copied "${draftData.title}" as your own draft` });
+        onClose();
+        navigate('/app/draft', { state: { draftId: copy.id } });
+      },
+      onError: (e) => showToast({ type: 'vermillion', text: e instanceof Error ? e.message : 'Could not make a copy' }),
+    });
+  };
+
+  /** The draft's Word copy in Documents (the signed URL opens the download). */
+  const downloadWordCopy = async () => {
+    const wordId = draftData?.wordDocumentId;
+    if (!wordId) return;
+    try {
+      const { downloadUrl } = await api.get<{ downloadUrl: string }>(`/documents/${wordId}/download-url`);
+      window.open(downloadUrl, '_blank', 'noopener');
+    } catch {
+      showToast({ type: 'vermillion', text: 'Could not download the Word copy' });
+    }
   };
 
   /** The file itself to WhatsApp; a draft (no file) goes as text. */
@@ -243,6 +270,22 @@ ${text}`);
             <button type="button" className="btn" onClick={downloadFile}>
               <Icon name="download" size={14} /> Download original
             </button>
+          )}
+          {isDraft && draftData?.wordDocumentId && (
+            <button type="button" className="btn" onClick={() => void downloadWordCopy()}>
+              <Icon name="download" size={14} /> Download Word copy
+            </button>
+          )}
+          {isDraft && draftData && draftData.mine === false && (
+            <Gate feature="drafting.basic">
+              <button
+                type="button" className="btn btn-primary" disabled={makeCopy.isPending}
+                title="Make your own copy of this draft, in the same case, to change it (no AI credits)"
+                onClick={copyDraft}
+              >
+                <Icon name="plus" size={14} /> {makeCopy.isPending ? 'Copying…' : 'Make a copy'}
+              </button>
+            </Gate>
           )}
           {id && doc && canReview({ ...doc, hasFile }) && (
             <Gate feature="drafting.basic">
@@ -362,6 +405,8 @@ ${text}`);
       {!hasFile && draftData?.updatedAt && (
         <div className="fm-viewer-meta">
           Last edited · {new Date(draftData.updatedAt).toLocaleString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })}
+          {draftData.mine === false && draftData.authorName ? ` · by ${draftData.authorName}` : ''}
+          {draftData.canEdit === false ? ' · Read only: make a copy to change it' : ''}
         </div>
       )}
     </Modal>

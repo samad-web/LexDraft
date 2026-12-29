@@ -10,6 +10,7 @@ import { DraftPromptPanel } from '@/components/DraftPromptPanel';
 import { PageHeader } from '@/components/PageHeader';
 import { DraftPipelinePanel } from '@/components/DraftPipelinePanel';
 import { DraftChatPanel } from '@/components/DraftChatPanel';
+import { DraftAwayPrompt } from '@/components/DraftAwayPrompt';
 import { DraftCasePicker } from '@/components/DraftCasePicker';
 import { type DraftCaseContext } from '@/lib/draft-case-context';
 import { DraftMissingFields } from '@/components/DraftMissingFields';
@@ -1268,9 +1269,11 @@ export function DraftingView() {
   // The ref guards against re-running on every re-render — we want to
   // seed exactly once per navigation.
   const autoLoadedDraftIdRef = useRef<string | null>(null);
+  // ?draft=<id>: the link in a "Your draft is ready" notification / push.
+  const wantedDraftId = navState?.draftId ?? new URLSearchParams(location.search).get('draft');
   const incomingDraftId =
-    navState?.draftId && navState.draftId !== autoLoadedDraftIdRef.current
-      ? navState.draftId
+    wantedDraftId && wantedDraftId !== autoLoadedDraftIdRef.current
+      ? wantedDraftId
       : null;
   const incomingDraft = useDraft(incomingDraftId);
 
@@ -1663,6 +1666,18 @@ export function DraftingView() {
           </p>
         )}
       </PageHeader>
+
+      {/* A draft that finished on the server after the advocate left. */}
+      <DraftAwayPrompt
+        openDraftId={currentDraftId}
+        onOpen={(draftId) => {
+          if ((hasOutput || stageMode) && currentDraftId !== draftId
+            && !window.confirm('Open the finished draft? The draft on screen will be closed (save it to My drafts first if you need it).')) return false;
+          autoLoadedDraftIdRef.current = null;
+          navigate(location.pathname, { state: { draftId } });
+          return true;
+        }}
+      />
 
       {/* ONE composed card: pick the matter, then draft — no separate "Start
           drafting" click-through. Case selection drives both `draftCase` (the

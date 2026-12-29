@@ -12,6 +12,8 @@ import { BOARD_STAGES, STAGES, STAGE_KEYS } from '../../lib/sales/stages';
 import { flowProblems, flowSettingsSchema, graphSchema, ruleSchema } from '../../lib/sales/schema';
 import { normalizePhone } from '../phone-otp.service';
 import { whatsappService } from '../whatsapp.service';
+import { CHANNEL_LABELS, CHANNELS } from '../../lib/traffic-channel';
+import { CALL_OUTCOMES } from '../../lib/sales/follow-up';
 import { sqlOrThrow } from './leads.repo';
 import { toRuleDto, type RuleRow } from './engine';
 import { clearWasiCache, readSettings, sendTest, writeSettings } from './messaging';
@@ -33,6 +35,8 @@ export async function meta(): Promise<SalesMeta> {
     accountTypes: ACCOUNT_TYPES,
     templateVariables: TEMPLATE_VARIABLES,
     team,
+    channels: CHANNELS.map((key) => ({ key, label: CHANNEL_LABELS[key] })),
+    callOutcomes: (Object.keys(CALL_OUTCOMES) as Array<keyof typeof CALL_OUTCOMES>).map((key) => ({ key, label: CALL_OUTCOMES[key].label })),
   };
 }
 

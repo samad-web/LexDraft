@@ -6,7 +6,7 @@ import { useNavigate } from 'react-router-dom';
 import { Icon, EmptyState } from '@lexdraft/ui';
 import type { DocumentRecord } from '@lexdraft/types';
 import { useDocuments, useDeleteDocument } from '@/hooks/useDocuments';
-import { useDeleteDraft } from '@/hooks/useDrafts';
+import { useDeleteDraft, useMakeDraftCopy } from '@/hooks/useDrafts';
 import { canEditInDifai } from '@/lib/imported-docs';
 import { blankReview, canReview, reviewErrorText, reviewFromDocument, reviewFromDocuments } from '@/lib/review-copy';
 import { useUIStore } from '@/store/ui';
@@ -60,6 +60,7 @@ export function CaseDocumentsPanel({ matterTitle, matterId }: Props) {
   const { data: allDocs = [], isLoading } = useDocuments();
   const deleteDocument = useDeleteDocument();
   const deleteDraft = useDeleteDraft();
+  const makeCopy = useMakeDraftCopy();
   const navigate = useNavigate();
   const showToast = useUIStore((s) => s.showToast);
   const [filter, setFilter] = useState<Bucket>('all');
@@ -69,8 +70,37 @@ export function CaseDocumentsPanel({ matterTitle, matterId }: Props) {
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [sharing, setSharing] = useState(false);
 
+  // review item 11: a teammate's draft on this case is read-only; "Make a copy"
+  // gives the caller their own draft in the same case (no AI credits).
+  const copyDraft = (draftId: string, name: string) => {
+    makeCopy.mutate(draftId, {
+      onSuccess: (copy) => {
+        showToast({ type: 'sage', text: `Copied "${name}" as your own draft` });
+        navigate('/app/draft', { state: { draftId: copy.id } });
+      },
+      onError: (e) => showToast({ type: 'vermillion', text: e instanceof Error ? e.message : 'Could not make a copy' }),
+    });
+  };
+
   const handleDelete = (doc: DocumentRecord) => {
     if (!doc.id) return;
+    if (doc.kind === 'draft') {
+      // A saved draft is not a Documents row: it is deleted as a draft.
+      if (!window.confirm(`Delete the draft "${doc.name}"? It is removed for good. The AI quota credit isn't refunded.`)) return;
+      setDeletingId(doc.id);
+      deleteDraft.mutate(doc.id, {
+        onSuccess: () => {
+          setDeletingId(null);
+          if (viewing?.id === doc.id) setViewing(null);
+          showToast({ type: 'sage', text: `Deleted "${doc.name}"` });
+        },
+        onError: (e) => {
+          setDeletingId(null);
+          showToast({ type: 'vermillion', text: e instanceof Error ? e.message : 'Could not delete the draft' });
+        },
+      });
+      return;
+    }
     const ok = window.confirm(
       `Delete "${doc.name}"? It moves to the Bin in Documents, where you can restore it for 30 days.${doc.draftId ? ' Its editable draft is deleted.' : ''}${doc.hasFile ? BIN_REVOKES_LINKS : ''}`,
     );
@@ -260,6 +290,11 @@ export function CaseDocumentsPanel({ matterTitle, matterId }: Props) {
               </span>
             </button>
             {doc.hasFile && <span className="cs-status is-quiet">File</span>}
+            {doc.draftReadOnly && (
+              <span className="cs-status is-quiet" title="A teammate's draft: you can read it and download it. Make a copy to change it.">
+                Read only
+              </span>
+            )}
             {fileMissing && (
               <span
                 className="cs-status is-strong is-dashed"
@@ -285,7 +320,21 @@ export function CaseDocumentsPanel({ matterTitle, matterId }: Props) {
                 </button>
               </Gate>
             )}
-            {doc.id && (doc.draftId || canEditInDifai(doc)) && (
+            {doc.id && doc.draftReadOnly && (
+              <Gate feature="drafting.basic">
+                <button
+                  type="button"
+                  className="btn btn-sm btn-ghost"
+                  disabled={makeCopy.isPending}
+                  onClick={() => copyDraft(doc.draftId ?? doc.id!, doc.name)}
+                  title="Make your own copy of this draft, in this case, to change it (no AI credits)"
+                  aria-label={`Make a copy: ${doc.name}`}
+                >
+                  <Icon name="plus" size={14} /> Make a copy
+                </button>
+              </Gate>
+            )}
+            {doc.id && !doc.draftReadOnly && (doc.draftId || canEditInDifai(doc)) && (
               <Gate feature="drafting.basic">
                 <button
                   type="button"
@@ -298,7 +347,9 @@ export function CaseDocumentsPanel({ matterTitle, matterId }: Props) {
                 </button>
               </Gate>
             )}
-            {doc.id ? (
+            {doc.id && doc.draftReadOnly ? (
+              <span aria-hidden="true" style={{ width: 30, flex: 'none' }} />
+            ) : doc.id ? (
               <button
                 type="button"
                 className="btn btn-sm btn-ghost"

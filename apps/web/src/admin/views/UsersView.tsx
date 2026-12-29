@@ -1,11 +1,11 @@
 import { useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { Select, Skeleton } from '@lexdraft/ui';
 import type { AdminUserSummary, UserStatus } from '@lexdraft/types';
 import { adminApi } from '../api';
 import { campaignText, cameFromLabel } from '../came-from-label';
-import { useAdminUsers, useDeleteUser, useResetPassword, useSetFirmFreePlan, useUpdateUser } from '../queries';
+import { useAdminUsers, useDeleteUser, useResetMfa, useResetPassword, useSetFirmFreePlan, useUpdateUser } from '../queries';
 import { useAuthStore } from '@/store/auth';
 import { useUIStore } from '@/store/ui';
 import { useConfirm } from '@/components/ConfirmDialog';
@@ -146,7 +146,9 @@ async function openIdDocument(userId: string): Promise<void> {
 
 export function UsersView() {
   const navigate = useNavigate();
-  const [q, setQ] = useState('');
+  // ?q= prefills the search (links from Live users and the Overview).
+  const [params] = useSearchParams();
+  const [q, setQ] = useState(() => params.get('q') ?? '');
   const [status, setStatus] = useState<UserStatus | ''>('');
   const [typeFilter, setTypeFilter] = useState<TypeFilter>('');
   const [sort, setSort] = useState<SortKey>('newest');
@@ -171,6 +173,7 @@ export function UsersView() {
   const update = useUpdateUser();
   const del = useDeleteUser();
   const reset = useResetPassword();
+  const mfaReset = useResetMfa();
   const showToast = useUIStore((s) => s.showToast);
   const confirm = useConfirm();
   const [resetResult, setResetResult] = useState<{ email: string; tempPassword: string } | null>(null);
@@ -210,6 +213,23 @@ export function UsersView() {
           text: (err as Error)?.message || `Couldn’t delete ${u.email}`,
         }),
       });
+    }
+  };
+
+  // Two-step login recovery (lost phone and backup codes). Audit-logged.
+  const handleMfaReset = async (u: AdminUserSummary) => {
+    const ok = await confirm({
+      title: `Reset two-step login for ${u.email}?`,
+      message: 'Their authenticator app and backup codes stop working. They sign in with only their password or Google account and, if they are an admin, have 14 days to set up two-step login again. Only do this after you have confirmed who is asking.',
+      confirmLabel: 'Reset two-step login',
+      danger: true,
+    });
+    if (!ok) return;
+    try {
+      await mfaReset.mutateAsync(u.id);
+      showToast({ type: 'sage', text: `Two-step login reset for ${u.email}` });
+    } catch (err) {
+      showToast({ type: 'vermillion', text: (err as Error)?.message || `Couldn’t reset two-step login for ${u.email}` });
     }
   };
 
@@ -435,6 +455,11 @@ export function UsersView() {
                     >
                       Reset pw
                     </button>
+                    {u.mfaEnrolled && (
+                      <button type="button" className="btn btn-sm" onClick={() => { void handleMfaReset(u); }}>
+                        Reset two-step login
+                      </button>
+                    )}
                     {u.status === 'active' ? (
                       <button
                         type="button"

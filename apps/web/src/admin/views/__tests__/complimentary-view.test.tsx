@@ -1,0 +1,59 @@
+/** complimentary-accounts.md: the free accounts list shows who, plan, credits
+ *  used vs allowance, last active, who gave it and why, the end, and the open
+ *  follow-up tasks. */
+import { renderToStaticMarkup } from 'react-dom/server';
+import { MemoryRouter } from 'react-router-dom';
+import { describe, expect, it, vi } from 'vitest';
+import type { AdminComplimentaryAccount, AdminComplimentaryList } from '@lexdraft/types';
+import type * as BillingQueries from '../../billing-queries';
+
+const state = vi.hoisted(() => ({ list: null as AdminComplimentaryList | null }));
+vi.mock('@/store/ui', () => ({ useUIStore: (sel: (s: { showToast: () => void }) => unknown) => sel({ showToast: () => undefined }) }));
+vi.mock('@tanstack/react-query', async (orig) => ({ ...(await orig<object>()), useQuery: () => ({ data: undefined }) }));
+vi.mock('../../billing-queries', async (orig) => {
+  const real = await orig<typeof BillingQueries>();
+  const m = () => ({ mutate: () => undefined, isPending: false, isError: false, error: null });
+  return {
+    ...real,
+    useComplimentary: () => ({ data: state.list, isLoading: false, isError: false, error: null }),
+    useGrantComplimentary: m, useUpdateComplimentary: m, useEndComplimentary: m, useCompTaskDone: m,
+  };
+});
+
+import { ComplimentaryView } from '../ComplimentaryView';
+
+const account = (over: Partial<AdminComplimentaryAccount> = {}): AdminComplimentaryAccount => ({
+  firmId: 'f1', firmName: 'Rao Chambers', ownerId: 'u1', ownerName: 'Asha Rao', ownerEmail: 'asha@example.test', ownerPhone: '+919876543210',
+  plan: 'advocate', planLabel: 'Advocate', creditsPerMonth: 100000, creditsUsedThisMonth: 42, lastActiveAt: null,
+  grantedAt: '2026-12-28T10:00:00Z', grantedBy: 'Support', note: 'Bar association office bearer', requestedBy: 'Riyaz',
+  until: null, endedAt: null, state: 'active', leadId: 'l1',
+  openTasks: [{ id: 't1', title: 'Free account · Asha Rao: welcome call, check they can sign in', dueAt: '2026-12-30T10:00:00Z', done: false, overdue: false }],
+  ...over,
+});
+const render = () => renderToStaticMarkup(<MemoryRouter><ComplimentaryView /></MemoryRouter>);
+
+describe('ComplimentaryView', () => {
+  it('lists a free account with usage, who gave it, why, the end and its open task', () => {
+    state.list = { items: [account()], summary: { active: 1, endingSoon: 0, ended: 0, openTasks: 1, overdueTasks: 0 } };
+    const html = render();
+    expect(html).toContain('Free accounts');
+    expect(html).toContain('Give a free account');
+    expect(html).toContain('Asha Rao');
+    expect(html).toContain('of 1,00,000 (no real limit)');
+    expect(html).toContain('by Support');
+    expect(html).toContain('Bar association office bearer');
+    expect(html).toContain('Asked by Riyaz');
+    expect(html).toContain('No end date');
+    expect(html).toContain('welcome call, check they can sign in');
+    expect(html).toContain('>Extend<');
+    expect(html).toContain('>End<');
+  });
+
+  it('hides ended accounts from "Free now"', () => {
+    state.list = { items: [account({ state: 'ended', endedAt: '2026-12-29T00:00:00Z', firmId: 'f2', ownerName: 'Gone Person' })],
+      summary: { active: 0, endingSoon: 0, ended: 1, openTasks: 0, overdueTasks: 0 } };
+    const html = render();
+    expect(html).not.toContain('Gone Person');
+    expect(html).toContain('No free accounts right now');
+  });
+});

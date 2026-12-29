@@ -34,6 +34,11 @@ export interface MfaChallengeResponse {
  *  `mustEnrollMfa` to force the enrolment flow on first action. */
 export interface AuthResponseWithMfa extends AuthResponse {
   mustEnrollMfa?: boolean;
+  /** Admins without two-step login: the end of their 14 days (ISO). */
+  mfaSetupBy?: string;
+  /** True once the 14 days are over: admin features answer 403
+   *  mfa_setup_required until two-step login is set up. */
+  mfaSetupRequired?: boolean;
 }
 
 export type SignInResult = AuthResponseWithMfa | MfaChallengeResponse;
@@ -427,7 +432,8 @@ async function insertUserWithNewFirm(
           ${profile.accountType ?? null}, ${profile.city ?? null}, ${profile.state ?? null},
           ${profile.college ?? null}, ${profile.studyYear ?? null}, ${profile.teamSize ?? null},
           ${unpaid ? null : new Date()},
-          ${record.cameFrom ? JSON.stringify(record.cameFrom) : null}::jsonb
+          -- tx.json: a jsonb object. JSON.stringify here stored a JSON *string* (0142 repairs those rows).
+          ${record.cameFrom ? tx.json(record.cameFrom as never) : null}::jsonb
         )
         returning id, name, email, role, is_superadmin, password_hash, firm_id,
                   enrolment, primary_court, practice_areas
@@ -613,16 +619,13 @@ async function completeSignIn(publicUser: User): Promise<SignInResult> {
     }
   }
 
-  // MFA gate. signInGate hits the DB once for the user's MFA state +
-  // role-requirement flags. The in-memory mode (no DATABASE_URL) throws
-  // there - guard the call so dev-mode logins still work.
-  let gate: { enrolled: boolean; required: boolean } = { enrolled: false, required: false };
-  try {
-    gate = await mfaService.signInGate(publicUser.id);
-  } catch {
-    // In-memory mode, or first-boot before migration 0019 ran. Fall
-    // through to the legacy { user, token } response.
-  }
+  // Two-step login. EVERY sign-in method ends here (password, superadmin
+  // console, Google, and any method added later), so an account with
+  // two-step login always gets the code step before a token exists.
+  // signInGate also starts an admin's 14 days if they have not started.
+  // Only the in-memory mode (no DATABASE_URL) skips it.
+  let gate: Awaited<ReturnType<typeof mfaService.signInGate>> = { enrolled: false, required: false, graceEndsAt: null, setupRequired: false };
+  if (env.hasDatabase) gate = await mfaService.signInGate(publicUser.id);
 
   if (gate.enrolled) {
     const challenge = await mfaService.openSignInChallenge(publicUser.id);
@@ -637,7 +640,11 @@ async function completeSignIn(publicUser: User): Promise<SignInResult> {
     user: publicUser,
     token: issueToken(publicUser),
   };
-  if (gate.required) response.mustEnrollMfa = true;
+  if (gate.required) {
+    response.mustEnrollMfa = true;
+    if (gate.graceEndsAt) response.mfaSetupBy = gate.graceEndsAt;
+    if (gate.setupRequired) response.mfaSetupRequired = true;
+  }
   return response;
 }
 

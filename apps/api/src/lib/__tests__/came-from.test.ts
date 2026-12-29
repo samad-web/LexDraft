@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { cleanCameFrom } from '../came-from';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { cleanCameFrom, storedCameFrom } from '../came-from';
 
 // features/came-from.md
 
@@ -41,5 +43,36 @@ describe('cleanCameFrom', () => {
   it('utm tags are trimmed, capped at 100 and lose control characters; other keys are dropped', () => {
     const r = cleanCameFrom({ utm_source: `  wa\u0000\n${'x'.repeat(200)}  `, utm_medium: 7, evil: 'drop me' });
     expect(r).toEqual({ utm_source: `wa${'x'.repeat(98)}` });
+  });
+});
+
+describe('cleanCameFrom: analytics link (admin-analytics.md)', () => {
+  it('keeps the visitor id, click-id booleans and a ?ref= code', () => {
+    expect(cleanCameFrom({ vid: 'v_abcdefgh1234', fbclid: true, gclid: true, refCode: 'adv-ravi' }))
+      .toEqual({ vid: 'v_abcdefgh1234', fbclid: true, gclid: true, refCode: 'adv-ravi' });
+  });
+  it('drops click-id values, malformed ids and codes', () => {
+    expect(cleanCameFrom({ fbclid: 'IwAR0abc', gclid: 1, vid: 'short', refCode: 'has space' })).toBeNull();
+    expect(cleanCameFrom({ vid: 'x'.repeat(65) })).toBeNull();
+  });
+});
+
+describe('came_from is stored as a jsonb object, read back either way', () => {
+  it('storedCameFrom reads an object, and the double-encoded string from before 0142', () => {
+    const cf = { ref: 'www.google.com', utm_source: 'meta', vid: 'v_abcdefgh1234' };
+    expect(storedCameFrom(cf)).toEqual(cf);
+    expect(storedCameFrom(JSON.stringify(cf))).toEqual(cf);
+    for (const bad of [null, undefined, '', 'not json', '"x"', '[1]', 42, []]) expect(storedCameFrom(bad)).toBeNull();
+  });
+
+  // The analyst found every users.came_from row was a JSON string: the insert
+  // passed JSON.stringify(...) and the driver encoded that string again.
+  it('the sign-up and demo writes hand the driver an object (sql.json), not a JSON string', () => {
+    const src = (f: string) => readFileSync(join(__dirname, '..', '..', 'services', f), 'utf8');
+    const auth = src('auth.service.ts');
+    expect(auth).toMatch(/record\.cameFrom \? tx\.json\(record\.cameFrom/);
+    expect(auth).not.toMatch(/JSON\.stringify\(record\.cameFrom\)/);
+    const demo = src('demo-booking.service.ts');
+    expect(demo).toMatch(/came_from = \$\{sql\.json\(input\.cameFrom/);
   });
 });

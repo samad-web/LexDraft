@@ -82,7 +82,7 @@ describe('mfaService - enrol → confirm → verify roundtrip', () => {
     const start = await mfaService.enrollStart(u.id);
     await expect(
       mfaService.enrollConfirm(u.id, start.challengeId, '000000'),
-    ).rejects.toMatchObject({ status: 401 });
+    ).rejects.toMatchObject({ status: 422 });
   });
 
   it('rejects a replayed challenge after consumption', async () => {
@@ -97,6 +97,6 @@ describe('mfaService - enrol → confirm → verify roundtrip', () => {
     // Second call with same challengeId - must be rejected as already used.
     await expect(
       mfaService.enrollConfirm(u.id, start.challengeId, code),
-    ).rejects.toMatchObject({ status: 401 });
+    ).rejects.toMatchObject({ status: 422 });
   });
 });

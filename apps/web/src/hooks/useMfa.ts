@@ -47,14 +47,30 @@ export function useMfaEnrollStart() {
 export function useMfaEnrollConfirm() {
   const qc = useQueryClient();
   const setForceMfaEnrollment = useUIStore((s) => s.setForceMfaEnrollment);
+  const setMfaGate = useUIStore((s) => s.setMfaGate);
+  const setSession = useAuthStore((s) => s.setSession);
   return useMutation({
     mutationFn: (input: { challengeId: string; code: string }) =>
       api.post<MfaEnrollConfirmResponse>('/me/mfa/enroll/confirm', input),
-    onSuccess: () => {
+    onSuccess: (r) => {
+      // The code just entered counts for this sign-in: take the new token so
+      // admin features work at once.
+      const currentUser = useAuthStore.getState().user;
+      if (r.token && currentUser) setSession(currentUser, r.token);
       // Refresh the security panel and let the banner unmount.
       qc.invalidateQueries({ queryKey: MFA_STATUS_KEY });
       setForceMfaEnrollment(false);
+      setMfaGate(null);
     },
+  });
+}
+
+/** New backup codes (the old ones stop working). Shown once. */
+export function useMfaRegenerateBackupCodes() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: () => api.post<{ backupCodes: string[] }>('/me/mfa/backup-codes'),
+    onSuccess: () => { qc.invalidateQueries({ queryKey: MFA_STATUS_KEY }); },
   });
 }
 
@@ -63,14 +79,29 @@ export function useMfaEnrollConfirm() {
  *  we slot it into the existing session without touching the user object. */
 export function useMfaVerify() {
   const setSession = useAuthStore((s) => s.setSession);
+  const setMfaGate = useUIStore((s) => s.setMfaGate);
+  const qc = useQueryClient();
   return useMutation({
     mutationFn: (input: { code: string }) =>
       api.post<MfaVerifyResponse>('/me/mfa/verify', input),
     onSuccess: (r) => {
       const currentUser = useAuthStore.getState().user;
       if (currentUser) setSession(currentUser, r.token);
+      setMfaGate(null);
+      // Reload what admin screens could not load before the code.
+      void qc.invalidateQueries();
     },
   });
+}
+
+/** The server's message for a failed raw-axios call (no api interceptor). */
+function serverMessage(err: unknown): Error {
+  if (axios.isAxiosError(err)) {
+    const msg = (err.response?.data as { error?: string } | undefined)?.error;
+    if (msg) return new Error(msg);
+    if (!err.response) return new Error('No connection. Check your internet and try again.');
+  }
+  return err instanceof Error ? err : new Error('Something went wrong. Try again.');
 }
 
 /**
@@ -96,20 +127,26 @@ export function useMfaVerifyChallenge() {
       // (NOT the api wrapper) avoids the interceptor that auto-attaches the
       // store token; we pass an explicit header override for clarity.
       const baseURL = apiClient.defaults.baseURL ?? '';
-      const verifyResp = await axios.post<MfaVerifyResponse>(
-        `${baseURL}/api/me/mfa/verify-challenge`,
-        input,
-        { headers: { Authorization: '' } },
-      );
-      const token = verifyResp.data.token;
+      try {
+        const verifyResp = await axios.post<MfaVerifyResponse>(
+          `${baseURL}/api/me/mfa/verify-challenge`,
+          input,
+          { headers: { Authorization: '' } },
+        );
+        const token = verifyResp.data.token;
 
-      // /api/me requires auth; pass the freshly-minted token explicitly
-      // because the store hasn't been updated yet (and the interceptor
-      // would otherwise send the previous user's stale bearer, if any).
-      const meResp = await axios.get<User>(`${baseURL}/api/me`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      return { user: meResp.data, token };
+        // /api/me gives the full user (plan, flags); pass the fresh token
+        // explicitly because the store hasn't been updated yet (and the
+        // interceptor would otherwise send a previous user's stale bearer).
+        const meResp = await axios.get<User>(`${baseURL}/api/me`, {
+          headers: { Authorization: `Bearer ${token}` },
+        }).catch(() => null);
+        const user = meResp?.data ?? verifyResp.data.user;
+        if (!user) throw new Error('Signed in, but your account could not be loaded. Try again.');
+        return { user, token };
+      } catch (err) {
+        throw serverMessage(err);
+      }
     },
     onSuccess: ({ user, token }) => {
       qc.clear();

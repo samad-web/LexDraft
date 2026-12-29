@@ -6,13 +6,13 @@ import { api } from '@/lib/api';
 const inr = (n: number) => `₹${n.toLocaleString('en-IN')}`;
 const day = (iso: string) => new Date(iso).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
 
-/** Revenue by current plan, plans ending soon, sign-ups that never paid (admin-firm-360). */
-export function BusinessOverview() {
+/** Revenue by current plan, plans ending soon, sign-ups that never paid (admin-firm-360).
+ *  `plansOnly`: just the plan table (the Overview lists the rest in Today's to-do). */
+export function BusinessOverview({ plansOnly = false }: { plansOnly?: boolean } = {}) {
   const { data, isLoading, isError } = useQuery({ queryKey: ['admin', 'business'], queryFn: () => api.get<AdminBusinessOverview>('/admin/business') });
   if (isLoading) return <section className="card" style={{ padding: 24 }} aria-busy="true"><div className="muted">Loading plans…</div></section>;
   if (isError || !data) return <section className="card" style={{ padding: 24 }}><div role="alert">Could not load the plan overview.</div></section>;
-  return (
-    <div className="grid-2" style={{ gap: 20 }}>
+  const plans = (
       <section className="card" style={{ padding: 24 }} aria-labelledby="mix-h">
         <div className="row" style={{ alignItems: 'baseline', flexWrap: 'wrap', gap: 8 }}>
           <h2 id="mix-h" className="heading-lg">Plans</h2>
@@ -35,6 +35,11 @@ export function BusinessOverview() {
           </table>
         )}
       </section>
+  );
+  if (plansOnly) return plans;
+  return (
+    <div className="grid-2" style={{ gap: 20 }}>
+      {plans}
       <section className="card" style={{ padding: 24 }} aria-labelledby="todo-h">
         <h2 id="todo-h" className="heading-lg" style={{ marginBottom: 12 }}>Needs attention</h2>
         <h3 className="eyebrow" style={{ marginBottom: 6 }}>Plan ends in 7 days · {data.endingSoon.length}</h3>

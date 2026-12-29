@@ -84,7 +84,8 @@ documentsRouter.get('/', requireFeature('shared.documents'), async (req, res, ne
     const firmId = await firmIdForUser(userId);
     const [docs, drafts] = await Promise.all([
       documentsService.list(firmId),
-      userId ? draftsService.list({ userId }) : Promise.resolve([]),
+      // review item 11: the caller's own drafts + those filed to cases they can see.
+      userId ? draftsService.listReadable({ userId }) : Promise.resolve([]),
     ]);
     res.json({ items: listWithDrafts(docs, drafts, await reviewsService.byResultDocument(firmId)) });
   } catch (err) {
@@ -92,7 +93,9 @@ documentsRouter.get('/', requireFeature('shared.documents'), async (req, res, ne
   }
 });
 
-/** The Documents list: the firm's files + the caller's own drafts. An imported
+/** The Documents list: the firm's files + the caller's drafts (their own and
+ *  teammates' drafts filed to cases they can see, marked `draftReadOnly` when
+ *  the caller can't change them). An imported
  *  draft's edited Word copy is a real file row (import-edit-document), so that
  *  row is listed — carrying `draftId` so Edit opens the draft — instead of a
  *  second, file-less "draft" row. */
@@ -102,10 +105,13 @@ export function listWithDrafts(
   /** review-copy: an exported review PDF -> its review, for "Open review". */
   reviewByDoc: ReadonlyMap<string, string> = new Map(),
 ): DocumentRecord[] {
-  const draftByEdited = new Map(drafts.filter((d) => d.editedDocumentId).map((d) => [d.editedDocumentId!, d.id]));
+  const draftByEdited = new Map(drafts.filter((d) => d.editedDocumentId).map((d) => [d.editedDocumentId!, d]));
   const docIds = new Set(docs.map((d) => d.id));
   const listed = docs.map((d) => {
-    const withDraft = d.id && draftByEdited.has(d.id) ? { ...d, draftId: draftByEdited.get(d.id)! } : d;
+    const draft = d.id ? draftByEdited.get(d.id) : undefined;
+    const withDraft = draft
+      ? { ...d, draftId: draft.id, ...(draft.canEdit === false ? { draftReadOnly: true } : {}) }
+      : d;
     return d.id && reviewByDoc.has(d.id) ? { ...withDraft, reviewId: reviewByDoc.get(d.id)! } : withDraft;
   });
   const draftDocs: DocumentRecord[] = drafts
@@ -119,6 +125,8 @@ export function listWithDrafts(
       case: d.matter?.trim() || '-',
       updated: relativeFromIso(d.updatedAt),
       kind: 'draft',
+      ...(d.authorName ? { createdByName: d.authorName } : {}),
+      ...(d.canEdit === false ? { draftReadOnly: true } : {}),
     }));
   return [...draftDocs, ...listed];
 }
@@ -230,10 +238,15 @@ documentsRouter.post(
       // Who made it is the signed-in user; what it is a copy of is only set by the server.
       const input = { ...body, createdBy: req.user?.id ?? null, parentDocumentId: null, parentDraftId: null };
       if (fromDraftId && firmId && req.user?.id) {
-        // Only the caller's own draft can be named as the source.
+        // Only a draft the caller may edit can be named as the source (it
+        // replaces that draft's Word copy). Can't see it: 404; read-only: 403.
         const draft = await draftsService.get(fromDraftId, { userId: req.user.id });
         if (!draft) {
           res.status(404).json({ error: 'Draft not found' });
+          return;
+        }
+        if (draft.canEdit === false) {
+          res.status(403).json({ error: 'draft_read_only' });
           return;
         }
         res.status(201).json(await documentsService.fileFromDraft({ ...input, parentDraftId: draft.id }, firmId));

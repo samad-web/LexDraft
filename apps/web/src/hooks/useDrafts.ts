@@ -40,6 +40,25 @@ export function useDeleteDraft() {
   });
 }
 
+/** review item 11 "Make a copy": a teammate's draft (filed to a case the
+ *  caller can see) copied into a draft of the caller's own, in the same case.
+ *  No model call, so no AI credits. */
+export function useMakeDraftCopy() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => api.post<SavedDraft>(`/drafts/${id}/copy`, {}),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: KEY });
+      void qc.invalidateQueries({ queryKey: ['documents'] });
+    },
+  });
+}
+
+/** A teammate's draft is read-only to the caller ("Make a copy" to change it). */
+export function isReadOnlyDraft(d: Pick<SavedDraft, 'canEdit'> | null | undefined): boolean {
+  return d?.canEdit === false;
+}
+
 export function useDraft(id: string | null) {
   return useQuery({
     queryKey: ['draft', id],

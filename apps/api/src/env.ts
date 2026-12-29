@@ -219,6 +219,11 @@ const Schema = z.object({
    *  old account (deleted once Google/email and the WhatsApp code are verified).
    *  Server env only, never in this public repo. Blank = off. */
   SIGNUP_TEST_EMAILS: z.string().optional().default(''),
+  /** Accounts that never have to use two-step login (comma list of emails,
+   *  case-insensitive), e.g. the App Store review demo account, which must sign
+   *  in with only an email and password. Server env only, never in this public
+   *  repo. Blank = nobody is exempt. */
+  MFA_EXEMPT_EMAILS: z.string().optional().default(''),
   /** Seller printed on DifAi's GST tax invoices (Sirah Digital). Blank GSTIN =
    *  invoices are not issued (logged); payments still work. */
   INVOICE_SELLER_LEGAL_NAME: z.string().optional().default(''),
@@ -434,6 +439,7 @@ export const env = {
   signupTestPhones: parsed.data.SIGNUP_TEST_PHONES.split(',')
     .map((s) => s.replace(/\D/g, '').slice(-10)).filter((d) => d.length === 10).map((d) => `+91${d}`),
   signupTestEmails: parsed.data.SIGNUP_TEST_EMAILS.split(',').map((e) => e.trim().toLowerCase()).filter((e) => e.includes('@')),
+  mfaExemptEmails: parsed.data.MFA_EXEMPT_EMAILS.split(',').map((e) => e.trim().toLowerCase()).filter(Boolean),
   razorpay: (() => {
     const testKeyInProd = parsed.data.NODE_ENV === 'production' && parsed.data.RAZORPAY_KEY_ID.startsWith('rzp_test_');
     const on = !testKeyInProd && !!parsed.data.RAZORPAY_KEY_ID && !!parsed.data.RAZORPAY_KEY_SECRET;
