@@ -331,6 +331,10 @@ export async function removeStaff(id: string, actor: StaffActor): Promise<SalesS
       returning id`;
     if (leads.length) {
       const leadIds = leads.map((l) => l.id);
+      // No Accept pop-up stays behind for leads that are not theirs now.
+      await tx`
+        update crm_notifications set acked_at = now(), read = true
+        where user_id = ${id}::uuid and lead_id = any(${leadIds}::uuid[]) and kind = 'assigned' and acked_at is null`;
       const note = `${who.name} left the sales team`;
       await tx`
         insert into crm_lead_assignments (lead_id, from_user_id, to_user_id, by_user_id, reason, note)

@@ -4,7 +4,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import type { SalesAlert, SalesMe } from '@lexdraft/types';
 import { Modal } from '@/components/Modal';
 import { useUIStore } from '@/store/ui';
-import { errorText, salesTeamApi, salesTeamKeys } from '../api';
+import { errorCode, errorStatus, errorText, salesTeamApi, salesTeamKeys } from '../api';
 import { fmtWhen } from '../format';
 import { refreshLead, useNotifications } from '../queries';
 import { needsAck } from '../stream';
@@ -14,6 +14,20 @@ export async function acceptAssignment(alert: Pick<SalesAlert, 'id' | 'leadId'>)
   if (!alert.leadId) return;
   await salesTeamApi.accept(alert.leadId);
   await salesTeamApi.markRead(alert.id).catch(() => undefined);
+}
+
+/** The deal is not this person's any more (moved to someone else, timed out): 404, or 403 not_assignee. */
+export const dealGone = (err: unknown) =>
+  errorStatus(err) === 404 || (errorStatus(err) === 403 && errorCode(err) === 'not_assignee');
+
+/** Before Open / Return: is the deal still this person's? Other errors count as yes (the next screen says why). */
+export async function stillMine(leadId: string, meId: string | undefined): Promise<boolean> {
+  try {
+    const lead = await salesTeamApi.lead(leadId);
+    return !meId || !lead?.assignedToId || lead.assignedToId === meId;
+  } catch (err) {
+    return !dealGone(err);
+  }
 }
 
 /** The pop-up itself (no data loading, so it can be shown anywhere). */
@@ -55,6 +69,14 @@ export function ReturnSheet({ leadId, leadName, me, onClose, onDone }: {
   const showToast = useUIStore((s) => s.showToast);
   const give = useMutation({
     mutationFn: () => salesTeamApi.giveBack(leadId, { reason, note: note.trim() || null }),
+    onError: (err) => {
+      // Not theirs any more (moved or timed out): nothing to give back, close quietly.
+      if (!dealGone(err)) return;
+      refreshLead(qc, leadId);
+      void qc.invalidateQueries({ queryKey: salesTeamKeys.notifications });
+      onDone?.();
+      onClose();
+    },
     onSuccess: () => {
       refreshLead(qc, leadId);
       void qc.invalidateQueries({ queryKey: salesTeamKeys.notifications });
@@ -69,7 +91,7 @@ export function ReturnSheet({ leadId, leadName, me, onClose, onDone }: {
     <Modal open onClose={onClose} eyebrow={leadName} title="Give this deal back" width={460} onSubmit={submit}
       footer={
         <div className="sl-stack" style={{ marginTop: 16 }}>
-          {give.isError && <div className="sl-error" data-tone="danger" role="alert">{errorText(give.error, 'Could not give it back.')}</div>}
+          {give.isError && !dealGone(give.error) && <div className="sl-error" data-tone="danger" role="alert">{errorText(give.error, 'Could not give it back.')}</div>}
           <div className="sl-composer-row">
             <button type="button" className="btn" onClick={onClose}>Cancel</button>
             <button type="submit" className="btn btn-primary" disabled={give.isPending || needNote}>{give.isPending ? 'Sending…' : 'Give back'}</button>
@@ -102,8 +124,16 @@ export function AssignmentPopup({ me }: { me: SalesMe | undefined }) {
   const showToast = useUIStore((s) => s.showToast);
   const [later, setLater] = useState<string[]>([]);
   const [returning, setReturning] = useState<SalesAlert | null>(null);
+  // A deal that moved away (to someone else, or back to the manager): close its pop-up quietly.
+  const dismiss = (a: Pick<SalesAlert, 'id' | 'leadId'>) => {
+    setLater((l) => [...l, a.id]);
+    refreshLead(qc, a.leadId);
+    void salesTeamApi.markRead(a.id).catch(() => undefined);
+    void qc.invalidateQueries({ queryKey: salesTeamKeys.notifications });
+  };
   const accept = useMutation({
     mutationFn: acceptAssignment,
+    onError: (err, a) => { if (dealGone(err)) dismiss(a); },
     onSuccess: (_r, a) => {
       setLater((l) => [...l, a.id]);
       refreshLead(qc, a.leadId);
@@ -125,10 +155,13 @@ export function AssignmentPopup({ me }: { me: SalesMe | undefined }) {
     <AssignmentDialog
       alert={alert}
       busy={accept.isPending}
-      error={accept.isError ? errorText(accept.error, 'Could not accept. Try again.') : null}
+      error={accept.isError && !dealGone(accept.error) ? errorText(accept.error, 'Could not accept. Try again.') : null}
       onAccept={() => accept.mutate(alert)}
-      onOpen={() => { setLater((l) => [...l, alert.id]); navigate(`/sales/leads/${alert.leadId}`); }}
-      onReturn={() => setReturning(alert)}
+      onOpen={() => {
+        setLater((l) => [...l, alert.id]);
+        void stillMine(alert.leadId!, me?.id).then((mine) => (mine ? navigate(`/sales/leads/${alert.leadId}`) : dismiss(alert)));
+      }}
+      onReturn={() => { void stillMine(alert.leadId!, me?.id).then((mine) => (mine ? setReturning(alert) : dismiss(alert))); }}
       onLater={() => setLater((l) => [...l, alert.id])}
     />
   );

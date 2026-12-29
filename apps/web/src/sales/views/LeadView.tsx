@@ -231,8 +231,13 @@ function Meetings({ lead, me, onBook, onChange, onOutcome }: {
                   {m.outcomeMissing && <span className="sl-pill sl-pill-ink">Form missing</span>}
                   {m.assignedToName && isManager(me?.role) && <span>{m.assignedToName}</span>}
                 </div>
-                {m.address && <div className="sl-row-sub">{m.address}{m.mapUrl && <> · <a href={m.mapUrl} target="_blank" rel="noreferrer">Map</a></>}</div>}
-                {m.joinUrl && <div className="sl-row-sub"><a href={m.joinUrl} target="_blank" rel="noreferrer">Join the call</a></div>}
+                {m.address && <div className="sl-row-sub">{m.address}</div>}
+                {(m.mapUrl || (m.joinUrl)) && (
+                  <div className="sl-row-links">
+                    {m.mapUrl && <a className="btn" href={m.mapUrl} target="_blank" rel="noreferrer">Map</a>}
+                    {m.joinUrl && <a className="btn" href={m.joinUrl} target="_blank" rel="noreferrer">Join the call</a>}
+                  </div>
+                )}
                 {m.note && <div className="sl-row-sub">{m.note}</div>}
               </div>
               <div className="sl-row-actions">

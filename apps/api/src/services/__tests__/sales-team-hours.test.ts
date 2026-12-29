@@ -108,14 +108,18 @@ describe('round-robin pick', () => {
     expect(pickRoundRobin([], { city: null, language: null }, now, true)).toBeNull();
   });
 
-  it('never strands a lead: a Saturday with a Mon-Fri team, a day everyone is off, nobody for weeks', () => {
+  it('never strands a lead: a Saturday with a Mon-Fri team, a day everyone is off; long leave is never picked', () => {
     const lead = { city: null, language: null };
     const monFri = base('mf', { workHours: { days: [1, 2, 3, 4, 5], from: '10:00', to: '19:00' } });
     expect(pickRoundRobin([monFri], lead, ist('2027-01-02', '12:00'), true)?.id).toBe('mf'); // Saturday noon
     const offToday = (id: string, last?: string) => base(id, { timeOff: [{ startsOn: '2026-12-28', endsOn: '2026-12-28' }], lastAssignedAt: last ? new Date(last) : null });
     expect(pickRoundRobin([offToday('x', '2026-12-27T00:00:00Z'), offToday('y')], lead, ist('2026-12-28', '11:00'), true)?.id).toBe('y');
     const longOff = (id: string) => base(id, { timeOff: [{ startsOn: '2026-12-28', endsOn: '2027-03-01' }] });
-    expect(pickRoundRobin([longOff('p'), longOff('q')], lead, ist('2026-12-28', '11:00'), true)?.id).toBe('p');
+    // Everyone on long leave (nobody works in the next 14 days): no pick, the lead waits in Unassigned.
+    expect(pickRoundRobin([longOff('p'), longOff('q')], lead, ist('2026-12-28', '11:00'), true)).toBeNull();
+    // Someone back within the 14 days gets it over the one still away.
+    const backSoon = base('r', { timeOff: [{ startsOn: '2026-12-28', endsOn: '2027-01-05' }] });
+    expect(pickRoundRobin([longOff('p'), backSoon], lead, ist('2026-12-28', '11:00'), true)?.id).toBe('r');
   });
 
   it('at night, whoever works first next; fairness among them', () => {

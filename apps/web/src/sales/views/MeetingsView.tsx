@@ -41,8 +41,13 @@ export function MeetingList({ meetings, me, onOutcome }: { meetings: SalesMeetin
                       {m.leadCity && <span>{m.leadCity}</span>}
                       {isManager(me?.role) && <span>{m.assignedToName ?? 'Unassigned'}</span>}
                     </div>
-                    {m.address && <div className="sl-row-sub">{m.address}{m.mapUrl && <> · <a href={m.mapUrl} target="_blank" rel="noreferrer">Map</a></>}</div>}
-                    {m.joinUrl && m.status === 'SCHEDULED' && <div className="sl-row-sub"><a href={m.joinUrl} target="_blank" rel="noreferrer">Join the call</a></div>}
+                    {m.address && <div className="sl-row-sub">{m.address}</div>}
+                    {(m.mapUrl || (m.joinUrl && m.status === 'SCHEDULED')) && (
+                      <div className="sl-row-links">
+                        {m.mapUrl && <a className="btn" href={m.mapUrl} target="_blank" rel="noreferrer">Map</a>}
+                        {m.joinUrl && m.status === 'SCHEDULED' && <a className="btn" href={m.joinUrl} target="_blank" rel="noreferrer">Join the call</a>}
+                      </div>
+                    )}
                   </div>
                 </div>
                 {m.outcomeMissing && <div className="sl-row-actions"><button type="button" className="btn btn-primary" onClick={() => onOutcome(m)}>Fill the meeting form</button></div>}

@@ -76,7 +76,7 @@ async function acceptDueAt(tx: Sql, userId: string, now: Date, minutes: number):
   return addOwnWorkingMinutes(hoursOrCompany(s?.work_hours), off, now, minutes);
 }
 
-interface Applied { leadId: string; leadName: string; leadCode: string; toId: string | null; toName: string | null; dueAt: Date | null }
+interface Applied { leadId: string; leadName: string; leadCode: string; fromId: string | null; toId: string | null; toName: string | null; dueAt: Date | null }
 
 /**
  * The hand-over itself, inside the caller's transaction (the lead row is
@@ -107,14 +107,18 @@ async function apply(tx: Sql, o: {
   await tx`
     insert into crm_lead_assignments (lead_id, from_user_id, to_user_id, by_user_id, reason, note)
     values (${lead.id}::uuid, ${lead.assigned_to_id}, ${to?.id ?? null}, ${o.byId}, ${o.reason}, ${o.note?.slice(0, 500) ?? null})`;
-  if (lead.assigned_to_id !== (to?.id ?? null)) await moveOpenWork(tx, lead.id, lead.assigned_to_id, to?.id ?? null);
+  if (lead.assigned_to_id !== (to?.id ?? null)) {
+    await moveOpenWork(tx, lead.id, lead.assigned_to_id, to?.id ?? null);
+    // The old person's "New deal for you" pop-up for this lead is over: it is not theirs now.
+    if (lead.assigned_to_id) await closeAssignedAlerts(tx, lead.assigned_to_id, lead.id);
+  }
   const how = o.reason === 'round_robin' ? ' (round-robin)' : o.reason === 'demo_booking' ? ' (demo booking)' : '';
   await addActivity(lead.id, {
     type: 'SYSTEM', userId: o.byId,
     title: to ? `Given to ${to.name}${how}` : 'Moved to Unassigned',
     body: o.note ?? null,
   }, tx);
-  return { leadId: lead.id, leadName: lead.name, leadCode: lead.code, toId: to?.id ?? null, toName: to?.name ?? null, dueAt };
+  return { leadId: lead.id, leadName: lead.name, leadCode: lead.code, fromId: lead.assigned_to_id, toId: to?.id ?? null, toName: to?.name ?? null, dueAt };
 }
 
 /** After the commit: the pop-up for the new person, and a refresh for everyone watching. */
@@ -129,7 +133,8 @@ async function announce(a: Applied, byId: string | null): Promise<void> {
     } else if (a.toId && a.toId !== byId) {
       await alertSales([a.toId], { kind: 'info', leadId: a.leadId, title: `Lead given to you: ${a.leadName}`, body: a.leadCode });
     }
-    await publishSales([...new Set([a.toId, ...(await salesManagerIds())].filter((x): x is string => !!x))], { type: 'lead.updated', leadId: a.leadId });
+    // The old person too, so an open Accept pop-up for this lead closes.
+    await publishSales([...new Set([a.toId, a.fromId, ...(await salesManagerIds())].filter((x): x is string => !!x))], { type: 'lead.updated', leadId: a.leadId });
   } catch (err) {
     logger.warn({ err, leadId: a.leadId }, 'sales team: assignment alert failed');
   }
@@ -151,7 +156,8 @@ export async function assignLead(o: { leadId: string; toId: string | null; byId:
  * accept clock starts when they begin. Among those, with matchCityLanguage
  * on, the same city first, then the lead's language, then the rep whose last
  * new lead is the oldest (hours.ts pickRoundRobin). Returns the rep, or null
- * only when round-robin is off, the lead is taken, or no rep is available.
+ * only when round-robin is off, the lead is taken, no rep is available, or
+ * nobody works in the next 14 days (the lead then waits in Unassigned).
  */
 export async function roundRobinAssign(leadId: string, now = new Date()): Promise<string | null> {
   const settings = await readTeamSettings();
@@ -190,6 +196,20 @@ export function roundRobinSoon(leadId: string): void {
 }
 
 /** Marks the caller's "assigned" pop-ups for this lead as answered. */
+/**
+ * Someone's unanswered "assigned" pop-ups for a lead, marked answered: used
+ * whenever the lead is given away from them (manual, round-robin, demo
+ * booking, accept timeout, given back, staff removed), so no stale Accept
+ * pop-up is left behind.
+ */
+export async function closeAssignedAlerts(tx: Sql, userId: string, leadId: string | string[]): Promise<void> {
+  const ids = Array.isArray(leadId) ? leadId : [leadId];
+  if (!ids.length) return;
+  await tx`
+    update crm_notifications set acked_at = now(), read = true
+    where user_id = ${userId}::uuid and lead_id = any(${ids}::uuid[]) and kind = 'assigned' and acked_at is null`;
+}
+
 async function ackAssigned(tx: Sql, userId: string, leadId: string): Promise<void> {
   await tx`
     update crm_notifications set acked_at = now(), read = true
@@ -273,7 +293,7 @@ export async function expireAccepts(now = new Date()): Promise<number> {
           insert into crm_lead_assignments (lead_id, from_user_id, to_user_id, by_user_id, reason)
           values (${id}::uuid, ${lead.assigned_to_id}::uuid, null, null, 'accept_timeout')`;
         await tx`
-          update crm_notifications set read = true
+          update crm_notifications set read = true, acked_at = now()
           where user_id = ${lead.assigned_to_id}::uuid and lead_id = ${id}::uuid and kind = 'assigned' and acked_at is null`;
         await moveOpenWork(tx, id, lead.assigned_to_id, null);
         const rep = await nameOf(tx, lead.assigned_to_id) ?? 'The rep';
@@ -302,7 +322,8 @@ export async function expireAccepts(now = new Date()): Promise<number> {
  * the last 6 hours, so switching round-robin on never hands out the backlog.
  * Phase 2: the pick no longer waits for someone to be working (nobody
  * working now -> whoever starts first next), so a lead is only left here
- * when no rep is available at all; managers see it in Unassigned.
+ * when no rep is available, or nobody works in the next 14 days; managers
+ * see it in Unassigned and Missed.
  */
 export async function roundRobinSweep(now = new Date()): Promise<number> {
   if (!(await readTeamSettings()).roundRobin) return 0;

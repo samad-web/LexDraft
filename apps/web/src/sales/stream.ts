@@ -51,6 +51,8 @@ export function handleSalesEvent(qc: QueryClient, e: SalesStreamEvent, h: Stream
       break;
     case 'lead.updated':
       refreshLead(qc, e.leadId);
+      // The deal may have moved away from this person: an open Accept pop-up for it closes.
+      void qc.invalidateQueries({ queryKey: K.notifications });
       break;
     case 'meeting.updated':
       refreshMeetings(qc, e.leadId);

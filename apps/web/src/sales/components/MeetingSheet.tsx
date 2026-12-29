@@ -132,7 +132,7 @@ export function MeetingSheet({ leadId, leadName, me, meeting, onClose }: {
             {(me?.labels.meetingModes.map((m) => m.key) ?? MODES).map((m) => <option key={m} value={m}>{modeLabel(me, m)}</option>)}
           </select>
         </div>
-        <div className="sl-two">
+        <div className="sl-two sl-when-row">
           <div className="sl-field">
             <label htmlFor="mt-at">Date and time</label>
             <input id="mt-at" className="input" type="datetime-local" required value={d.startsAt} onChange={(e) => up('startsAt', e.target.value)} />

@@ -183,7 +183,7 @@ function TimeOffList({ a, canEdit }: { a: SalesAvailability; canEdit: boolean })
                   onClick={() => cancel.mutate(t.id, {
                     onSuccess: () => showToast({ type: 'sage', text: 'Time off cancelled' }),
                     onError: (err) => showToast({ type: 'vermillion', text: errorText(err, 'Could not cancel.') }),
-                  })}>Cancel</button>
+                  })}>Cancel time off</button>
               )}
             </li>
           ))}
@@ -209,7 +209,7 @@ export function TimeOffForm({ userId, onDone }: { userId: string; onDone: () => 
   };
   const id = (k: string) => `to-${userId}-${k}`;
   return (
-    <form className="sl-stack sl-timeoff-form" onSubmit={submit} aria-label="Add time off">
+    <form className="sl-stack sl-timeoff-form" onSubmit={submit} aria-label="Add time off" noValidate>
       <div className="sl-two">
         <div className="sl-field">
           <label htmlFor={id('from')}>First day</label>
