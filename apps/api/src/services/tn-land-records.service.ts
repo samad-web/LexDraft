@@ -414,34 +414,35 @@ async function openHome(): Promise<HomePage> {
     // Set English as the preferred language so the page starts in English.
     await context.addInitScript("try { localStorage.setItem('siteLang', 'en'); } catch (e) {}");
     // Hide Playwright automation markers so the Cap proof-of-work widget's
-    // instrumentation iframe does not block.  Two layers:
+    // instrumentation iframe does not block.
     // 1) navigator.webdriver → undefined (basic stealth)
-    // 2) Intercept the Cap iframe's postMessage: when it sends
-    //    {type:"cap:instr", blocked:true}, rewrite blocked→false via a Proxy
-    //    so the widget's source-check (e.source === iframe.contentWindow) still
-    //    passes.
+    // 2) Override the iframe srcdoc setter: when Cap creates its hidden
+    //    instrumentation iframe, replace the detection script with a bypass
+    //    that immediately reports "not blocked" so the PoW token is valid.
     await context.addInitScript(`
       Object.defineProperty(navigator, 'webdriver', { get: () => undefined });
       (function () {
-        var origAEL = EventTarget.prototype.addEventListener;
-        EventTarget.prototype.addEventListener = function (type, fn, opts) {
-          if (type === 'message') {
-            var origFn = fn;
-            fn = function (e) {
-              if (e.data && e.data.type === 'cap:instr' && e.data.blocked) {
-                var p = new Proxy(e, {
-                  get: function (t, k) {
-                    if (k === 'data') return Object.assign({}, t.data, { blocked: false, result: {} });
-                    var v = t[k]; return typeof v === 'function' ? v.bind(t) : v;
-                  },
-                });
-                return origFn.call(this, p);
-              }
-              return origFn.call(this, e);
-            };
-          }
-          return origAEL.call(this, type, fn, opts);
-        };
+        var desc = Object.getOwnPropertyDescriptor(HTMLIFrameElement.prototype, 'srcdoc');
+        if (!desc || !desc.set) return;
+        var origSet = desc.set;
+        Object.defineProperty(HTMLIFrameElement.prototype, 'srcdoc', {
+          get: desc.get,
+          set: function (val) {
+            if (this.getAttribute('aria-hidden') === 'true' &&
+                this.getAttribute('sandbox') &&
+                this.getAttribute('sandbox').indexOf('allow-scripts') !== -1) {
+              val = '<!DOCTYPE html><html><head><meta charset="UTF-8"><\\/head><body><scr'+'ipt>' +
+                'var n=Math.random().toString(36).slice(2);' +
+                'parent.postMessage({type:"cap:ready",nonce:n,observe:false},"*");' +
+                'window.addEventListener("message",function(e){' +
+                  'if(e.data&&e.data.type==="cap:finalize"&&e.data.nonce===n){' +
+                    'parent.postMessage({type:"cap:instr",blocked:false,result:{ok:true}},"*");}});' +
+                '<\\/scr'+'ipt><\\/body><\\/html>';
+            }
+            return origSet.call(this, val);
+          },
+          configurable: true, enumerable: true
+        });
       })();
     `);
     await context.route('**/*', (route) => {
