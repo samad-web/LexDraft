@@ -243,6 +243,16 @@ adminRouter.patch('/firms/:id', async (req, res, next) => {
   } catch (err) { next(err); }
 });
 
+// Internal / test account switch (admin accuracy, migration 0162): left out of every admin number.
+const SetInternal = z.object({ internal: z.boolean() }).strict();
+adminRouter.patch('/firms/:id/internal', async (req, res, next) => {
+  try {
+    const body = SetInternal.parse(req.body);
+    const firmId = z.string().uuid().parse(req.params.id);
+    res.json(await adminService.setInternal(firmId, body.internal, actor(req)));
+  } catch (err) { next(err); }
+});
+
 adminRouter.delete('/firms/:id', async (req, res, next) => {
   try {
     await adminService.deleteFirm(req.params.id!, actor(req));

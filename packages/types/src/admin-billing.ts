@@ -64,6 +64,8 @@ export interface AdminBillingActivityRow {
   invoiceMissing: boolean;
   /** The firm right now: 'Advocate · active until 3 Feb 2027', 'Free account', 'Plan ended 2 Jan'. */
   nowOn: string;
+  /** The firm is an internal / test account (left out of the counts and totals). Optional for older API builds. */
+  internal?: boolean;
 }
 
 /** Money in the filtered date range, from the GST invoices issued (the books). */
@@ -75,7 +77,14 @@ export interface BillingTotals {
   totalInr: number;
   /** Refunds are made in the Razorpay dashboard and are not recorded yet: always 0. */
   refundsInr: number;
-  /** Event counts in the range (same filters, any status). */
+  /** False while refunds are not recorded in DifAi (check Razorpay); the page must not show 0 as a fact. Optional for older API builds. */
+  refundsTracked?: boolean;
+  /** Invoices of internal / test accounts in the range, left out of the totals
+   *  above (totals + this = the GST invoice register). Optional for older API builds. */
+  leftOut?: { invoices: number; totalInr: number };
+  /** Event counts in the range (same filters, any status), real customers only:
+   *  internal / test accounts left out, and "paid" = real money (not a
+   *  simulated test payment, not ₹1 or less). */
   counts: Record<'paid' | 'failed' | 'review' | 'checkout' | 'signup' | 'ended' | 'free', number>;
 }
 
@@ -104,7 +113,7 @@ export interface AdminBillingInvoiceRow {
 export interface AdminBillingInvoicePage {
   items: AdminBillingInvoiceRow[];
   next: string | null;
-  totals: Pick<BillingTotals, 'invoices' | 'collectedExGstInr' | 'gstInr' | 'totalInr' | 'refundsInr'>;
+  totals: Pick<BillingTotals, 'invoices' | 'collectedExGstInr' | 'gstInr' | 'totalInr' | 'refundsInr' | 'refundsTracked' | 'leftOut'>;
 }
 
 /** One firm's billing life, oldest first, with what comes next at the end. */

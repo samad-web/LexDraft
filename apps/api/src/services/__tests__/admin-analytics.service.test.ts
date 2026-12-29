@@ -106,8 +106,36 @@ describe('buildOverview', () => {
     expect(o.devices).toEqual([{ key: 'mobile', visitors: 80, activeUsers: 8 }, { key: 'desktop', visitors: 20, activeUsers: 0 }]);
     expect(o.platforms).toEqual([{ key: 'web', visitors: 100, activeUsers: 10 }, { key: 'android', visitors: 0, activeUsers: 4 }]);
     expect(o.funnel.map((s) => [s.key, s.count, s.previous])).toEqual([
-      ['visited', 100, 50], ['signup_started', 12, 4], ['signed_up', 3, 1], ['demo_booked', 1, 0], ['paid', 1, 0], ['first_draft', 1, 0],
+      // Context numbers (prospect browsers), then ONE cohort: the 3 sign-ups of the period.
+      ['visited', 100, 50], ['signup_started', 12, 4], ['signed_up', 3, 1], ['demo_booked', 0, 0], ['paid', 0, 0], ['first_draft', 1, 0],
     ]);
+    expect(o.funnel.filter((s) => s.context).map((s) => s.key)).toEqual(['visited', 'signup_started']);
+  });
+
+  it('funnel cohort: steps are shares of the sign-ups, never above 100%, whatever the period\'s demo / payment events', () => {
+    const o = buildOverview(p, raw({
+      people: [
+        { kind: 'signup', at: ist('2026-12-02'), cf: null, bookedDemo: true, hasPaid: true, hasDraft: true },
+        { kind: 'signup', at: ist('2026-12-03'), cf: null, bookedDemo: true, hasPaid: false, hasDraft: false },
+        // Five demo bookings and four payments by other people in the period: not in the cohort.
+        ...Array.from({ length: 5 }, (): PersonRow => ({ kind: 'demo', at: ist('2026-12-04'), cf: null })),
+        ...Array.from({ length: 4 }, (): PersonRow => ({ kind: 'paid', at: ist('2026-12-05'), cf: null, revenuePaise: 100_000 })),
+      ],
+    }));
+    const step = (k: string) => o.funnel.find((s) => s.key === k)!;
+    expect(step('signed_up').count).toBe(2);
+    expect(step('demo_booked').count).toBe(2);
+    expect(step('paid').count).toBe(1);
+    expect(step('first_draft').count).toBe(1);
+    for (const s of o.funnel.filter((x) => !x.context)) expect(s.count).toBeLessThanOrEqual(step('signed_up').count);
+    // The KPIs still count the period's events.
+    expect(o.kpis.demos.value).toBe(5);
+    expect(o.kpis.paid.value).toBe(4);
+  });
+
+  it('funnel cohort without compare has no previous values', () => {
+    const o = buildOverview(parsePeriod({ from: '2026-12-01', to: '2026-12-07', compare: 'none' }, TODAY), raw());
+    expect(o.funnel.filter((s) => !s.context).every((s) => s.previous === null)).toBe(true);
   });
 
   it('a channel filter keeps only that channel\'s people', () => {

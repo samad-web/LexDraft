@@ -94,12 +94,17 @@ export interface AnalyticsBreakdownRow {
   activeUsers: number;
 }
 
-/** Sign-up → plan → paid → first draft, for the filtered period (counts of people). */
+/** Visit → paying for the filtered period. `context` rows (visitors, opened
+ *  sign-up) are prospect browsers, shown as context numbers; the other rows
+ *  are ONE group of people: those who signed up in the period, then how many
+ *  of them booked a demo / paid / made a first AI draft (shares of sign-ups). */
 export interface AnalyticsFunnelStep {
   key: 'visited' | 'signup_started' | 'signed_up' | 'demo_booked' | 'paid' | 'first_draft';
   label: string;
   count: number;
   previous: number | null;
+  /** A context number (different people from the sign-up cohort), not a funnel step. Optional for older API builds. */
+  context?: boolean;
 }
 
 export interface AdminAnalyticsOverview {

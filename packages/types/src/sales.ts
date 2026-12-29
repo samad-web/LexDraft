@@ -83,9 +83,12 @@ export interface SalesLeadCard {
   value: number | null;
   assignedToId: string | null;
   nextFollowUpAt: string | null;
+  /** Last call or message by a person at DifAi (a message from them does not count). */
   lastContactAt: string | null;
   /** Where they came from: the linked account's first visit (users.came_from), else the lead source. Null = not recorded. */
   channel: TrafficChannel | null;
+  /** Linked to an internal / test account (left out of admin numbers). Set on the leads list only. */
+  internal?: boolean;
 }
 
 export interface SalesBoardColumn {

@@ -15,6 +15,7 @@ import type {
 } from '@lexdraft/types';
 import { db } from '../db/client';
 import { BadRequestError, NotFoundError } from '../lib/errors';
+import { internalFirm, internalLists } from '../lib/internal-accounts';
 import { planName } from './firm360.service';
 
 // ---- event classification --------------------------------------------------
@@ -121,6 +122,7 @@ interface EventRow extends FirmNow {
   amount_paise: string | number | null; expected_paise: string | number | null; provider: string; provider_ref: string | null;
   note: string | null; created_at: Date; firm_id: string; firm_name: string | null; user_name: string | null;
   email: string | null; phone: string | null; invoice_id: string | null; invoice_no: string | null;
+  internal?: boolean;
 }
 
 /** A payment that should carry a GST invoice (paid, real money, not an old Autopay subscription event). */
@@ -143,6 +145,7 @@ function toRow(r: EventRow, now = new Date()): AdminBillingActivityRow {
     invoice: r.invoice_id ? { id: r.invoice_id, invoiceNo: r.invoice_no! } : null,
     invoiceMissing: !r.invoice_id && expectsInvoice(r, now),
     nowOn: nowOn(r, now),
+    ...(r.internal ? { internal: true } : {}),
   };
 }
 
@@ -154,7 +157,8 @@ export const adminBillingService = {
   /** Billing events, newest first (ties broken by id so paging never skips or repeats a row). */
   async activity(q: BillingActivityQuery): Promise<AdminBillingActivityPage> {
     const sql = db();
-    const emptyTotals: BillingTotals = { invoices: 0, collectedExGstInr: 0, gstInr: 0, totalInr: 0, refundsInr: 0, counts: { ...EMPTY_COUNTS } };
+    const emptyTotals: BillingTotals = { invoices: 0, collectedExGstInr: 0, gstInr: 0, totalInr: 0, refundsInr: 0, refundsTracked: false,
+      leftOut: { invoices: 0, totalInr: 0 }, counts: { ...EMPTY_COUNTS } };
     if (!sql) return { items: [], next: null, totals: emptyTotals };
     checkRange(q);
     const cursor = parseCursor(q.before);
@@ -185,7 +189,7 @@ export const adminBillingService = {
                case when e.provider = 'manual' then o.email else coalesce(u.email, o.email) end as email,
                case when e.provider = 'manual' then o.phone else coalesce(u.phone, o.phone) end as phone,
                f.selected_plan, f.custom_plan_name, f.plan_status, f.free_plan, f.complimentary, f.complimentary_until,
-               f.renews_at, f.mrr_inr, i.id as invoice_id, i.invoice_no
+               f.renews_at, f.mrr_inr, i.id as invoice_id, i.invoice_no, ${internalFirm(sql, 'f')} as internal
         from billing_events e
         join firms f on f.id = e.firm_id
         left join users u on u.id = e.user_id
@@ -197,10 +201,15 @@ export const adminBillingService = {
                or (e.created_at, e.id) < (${cursor?.at ?? null}::timestamptz, ${cursor?.id ?? null}::uuid))
         order by e.created_at desc, e.id desc
         limit ${limit + 1}`,
+      // Counts of real customers' events: internal / test firms are left out,
+      // and a "paid" event only counts when it is real money (not a simulated
+      // provider 'test' payment, not ₹1 or less). The list itself shows every row.
       sql<{ kind: string; n: number }[]>`
         select e.kind, count(*)::int as n
         from billing_events e join firms f on f.id = e.firm_id left join users u on u.id = e.user_id ${owner}
-        where ${where}
+        where ${where} and not ${internalFirm(sql, 'f')}
+          and (e.kind <> all(${PAID_KINDS}::text[])
+               or (e.provider <> 'test' and coalesce(e.amount_paise, e.amount_inr * 100, 101) > 100))
         group by e.kind`,
       this.invoiceTotals({ plan: plan ?? undefined, from: from ?? undefined, to: to ?? undefined, q: q.q }),
     ]);
@@ -220,19 +229,32 @@ export const adminBillingService = {
     };
   },
 
-  /** Ex-GST value, GST and total of the GST invoices issued in the range (the books). */
+  /** Ex-GST value, GST and total of the GST invoices issued in the range (the
+   *  books), for real customers. Invoices of internal / test firms are left
+   *  out of the totals and reported apart (`leftOut`), so the totals plus that
+   *  note still add up to the GST invoice register. */
   async invoiceTotals(q: Pick<BillingActivityQuery, 'plan' | 'from' | 'to' | 'q'>): Promise<Omit<BillingTotals, 'counts'>> {
     const sql = db();
-    if (!sql) return { invoices: 0, collectedExGstInr: 0, gstInr: 0, totalInr: 0, refundsInr: 0 };
+    if (!sql) return { invoices: 0, collectedExGstInr: 0, gstInr: 0, totalInr: 0, refundsInr: 0, refundsTracked: false, leftOut: { invoices: 0, totalInr: 0 } };
     checkRange(q);
-    const [r] = await sql<{ n: number; taxable: string; tax: string; total: string }[]>`
-      select count(*)::int as n, coalesce(sum(i.taxable_paise), 0) as taxable,
-             coalesce(sum(i.cgst_paise + i.sgst_paise + i.igst_paise), 0) as tax, coalesce(sum(i.total_paise), 0) as total
-      from subscription_invoices i join firms f on f.id = i.firm_id
-      where ${this.invoiceWhere(q)}`;
+    const [r] = await sql<{ n: number; taxable: string; tax: string; total: string; out_n: number; out_total: string }[]>`
+      with inv as (
+        select i.*, ${internalFirm(sql, 'f', internalLists())} as internal
+        from subscription_invoices i join firms f on f.id = i.firm_id
+        where ${this.invoiceWhere(q)}
+      )
+      select (count(*) filter (where not internal))::int as n,
+             coalesce(sum(taxable_paise) filter (where not internal), 0) as taxable,
+             coalesce(sum(cgst_paise + sgst_paise + igst_paise) filter (where not internal), 0) as tax,
+             coalesce(sum(total_paise) filter (where not internal), 0) as total,
+             (count(*) filter (where internal))::int as out_n,
+             coalesce(sum(total_paise) filter (where internal), 0) as out_total
+      from inv`;
     return {
       invoices: r?.n ?? 0, collectedExGstInr: rupees(r?.taxable), gstInr: rupees(r?.tax), totalInr: rupees(r?.total),
-      refundsInr: 0,
+      // Refunds are made in the Razorpay dashboard and not recorded in DifAi.
+      refundsInr: 0, refundsTracked: false,
+      leftOut: { invoices: r?.out_n ?? 0, totalInr: rupees(r?.out_total) },
     };
   },
 
@@ -252,7 +274,7 @@ export const adminBillingService = {
   /** GST invoices, newest first, with the same filters and totals. */
   async invoices(q: BillingActivityQuery): Promise<AdminBillingInvoicePage> {
     const sql = db();
-    if (!sql) return { items: [], next: null, totals: { invoices: 0, collectedExGstInr: 0, gstInr: 0, totalInr: 0, refundsInr: 0 } };
+    if (!sql) return { items: [], next: null, totals: { invoices: 0, collectedExGstInr: 0, gstInr: 0, totalInr: 0, refundsInr: 0, refundsTracked: false, leftOut: { invoices: 0, totalInr: 0 } } };
     checkRange(q);
     const cursor = parseCursor(q.before);
     const limit = Math.min(Math.max(q.limit ?? 50, 1), 200);

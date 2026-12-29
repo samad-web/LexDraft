@@ -1210,6 +1210,15 @@ export interface FirmSummary {
   /** Land Records override for this firm: null = follow the platform switch + state. */
   landRecords: 'on' | 'off' | null;
   createdAt: string;
+  /** Paid and running now (PAID_NOW): only then is plan.mrrInr revenue. Optional for older API builds. */
+  payingNow?: boolean;
+  /** Internal / test account, left out of every admin number (superadmin
+   *  member, test email / phone lists, demo firm, or marked by hand). */
+  internal?: boolean;
+  /** Marked "Internal / test account" by hand (firms.internal). */
+  internalMarked?: boolean;
+  /** Why it is internal; null when it is not. */
+  internalReason?: 'marked' | 'demo' | 'superadmin' | 'test_list' | null;
 }
 
 export interface FirmDetail extends FirmSummary {
@@ -1552,6 +1561,8 @@ export type AuditAction =
   | 'firm.ai.paused'
   | 'firm.custom_plan.set'
   | 'firm.plan.extend'
+  // Internal / test account switch (admin accuracy, migration 0162).
+  | 'firm.internal'
   | 'firm.land_records.set'
   | 'invoice.whatsapp.resend'
   // Terms + Privacy PDF by email, "Send again" (legal-pack-email.md).
@@ -1774,6 +1785,8 @@ export interface AdminBusinessOverview {
   stuckSignups: Array<{ firmId: ID; name: string; plan: string; createdAt: string; ownerEmail: string | null }>;
   /** Free (complimentary) accounts now, counted apart from paid plans. */
   complimentaryFirms?: number;
+  /** Active internal / test firms left out of every row above (optional for older API builds). */
+  internalFirms?: number;
 }
 
 /** GET /admin/business/funnel (activation-funnel): firms by sign-up week (IST, Monday), newest first. */

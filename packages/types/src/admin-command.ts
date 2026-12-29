@@ -45,6 +45,9 @@ export interface CommandBucket {
   to: string;
   /** True when the data behind this bucket could not be read (e.g. table not there yet). */
   unavailable?: boolean;
+  /** A second, labelled line in the same card, NOT part of `count` (e.g. free
+   *  accounts ending in 14 days under "Plans ending in 7 days"). */
+  extra?: { label: string; count: number; items: CommandItem[]; to: string };
 }
 
 export interface CommandLeadCount {
@@ -71,7 +74,8 @@ export interface UnpaidSignup {
   daysSince: number;
   /** Sales lead for this person, when there is one. */
   leadId: string | null;
-  /** Last time a person spoke to or heard from them; null = never contacted. */
+  /** Last time a person at DifAi called or messaged them (a message from them
+   *  does not count); null = never contacted. */
   lastContactAt: string | null;
 }
 
@@ -84,8 +88,11 @@ export interface LeadResponseTime {
   uncontacted: number;
   /** Median hours from the lead coming in to the first call / message by a person; null = none contacted. */
   medianHours: number | null;
-  /** Share of leads contacted within 24 hours, 0..1. */
+  /** Share of the leads at least 24 hours old that got a first call or message
+   *  by a person within 24 hours, 0..1. */
   within24hRate: number;
+  /** Leads in the window at least 24 hours old (the base of within24hRate). Optional for older API builds. */
+  leadsOver24h?: number;
 }
 
 /** Meta (Instagram / Facebook) ad spend, typed in by hand on the Overview (platform_settings 'meta_ads_spend'). */

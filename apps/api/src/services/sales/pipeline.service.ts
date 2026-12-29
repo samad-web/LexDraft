@@ -19,6 +19,7 @@ import { sourceSnapshot } from '../../lib/sales/lead-source';
 import { CALL_OUTCOMES, compareLeads, fillTemplate, nextActionOf, sendBlockReason } from '../../lib/sales/follow-up';
 import { CHANNEL_LABELS, channelOfCameFrom, sourceName } from '../../lib/traffic-channel';
 import { normalizePhone } from '../phone-otp.service';
+import { internalLead } from '../../lib/internal-accounts';
 import { addActivity, findLead, sqlOrThrow, toCard, toLead, type LeadRow } from './leads.repo';
 import { fireTrigger } from './engine';
 import { askConsent, grantWhatsappConsent, leadVars, readSettings, sendToLead, stopMarketing, windowOpen } from './messaging';
@@ -305,7 +306,7 @@ export async function listLeads(f: SalesLeadListQuery, actorId: string, now = ne
   const stage = f.stage ?? 'open';
   const assigned = f.assigned === 'me' ? actorId : f.assigned ?? null;
   const rows = await sql<LeadRow[]>`
-    select l.*, u.came_from from crm_leads l left join users u on u.id = l.user_id
+    select l.*, u.came_from, ${internalLead(sql, 'l')} as internal from crm_leads l left join users u on u.id = l.user_id
     where (${stage === 'all'} or (${stage === 'open'} and l.stage = any(${open}::text[])) or l.stage = ${stage})
       and (${f.source ?? null}::text is null or l.source = ${f.source ?? null})
       and (${f.temperature ?? null}::text is null or l.temperature = ${f.temperature ?? null})

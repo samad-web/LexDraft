@@ -51,6 +51,8 @@ export interface LeadRow {
   student_waitlist_at?: Date | null;
   /** The linked account's first visit, when the query joins users (findLead, board, lists). */
   came_from?: CameFrom | null;
+  /** Linked to an internal / test account (lib/internal-accounts), when the query reads it (leads list). */
+  internal?: boolean;
 }
 
 const num = (v: string | number | null) => (v == null ? null : Number(v));
@@ -62,6 +64,7 @@ export function toCard(r: LeadRow): SalesLeadCard {
     source: r.source, accountType: r.account_type, value: num(r.value), assignedToId: r.assigned_to_id,
     nextFollowUpAt: iso(r.next_follow_up_at), lastContactAt: iso(r.last_contact_at),
     channel: channelOfLead(r.came_from, r.source),
+    ...(r.internal ? { internal: true } : {}),
   };
 }
 

@@ -630,3 +630,38 @@ describe('webhook signature', () => {
     expect(verifyWasiSignature(raw, undefined)).toMatchObject({ ok: false, status: 401 });
   });
 });
+
+describe('"contacted" means a person at DifAi called or messaged them (admin accuracy, 0162)', () => {
+  it('a message from the lead sets last_inbound_at only: a new lead who wrote in is still "not contacted"', async () => {
+    const phone = '+919812300088';
+    await inbound(phone, 'Hi DifAi, what is the price?');
+    const [l] = await sql()<{ id: string; last_contact_at: Date | null; last_inbound_at: Date | null }[]>`
+      select id, last_contact_at, last_inbound_at from crm_leads where phone = ${phone}`;
+    expect(l!.last_inbound_at).not.toBeNull();
+    expect(l!.last_contact_at).toBeNull();
+    // An existing lead a person spoke to keeps that time when they write again.
+    const spoke = ago(3 * DAY);
+    await sql()`update crm_leads set last_contact_at = ${spoke} where id = ${l!.id}::uuid`;
+    await inbound(phone, 'Hi again');
+    const row = await leadRow(l!.id);
+    expect(row.last_contact_at).toEqual(spoke);
+    expect((row.last_inbound_at as Date).getTime()).toBeGreaterThan(spoke.getTime());
+  });
+
+  it('the no-response rule still counts them writing in as spoken to, and keeps its dedupe key', async () => {
+    const T = ist(11); // inside sending hours
+    const before = (ms: number) => new Date(T.getTime() - ms);
+    const r = await rule('NO_RESPONSE', [TASK], { delayMinutes: 3 * 1440 });
+    // Wrote in a day ago, never contacted, came in 10 days ago: not nudged.
+    const wrote = await lead({ created_at: before(10 * DAY), last_contact_at: null, last_inbound_at: before(DAY) });
+    // Quiet for 4 days since they last wrote (a person called 5 days ago): nudged once, keyed on the later time.
+    const lastIn = before(4 * DAY);
+    const quiet = await lead({ created_at: before(10 * DAY), last_contact_at: before(5 * DAY), last_inbound_at: lastIn });
+    expect(await ruleReach(r.id)).toBe(1);
+    await runScheduledAutomations(T);
+    await runScheduledAutomations(T); // once per silence
+    const runs = await sql()<{ ref_key: string }[]>`select ref_key from automation_runs where rule_id = ${r.id}::uuid`;
+    expect(runs).toEqual([{ ref_key: `stale:${quiet.id}:${lastIn.toISOString()}` }]);
+    expect(await tasks(wrote.id)).toBe(0);
+  });
+});

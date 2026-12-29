@@ -13,6 +13,7 @@
  */
 import type { AdminLiveNow, TrafficChannel, TrafficPlatform } from '@lexdraft/types';
 import { db } from '../db/client';
+import { internalUser } from '../lib/internal-accounts';
 import { logger } from '../logger';
 import { cleanPath, deviceClass, sessionStartOf, type BeaconSchema, type Heartbeat } from '../lib/track-beacon';
 import type { z } from 'zod';
@@ -152,7 +153,7 @@ export const webAnalytics = {
         const ids = liveUsers.map(([id]) => id);
         const [rows, anon, ch] = await Promise.all([
           ids.length ? sql<{ id: string; name: string; email: string; firm_name: string | null; internal: boolean }[]>`
-            select u.id, u.name, u.email, f.name as firm_name, u.is_superadmin as internal
+            select u.id, u.name, u.email, f.name as firm_name, ${internalUser(sql, 'u')} as internal
             from users u left join firms f on f.id = u.firm_id where u.id = any(${ids}::uuid[])` : Promise.resolve([]),
           sql<{ n: number }[]>`
             select count(distinct vid)::int as n from web_sessions
@@ -160,7 +161,7 @@ export const webAnalytics = {
           sql<{ channel: TrafficChannel; n: number }[]>`
             select s.channel, count(distinct s.vid)::int as n from web_sessions s
             left join users u on u.id = s.user_id
-            where s.last_at > now() - interval '5 minutes' and not coalesce(u.is_superadmin, false)
+            where s.last_at > now() - interval '5 minutes' and (u.id is null or not ${internalUser(sql, 'u')})
             group by s.channel order by n desc`,
         ]);
         people = new Map(rows.map((r) => [r.id, r]));

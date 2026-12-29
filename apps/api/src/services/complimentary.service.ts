@@ -22,6 +22,8 @@ import type {
   ComplimentaryPlan, ComplimentaryUpdateRequest,
 } from '@lexdraft/types';
 import { db } from '../db/client';
+import { isFreeNow } from '../lib/paid-now';
+import { internalFirm } from '../lib/internal-accounts';
 import { env } from '../env';
 import { logger } from '../logger';
 import { BadRequestError, ConflictError, HttpError, NotFoundError } from '../lib/errors';
@@ -410,9 +412,10 @@ export const complimentaryService = {
       complimentary: boolean; complimentary_granted_at: Date | null; complimentary_note: string | null; complimentary_requested_by: string | null;
       complimentary_until: Date | null; complimentary_ended_at: Date | null; granted_by: string | null;
       owner_id: string | null; owner_name: string | null; owner_email: string | null; owner_phone: string | null;
-      last_active: Date | null; used: string | number; lead_id: string | null;
+      last_active: Date | null; used: string | number; lead_id: string | null; status: string | null; internal: boolean;
     }>>`
-      select f.id, f.name, f.selected_plan, f.custom_plan_name, f.credit_allowance, f.complimentary,
+      select f.id, f.name, f.selected_plan, f.custom_plan_name, f.credit_allowance, f.complimentary, f.status,
+             ${internalFirm(sql, 'f')} as internal,
              f.complimentary_granted_at, f.complimentary_note, f.complimentary_requested_by, f.complimentary_until, f.complimentary_ended_at,
              coalesce(g.name, g.email) as granted_by,
              o.id as owner_id, o.name as owner_name, o.email as owner_email, o.phone as owner_phone,
@@ -438,7 +441,9 @@ export const complimentaryService = {
       const open = tasks.filter((t) => t.firm_id === r.id).map((t) => ({
         id: t.id, title: t.title, dueAt: new Date(t.due_at).toISOString(), done: t.done, overdue: new Date(t.due_at) < now,
       }));
-      if (state === 'ended') summary.ended += 1; else summary.active += 1;
+      // "Running now" is FREE_NOW (lib/paid-now) for real customers: the same
+      // number as the Overview and Billing (internal / test firms not counted).
+      if (state === 'ended') summary.ended += 1; else if (isFreeNow(r, now) && !r.internal) summary.active += 1;
       if (state === 'ending_soon') summary.endingSoon += 1;
       summary.openTasks += open.length;
       summary.overdueTasks += open.filter((t) => t.overdue).length;

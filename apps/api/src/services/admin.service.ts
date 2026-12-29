@@ -26,6 +26,7 @@ import type {
 } from '@lexdraft/types';
 import { db } from '../db/client';
 import { storedCameFrom } from '../lib/came-from';
+import { NotFoundError } from '../lib/errors';
 import { auditService } from './audit.service';
 import { aiUsageReportService } from './ai-usage-report.service';
 import { PAID_NOW, planName } from './firm360.service';
@@ -35,7 +36,8 @@ import { invalidateTenantCache } from './tenant';
 import { assertSuperadminRemovable, dropSuperadminCache } from './superadmin.service';
 import { loadFreePlanSwitches } from './permissions.service';
 import { storageUsageService } from './storage-usage.service';
-import { FREE_PLAN_SWITCHES, FREE_STORAGE_LIMIT_BYTES, type FreePlanSwitch } from '../lib/free-plan';
+import { FREE_PLAN_ENDS_AT, FREE_PLAN_SWITCHES, FREE_STORAGE_LIMIT_BYTES, type FreePlanSwitch } from '../lib/free-plan';
+import { internalFirm, internalFirmReason, internalLists, internalUser } from '../lib/internal-accounts';
 
 /** HTTP-aware error for guard-rail failures. The Express error middleware
  *  reads `.status` and forwards it to the client. */
@@ -115,6 +117,11 @@ interface FirmRow {
   land_records: 'on' | 'off' | null;
   case_count: number;
   seats_used: number;
+  // Admin accuracy (0162): paying now (PAID_NOW) and the internal / test rule.
+  paying_now?: boolean;
+  internal?: boolean;
+  internal_marked?: boolean;
+  internal_reason?: string | null;
 }
 
 interface BrandingRow {
@@ -202,7 +209,18 @@ function rowToFirmSummary(r: FirmRow): FirmSummary {
     creditsLeft: Number(r.credits_left ?? 0),
     landRecords: r.land_records ?? null,
     createdAt: r.created_at.toISOString(),
+    payingNow: !!r.paying_now,
+    internal: !!r.internal,
+    internalMarked: !!r.internal_marked,
+    internalReason: (r.internal_reason ?? null) as FirmSummary['internalReason'],
   };
+}
+
+/** Firm list / detail columns: paying now, internal (lib/internal-accounts), live matters. */
+function firmExtras(sql: NonNullable<ReturnType<typeof db>>) {
+  const l = internalLists();
+  return sql`(${sql.unsafe(PAID_NOW)}) as paying_now, ${internalFirm(sql, 'f', l)} as internal,
+    coalesce(f.internal, false) as internal_marked, ${internalFirmReason(sql, 'f', l)} as internal_reason`;
 }
 
 function rowToBranding(r: BrandingRow | undefined, fallbackName: string): FirmBranding {
@@ -282,8 +300,9 @@ export const adminService = {
              f.mrr_inr, f.renews_at, f.credit_allowance, f.created_at, f.ai_paused,
              f.selected_plan, f.custom_plan_name, f.free_plan, f.land_records,
              coalesce((select sum(g.remaining) from credit_grants g where g.firm_id = f.id and g.expires_at > now()), 0) as credits_left,
-             coalesce((select count(*) from cases c where c.firm_id = f.id), 0)::int as case_count,
-             coalesce((select count(*) from users u where u.firm_id = f.id and u.status = 'active'), 0)::int as seats_used
+             coalesce((select count(*) from cases c where c.firm_id = f.id and c.deleted_at is null), 0)::int as case_count,
+             coalesce((select count(*) from users u where u.firm_id = f.id and u.status = 'active'), 0)::int as seats_used,
+             ${firmExtras(sql)}
       from firms f
       order by f.created_at desc
     `;
@@ -298,8 +317,9 @@ export const adminService = {
              f.mrr_inr, f.renews_at, f.credit_allowance, f.created_at, f.ai_paused,
              f.selected_plan, f.custom_plan_name, f.free_plan, f.land_records,
              coalesce((select sum(g.remaining) from credit_grants g where g.firm_id = f.id and g.expires_at > now()), 0) as credits_left,
-             coalesce((select count(*) from cases c where c.firm_id = f.id), 0)::int as case_count,
-             coalesce((select count(*) from users u where u.firm_id = f.id and u.status = 'active'), 0)::int as seats_used
+             coalesce((select count(*) from cases c where c.firm_id = f.id and c.deleted_at is null), 0)::int as case_count,
+             coalesce((select count(*) from users u where u.firm_id = f.id and u.status = 'active'), 0)::int as seats_used,
+             ${firmExtras(sql)}
       from firms f where f.id = ${id}::uuid limit 1
     `;
     const firm = firmRows[0];
@@ -475,6 +495,26 @@ export const adminService = {
     return detail;
   },
 
+  /** Mark / unmark a firm "Internal / test account": left out of every admin
+   *  number (lib/internal-accounts). Audited as firm.internal. */
+  async setInternal(id: string, internal: boolean, actor: { id: string; email: string }): Promise<FirmSummary> {
+    const sql = db();
+    if (!sql) throw new Error('Database not configured');
+    const [before] = await sql<{ internal: boolean }[]>`select coalesce(internal, false) as internal from firms where id = ${id}::uuid`;
+    if (!before) throw new NotFoundError('Firm not found');
+    await sql`
+      update firms set internal = ${internal},
+        internal_marked_by = ${actor.id}::uuid, internal_marked_at = now()
+      where id = ${id}::uuid`;
+    await auditService.write({
+      actorUserId: actor.id, actorEmail: actor.email,
+      action: 'firm.internal', targetType: 'firm', targetId: id, payload: { internal, before: before.internal },
+    });
+    const detail = await this.getFirm(id);
+    if (!detail) throw new NotFoundError('Firm not found');
+    return detail;
+  },
+
   async deleteFirm(id: string, actor: { id: string; email: string }): Promise<void> {
     const sql = db();
     if (!sql) throw new Error('Database not configured');
@@ -495,15 +535,30 @@ export const adminService = {
   async updatePlan(id: string, patch: AdminUpdatePlanRequest, actor: { id: string; email: string }): Promise<FirmPlan> {
     const sql = db();
     if (!sql) throw new Error('Database not configured');
+    // "Make free" (H47): free_plan alone left a firm whose trial had ended on
+    // plan_status 'trial' with trial_ends_at in the past, so the plan gate
+    // still said trial_expired. Making a firm free now also opens its free
+    // launch clock (trial to FREE_PLAN_ENDS_AT, like sign-up) and marks it as
+    // promised the free plan (free_launch), unless a status is set explicitly.
+    const makeFree = patch.freePlan === true && patch.status === undefined;
     await sql`
       update firms set
         plan_tier   = coalesce(${patch.tier ?? null}::firm_plan_tier, plan_tier),
-        plan_status = coalesce(${patch.status ?? null}::billing_status, plan_status),
+        plan_status = case when ${makeFree} then 'trial'::billing_status
+                           else coalesce(${patch.status ?? null}::billing_status, plan_status) end,
+        trial_ends_at = case when ${makeFree} then greatest(coalesce(trial_ends_at, '-infinity'), ${FREE_PLAN_ENDS_AT}::timestamptz)
+                             else trial_ends_at end,
+        free_launch = case when ${makeFree} then true else free_launch end,
         mrr_inr     = coalesce(${patch.mrrInr ?? null}, mrr_inr),
         free_plan   = coalesce(${patch.freePlan ?? null}::boolean, free_plan),
-        renews_at   = case when ${patch.renewsAt === undefined ? 1 : 0}::int = 1
-                           then renews_at
-                           else ${patch.renewsAt ?? null}::date end,
+        -- A date (YYYY-MM-DD) from the admin form: the same day as stored keeps
+        -- the stored value untouched; another day is saved as the end of that
+        -- day in India. (firms.renews_at is a date column today, 0003; this
+        -- stays right if it ever becomes a timestamptz.)
+        renews_at   = case when ${patch.renewsAt === undefined ? 1 : 0}::int = 1 then renews_at
+                           when ${patch.renewsAt ?? null}::date is null then null
+                           when renews_at is not null and (renews_at at time zone 'UTC')::date = ${patch.renewsAt ?? null}::date then renews_at
+                           else ((${patch.renewsAt ?? null}::date + 1)::timestamp at time zone 'Asia/Kolkata') - interval '1 second' end,
         credit_allowance = case when ${patch.creditAllowance === undefined ? 1 : 0}::int = 1
                            then credit_allowance
                            else ${patch.creditAllowance ?? null}::numeric end
@@ -815,22 +870,28 @@ export const adminService = {
     const aiEnd = new Date();
     const aiStart = new Date(aiEnd.getTime() - 30 * 24 * 60 * 60 * 1000);
 
+    // Real customers only: internal / test firms and users (lib/internal-accounts)
+    // are left out; the superadmin count stays as it is.
+    const l = internalLists();
     const [firmCounts, userCounts, mrr, cases, recentAudit, aiUsage] = await Promise.all([
       sql<Array<{ total: number; active: number; suspended: number }>>`
         select count(*)::int as total,
-               count(*) filter (where status = 'active')::int as active,
-               count(*) filter (where status = 'suspended')::int as suspended
-        from firms
+               count(*) filter (where f.status = 'active')::int as active,
+               count(*) filter (where f.status = 'suspended')::int as suspended
+        from firms f where not ${internalFirm(sql, 'f', l)}
       `,
       sql<Array<{ total: number; active: number; superadmins: number }>>`
-        select count(*)::int as total,
-               count(*) filter (where status = 'active')::int as active,
-               count(*) filter (where is_superadmin)::int as superadmins
-        from users
+        select (count(*) filter (where not ${internalUser(sql, 'u', l)}))::int as total,
+               (count(*) filter (where u.status = 'active' and not ${internalUser(sql, 'u', l)}))::int as active,
+               count(*) filter (where u.is_superadmin)::int as superadmins
+        from users u
       `,
-      // Plans paid for and still running (not expired, free-launch or ₹0).
-      sql<Array<{ mrr: number }>>`select coalesce(sum(f.mrr_inr), 0)::int as mrr from firms f where ${sql.unsafe(PAID_NOW)}`,
-      sql<Array<{ cases: number }>>`select count(*)::int as cases from cases`,
+      // Plans paid for and still running (not expired, free-launch or ₹0), real customers.
+      sql<Array<{ mrr: number }>>`select coalesce(sum(f.mrr_inr), 0)::int as mrr from firms f
+        where ${sql.unsafe(PAID_NOW)} and not ${internalFirm(sql, 'f', l)}`,
+      // Matters that are not deleted, in real customers' firms.
+      sql<Array<{ cases: number }>>`select count(*)::int as cases from cases c join firms f on f.id = c.firm_id
+        where c.deleted_at is null and not ${internalFirm(sql, 'f', l)}`,
       auditService.list({ limit: 10 }),
       aiUsageReportService.summary(aiStart, aiEnd),
     ]);

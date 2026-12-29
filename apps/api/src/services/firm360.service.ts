@@ -6,7 +6,6 @@
  */
 import type { AdminActivationFunnel, AdminBusinessOverview, AdminFirmLedgerPage, AdminFirmPayments } from '@lexdraft/types';
 import { db } from '../db/client';
-import { env } from '../env';
 import { BadRequestError, HttpError, NotFoundError } from '../lib/errors';
 import { PLAN_NAMES } from '../lib/plans';
 import { auditService } from './audit.service';
@@ -14,7 +13,8 @@ import { addPeriod } from './billing.service';
 import { invalidatePlanStatusCache } from './plan-status.service';
 import { subscriptionInvoiceService } from './subscription-invoice.service';
 
-import { PAID_NOW } from '../lib/paid-now';
+import { FREE_NOW, PAID_NOW } from '../lib/paid-now';
+import { internalFirm, internalLists, paidNowReal } from '../lib/internal-accounts';
 
 /** A plan that is paid for and still running (what MRR counts). */
 export { PAID_NOW };
@@ -30,21 +30,25 @@ export function planName(selected: string | null, custom: string | null, free: b
 export const firm360Service = {
   async overview(): Promise<AdminBusinessOverview> {
     const sql = db();
-    if (!sql) return { mrrInr: 0, arrInr: 0, planMix: [], endingSoon: [], stuckSignups: [], complimentaryFirms: 0 };
-    const [mix, ending, stuck] = await Promise.all([
-      // Free (complimentary) accounts get their own row, never mixed into a paid plan's count.
+    if (!sql) return { mrrInr: 0, arrInr: 0, planMix: [], endingSoon: [], stuckSignups: [], complimentaryFirms: 0, internalFirms: 0 };
+    const lists = internalLists();
+    // Internal / test firms (lib/internal-accounts) are left out of every row;
+    // their number comes back apart so the page can say so.
+    const [mix, ending, stuck, internal] = await Promise.all([
+      // Free (complimentary) accounts running now (FREE_NOW) get their own row,
+      // never mixed into a paid plan's count. Custom (Enterprise) plans count by
+      // their stored monthly price (mrr_inr) like any paid plan.
       sql<{ selected_plan: string | null; free_plan: boolean | null; comp: boolean; firms: number; mrr: number; paid: number }[]>`
-        select case when f.complimentary then null else f.selected_plan end as selected_plan,
-               coalesce(f.free_plan, false) as free_plan, f.complimentary as comp, count(*)::int as firms,
+        select case when ${sql.unsafe(FREE_NOW)} then null else f.selected_plan end as selected_plan,
+               coalesce(f.free_plan, false) as free_plan, (${sql.unsafe(FREE_NOW)}) as comp, count(*)::int as firms,
                coalesce(sum(f.mrr_inr) filter (where ${sql.unsafe(PAID_NOW)}), 0)::int as mrr,
                (count(*) filter (where ${sql.unsafe(PAID_NOW)}))::int as paid
-        from firms f where f.status = 'active'
-        group by 1, coalesce(f.free_plan, false), f.complimentary
+        from firms f where f.status = 'active' and not ${internalFirm(sql, 'f', lists)}
+        group by 1, coalesce(f.free_plan, false), 3
         order by mrr desc, firms desc`,
       sql<{ id: string; name: string; selected_plan: string | null; custom_plan_name: string | null; renews_at: Date }[]>`
         select f.id, f.name, f.selected_plan, f.custom_plan_name, f.renews_at from firms f
-        where f.status = 'active' and f.plan_status = 'active' and not coalesce(f.free_plan, false) and not f.complimentary
-          and f.renews_at > now() and f.renews_at <= now() + interval '7 days'
+        where ${paidNowReal(sql, lists)} and f.renews_at <= now() + interval '7 days'
         order by f.renews_at limit 100`,
       sql<{ id: string; name: string; selected_plan: string | null; created_at: Date; owner_email: string | null }[]>`
         select f.id, f.name, f.selected_plan, f.created_at,
@@ -54,12 +58,15 @@ export const firm360Service = {
           and f.selected_plan in ('advocate', 'chambers', 'law_firm')
           and f.created_at < now() - interval '30 minutes'
           and not exists (select 1 from billing_events e where e.firm_id = f.id and e.kind in ('subscription_active', 'renewed', 'plan_changed'))
+          and not ${internalFirm(sql, 'f', lists)}
         order by f.created_at desc limit 100`,
+      sql<{ n: number }[]>`select count(*)::int as n from firms f where f.status = 'active' and ${internalFirm(sql, 'f', lists)}`,
     ]);
     const mrrInr = mix.reduce((n, r) => n + r.mrr, 0);
     return {
       mrrInr,
       arrInr: mrrInr * 12,
+      internalFirms: internal[0]?.n ?? 0,
       planMix: mix.map((r) => r.comp
         ? { plan: 'complimentary', label: 'Free account (given by DifAi)', firms: r.firms, paidFirms: 0, mrrInr: 0 }
         : { plan: r.free_plan ? 'free_launch' : r.selected_plan ?? 'none', label: planName(r.selected_plan, null, r.free_plan), firms: r.firms, paidFirms: r.paid, mrrInr: r.mrr }),
@@ -70,13 +77,17 @@ export const firm360Service = {
   },
 
   /** Activation funnel (activation-funnel.md): firms by sign-up week (IST,
-   *  Monday start), newest first, always `weeks` rows. Superadmin, test-coupon
-   *  and free-launch firms are left out. Week 2 = days 7–14 after the first
-   *  payment, counted only once those days are over (`week2Due`). */
+   *  Monday start), newest first, always `weeks` rows. Internal / test firms
+   *  (lib/internal-accounts), free-launch and free (complimentary) firms are
+   *  left out. "Paid" = a real payment (simulated provider 'test' payments
+   *  never count). "First draft" / "active in week 2" count AI drafting
+   *  (ai_token_usage, feature 'drafting') as well as saved drafts. Week 2 =
+   *  days 7–14 after the first payment, counted only once those days are over
+   *  (`week2Due`). */
   async activation(weeks = 8): Promise<AdminActivationFunnel> {
     const sql = db();
     if (!sql) return { weeks: [] };
-    const testEmails = env.razorpay.testEmails;
+    const lists = internalLists();
     const rows = await sql<{ week: string; signed_up: number; paid: number; first_draft: number; week2_due: number; active_week2: number; paid_again: number }[]>`
       with wk as (
         select generate_series(date_trunc('week', now() at time zone 'Asia/Kolkata') - make_interval(weeks => ${weeks - 1}),
@@ -86,15 +97,16 @@ export const firm360Service = {
                min(e.created_at) as paid_at, count(e.id)::int as payments
         from firms f
         left join billing_events e on e.firm_id = f.id and e.kind in ('subscription_active', 'renewed', 'plan_changed')
+          and e.provider <> 'test'
         where f.created_at at time zone 'Asia/Kolkata' >= (select min(start) from wk)
           and not coalesce(f.free_plan, false) and not f.complimentary
-          and not exists (select 1 from users u where u.firm_id = f.id
-                          and (u.is_superadmin or lower(u.email) = any(${testEmails}::text[])))
+          and not ${internalFirm(sql, 'f', lists)}
         group by f.id
       ), active as (
         select f.id from f where f.paid_at + interval '14 days' <= now() and exists (
           select 1 from (
             select created_at from drafts where firm_id = f.id
+            union all select created_at from ai_token_usage where firm_id = f.id and feature = 'drafting'
             union all select created_at from cases where firm_id = f.id
             union all select created_at from tasks where firm_id = f.id
             union all select created_at from diary_entries where firm_id = f.id
@@ -103,7 +115,8 @@ export const firm360Service = {
       select to_char(wk.start, 'YYYY-MM-DD') as week,
         count(f.id)::int as signed_up,
         (count(f.id) filter (where f.paid_at is not null))::int as paid,
-        (count(f.id) filter (where exists (select 1 from drafts d where d.firm_id = f.id)))::int as first_draft,
+        (count(f.id) filter (where exists (select 1 from drafts d where d.firm_id = f.id)
+                              or exists (select 1 from ai_token_usage t where t.firm_id = f.id and t.feature = 'drafting')))::int as first_draft,
         (count(f.id) filter (where f.paid_at + interval '14 days' <= now()))::int as week2_due,
         (count(f.id) filter (where f.id in (select id from active)))::int as active_week2,
         (count(f.id) filter (where f.payments >= 2))::int as paid_again

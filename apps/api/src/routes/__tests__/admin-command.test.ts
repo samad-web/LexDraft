@@ -18,7 +18,9 @@ const state = vi.hoisted(() => ({
 vi.mock('../../db/client', () => ({
   db: () => {
     if (!state.enabled) return null;
-    const sql = (strings: TemplateStringsArray, ...values: unknown[]) => {
+    const sql = (strings: TemplateStringsArray | string, ...values: unknown[]) => {
+      // sql('alias') = an identifier; nested sql`` fragments come back as values.
+      if (typeof strings === 'string') return strings;
       const text = strings.join('?').replace(/\s+/g, ' ');
       state.queries.push(text);
       state.values.push(values);
@@ -30,12 +32,12 @@ vi.mock('../../db/client', () => ({
         return Promise.reject(err);
       }
     };
-    return Object.assign(sql, { json: (v: unknown) => v });
+    return Object.assign(sql, { json: (v: unknown) => v, unsafe: (v: string) => v });
   },
 }));
 
 import { adminCommandRouter } from '../admin-command.routes';
-import { BUCKET_ORDER, endOfTodayIst, groupSignupChannels } from '../../services/admin-command.service';
+import { BUCKET_ORDER, endOfTodayIst, groupSignupChannels, istDaysBetween } from '../../services/admin-command.service';
 
 let server: Server;
 let base = '';
@@ -85,8 +87,8 @@ describe('buckets', () => {
       ['from error_log e', [
         { id: 'e1', error_name: 'TypeError', message: 'x is undefined', n: 4, last_at: new Date('2026-12-29T08:00:00Z'), total: 6 },
       ]],
-      ['coalesce(f.mrr_inr, 0) = 0', [
-        { id: 'firm-c', name: 'Adv. GDR', selected_plan: 'advocate', custom_plan_name: null, renews_at: new Date('2036-12-28T00:00:00Z'), total: 2 },
+      ['order by f.complimentary_until asc nulls last', [
+        { id: 'firm-c', name: 'Adv. GDR', selected_plan: 'advocate', custom_plan_name: null, until: new Date('2036-12-28T00:00:00Z'), total: 2 },
       ]],
     ];
     const { status, body } = await get();
@@ -132,9 +134,9 @@ describe('buckets', () => {
 
   it('lead counts come back in board order with zeros filled in', async () => {
     state.answers = [
-      ['select source, count(*)::int as n from crm_leads', [{ source: 'WHATSAPP', n: 5 }, { source: 'SIGNUP', n: 2 }]],
-      ['select stage, count(*)::int as n', [{ stage: 'NEW', n: 4, value: 2796 }, { stage: 'WON', n: 1, value: 699 }]],
-      ["filter (where stage <> 'DISQUALIFIED')", [{ total: 7, new7: 3 }]],
+      ['select l.source, count(*)::int as n from crm_leads', [{ source: 'WHATSAPP', n: 5 }, { source: 'SIGNUP', n: 2 }]],
+      ['select l.stage, count(*)::int as n', [{ stage: 'NEW', n: 4, value: 2796 }, { stage: 'WON', n: 1, value: 699 }]],
+      ["filter (where l.stage <> 'DISQUALIFIED')", [{ total: 7, new7: 3 }]],
     ];
     const { body } = await get();
     expect(body.leads!.total).toBe(7);
@@ -169,15 +171,44 @@ describe('signed up, not paid', () => {
     expect(body.buckets.some((b) => (b.key as string) === 'never_paid')).toBe(false);
   });
 
-  it('lead response time: median hours, uncontacted and within-24h share', async () => {
-    state.answers = [['percentile_cont(0.5)', [{ leads: 16, contacted: 4, median_hours: 30.26, within24: 2 }]]];
+  it('lead response time: median hours, uncontacted and within-24h share of leads at least 24 h old', async () => {
+    state.answers = [['percentile_cont(0.5)', [{ leads: 16, contacted: 4, median_hours: 30.26, within24: 2, aged24: 10 }]]];
     const { body } = await get();
-    expect(body.responseTime).toEqual({ days: 90, leads: 16, contacted: 4, uncontacted: 12, medianHours: 30.3, within24hRate: 2 / 16 });
+    expect(body.responseTime).toEqual({ days: 90, leads: 16, contacted: 4, uncontacted: 12, medianHours: 30.3, within24hRate: 2 / 10, leadsOver24h: 10 });
+  });
+
+  it('plans ending: paid plans only; free accounts ending in 14 days are their own labelled line', async () => {
+    state.answers = [
+      ['f.renews_at <= now() + interval \'7 days\'', [
+        { id: 'p1', name: 'Paid Firm', selected_plan: 'advocate', custom_plan_name: null, renews_at: new Date(Date.now() + 2 * 86_400_000), mrr: 699, total: 1 },
+      ]],
+      ["f.complimentary_until <= now() + interval '14 days'", [
+        { id: 'c1', name: 'Free Firm', selected_plan: 'advocate', custom_plan_name: null, until: new Date(Date.now() + 10 * 86_400_000), total: 2 },
+      ]],
+    ];
+    const b = bucket((await get()).body, 'plans_ending');
+    expect(b.count).toBe(1);
+    expect(b.items.map((i) => i.title)).toEqual(['Paid Firm']);
+    expect(b.items[0]!.detail).toContain('₹699 a month');
+    expect(b.extra).toMatchObject({ count: 2, label: expect.stringContaining('Free accounts ending in 14 days') });
+    expect(b.extra!.items[0]).toMatchObject({ title: 'Free Firm', to: '/admin/firms/c1' });
+  });
+
+  it('every count leaves out internal / test accounts (the shared rule is in each query)', async () => {
+    await get();
+    const leadQueries = state.queries.filter((q) => q.includes('from crm_leads l'));
+    expect(leadQueries.length).toBeGreaterThan(3);
+    // Each lead query builds the shared lead rule (lib/internal-accounts) as a fragment.
+    const leadRule = state.queries.filter((q) => q.includes('exists (select 1 from users ilu where ilu.id ='));
+    // (readLeads builds it once for its three queries.)
+    expect(leadRule.length).toBeGreaterThanOrEqual(leadQueries.length - 2);
+    // Firm counts (plans ending, free accounts, payment problems, unpaid sign-ups) build the firm rule.
+    expect(state.queries.filter((q) => q.includes('coalesce(?.internal, false) or coalesce(?.is_demo, false)')).length).toBeGreaterThanOrEqual(5);
   });
 
   it('no leads at all: zero, not an error', async () => {
     const { body } = await get();
-    expect(body.responseTime).toMatchObject({ leads: 0, uncontacted: 0, medianHours: null, within24hRate: 0 });
+    expect(body.responseTime).toMatchObject({ leads: 0, uncontacted: 0, medianHours: null, within24hRate: 0, leadsOver24h: 0 });
     expect(body.unpaidSignups).toEqual({ total: 0, uncontacted: 0, items: [] });
   });
 });
@@ -218,6 +249,14 @@ describe('Meta ads spend', () => {
 });
 
 describe('helpers', () => {
+  it('days since sign-up are India calendar days', () => {
+    // 23:50 IST on the 28th → 00:10 IST on the 29th: "Yesterday", though only 20 minutes apart.
+    expect(istDaysBetween(new Date('2026-12-28T18:20:00Z'), new Date('2026-12-28T18:40:00Z'))).toBe(1);
+    // 00:10 → 23:50 IST on the same day: today.
+    expect(istDaysBetween(new Date('2026-12-28T18:40:00Z'), new Date('2026-12-29T18:20:00Z'))).toBe(0);
+    expect(istDaysBetween(new Date('2026-12-20T06:00:00Z'), new Date('2026-12-29T06:00:00Z'))).toBe(9);
+  });
+
   it('end of today is next midnight in India', () => {
     expect(endOfTodayIst(new Date('2026-12-29T10:00:00Z')).toISOString()).toBe('2026-12-29T18:30:00.000Z');
     // 20:00 UTC is already 01:30 on the 30th in India.
