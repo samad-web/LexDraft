@@ -217,8 +217,10 @@ export function TimeOffRow({ t, canEdit, asking, pending, onAsk, onYes, onNo }: 
       {canEdit && asking && (
         <div className="sl-timeoff-confirm" role="group" aria-label={`Cancel time off for ${label}?`}>
           <span>Cancel time off for {label}?</span>
-          <button type="button" className="btn btn-primary" disabled={pending} onClick={onYes}>{pending ? 'Cancelling…' : 'Yes'}</button>
-          <button type="button" className="btn" disabled={pending} onClick={onNo}>No</button>
+          <span className="sl-timeoff-confirm-btns">
+            <button type="button" className="btn btn-primary" disabled={pending} onClick={onYes}>{pending ? 'Cancelling…' : 'Yes'}</button>
+            <button type="button" className="btn" disabled={pending} onClick={onNo}>No</button>
+          </span>
         </div>
       )}
     </li>
