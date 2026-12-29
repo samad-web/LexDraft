@@ -38,7 +38,10 @@ export function assertNotLocked(...texts: Array<string | null | undefined>): voi
 
 export function lockNotice(credits: number): string {
   const n = credits === 1 ? '1 credit' : `${credits} credits`;
-  return `${LOCK_MARKER}: about ${Math.ceil(credits)} more page${Math.ceil(credits) === 1 ? '' : 's'}. Unlock it with ${n} from Plan & Billing.]`;
+  // No "from Plan & Billing": this text also shows inside the iPhone app,
+  // which has no billing page (App Store 3.1.1); the draft's Unlock card
+  // unlocks it in place on the website and in the app.
+  return `${LOCK_MARKER}: about ${Math.ceil(credits)} more page${Math.ceil(credits) === 1 ? '' : 's'}. Unlock it with ${n}.]`;
 }
 
 /** Keeps whole blocks while they fit in `paidWords`; always at least one cut. */
