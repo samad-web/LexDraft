@@ -22,7 +22,7 @@ import crypto from 'node:crypto';
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { getIntegrationSql } from '../../__tests__/integration-db';
 import { seedFirm, seedUser } from '../../__tests__/integration-fixtures';
-import { buildMorningEmail, morningRecipients, runMorningEmail, scrubPhones } from '../sales-team/morning';
+import { buildMorningEmail, MorningEmailFailed, morningJob, morningRecipients, runMorningEmail, scrubPhones } from '../sales-team/morning';
 
 const sql = () => getIntegrationSql();
 const HOUR = 3_600_000;
@@ -55,7 +55,7 @@ const setMorning = (on: boolean) => sql()`
 const claims = async (day: string) => (await sql()<{ user_id: string }[]>`select user_id from sales_morning_sent where day = ${day}::date`).map((r) => r.user_id).sort();
 const sentTo = () => mail.send.mock.calls.map((c) => c[0].to).sort();
 
-let manager: Person, arun: Person, empty: Person, optedOut: Person, away: Person, invited: Person, paused: Person, removed: Person;
+let manager: Person, arun: Person, empty: Person, optedOut: Person, away: Person, invited: Person, paused: Person, removed: Person, sunTue: Person;
 
 beforeAll(async () => {
   const f = await seedFirm('DifAi', 'Firm');
@@ -68,6 +68,9 @@ beforeAll(async () => {
   invited = await staff('Ivan Invited', 'rep', { password: false });
   paused = await staff('Pavi Paused', 'rep', { status: 'suspended' });
   removed = await staff('Ravi Removed', 'rep');
+  // Own hours: Sundays and Tuesdays only (none of the days used below except where said).
+  sunTue = await staff('Sunita SunTue', 'rep');
+  await sql()`update sales_staff set work_hours = ${sql().json({ days: [0, 2], from: '10:00', to: '19:00' } as never)} where user_id = ${sunTue.id}::uuid`;
   await sql()`update sales_staff set morning_email = false where user_id = ${optedOut.id}::uuid`;
   await sql()`update sales_staff set removed_at = now() where user_id = ${removed.id}::uuid`;
   await sql()`insert into sales_time_off (user_id, starts_on, ends_on, note) values (${away.id}::uuid, '2027-01-05', '2027-01-07', 'Wedding')`;
@@ -111,12 +114,20 @@ describe('who gets it', () => {
     const people = (await morningRecipients(WED)).map((p) => p.id).sort();
     expect(people).toEqual([manager.id, arun.id, empty.id].sort());
     // Turned off, on time off, never set a password, paused, removed.
-    for (const p of [optedOut, away, invited, paused, removed]) expect(people).not.toContain(p.id);
+    for (const p of [optedOut, away, invited, paused, removed, sunTue]) expect(people).not.toContain(p.id);
+  });
+
+  it("follows each person's own working days (company Mon-Sat when they have none)", async () => {
+    // Sunday 10 Jan: only Sunita works.
+    expect((await morningRecipients(new Date('2027-01-10T03:00:00Z'))).map((p) => p.id)).toEqual([sunTue.id]);
+    // Tuesday 12 Jan: Sunita and the company-hours people (Tara's time off is over).
+    const tue = (await morningRecipients(new Date('2027-01-12T03:00:00Z'))).map((p) => p.id).sort();
+    expect(tue).toEqual([manager.id, arun.id, empty.id, away.id, sunTue.id].sort());
   });
 
   it('sends to Arun and the manager; a rep with nothing today gets none; then never twice', async () => {
     const out = await runMorningEmail(WED);
-    expect(out).toEqual({ off: false, recipients: 3, sent: 2, nothingToday: 1, alreadySent: 0, failed: 0 });
+    expect(out).toEqual({ off: false, late: false, recipients: 3, sent: 2, nothingToday: 1, alreadySent: 0, failed: 0 });
     expect(sentTo()).toEqual([arun.email, manager.email].sort());
     expect(await claims('2027-01-06')).toEqual([arun.id, manager.id].sort());
 
@@ -151,6 +162,33 @@ describe('who gets it', () => {
     const out = await runMorningEmail(new Date('2027-01-08T03:00:00Z'));
     expect(out).toMatchObject({ sent: 0, failed: 2 });
     expect(await claims('2027-01-08')).toEqual([]);
+  });
+
+  it('the job throws when a send failed (so pg-boss retries), and the retry sends only what failed', async () => {
+    const day = new Date('2027-01-13T03:05:00Z'); // Wed 08:35 IST
+    mail.send.mockImplementation(async (m) => m.to !== manager.email);
+    const err = await morningJob(day).catch((e: unknown) => e);
+    expect(err).toBeInstanceOf(MorningEmailFailed);
+    expect((err as MorningEmailFailed).run).toMatchObject({ sent: 1, failed: 1 });
+    // Arun's went; the manager's claim was given back.
+    expect(await claims('2027-01-13')).toEqual([arun.id]);
+
+    mail.send.mockReset();
+    mail.send.mockImplementation(async () => true);
+    const retry = await morningJob(new Date('2027-01-13T03:10:00Z'));
+    expect(retry).toMatchObject({ sent: 1, alreadySent: 1, failed: 0 });
+    expect(sentTo()).toEqual([manager.email]);
+  });
+
+  it('from 10:00 IST a run (a late retry or restart) sends nothing and does not throw', async () => {
+    mail.send.mockImplementation(async () => false);
+    const out = await morningJob(new Date('2027-01-14T04:30:00Z')); // Thu 10:00 IST
+    expect(out).toMatchObject({ late: true, sent: 0, failed: 0 });
+    expect(mail.send).not.toHaveBeenCalled();
+    expect(await claims('2027-01-14')).toEqual([]);
+    // 09:55 still sends.
+    mail.send.mockImplementation(async () => true);
+    expect((await runMorningEmail(new Date('2027-01-14T04:25:00Z'))).sent).toBe(2);
   });
 
   it('does nothing when the owner switched it off', async () => {
