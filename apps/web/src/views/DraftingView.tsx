@@ -2685,7 +2685,7 @@ export function DraftingView() {
                             className="dw-replace"
                             onClick={() => applySanhitaReplacement(chip)}
                             title={/unverified/i.test(chip.substantiveChange)
-                              ? 'Mapping marked UNVERIFIED - counsel review required'
+                              ? 'Check this mapping against the official text'
                               : chip.substantiveChange || 'Renumbered only'}
                           >
                             <span className="mono">{chip.fromAct} §{chip.fromSection}</span>

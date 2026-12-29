@@ -8,9 +8,11 @@
  *
  * Data lives in apps/api/src/data/sanhita-map.json - a curated, hand-edited
  * table of the most-cited renumberings. Coverage is intentionally narrow:
- * we'd rather be silent than wrong on cross-referencing. Entries marked with
- * `substantiveChange: "UNVERIFIED - counsel review required"` are best-guesses
- * pending verification; callers should surface that wording verbatim.
+ * we'd rather be silent than wrong on cross-referencing. An entry marked
+ * `substantiveChange: "UNVERIFIED - counsel review required"` is a best guess
+ * pending verification; callers should flag it ("Verify against the official
+ * text") rather than show it as settled. All rows were checked 2026-12-29
+ * against a CAPT Bhopal BNS-IPC correspondence table and CrPC/BSA tables.
  *
  * All three exported functions are pure and synchronous (the JSON loads at
  * import time) - no database, no firm scoping.

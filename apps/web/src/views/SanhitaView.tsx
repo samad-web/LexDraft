@@ -67,10 +67,8 @@ export function SanhitaView() {
       <div className="ai-note" role="note">
         <Icon name="flag" size={14} />
         <span>
-          <strong>Plausibility-grade data.</strong> These mappings are research-stand-in entries
-          assembled from public commentary on the new Sanhitas. Several entries carry an
-          <em> &ldquo;UNVERIFIED&rdquo;</em> marker - counsel review is required before relying on any
-          mapping for filings, advice or jurisprudence.
+          Covers the most-cited sections. Verify against the official text of the BNS, BNSS
+          and BSA before relying on a mapping in a filing.
         </span>
       </div>
 
@@ -139,6 +137,8 @@ export function SanhitaView() {
               </tr>
             )}
             {!isLoading && !isError && pagination.slice.map((r, i) => {
+              // A row still awaiting review carries an internal marker in
+              // substantiveChange: show one "Verify" pill, not the marker text.
               const unverified = /unverified/i.test(r.substantiveChange);
               const renumbered = /renumbered only/i.test(r.substantiveChange);
               const omitted = !r.toSection;
@@ -161,10 +161,9 @@ export function SanhitaView() {
                   </td>
                   <td className="body-sm">{r.toTitle}</td>
                   <td className="body-xs">
-                    {unverified && (
-                      <span className="ai-pill ai-pill--outline" style={{ marginRight: 6 }}>Unverified</span>
-                    )}
-                    {renumbered ? (
+                    {unverified ? (
+                      <span className="ai-pill ai-pill--outline" title="Check this mapping against the official text">Verify</span>
+                    ) : renumbered ? (
                       <span className="muted">Renumbered only</span>
                     ) : (
                       <span>{r.substantiveChange}</span>

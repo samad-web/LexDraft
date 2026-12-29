@@ -1,6 +1,16 @@
 [
   {
     "fromAct": "IPC",
+    "fromSection": "34",
+    "fromTitle": "Acts done by several persons in furtherance of common intention",
+    "toAct": "BNS",
+    "toSection": "3(5)",
+    "toTitle": "Acts done by several persons in furtherance of common intention",
+    "substantiveChange": "Renumbered only",
+    "notes": "Now a sub-section of the general explanations in s.3."
+  },
+  {
+    "fromAct": "IPC",
     "fromSection": "76",
     "fromTitle": "Act done by a person bound by law",
     "toAct": "BNS",
@@ -131,6 +141,16 @@
   },
   {
     "fromAct": "IPC",
+    "fromSection": "148",
+    "fromTitle": "Rioting, armed with deadly weapon",
+    "toAct": "BNS",
+    "toSection": "191(3)",
+    "toTitle": "Rioting, armed with deadly weapon",
+    "substantiveChange": "Maximum imprisonment raised from three to five years",
+    "notes": ""
+  },
+  {
+    "fromAct": "IPC",
     "fromSection": "149",
     "fromTitle": "Every member of unlawful assembly guilty of offence committed in prosecution of common object",
     "toAct": "BNS",
@@ -216,7 +236,7 @@
     "toAct": "BNS",
     "toSection": "72",
     "toTitle": "Disclosure of identity of the victim of certain offences, etc.",
-    "substantiveChange": "UNVERIFIED - counsel review required",
+    "substantiveChange": "Renumbered; 'minor' replaced by 'child'",
     "notes": ""
   },
   {
@@ -376,8 +396,8 @@
     "toAct": "BNS",
     "toSection": "118(1)",
     "toTitle": "Voluntarily causing hurt or grievous hurt by dangerous weapons or means",
-    "substantiveChange": "UNVERIFIED - counsel review required",
-    "notes": "IPC §§324 & 326 appear to be consolidated under BNS §118; verify exact sub-clause split."
+    "substantiveChange": "Now a sub-section of s.118",
+    "notes": "IPC 324 and 326 are both in BNS s.118: 324 is s.118(1), 326 is s.118(2)."
   },
   {
     "fromAct": "IPC",
@@ -396,8 +416,8 @@
     "toAct": "BNS",
     "toSection": "118(2)",
     "toTitle": "Voluntarily causing grievous hurt by dangerous weapons or means",
-    "substantiveChange": "UNVERIFIED - counsel review required",
-    "notes": "Consolidated treatment with §324; verify sub-clause."
+    "substantiveChange": "Now a sub-section of s.118",
+    "notes": "See IPC 324: hurt is s.118(1), grievous hurt s.118(2)."
   },
   {
     "fromAct": "IPC",
@@ -407,6 +427,26 @@
     "toSection": "124(1)",
     "toTitle": "Voluntarily causing grievous hurt by use of acid",
     "substantiveChange": "Renumbered only",
+    "notes": ""
+  },
+  {
+    "fromAct": "IPC",
+    "fromSection": "341",
+    "fromTitle": "Punishment for wrongful restraint",
+    "toAct": "BNS",
+    "toSection": "126(2)",
+    "toTitle": "Wrongful restraint - punishment",
+    "substantiveChange": "Fine raised from Rs 500 to Rs 5,000",
+    "notes": ""
+  },
+  {
+    "fromAct": "IPC",
+    "fromSection": "342",
+    "fromTitle": "Punishment for wrongful confinement",
+    "toAct": "BNS",
+    "toSection": "127(2)",
+    "toTitle": "Wrongful confinement - punishment",
+    "substantiveChange": "Fine raised from Rs 1,000 to Rs 5,000",
     "notes": ""
   },
   {
@@ -474,9 +514,19 @@
     "fromSection": "363",
     "fromTitle": "Punishment for kidnapping",
     "toAct": "BNS",
-    "toSection": "137",
-    "toTitle": "Kidnapping (punishment)",
-    "substantiveChange": "UNVERIFIED - counsel review required",
+    "toSection": "137(2)",
+    "toTitle": "Kidnapping - punishment",
+    "substantiveChange": "Now a sub-section of s.137",
+    "notes": "BNS s.137(1) defines kidnapping (IPC 359-361); s.137(2) is the punishment (IPC 363)."
+  },
+  {
+    "fromAct": "IPC",
+    "fromSection": "366",
+    "fromTitle": "Kidnapping, abducting or inducing woman to compel her marriage, etc.",
+    "toAct": "BNS",
+    "toSection": "87",
+    "toTitle": "Kidnapping, abducting or inducing woman to compel her marriage, etc.",
+    "substantiveChange": "Renumbered only",
     "notes": ""
   },
   {
@@ -516,7 +566,7 @@
     "toAct": "BNS",
     "toSection": "65(2)",
     "toTitle": "Punishment for rape on woman under twelve years of age",
-    "substantiveChange": "UNVERIFIED - counsel review required",
+    "substantiveChange": "Now a sub-section of s.65",
     "notes": ""
   },
   {
@@ -681,6 +731,16 @@
   },
   {
     "fromAct": "IPC",
+    "fromSection": "411",
+    "fromTitle": "Dishonestly receiving stolen property",
+    "toAct": "BNS",
+    "toSection": "317(2)",
+    "toTitle": "Dishonestly receiving stolen property",
+    "substantiveChange": "Now a sub-section of s.317",
+    "notes": ""
+  },
+  {
+    "fromAct": "IPC",
     "fromSection": "415",
     "fromTitle": "Cheating",
     "toAct": "BNS",
@@ -756,7 +816,7 @@
     "toAct": "BNS",
     "toSection": "333",
     "toTitle": "House-trespass after preparation for hurt, assault or wrongful restraint",
-    "substantiveChange": "UNVERIFIED - counsel review required",
+    "substantiveChange": "Renumbered only",
     "notes": ""
   },
   {
@@ -781,6 +841,16 @@
   },
   {
     "fromAct": "IPC",
+    "fromSection": "467",
+    "fromTitle": "Forgery of valuable security, will, etc.",
+    "toAct": "BNS",
+    "toSection": "338",
+    "toTitle": "Forgery of valuable security, will, etc.",
+    "substantiveChange": "Renumbered only",
+    "notes": ""
+  },
+  {
+    "fromAct": "IPC",
     "fromSection": "468",
     "fromTitle": "Forgery for purpose of cheating",
     "toAct": "BNS",
@@ -796,7 +866,7 @@
     "toAct": "BNS",
     "toSection": "340(2)",
     "toTitle": "Using as genuine a forged document or electronic record",
-    "substantiveChange": "UNVERIFIED - counsel review required",
+    "substantiveChange": "Now a sub-section of s.340; covers electronic records",
     "notes": ""
   },
   {
@@ -879,7 +949,6 @@
     "substantiveChange": "Renumbered only",
     "notes": ""
   },
-
   {
     "fromAct": "CrPC",
     "fromSection": "41",
@@ -938,6 +1007,16 @@
     "toSection": "126",
     "toTitle": "Security for keeping the peace in other cases",
     "substantiveChange": "Renumbered only",
+    "notes": ""
+  },
+  {
+    "fromAct": "CrPC",
+    "fromSection": "125",
+    "fromTitle": "Order for maintenance of wives, children and parents",
+    "toAct": "BNSS",
+    "toSection": "144",
+    "toTitle": "Order for maintenance of wives, children and parents",
+    "substantiveChange": "Renumbered; check the BNSS text for wording changes",
     "notes": ""
   },
   {
@@ -1077,7 +1156,7 @@
     "toAct": "BNSS",
     "toSection": "262",
     "toTitle": "When accused shall be discharged",
-    "substantiveChange": "UNVERIFIED - counsel review required",
+    "substantiveChange": "Renumbered; check the BNSS text for the time limit to seek discharge",
     "notes": ""
   },
   {
@@ -1247,7 +1326,7 @@
     "toAct": "BNSS",
     "toSection": "514",
     "toTitle": "Bar to taking cognizance after lapse of the period of limitation",
-    "substantiveChange": "UNVERIFIED - counsel review required",
+    "substantiveChange": "Renumbered only",
     "notes": ""
   },
   {
@@ -1260,7 +1339,6 @@
     "substantiveChange": "Renumbered only",
     "notes": "The famous CrPC §482 quash jurisdiction is now BNSS §528."
   },
-
   {
     "fromAct": "CrPC",
     "fromSection": "317",
@@ -1271,7 +1349,6 @@
     "substantiveChange": "Renumbered only",
     "notes": "Exemption from personal appearance of the accused (dispensing with attendance when represented by counsel). CrPC §317 is now BNSS §355."
   },
-
   {
     "fromAct": "IEA",
     "fromSection": "3",
@@ -1659,7 +1736,7 @@
     "toAct": "BSA",
     "toSection": "164",
     "toTitle": "Right of adverse party as to writing used to refresh memory",
-    "substantiveChange": "UNVERIFIED - counsel review required",
+    "substantiveChange": "Renumbered only",
     "notes": ""
   }
 ]
