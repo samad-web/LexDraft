@@ -81,10 +81,14 @@ export function gridHours(meetings: SalesMeeting[], hours?: SalesWorkHours | nul
   for (const m of meetings) {
     const s = istMinutes(m.startsAt);
     start = Math.min(start, Math.floor(s / 60) * 60);
-    end = Math.max(end, Math.min(24 * 60, Math.ceil((s + m.durationMin) / 60) * 60));
+    // Room for the block's smallest height, so a late meeting stays inside the grid.
+    end = Math.max(end, Math.min(24 * 60, Math.ceil((s + Math.max(m.durationMin, MIN_BLOCK_MIN)) / 60) * 60));
   }
   return { start, end };
 }
+
+/** A block is never shorter than this many minutes (time + name must fit); the CSS min-height matches. */
+export const MIN_BLOCK_MIN = 50;
 
 export interface Placed {
   meeting: SalesMeeting;
@@ -111,7 +115,8 @@ export function placeWeek(meetings: SalesMeeting[], monday: string, range: { sta
     const close = () => { for (const p of cluster) p.lanes = laneEnds.length; cluster = []; laneEnds.length = 0; };
     for (const m of day) {
       const s = istMinutes(m.startsAt);
-      const e = s + Math.max(m.durationMin, 15);
+      // Blocks are drawn at least MIN_BLOCK_MIN tall, so lanes use that too (no drawn overlap).
+      const e = s + Math.max(m.durationMin, MIN_BLOCK_MIN);
       if (cluster.length && s >= clusterEnd) close();
       let lane = laneEnds.findIndex((end) => end <= s);
       if (lane < 0) { lane = laneEnds.length; laneEnds.push(e); } else laneEnds[lane] = e;

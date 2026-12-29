@@ -1,11 +1,13 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { SalesCalendar, SalesMe, SalesMeeting } from '@lexdraft/types';
+import { Modal } from '@/components/Modal';
 import { Loading, LoadError } from '../components/bits';
 import { OutcomeSheet } from '../components/OutcomeSheet';
-import { fmtTime, isManager, modeLabel } from '../format';
+import { dayKey, fmtTime, isManager, modeLabel } from '../format';
 import { useSalesViewer } from '../queries';
 import { MeetingList } from '../views/MeetingsView';
+import { MeetingActions } from '../visits/MeetingActions';
 import { useCalendar } from './api';
 import {
   addDays, colourOf, dayLabel, gridHours, meetingsOn, mondayOf, offBanner, offOn, onCalendar, placeWeek, todayYmd, weekLabel, weekStrip,
@@ -58,6 +60,9 @@ export function CalendarBody({ cal, me, day, onDay, who, onOutcome, now = new Da
 }) {
   const meetings = useMemo(() => cal.meetings.filter(onCalendar), [cal.meetings]);
   const showLegend = isManager(me?.role) && who === 'all';
+  // The grid's detail sheet follows the latest data (a refresh after an action updates it).
+  const [openId, setOpenId] = useState<string | null>(null);
+  const opened = openId ? cal.meetings.find((m) => m.id === openId) ?? null : null;
   return (
     <>
       <div className="sl-cal-phone">
@@ -67,8 +72,12 @@ export function CalendarBody({ cal, me, day, onDay, who, onOutcome, now = new Da
       <div className="sl-cal-wide">
         <div className="sl-cal-week-title">{weekLabel(mondayOf(day))}</div>
         {showLegend && <Legend people={cal.people} />}
-        <WeekGrid cal={cal} meetings={meetings} me={me} monday={mondayOf(day)} who={who} now={now} />
+        <WeekGrid cal={cal} meetings={meetings} me={me} monday={mondayOf(day)} who={who} now={now} onOpen={(m) => setOpenId(m.id)} />
       </div>
+      {opened && (
+        <MeetingDetailSheet meeting={opened} me={me} onClose={() => setOpenId(null)}
+          onOutcome={(m) => { setOpenId(null); onOutcome(m); }} />
+      )}
     </>
   );
 }
@@ -123,8 +132,54 @@ export function Legend({ people }: { people: SalesCalendar['people'] }) {
   );
 }
 
-export function WeekGrid({ cal, meetings, me, monday, who, now = new Date() }: {
+/** Everything about a meeting in one line, for the block's label and tooltip. */
+export function meetingSummary(m: SalesMeeting, me: SalesMe | undefined): string {
+  return [
+    `${dayLabel(dayKey(m.startsAt))}, ${fmtTime(m.startsAt)}, ${m.durationMin} min`,
+    m.leadName, modeLabel(me, m.mode),
+    isManager(me?.role) ? m.assignedToName ?? 'Nobody yet' : null,
+    m.outcomeMissing ? 'Form missing' : null,
+  ].filter(Boolean).join(' · ');
+}
+
+const STATUS: Record<SalesMeeting['status'], string> = { SCHEDULED: 'Booked', HELD: 'Held', NO_SHOW: 'No-show', RESCHEDULED: 'Moved', CANCELLED: 'Cancelled' };
+
+/** Tapping a block in the week grid: the full details, the meeting buttons, and the deal. */
+export function MeetingDetailSheet({ meeting: m, me, onClose, onOutcome }: {
+  meeting: SalesMeeting; me: SalesMe | undefined; onClose: () => void; onOutcome: (m: SalesMeeting) => void;
+}) {
+  return (
+    <Modal open onClose={onClose} eyebrow={`${dayLabel(dayKey(m.startsAt))}, ${fmtTime(m.startsAt)}`} title={m.leadName} width={480}>
+      <div className="sl-stack">
+        <dl className="sl-cal-details">
+          <dt>When</dt><dd>{dayLabel(dayKey(m.startsAt))}, {fmtTime(m.startsAt)} · {m.durationMin} min</dd>
+          <dt>How</dt><dd>{modeLabel(me, m.mode)}</dd>
+          <dt>Status</dt><dd>{STATUS[m.status]}{m.outcomeMissing ? ' · Form missing' : ''}</dd>
+          {isManager(me?.role) && <><dt>Who goes</dt><dd>{m.assignedToName ?? 'Nobody yet'}</dd></>}
+          {m.leadCity && <><dt>City</dt><dd>{m.leadCity}</dd></>}
+          {m.address && <><dt>Address</dt><dd>{m.address}</dd></>}
+          {m.note && <><dt>Note</dt><dd>{m.note}</dd></>}
+        </dl>
+        {(m.mapUrl || (m.joinUrl && m.status === 'SCHEDULED')) && (
+          <div className="sl-row-links">
+            {m.mapUrl && <a className="btn" href={m.mapUrl} target="_blank" rel="noreferrer">Map</a>}
+            {m.joinUrl && m.status === 'SCHEDULED' && <a className="btn" href={m.joinUrl} target="_blank" rel="noreferrer">Join the call</a>}
+          </div>
+        )}
+        {m.outcomeMissing && <button type="button" className="btn btn-primary" onClick={() => onOutcome(m)}>Fill the meeting form</button>}
+        <MeetingActions meeting={m} me={me} />
+        <div className="sl-composer-row">
+          <button type="button" className="btn" onClick={onClose}>Close</button>
+          <Link className="btn" to={`/sales/leads/${m.leadId}`} onClick={onClose}>Open deal</Link>
+        </div>
+      </div>
+    </Modal>
+  );
+}
+
+export function WeekGrid({ cal, meetings, me, monday, who, now = new Date(), onOpen }: {
   cal: SalesCalendar; meetings: SalesMeeting[]; me: SalesMe | undefined; monday: string; who: string; now?: Date;
+  onOpen?: (m: SalesMeeting) => void;
 }) {
   const range = gridHours(meetings);
   const placed = placeWeek(meetings, monday, range);
@@ -159,17 +214,17 @@ export function WeekGrid({ cal, meetings, me, monday, who, now = new Date() }: {
           <div key={ymd} className="sl-cal-col" data-off={off || undefined} data-today={ymd === today || undefined} style={{ gridColumn: col + 2 }}
             aria-label={`${dayLabel(ymd)}${off ? ', day off' : ''}`} role="group">
             {placed.filter((p) => p.col === col).map((p) => (
-              <Link key={p.meeting.id} to={`/sales/leads/${p.meeting.leadId}`} className="sl-cal-block"
-                data-c={colourOf(cal.people, p.meeting.assignedToId)} data-status={p.meeting.status}
+              <button key={p.meeting.id} type="button" className="sl-cal-block" onClick={() => onOpen?.(p.meeting)}
+                data-c={colourOf(cal.people, p.meeting.assignedToId)} data-status={p.meeting.status} data-short={p.meeting.durationMin < 45 || p.lanes > 2 || undefined}
                 style={{ top: `${p.top}%`, height: `${p.height}%`, left: `${(p.lane / p.lanes) * 100}%`, width: `${100 / p.lanes}%` }}
-                title={`${fmtTime(p.meeting.startsAt)} ${p.meeting.leadName} · ${modeLabel(me, p.meeting.mode)}${p.meeting.assignedToName ? ` · ${p.meeting.assignedToName}` : ''}`}>
+                title={meetingSummary(p.meeting, me)} aria-label={meetingSummary(p.meeting, me)}>
                 <span className="sl-cal-block-time">{fmtTime(p.meeting.startsAt)}</span>
                 <span className="sl-cal-block-name">{p.meeting.leadName}</span>
                 <span className="sl-cal-block-meta">
                   {modeLabel(me, p.meeting.mode)}{isManager(me?.role) ? ` · ${p.meeting.assignedToName ?? 'Nobody yet'}` : ''}
                   {p.meeting.outcomeMissing ? ' · Form missing' : ''}
                 </span>
-              </Link>
+              </button>
             ))}
           </div>
         );

@@ -34,13 +34,14 @@ vi.mock('@/components/Modal', () => ({
 
 import { salesTeamKeys } from '../../api';
 import { newLeadBody } from '../../components/AddLeadSheet';
-import { AwayNotice, repAwayMessage, saveMeeting, type MeetingDraft } from '../../components/MeetingSheet';
+import { AwayNotice, MeetingSheet, repAwayMessage, saveMeeting, type MeetingDraft } from '../../components/MeetingSheet';
+import { dealGone, stillMine } from '../../components/AssignmentPopup';
 import { handleSalesEvent } from '../../stream';
 import { calendarKeys } from '../api';
 import {
-  AvailabilityEditor, hoursBody, hoursDraftProblem, rangeLabel, statusLine, timeOffDraftProblem, type HoursDraft,
+  AvailabilityEditor, TimeOffForm, hoursBody, hoursDraftProblem, rangeLabel, statusLine, timeOffDraftProblem, type HoursDraft,
 } from '../AvailabilityEditor';
-import { CalendarBody, WeekStrip } from '../CalendarView';
+import { CalendarBody, MeetingDetailSheet, WeekStrip } from '../CalendarView';
 import { LeadLanguageSelect } from '../LanguageSelect';
 import { addDays, colourOf, gridHours, mondayOf, offBanner, placeWeek, weekLabel, weekStrip } from '../week';
 
@@ -132,7 +133,7 @@ describe('calendar view', () => {
   it('wide: blocks coloured by person with a legend; time off as chips, hatched for one person', () => {
     const html = render(<CalendarBody cal={cal()} me={me('manager', { id: 'u-mgr' })} day="2026-12-30" onDay={() => undefined} who="all" onOutcome={() => undefined} now={NOW} />);
     expect(html).toContain('aria-label="Colours"');
-    expect(html).toMatch(/class="sl-cal-block" data-c="1"[^>]*href="\/sales\/leads\/l1"|href="\/sales\/leads\/l1"[^>]*data-c="1"/);
+    expect(html).toMatch(/<button type="button" class="sl-cal-block" data-c="1"[^>]*aria-label="Wed 30 Dec, 11:00 am, 30 min · Advocate Ramesh · Office visit · Priya"/);
     expect(html).toContain('Karthik off');
     expect(html).not.toContain('data-off="true"');
     // Filtered to Karthik: his days off hatch the column, and no legend.
@@ -181,7 +182,7 @@ describe('availability editor', () => {
     expect(html).toContain('2–3 Jan');
     expect(html).toContain('Pongal');
     expect(html).toContain('Add time off');
-    expect(html).toContain('>Cancel</button>');
+    expect(html).toContain('>Cancel time off</button>');
     expect(html).toContain('Save hours');
 
     const own = render(<AvailabilityEditor userId="u-rep" canEdit />, client([[calendarKeys.availability, [avail({ usesCompanyHours: false, workHours: { days: [1, 3], from: '09:00', to: '13:00' } })]], [salesTeamKeys.me, me('rep')]]));
@@ -192,7 +193,7 @@ describe('availability editor', () => {
     const ro = render(<AvailabilityEditor userId="u-rep" canEdit={false} />, client([[calendarKeys.availability, [avail()]], [salesTeamKeys.me, me('manager', { id: 'u-mgr' })]]));
     expect(ro).toContain('Company hours: Mon to Sat, 10:00 am to 7:00 pm');
     expect(ro).not.toContain('Save hours');
-    expect(ro).not.toContain('>Cancel</button>');
+    expect(ro).not.toContain('>Cancel time off</button>');
     // Not on the sales team (a superadmin): nothing to edit.
     expect(render(<AvailabilityEditor userId="u-owner" canEdit />, client([[calendarKeys.availability, [avail()]]]))).toContain('sales staff only');
   });
@@ -243,5 +244,63 @@ describe("the lead's language", () => {
     handleSalesEvent(qc, { type: 'availability.updated', userId: 'u-rep' }, { onAlert: () => undefined });
     expect(qc.getQueryState(calendarKeys.availability)?.isInvalidated).toBe(true);
     expect(qc.getQueryState(calendarKeys.calendar('2026-12-28', '2027-01-03', 'all'))?.isInvalidated).toBe(true);
+  });
+});
+
+describe('browser test fixes', () => {
+  it('short and late blocks: room for time + name, separate lanes, inside the grid', () => {
+    const a = meeting({ id: 'a', startsAt: '2026-12-30T04:30:00Z', durationMin: 30 }); // 10:00-10:30
+    const b = meeting({ id: 'b', startsAt: '2026-12-30T05:00:00Z', durationMin: 30 }); // 10:30, drawn over a's minimum height
+    const late = meeting({ id: 'late', startsAt: '2026-12-29T13:48:00Z', durationMin: 45 }); // Tue 7:18 pm
+    const range = gridHours([a, b, late]);
+    expect(range.end).toBe(21 * 60);
+    const placed = Object.fromEntries(placeWeek([a, b, late], '2026-12-28', range).map((p) => [p.meeting.id, p]));
+    expect(placed.a).toMatchObject({ lane: 0, lanes: 2 });
+    expect(placed.b).toMatchObject({ lane: 1, lanes: 2 });
+    expect(placed.late!.top + placed.late!.height).toBeLessThanOrEqual(100);
+  });
+
+  it('tapping a block opens a sheet with the full details, the meeting buttons and Open deal', () => {
+    const m = meeting({ outcomeMissing: true, note: 'Bring the brochure' });
+    const html = render(<MeetingDetailSheet meeting={m} me={me('manager', { id: 'u-mgr' })} onClose={() => undefined} onOutcome={() => undefined} />);
+    expect(html).toContain('Advocate Ramesh');
+    expect(html).toContain('12 High Court Road, Chennai');
+    expect(html).toContain('Bring the brochure');
+    expect(html).toContain('Fill the meeting form');
+    expect(html).toMatch(/<a class="btn" href="https:\/\/maps\.google\.com\/\?q=12"[^>]*>Map<\/a>/);
+    expect(html).toMatch(/<a class="btn" href="\/sales\/leads\/l1"[^>]*>Open deal<\/a>/);
+  });
+
+  it('the book sheet gives the date and time the full width on phones', () => {
+    const html = render(<MeetingSheet leadId="l1" leadName="Advocate Ramesh" me={me('rep')} onClose={() => undefined} />);
+    expect(html).toContain('class="sl-two sl-when-row"');
+  });
+
+  it('the time off form shows its own error (no browser bubble)', () => {
+    const html = render(<TimeOffForm userId="u-rep" onDone={() => undefined} />);
+    expect(html).toContain('novalidate=""');
+  });
+});
+
+describe('stale Accept pop-up', () => {
+  it('a deal that moved away is recognised, and Open / Return check first', async () => {
+    expect(dealGone({ response: { status: 404, data: { error: 'Lead not found' } } })).toBe(true);
+    expect(dealGone({ response: { status: 403, data: { code: 'not_assignee' } } })).toBe(true);
+    expect(dealGone({ response: { status: 500 } })).toBe(false);
+    h.api.get.mockRejectedValueOnce({ response: { status: 404 } });
+    expect(await stillMine('l1', 'u-rep')).toBe(false);
+    h.api.get.mockResolvedValueOnce({ id: 'l1', assignedToId: 'u-rep2' });
+    expect(await stillMine('l1', 'u-rep')).toBe(false);
+    h.api.get.mockResolvedValueOnce({ id: 'l1', assignedToId: 'u-rep' });
+    expect(await stillMine('l1', 'u-rep')).toBe(true);
+    // A network error: let the lead page say what is wrong.
+    h.api.get.mockRejectedValueOnce(new Error('offline'));
+    expect(await stillMine('l1', 'u-rep')).toBe(true);
+  });
+
+  it('a live lead.updated refreshes the alerts, so the pop-up closes', () => {
+    const qc = client([[salesTeamKeys.notifications, []]]);
+    handleSalesEvent(qc, { type: 'lead.updated', leadId: 'l1' }, { onAlert: () => undefined });
+    expect(qc.getQueryState(salesTeamKeys.notifications)?.isInvalidated).toBe(true);
   });
 });

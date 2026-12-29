@@ -207,14 +207,18 @@ export function matchOrder<T extends Candidate>(cands: T[], lead: { city: string
  * Saturday with a Mon-Fri team, everyone off today) the people who start
  * first next, so the lead is waiting when they begin (their accept clock
  * starts then too: addOwnWorkingMinutes). Nobody works in the next 14 days:
- * everyone counts. Among those, the best city/language match, then the one
- * whose last new lead is the oldest. Null only when there is nobody at all,
- * never because nobody matches or nobody is working now.
+ * null. Among those, the best city/language match, then the one
+ * whose last new lead is the oldest. Null only when there is nobody, or
+ * nobody works in the next 14 days; never because nobody matches or nobody
+ * is working now.
  */
 export function pickRoundRobin(cands: Candidate[], lead: { city: string | null; language: string | null }, now: Date, match: boolean): Candidate | null {
   if (!cands.length) return null;
   const tiers = cands.map((c) => ({ c, tier: readinessTier(c.workHours, c.timeOff, now) }));
   const best = Math.min(...tiers.map((t) => t.tier));
+  // Nobody works in the next 14 days (everyone on long leave): no pick. The lead
+  // stays in Unassigned (managers see it in Missed) rather than wait weeks for an accept.
+  if (!Number.isFinite(best)) return null;
   const pool = tiers.filter((t) => t.tier === best).map((t) => t.c);
   return matchOrder(pool, lead, match)[0] ?? null;
 }

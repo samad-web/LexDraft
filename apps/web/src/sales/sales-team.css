@@ -429,15 +429,17 @@
     repeating-linear-gradient(135deg, var(--bg-surface) 0 8px, var(--bg-surface-2) 8px 16px);
 }
 .sl-cal-block {
-  position: absolute; box-sizing: border-box; display: flex; flex-direction: column; gap: 1px; min-height: 22px; overflow: hidden;
-  padding: 3px 6px 3px 8px; border: 1px solid color-mix(in srgb, var(--sl-pc) 45%, transparent); border-left: 4px solid var(--sl-pc);
+  position: absolute; box-sizing: border-box; display: flex; flex-direction: column; gap: 1px; min-height: 40px; overflow: hidden;
+  padding: 3px 5px 3px 7px; font: inherit; text-align: left; cursor: pointer; margin: 0; border: 1px solid color-mix(in srgb, var(--sl-pc) 45%, transparent); border-left: 4px solid var(--sl-pc);
   border-radius: var(--radius-sm); background: color-mix(in srgb, var(--sl-pc) 14%, var(--bg-surface));
   color: var(--text-primary); text-decoration: none; font-size: 12px; line-height: 1.25;
 }
 .sl-cal-block:hover { background: color-mix(in srgb, var(--sl-pc) 24%, var(--bg-surface)); }
 .sl-cal-block:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 1px; z-index: 2; }
 .sl-cal-block[data-status='HELD'], .sl-cal-block[data-status='NO_SHOW'] { opacity: 0.7; }
-.sl-cal-block-time { font-weight: 600; font-variant-numeric: tabular-nums; }
+.sl-cal-block-time { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sl-cal-block > span { display: block; max-width: 100%; }
+.sl-cal-block[data-short] .sl-cal-block-meta { display: none; }
 .sl-cal-block-name { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sl-cal-block-meta { color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
@@ -452,6 +454,22 @@
 .sl-timeoff-row .btn { flex: none; min-height: 44px; }
 .sl-away { border-color: var(--text-primary); }
 .sl-away .btn { flex: 1 1 140px; }
+
+/* meeting detail sheet (week grid) */
+.sl-cal-details { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 12px; margin: 0; font-size: 14px; }
+.sl-cal-details dt { color: var(--text-tertiary); }
+.sl-cal-details dd { margin: 0; overflow-wrap: anywhere; }
+
+/* map / join links as real tap targets (meeting rows and the lead's Meetings tab) */
+.sl-row-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.sl-row-links > .btn { min-height: 44px; flex: 0 1 auto; }
+.sl-seg button { min-height: 44px; }
+
+/* book-a-meeting sheet: on phones the date and time gets the full width */
+@media (max-width: 599px) {
+  .sl-when-row { grid-template-columns: minmax(0, 1fr); }
+}
+
 /* visits */
 .sl-visit { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .sl-visit-state { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }

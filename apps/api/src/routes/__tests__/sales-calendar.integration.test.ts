@@ -44,7 +44,8 @@ import { errorHandler } from '../../middleware/error';
 import { demoBookingService } from '../../services/demo-booking.service';
 import { salesRouter } from '../sales.routes';
 import { listAlerts } from '../../services/sales-team/alerts';
-import { roundRobinAssign } from '../../services/sales-team/assignment';
+import { expireAccepts, roundRobinAssign } from '../../services/sales-team/assignment';
+import { removeStaff } from '../../services/sales-team/staff.service';
 import { slotCapacity, slotPlanner } from '../../services/sales-team/demo';
 import { addDays, istDate } from '../../services/sales-team/hours';
 
@@ -346,6 +347,22 @@ describe('round-robin and demo slots skip people who are off', () => {
     await setTeam({ roundRobin: false });
   });
 
+  it('nobody works in the next 14 days (everyone on long leave): the lead stays in Unassigned', async () => {
+    const away1 = await staff('Long Leave One', 'rep');
+    const away2 = await staff('Long Leave Two', 'rep');
+    await onlyAvailable([away1, away2]);
+    await sql()`insert into sales_time_off (user_id, starts_on, ends_on) values
+      (${away1}::uuid, ${MON}::date, ${addDays(MON, 60)}::date), (${away2}::uuid, ${MON}::date, ${addDays(MON, 30)}::date)`;
+    await setTeam({ matchCityLanguage: true });
+    const l = await lead();
+    expect(await roundRobinAssign(l.id, at(MON, '11:00'))).toBeNull();
+    expect((await sql()<{ assigned_to_id: string | null }[]>`select assigned_to_id from crm_leads where id = ${l.id}::uuid`)[0]!.assigned_to_id).toBeNull();
+    // Back within 14 days: that person gets it.
+    await sql()`update sales_time_off set ends_on = ${addDays(MON, 3)}::date where user_id = ${away2}::uuid`;
+    expect(await roundRobinAssign(l.id, at(MON, '11:00'))).toBe(away2);
+    await setTeam({ roundRobin: false });
+  });
+
   it('demo capacity counts only staff working at that time', async () => {
     const d1 = await staff('Divya Demo', 'rep');
     const d2 = await staff('Dinesh Demo', 'rep');
@@ -398,6 +415,37 @@ describe('demo booking on a day everyone is off', () => {
       expect(told.map((t) => t.title)).toContain('Demo booked, nobody free: Adv. Off Day');
     }, { timeout: 10_000, interval: 100 });
     await sql()`update sales_staff set available = true`;
+  });
+});
+
+describe('no stale Accept pop-up after a deal moves away', () => {
+  const open = async (userId: string, leadId: string) => (await sql()<{ n: number }[]>`
+    select count(*)::int as n from crm_notifications
+    where user_id = ${userId}::uuid and lead_id = ${leadId}::uuid and kind = 'assigned' and ack_required and acked_at is null`)[0]!.n;
+
+  it('moved by a manager, timed out, or the person removed: their assigned alert is answered', async () => {
+    const p = await staff('Priya Stale', 'rep');
+    const r = await staff('Ravi Fresh', 'rep');
+    const l = await lead();
+    expect((await api(manager, 'POST', `/leads/${l.id}/assign`, { userId: p })).status).toBe(200);
+    expect(await open(p, l.id)).toBe(1);
+    expect((await api(manager, 'POST', `/leads/${l.id}/assign`, { userId: r })).status).toBe(200);
+    expect(await open(p, l.id)).toBe(0);
+    expect(await open(r, l.id)).toBe(1);
+    // The old pop-up is gone from Priya's unread alerts, which is what the pop-up reads.
+    expect((await listAlerts(p, { unread: true })).filter((a) => a.leadId === l.id && a.kind === 'assigned' && !a.ackedAt)).toEqual([]);
+
+    // Accept timeout: back to Unassigned, Ravi's pop-up is answered too.
+    await sql()`update crm_leads set accept_due_at = now() - interval '1 minute' where id = ${l.id}::uuid`;
+    expect(await expireAccepts()).toBeGreaterThanOrEqual(1);
+    expect(await open(r, l.id)).toBe(0);
+
+    // Removed from the team while a deal waited for them.
+    const l2 = await lead();
+    await api(manager, 'POST', `/leads/${l2.id}/assign`, { userId: p });
+    expect(await open(p, l2.id)).toBe(1);
+    await removeStaff(p, { id: owner, email: 'owner@sales.test' });
+    expect(await open(p, l2.id)).toBe(0);
   });
 });
 
