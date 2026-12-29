@@ -213,10 +213,28 @@
   background: var(--text-primary); color: var(--bg-surface); font-size: 11.5px; font-weight: 700; line-height: 22px; text-align: center;
 }
 
-.sl-chatx { display: block; min-width: 0; }
+/* A chat page fills the visible screen with no page scroll: header, any
+   banner, then the chat; the message list scrolls inside it and the composer
+   sits just above the bottom tabs. --sl-chat-vh is the visible height
+   (ChatView: visualViewport, so it shrinks when the phone keyboard opens). */
+.sl-app[data-page='chat'] { min-height: 0; }
+.sl-app[data-page='chat'] .sl-layout { height: 100vh; height: var(--sl-chat-vh, 100dvh); min-height: 0; overflow: hidden; }
+.sl-app[data-page='chat'] .sl-body { min-height: 0; }
+.sl-app[data-page='chat'] .sl-main {
+  display: flex; flex-direction: column; min-height: 0; overflow: hidden;
+  padding-bottom: calc(64px + env(safe-area-inset-bottom));
+}
+.sl-app[data-page='chat'] .sl-main > * { flex: none; }
+.sl-app[data-page='chat'] .sl-main > .sl-chatx { flex: 1 1 0; min-height: 0; }
+/* Typing on a phone: the keyboard covers the tabs, so they go and the chat takes the room. */
+html[data-sl-keyboard='open'] .sl-app[data-page='chat'] .sl-tabs { display: none; }
+html[data-sl-keyboard='open'] .sl-app[data-page='chat'] .sl-main { padding-top: 6px; padding-bottom: 6px; }
+
+.sl-chatx { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.sl-chatx-side, .sl-chatx-main { flex: 1 1 0; display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.sl-chatx-side { overflow-y: auto; }
 .sl-chatx[data-open='thread'] .sl-chatx-side { display: none; }
 .sl-chatx[data-open='list'] .sl-chatx-main { display: none; }
-.sl-chatx-side, .sl-chatx-main { min-width: 0; }
 
 .sl-chatx-tlist, .sl-chatx-people { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 .sl-chatx-thread, .sl-chatx-person {
@@ -247,13 +265,12 @@
 .sl-chatx-picker-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .sl-chatx-picker .sl-chatx-people { max-height: 260px; overflow-y: auto; }
 
-/* the conversation: fills the screen between the header and the bottom tabs */
+/* the conversation: fills its pane; only the message list scrolls */
 .sl-chatx-convo {
-  display: flex; flex-direction: column; min-width: 0;
-  height: calc(100vh - 168px); height: calc(100dvh - 168px - env(safe-area-inset-bottom)); min-height: 340px;
+  flex: 1 1 0; display: flex; flex-direction: column; min-width: 0; min-height: 0;
   background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); overflow: hidden;
 }
-.sl-chatx-head { display: flex; align-items: center; gap: 6px; min-height: 56px; padding: 6px 10px; border-bottom: 1px solid var(--border-subtle); }
+.sl-chatx-head { flex: none; display: flex; align-items: center; gap: 6px; min-height: 56px; padding: 6px 10px; border-bottom: 1px solid var(--border-subtle); }
 .sl-chatx-scroll { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; display: flex; flex-direction: column; gap: 4px; padding: 10px; overscroll-behavior: contain; }
 .sl-chatx-older { align-self: center; margin-bottom: 6px; }
 .sl-chatx-item { display: flex; flex-direction: column; min-width: 0; }
@@ -271,17 +288,18 @@
 .sl-chatx-body { white-space: pre-wrap; overflow-wrap: anywhere; }
 .sl-chatx-time { align-self: flex-end; font-size: 11px; opacity: 0.7; font-variant-numeric: tabular-nums; }
 .sl-chatx-lead {
-  display: inline-flex; align-items: center; gap: 5px; align-self: flex-start; max-width: 100%; min-height: 44px; padding: 0 12px;
-  border-radius: 999px; border: 1px solid currentColor; font-size: 12.5px; font-weight: 600; text-decoration: none;
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; max-width: 100%; min-width: 0; min-height: 44px; padding: 0 12px;
+  border-radius: 999px; border: 1px solid currentColor; font-size: 12.5px; font-weight: 600; text-decoration: none; overflow: hidden;
 }
-.sl-chatx-lead:hover { text-decoration: underline; }
+.sl-chatx-lead svg, .sl-chatx-chip svg { flex: none; }
+.sl-chatx-lead-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (hover: hover) { .sl-chatx-lead:hover .sl-chatx-lead-text { text-decoration: underline; } }
 
-.sl-chatx-composer { display: flex; flex-direction: column; gap: 6px; padding: 8px; border-top: 1px solid var(--border-subtle); background: var(--bg-surface); }
+.sl-chatx-composer { flex: none; display: flex; flex-direction: column; gap: 6px; padding: 8px; border-top: 1px solid var(--border-subtle); background: var(--bg-surface); }
 .sl-chatx-row { display: flex; align-items: flex-end; gap: 6px; min-width: 0; }
 .sl-app textarea.input.sl-chatx-input { flex: 1; min-width: 0; width: auto; min-height: 44px; max-height: 160px; resize: none; padding-top: 10px; padding-bottom: 10px; line-height: 1.4; }
 .sl-chatx-send { flex: none; min-width: 72px; }
-.sl-chatx-deal { flex: none; border-color: var(--border-default); }
+.sl-chatx-deal { flex: none; gap: 4px; padding: 0 12px; font-weight: 600; }
 .sl-chatx-chip {
   display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; max-width: 100%; min-height: 44px; padding: 0 0 0 12px;
   border-radius: 999px; border: 1px solid var(--text-primary); font-size: 13px; font-weight: 600;
@@ -295,10 +313,10 @@
 .sl-chatx-none { display: flex; align-items: center; justify-content: center; min-height: 240px; }
 
 @media (min-width: 900px) {
-  .sl-chatx { display: grid; grid-template-columns: minmax(260px, 340px) minmax(0, 1fr); gap: 14px; align-items: start; }
-  .sl-chatx[data-open] .sl-chatx-side, .sl-chatx[data-open] .sl-chatx-main { display: block; }
-  .sl-chatx-side { max-height: calc(100vh - 120px); overflow-y: auto; }
-  .sl-chatx-convo { height: calc(100vh - 120px); min-height: 420px; }
+  .sl-app[data-page='chat'] .sl-main { padding-bottom: 16px; }
+  .sl-app[data-page='chat'] .sl-side { height: 100%; }
+  .sl-chatx { display: grid; grid-template-columns: minmax(260px, 340px) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: 14px; }
+  .sl-chatx[data-open] .sl-chatx-side, .sl-chatx[data-open] .sl-chatx-main { display: flex; }
   .sl-chatx-back { display: none; }
 }
 /* numbers */

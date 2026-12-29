@@ -5,6 +5,15 @@ import type { SalesAssignee, SalesChatThread, SalesMe } from '@lexdraft/types';
 /** "1".."99", "99+"; empty for none. */
 export const badgeText = (n: number | null | undefined): string => (!n || n <= 0 ? '' : n > 99 ? '99+' : String(n));
 
+/** /sales/chat pages: the shell lets the chat fill the screen (no page scroll). */
+export const chatPage = (pathname: string) => /^\/sales\/chat(?:\/|$)/.test(pathname);
+
+/**
+ * The phone keyboard is open when the visible area is much shorter than the
+ * window (Android Chrome and iPhone Safari shrink only the visual viewport).
+ */
+export const keyboardOpen = (visualHeight: number, windowHeight: number) => windowHeight - visualHeight > 120;
+
 /** The open thread's id from the address (/sales/chat/<id>), or null. 'team' is the team room. */
 export function chatPathThread(pathname: string): string | null {
   const m = /^\/sales\/chat\/([^/?#]+)/.exec(pathname);
