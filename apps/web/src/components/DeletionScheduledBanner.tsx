@@ -1,6 +1,7 @@
 /**
- * Top-of-shell banner that surfaces a pending DPDP deletion request, with a
- * one-click Cancel.
+ * Top-of-shell banner that surfaces a pending DPDP deletion request. No
+ * in-app cancel: the request deactivates the account, so the cancel route
+ * can't be reached; support cancels (review 1230).
  *
  * Limitation - the backend has no `GET /api/me/dpdp/deletion-status` endpoint
  * yet. State is read from the React Query cache that the request/cancel
@@ -16,8 +17,8 @@ import { Icon } from '@lexdraft/ui';
 // Using 'flag' for the warning indicator - the IconName union does not
 // include an alert/warning glyph and 'flag' is what CalculatorsView uses for
 // its advisory banner.
-import { useCancelDeletion, useDeletionStatus } from '@/hooks/useDpdp';
-import { useUIStore } from '@/store/ui';
+import { useDeletionStatus } from '@/hooks/useDpdp';
+import { OPERATOR } from '@/lib/legal';
 
 function formatPurgeDate(iso: string): string {
   const d = new Date(iso);
@@ -31,8 +32,6 @@ function formatPurgeDate(iso: string): string {
 
 export function DeletionScheduledBanner() {
   const { data: status } = useDeletionStatus();
-  const cancel = useCancelDeletion();
-  const showToast = useUIStore((s) => s.showToast);
 
   if (!status) return null;
 
@@ -54,31 +53,9 @@ export function DeletionScheduledBanner() {
       <Icon name="flag" size={16} />
       <span className="body-sm" style={{ flex: 1, minWidth: 200 }}>
         Your account is scheduled for deletion on{' '}
-        <strong>{formatPurgeDate(status.scheduledPurgeAt)}</strong>. You can cancel
-        until then.
+        <strong>{formatPurgeDate(status.scheduledPurgeAt)}</strong>. To cancel, write
+        to {OPERATOR.email} before then.
       </span>
-      <button
-        type="button"
-        className="btn"
-        disabled={cancel.isPending}
-        onClick={async () => {
-          try {
-            await cancel.mutateAsync();
-            showToast({ type: 'sage', text: 'Deletion cancelled.' });
-          } catch (err) {
-            showToast({
-              type: 'vermillion',
-              text:
-                err instanceof Error
-                  ? err.message
-                  : 'Could not cancel deletion. Try again.',
-            });
-          }
-        }}
-        style={{ borderColor: 'var(--danger)', color: 'var(--danger)' }}
-      >
-        {cancel.isPending ? 'Cancelling…' : 'Cancel deletion'}
-      </button>
     </div>
   );
 }

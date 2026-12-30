@@ -14,7 +14,6 @@ import { PillNav } from '@/components/PillNav';
 import { PageHeader } from '@/components/PageHeader';
 import { DeletionConfirmModal } from '@/components/DeletionConfirmModal';
 import {
-  useCancelDeletion,
   useConsentHistory,
   useDeletionStatus,
   useExportMyData,
@@ -33,6 +32,7 @@ import { api } from '@/lib/api';
 import { GoogleButton } from '@/components/GoogleWhatsAppVerify';
 import { googleSignInAvailable } from '@/lib/google';
 import { isIOSUI } from '@/lib/ios-ui';
+import { OPERATOR } from '@/lib/legal';
 
 /** Other ways in besides the password: the iPhone app also has Sign in with Apple. */
 export function otherSignIns(ios: boolean = isIOSUI()): string {
@@ -771,11 +771,12 @@ function PrivacyPanel() {
   const exportMutation = useExportMyData();
   const { data: pendingDeletion } = useDeletionStatus();
   const requestDeletion = useRequestDeletion();
-  const cancelDeletion = useCancelDeletion();
   const { data: consents = [], isLoading: consentsLoading } = useConsentHistory();
 
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
+  const qc = useQueryClient();
+  const navigate = useNavigate();
 
   return (
     <div className="fm-set">
@@ -843,28 +844,13 @@ function PrivacyPanel() {
       <SettingsRow
         eyebrow="Danger zone"
         title="Delete my account permanently"
-        description="Asks to delete your account: you are signed out at once, can cancel within the waiting period, and after it your account and personal data are erased."
+        description={`Asks to delete your account: you are signed out and can’t sign in again, and after the waiting period your account and personal data are erased. To cancel before then, write to ${OPERATOR.email}.`}
         danger
       >
         {pendingDeletion ? (
-          <PendingDeletionState
-            scheduledPurgeAt={pendingDeletion.scheduledPurgeAt}
-            isCancelling={cancelDeletion.isPending}
-            onCancel={async () => {
-              try {
-                await cancelDeletion.mutateAsync();
-                showToast({ type: 'sage', text: 'Deletion cancelled.' });
-              } catch (err) {
-                showToast({
-                  type: 'vermillion',
-                  text:
-                    err instanceof Error
-                      ? err.message
-                      : 'Could not cancel deletion.',
-                });
-              }
-            }}
-          />
+          // No in-app cancel: the request deactivates the account, so
+          // /me/dpdp/deletion-cancel can't be reached (review 1230).
+          <PendingDeletionState scheduledPurgeAt={pendingDeletion.scheduledPurgeAt} />
         ) : (
           <>
             <p>
@@ -904,10 +890,12 @@ function PrivacyPanel() {
           try {
             await requestDeletion.mutateAsync({ retentionDays });
             setDeleteOpen(false);
-            showToast({
-              type: 'amber',
-              text: 'Deletion scheduled. You can cancel from this page.',
-            });
+            // The account is now deactivated: every later request is refused
+            // (401 account_inactive). Sign out here and say why, instead of
+            // letting the next request bounce to "turned off by your firm".
+            qc.clear();
+            useAuthStore.getState().clear();
+            navigate('/auth?reason=account_deleted', { replace: true });
           } catch (err) {
             setDeleteError(
               err instanceof Error
@@ -962,15 +950,7 @@ function ConsentTable({ rows }: { rows: ConsentRecord[] }) {
   );
 }
 
-function PendingDeletionState({
-  scheduledPurgeAt,
-  isCancelling,
-  onCancel,
-}: {
-  scheduledPurgeAt: string;
-  isCancelling: boolean;
-  onCancel: () => void;
-}) {
+function PendingDeletionState({ scheduledPurgeAt }: { scheduledPurgeAt: string }) {
   const date = new Date(scheduledPurgeAt);
   const dateStr = Number.isNaN(date.getTime())
     ? scheduledPurgeAt
@@ -986,18 +966,8 @@ function PendingDeletionState({
       <div className="fm-required">
         <span className="fm-error-mark" aria-hidden>!</span>
         <div>
-          Deletion scheduled for <strong>{dateStr}</strong>. <span>You can cancel until then.</span>
+          Deletion scheduled for <strong>{dateStr}</strong>. <span>To cancel, write to {OPERATOR.email} before then.</span>
         </div>
-      </div>
-      <div className="fm-set-actions">
-        <button
-          type="button"
-          className="btn"
-          disabled={isCancelling}
-          onClick={onCancel}
-        >
-          {isCancelling ? 'Cancelling…' : 'Cancel deletion'}
-        </button>
       </div>
     </>
   );
@@ -1030,8 +1000,8 @@ function AboutDataCard() {
           </p>
           <p>
             Exports are generated on demand and are not retained server-side
-            once downloaded. Deletion requests have a waiting period, so you
-            can cancel one made by mistake.
+            once downloaded. Deletion requests have a waiting period, so one
+            made by mistake can be cancelled: write to {OPERATOR.email}.
           </p>
           <p>
             For full terms, see our{' '}

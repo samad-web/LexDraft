@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Capacitor } from '@capacitor/core';
 import { api } from '@/lib/api';
+import { useConfirmOrNative } from '@/components/ConfirmDialog';
 
 // Native app notifications (build-docs/features/android-push.md and
 // mobile-push.md). Web push doesn't work inside the app's WebView, so the app
@@ -59,8 +60,31 @@ export async function enableNativePush(): Promise<NativePushState> {
 /** iPhone: the system prompt comes on the second app page the user opens
  *  after signing in, a moment after it shows - never on the sign-in, Terms or
  *  AI consent screens (those don't change the page address) and never on the
- *  first screen. Settings > Notifications can also ask, from a tap. */
+ *  first screen. Settings > Notifications can also ask, from a tap.
+ *  A short in-app question says what the reminders are for first (Apple's
+ *  advice); "Not now" leaves the system prompt unused for a later ask. */
 export const IOS_ASK_DELAY_MS = 1_500;
+export const PUSH_PRE_ASK = {
+  title: 'Get hearing reminders?',
+  message: 'DifAi can remind you about upcoming hearings and deadlines. You can change this any time in Settings.',
+  confirmLabel: 'Continue',
+  cancelLabel: 'Not now',
+};
+/** "Not now" is remembered per user on this phone, so the question doesn't
+ *  come back on every launch; Settings can still turn reminders on. */
+export const PRE_ASK_SNOOZE_MS = 14 * 24 * 60 * 60 * 1000;
+const snoozeKey = (userId: string) => `difai.pushPreAsk.snoozed.${userId}`;
+export function preAskSnoozed(userId: string, now = Date.now()): boolean {
+  try {
+    const at = Number(localStorage.getItem(snoozeKey(userId)) ?? 0);
+    return at > 0 && now - at < PRE_ASK_SNOOZE_MS;
+  } catch { return false; }
+}
+function snoozePreAsk(userId: string): void {
+  try { localStorage.setItem(snoozeKey(userId), String(Date.now())); } catch { /* private mode: ask again later */ }
+}
+/** Another dialog (a confirm, a sheet) is open: don't stack the question on it. */
+const dialogOpen = () => typeof document !== 'undefined' && !!document.querySelector('[role="dialog"], [role="alertdialog"]');
 export function shouldAskOnPage(firstAppPath: string | null, pathname: string): boolean {
   return firstAppPath !== null && pathname.startsWith('/app/') && pathname !== firstAppPath;
 }
@@ -80,6 +104,9 @@ export function useNativePush(userId: string | undefined): void {
   path.current = pathname;
   const ask = useRef<AskState>({ armed: false, asked: false, firstAppPath: null });
   const [armed, setArmed] = useState(false);
+  const confirm = useConfirmOrNative();
+  const confirmRef = useRef(confirm);
+  confirmRef.current = confirm;
 
   useEffect(() => {
     if (!userId || !Capacitor.isNativePlatform()) return;
@@ -110,6 +137,7 @@ export function useNativePush(userId: string | undefined): void {
           await PushNotifications.register();
         } else if (perm.receive !== 'denied') {
           if (platform === 'ios') {
+            if (preAskSnoozed(userId)) return;
             const here = path.current.startsWith('/app/') ? path.current : null;
             ask.current = { armed: true, asked: false, firstAppPath: here };
             setArmed(true);
@@ -139,13 +167,19 @@ export function useNativePush(userId: string | undefined): void {
     let fired = false;
     const t = setTimeout(() => {
       fired = true;
-      if (ask.current === a && a.armed) void enableNativePush().catch(() => undefined);
+      if (ask.current !== a || !a.armed) return;
+      if (dialogOpen()) { a.asked = false; return; } // busy: ask on a later page
+      void (async () => {
+        const yes = await confirmRef.current(PUSH_PRE_ASK);
+        if (!yes) { if (userId) snoozePreAsk(userId); return; }
+        if (ask.current === a && a.armed) await enableNativePush();
+      })().catch(() => undefined);
     }, IOS_ASK_DELAY_MS);
     return () => {
       clearTimeout(t);
       if (!fired) a.asked = false; // left the page at once: ask on the next one
     };
-  }, [armed, pathname]);
+  }, [armed, pathname, userId]);
 }
 
 export interface PushTestResult {

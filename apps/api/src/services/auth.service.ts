@@ -616,6 +616,19 @@ async function recordWhatsappUpdates(user: User, wanted: boolean | undefined, me
 async function completeSignIn(publicUser: User): Promise<SignInResult> {
   // phase3: a suspended, deactivated or removed account gets no token.
   if (env.hasDatabase && await accountIsOff(publicUser.id)) {
+    // An account its owner asked to delete (Settings → Delete my account)
+    // says so, instead of pointing a solo advocate at a "firm admin".
+    const sql = db();
+    let pendingDeletion = false;
+    try {
+      const [row] = sql ? await sql<{ deleted_at: Date | null }[]>`select deleted_at from users where id = ${publicUser.id}::uuid limit 1` : [];
+      pendingDeletion = !!row?.deleted_at;
+    } catch {
+      // A database hiccup only loses the friendlier message (still a 401).
+    }
+    if (pendingDeletion) {
+      throw new UnauthorizedError('This account is scheduled for deletion. To cancel, write to support@sirahdigital.in.', { code: 'account_deleted' });
+    }
     throw new UnauthorizedError('Your access to DifAi has been turned off. Contact your firm admin.', { code: 'account_inactive' });
   }
   // Refuse to issue a token when the firm's plan is already inactive.

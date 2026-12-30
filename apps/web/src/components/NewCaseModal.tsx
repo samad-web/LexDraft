@@ -12,6 +12,7 @@ import { Icon } from '@lexdraft/ui';
 import { DictateButton } from './DictateButton';
 import { FileStager, type StagedFile } from './FileStager';
 import { Field } from './Modal';
+import { isIOSUI } from '@/lib/ios-ui';
 
 const CNR_RE = /^[A-Za-z]{4}[A-Za-z0-9]{12}$/;
 
@@ -356,8 +357,8 @@ export function NewCaseModal({ open, onClose, defaultType, prefill }: NewCaseMod
             className="input"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            placeholder="e.g. PQR Traders Pvt Ltd v. LMN Agencies"
-            autoFocus
+            placeholder="e.g. PQR Traders v. LMN Agencies"
+            autoFocus={!isIOSUI()}
           />
         </Field>
 

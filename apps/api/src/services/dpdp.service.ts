@@ -357,6 +357,10 @@ export const dpdpService = {
             scheduled_purge_at = now() + make_interval(days => ${retentionDays})
         where user_id = ${userId}::uuid and deleted_at is null
       `;
+      // The account is deactivated, so the phone can't unregister its push
+      // token any more: drop every push subscription (web + native) here so
+      // hearing and reminder pushes stop at once (review 1230).
+      await tx`delete from push_subscriptions where user_id = ${userId}::uuid`;
     });
 
     invalidateTenantCache(userId);

@@ -191,9 +191,9 @@ export function ClientDetailView(): JSX.Element {
           <Fact label="Total matters" value={String(matters.length)} note="Linked by client name" />
           <Fact label="Documents" value={String(clientDocs.length)} note="Across their cases" />
           <Fact
-            label="Last contact"
-            value={formatDay(client.lastContact)}
-            note={nextHearing ? `Next hearing ${formatDay(nextHearing)}` : 'No hearing listed'}
+            label="Next hearing"
+            value={nextHearing ? formatDay(nextHearing) : '—'}
+            note={client.lastContact ? `Last contact ${formatDay(client.lastContact)}` : 'No contact logged'}
             text
           />
         </div>

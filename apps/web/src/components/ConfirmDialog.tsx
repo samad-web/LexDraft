@@ -83,7 +83,12 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
 
   const confirmWithInput = useCallback<ConfirmWithInputFn>((options) => {
     return new Promise((resolve) => {
-      setPendingConfirm({ ...options, resolve });
+      // A newer question replaces an open one: answer the old one "Cancel"
+      // so its caller isn't left waiting forever (resolving twice is a no-op).
+      setPendingConfirm((prev) => {
+        prev?.resolve({ confirmed: false, value: '' });
+        return { ...options, resolve };
+      });
     });
   }, []);
 

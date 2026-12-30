@@ -89,7 +89,7 @@ describe('iPhone walk 6 fixes (2026-12-30)', () => {
   it('deletion row describes a request, not something already done', () => {
     const s = read('views/SettingsView.tsx');
     expect(s).not.toMatch(/Your data is marked for deletion and purged after the retention window\./);
-    expect(s).toMatch(/Asks to delete your account: you are signed out at once, can cancel within the waiting period, and after it your account and personal data are erased\./);
+    expect(s).toMatch(/Asks to delete your account: you are signed out and can’t sign in again, and after the waiting period your account and personal data are erased\./);
   });
   it('"Delete case" in More actions is red', () => {
     expect(read('components/MoreMenu.tsx')).toMatch(/className=\{`more-menu-item\$\{it\.danger \? ' is-danger' : ''\}`\}/);
@@ -106,9 +106,9 @@ describe('iPhone walk 6 fixes (2026-12-30)', () => {
   });
   it('sheets keep a self-focused field focused, and no case list pops up on Add deadline / Request coverage', () => {
     const m = read('components/Modal.tsx');
-    // The keep-focus check runs before the iPhone shell focus.
-    expect(m.indexOf('if (root.contains(document.activeElement)) return;')).toBeGreaterThan(-1);
-    expect(m.indexOf('if (root.contains(document.activeElement)) return;')).toBeLessThan(m.indexOf('const first = isIOSUI() ? null'));
+    // The keep-focus check (web only since review 1230) runs before the shell focus.
+    expect(m.indexOf('if (!isIOSUI() && root.contains(document.activeElement)) return;')).toBeGreaterThan(-1);
+    expect(m.indexOf('if (!isIOSUI() && root.contains(document.activeElement)) return;')).toBeLessThan(m.indexOf('const first = isIOSUI() ? null'));
     expect(m).toMatch(/if \(e\.shiftKey && \(active === first \|\| active === root\)\) \{/);
     expect(read('components/NewLimitationModal.tsx')).toMatch(/autoFocus=\{!editing && !isIOSUI\(\)\}/);
     expect(read('components/RequestCoverageModal.tsx')).toMatch(/autoFocus=\{!defaults\?\.caseLabel && !isIOSUI\(\)\}/);
@@ -132,10 +132,45 @@ describe('iPhone walk 6 fixes (2026-12-30)', () => {
   it('walk 7: deletion copy, AI tab, documents header, no sticky hover on primary buttons', () => {
     const s = read('views/SettingsView.tsx');
     expect(s).not.toMatch(/retention window/);
-    expect(read('components/DeletionConfirmModal.tsx')).toMatch(/You are signed out at once\./);
+    expect(read('components/DeletionConfirmModal.tsx')).toMatch(/You are signed out and can’t sign in again\./);
     expect(read('components/matter-intel/MatterIntelPanel.tsx')).not.toMatch(/ingested yet/);
     const css = read('styles/ios-app.css');
     expect(css).toMatch(/html\.ios-app \.cs-docs-head \.cs-count \{ margin-right: auto; \}/);
     expect(css).toMatch(/@media \(hover: none\) \{\s*html\.ios-app \.btn-primary:hover,/);
+  });
+  it('review 1230: iPhone sheets never open with the keyboard; deletion copy matches the API', () => {
+    const modal = read('components/Modal.tsx');
+    // autoFocus fields keep focus on the web only; the iPhone app focuses the sheet.
+    expect(modal).toMatch(/if \(!isIOSUI\(\) && root\.contains\(document\.activeElement\)\) return;/);
+    expect(modal).toMatch(/useIsoLayoutEffect\(\(\) => \{\s*if \(!open \|\| !rendered \|\| !isIOSUI\(\)\) return;/);
+    expect(read('components/NewCaseModal.tsx')).toMatch(/autoFocus=\{!isIOSUI\(\)\}/);
+    // A deletion request deactivates the account (dpdp.service requestDeletion), so
+    // the in-app cancel can't be reached: no copy may promise it.
+    const copy = ['views/SettingsView.tsx', 'components/DeletionConfirmModal.tsx'].map(read).join('\n');
+    expect(copy).not.toMatch(/You can cancel (until then|from this page)|can cancel within the waiting period|until then you can cancel|RETENTION WINDOW/);
+    expect(copy).toMatch(/To cancel before then, write to \$\{OPERATOR\.email\}/);
+    const settings = read('views/SettingsView.tsx');
+    expect(settings).toMatch(/navigate\('\/auth\?reason=account_deleted', \{ replace: true \}\)/);
+    const auth = read('views/AuthView.tsx');
+    expect(auth).toMatch(/account_deleted: `Your account is scheduled for deletion[^`]*\$\{OPERATOR\.email\}/);
+    expect(auth).toMatch(/planReason !== 'account_inactive' && planReason !== 'account_deleted'\) return NATIVE_COPY\.planInactive/);
+  });
+  it('walk 7 small: Mark adjourned sits under the hearing details on small phones', () => {
+    expect(read('styles/ios-app.css')).toMatch(/@media \(max-width: 480px\) \{\s*html\.ios-app \.cs-line:has\(> \.cs-line-end > \.btn\) \{ flex-wrap: wrap; row-gap: 8px; \}/);
+  });
+  it('review 1230 (2): sheet focus works for kept-mounted sheets; deletion has no dead cancel; API side', () => {
+    const modal = read('components/Modal.tsx');
+    expect(modal).toMatch(/if \(!open \|\| !rendered \|\| !isIOSUI\(\)\) return;/);
+    expect(modal).toMatch(/\}, \[open, rendered\]\);/);
+    expect(modal).toMatch(/const useIsoLayoutEffect = typeof window === 'undefined' \? useEffect : useLayoutEffect;/);
+    const settings = read('views/SettingsView.tsx');
+    expect(settings).not.toMatch(/Cancel deletion|useCancelDeletion/);
+    const banner = read('components/DeletionScheduledBanner.tsx');
+    expect(banner).not.toMatch(/Cancel deletion|useCancelDeletion|You can cancel/);
+    expect(banner).toMatch(/To cancel, write\s+to \{OPERATOR\.email\} before then\./);
+    expect(read('styles/ios-app.css')).toMatch(/> \.cs-line-end \{ margin-left: 48px; \}/);
+    const api = (p: string) => readFileSync(resolve(__dirname, '../../../../api/src', p), 'utf8');
+    expect(api('services/dpdp.service.ts')).toMatch(/await tx`delete from push_subscriptions where user_id = \$\{userId\}::uuid`;/);
+    expect(api('services/auth.service.ts')).toMatch(/code: 'account_deleted'/);
   });
 });

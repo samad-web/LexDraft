@@ -1754,7 +1754,7 @@ export function DraftingView() {
               <div className="dc-eyebrow">How it works</div>
               <ol className="dc-steps">
                 <li><span>1</span><div><strong>Describe</strong> the document and the facts, or attach the papers.</div></li>
-                <li><span>2</span><div><strong>The engine drafts</strong> the complete document in the right format.</div></li>
+                <li><span>2</span><div><strong>DifAi drafts</strong> the complete document in the right format.</div></li>
                 <li><span>3</span><div><strong>Review</strong>: fill any <code>[placeholder]</code>, edit, then export to Word or PDF.</div></li>
               </ol>
             </section>

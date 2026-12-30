@@ -35,6 +35,7 @@ import { passwordProblem, PASSWORD_RULE } from '@/lib/password';
 import { FOREIGN_NUMBER_MESSAGE, isIndianMobile, readIndianMobile, toE164India } from '@/lib/indian-phone';
 import type { BillingCycle, PaidPlanId } from '@lexdraft/types';
 import { trackEvent } from '@/lib/track';
+import { OPERATOR } from '@/lib/legal';
 
 // =============================================================================
 // AuthView - Sign in / Sign up + 3-step onboarding
@@ -91,6 +92,8 @@ const PLAN_REASON_MESSAGES: Record<string, string> = {
   trial_expired:  'Your access has ended, or the payment was not finished. Pick a plan to keep your work.',
   // phase3: suspended / removed by the firm admin (api.ts sends 401 account_inactive here).
   account_inactive: 'Your access to DifAi has been turned off. Contact your firm admin.',
+  // Settings → Delete my account signs out here (the account is deactivated).
+  account_deleted: `Your account is scheduled for deletion and you have been signed out. To cancel, write to ${OPERATOR.email} within the waiting period you picked.`,
 };
 
 /** The API error code of a failed request ('' if none). */
@@ -183,7 +186,8 @@ export function AuthView() {
   const planReason = searchParams.get('reason');
   const planMessage = useMemo(() => {
     if (!planReason) return null;
-    if (native) return NATIVE_COPY.planInactive;
+    // Account reasons (not plan ones) read the same in the store apps.
+    if (native && planReason !== 'account_inactive' && planReason !== 'account_deleted') return NATIVE_COPY.planInactive;
     return PLAN_REASON_MESSAGES[planReason] ?? 'Your firm subscription is no longer active. Renew to continue.';
   }, [planReason, native]);
   const dismissPlanBanner = () => {

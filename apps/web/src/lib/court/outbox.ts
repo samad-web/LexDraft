@@ -53,9 +53,18 @@ async function refreshCounts(store: CourtStore): Promise<void> {
   useOutbox.setState({ pending: items.filter((i) => i.state === 'waiting').length, failed: items.filter((i) => i.state !== 'waiting').length });
 }
 
+// Strictly increasing stamps: two writes kept in the same millisecond must
+// still be sent in the order they were made (listOutbox sorts by createdAt;
+// the store's own order is by random id).
+let lastStamp = 0;
+function nextStamp(): number {
+  lastStamp = Math.max(Date.now(), lastStamp + 1);
+  return lastStamp;
+}
+
 /** Keep a write on the phone; it is sent now if there is signal, else later. */
 export async function enqueue(store: CourtStore, op: OutboxOp): Promise<OutboxItem> {
-  const item: OutboxItem = { id: newId(), op, createdAt: Date.now(), state: 'waiting' };
+  const item: OutboxItem = { id: newId(), op, createdAt: nextStamp(), state: 'waiting' };
   await store.put({ key: keyOf(item.id), kind: 'outbox', caseId: op.caseId, value: item });
   await refreshCounts(store);
   return item;

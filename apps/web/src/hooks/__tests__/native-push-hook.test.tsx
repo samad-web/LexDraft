@@ -29,6 +29,9 @@ vi.mock('@capacitor/app', () => ({
 }));
 vi.mock('@capacitor/push-notifications', () => ({ PushNotifications: push }));
 vi.mock('@/lib/api', () => ({ api: { post } }));
+// The in-app question before the iPhone system prompt (true = Continue).
+const preAsk = vi.hoisted(() => ({ answer: true, fn: vi.fn() }));
+vi.mock('@/components/ConfirmDialog', () => ({ useConfirmOrNative: () => async (o: unknown) => { preAsk.fn(o); return preAsk.answer; } }));
 
 let go: NavigateFunction = () => undefined;
 
@@ -47,7 +50,8 @@ async function mount(start: string) {
 const visit = async (path: string) => { await act(async () => { go(path); }); await settle(); };
 
 beforeEach(() => {
-  env.platform = 'ios'; env.build = '4'; env.receive = 'granted';
+  env.platform = 'ios'; env.build = '4'; env.receive = 'granted'; preAsk.answer = true;
+  try { localStorage.clear(); } catch { /* no storage in this environment */ }
   vi.clearAllMocks();
   push.addListener.mockImplementation(async () => ({ remove: vi.fn(async () => undefined) }));
 });
@@ -57,6 +61,8 @@ describe('useNativePush in the app shell', () => {
   it('registers once per sign-in, not again on every page', async () => {
     const m = await mount('/app/dashboard');
     await settle();
+    // Under a loaded full run the async set-up can need more than one settle.
+    for (let i = 0; i < 40 && push.register.mock.calls.length === 0; i++) await settle();
     expect(push.register).toHaveBeenCalledTimes(1);
     await visit('/app/cases');
     await visit('/app/calendar');
@@ -73,8 +79,51 @@ describe('useNativePush in the app shell', () => {
     await visit('/app/cases');
     await act(async () => { await new Promise((r) => setTimeout(r, 1_700)); });
     await settle();
+    expect(preAsk.fn).toHaveBeenCalledTimes(1);
     expect(push.requestPermissions).toHaveBeenCalledTimes(1);
     await m.unmount();
+  });
+
+  it('iPhone: "Not now" on the in-app question leaves the system prompt unused', async () => {
+    env.receive = 'prompt';
+    preAsk.answer = false;
+    const m = await mount('/app/dashboard');
+    await settle();
+    await visit('/app/cases');
+    await act(async () => { await new Promise((r) => setTimeout(r, 1_700)); });
+    await settle();
+    expect(preAsk.fn).toHaveBeenCalledTimes(1);
+    expect(push.requestPermissions).not.toHaveBeenCalled();
+    await m.unmount();
+  });
+
+  it('iPhone: "Not now" is remembered for 14 days on this phone (no ask on every launch)', async () => {
+    const mem = new Map<string, string>();
+    vi.stubGlobal('localStorage', { getItem: (k: string) => mem.get(k) ?? null, setItem: (k: string, v: string) => { mem.set(k, v); } });
+    try {
+      env.receive = 'prompt';
+      preAsk.answer = false;
+      let m = await mount('/app/dashboard');
+      await settle();
+      await visit('/app/cases');
+      await act(async () => { await new Promise((r) => setTimeout(r, 1_700)); });
+      await settle();
+      await m.unmount();
+      expect(preAsk.fn).toHaveBeenCalledTimes(1);
+      const { preAskSnoozed, PRE_ASK_SNOOZE_MS } = await import('../useNativePush');
+      expect(preAskSnoozed('user-1')).toBe(true);
+      expect(preAskSnoozed('user-1', Date.now() + PRE_ASK_SNOOZE_MS + 1)).toBe(false);
+      // Next launch: no question.
+      m = await mount('/app/dashboard');
+      await settle();
+      await visit('/app/cases');
+      await act(async () => { await new Promise((r) => setTimeout(r, 1_700)); });
+      await settle();
+      expect(preAsk.fn).toHaveBeenCalledTimes(1);
+      await m.unmount();
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   it('signed out while setting up: the listeners it added are removed', async () => {
