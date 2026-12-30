@@ -246,3 +246,42 @@ describe('co-counsel lockdown - real Postgres', () => {
     await expect(coCounselService.guestCaseDetail(id, caseY)).rejects.toMatchObject({ status: 404 });
   });
 });
+
+describe('one link, one person, one time (owner 2026-12-30)', () => {
+  it('a link opens once: a race has one winner, then nobody can open or claim it again, not even after the guest leaves', async () => {
+    const base = { court: 'Madras HC', stage: 'Evidence', client: 'Client Z', status: 'Active' as const, next: '2026-12-01', type: 'civil' as const, visibleToClient: false };
+    const caseZ = (await casesService.create({ ...base, cnr: 'CNR/Z/1', title: 'Once v. Only' }, firmA.id)).id;
+    const link = await shareLink(caseZ, GUEST_PHONE);
+
+    // Two accepts at the same moment (double tap, two devices): exactly one wins.
+    const race = await Promise.allSettled([
+      coCounselService.acceptByTokenAsUser(link.token, guest.id),
+      coCounselService.acceptByTokenAsUser(link.token, guest.id),
+    ]);
+    expect(race.filter((r) => r.status === 'fulfilled')).toHaveLength(1);
+    const lost = race.find((r) => r.status === 'rejected') as PromiseRejectedResult;
+    expect(lost.reason).toMatchObject({ status: 409 });
+    const grants = await getIntegrationSql()<Array<{ n: number }>>`
+      select count(*)::int as n from case_guest_grants where case_id = ${caseZ}::uuid`;
+    expect(grants[0]!.n).toBe(1);
+
+    // Used: the public preview no longer opens, and nobody else can claim it.
+    await expect(coCounselService.lookupInviteByToken(link.token)).rejects.toMatchObject({ status: 409 });
+    await expect(coCounselService.acceptByTokenAsUser(link.token, outsider.id)).rejects.toMatchObject({ status: 409 });
+    await expect(coCounselService.acceptByToken(link.token, {
+      name: 'Late Comer', signupToken: signupToken('late@integration.test', '+919876500009'), password: 'Longenough1!',
+    })).rejects.toMatchObject({ status: 409 });
+    const [stray] = await getIntegrationSql()<Array<{ n: number }>>`select count(*)::int as n from users where email = 'late@integration.test'`;
+    expect(stray!.n).toBe(0);
+
+    // The guest cannot pass the matter on: no share link from their side.
+    await expect(coCounselService.requestHandover({
+      caseId: caseZ, firmId: guestFirm.id, actor: actor(guest), input: { target: { open: true, phone: OUTSIDER_PHONE } },
+    })).rejects.toMatchObject({ status: 404 });
+
+    // After leaving, the old link stays dead; only firm A can send a new one.
+    await coCounselService.leaveGuestCase(guest.id, caseZ);
+    await expect(coCounselService.acceptByTokenAsUser(link.token, guest.id)).rejects.toMatchObject({ status: 409 });
+    await expect(coCounselService.guestCaseDetail(guest.id, caseZ)).rejects.toMatchObject({ status: 404 });
+  });
+});
