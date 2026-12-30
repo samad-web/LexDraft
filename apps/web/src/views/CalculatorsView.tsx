@@ -461,7 +461,7 @@ function CalcSheet({
       </div>
 
       <details>
-        <summary className="body-xs" style={{ cursor: 'pointer', fontWeight: 600 }}>Schedule working</summary>
+        <summary className="body-xs" style={{ cursor: 'pointer', fontWeight: 600 }}>Show how this was worked out ›</summary>
         <div className="col" style={{ gap: 6, marginTop: 10 }}>
           {breakdown.map((line, i) => (
             <div key={i} className="mono body-xs">{line}</div>

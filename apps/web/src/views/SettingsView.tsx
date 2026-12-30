@@ -808,7 +808,7 @@ function PrivacyPanel() {
             }}
           >
             <Icon name="download" size={14} />
-            {exportMutation.isPending ? 'Preparing export…' : 'Download my data (.json)'}
+            {exportMutation.isPending ? 'Preparing export…' : 'Download my data'}
           </button>
         </div>
       </SettingsRow>
