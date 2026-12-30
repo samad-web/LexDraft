@@ -13,6 +13,7 @@ import { NewLeadModal } from '@/components/NewLeadModal';
 import { DashboardEmptyState } from '@/components/DashboardEmptyState';
 import { DashboardKpis } from '@/components/dashboard/DashboardKpis';
 import { startProductTour } from '@/components/tour/ProductTour';
+import { isIOSUI } from '@/lib/ios-ui';
 
 /**
  * Dashboard ("Overview") - built to dashboard-design.md, translated for
@@ -322,7 +323,10 @@ function UpcomingHearings({ today, week, scope, onAddHearing }: {
                 <li key={h.id}>
                   <button type="button" className="adv-row" onClick={() => navigate(`/app/cases/${h.caseId}`)}>
                     <span className={`adv-dateblock${isToday ? ' is-today' : ''}`}>
-                      <span className="adv-dateblock-m">{isToday ? 'Today' : d.toLocaleDateString('en-IN', { weekday: 'short' })}</span>
+                      {/* iPhone: "TODAY" is wider than the 36pt tile; the filled tile
+                          says today, the label stays the weekday (walk 12). */}
+                      <span className="adv-dateblock-m">{isToday && !isIOSUI() ? 'Today' : d.toLocaleDateString('en-IN', { weekday: 'short' })}</span>
+                      {isToday && isIOSUI() && <span className="sr-only">Today</span>}
                       <span className="adv-dateblock-d">{d.getDate()}</span>
                     </span>
                     <span className="adv-row-main">

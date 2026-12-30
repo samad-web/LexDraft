@@ -373,7 +373,7 @@ export function NewCaseModal({ open, onClose, defaultType, prefill }: NewCaseMod
               placeholder="Primary client (party we represent)"
             />
           </Field>
-          <Field label="COURT LEVEL" hint="Where the matter is now; change it later if it moves up or changes hands">
+          <Field label="COURT" hint="Where the matter is now; change it later if it moves up or changes hands">
             <input
               className="input"
               value={court}

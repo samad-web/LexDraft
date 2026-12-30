@@ -247,7 +247,9 @@ export function CasesListView({ onOpen }: CasesListViewProps) {
       note: `${stats.all.length} in total${stats.all.length - stats.open.length > 0 ? ` · ${stats.all.length - stats.open.length} closed` : ''}`,
     },
     {
-      id: 'week', icon: 'calendar', label: 'Next 7 days', value: stats.week.length,
+      // After today, like the list's "Next 7 days" section and Home (the tile
+      // said 3 over a section of 2, walk 12); today is in the note.
+      id: 'week', icon: 'calendar', label: 'Next 7 days', value: stats.week.length - stats.todayCount,
       note: stats.todayCount > 0 ? `${stats.todayCount} in court today` : stats.week.length > 0 ? 'None today' : 'A clear week ahead',
     },
     {

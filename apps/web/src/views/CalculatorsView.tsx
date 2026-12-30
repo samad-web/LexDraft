@@ -53,6 +53,20 @@ function formatINR(value: number): string {
 /** Advocate sign-off badge. Unverified is the default/expected state for
  *  almost every row today - this is deliberately not styled as an error,
  *  just a clear "confirm before filing" signal. */
+/** The schedule's citation as an advocate should read it: research notes and
+ *  review flags kept with the data ("pending final advocate sign-off before
+ *  verified:true", walk 12) are dropped, and the closing full stop too, since
+ *  the sentence goes on with "before filing". */
+export function citationText(source: string | null | undefined): string {
+  const kept = (source ?? '')
+    .split(/(?<=\.)\s+(?=[A-Z])/)
+    .filter((s) => !/verified|sign-off|research|corrected|pending|todo/i.test(s))
+    .join(' ')
+    .trim()
+    .replace(/\.$/, '');
+  return kept || 'the court schedule';
+}
+
 function VerificationBadge({ verification }: { verification: { verified: boolean; reviewedBy: string; reviewedOn: string; source: string } }) {
   if (verification.verified) {
     return (
@@ -68,7 +82,7 @@ function VerificationBadge({ verification }: { verification: { verified: boolean
     <div className="row" style={{ gap: 6, alignItems: 'flex-start', flex: '1 1 260px', minWidth: 0 }}>
       <Icon name="flag" size={13} className="muted" style={{ marginTop: 2, flexShrink: 0 }} />
       <span className="body-xs muted" style={{ lineHeight: 1.5, flex: '1 1 0', minWidth: 0 }}>
-        Indicative estimate: schedules change by gazette notification. Confirm with {verification.source || 'the court schedule'} before filing.
+        Indicative estimate: schedules change by gazette notification. Confirm with {citationText(verification.source)} before filing.
       </span>
     </div>
   );

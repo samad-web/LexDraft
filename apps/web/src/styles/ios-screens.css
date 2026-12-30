@@ -1183,3 +1183,14 @@ html.ios-app[data-ui='chambers'] .fm-kpi { padding: 14px; }
 html.ios-app[data-ui='chambers'] .fm-kpi-value { font-size: 28px; }
 /* Keyboard-shortcut hints are for desktops. */
 html.ios-app .keyhint { display: none; }
+
+/* "Today" states keep their inverse colours on iPhone: the iOS tile and
+   eyebrow rules above out-ranked them (Home tile white on pale grey, case
+   "Next date" label grey on black; walk 12). */
+html.ios-app .adv-dateblock.is-today,
+html.ios-app[data-ui='chambers'] .adv-dateblock.is-today { background: var(--text-primary); color: var(--bg-base); }
+html.ios-app .adv-dateblock.is-today .adv-dateblock-m,
+html.ios-app .adv-dateblock.is-today .adv-dateblock-d,
+html.ios-app[data-ui='chambers'] .adv-dateblock.is-today .adv-dateblock-d { color: var(--bg-base); }
+html.ios-app .cs-hero .cs-next.is-today .adv-eyebrow,
+html.ios-app[data-ui='chambers'] .cs-hero .cs-next.is-today .adv-eyebrow { color: var(--bg-base); opacity: 0.75; }

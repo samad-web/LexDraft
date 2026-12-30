@@ -58,6 +58,13 @@ const CHIPS: ChipDef[] = [
   { id: 'notice', label: 'Notice', test: (d) => /notice/i.test(d.type) },
 ];
 
+/** A draft saved before titles skipped gaps can be named "[advocate name
+ *  to be provided]"; show its type and matter instead (walk 12). */
+export function shownName(d: Pick<DocumentRecord, 'name' | 'type' | 'case'>): string {
+  if (!/^\s*\[[^\]]*\]\s*$/.test(d.name)) return d.name;
+  return d.case ? `${d.type} · ${d.case}` : d.type;
+}
+
 function statusFor(doc: DocumentRecord): { label: string; cls: string } {
   const t = doc.type.toLowerCase();
   if (/final|signed|filed/i.test(t)) return { label: 'Filed', cls: 'is-solid' };
@@ -339,7 +346,7 @@ export function DocumentsView() {
                           className="docs-row"
                           role="button"
                           tabIndex={0}
-                          aria-label={`Open ${d.name}`}
+                          aria-label={`Open ${shownName(d)}`}
                           onClick={() => setViewing(d)}
                           onKeyDown={(e) => {
                             if (e.key === 'Enter' || e.key === ' ') {
@@ -349,13 +356,13 @@ export function DocumentsView() {
                           }}
                         >
                           <td>
-                            <div className="fm-doc-name" title={d.name} style={depth ? { paddingLeft: depth * 22 } : undefined}>
+                            <div className="fm-doc-name" title={shownName(d)} style={depth ? { paddingLeft: depth * 22 } : undefined}>
                               {depth > 0 && <span aria-hidden style={{ color: 'var(--text-tertiary)', marginRight: 2 }}>↳</span>}
                               <span className={`fm-doc-icon${isDraft ? ' is-draft' : ''}`} aria-hidden>
                                 <Icon name={isDraft ? 'draft' : 'file'} size={15} />
                               </span>
                               <span className="fm-doc-text">
-                                <span className="fm-doc-title" style={{ display: 'block' }}>{d.name}</span>
+                                <span className="fm-doc-title" style={{ display: 'block' }}>{shownName(d)}</span>
                                 <span className="fm-doc-type" style={{ display: 'block' }}>
                                   {[makerLine(d, depth > 0), isDraft ? 'Saved draft' : d.hasFile ? 'File attached' : 'Record only'].filter(Boolean).join(' · ')}
                                   {workingLine(working, [`doc:${docId}`, `draft:${docId}`]) && (

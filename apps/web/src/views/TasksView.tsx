@@ -29,6 +29,17 @@ function isOverdue(due: string): boolean {
   return new Date(due) < new Date();
 }
 
+/** The avatar's letters. `assignee` should already be initials, but older
+ *  rows hold the full name ("Arjun Mehta" spilled over the 22pt circle,
+ *  walk 12): reduce anything longer than three letters to initials. */
+export function avatarLetters(assignee: string | null | undefined): string {
+  const a = (assignee ?? '').trim();
+  if (a.length <= 3) return a.toUpperCase();
+  const words = a.split(/\s+/).filter(Boolean);
+  const letters = words.length > 1 ? words[0]![0]! + words[words.length - 1]![0]! : a.slice(0, 2);
+  return letters.toUpperCase();
+}
+
 export function TasksView() {
   const board = useTaskBoard();
   const moveTask = useMoveTask();
@@ -276,7 +287,7 @@ export function TasksView() {
                       </div>
                       <div className="ct-tcard-title">{task.title}</div>
                       <div className="ct-tcard-foot">
-                        <div className="avatar" title={task.assigneeName ?? task.assignee}>{task.assignee}</div>
+                        <div className="avatar" title={task.assigneeName ?? task.assignee}>{avatarLetters(task.assignee)}</div>
                         {overdue
                           ? <span className="ct-pill is-ink">Overdue · {fmtDue(task.due)}</span>
                           : dueToday && col.id !== 'done'
@@ -301,9 +312,11 @@ export function TasksView() {
                         onMouseDown={(e) => e.stopPropagation()}
                         onKeyDown={(e) => e.stopPropagation()}
                       >
+                        {/* The closed menu shows the current column as a status,
+                            not "Move to Done" on a done task (walk 12). */}
                         {COLUMNS.map((c) => (
                           <option key={c.id} value={c.id}>
-                            Move to {c.label}
+                            {c.id === col.id ? `Status: ${c.label}` : `Move to ${c.label}`}
                           </option>
                         ))}
                       </select>
@@ -347,7 +360,7 @@ export function TasksView() {
               <div className="ct-fact">
                 <span className="ct-eyebrow">Assignee</span>
                 <span className="ct-fact-value">
-                  <span className="avatar">{current.assignee}</span>
+                  <span className="avatar">{avatarLetters(current.assignee)}</span>
                   {current.assigneeName ?? current.assignee}
                 </span>
               </div>

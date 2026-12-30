@@ -151,7 +151,9 @@ const RETURNING = `d.id, d.title, d.doc_type, d.language, d.tone, d.fields_json,
 
 function deriveTitle(req: SaveDraftRequest): string {
   if (req.title && req.title.trim()) return req.title.trim();
-  const first = req.bodyText.split('\n').find((l) => l.trim());
+  // Skip a line that is only a gap to fill ("[advocate name to be provided]"
+  // titled a saved draft, walk 12).
+  const first = req.bodyText.split('\n').find((l) => l.trim() && !/^\s*\[[^\]]*\]\s*$/.test(l));
   if (first && first.length <= 80) return first.trim();
   if (first) return first.slice(0, 77).trim() + '…';
   return req.docType;

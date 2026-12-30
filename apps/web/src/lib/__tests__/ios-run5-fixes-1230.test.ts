@@ -2,6 +2,9 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { NO_ACCESS_COPY, forbiddenCopy } from '../forbidden-copy';
+import { citationText } from '@/views/CalculatorsView';
+import { avatarLetters } from '@/views/TasksView';
+import { shownName } from '@/views/DocumentsView';
 
 // iPhone simulator walk 5 (2026-12-30): New matter under the clock, plan /
 // role pages opened by link showing errors, wording that read as a status,
@@ -345,5 +348,46 @@ describe('iPhone walk 6 fixes (2026-12-30)', () => {
     expect(v).toMatch(/<Icon name="plus" size=\{12\} \/> New filing/);
     expect(v).not.toMatch(/>\+ New filing</);
     expect(v).not.toMatch(/btn btn-ghost btn-sm" disabled=\{run\.isPending\}/);
+  });
+  it('walk 12: the court-fee note cites the Act, never internal research notes', () => {
+    const old = 'Tamil Nadu Court-fees and Suits Valuation (Amendment) Act, 2017 (Act 6 of 2017), substituting Schedule I Article 1 of the Tamil Nadu Court-Fees and Suits Valuation Act 1955. Figure corrected 2026-10-14 via cited multi-source research against the primary Gazette bill text (prsindia.org) - pending final advocate sign-off before verified:true.';
+    expect(citationText(old)).toBe('Tamil Nadu Court-fees and Suits Valuation (Amendment) Act, 2017 (Act 6 of 2017), substituting Schedule I Article 1 of the Tamil Nadu Court-Fees and Suits Valuation Act 1955');
+    expect(citationText('Bombay Court Fees Act 1959 (Maharashtra)')).toBe('Bombay Court Fees Act 1959 (Maharashtra)');
+    expect(citationText('')).toBe('the court schedule');
+    const fees = readFileSync(resolve(__dirname, '../../../../api/src/data/state-fees.json'), 'utf8');
+    expect(fees).not.toMatch(/sign-off|verified:true|multi-source research/);
+    expect(read('views/CalculatorsView.tsx')).toMatch(/Confirm with \{citationText\(verification\.source\)\} before filing\./);
+  });
+  it('walk 12: Today tiles and the case "Next date" label keep inverse colours on iPhone', () => {
+    const css = read('styles/ios-screens.css');
+    expect(css).toMatch(/html\.ios-app\[data-ui='chambers'\] \.adv-dateblock\.is-today \{ background: var\(--text-primary\); color: var\(--bg-base\); \}/);
+    expect(css).toMatch(/html\.ios-app\[data-ui='chambers'\] \.cs-hero \.cs-next\.is-today \.adv-eyebrow \{ color: var\(--bg-base\); opacity: 0\.75; \}/);
+    const v = read('views/AdvocateDashboardView.tsx');
+    expect(v).toMatch(/\{isToday && !isIOSUI\(\) \? 'Today' :/);
+    expect(v).toMatch(/\{isToday && isIOSUI\(\) && <span className="sr-only">Today<\/span>\}/);
+  });
+  it('walk 12: task avatars show initials, and the status menu names the current column', () => {
+    expect(avatarLetters('Arjun Mehta')).toBe('AM');
+    expect(avatarLetters('Priya Ravi Kumar')).toBe('PK');
+    expect(avatarLetters('am')).toBe('AM');
+    expect(avatarLetters('Gautam')).toBe('GA');
+    expect(avatarLetters(null)).toBe('');
+    const v = read('views/TasksView.tsx');
+    expect(v).not.toMatch(/className="avatar"[^>]*>\{t\.assignee\}/);
+    expect(v).toMatch(/c\.id === col\.id \? `Status: \$\{c\.label\}` : `Move to \$\{c\.label\}`/);
+  });
+  it('walk 12: a draft is never titled by a bracketed gap', () => {
+    expect(shownName({ name: '[advocate name to be provided]', type: 'Legal notice', case: 'ABC v. XYZ' })).toBe('Legal notice · ABC v. XYZ');
+    expect(shownName({ name: '[x]', type: 'Draft', case: '' })).toBe('Draft');
+    expect(shownName({ name: 'Bail application', type: 'Draft', case: 'ABC' })).toBe('Bail application');
+    const svc = readFileSync(resolve(__dirname, '../../../../api/src/services/drafts.service.ts'), 'utf8');
+    expect(svc).toMatch(/find\(\(l\) => l\.trim\(\) && !\/\^\\s\*\\\[\[\^\\\]\]\*\\\]\\s\*\$\/\.test\(l\)\)/);
+  });
+  it('walk 12: the Next 7 days tile counts after today, like its section', () => {
+    expect(read('views/CasesListView.tsx')).toMatch(/label: 'Next 7 days', value: stats\.week\.length - stats\.todayCount,/);
+  });
+  it('walk 12: New matter and Edit both say COURT', () => {
+    expect(read('components/NewCaseModal.tsx')).toMatch(/<Field label="COURT" hint=/);
+    expect(read('components/NewCaseModal.tsx')).not.toMatch(/COURT LEVEL/);
   });
 });
