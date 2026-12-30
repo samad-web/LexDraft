@@ -544,19 +544,17 @@ export function matchStateCode(states: Pick<StateRef, 'stateCode' | 'stateName'>
   return states.find((x) => x.stateCode.toLowerCase() === s || x.stateName.toLowerCase() === s)?.stateCode;
 }
 
-/** Starts on the profile's state once it is known, unless the user already picked one. */
-function useHomeState(states: StateRef[], onHome: (code: string) => void): () => void {
+/** The state shown: the user's pick, else the profile's state (no first
+ *  frame on Maharashtra when the profile is cached), else the first state. */
+function useStateChoice(states: StateRef[]): [string, (code: string) => void] {
   const profile = useOnboardingProfile();
   const home = matchStateCode(states, profile.data?.state);
-  const [picked, setPicked] = useState(false);
-  useEffect(() => { if (home && !picked) onHome(home); }, [home, picked]); // eslint-disable-line react-hooks/exhaustive-deps
-  return () => setPicked(true);
+  const [picked, setPicked] = useState<string | null>(null);
+  return [picked ?? home ?? states[0]?.stateCode ?? 'MH', setPicked];
 }
 
 function CourtFeePanel({ states }: { states: StateRef[] }) {
-  const [stateCode, setStateCodeRaw] = useState<string>(states[0]?.stateCode ?? 'MH');
-  const markPicked = useHomeState(states, setStateCodeRaw);
-  const setStateCode = (v: string) => { markPicked(); setStateCodeRaw(v); };
+  const [stateCode, setStateCode] = useStateChoice(states);
   const [valueStr, setValueStr] = useState<string>('500000');
   const value = Number(valueStr) || 0;
 
@@ -646,9 +644,7 @@ function CourtFeePanel({ states }: { states: StateRef[] }) {
 /* ------------------------------------------------------------ stamp duty */
 
 function StampDutyPanel({ states }: { states: StateRef[] }) {
-  const [stateCode, setStateCodeRaw] = useState<string>(states[0]?.stateCode ?? 'MH');
-  const markPicked = useHomeState(states, setStateCodeRaw);
-  const setStateCode = (v: string) => { markPicked(); setStateCodeRaw(v); };
+  const [stateCode, setStateCode] = useStateChoice(states);
   const currentState = states.find((s) => s.stateCode === stateCode);
   const [instrument, setInstrument] = useState<string>(currentState?.instruments[0] ?? 'saleDeed');
   const [valueStr, setValueStr] = useState<string>('2500000');
@@ -685,7 +681,8 @@ function StampDutyPanel({ states }: { states: StateRef[] }) {
   // Conveyances are registered, so seed the state's registration fee as a
   // second line - the full cost at the Sub-Registrar in one figure.
   const registrationPct = REGISTRABLE_INSTRUMENTS.has(safeInstrument)
-    ? INDIA_STATES_BY_CODE[stateCode]?.registrationPct ?? 0
+    // The fee table calls Telangana TG; lib/india-states calls it TS.
+    ? INDIA_STATES_BY_CODE[stateCode === 'TG' ? 'TS' : stateCode]?.registrationPct ?? 0
     : 0;
   const registrationExtras = useMemo<SeedExtra[]>(
     () => (registrationPct > 0 ? [{ label: 'Registration fee', rate: registrationPct }] : []),

@@ -618,6 +618,7 @@ html.ios-app .cs-docs-head .cs-count { margin-right: auto; }
    analytics stage labels ("Written statement") and the Draft credits line
    no longer cut off. */
 html.ios-app .ct-assist-form .btn-ghost.btn-sm { padding: 0 8px; min-width: 36px; }
+html.ios-app .tour-card:focus { outline: none; }
 html.ios-app .fm-stage { grid-template-columns: 132px minmax(0, 1fr) 32px; gap: 10px; }
 html.ios-app .dc-footer .cm-meter--compact { flex-basis: 100%; }
 html.ios-app .dc-footer .cm-meter--compact .cm-meter-row span { white-space: normal; }

@@ -120,6 +120,12 @@ export function ProductTour() {
 
   const eligible = !!user && !user.isSuperadmin && !actAs;
 
+  // iPhone: the button gets no script focus (it drew a double ring), so the
+  // card takes focus instead and VoiceOver starts inside the tour.
+  useEffect(() => {
+    if (index !== null && isIOSUI()) cardRef.current?.focus({ preventScroll: true });
+  }, [index]);
+
   const finish = useCallback(() => {
     if (user) {
       try { localStorage.setItem(seenKey(user.id), new Date().toISOString()); } catch { /* storage blocked */ }
@@ -237,7 +243,7 @@ export function ProductTour() {
           skippable); on the iPhone a tap on the dimmed screen closes it, as a
           sheet would. */}
       <div className="tour-block" onClick={ios ? finish : undefined} />
-      <div ref={cardRef} className="tour-card" style={cardStyle} key={index}>
+      <div ref={cardRef} className="tour-card" style={cardStyle} key={index} tabIndex={-1}>
         {!step.targets && (
           <span className="tour-mark"><Wordmark height={26} /></span>
         )}
