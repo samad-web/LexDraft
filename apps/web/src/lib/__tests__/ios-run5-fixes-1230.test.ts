@@ -280,4 +280,12 @@ describe('iPhone walk 6 fixes (2026-12-30)', () => {
     expect(cd).toMatch(/note=\{nextHearing \? 'Across their cases' : 'None posted yet'\}/);
     expect(read('styles/ios-app.css')).toMatch(/html\.ios-app \.ct-cal-nav \.ct-cal-export \{ display: none; \}/);
   });
+  it('walk 11: the credits label never starts a line with the reset date dot', async () => {
+    const { creditMeterLabel } = await import('../../components/DraftMeter');
+    const label = creditMeterLabel({ balance: 140, allowance: 150, usedThisCycle: 10, topup: 0, resetsAt: '2027-01-01T00:00:00Z' });
+    expect(label).toMatch(/month\u00a0· resets 1\u00a0Jan$/);
+  });
+  it('walk 11: Clause Bank says no "0 categories" over its chips', () => {
+    expect(read('views/ClausesView.tsx')).toMatch(/\$\{grouped\.size > 0 \? ` · \$\{grouped\.size\}/);
+  });
 });

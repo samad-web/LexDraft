@@ -21,7 +21,9 @@ export function creditMeterLabel(
 ): string {
   const left = `${fmt(d.balance)} credit${d.balance === 1 ? '' : 's'} left`;
   if (compact) return `${left} · ${fmt(d.usedThisCycle)} used this month`;
-  const reset = d.resetsAt ? ` · resets ${shortDate(d.resetsAt)}` : '';
+  // No-break space before the dot: a wrapped label never starts a line with
+  // "· resets 1 Jan" (walk 11, Billing).
+  const reset = d.resetsAt ? `\u00a0· resets ${shortDate(d.resetsAt).replace(/ /g, '\u00a0')}` : '';
   if (d.topup > 0) {
     const monthLeft = Math.max(0, d.allowance - d.usedThisCycle);
     return `${left} (${fmt(monthLeft)} of this month’s ${fmt(d.allowance)} + ${fmt(d.topup)} extra)${reset}`;

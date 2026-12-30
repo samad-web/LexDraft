@@ -97,7 +97,8 @@ export function ClausesView() {
       <PageHeader
         title="Clause Bank"
         description="Your firm's approved clause language, grouped by category. Copy into any draft."
-        meta={`${clauses.length} ${clauses.length === 1 ? 'clause' : 'clauses'} · ${grouped.size} ${grouped.size === 1 ? 'category' : 'categories'}`}
+        // "0 categories" sat over the category chips of an empty bank (walk 11).
+        meta={`${clauses.length} ${clauses.length === 1 ? 'clause' : 'clauses'}${grouped.size > 0 ? ` · ${grouped.size} ${grouped.size === 1 ? 'category' : 'categories'} in use` : ''}`}
         actions={<>
           <button
             className="btn"
