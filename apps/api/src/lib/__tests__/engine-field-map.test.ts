@@ -474,3 +474,26 @@ describe('brief signals for the remaining v2 checklist items', () => {
     expect(form.co_heirs).toBe('her two minor children');
   });
 });
+
+describe('an amount with paise is never 100 times as much', () => {
+  const principal = (v: string) => mapFormToEngine('plaint', { principal: v }).fields.principal;
+  const cheque = (v: string) => (mapFormToEngine('s138_notice', { cheque_no: '1', cheque_amount: v }).fields.cheques as Array<{ amount: number }>)[0]!.amount;
+
+  it.each([
+    ['48,320.75', 48320], ['Rs. 48,320.75', 48320], ['50000.00', 50000], ['5,00,000.00', 500000], ['2,45,750.5', 245750], ['Rs. 2,45,750.50/-', 245750],
+    ['4,75,000', 475000], ['475000', 475000], ['Rs.1,25,000/-', 125000], ['1.25.000', 125000],
+    ['3,00,000 .00', 300000], ['4,75,000=00', 475000], ['Rs. 4,75,000 = 00', 475000], ['48,320 and 75 paise', 48320], ['Rs. 500 & 50 ps.', 500], ['48,320.75 paise', 48320], ['48320 paise', 48320],
+  ])('%s is %i', (said, is) => {
+    expect(principal(said)).toBe(is);
+    expect(cheque(said)).toBe(is);
+  });
+
+  it('a rate that is not a whole number stays open; it is not 125 percent and not 12', () => {
+    const rate = (v: string) => mapFormToEngine('plaint', { principal: '50000', interest_rate: v }).fields.interest_rate;
+    expect(rate('12')).toBe(12);
+    expect(rate('18%')).toBe(18);
+    expect(rate('24.00')).toBe(24);
+    expect(rate('12.5')).toBeUndefined();
+    expect(rate('10.25% per annum')).toBeUndefined();
+  });
+});
