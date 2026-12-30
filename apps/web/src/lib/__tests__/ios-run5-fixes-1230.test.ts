@@ -210,4 +210,14 @@ describe('iPhone walk 6 fixes (2026-12-30)', () => {
     expect(v).toMatch(/\{showChips && \(\s*<div className="fm-chips"/);
     expect(v).toMatch(/CHIPS\.filter\(\(c\) => !c\.test \|\| \(chipHits\[c\.id\] \?\? 0\) > 0 \|\| chip === c\.id\)/);
   });
+  it('walk 10: format names wrap to two lines instead of being cut on small phones', () => {
+    const v = read('views/FormatsView.tsx');
+    expect(v).toMatch(/WebkitLineClamp: 2, WebkitBoxOrient: 'vertical'/);
+    expect(v).not.toMatch(/textOverflow: 'ellipsis', whiteSpace: 'nowrap' \}\}>\{f\.title\}/);
+  });
+  it('walk 10: iPhone pager shows Prev, the current page and Next on one line', () => {
+    expect(read('components/Pagination.tsx')).not.toMatch(/className="pagination"/);
+    expect(read('styles/ios-screens.css')).toMatch(/html\.ios-app nav\[aria-label="Pagination"\] \.btn \{ min-width: 44px; \}/);
+    expect(read('styles/ios-screens.css')).toMatch(/@media \(max-width: 430px\) \{\s*html\.ios-app \.pagination-pages > button\[aria-label\^="Page "\]:not\(\[aria-current="page"\]\),\s*html\.ios-app \.pagination-pages > span \{ display: none; \}/);
+  });
 });

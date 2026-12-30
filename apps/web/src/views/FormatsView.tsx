@@ -111,7 +111,7 @@ export function FormatsView() {
                 <li key={f.id} className="row" style={{ alignItems: 'center', gap: 4, minHeight: 48, padding: '4px 6px 4px 12px', border: '1px solid var(--border)', borderRadius: 8 }}>
                   <button type="button" onClick={() => { void act(f, 'view'); }} disabled={busy !== null} title={`View ${f.title}`}
                     style={{ flex: 1, minWidth: 0, textAlign: 'left', background: 'none', border: 0, padding: '4px 0', color: 'inherit', font: 'inherit', cursor: 'pointer' }}>
-                    <span className="body-sm" style={{ display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{f.title}</span>
+                    <span className="body-sm" style={{ display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', overflowWrap: 'anywhere' }}>{f.title}</span>
                   </button>
                   <button type="button" className="btn btn-ghost btn-sm" disabled={busy !== null} aria-label={`View ${f.title}`} onClick={() => { void act(f, 'view'); }}>
                     {busy === `${f.id}:view` ? '…' : 'View'}
