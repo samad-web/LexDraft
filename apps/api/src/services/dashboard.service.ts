@@ -8,6 +8,7 @@ import { firmIdForUser } from './tenant';
 import { fyBoundaries, inrLabel } from './firm.service';
 import { db } from '../db/client';
 import { SEED_ALERTS } from '../data/seed';
+import { relativeFromIso } from '../lib/time-ago';
 
 interface AlertRow {
   id: string;
@@ -51,22 +52,6 @@ async function clientAndRevenueTotals(
     `,
   ]);
   return { clients: clientRow?.n ?? 0, revenueFY: Number(revRow?.total ?? 0) };
-}
-
-function relativeFromIso(iso: string): string {
-  const then = new Date(iso).getTime();
-  if (Number.isNaN(then)) return '-';
-  const diff = Date.now() - then;
-  const min = Math.round(diff / 60_000);
-  if (min < 1) return 'just now';
-  if (min < 60) return `${min}m ago`;
-  const hr = Math.round(min / 60);
-  if (hr < 24) return `${hr}h ago`;
-  const day = Math.round(hr / 24);
-  if (day < 30) return `${day}d ago`;
-  const mon = Math.round(day / 30);
-  if (mon < 12) return `${mon}mo ago`;
-  return `${Math.round(mon / 12)}y ago`;
 }
 
 export const dashboardService = {

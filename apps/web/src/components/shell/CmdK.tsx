@@ -11,6 +11,7 @@ import { useQuickSearch } from '@/hooks/useQuickSearch';
 import { visibleNavGroups } from './nav-config';
 import { isIOSUI } from '@/lib/ios-ui';
 import { shownCnr } from '@/lib/cnr';
+import { placeholderName } from '@/lib/doc-name';
 
 interface Command {
   id: string;
@@ -86,18 +87,22 @@ export function CmdK() {
         hint: mono(l.stage), run: () => navigate('/app/leads'),
       })),
       ...r.drafts.map((d): Command => ({
-        id: `draft.${d.id}`, label: d.title, group: 'Drafts', icon: 'draft',
+        id: `draft.${d.id}`, label: placeholderName(d.title, d.docType), group: 'Drafts', icon: 'draft',
         hint: mono(d.docType),
         // review item 11: a teammate's draft (read-only) opens in its case's file.
         run: () => (d.readOnly && d.caseId
           ? navigate(`/app/cases/${d.caseId}?tab=documents`)
           : navigate('/app/draft', { state: { draftId: d.id } })),
       })),
-      ...r.documents.map((d): Command => ({
-        id: `doc.${d.id}`, label: d.name, group: 'Documents', icon: 'documents',
-        hint: mono(d.caseLabel),
+      ...r.documents.map((d): Command => {
+        const label = placeholderName(d.name, 'Document', d.caseLabel);
+        return {
+        id: `doc.${d.id}`, label, group: 'Documents', icon: 'documents',
+        // The label already names the matter when it stands in for a placeholder.
+        hint: label === d.name ? mono(d.caseLabel) : undefined,
         run: () => navigate(d.caseId ? `/app/cases/${d.caseId}?tab=documents` : '/app/documents'),
-      })),
+        };
+      }),
     ];
   }, [server.data, q, navigate]);
 

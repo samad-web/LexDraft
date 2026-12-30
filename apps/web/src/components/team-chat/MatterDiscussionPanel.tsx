@@ -11,11 +11,13 @@ export function discussionGateTitle(canManage: boolean): string {
 }
 
 /** What to do about it, in plain words. */
-export function discussionGateText(canManage: boolean): string {
-  return canManage
-    ? 'The discussion is shared by the people assigned to this matter. Join it yourself, or add colleagues from Matter team.'
-    // No "ask your firm admin": the firm admin read it too (walk 6).
-    : 'Ask the matter lead to add you to this matter team.';
+export function discussionGateText(canManage: boolean, hasLead = true): string {
+  if (canManage) return 'The discussion is shared by the people assigned to this matter. Join it yourself, or add colleagues from Matter team.';
+  // No "ask your firm admin": the firm admin read it too (walk 6). With no
+  // lead on the matter there is no one to ask (walk 13).
+  return hasLead
+    ? 'Ask the matter lead to add you to this matter team.'
+    : 'No one leads this matter yet. A managing partner, practice group lead or firm admin can add people to its team.';
 }
 
 /**
@@ -58,7 +60,7 @@ export function MatterDiscussionPanel({ caseId }: { caseId: string }) {
           <EmptyState
             variant="inline"
             title={discussionGateTitle(d.canManageMembers)}
-            description={discussionGateText(d.canManageMembers)}
+            description={discussionGateText(d.canManageMembers, d.assignees.some((a) => a.roleOnCase === 'lead'))}
           />
           {d.canManageMembers && myId && (
             <button

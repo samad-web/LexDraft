@@ -69,6 +69,7 @@ describe('Discussion tab', () => {
   it('plain words, a join button, and no tall empty card', () => {
     expect(discussionGateTitle(true)).toBe('Join the matter to see its discussion');
     expect(discussionGateText(false)).toBe('Ask the matter lead to add you to this matter team.');
+    expect(discussionGateText(false, false)).toBe('No one leads this matter yet. A managing partner, practice group lead or firm admin can add people to its team.');
     const p = read('components/team-chat/MatterDiscussionPanel.tsx');
     expect(p).toMatch(/Join this discussion/);
     expect(p).toMatch(/\{d\.isMember && d\.conversation \? \(\s*\n\s*<section className="card" style=\{\{ padding: 0, overflow: 'hidden', display: 'flex', flexDirection: 'column', height: 'min\(70vh, 720px\)'/);
@@ -87,7 +88,7 @@ describe('Wording, dates and pickers', () => {
   it('relative times read as words, not "3M AGO"', () => {
     const now = Date.parse('2026-12-30T10:00:00Z');
     expect(formatRelativeTime('2026-12-30T09:57:00Z', now)).toBe('3 min ago');
-    expect(formatRelativeTime('2026-12-30T08:00:00Z', now)).toBe('2 hr ago');
+    expect(formatRelativeTime('2026-12-30T08:00:00Z', now)).toBe('2 h ago');
     expect(formatRelativeTime('2026-12-29T09:00:00Z', now)).toBe('yesterday');
     expect(formatRelativeTime('2026-12-27T09:00:00Z', now)).toBe('3 days ago');
     const panel = read('components/shell/NotificationPanel.tsx');

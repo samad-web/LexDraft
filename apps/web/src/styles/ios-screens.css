@@ -1196,13 +1196,16 @@ html.ios-app .cs-hero .cs-next.is-today .adv-eyebrow,
 html.ios-app[data-ui='chambers'] .cs-hero .cs-next.is-today .adv-eyebrow { color: var(--bg-base); opacity: 0.75; }
 
 /* Clients / Invoices filter chips: one row that scrolls sideways, like the
-   case tabs, instead of a second line with one chip on it at 375pt (walk 12). */
-html.ios-app[data-ui='chambers'] .cm-filters {
-  flex-wrap: nowrap;
-  overflow-x: auto;
-  scrollbar-width: none;
-  margin: 0 -16px;
-  padding: 0 16px;
-  scroll-padding-left: 16px;
+   case tabs, instead of a second line with one chip on it at 375pt (walk 12).
+   It fits the page because .cm-toolbar doesn't wrap on phones (clients.css). */
+@media (max-width: 767px) {
+  html.ios-app[data-ui='chambers'] .cm-filters {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin: 0 -16px;
+    padding: 0 16px;
+    scroll-padding-left: 16px;
+  }
+  html.ios-app[data-ui='chambers'] .cm-filters::-webkit-scrollbar { display: none; }
 }
-html.ios-app[data-ui='chambers'] .cm-filters::-webkit-scrollbar { display: none; }

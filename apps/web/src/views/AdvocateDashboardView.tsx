@@ -127,7 +127,7 @@ export function AdvocateDashboardView() {
             <span className="ios-hide">{firm}</span>
             {data && <>
               {' · '}{data.practice.activeMatters} active {data.practice.activeMatters === 1 ? 'matter' : 'matters'}
-              {' · '}<span style={{ whiteSpace: 'nowrap' }}>{today.length} today</span>, <span style={{ whiteSpace: 'nowrap' }}>{week.length} more this week</span>{scope === 'firm' ? ` across the ${org}` : ''}
+              {' · '}<span style={{ whiteSpace: 'nowrap' }}>{today.length} today</span>, <span style={{ whiteSpace: 'nowrap' }}>{week.length} in the next 7 days</span>{scope === 'firm' ? ` across the ${org}` : ''}
               {urgent > 0 && <> · <strong className="adv-sub-urgent">{urgent} urgent</strong></>}
             </>}
           </p>
@@ -348,7 +348,7 @@ function UpcomingHearings({ today, week, scope, onAddHearing }: {
               );
             })}
           </ul>
-          {more > 0 && <Link to="/app/calendar" className="adv-more">+{more} more this week</Link>}
+          {more > 0 && <Link to="/app/calendar" className="adv-more">+{more} more in the next 7 days</Link>}
         </>
       )}
     </Section>
@@ -385,7 +385,7 @@ function TeamWorkload({ today, week }: { today: DayHearing[]; week: DayHearing[]
               </span>
               <span className="adv-team-nums">
                 <span><strong>{m.activeMatters}</strong> matters</span>
-                <span>{t ? <><strong>{t}</strong> today</> : 'not in court today'}{w ? ` · ${w} this week` : ''}</span>
+                <span>{t ? <><strong>{t}</strong> today</> : 'not in court today'}{w ? ` · ${w} in the next 7 days` : ''}</span>
               </span>
             </li>
           );
