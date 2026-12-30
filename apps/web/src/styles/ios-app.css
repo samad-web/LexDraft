@@ -510,6 +510,10 @@ html.ios-app .main:has(> .ios-navbar) > :not(.ios-navbar):not(.content) {
   padding-left: 14px !important;
   padding-right: 14px !important;
 }
+/* "Plan ends today" / "0 credits": the red strip became a plain card, so
+   keep the warning red in the text and give its button a red edge. */
+html.ios-app .main > .trial-banner--critical .trial-banner-label { color: var(--ios-red); }
+html.ios-app .main > .trial-banner--critical .trial-banner-btn { border-color: var(--ios-red); }
 
 /* ---- Notifications: an iOS sheet (grabber, rounded top, dimmed page) ---- */
 @keyframes ios-sheet-up {
