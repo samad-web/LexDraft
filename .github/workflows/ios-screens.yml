@@ -32,7 +32,7 @@ jobs:
           - device: promax
             passes: pre-dark full-light full-dark
     runs-on: macos-15-intel
-    timeout-minutes: 90
+    timeout-minutes: 120
     env:
       PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
     steps:
