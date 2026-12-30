@@ -275,6 +275,8 @@ export function DiaryView() {
         </section>
       )}
 
+      {/* An empty diary shows no row of zero filters (walk 13). */}
+      {(isLoading || isError || entries.length > 0 || filter !== 'all') && (
       <div className="ct-toolbar">
         {FILTERS.map((f) => (
           <button
@@ -289,6 +291,7 @@ export function DiaryView() {
           </button>
         ))}
       </div>
+      )}
 
       <div className="col" style={{ gap: 28 }}>
         {pager.slice.map((g) => (

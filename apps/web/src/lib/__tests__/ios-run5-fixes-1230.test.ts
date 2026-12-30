@@ -407,7 +407,9 @@ describe('iPhone walk 6 fixes (2026-12-30)', () => {
   it('walk 12: the Next 7 days tile matches the list it opens and says how many are today', () => {
     const v = read('views/CasesListView.tsx');
     expect(v).toMatch(/label: 'Next 7 days', value: stats\.week\.length,/);
-    expect(v).toMatch(/`Incl\. \$\{stats\.todayCount\} in court today`/);
+    expect(v).toMatch(/`Plus \$\{stats\.todayCount\} in court today`/);
+    expect(v).toMatch(/return n !== null && n >= 1 && n <= 7;/);
+    expect(v).toMatch(/const todayCount = open\.filter\(\(c\) => daysUntil\(c\.next, today\) === 0\)\.length;/);
   });
   it('walk 12: New matter and Edit both say COURT', () => {
     expect(read('components/NewCaseModal.tsx')).toMatch(/<Field label="COURT" hint=/);
@@ -450,7 +452,8 @@ describe('iPhone walk 6 fixes (2026-12-30)', () => {
     expect(read('views/CalendarView.tsx')).toMatch(/`\$\{upcoming\.length\} ahead this month`/);
     expect(read('components/NeedsFeature.tsx')).toMatch(/description=\{NO_ACCESS_COPY\}/);
     expect(read('components/case/CaseTabs.tsx')).toMatch(/Due \{fmtDay\(t\.due\)\} · \{t\.assigneeName \?\? t\.assignee\}/);
-    expect(read('styles/ios-screens.css')).toMatch(/@media \(max-width: 767px\) \{\s*html\.ios-app\[data-ui='chambers'\] \.cm-filters \{\s*flex-wrap: nowrap;\s*overflow-x: auto;/);
+    expect(read('styles/ios-screens.css')).toMatch(/@media \(max-width: 767px\) \{\s*html\.ios-app\[data-ui='chambers'\] \.cm-filters \{\s*flex-wrap: nowrap;\s*overflow-x: auto;[^}]*max-width: 100vw;\s*\}/);
+    expect(read('views/DiaryView.tsx')).toMatch(/\{\(isLoading \|\| isError \|\| entries\.length > 0 \|\| filter !== 'all'\) && \(\s*<div className="ct-toolbar">/);
     expect(read('views/ClausesView.tsx')).toMatch(/clauses\.length === 0 \? ' is-empty-bank' : ''/);
     expect(read('styles/chambers/ai.css')).toMatch(/\.ai-clauses-grid\.is-empty-bank \.ai-clauses-rail \{ display: none; \}/);
     const calc = read('views/CalculatorsView.tsx');

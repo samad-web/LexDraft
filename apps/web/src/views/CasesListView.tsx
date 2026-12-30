@@ -199,8 +199,10 @@ export function CasesListView({ onOpen }: CasesListViewProps) {
   const stats = useMemo(() => {
     const all: CaseListItem[] = data ?? [];
     const open = all.filter(isOpen);
-    const week = open.filter((c) => { const n = daysUntil(c.next, today); return n !== null && n >= 0 && n <= 7; });
-    const todayCount = week.filter((c) => daysUntil(c.next, today) === 0).length;
+    // "Next 7 days" is after today, as on Home and in the list's own section
+    // (today has its own section; walks 12-13 saw 3 here, 2 there).
+    const week = open.filter((c) => { const n = daysUntil(c.next, today); return n !== null && n >= 1 && n <= 7; });
+    const todayCount = open.filter((c) => daysUntil(c.next, today) === 0).length;
     const noDate = open.filter((c) => { const n = daysUntil(c.next, today); return n === null || n < 0; });
     const offEcourts = open.filter((c) => (c.ecourtsLinkStatus ?? 'unlinked') !== 'linked');
     return { all, open, week, todayCount, noDate, offEcourts };
@@ -247,11 +249,10 @@ export function CasesListView({ onOpen }: CasesListViewProps) {
       note: `${stats.all.length} in total${stats.all.length - stats.open.length > 0 ? ` · ${stats.all.length - stats.open.length} closed` : ''}`,
     },
     {
-      // Counts today too, like the list it opens; the note says how many of
-      // them are today, since the list shows those in their own section
-      // (3 over a "Next 7 days" section of 2 read as a mistake, walk 12).
+      // After today, like the list it opens, its section and Home; the
+      // website's note adds today's (iPhone tiles show no notes).
       id: 'week', icon: 'calendar', label: 'Next 7 days', value: stats.week.length,
-      note: stats.todayCount > 0 ? `Incl. ${stats.todayCount} in court today` : stats.week.length > 0 ? 'None today' : 'A clear week ahead',
+      note: stats.todayCount > 0 ? `Plus ${stats.todayCount} in court today` : stats.week.length > 0 ? 'None today' : 'A clear week ahead',
     },
     {
       id: 'nodate', icon: 'limitation', label: 'No next date', value: stats.noDate.length,
