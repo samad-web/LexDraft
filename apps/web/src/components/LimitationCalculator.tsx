@@ -9,6 +9,7 @@ import {
   useLimitationRules,
   type ComputeDeadlineResult,
 } from '@/hooks/useLimitations';
+import { planForFiling, planForRule, TrackDeadline } from '@/components/TrackDeadline';
 
 /**
  * Limitation calculator - pick a filing type, enter the trigger date, get
@@ -78,7 +79,7 @@ export function LimitationCalculator() {
         <h2 className="ct-card-title">Compute a deadline</h2>
         <p className="ct-card-sub" style={{ maxWidth: 620 }}>
           Pick the cause of action and the trigger date. The calculator returns the statutory deadline,
-          any compound milestones, and a citation. Always verify against the bare Act for the specific facts.
+          any compound milestones, and a citation. Then pick the case to track it for. Always verify against the bare Act for the specific facts.
         </p>
         </div>
         <div className="ct-seg" role="tablist" aria-label="Calculate by">
@@ -196,8 +197,19 @@ export function LimitationCalculator() {
         </p>
       )}
 
-      {mode === 'filing' && calc.data && <Result result={calc.data} />}
-      {mode === 'matter' && ruleCalc.data && <RuleResult result={ruleCalc.data} />}
+      {mode === 'filing' && calc.data && (
+        <>
+          <Result result={calc.data} />
+          {/* The notice date this result was worked out with (not the box now). */}
+          <TrackDeadline plan={planForFiling(calc.data, calc.variables?.noticeReceivedDate)} />
+        </>
+      )}
+      {mode === 'matter' && ruleCalc.data && (
+        <>
+          <RuleResult result={ruleCalc.data} />
+          <TrackDeadline plan={planForRule(ruleCalc.data)} />
+        </>
+      )}
     </div>
   );
 }

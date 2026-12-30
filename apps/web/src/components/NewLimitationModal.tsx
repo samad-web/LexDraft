@@ -1,5 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { MatterCombobox } from '@/components/MatterCombobox';
+import { CasePicker, type CasePick, type PickedCase } from '@/components/CasePicker';
+import { useCases } from '@/hooks/useCases';
+import { applyCasePick, limitationBody, lockedCnr } from '@/lib/limitation-form';
 import { DatePicker } from '@lexdraft/ui';
 import { useCreateLimitation, useUpdateLimitation, type LimitationRow } from '@/hooks/useLimitations';
 import { useUIStore } from '@/store/ui';
@@ -10,6 +12,8 @@ interface Props {
   onClose: () => void;
   /** Edit this deadline instead of adding a new one. */
   limitation?: LimitationRow | null;
+  /** Adding from a case page: that case is picked already. */
+  forCase?: PickedCase | null;
 }
 
 function inDays(d: number): string {
@@ -18,21 +22,29 @@ function inDays(d: number): string {
   return x.toISOString().slice(0, 10);
 }
 
-export function NewLimitationModal({ open, onClose, limitation = null }: Props) {
+export function NewLimitationModal({ open, onClose, limitation = null, forCase = null }: Props) {
   const create = useCreateLimitation();
   const update = useUpdateLimitation();
   const editing = limitation !== null;
   const showToast = useUIStore((s) => s.showToast);
 
-  const [caseLabel, setCaseLabel] = useState('');
+  // The case this deadline is for: picked from the advocate's cases (by id),
+  // or a typed name for a case not in DifAi yet (saved as before).
+  const [pick, setPick] = useState<CasePick>({ caseId: null, label: '' });
   const [cnr, setCnr] = useState('');
   const [filingType, setFilingType] = useState('');
   const [forum, setForum] = useState('');
   const [deadline, setDeadline] = useState<string>(inDays(30));
   const [filedBy, setFiledBy] = useState('');
+  // The case picked last: its CNR / court are replaced when another is picked.
+  const [lastPicked, setLastPicked] = useState<PickedCase | null>(null);
+  const cases = useCases();
+  // A picked case's own CNR is the one saved: show it, not editable here.
+  const caseCnr = lockedCnr(pick, limitation, cases.data ?? []);
 
   const reset = () => {
-    setCaseLabel('');
+    setPick({ caseId: null, label: '' });
+    setLastPicked(null);
     setCnr('');
     setFilingType('');
     setForum('');
@@ -43,7 +55,8 @@ export function NewLimitationModal({ open, onClose, limitation = null }: Props) 
   // Load the deadline being edited each time the form opens for it.
   useEffect(() => {
     if (!open || !limitation) return;
-    setCaseLabel(limitation.caseLabel);
+    setPick({ caseId: limitation.caseId ?? null, label: limitation.caseLabel });
+    setLastPicked(null);
     setCnr(limitation.cnr);
     setFilingType(limitation.filingType);
     setForum(limitation.forum);
@@ -51,19 +64,33 @@ export function NewLimitationModal({ open, onClose, limitation = null }: Props) 
     setFiledBy(limitation.filedBy);
   }, [open, limitation]);
 
+  // Opened from a case page: start with that case and its CNR / court.
+  useEffect(() => {
+    if (!open || limitation || !forCase) return;
+    setPick({ caseId: forCase.id, label: forCase.title });
+    setLastPicked(forCase);
+    setCnr((forCase.cnr ?? '').trim());
+    setForum((forCase.court ?? '').trim());
+    // Only when it opens (or the case changes), not on every parent render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, limitation, forCase?.id]);
+
+  const onPickCase = (next: CasePick, picked: PickedCase | null) => {
+    // Editing: until another case is picked, the "last" case is the row's own.
+    const rowCase = limitation?.caseId ? (cases.data ?? []).find((c) => c.id === limitation.caseId) ?? null : null;
+    const out = applyCasePick({ pick, cnr, forum, lastPicked: lastPicked ?? rowCase }, next, picked);
+    setPick(out.pick);
+    setCnr(out.cnr);
+    setForum(out.forum);
+    setLastPicked(out.lastPicked);
+  };
+
   const pending = create.isPending || update.isPending;
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     try {
-      const body = {
-        caseLabel: caseLabel.trim(),
-        cnr: cnr.trim(),
-        filingType: filingType.trim(),
-        forum: forum.trim(),
-        deadline,
-        filedBy: filedBy.trim(),
-      };
+      const body = limitationBody({ pick, cnr, filingType, forum, deadline, filedBy }, limitation);
       if (limitation) {
         const saved = await update.mutateAsync({ id: limitation.id, patch: body });
         showToast({ type: 'sage', text: `Deadline saved for ${saved.caseLabel}` });
@@ -100,14 +127,15 @@ export function NewLimitationModal({ open, onClose, limitation = null }: Props) 
       }
     >
       <Field label="CASE" required wide>
-        <MatterCombobox value={caseLabel} onChange={setCaseLabel} required autoFocus={!editing} />
+        <CasePicker value={pick} onChange={onPickCase} required allowFreeText autoFocus={!editing && !forCase} />
       </Field>
       <div className="form-row">
-        <Field label="CNR" hint="Optional">
+        <Field label="CNR" hint={caseCnr ? 'From the case' : 'Optional'}>
           <input
             className="input mono"
-            value={cnr}
+            value={caseCnr || cnr}
             onChange={(e) => setCnr(e.target.value)}
+            readOnly={!!caseCnr}
             placeholder="e.g. KAHC0100012345/2024"
           />
         </Field>

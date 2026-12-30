@@ -22,6 +22,9 @@ export interface LimitationRow extends Limitation {
   computedFrom?: string | null;
 }
 
+/** `caseId` (from Limitation): the case picked for the deadline. The server
+ *  files it to that case and uses the case's title; without it the deadline
+ *  is linked by CNR / name, as before. */
 export interface CreateLimitationInput extends Omit<Limitation, 'id' | 'daysRemaining'> {
   matterType?: string;
   basisStatute?: string;

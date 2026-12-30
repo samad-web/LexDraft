@@ -354,6 +354,7 @@ export function CaseDetailView() {
           caseId={c.id}
           title={c.title}
           cnr={c.cnr}
+          court={c.court}
           tasks={caseTasks}
           tasksLoading={taskBoard.isLoading}
           onAddTask={() => setTaskOpen(true)}
