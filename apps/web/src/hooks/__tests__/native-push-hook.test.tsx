@@ -51,6 +51,7 @@ const visit = async (path: string) => { await act(async () => { go(path); }); aw
 
 beforeEach(() => {
   env.platform = 'ios'; env.build = '4'; env.receive = 'granted'; preAsk.answer = true;
+  try { localStorage.clear(); } catch { /* no storage in this environment */ }
   vi.clearAllMocks();
   push.addListener.mockImplementation(async () => ({ remove: vi.fn(async () => undefined) }));
 });
