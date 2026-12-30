@@ -96,7 +96,7 @@ export function OutcomeForm({ meeting, me, draft, setDraft, errors }: {
         </select>
         {errors.objection && <div className="sl-field-error" role="alert">{errors.objection}</div>}
       </div>
-      <YesNo name="consentAsked" legend="Did you ask if we may send WhatsApp tips?" value={draft.consentAsked}
+      <YesNo name="consentAsked" legend="Did you ask if we may send WhatsApp tips and updates (set-up and practice tips, news on features and plans; at most 1 a day, 3 a week)?" value={draft.consentAsked}
         onChange={(v) => setDraft({ ...draft, consentAsked: v, consentGiven: v === 'no' ? '' : draft.consentGiven })} error={errors.consentAsked} />
       {draft.consentAsked === 'yes' && (
         <YesNo name="consentGiven" legend="Did they say yes?" value={draft.consentGiven} onChange={(v) => up('consentGiven', v)} error={errors.consentGiven} />

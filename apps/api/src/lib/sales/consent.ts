@@ -38,7 +38,7 @@ export const isSkip = (err: unknown): err is SkipError => err instanceof SkipErr
  * promotions", over the caps). A rule swallows only these; a Wasi refusal or a
  * template Meta has not approved is an error there, as before v2.
  */
-export const DIFAI_MARKETING_SKIPS: ReadonlySet<SkipReason> = new Set(['no_whatsapp_consent', 'marketing_opt_out', 'marketing_cap']);
+export const DIFAI_MARKETING_SKIPS: ReadonlySet<SkipReason> = new Set(['no_whatsapp_consent', 'marketing_opt_out', 'marketing_cap', 'quiet_hours']);
 export const isDifaiMarketingSkip = (err: unknown): err is SkipError => isSkip(err) && DIFAI_MARKETING_SKIPS.has(err.reason);
 
 /**

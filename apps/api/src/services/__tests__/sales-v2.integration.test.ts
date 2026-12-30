@@ -213,6 +213,9 @@ describe('consent gate', () => {
     at(next(2, 22));
     await expect(sendManual(night.id, { templateKey: 'mkt_tip' }, u.id)).rejects.toMatchObject({ code: 'quiet_hours' });
     expect((await sendManual(night.id, { text: 'Hello, how can we help?' }, u.id)).status).toBe('SIMULATED');
+    // A rule (automated + checkCap) keeps to quiet hours too.
+    const ruled = await lead({ whatsapp_consent_at: new Date() });
+    await expect(sendToLead((await findLead(ruled.id))!, { templateKey: 'mkt_tip', automated: true, checkCap: true })).rejects.toMatchObject({ reason: 'quiet_hours' });
   });
 
   it('outside the 24-hour window a template Meta has not approved is skipped', async () => {

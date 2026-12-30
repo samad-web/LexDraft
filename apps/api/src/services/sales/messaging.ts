@@ -184,11 +184,11 @@ export async function sendToLead(lead: LeadRow, input: SendInput): Promise<{ mes
   if (isV2(tpl) && tpl!.wasi_status !== 'approved') throw new SkipError('template_not_approved');
   if (tpl?.wasi_status && tpl.wasi_status !== 'approved' && !windowOpen(lead)) throw new SkipError('template_not_approved');
   // The Privacy Policy promises at most 1 a day / 3 a week and nothing late at night, for a person's sends too.
-  // Flows send automated without checkCap: they check the caps themselves to hold the run.
+  // Rules send automated with checkCap. Flows send automated without it: they check caps and quiet hours themselves to hold the run.
   if (category === 'MARKETING' && (input.checkCap || !input.automated) && capFreeAt(await marketingSendTimes(lead.id), new Date())) {
     throw new SkipError('marketing_cap');
   }
-  if (category === 'MARKETING' && !input.automated && inQuietHours(new Date())) throw new SkipError('quiet_hours');
+  if (category === 'MARKETING' && (input.checkCap || !input.automated) && inQuietHours(new Date())) throw new SkipError('quiet_hours');
   const source = tpl?.body ?? input.text ?? '';
   if (!source.trim()) throw new Error('The message is empty');
   const vars = await leadVars(lead, input.vars);
