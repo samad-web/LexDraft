@@ -30,9 +30,9 @@ export function OfflineGate({ children }: { children: ReactNode }) {
         title="This needs internet"
         description="Turn on mobile data or Wi-Fi. Your saved cases, bare acts and calculators work without it."
         action={
+          // No "Try again": the page opens by itself once the signal is back.
           <div className="row" style={{ gap: 8, justifyContent: 'center' }}>
             <button type="button" className="btn btn-primary" onClick={() => navigate('/app/court')}>Open Court Mode</button>
-            <button type="button" className="btn" disabled={!online} onClick={() => setGate('show')}>Try again</button>
           </div>
         }
       />
