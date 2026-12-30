@@ -39,7 +39,7 @@ describe('ComplimentaryView', () => {
     expect(html).toContain('Free accounts');
     expect(html).toContain('Give a free account');
     expect(html).toContain('Asha Rao');
-    expect(html).toContain('of 1,00,000 (no real limit)');
+    expect(html).toContain('Unlimited (fair use)');
     expect(html).toContain('by Support');
     expect(html).toContain('Bar association office bearer');
     expect(html).toContain('Asked by Riyaz');
@@ -74,6 +74,7 @@ describe('last active by India calendar day (fix round 2)', () => {
     expect(ago('2026-12-29T19:00:00Z', now)).toBe('Today'); // 30 Dec 00:30 IST
     expect(ago('2026-12-29T17:00:00Z', now)).toBe('Yesterday'); // 29 Dec 22:30 IST
     expect(ago('2026-12-27T04:00:00Z', now)).toBe('3 days ago');
-    expect(ago(null, now)).toBe('Never');
+    expect(ago(null, now)).toBe('Not tracked before 29 Dec 2026');
+    expect(ago(null, now, '2026-12-29T10:00:00Z')).toBe('No activity yet');
   });
 });

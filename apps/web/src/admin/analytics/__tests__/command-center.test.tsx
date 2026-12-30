@@ -76,7 +76,7 @@ describe('Overview', () => {
     const html = render(<AdminDashboardView />);
     const t = text(html);
     expect(t).toContain('Not paid yet: call them');
-    expect(t).toMatch(/not contacted by a person yet \(open lead over 24 h old\)/);
+    expect(t).toMatch(/not contacted by a person yet \(open lead over 24 h old: no call, message or stage update\)/);
     expect(t).toContain('Lead response time: no calls yet');
     // Fix round 4: counts on one line, the response time on the next.
     const note = html.slice(html.indexOf('Not paid yet: call them'));

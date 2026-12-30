@@ -2,6 +2,7 @@
  *  booking hours sit below the list in a closed panel, and the status picker
  *  is wide enough for "Missed the call". */
 import { renderToStaticMarkup } from 'react-dom/server';
+import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
 import type { DemoRequestRow } from '../DemoRequestsView';
 
@@ -31,7 +32,7 @@ describe('Demo requests', () => {
 
   it('has the column, puts the hours editor after the list in a closed panel', () => {
     state.items = [row({ scheduledAt: '2026-12-30T14:58:00Z' })];
-    const html = renderToStaticMarkup(<DemoRequestsView />);
+    const html = renderToStaticMarkup(<MemoryRouter><DemoRequestsView /></MemoryRouter>);
     expect(html).toContain('Call booked for');
     expect(html).toContain('30 Dec 2026, 8:28 pm');
     expect(html.indexOf('Call booked for')).toBeLessThan(html.indexOf('HOURS-EDITOR'));
@@ -57,7 +58,7 @@ describe('internal / test bookings (fix round 2)', () => {
 
   it('the page leaves internal bookings out and offers to show them', () => {
     state.items = [row({ id: 'a', name: 'Real Person' }), row({ id: 'b', name: 'Test Booker', internal: true, internalReason: 'test_list' })];
-    const html = renderToStaticMarkup(<DemoRequestsView />);
+    const html = renderToStaticMarkup(<MemoryRouter><DemoRequestsView /></MemoryRouter>);
     expect(html).toContain('Real Person');
     expect(html).not.toContain('Test Booker');
     expect(html).toContain('1 hidden');

@@ -21,7 +21,8 @@ import { adminService } from '../admin.service';
 import { internalDemo, internalLead, internalUser, realPlanPayment } from '../../lib/internal-accounts';
 import { userLastActive, firmLastActive } from '../../lib/last-active';
 import { leadNotContacted, personContactActivity } from '../../lib/sales/person-contact';
-import { getBoard, listLeads, logContact, setLeadInternal } from '../sales/pipeline.service';
+import { getBoard, listLeads, logContact, moveStage, setLeadInternal, syncDemoStatus } from '../sales/pipeline.service';
+import { istLastDays } from '../../lib/signups';
 import { demoRequestsService } from '../demo-requests.service';
 import { auditNamesService } from '../audit-names.service';
 import { billingService } from '../billing.service';
@@ -621,5 +622,196 @@ describe('audit names for a deleted lead (fix round 4 polish)', () => {
       { id: 'b', actorUserId: null, actorEmail: 'owner@difai.test', action: 'sales.lead.update', targetType: 'lead', targetId: leadId, payload: { fields: ['city'] }, createdAt: new Date().toISOString() },
     ] as never);
     expect(rows.map((r) => r.targetName)).toEqual(['ABC Deleted Lead', 'ABC Deleted Lead']);
+  });
+});
+
+describe('review round 5', () => {
+  const phone = () => `+9194${String(10_000_000 + Math.floor(Math.random() * 89_999_999)).slice(0, 8)}`;
+  const lead = async (o: { stage?: string; ageHours?: number; firmId?: string | null; followUp?: Date | null; demoId?: string | null } = {}) => {
+    const [l] = await sql()<{ id: string }[]>`
+      insert into crm_leads (name, phone, source, stage, firm_id, next_follow_up_at, demo_request_id, created_at)
+      values (${`R5 ${uniq()}`}, ${phone()}, 'WHATSAPP', ${o.stage ?? 'NEW'}, ${o.firmId ?? null}, ${o.followUp ?? null}, ${o.demoId ?? null},
+              ${new Date(Date.now() - (o.ageHours ?? 48) * 3600_000)})
+      returning id`;
+    return l!.id;
+  };
+  const notContacted = async (ids: string[]) => {
+    const rows = await sql()<{ id: string; nc: boolean }[]>`
+      select l.id, ${leadNotContacted(sql() as never, 'l')} as nc from crm_leads l where l.id = any(${ids}::uuid[])`;
+    const m = new Map(rows.map((r) => [r.id, r.nc]));
+    return ids.map((id) => m.get(id));
+  };
+  let slot = 0;
+  /** A unique booked time (demo_requests.scheduled_at is unique while booked), `hours` from now. */
+  const at = (hours: number) => new Date(Date.now() + hours * 3600_000 + (++slot) * 1000);
+  const demo = async (o: { email?: string; scheduledAt?: Date | null; submittedHoursAgo?: number; status?: string } = {}) => {
+    const [d] = await sql()<{ id: string }[]>`
+      insert into demo_requests (name, email, demo_type, scheduled_at, status, submitted_at)
+      values ('R5 demo', ${o.email ?? `client-${uniq()}@example.test`}, ${o.scheduledAt ? 'schedule' : 'contact'}, ${o.scheduledAt ?? null},
+              ${o.status ?? 'new'}, ${new Date(Date.now() - (o.submittedHoursAgo ?? 1) * 3600_000)})
+      returning id`;
+    return d!.id;
+  };
+  const bucket = async (key: string) => (await adminCommandService.overview()).buckets.find((b) => b.key === key)!;
+
+  it('A: a person moving a lead to Contacted or later, or marking its demo contacted / done / won, is contact; automations are not', async () => {
+    const byPerson = await lead();
+    const byAutomation = await lead();
+    const lostByPerson = await lead();
+    const oldRow = await lead({ stage: 'QUALIFIED' });
+    expect(await notContacted([byPerson, byAutomation, lostByPerson, oldRow])).toEqual([true, true, true, true]);
+
+    await moveStage({ leadId: byPerson, to: 'DEMO_BOOKED', actorId: admin.id });
+    await moveStage({ leadId: byAutomation, to: 'CONTACTED' });
+    await moveStage({ leadId: lostByPerson, to: 'LOST', actorId: admin.id, lostReason: 'Not a lawyer' });
+    // A stage change a person made before round 5 (no last_contact_at was set then): covered by the timeline row.
+    await sql()`insert into crm_activities (lead_id, user_id, type, title) values (${oldRow}::uuid, ${admin.id}::uuid, 'STAGE_CHANGE', 'Stage New → Qualified')`;
+    expect(await notContacted([byPerson, byAutomation, oldRow])).toEqual([false, true, false]);
+    expect((await notContacted([lostByPerson]))[0]).toBe(false); // closed: out of the bucket anyway
+    const [p] = await sql()<{ c: Date | null }[]>`select last_contact_at as c from crm_leads where id = ${byPerson}::uuid`;
+    expect(p!.c).not.toBeNull();
+    const [a] = await sql()<{ c: Date | null }[]>`select last_contact_at as c from crm_leads where id = ${byAutomation}::uuid`;
+    expect(a!.c).toBeNull();
+
+    // The linked demo request: contacted by a person → a timeline row with their id, last contact set.
+    const d = await demo({ scheduledAt: at(48) });
+    const viaDemo = await lead({ stage: 'DEMO_BOOKED', demoId: d });
+    expect(await notContacted([viaDemo])).toEqual([true]);
+    await syncDemoStatus(d, 'contacted', admin.id);
+    expect(await notContacted([viaDemo])).toEqual([false]);
+    const acts = await sql()<{ title: string; user_id: string | null }[]>`
+      select title, user_id from crm_activities where lead_id = ${viaDemo}::uuid and type = 'SYSTEM'`;
+    expect(acts).toEqual([{ title: 'Demo request set to Contacted', user_id: admin.id }]);
+    // Lost / missed by a person, or any status by the system: not contact.
+    const d2 = await demo({ scheduledAt: at(49) });
+    const viaDemo2 = await lead({ stage: 'DEMO_BOOKED', demoId: d2 });
+    await syncDemoStatus(d2, 'contacted', null);
+    await syncDemoStatus(d2, 'lost', admin.id);
+    expect(await notContacted([viaDemo2])).toEqual([true]);
+  });
+
+  it('J: a demo status change by a person is audited demo.status with the status before, and names resolve', async () => {
+    const d = await demo({ scheduledAt: at(50) });
+    await demoRequestsService.setStatus(d, 'contacted', admin);
+    const [row] = await sql()<{ action: string; target_type: string; payload: unknown }[]>`
+      select action, target_type, payload from audit_log where target_id = ${d}::uuid and action = 'demo.status'`;
+    // Payloads may be stored as JSON text inside jsonb (see the deleted-lead test above).
+    const payload = typeof row!.payload === 'string' ? JSON.parse(row!.payload) : row!.payload;
+    expect(row).toMatchObject({ action: 'demo.status', target_type: 'demo_request' });
+    expect(payload).toMatchObject({ status: 'contacted', before: 'new' });
+    const l = await lead();
+    const named = await auditNamesService.decorate([
+      { id: 'x', actorUserId: admin.id, actorEmail: admin.email, action: 'sales.contact.log', targetType: 'lead', targetId: l, payload: { outcome: 'spoke' }, createdAt: new Date().toISOString() },
+      { id: 'y', actorUserId: admin.id, actorEmail: admin.email, action: 'demo.status', targetType: 'demo_request', targetId: d, payload: { status: 'contacted' }, createdAt: new Date().toISOString() },
+    ] as never);
+    expect(named[0]!.targetName).toMatch(/^R5 /);
+    expect(named[1]!.targetName).toBe('R5 demo');
+  });
+
+  it('B: "Follow-ups due" and the Leads list ?followUp=due count the same leads (free accounts left out of both)', async () => {
+    const count = async () => {
+      const [b, list] = await Promise.all([bucket('followups_due'), listLeads({ followUp: 'due', pageSize: 200 }, admin.id)]);
+      return { card: b.count, list: list.total };
+    };
+    const before = await count();
+    const free = await seedFirm(`R5 free ${uniq()}`, 'Solo');
+    await seedUser(free.id);
+    await sql()`update firms set complimentary = true, complimentary_until = now() + interval '30 days' where id = ${free.id}::uuid`;
+    await lead({ stage: 'QUALIFIED', followUp: new Date(Date.now() - 3600_000) });
+    await lead({ stage: 'CONTACTED', followUp: new Date(Date.now() - 3600_000), firmId: free.id }); // free account: converted
+    await lead({ stage: 'NEW', followUp: new Date(Date.now() + 3 * DAY) }); // later
+    const after = await count();
+    expect(after.card - before.card).toBe(1);
+    expect(after.list - before.list).toBe(1);
+    expect(after.card).toBe(after.list);
+  });
+
+  it('C: the Billing "Ended" tile and step 6 use one rule (a paid plan ran out, not renewed)', async () => {
+    const w = istLastDays(30);
+    const read = async () => {
+      const [summary, act] = await Promise.all([billingService.adminSummary(), adminBillingService.activity({ from: w.from, to: w.to })]);
+      return { tile: summary.endedRecently ?? 0, step: act.totals.plansEnded ?? 0 };
+    };
+    const before = await read();
+    const ran = await payingFirm('real', -3); // renewal day 3 days ago, not renewed
+    const cancelled = await payingFirm('real', -3);
+    await sql()`update firms set plan_status = 'cancelled' where id = ${cancelled.firmId}::uuid`;
+    await payingFirm('marked', -3); // internal
+    await payingFirm('real', 10); // still paying
+    const after = await read();
+    expect(after.tile - before.tile).toBe(1);
+    expect(after.step - before.step).toBe(1);
+    expect(ran.firmId).toBeTruthy();
+  });
+
+  it('D: demos needing action: time passed with no outcome, or not scheduled after 24 h; internal and done ones left out', async () => {
+    const before = (await bucket('demos_action')).count;
+    const passed = await demo({ scheduledAt: at(-3), submittedHoursAgo: 72 });
+    const unscheduled = await demo({ scheduledAt: null, submittedHoursAgo: 30 });
+    await demo({ scheduledAt: null, submittedHoursAgo: 5 }); // too new
+    await demo({ scheduledAt: at(-3), status: 'demoed' }); // outcome marked
+    await demo({ scheduledAt: at(-3), email: `qa-${uniq()}@difai.in` }); // internal
+    await demo({ scheduledAt: at(-0.5) }); // within the hour
+    const b = await bucket('demos_action');
+    expect(b.count - before).toBe(2);
+    const list = new Map((await demoRequestsService.list(500)).map((d) => [d.id, d]));
+    expect(list.get(passed)?.needsAction).toBe('time_passed');
+    expect(list.get(unscheduled)?.needsAction).toBe('not_scheduled');
+  });
+
+  it('F: visitors and page views count prospects only; app and staff screens are counted apart', async () => {
+    const today = istToday();
+    const read = () => adminAnalyticsService.overview(parsePeriod({ from: today, to: today }, today));
+    const before = await read();
+    const sess = async (landing: string, views: string[]) => {
+      const sid = `r5s-${uniq()}`;
+      const vid = `r5v-${uniq()}`;
+      await sql()`insert into web_sessions (sid, vid, channel, source, landing_path, platform, page_views)
+        values (${sid}, ${vid}, 'direct', '(direct)', ${landing}, 'web', ${views.length})`;
+      for (const v of views) await sql()`insert into web_events (sid, vid, type, path) values (${sid}, ${vid}, 'page_view', ${v})`;
+    };
+    await sess('/pricing', ['/pricing', '/']);
+    await sess('/', ['/', '/app/dashboard']); // went on into the app: an existing user
+    await sess('/admin', ['/admin']); // staff
+    const after = await read();
+    expect(after.kpis.visitors.value - before.kpis.visitors.value).toBe(1);
+    expect(after.kpis.pageViews.value - before.kpis.pageViews.value).toBe(2);
+    expect(after.appUse!.sessions - before.appUse!.sessions).toBe(1);
+    expect(after.appUse!.staffSessions - before.appUse!.staffSessions).toBe(1);
+    // G: today's WAU / MAU windows start before activity tracking (29 Dec 2026) until late January.
+    expect(after.activityPartial).toBeDefined();
+  });
+
+  it('K: "New errors (24 hours)" counts server faults; 403s are a second line', async () => {
+    const before = await bucket('errors_24h');
+    await sql()`insert into error_log (method, path, status, error_name, error_message) values
+      ('GET', '/api/r5', 500, 'TypeError', ${`r5 boom ${uniq()}`}),
+      ('GET', '/api/r5/forbidden', 403, 'ForbiddenError', 'No'),
+      ('GET', '/api/r5/terms', 422, 'HttpError', 'Agree to the Terms')`;
+    const after = await bucket('errors_24h');
+    expect(after.count - before.count).toBe(1);
+    expect((after.extra?.count ?? 0) - (before.extra?.count ?? 0)).toBe(1);
+    expect(after.to).toBe('/admin/errors?hours=24&resolved=false&kind=faults');
+  });
+
+  it('M: "Payment not reflected" lists a real payment by a firm not counted as paying; 0 for normal cases', async () => {
+    const before = (await bucket('payment_not_reflected')).count;
+    const ok = await payingFirm('real', 25);
+    await payment(ok.firmId);
+    const ran = await payingFirm('real', -2); // paid earlier, plan ran its course
+    await sql()`insert into billing_events (firm_id, kind, plan, provider, provider_ref, amount_paise, created_at)
+      values (${ran.firmId}::uuid, 'subscription_active', 'advocate', 'razorpay', ${`pay_${uniq()}`}, 82482, now() - interval '32 days')`;
+    const stuck = await payingFirm('real', 25);
+    await sql()`update firms set mrr_inr = 0 where id = ${stuck.firmId}::uuid`; // the hook did not set the revenue
+    await payment(stuck.firmId);
+    const test = await payingFirm('real', 25);
+    await sql()`update firms set plan_status = 'trial', mrr_inr = 0 where id = ${test.firmId}::uuid`;
+    await payment(test.firmId, { paise: 100 }); // ₹1 test: not real money
+    const internal = await payingFirm('marked', 25);
+    await sql()`update firms set mrr_inr = 0 where id = ${internal.firmId}::uuid`;
+    await payment(internal.firmId);
+    const b = await bucket('payment_not_reflected');
+    expect(b.count - before).toBe(1);
+    expect(b.items.some((i) => i.to === `/admin/firms/${stuck.firmId}`)).toBe(true);
   });
 });
