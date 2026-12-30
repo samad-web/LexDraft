@@ -214,7 +214,12 @@ async function wasiFetch(path: string, init: { method?: 'GET' | 'POST'; body?: u
     const err = (e.error && typeof e.error === 'object' ? e.error : e) as Record<string, unknown>;
     const code = typeof err.code === 'string' ? err.code : typeof e.error === 'string' ? e.error : null;
     const msg = typeof err.message === 'string' ? err.message : text.slice(0, 300);
-    throw new WasiApiError(res.status, code, `Wasi ${res.status}${code ? ` ${code}` : ''}: ${msg || 'no detail'}`);
+    // Wasi puts the real reason in details (e.g. Meta's words-per-variable rule); "Invalid template body." alone says nothing.
+    const detailText = (d: unknown): string => (typeof d === 'string' ? d
+      : d && typeof d === 'object' && typeof (d as { message?: unknown }).message === 'string' ? (d as { message: string }).message : '');
+    const details = Array.isArray(err.details) ? err.details.map(detailText).filter((d) => !!d.trim()) : [];
+    const full = [msg, ...details].filter(Boolean).join(' ');
+    throw new WasiApiError(res.status, code, `Wasi ${res.status}${code ? ` ${code}` : ''}: ${full.slice(0, 600) || 'no detail'}`);
   }
   return json;
 }

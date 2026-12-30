@@ -50,16 +50,17 @@ export const SALES_TEAM_TEMPLATES: SalesTeamTemplate[] = [
   // ---- Send confirmation (a visit was booked) -------------------------------
   util({
     key: 'visit_confirmed', name: 'Sales · visit booked · confirmation', language: 'en', planIds: ['sales.visit_confirmed'],
-    samples: { name: S.name, date: S.date, time: S.time, rep: S.rep },
-    body: 'Hi {{name}}, your DifAi demo is booked for {{date}} at {{time}}. {{rep}} from DifAi will come to your office.\n\n'
+    // Three variables at most here: Meta wants enough words around each one (Wasi said "Params Words Ratio
+    // Exceeds Limit" for a fourth, {{rep}}); the on-my-way message names the person.
+    samples: { name: S.name, date: S.date, time: S.time },
+    body: 'Hi {{name}}, your DifAi demo is booked for {{date}} at {{time}} at your office. Someone from the DifAi team will come to meet you in person.\n\n'
       + 'Need another time? Just reply here.',
   }),
   util({
     key: 'visit_confirmed_ta', name: 'Sales · visit booked · confirmation (Tamil)', language: 'ta', planIds: ['sales.visit_confirmed'],
-    samples: { name: S.name, date: S.date, time: S.time, rep: S.rep },
-    body: 'வணக்கம் {{name}}, உங்கள் DifAi டெமோ பதிவு செய்யப்பட்டுள்ளது.\n\n'
-      + 'நாள்: {{date}}\nநேரம்: {{time}}\n\n'
-      + 'DifAi குழுவைச் சேர்ந்த {{rep}} உங்கள் அலுவலகத்திற்கு நேரில் வருவார். வேறு நேரம் வேண்டுமென்றால், இங்கே பதில் அனுப்புங்கள்.',
+    samples: { name: S.name, date: S.date, time: S.time },
+    body: 'வணக்கம் {{name}}, உங்கள் DifAi டெமோ பதிவு செய்யப்பட்டுள்ளது: நாள் {{date}}, நேரம் {{time}}.\n\n'
+      + 'DifAi குழுவைச் சேர்ந்த ஒருவர் உங்கள் அலுவலகத்திற்கு நேரில் வருவார். வேறு நேரம் வேண்டுமென்றால், இங்கே பதில் அனுப்புங்கள்.',
   }),
 
   // ---- Send reminder (about 15 minutes before) --------------------------------
@@ -86,8 +87,9 @@ export const SALES_TEAM_TEMPLATES: SalesTeamTemplate[] = [
   util({
     key: 'visit_on_my_way_ta', name: 'Sales · visit · on my way (Tamil)', language: 'ta', planIds: ['sales.visit_on_my_way'],
     samples: { name: S.name, rep: S.rep, time: S.time },
-    body: 'வணக்கம் {{name}}, DifAi குழுவைச் சேர்ந்த {{rep}} உங்கள் அலுவலகத்திற்கு வந்துகொண்டிருக்கிறார்.\n\n'
-      + '{{time}} அளவில் வந்து சேர்வார். இன்னும் சில நிமிடங்கள் தேவைப்பட்டால், இங்கே பதில் அனுப்புங்கள்.',
+    // Tamil packs a lot into one word: Meta wanted 23+ words for these 3 variables (it had 21).
+    body: 'வணக்கம் {{name}}, DifAi குழுவைச் சேர்ந்த {{rep}} உங்கள் அலுவலகத்திற்கு இப்போது வந்துகொண்டிருக்கிறார், சுமார் {{time}} அளவில் வந்து சேர்வார்.\n\n'
+      + 'இன்னும் சில நிமிடங்கள் தேவைப்பட்டால் அல்லது நேரத்தை மாற்ற வேண்டுமென்றால், இங்கே பதில் அனுப்புங்கள். நன்றி.',
   }),
 
   // ---- Introduce yourself (the lead has a new person) --------------------------

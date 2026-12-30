@@ -186,6 +186,13 @@ describe('Wasi calls (fetch mocked)', () => {
     await expect(createTemplate(base())).rejects.toThrow(/Wasi 422 invalid_template: Variables cannot be at the start/);
   });
 
+  it('the details Wasi gives (the real reason) are part of the error', async () => {
+    reply = () => ({ status: 400, body: { error: { code: 'invalid_template_body', message: 'Invalid template body.', details: ['Body has too few words for its 3 parameters (21 words, needs at least 23)'] } } });
+    await expect(createTemplate(base())).rejects.toThrow(/Wasi 400 invalid_template_body: Invalid template body\. Body has too few words for its 3 parameters \(21 words, needs at least 23\)/);
+    reply = () => ({ status: 400, body: { error: { code: 'invalid_template_body', message: 'Invalid template body.', details: [{ message: 'Too few words' }, 7] } } });
+    await expect(createTemplate(base())).rejects.toThrow(/Invalid template body\. Too few words$/);
+  });
+
   it('a header without its file in sales_media is refused before anything is sent', async () => {
     await expect(createTemplate(base({ headerType: 'VIDEO', headerMediaKey: 'v1' }))).rejects.toThrow(/No file for the video header "v1"/);
     expect(calls).toHaveLength(0);

@@ -122,6 +122,11 @@ mounted inside `/api/sales` with the same wrapper (`routes/sales-kit.ts`) and sc
   WhatsApp approval" until then (readiness is per copy, `{ en, ta }`; a Tamil
   lead gets the Tamil copy when it can go, else the English one). Submit with
   `node dist/scripts/nurture-v2-submit.js --keys <keys>` (a plain run never picks them).
+  All 8 were submitted 2026-12-30 (pending Meta). Meta's words-per-variable rule
+  (error 2388293 "Params Words Ratio Exceeds Limit"; Wasi: "21 words, needs at least
+  23" for 3 variables) refused the first wording of three: visit_confirmed now has
+  no {{rep}} (3 variables), and the Tamil on-my-way has more words. Tamil needs more
+  words than it looks. Wasi's `details` are now part of the error text.
 - **Numbers** (`numbers.ts`, web `sales/numbers/`): per person and team for a
   period (IST days); definitions in the header of numbers.ts. Reps see only
   their own. Person page `/sales/me` and `/sales/team/:id` (managers).

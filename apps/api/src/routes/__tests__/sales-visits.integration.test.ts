@@ -450,7 +450,7 @@ describe('On my way', () => {
     const l = await leadOf(repA);
     const m = await visit(l.id, repA);
     await setTemplate('visit_confirmed', { wasi_status: 'approved', wasi_template: 'difai_visit_confirmed', active: true });
-    wa.templates = [{ name: 'difai_visit_confirmed', status: 'APPROVED', category: 'UTILITY', language: 'en', body: null, params: ['name', 'date', 'time', 'rep'] }];
+    wa.templates = [{ name: 'difai_visit_confirmed', status: 'APPROVED', category: 'UTILITY', language: 'en', body: null, params: ['name', 'date', 'time'] }];
     clearWasiCache();
     await sendMode('live');
     const claimKey = `sales_button_claim:${l.id}:visit_confirmed`;
@@ -511,7 +511,7 @@ describe('Send confirmation / reminder, Introduce yourself', () => {
     expect((await outMessages(l2.id))[0]!.body).toMatch(/^Hi Ravi, your DifAi demo with Arun starts in about 15 minutes\./);
   });
 
-  it("confirmation carries the meeting's date, time and person", async () => {
+  it("confirmation carries the meeting's date and time", async () => {
     const l = await leadOf(repA, { name: 'Adv. Lakshmi Narayanan' });
     const start = new Date('2027-01-05T05:30:00Z'); // Tue 5 Jan, 11:00 am IST
     const m = await visit(l.id, repA, { starts_at: start });
@@ -520,7 +520,7 @@ describe('Send confirmation / reminder, Introduce yourself', () => {
     expect(r.status).toBe(200);
     expect(r.body.message).toEqual({ sent: false, reason: 'simulated', templateKey: 'visit_confirmed' });
     const [msg] = await outMessages(l.id);
-    expect(msg!.body).toBe('Hi Lakshmi, your DifAi demo is booked for Tue, 5 Jan at 11:00 am. Arun from DifAi will come to your office.\n\nNeed another time? Just reply here.');
+    expect(msg!.body).toBe('Hi Lakshmi, your DifAi demo is booked for Tue, 5 Jan at 11:00 am at your office. Someone from the DifAi team will come to meet you in person.\n\nNeed another time? Just reply here.');
     expect((await api(repA, 'POST', `/meetings/${m}/send`, { template: 'visit_confirmed' })).body).toMatchObject({ code: 'already_sent' });
     expect((await api(repA, 'POST', `/meetings/${m}/send`, { template: 'rep_changed' })).status).toBe(400);
   });
@@ -540,7 +540,10 @@ describe('Send confirmation / reminder, Introduce yourself', () => {
     await visit(l.id, repA, { starts_at: new Date('2027-01-06T08:30:00Z') }); // Wed 6 Jan, 2:00 pm IST
     const p = await api<{ body: string; missing: string[] }>(repA, 'POST', `/leads/${l.id}/messages/preview`, { templateKey: 'visit_confirmed' });
     expect(p.body.missing).toEqual([]);
-    expect(p.body.body).toContain('booked for Wed, 6 Jan at 2:00 pm. Arun from DifAi');
+    expect(p.body.body).toContain('booked for Wed, 6 Jan at 2:00 pm at your office');
+    const q = await api<{ body: string; missing: string[] }>(repA, 'POST', `/leads/${l.id}/messages/preview`, { templateKey: 'visit_on_my_way' });
+    expect(q.body.missing).toEqual([]);
+    expect(q.body.body).toContain('Arun from DifAi is on the way');
   });
 });
 
