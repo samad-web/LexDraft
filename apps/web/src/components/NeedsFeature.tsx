@@ -4,6 +4,7 @@ import { EmptyState } from '@lexdraft/ui';
 import { useMeFeatures } from '@/hooks/useFirmAdmin';
 import { PageHeader } from './PageHeader';
 import { isIOSUI } from '@/lib/ios-ui';
+import { NO_ACCESS_COPY } from '@/lib/forbidden-copy';
 
 /**
  * A page only some accounts can use (plan or role), opened by a link, a
@@ -28,7 +29,7 @@ export function NeedsFeature({ feature, title, children }: { feature: string; ti
       <EmptyState
         icon="shield"
         title="Not part of your account"
-        description={`${title} isn't included in your plan or role.`}
+        description={NO_ACCESS_COPY}
         action={<Link to="/app/dashboard" className="btn">{isIOSUI() ? 'Go to Home' : 'Back to Dashboard'}</Link>}
       />
     </div>

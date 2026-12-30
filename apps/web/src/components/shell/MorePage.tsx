@@ -13,6 +13,7 @@ import { useSignOut } from '@/hooks/useAuth';
 import { useConfirm } from '@/components/ConfirmDialog';
 import { visibleNavGroups, type NavItem } from './nav-config';
 import { moreGroups } from './more-groups';
+import { creditAmount } from '@/lib/credit-costs';
 
 // iOS system colours for the rounded icon squares, as in iPhone Settings.
 const GROUP_TINT: Record<string, string> = {
@@ -80,7 +81,7 @@ export function MorePage() {
   // Same plan name as Plan & billing (lib/current-plan), not the raw tier.
   // With the plan's state when it is not active (no status badge on this screen).
   const detail = [planHeaderText(billing.data?.current), user?.role].filter(Boolean).join(' · ');
-  const creditText = !credits.data ? '' : credits.data.unlimited ? 'Unlimited' : `${credits.data.balance} left`;
+  const creditText = !credits.data ? '' : credits.data.unlimited ? 'Unlimited' : `${creditAmount(credits.data.balance)} left`;
 
   const onSignOut = async () => {
     if (await confirm({ title: 'Sign out of DifAi?', confirmLabel: 'Sign out', cancelLabel: 'Cancel', danger: true })) {

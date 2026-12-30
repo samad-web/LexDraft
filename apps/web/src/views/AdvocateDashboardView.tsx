@@ -325,8 +325,8 @@ function UpcomingHearings({ today, week, scope, onAddHearing }: {
                     <span className={`adv-dateblock${isToday ? ' is-today' : ''}`}>
                       {/* iPhone: "TODAY" is wider than the 36pt tile; the filled tile
                           says today, the label stays the weekday (walk 12). */}
+                      {isToday && isIOSUI() && <span className="sr-only">Today, </span>}
                       <span className="adv-dateblock-m">{isToday && !isIOSUI() ? 'Today' : d.toLocaleDateString('en-IN', { weekday: 'short' })}</span>
-                      {isToday && isIOSUI() && <span className="sr-only">Today</span>}
                       <span className="adv-dateblock-d">{d.getDate()}</span>
                     </span>
                     <span className="adv-row-main">

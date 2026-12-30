@@ -224,7 +224,7 @@ export function CaseWorkTab({
                   <span className="cs-line-icon" aria-hidden="true"><Icon name={isDone ? 'check' : 'tasks'} size={14} /></span>
                   <span className="cs-line-main">
                     <span className="cs-line-title">{t.title}</span>
-                    <span className="cs-line-sub">Due {fmtDay(t.due)} · {t.assignee}</span>
+                    <span className="cs-line-sub">Due {fmtDay(t.due)} · {t.assigneeName ?? t.assignee}</span>
                   </span>
                   {isDone && <span className="cs-status is-quiet">Done</span>}
                 </li>

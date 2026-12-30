@@ -367,7 +367,7 @@ function MonthPane({
         <div className="ct-section-head" style={{ marginBottom: 6 }}>
           <h3 className="ct-section-title">Coming up</h3>
           <span className="ct-rule" />
-          <span className="ct-section-count">{upcoming.length ? `Next ${upcoming.length} this month` : 'Nothing ahead this month'}</span>
+          <span className="ct-section-count">{upcoming.length ? `${upcoming.length} ahead this month` : 'Nothing ahead this month'}</span>
         </div>
         {upcoming.length === 0 ? (
           <p className="ct-meta" style={{ margin: '8px 0 0' }}>No more hearings listed in {MONTH_NAMES[month - 1]}. Pick a day above to add one.</p>

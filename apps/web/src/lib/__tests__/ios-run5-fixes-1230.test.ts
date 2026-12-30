@@ -3,8 +3,10 @@ import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { NO_ACCESS_COPY, forbiddenCopy } from '../forbidden-copy';
 import { citationText } from '@/views/CalculatorsView';
+import { creditAmount } from '@/lib/credit-costs';
+import { readdirSync, statSync } from 'node:fs';
 import { avatarLetters } from '@/views/TasksView';
-import { shownName } from '@/views/DocumentsView';
+import { shownName, withShownName } from '@/lib/doc-name';
 
 // iPhone simulator walk 5 (2026-12-30): New matter under the clock, plan /
 // role pages opened by link showing errors, wording that read as a status,
@@ -364,7 +366,7 @@ describe('iPhone walk 6 fixes (2026-12-30)', () => {
     expect(css).toMatch(/html\.ios-app\[data-ui='chambers'\] \.cs-hero \.cs-next\.is-today \.adv-eyebrow \{ color: var\(--bg-base\); opacity: 0\.75; \}/);
     const v = read('views/AdvocateDashboardView.tsx');
     expect(v).toMatch(/\{isToday && !isIOSUI\(\) \? 'Today' :/);
-    expect(v).toMatch(/\{isToday && isIOSUI\(\) && <span className="sr-only">Today<\/span>\}/);
+    expect(v).toMatch(/\{isToday && isIOSUI\(\) && <span className="sr-only">Today, <\/span>\}\s*<span className="adv-dateblock-m">/);
   });
   it('walk 12: task avatars show initials, and the status menu names the current column', () => {
     expect(avatarLetters('Arjun Mehta')).toBe('AM');
@@ -379,15 +381,67 @@ describe('iPhone walk 6 fixes (2026-12-30)', () => {
   it('walk 12: a draft is never titled by a bracketed gap', () => {
     expect(shownName({ name: '[advocate name to be provided]', type: 'Legal notice', case: 'ABC v. XYZ' })).toBe('Legal notice · ABC v. XYZ');
     expect(shownName({ name: '[x]', type: 'Draft', case: '' })).toBe('Draft');
+    expect(shownName({ name: '[x]', type: '', case: '' })).toBe('Untitled draft');
+    const doc = { name: 'Bail', type: 'Draft', case: 'ABC' };
+    expect(withShownName(doc)).toBe(doc);
+    const hooks = read('hooks/useDocuments.ts');
+    expect(hooks).toMatch(/select: \(r\) => r\.items\.map\(withShownName\)/);
+    expect(hooks).toMatch(/select: withShownName,/);
+    expect(hooks).toMatch(/items: r\.items\.map\(withShownName\)/);
     expect(shownName({ name: 'Bail application', type: 'Draft', case: 'ABC' })).toBe('Bail application');
     const svc = readFileSync(resolve(__dirname, '../../../../api/src/services/drafts.service.ts'), 'utf8');
-    expect(svc).toMatch(/find\(\(l\) => l\.trim\(\) && !\/\^\\s\*\\\[\[\^\\\]\]\*\\\]\\s\*\$\/\.test\(l\)\)/);
+    expect(svc).toMatch(/find\(\(l\) => l\.trim\(\) && !isOnlyGap\(l\)\)/);
   });
-  it('walk 12: the Next 7 days tile counts after today, like its section', () => {
-    expect(read('views/CasesListView.tsx')).toMatch(/label: 'Next 7 days', value: stats\.week\.length - stats\.todayCount,/);
+  it('walk 12: the Next 7 days tile matches the list it opens and says how many are today', () => {
+    const v = read('views/CasesListView.tsx');
+    expect(v).toMatch(/label: 'Next 7 days', value: stats\.week\.length,/);
+    expect(v).toMatch(/`Incl\. \$\{stats\.todayCount\} in court today`/);
   });
   it('walk 12: New matter and Edit both say COURT', () => {
     expect(read('components/NewCaseModal.tsx')).toMatch(/<Field label="COURT" hint=/);
     expect(read('components/NewCaseModal.tsx')).not.toMatch(/COURT LEVEL/);
+  });
+  it('walk 12: no regex lookbehind in app code (iOS 15.0-16.3 WebKit cannot parse it)', () => {
+    const root = resolve(__dirname, '../..');
+    const bad: string[] = [];
+    const walk = (dir: string) => {
+      for (const f of readdirSync(dir)) {
+        const full = resolve(dir, f);
+        if (statSync(full).isDirectory()) { if (f !== '__tests__' && f !== 'node_modules') walk(full); continue; }
+        if (!/\.(ts|tsx)$/.test(f)) continue;
+        if (/\(\?<[=!]/.test(readFileSync(full, 'utf8'))) bad.push(full);
+      }
+    };
+    walk(root);
+    expect(bad).toEqual([]);
+  });
+  it('walk 12: the printed fee report cites the Act the same way', () => {
+    expect(citationText('', 'state schedule')).toBe('state schedule');
+    expect(read('views/CalculatorsView.tsx')).toMatch(/escapeReportHtml\(citationText\(verification\.source, 'state schedule'\)\)/);
+  });
+  it('walk 12: credits read 188½ everywhere', () => {
+    expect(creditAmount(188.5)).toBe('188½');
+    expect(creditAmount(0.5)).toBe('½');
+    expect(creditAmount(200)).toBe('200');
+    expect(read('components/shell/MorePage.tsx')).toMatch(/`\$\{creditAmount\(credits\.data\.balance\)\} left`/);
+    expect(read('components/shell/Sidebar.tsx')).toMatch(/`\$\{creditAmount\(credits\.data\.balance\)\} left`/);
+  });
+  it('walk 12: one way of writing "35 min ago"', () => {
+    for (const f of ['components/CaseNotesPanel.tsx', 'views/TitleReportsView.tsx']) {
+      const v = read(f);
+      expect(v).toMatch(/return timeAgo\(iso\);/);
+      expect(v).not.toMatch(/m ago`/);
+    }
+  });
+  it('walk 12: small wording and layout polish', () => {
+    expect(read('views/CalendarView.tsx')).toMatch(/`\$\{upcoming\.length\} ahead this month`/);
+    expect(read('components/NeedsFeature.tsx')).toMatch(/description=\{NO_ACCESS_COPY\}/);
+    expect(read('components/case/CaseTabs.tsx')).toMatch(/Due \{fmtDay\(t\.due\)\} · \{t\.assigneeName \?\? t\.assignee\}/);
+    expect(read('styles/ios-screens.css')).toMatch(/html\.ios-app\[data-ui='chambers'\] \.cm-filters \{\s*flex-wrap: nowrap;\s*overflow-x: auto;/);
+    expect(read('views/ClausesView.tsx')).toMatch(/clauses\.length === 0 \? ' is-empty-bank' : ''/);
+    expect(read('styles/chambers/ai.css')).toMatch(/\.ai-clauses-grid\.is-empty-bank \.ai-clauses-rail \{ display: none; \}/);
+    const calc = read('views/CalculatorsView.tsx');
+    expect(calc).toMatch(/value > 0 && <span className="tabular">₹\{formatINR\(value\)\} · <\/span>/);
+    expect(calc).toMatch(/consideration > 0 && <span className="tabular">₹\{formatINR\(consideration\)\} · <\/span>/);
   });
 });
