@@ -21,7 +21,7 @@ const PdfPages = lazy(() => import('@/components/PdfPages').then((m) => ({ defau
 export type LandResultSource = { sessionId: string } | { savedId: string; fetchedAt: string };
 
 export const fetchedOn = (iso: string): string =>
-  new Date(iso).toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+  new Date(iso).toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' });
 
 export function LandResultPanel({ source, service, result, applicationId, onFollow, onSearchAgain, searchAgainLabel = 'New search' }: {
   source: LandResultSource;

@@ -53,7 +53,7 @@ function errorText(err: unknown, fallback: string): string {
 
 function fmt(ts: string | null | undefined): string | null {
   if (!ts) return null;
-  return new Date(ts).toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+  return new Date(ts).toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: 'numeric', minute: '2-digit' });
 }
 
 export function EcourtsLinkCard({

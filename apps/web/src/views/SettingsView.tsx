@@ -391,7 +391,7 @@ function TrialStatusPanel() {
 
   const ends = endsAt.toLocaleString('en-IN', {
     day: 'numeric', month: 'long', year: 'numeric',
-    hour: '2-digit', minute: '2-digit',
+    hour: 'numeric', minute: '2-digit',
   });
 
   return (
@@ -938,7 +938,7 @@ function ConsentTable({ rows }: { rows: ConsentRecord[] }) {
                   day: 'numeric',
                   month: 'short',
                   year: 'numeric',
-                  hour: '2-digit',
+                  hour: 'numeric',
                   minute: '2-digit',
                 })}
               </span>
@@ -958,7 +958,7 @@ function PendingDeletionState({ scheduledPurgeAt }: { scheduledPurgeAt: string }
         day: 'numeric',
         month: 'long',
         year: 'numeric',
-        hour: '2-digit',
+        hour: 'numeric',
         minute: '2-digit',
       });
   return (

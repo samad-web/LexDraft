@@ -260,7 +260,7 @@ function QuickStudyCard({ study, onOpen }: { study: QuickStudy; onOpen: () => vo
           {study.title}
         </div>
         <div className="ai-field-meta" style={{ marginTop: 4 }}>
-          Started {new Date(study.createdAt).toLocaleString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })}
+          Started {new Date(study.createdAt).toLocaleString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' })}
         </div>
       </div>
       <span className="ai-mi-card-cta">

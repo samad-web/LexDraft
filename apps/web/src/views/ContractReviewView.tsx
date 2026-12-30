@@ -642,7 +642,7 @@ function HistoryPanel({ items, loading, activeId, onOpen, onRemove }: HistoryPan
               >
                 <span className="ai-list-title">{r.title}</span>
                 <span className="ai-list-meta">
-                  {r.perspective} · {new Date(r.createdAt).toLocaleString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })}
+                  {r.perspective} · {new Date(r.createdAt).toLocaleString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' })}
                 </span>
               </button>
               <span className="ai-history-score">

@@ -405,7 +405,7 @@ ${text}`);
       )}
       {!hasFile && draftData?.updatedAt && (
         <div className="fm-viewer-meta">
-          Last edited · {new Date(draftData.updatedAt).toLocaleString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })}
+          Last edited · {new Date(draftData.updatedAt).toLocaleString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' })}
           {draftData.mine === false && draftData.authorName ? ` · by ${draftData.authorName}` : ''}
           {draftData.canEdit === false ? ' · Read only: make a copy to change it' : ''}
         </div>

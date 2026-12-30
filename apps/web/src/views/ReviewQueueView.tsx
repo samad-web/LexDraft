@@ -183,8 +183,8 @@ function QueueRow({ item, token }: { item: ContractReviewSummary; token: StatusT
       <div className="ai-queue-main">
         <div className="ai-list-title">{item.title}</div>
         <div className="ai-list-meta">
-          {item.perspective} · {created.toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}
-          {decided && ` · decided ${decided.toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}`}
+          {item.perspective} · {created.toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}
+          {decided && ` · decided ${decided.toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}`}
         </div>
       </div>
       <span className="ai-history-score">
