@@ -328,6 +328,9 @@ function CalcSheet({
                   options={labelSelectOptions}
                 />
               </div>
+              {/* Type toggle + remove wrap together: on a phone the bin was left
+                  alone on its own row (walk 9/10). */}
+              <div className="row" style={{ gap: 8, alignItems: 'center', flex: '0 0 auto', marginLeft: 'auto' }}>
               <div className="row" role="group" aria-label="Line type" style={segmentStyle}>
                 {(['percent', 'fixed'] as const).map((m) => (
                   <button
@@ -353,6 +356,7 @@ function CalcSheet({
               >
                 <Icon name="trash" size={13} />
               </button>
+              </div>
             </div>
             {l.custom && (
               <input
