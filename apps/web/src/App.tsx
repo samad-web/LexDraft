@@ -4,6 +4,7 @@ import { CreditsLowBanner } from '@/components/CreditsLowBanner';
 import { useEffect, useLayoutEffect, lazy, Suspense } from 'react';
 import { clarityRoute } from '@/lib/clarity';
 import { useTrack } from '@/lib/track';
+import { isPublicPath } from '@/lib/public-paths';
 import { useQuery } from '@tanstack/react-query';
 import { Capacitor } from '@capacitor/core';
 import type { User } from '@lexdraft/types';
@@ -229,22 +230,9 @@ export function App() {
   // must open), nor for sales staff (sales-team.md: no firm, no AI features).
   const aiConsent = useAiConsentState(user?.id, !user || !!user.isSuperadmin || !!actAs || signInAgain || !!user.salesRole);
 
-  const isPublic =
-    location.pathname === '/' ||
-    location.pathname.startsWith('/auth') ||
-    location.pathname.startsWith('/signup') ||
-    location.pathname.startsWith('/invite') ||
-    location.pathname.startsWith('/survey') ||
-    location.pathname.startsWith('/sign/') ||
-    // A client opening a secure share link (/s#<token>) is never signed in
-    // (fix 2026-12-29: /s was missing here, so it went to /auth).
-    location.pathname === '/s' ||
-    location.pathname === '/privacy' ||
-    location.pathname === '/terms' ||
-    location.pathname === '/refund-policy' ||
-    location.pathname === '/contact' ||
-    location.pathname === '/delete-account' ||
-    location.pathname.startsWith('/legal');
+  // Pages that open without signing in (lib/public-paths.ts). Every route in
+  // the public branch below must be listed there.
+  const isPublic = isPublicPath(location.pathname);
 
   // The client portal was removed (2026-11-16): old /portal links go home.
   const isPortalRoute = location.pathname.startsWith('/portal');

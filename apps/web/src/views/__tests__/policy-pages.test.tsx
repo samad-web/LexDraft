@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { isPublicPath } from '@/lib/public-paths';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter } from 'react-router-dom';
 import { ContactView, RefundPolicyView, TermsView } from '../LegalView';
@@ -52,7 +53,7 @@ describe('refund policy and contact pages', () => {
   it('the pages are public, served by nginx, and linked from the landing footer', () => {
     const app = fs.readFileSync(path.resolve(__dirname, '../../App.tsx'), 'utf8');
     for (const p of ['/refund-policy', '/contact']) {
-      expect(app).toContain(`location.pathname === '${p}'`);
+      expect(isPublicPath(p)).toBe(true);
       expect(app).toContain(`<Route path="${p}"`);
     }
     expect(fs.readFileSync(path.resolve(__dirname, '../../../nginx.conf'), 'utf8')).toContain('refund-policy|contact');

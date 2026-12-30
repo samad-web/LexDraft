@@ -4,6 +4,7 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it } from 'vitest';
+import { isPublicPath } from '@/lib/public-paths';
 import {
   ContactView, DeleteAccountView, LEGAL_DOCUMENT_TITLE, LEGAL_EFFECTIVE, LEGAL_PDF_PATH, LEGAL_VERSION, LegalDocumentView, OPERATOR,
   PrivacyPolicyView, RefundPolicyView, TermsView,
@@ -76,7 +77,7 @@ describe('legal pages', () => {
     const app = web('src/App.tsx');
     expect(app).toContain('<Route path="/terms" element={<TermsView />} />');
     expect(app).toContain('<Route path="/legal/terms" element={<Navigate to="/terms" replace />} />');
-    expect(app).toContain("location.pathname === '/terms'");
+    expect(isPublicPath('/terms')).toBe(true);
     expect(web('nginx.conf')).toMatch(/\|terms\|/);
   });
 
