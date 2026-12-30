@@ -375,13 +375,14 @@ export async function listLeads(f: SalesLeadListQuery, actorId: string, now = ne
       and (${f.contact !== 'none'} or ${leadNotContacted(sql, 'l')})
     order by l.created_at desc limit ${LIST_CAP}`;
   // Internal / test leads are hidden (and left out of the total and the chip
-  // counts) unless "Show internal" is on; hiddenInternal says how many.
-  const hiddenInternal = showInternal ? 0 : rows.filter((r) => r.internal).length;
-  const visible = showInternal ? rows : rows.filter((r) => !r.internal);
+  // counts) unless "Show internal" is on. hiddenInternal says how many internal leads
+  // match the same filters (review round 5d: counted after ?channel= and ?followUp=).
+  const internalIds = new Set(rows.filter((r) => r.internal).map((r) => r.id));
+  const isHidden = (l: { id: string }) => !showInternal && internalIds.has(l.id);
   // A lead whose firm has a free account running counts as converted (lib/sales/person-contact
   // leadHasFreeAccount): it is not a follow-up due, the same as the Overview "Follow-ups due" card.
-  const freeAccount = new Set(visible.filter((r) => r.free_account).map((r) => r.id));
-  let leads: SalesLeadRow[] = visible.map((r) => {
+  const freeAccount = new Set(rows.filter((r) => r.free_account).map((r) => r.id));
+  let leads: SalesLeadRow[] = rows.map((r) => {
     const l = toLead(r);
     return {
       ...toCard(r), phone: l.phone, email: l.email, messageOptIn: l.messageOptIn, lastInboundAt: l.lastInboundAt, createdAt: l.createdAt,
@@ -391,14 +392,17 @@ export async function listLeads(f: SalesLeadListQuery, actorId: string, now = ne
     };
   });
   if (f.channel) leads = leads.filter((l) => (f.channel === 'unknown' ? l.channel == null : l.channel === f.channel));
-  const followUpLead = (l: SalesLeadRow) => !freeAccount.has(l.id);
+  // A follow-up counts on an open lead only, the same as the Overview card and ?followUp=due
+  // (review round 5d: a Paid lead with an old date is not "overdue"), so Overdue + Due today = Due.
+  const followUpLead = (l: SalesLeadRow) => !freeAccount.has(l.id) && isFollowUpDue(l, now);
+  const shown = leads.filter((l) => !isHidden(l));
   const counts = {
-    overdue: leads.filter((l) => l.next === 'overdue' && followUpLead(l)).length,
+    overdue: shown.filter((l) => l.next === 'overdue' && followUpLead(l)).length,
     // Due later today (IST), not overdue yet (review round 5c): Overdue + Due today = the Overview
     // "Follow-ups due" card's total ("N overdue, M due today").
-    today: leads.filter((l) => l.next === 'today' && followUpLead(l)).length,
-    hot: leads.filter((l) => l.next === 'hot').length,
-    new: leads.filter((l) => l.next === 'new').length,
+    today: shown.filter((l) => l.next === 'today' && followUpLead(l)).length,
+    hot: shown.filter((l) => l.next === 'hot').length,
+    new: shown.filter((l) => l.next === 'new').length,
   };
   if (f.followUp === 'overdue') leads = leads.filter((l) => l.next === 'overdue' && followUpLead(l));
   else if (f.followUp === 'today') leads = leads.filter((l) => l.next === 'today' && followUpLead(l));
@@ -406,6 +410,8 @@ export async function listLeads(f: SalesLeadListQuery, actorId: string, now = ne
   // end of today (IST), not internal (hidden above), no free account running.
   else if (f.followUp === 'due') leads = leads.filter((l) => isFollowUpDue(l, now) && followUpLead(l));
   else if (f.followUp === 'none') leads = leads.filter((l) => !l.nextFollowUpAt);
+  const hiddenInternal = leads.filter(isHidden).length;
+  leads = leads.filter((l) => !isHidden(l));
   leads.sort(compareLeads(f.sort ?? 'next'));
   const pageSize = Math.min(Math.max(f.pageSize ?? 50, 1), 200);
   const page = Math.max(f.page ?? 1, 1);

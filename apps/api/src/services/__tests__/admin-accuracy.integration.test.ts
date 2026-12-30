@@ -883,5 +883,87 @@ describe('review round 5c: "Paid · plan not updated" is one status everywhere',
     expect(((await billingService.adminSummary()).endedRecently ?? 0) - before.endedTile).toBe(1);
     // Not paying until the plan is fixed (PAID_NOW): MRR is honest.
     expect(firm!.payingNow).toBe(false);
+    // Round 5d: the firm's billing timeline says the same, never "ended".
+    const tl = await adminBillingService.firmTimeline(stuck.firmId);
+    expect(tl.current).toMatch(/· Paid · plan not updated$/);
+    expect(tl.items.some((i) => i.label === 'Plan ended (not renewed)')).toBe(false);
+    expect(tl.items.at(-1)!.label).toBe('Paid · plan not updated: fix the plan on this page');
+    expect((await adminBillingService.firmTimeline(ended.firmId)).items.some((i) => i.label === 'Plan ended (not renewed)')).toBe(true);
+  });
+});
+
+describe('review round 5d', () => {
+  const phone = () => `+9193${String(10_000_000 + Math.floor(Math.random() * 89_999_999)).slice(0, 8)}`;
+  const lead = async (o: { stage?: string; followUp?: Date | null; internal?: boolean } = {}) => {
+    const [l] = await sql()<{ id: string }[]>`
+      insert into crm_leads (name, phone, source, stage, next_follow_up_at, internal, created_at)
+      values (${`R5d ${uniq()}`}, ${phone()}, 'WHATSAPP', ${o.stage ?? 'NEW'}, ${o.followUp ?? null}, ${o.internal ?? false},
+              now() - interval '48 hours')
+      returning id`;
+    return l!.id;
+  };
+  const notContacted = async (id: string) => {
+    const [r] = await sql()<{ nc: boolean }[]>`select ${leadNotContacted(sql() as never, 'l')} as nc from crm_leads l where l.id = ${id}::uuid`;
+    return r!.nc;
+  };
+
+  it('"internal hidden" on a filtered list counts only the internal leads that match the filter', async () => {
+    const read = async () => {
+      const [all, due] = await Promise.all([listLeads({ pageSize: 200 }, admin.id), listLeads({ followUp: 'due', pageSize: 200 }, admin.id)]);
+      return { all: all.hiddenInternal, due: due.hiddenInternal, dueTotal: due.total };
+    };
+    const before = await read();
+    await lead({ stage: 'QUALIFIED', internal: true }); // no follow-up: not in the due list
+    await lead({ stage: 'QUALIFIED', internal: true, followUp: new Date(Date.now() - 3600_000) }); // due
+    const after = await read();
+    expect(after.all - before.all).toBe(2);
+    expect(after.due - before.due).toBe(1);
+    expect(after.dueTotal).toBe(before.dueTotal); // internal: never in the list itself
+  });
+
+  it('the follow-up chips count open leads only, so Overdue + Due today = Due (any stage filter)', async () => {
+    const read = async () => {
+      const [all, due] = await Promise.all([listLeads({ stage: 'all', pageSize: 200 }, admin.id), listLeads({ followUp: 'due', pageSize: 200 }, admin.id)]);
+      return { overdue: all.counts.overdue, today: all.counts.today, due: due.total };
+    };
+    const before = await read();
+    await lead({ stage: 'WON', followUp: new Date(Date.now() - 3600_000) }); // Paid customer, old date: not a follow-up due
+    await lead({ stage: 'CONTACTED', followUp: new Date(Date.now() - 3600_000) });
+    const after = await read();
+    expect(after.overdue - before.overdue).toBe(1);
+    expect(after.due - before.due).toBe(1);
+    expect(after.overdue + after.today).toBe(after.due);
+  });
+
+  it('an automatic move back to New does not cancel a person\'s contact; a person\'s undo does', async () => {
+    const auto = await lead();
+    await moveStage({ leadId: auto, to: 'QUALIFIED', actorId: admin.id });
+    await moveStage({ leadId: auto, to: 'NEW' }); // automation
+    expect(await notContacted(auto)).toBe(false);
+    const person = await lead();
+    await moveStage({ leadId: person, to: 'QUALIFIED', actorId: admin.id });
+    await moveStage({ leadId: person, to: 'NEW', actorId: admin.id });
+    expect(await notContacted(person)).toBe(true);
+  });
+
+  it('visitors: a device\'s visits before it reached the app still count, later ones do not; app sessions never do', async () => {
+    const today = istToday();
+    const read = () => adminAnalyticsService.overview(parsePeriod({ from: today, to: today }, today));
+    const before = await read();
+    const sess = async (vid: string, platform: string, minutesAgo: number, views: string[]) => {
+      const sid = `r5d-${uniq()}`;
+      await sql()`insert into web_sessions (sid, vid, channel, source, landing_path, platform, page_views, started_at)
+        values (${sid}, ${vid}, ${platform === 'web' ? 'paid_social' : 'app'}, 'meta', ${views[0]!}, ${platform}, ${views.length},
+                now() - make_interval(mins => ${minutesAgo}))`;
+      for (const v of views) await sql()`insert into web_events (sid, vid, type, path) values (${sid}, ${vid}, 'page_view', ${v})`;
+    };
+    const dev = `r5d-v-${uniq()}`;
+    await sess(dev, 'web', 3, ['/', '/pricing']); // the ad visit before signing up: a prospect visit
+    await sess(dev, 'web', 2, ['/app/dashboard']); // signed up and used the app
+    await sess(dev, 'web', 1, ['/']); // came back to the website later: an existing user
+    await sess(`r5d-v-${uniq()}`, 'ios', 1, ['/']); // opened the iPhone app: app use, not a website visit
+    const after = await read();
+    expect(after.kpis.visitors.value - before.kpis.visitors.value).toBe(1);
+    expect(after.kpis.pageViews.value - before.kpis.pageViews.value).toBe(2);
   });
 });

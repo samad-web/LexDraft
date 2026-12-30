@@ -20,6 +20,7 @@ import { PAID_NOW } from '../lib/paid-now';
 import { founderJoin, signupFirm } from '../lib/signups';
 import { dateOnly, istDateOnly } from '../lib/date-only';
 import { countPlansEnded } from '../lib/plans-ended';
+import { paymentNotApplied } from '../lib/payment-not-applied';
 import { GST_PCT } from '../lib/plans';
 import { planName } from './firm360.service';
 
@@ -79,6 +80,8 @@ export function planLabel(plan: string | null): string | null {
 export interface FirmNow {
   selected_plan: string | null; custom_plan_name: string | null; plan_status: string | null; free_plan: boolean | null;
   complimentary: boolean | null; complimentary_until: Date | null; renews_at: Date | null; mrr_inr: number | null; status?: string | null;
+  /** lib/payment-not-applied: paid, but the plan was not updated (review round 5d). */
+  payment_not_applied?: boolean | null;
 }
 
 /** The firm's billing state right now, in plain words. */
@@ -86,6 +89,8 @@ export function nowOn(f: FirmNow, now = new Date()): string {
   if (f.complimentary) return f.complimentary_until ? `Free account until ${fmtDay(new Date(f.complimentary_until))}` : 'Free account (no end date)';
   if (f.free_plan) return 'Free launch plan';
   const name = planName(f.selected_plan, f.custom_plan_name, false);
+  // Paid, but the plan was not updated: the same words as the firm status, never "ended" (round 5d).
+  if (f.payment_not_applied) return `${name} · Paid · plan not updated`;
   const renews = f.renews_at ? new Date(f.renews_at) : null;
   if (f.plan_status === 'active') {
     if (renews && renews > now) return `${name} · paid until ${fmtDay(renews)}`;
@@ -291,7 +296,8 @@ export const adminBillingService = {
                         case when e.kind = 'complimentary' then (select g.name from users g where g.id = f.complimentary_granted_by) end) as by_admin,
                i.taxable_paise as invoice_taxable_paise, i.total_paise as invoice_total_paise,
                f.selected_plan, f.custom_plan_name, f.plan_status, f.free_plan, f.complimentary, f.complimentary_until,
-               f.renews_at, f.mrr_inr, i.id as invoice_id, i.invoice_no, ${internalFirm(sql, 'f', lists)} as internal
+               f.renews_at, f.mrr_inr, ${paymentNotApplied(sql, new Date(), lists)} as payment_not_applied,
+               i.id as invoice_id, i.invoice_no, ${internalFirm(sql, 'f', lists)} as internal
         from (${ev}) e
         join firms f on f.id = e.firm_id
         left join users u on u.id = e.user_id
@@ -433,9 +439,9 @@ export const adminBillingService = {
     const sql = db();
     if (!sql) return { items: [], current: '' };
     const [f] = await sql<(FirmNow & { created_at: Date; trial_ends_at: Date | null; complimentary_ended_at: Date | null })[]>`
-      select selected_plan, custom_plan_name, plan_status, free_plan, complimentary, complimentary_until, complimentary_ended_at,
-             renews_at, mrr_inr, status, created_at, trial_ends_at
-      from firms where id = ${firmId}::uuid`;
+      select f.selected_plan, f.custom_plan_name, f.plan_status, f.free_plan, f.complimentary, f.complimentary_until, f.complimentary_ended_at,
+             f.renews_at, f.mrr_inr, f.status, f.created_at, f.trial_ends_at, ${paymentNotApplied(sql, now)} as payment_not_applied
+      from firms f where f.id = ${firmId}::uuid`;
     if (!f) throw new NotFoundError('Firm not found');
     const [events, invoices] = await Promise.all([
       sql<EventRow[]>`
@@ -483,6 +489,9 @@ export const adminBillingService = {
       const until = f.complimentary_until ? new Date(f.complimentary_until) : null;
       if (until && until <= now) items.push({ at: istDateOnly(until)!, step: 'ended', label: 'Free access ended (end date reached)', detail: null, amountInr: null, invoice: null, derived: true });
       else items.push({ at: until ? istDateOnly(until)! : now.toISOString(), step: 'next', label: until ? `Free access ends ${fmtDay(until)}` : 'Free account, no end date', detail: null, amountInr: null, invoice: null, derived: true });
+    } else if (f.payment_not_applied) {
+      // Paid, but the plan was not updated (round 5d): not "Plan ended"; the owner fixes the plan.
+      items.push({ at: now.toISOString(), step: 'next', label: 'Paid · plan not updated: fix the plan on this page', detail: null, amountInr: null, invoice: null, derived: true });
     } else if (f.free_plan) {
       if (f.trial_ends_at) items.push({ at: istDateOnly(f.trial_ends_at)!, step: 'next', label: `Free launch plan until ${fmtDay(new Date(f.trial_ends_at))}`, detail: null, amountInr: null, invoice: null, derived: true });
     } else if (f.plan_status === 'active' && renews) {

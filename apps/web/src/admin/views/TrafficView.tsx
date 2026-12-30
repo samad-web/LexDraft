@@ -56,8 +56,9 @@ export function TrafficView() {
             </div>
             {/* Review round 5: sessions on signed-in or staff screens are existing users / staff, not prospects. */}
             <p className="acc-card-note" role="note" style={{ margin: 0 }}>
-              Visitors, visits and page views count prospects only: visits from an existing account’s browser or app, and visits that reached
-              signed-in screens (the app) or staff screens (sales, admin), are left out.
+              Visitors, visits and page views count website prospects only: opening the iOS / Android app, visits from an existing account’s
+              browser, and visits on or after a device reached signed-in screens (the app) or staff screens (sales, admin) are left out.
+              A visit before someone signed up still counts.
               {d.appUse ? <> {appUseText(d.appUse)}.</> : null}
             </p>
             <TrendCard series={d.series} metrics={['visitors', 'pageViews', 'signups', 'leads', 'paid']} />

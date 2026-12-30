@@ -59,18 +59,20 @@ export function personContactActivity(sql: Sql, alias = 'a'): Frag {
   return sql`((${a}.type = 'CALL' and ${a}.title <> all(${NO_CONTACT_CALL_TITLES}::text[]))
     or (${a}.type = 'MESSAGE' and (${a}.user_id is not null or ${a}.title like 'WhatsApp sent from a phone%'))
     or (${a}.type = 'STAGE_CHANGE' and ${a}.user_id is not null and ${a}.title like any(${CONTACT_STAGE_TITLE_PATTERNS}::text[])
-        -- A move undone within 10 minutes (moved back to New) was a mis-click, not contact.
-        and not exists (select 1 from crm_activities und where und.lead_id = ${a}.lead_id and und.type = 'STAGE_CHANGE'
+        -- A move undone by a person within 10 minutes (moved back to New) was a mis-click, not contact.
+        -- An automatic move back to New does not cancel a real contact (round 5d).
+        and not exists (select 1 from crm_activities und where und.lead_id = ${a}.lead_id and und.type = 'STAGE_CHANGE' and und.user_id is not null
                         and und.created_at > ${a}.created_at and und.created_at <= ${a}.created_at + interval '10 minutes'
                         and und.title like ${UNDO_TITLE_PATTERN}))
     or (${a}.type = 'SYSTEM' and ${a}.user_id is not null and ${a}.title = any(${DEMO_CONTACT_TITLES}::text[])))`;
 }
 
-/** The same activity rule in code (unit tests). */
-export function isPersonContactActivity(a: { type: string; title: string; userId: string | null }): boolean {
+/** The same activity rule in code (unit tests). undoneByPerson: a person moved the lead back to New
+ *  within 10 minutes of this stage move (the SQL rule looks that up in the timeline). */
+export function isPersonContactActivity(a: { type: string; title: string; userId: string | null; undoneByPerson?: boolean }): boolean {
   if (a.type === 'CALL') return !NO_CONTACT_CALL_TITLES.includes(a.title);
   if (a.type === 'MESSAGE') return a.userId != null || a.title.startsWith('WhatsApp sent from a phone');
-  if (a.type === 'STAGE_CHANGE') return a.userId != null && PERSON_CONTACT_STAGES.some((k) => a.title.startsWith('Stage ') && a.title.endsWith(` → ${STAGES[k].label}`));
+  if (a.type === 'STAGE_CHANGE') return a.userId != null && !a.undoneByPerson && PERSON_CONTACT_STAGES.some((k) => a.title.startsWith('Stage ') && a.title.endsWith(` → ${STAGES[k].label}`));
   if (a.type === 'SYSTEM') return a.userId != null && DEMO_CONTACT_TITLES.includes(a.title);
   return false;
 }

@@ -140,7 +140,7 @@ describe('firm timeline', () => {
 
   it('oldest first; the invoice sits on its payment; an unlinked invoice gets its own row; "what next" is last', async () => {
     h.answers.push(
-      ['from firms where id', [firm()]],
+      ['from firms f where f.id', [firm()]],
       ['from billing_events e left join subscription_invoices', [
         ev(1, 'signup', '2026-12-01T09:00:00Z'),
         ev(2, 'checkout_started', '2026-12-01T09:05:00Z', { amount_inr: 699 }),
@@ -166,20 +166,20 @@ describe('firm timeline', () => {
   });
 
   it('a one-time plan that ran out shows "Plan ended (not renewed)" at its end date; renewal due inside 7 days', async () => {
-    h.answers.push(['from firms where id', [firm({ renews_at: new Date('2026-12-20T00:00:00Z') })]],
+    h.answers.push(['from firms f where f.id', [firm({ renews_at: new Date('2026-12-20T00:00:00Z') })]],
       ['from billing_events e left join', [ev(1, 'subscription_active', '2026-12-01T10:00:00Z')]]);
     const t = await adminBillingService.firmTimeline(FIRM, NOW);
     expect(t.items.map((i) => i.label)).toEqual(['Account created', 'Paid · plan started', 'Plan ended (not renewed)']);
     expect(t.current).toMatch(/ended/);
 
     h.answers.length = 0;
-    h.answers.push(['from firms where id', [firm({ renews_at: new Date('2027-01-02T00:00:00Z') })]]);
+    h.answers.push(['from firms f where f.id', [firm({ renews_at: new Date('2027-01-02T00:00:00Z') })]]);
     const soon = await adminBillingService.firmTimeline(FIRM, NOW);
     expect(soon.items.at(-1)!.label).toBe('Renewal due 2 Jan 2027');
   });
 
   it('a free account ends with its free-until line', async () => {
-    h.answers.push(['from firms where id', [firm({ complimentary: true, mrr_inr: 0, complimentary_until: new Date('2027-03-31T18:29:59Z') })]],
+    h.answers.push(['from firms f where f.id', [firm({ complimentary: true, mrr_inr: 0, complimentary_until: new Date('2027-03-31T18:29:59Z') })]],
       ['from billing_events e left join', [ev(1, 'complimentary', '2026-12-28T00:00:00Z', { provider: 'manual', note: 'complimentary · pilot', amount_paise: 0 })]]);
     const t = await adminBillingService.firmTimeline(FIRM, NOW);
     expect(t.items.at(-1)!.label).toBe('Free access ends 31 Mar 2027');

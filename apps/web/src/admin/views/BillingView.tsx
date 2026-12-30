@@ -129,13 +129,14 @@ export function billingParams(sp: URLSearchParams): { focus: FocusView | null; s
   const f = sp.get('focus');
   const s = sp.get('status');
   return {
-    focus: (FOCUS_VIEWS as readonly string[]).includes(f ?? '') ? (f as FocusView) : null,
+    // ?focus=payment_not_applied (the firm status key) opens the same list (round 5d).
+    focus: f === 'payment_not_applied' ? 'payment_not_reflected' : (FOCUS_VIEWS as readonly string[]).includes(f ?? '') ? (f as FocusView) : null,
     status: s && STATUS_VALUES.has(s) ? (s as BillingActivityStatus) : 'all',
   };
 }
 
 const FOCUS_TITLES: Record<FocusView, string> = {
-  payment_problems: 'Payment problems', plans_ending: 'Plans ending in 7 days', payment_not_reflected: 'Payment not reflected',
+  payment_problems: 'Payment problems', plans_ending: 'Plans ending in 7 days', payment_not_reflected: 'Paid · plan not updated',
 };
 
 /** The full list behind an Overview to-do card: same rule and count, every firm. */
