@@ -67,7 +67,7 @@ export function statusFor(doc: Pick<DocumentRecord, 'type' | 'kind'>): { label: 
   if (/draft/i.test(t)) return { label: 'Draft', cls: 'is-dashed' };
   // No "Sent" guessed from a notice's type: an attached notice file sat
   // under an unsent draft saying SENT (walk 14).
-  if (/notice/i.test(t)) return { label: 'Notice', cls: 'is-strong' };
+  if (/notice/i.test(t)) return { label: 'Notice', cls: 'is-muted' };
   return { label: doc.type.toUpperCase(), cls: 'is-muted' };
 }
 

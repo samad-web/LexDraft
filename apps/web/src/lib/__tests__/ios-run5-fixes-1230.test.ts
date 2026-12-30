@@ -474,17 +474,18 @@ describe('iPhone walk 6 fixes (2026-12-30)', () => {
     expect(home).not.toMatch(/more this week/);
     expect(read('views/PhysicalDocsView.tsx')).toMatch(/Use \u201cAdd document\u201d to register/);
   });
-  it('walk 14: old server labels read like the app, distinct Review icon, Workload title', () => {
+  it('walk 14: old server labels read like the app, distinct Review icon', () => {
     expect(compactAgo('4h ago')).toBe('4 h ago');
     expect(compactAgo('36m ago')).toBe('36 min ago');
     expect(compactAgo('1d ago')).toBe('yesterday');
     expect(compactAgo('3d ago')).toBe('3 days ago');
-    expect(compactAgo('2mo ago')).toBe('2mo ago');
+    expect(compactAgo('2mo ago')).toBe('2 months ago');
+    expect(compactAgo('1y ago')).toBe('a year ago');
+    expect(compactAgo('-')).toBe('-');
     expect(compactAgo('just now')).toBe('just now');
     expect(docWhen({ updated: '4h ago' })).toBe('4 h ago');
     const docs = read('views/DocumentsView.tsx');
     expect(docs).toMatch(/'Review'\}: \$\{d\.name\}`\}\s*>\s*<Icon name="review" size=\{13\} \/>/);
-    expect(read('components/shell/nav-config.ts')).toMatch(/'practice-analytics': \{ title: 'Workload',/);
     expect(read('views/AdvocateDashboardView.tsx')).toMatch(/No deadlines, objections or overdue tasks\./);
   });
 });

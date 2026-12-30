@@ -29,10 +29,12 @@ export function docWhen(d: { createdAt?: string; updated?: string }): string {
 /** The server's older short labels ("36m ago", "4h ago", "3d ago") in the
  *  app's words, until every server sends them that way (walk 14). */
 export function compactAgo(label: string): string {
-  const m = /^(\d+)(m|h|d)\s*ago$/.exec(label.trim());
+  const m = /^(\d+)(mo|m|h|d|y)\s*ago$/.exec(label.trim());
   if (!m) return label;
   const n = Number(m[1]);
   if (m[2] === 'm') return `${n} min ago`;
   if (m[2] === 'h') return `${n} h ago`;
-  return n === 1 ? 'yesterday' : `${n} days ago`;
+  if (m[2] === 'd') return n === 1 ? 'yesterday' : `${n} days ago`;
+  if (m[2] === 'mo') return n === 1 ? 'a month ago' : `${n} months ago`;
+  return n === 1 ? 'a year ago' : `${n} years ago`;
 }

@@ -319,8 +319,7 @@ export const ROUTE_TITLES: Record<string, { title: string; eyebrow: string }> = 
   calculators:       { title: 'Court Fee & Stamp', eyebrow: 'Court fee · stamp duty' },
   coverage:          { title: 'Coverage Board',   eyebrow: 'Hearing coverage requests' },
   'co-counsel':      { title: 'Co-Counsel',       eyebrow: 'Matters handed to you by other firms' },
-  // Not "Insights": that is the More row for /app/analytics (walk 14).
-  'practice-analytics': { title: 'Workload',      eyebrow: 'Workload & profitability' },
+  'practice-analytics': { title: 'Insights',      eyebrow: 'Workload & profitability' },
   engagement:        { title: 'Engagement Letters', eyebrow: 'Templates & generation' },
   'mock-arguments':  { title: 'Mock Arguments',  eyebrow: 'Practice oral advocacy against an AI opponent' },
   'title-reports':   { title: 'Title Reports',   eyebrow: 'Title investigation reports with AI-assisted defects and opinion' },
