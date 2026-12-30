@@ -88,7 +88,7 @@ describe('Wording, dates and pickers', () => {
   it('relative times read as words, not "3M AGO"', () => {
     const now = Date.parse('2026-12-30T10:00:00Z');
     expect(formatRelativeTime('2026-12-30T09:57:00Z', now)).toBe('3 min ago');
-    expect(formatRelativeTime('2026-12-30T08:00:00Z', now)).toBe('2 hr ago');
+    expect(formatRelativeTime('2026-12-30T08:00:00Z', now)).toBe('2 h ago');
     expect(formatRelativeTime('2026-12-29T09:00:00Z', now)).toBe('yesterday');
     expect(formatRelativeTime('2026-12-27T09:00:00Z', now)).toBe('3 days ago');
     const panel = read('components/shell/NotificationPanel.tsx');

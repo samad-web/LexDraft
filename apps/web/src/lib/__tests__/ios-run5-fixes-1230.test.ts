@@ -3,6 +3,8 @@ import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { NO_ACCESS_COPY, forbiddenCopy } from '../forbidden-copy';
 import { citationText } from '@/views/CalculatorsView';
+import { statusFor } from '@/views/DocumentsView';
+import { formatRelativeTime } from '@/store/notifications';
 import { creditAmount } from '@/lib/credit-costs';
 import { readdirSync, statSync } from 'node:fs';
 import { avatarLetters } from '@/views/TasksView';
@@ -460,5 +462,15 @@ describe('iPhone walk 6 fixes (2026-12-30)', () => {
     const calc = read('views/CalculatorsView.tsx');
     expect(calc).toMatch(/value > 0 && <span className="tabular">₹\{formatINR\(value\)\} · <\/span>/);
     expect(calc).toMatch(/consideration > 0 && <span className="tabular">₹\{formatINR\(consideration\)\} · <\/span>/);
+  });
+  it('walk 13 (Pro): drafts never say SENT, one hour style, next 7 days wording, curly quotes', () => {
+    expect(statusFor({ type: 'Notice u/s 138 NI Act', kind: 'draft' }).label).toBe('Draft');
+    expect(statusFor({ type: 'Legal notice', kind: undefined }).label).toBe('Sent');
+    expect(formatRelativeTime('2026-12-30T02:00:00Z', Date.parse('2026-12-30T10:00:00Z'))).toBe('8 h ago');
+    expect(read('components/MyDraftsModal.tsx')).toMatch(/return timeAgo\(iso\) \|\| iso\.slice\(0, 10\);/);
+    const home = read('views/AdvocateDashboardView.tsx');
+    expect(home).toMatch(/\{week\.length\} in the next 7 days/);
+    expect(home).not.toMatch(/more this week/);
+    expect(read('views/PhysicalDocsView.tsx')).toMatch(/Use \u201cAdd document\u201d to register/);
   });
 });

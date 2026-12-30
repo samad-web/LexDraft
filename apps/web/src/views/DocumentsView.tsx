@@ -58,7 +58,10 @@ const CHIPS: ChipDef[] = [
   { id: 'notice', label: 'Notice', test: (d) => /notice/i.test(d.type) },
 ];
 
-function statusFor(doc: DocumentRecord): { label: string; cls: string } {
+export function statusFor(doc: Pick<DocumentRecord, 'type' | 'kind'>): { label: string; cls: string } {
+  // A saved draft is a draft whatever its type: a notice draft said "SENT"
+  // beside "Saved draft" (walk 13).
+  if (doc.kind === 'draft') return { label: 'Draft', cls: 'is-dashed' };
   const t = doc.type.toLowerCase();
   if (/final|signed|filed/i.test(t)) return { label: 'Filed', cls: 'is-solid' };
   if (/draft/i.test(t)) return { label: 'Draft', cls: 'is-dashed' };

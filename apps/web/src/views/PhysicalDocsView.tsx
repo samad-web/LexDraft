@@ -169,7 +169,7 @@ export function PhysicalDocsView() {
                   description={
                     q || filter !== 'all'
                       ? 'Try a different search term or clear the filter.'
-                      : 'Use "Add document" to register your first paper original.'
+                      : 'Use “Add document” to register your first paper original.'
                   }
                 />
               </td></tr>

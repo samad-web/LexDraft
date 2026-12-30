@@ -4,6 +4,7 @@ import type { SavedDraft } from '@lexdraft/types';
 import { useSavedDrafts, useDeleteDraft } from '@/hooks/useDrafts';
 import { useUIStore } from '@/store/ui';
 import { useModalA11y } from '@/hooks/useModalA11y';
+import { timeAgo } from '@/lib/time-ago';
 
 interface MyDraftsModalProps {
   open: boolean;
@@ -12,18 +13,9 @@ interface MyDraftsModalProps {
   currentDraftId: string | null;
 }
 
+/** Same words as the rest of the app ("2 h ago"), not "2 hr ago" / "3d ago". */
 function formatRelative(iso: string): string {
-  const then = new Date(iso).getTime();
-  const now = Date.now();
-  const diffMin = Math.round((now - then) / 60000);
-  if (Number.isNaN(diffMin)) return iso.slice(0, 10);
-  if (diffMin < 1) return 'just now';
-  if (diffMin < 60) return `${diffMin} min ago`;
-  const diffHr = Math.round(diffMin / 60);
-  if (diffHr < 24) return `${diffHr} hr ago`;
-  const diffDay = Math.round(diffHr / 24);
-  if (diffDay < 7) return `${diffDay}d ago`;
-  return iso.slice(0, 10);
+  return timeAgo(iso) || iso.slice(0, 10);
 }
 
 export function MyDraftsModal({ open, onCancel, onLoad, currentDraftId }: MyDraftsModalProps) {
