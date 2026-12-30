@@ -11,7 +11,7 @@
  */
 const STATES: ReadonlyArray<[name: string, stateWords: RegExp, places: RegExp]> = [
   ['Tamil Nadu', /\btamil[\s-]*nadu\b/i, /\b(madras|chennai|madurai|coimbatore|tiruchirappalli|trichy|salem|tirunelveli|vellore)\b/i],
-  ['Maharashtra', /\bmaharashtra\b/i, /\b(bombay|mumbai|pune|nagpur|aurangabad|thane|nashik)\b/i],
+  ['Maharashtra', /\bmaharashtra\b/i, /\b(bombay|mumbai|pune|nagpur|aurangabad|thane|nashik|bandra|andheri|mazgaon|borivali)\b/i],
   ['Karnataka', /\bkarnataka\b/i, /\b(bengaluru|bangalore|mysuru|mysore|dharwad|kalaburagi|mangaluru|mangalore)\b/i],
   ['Kerala', /\bkerala\b/i, /\b(ernakulam|kochi|cochin|thiruvananthapuram|trivandrum|kozhikode|calicut|thrissur)\b/i],
   ['Andhra Pradesh', /\bandhra[\s-]*pradesh\b/i, /\b(amaravati|vijayawada|visakhapatnam|guntur|tirupati)\b/i],
@@ -19,14 +19,14 @@ const STATES: ReadonlyArray<[name: string, stateWords: RegExp, places: RegExp]> 
   ['Delhi', /\bdelhi\b/i, /\b(tis\s*hazari|saket|rohini|karkardooma|patiala\s*house)\b/i],
   ['West Bengal', /\bwest[\s-]*bengal\b/i, /\b(calcutta|kolkata|howrah|alipore)\b/i],
   ['Gujarat', /\bgujarat\b/i, /\b(ahmedabad|surat|vadodara|rajkot|gandhinagar)\b/i],
-  ['Rajasthan', /\brajasthan\b/i, /\b(jaipur|jodhpur)\b/i],
+  ['Rajasthan', /\brajasthan\b/i, /\b(jaipur|jodhpur|udaipur)\b/i],
   ['Uttar Pradesh', /\buttar[\s-]*pradesh\b/i, /\b(allahabad|prayagraj|lucknow|kanpur|noida|ghaziabad|varanasi|agra)\b/i],
   ['Madhya Pradesh', /\bmadhya[\s-]*pradesh\b/i, /\b(jabalpur|indore|bhopal|gwalior)\b/i],
   ['Punjab', /\bpunjab\b/i, /\b(ludhiana|amritsar|jalandhar|mohali)\b/i],
   ['Haryana', /\bharyana\b/i, /\b(gurugram|gurgaon|faridabad)\b/i],
   ['Bihar', /\bbihar\b/i, /\bpatna\b/i],
   ['Odisha', /\b(odisha|orissa)\b/i, /\b(cuttack|bhubaneswar)\b/i],
-  ['Assam', /\bassam\b/i, /\b(guwahati|gauhati)\b/i],
+  ['Assam', /\bassam\b/i, /\b(guwahati|gauhati|kamrup|dispur)\b/i],
   ['Jharkhand', /\bjharkhand\b/i, /\branchi\b/i],
   ['Chhattisgarh', /\bchhattisgarh\b/i, /\braipur\b/i],
   ['Goa', /\bgoa\b/i, /\b(panaji|margao)\b/i],
@@ -50,11 +50,12 @@ const STATES: ReadonlyArray<[name: string, stateWords: RegExp, places: RegExp]> 
 
 /** Courts with more than one state (or the whole country) in their reach.
  *  Multi-bench tribunals (NCLT, DRT, ITAT, CAT) fall through to their city. */
-const MULTI_STATE = /\b(supreme\s*court|apex\s*court|sc\s+of\s+india|ncdrc|nclat|national\s+consumer|national\s+company\s+law\s+appellate|ngt\s+principal|punjab\s*(and|&|-|\/)\s*haryana|gauhati\s+high\s+court|guwahati\s+high\s+court|jammu\s*(and|&)\s*kashmir\s*(and|&)\s*ladakh)\b/i;
+const MULTI_STATE_DOTTED = /\b(gauhati|guwahati)\s+h\s*\.?\s*c\b/i;
+const MULTI_STATE = /\b(supreme\s*court|apex\s*court|sc\s+of\s+india|ncdrc|nclat|national\s+consumer|national\s+company\s+law\s+appellate|(ngt|national\s+green\s+tribunal)\W+principal|principal\s+bench\W+(of\s+(the\s+)?)?(ngt|national\s+green)|high\s+court\s+(of|at)\s+(gauhati|guwahati)|punjab\s*(and|&|-|\/)\s*haryana|(gauhati|guwahati)\s+(high\s+court|hc)|jammu\s*(and|&)\s*kashmir\s*(and|&)\s*ladakh)\b/i;
 
 /** The state named by one court string, if any. */
 export function stateOfCourt(court: string | null | undefined): string | undefined {
-  if (!court || MULTI_STATE.test(court)) return undefined;
+  if (!court || MULTI_STATE.test(court) || MULTI_STATE_DOTTED.test(court)) return undefined;
   for (const [state, words] of STATES) if (words.test(court)) return state;
   for (const [state, , places] of STATES) if (places.test(court)) return state;
   return undefined;

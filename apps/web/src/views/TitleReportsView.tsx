@@ -27,6 +27,7 @@ import {
 } from '@/hooks/useTitleReports';
 import { useUIStore } from '@/store/ui';
 import { PageHeader } from '@/components/PageHeader';
+import { timeAgo } from '@/lib/time-ago';
 
 const STATUS_OPTIONS: SelectOption[] = [
   { value: '',          label: 'All statuses' },
@@ -349,15 +350,7 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
   );
 }
 
+/** "35 min ago", like the rest of the app (this list said "36m ago", walk 12). */
 function formatRelative(iso: string): string {
-  const ms = Date.now() - new Date(iso).getTime();
-  if (ms < 0) return 'now';
-  const mins = Math.floor(ms / 60_000);
-  if (mins < 1) return 'now';
-  if (mins < 60) return `${mins}m ago`;
-  const hours = Math.floor(mins / 60);
-  if (hours < 24) return `${hours}h ago`;
-  const days = Math.floor(hours / 24);
-  if (days < 7) return `${days}d ago`;
-  return new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+  return timeAgo(iso);
 }

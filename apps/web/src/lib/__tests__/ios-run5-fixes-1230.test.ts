@@ -2,6 +2,11 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { NO_ACCESS_COPY, forbiddenCopy } from '../forbidden-copy';
+import { citationText } from '@/views/CalculatorsView';
+import { creditAmount } from '@/lib/credit-costs';
+import { readdirSync, statSync } from 'node:fs';
+import { avatarLetters } from '@/views/TasksView';
+import { shownName, withShownName } from '@/lib/doc-name';
 
 // iPhone simulator walk 5 (2026-12-30): New matter under the clock, plan /
 // role pages opened by link showing errors, wording that read as a status,
@@ -283,6 +288,19 @@ describe('iPhone walk 6 fixes (2026-12-30)', () => {
     expect(stateOfCourt('NCLAT New Delhi')).toBeUndefined();
     expect(stateOfCourt('Punjab-Haryana High Court')).toBeUndefined();
     expect(stateOfCourt('Guwahati High Court')).toBeUndefined();
+    expect(stateOfCourt('Kohima Bench, Gauhati HC')).toBeUndefined();
+    expect(stateOfCourt('Gauhati H.C.')).toBeUndefined();
+    expect(stateOfCourt('High Court of Gauhati')).toBeUndefined();
+    expect(stateOfCourt('NGT (Principal Bench), New Delhi')).toBeUndefined();
+    expect(stateOfCourt('Principal Bench, NGT, New Delhi')).toBeUndefined();
+    expect(stateOfCourt('Chief Judicial Magistrate, Kamrup')).toBe('Assam');
+    expect(stateOfCourt('Family Court, Bandra')).toBe('Maharashtra');
+    expect(stateOfCourt('Calcutta High Court, Esplanade Row West, Kolkata')).toBe('West Bengal');
+    expect(stateOfCourt('Gauhati H.C')).toBeUndefined();
+    expect(stateOfCourt('Guwahati HCL office')).toBe('Assam');
+    expect(stateOfCourt('High Court at Gauhati')).toBeUndefined();
+    expect(stateOfCourt('District Court, Udaipur')).toBe('Rajasthan');
+    expect(stateOfCourt('National Green Tribunal, Principal Bench, New Delhi')).toBeUndefined();
     expect(stateOfCourt('District Court, Guwahati')).toBe('Assam');
     expect(stateOfCourt('National Company Law Tribunal, Chennai')).toBe('Tamil Nadu');
     expect(stateOfCourt('High Court of Sikkim')).toBe('Sikkim');
@@ -323,7 +341,107 @@ describe('iPhone walk 6 fixes (2026-12-30)', () => {
   });
   it('walk 11: an empty physical register shows no zero filters, and "1 document"', () => {
     const v = read('views/PhysicalDocsView.tsx');
-    expect(v).toMatch(/\{!\(list\.isSuccess && items\.length === 0 && filter === 'all' && !q\) && \(\s*<div className="fm-chips"/);
+    expect(v).toMatch(/\{!\(register\.isSuccess && \(allItems\?\.length \?\? 0\) === 0 && filter === 'all'\) && \(\s*<div className="fm-chips"/);
+    expect(v).toMatch(/const register = usePhysicalDocuments\(\);/);
     expect(v).toMatch(/items\.length === 1 \? 'document' : 'documents'/);
+  });
+  it('walk 11: Filings buttons look like buttons and use the plus icon', () => {
+    const v = read('components/efiling/FilingsList.tsx');
+    expect(v).toMatch(/<Icon name="plus" size=\{12\} \/> New filing/);
+    expect(v).not.toMatch(/>\+ New filing</);
+    expect(v).not.toMatch(/btn btn-ghost btn-sm" disabled=\{run\.isPending\}/);
+  });
+  it('walk 12: the court-fee note cites the Act, never internal research notes', () => {
+    const old = 'Tamil Nadu Court-fees and Suits Valuation (Amendment) Act, 2017 (Act 6 of 2017), substituting Schedule I Article 1 of the Tamil Nadu Court-Fees and Suits Valuation Act 1955. Figure corrected 2026-10-14 via cited multi-source research against the primary Gazette bill text (prsindia.org) - pending final advocate sign-off before verified:true.';
+    expect(citationText(old)).toBe('Tamil Nadu Court-fees and Suits Valuation (Amendment) Act, 2017 (Act 6 of 2017), substituting Schedule I Article 1 of the Tamil Nadu Court-Fees and Suits Valuation Act 1955');
+    expect(citationText('Bombay Court Fees Act 1959 (Maharashtra)')).toBe('Bombay Court Fees Act 1959 (Maharashtra)');
+    expect(citationText('')).toBe('the court schedule');
+    const fees = readFileSync(resolve(__dirname, '../../../../api/src/data/state-fees.json'), 'utf8');
+    expect(fees).not.toMatch(/sign-off|verified:true|multi-source research/);
+    expect(read('views/CalculatorsView.tsx')).toMatch(/Confirm with \{citationText\(verification\.source\)\} before filing\./);
+  });
+  it('walk 12: Today tiles and the case "Next date" label keep inverse colours on iPhone', () => {
+    const css = read('styles/ios-screens.css');
+    expect(css).toMatch(/html\.ios-app\[data-ui='chambers'\] \.adv-dateblock\.is-today \{ background: var\(--text-primary\); color: var\(--bg-base\); \}/);
+    expect(css).toMatch(/html\.ios-app\[data-ui='chambers'\] \.cs-hero \.cs-next\.is-today \.adv-eyebrow \{ color: var\(--bg-base\); opacity: 0\.75; \}/);
+    const v = read('views/AdvocateDashboardView.tsx');
+    expect(v).toMatch(/\{isToday && !isIOSUI\(\) \? 'Today' :/);
+    expect(v).toMatch(/\{isToday && isIOSUI\(\) && <span className="sr-only">Today, <\/span>\}\s*<span className="adv-dateblock-m">/);
+  });
+  it('walk 12: task avatars show initials, and the status menu names the current column', () => {
+    expect(avatarLetters('Arjun Mehta')).toBe('AM');
+    expect(avatarLetters('Priya Ravi Kumar')).toBe('PK');
+    expect(avatarLetters('am')).toBe('AM');
+    expect(avatarLetters('Gautam')).toBe('GA');
+    expect(avatarLetters(null)).toBe('');
+    const v = read('views/TasksView.tsx');
+    expect(v).not.toMatch(/className="avatar"[^>]*>\{t\.assignee\}/);
+    expect(v).toMatch(/c\.id === col\.id \? `Status: \$\{c\.label\}` : `Move to \$\{c\.label\}`/);
+  });
+  it('walk 12: a draft is never titled by a bracketed gap', () => {
+    expect(shownName({ name: '[advocate name to be provided]', type: 'Legal notice', case: 'ABC v. XYZ' })).toBe('Legal notice · ABC v. XYZ');
+    expect(shownName({ name: '[x]', type: 'Draft', case: '' })).toBe('Draft');
+    expect(shownName({ name: '[x]', type: '', case: '' })).toBe('Untitled draft');
+    const doc = { name: 'Bail', type: 'Draft', case: 'ABC' };
+    expect(withShownName(doc)).toBe(doc);
+    const hooks = read('hooks/useDocuments.ts');
+    expect(hooks).toMatch(/select: \(r\) => r\.items\.map\(withShownName\)/);
+    expect(hooks).toMatch(/select: withShownName,/);
+    expect(hooks).toMatch(/items: r\.items\.map\(withShownName\)/);
+    expect(shownName({ name: 'Bail application', type: 'Draft', case: 'ABC' })).toBe('Bail application');
+    const svc = readFileSync(resolve(__dirname, '../../../../api/src/services/drafts.service.ts'), 'utf8');
+    expect(svc).toMatch(/find\(\(l\) => l\.trim\(\) && !isOnlyGap\(l\)\)/);
+  });
+  it('walk 12: the Next 7 days tile matches the list it opens and says how many are today', () => {
+    const v = read('views/CasesListView.tsx');
+    expect(v).toMatch(/label: 'Next 7 days', value: stats\.week\.length,/);
+    expect(v).toMatch(/`Incl\. \$\{stats\.todayCount\} in court today`/);
+  });
+  it('walk 12: New matter and Edit both say COURT', () => {
+    expect(read('components/NewCaseModal.tsx')).toMatch(/<Field label="COURT" hint=/);
+    expect(read('components/NewCaseModal.tsx')).not.toMatch(/COURT LEVEL/);
+  });
+  it('walk 12: no regex lookbehind in app code (iOS 15.0-16.3 WebKit cannot parse it)', () => {
+    const root = resolve(__dirname, '../..');
+    const bad: string[] = [];
+    const walk = (dir: string) => {
+      for (const f of readdirSync(dir)) {
+        const full = resolve(dir, f);
+        if (statSync(full).isDirectory()) { if (f !== '__tests__' && f !== 'node_modules') walk(full); continue; }
+        if (!/\.(ts|tsx)$/.test(f)) continue;
+        if (/\(\?<[=!]/.test(readFileSync(full, 'utf8'))) bad.push(full);
+      }
+    };
+    walk(root);
+    expect(bad).toEqual([]);
+  });
+  it('walk 12: the printed fee report cites the Act the same way', () => {
+    expect(citationText('', 'state schedule')).toBe('state schedule');
+    expect(read('views/CalculatorsView.tsx')).toMatch(/escapeReportHtml\(citationText\(verification\.source, 'state schedule'\)\)/);
+  });
+  it('walk 12: credits read 188½ everywhere', () => {
+    expect(creditAmount(188.5)).toBe('188½');
+    expect(creditAmount(0.5)).toBe('½');
+    expect(creditAmount(200)).toBe('200');
+    expect(read('components/shell/MorePage.tsx')).toMatch(/`\$\{creditAmount\(credits\.data\.balance\)\} left`/);
+    expect(read('components/shell/Sidebar.tsx')).toMatch(/`\$\{creditAmount\(credits\.data\.balance\)\} left`/);
+  });
+  it('walk 12: one way of writing "35 min ago"', () => {
+    for (const f of ['components/CaseNotesPanel.tsx', 'views/TitleReportsView.tsx']) {
+      const v = read(f);
+      expect(v).toMatch(/return timeAgo\(iso\);/);
+      expect(v).not.toMatch(/m ago`/);
+    }
+  });
+  it('walk 12: small wording and layout polish', () => {
+    expect(read('views/CalendarView.tsx')).toMatch(/`\$\{upcoming\.length\} ahead this month`/);
+    expect(read('components/NeedsFeature.tsx')).toMatch(/description=\{NO_ACCESS_COPY\}/);
+    expect(read('components/case/CaseTabs.tsx')).toMatch(/Due \{fmtDay\(t\.due\)\} · \{t\.assigneeName \?\? t\.assignee\}/);
+    expect(read('styles/ios-screens.css')).toMatch(/html\.ios-app\[data-ui='chambers'\] \.cm-filters \{\s*flex-wrap: nowrap;\s*overflow-x: auto;/);
+    expect(read('views/ClausesView.tsx')).toMatch(/clauses\.length === 0 \? ' is-empty-bank' : ''/);
+    expect(read('styles/chambers/ai.css')).toMatch(/\.ai-clauses-grid\.is-empty-bank \.ai-clauses-rail \{ display: none; \}/);
+    const calc = read('views/CalculatorsView.tsx');
+    expect(calc).toMatch(/value > 0 && <span className="tabular">₹\{formatINR\(value\)\} · <\/span>/);
+    expect(calc).toMatch(/consideration > 0 && <span className="tabular">₹\{formatINR\(consideration\)\} · <\/span>/);
   });
 });

@@ -125,7 +125,8 @@ export function ClausesView() {
         />
       )}
 
-      <div className="ai-clauses-grid">
+      {/* An empty bank shows no row of zero chips on a phone (walk 12). */}
+      <div className={`ai-clauses-grid${!isLoading && !isError && clauses.length === 0 ? ' is-empty-bank' : ''}`}>
         <aside className="ai-clauses-rail" aria-label="Clause categories">
           <div className="ai-eyebrow ai-clauses-rail-head">Categories</div>
           <div className="ai-clauses-cats" role="list">

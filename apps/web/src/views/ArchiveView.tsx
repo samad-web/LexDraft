@@ -54,9 +54,9 @@ export function ArchiveView() {
       {(isLoading || isError || archive.length > 0 || filter !== 'all' || query !== '') && (
       <div className="fm-toolbar">
         <div className="fm-chips" role="group" aria-label="Filter by outcome">
-          <FilterChip label="All"        active={filter === 'all'} count={counts.all}        onClick={() => setFilter('all')} />
+          <FilterChip label="All"        active={filter === 'all'} count={isLoading || isError ? undefined : counts.all}        onClick={() => setFilter('all')} />
           {OUTCOMES.map((o) => (
-            <FilterChip key={o} label={o} active={filter === o} count={counts[o]} onClick={() => setFilter(o)} />
+            <FilterChip key={o} label={o} active={filter === o} count={isLoading || isError ? undefined : counts[o]} onClick={() => setFilter(o)} />
           ))}
         </div>
         <span className="spacer" />
@@ -158,11 +158,12 @@ function formatClosed(iso: string): string {
   return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
 }
 
-function FilterChip({ label, count, active, onClick }: { label: string; count: number; active: boolean; onClick: () => void }) {
+function FilterChip({ label, count, active, onClick }: { label: string; count: number | undefined; active: boolean; onClick: () => void }) {
   return (
     <button type="button" className={`chip ${active ? 'active' : ''}`} onClick={onClick} aria-pressed={active}>
       {label}
-      <span className="fm-count">{count}</span>
+      {/* No "0" while loading (it flashed before the list arrived). */}
+      {count !== undefined && <span className="fm-count">{count}</span>}
     </button>
   );
 }
