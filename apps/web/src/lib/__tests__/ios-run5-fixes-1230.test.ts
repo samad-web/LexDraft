@@ -339,4 +339,10 @@ describe('iPhone walk 6 fixes (2026-12-30)', () => {
     expect(v).toMatch(/const register = usePhysicalDocuments\(\);/);
     expect(v).toMatch(/items\.length === 1 \? 'document' : 'documents'/);
   });
+  it('walk 11: Filings buttons look like buttons and use the plus icon', () => {
+    const v = read('components/efiling/FilingsList.tsx');
+    expect(v).toMatch(/<Icon name="plus" size=\{12\} \/> New filing/);
+    expect(v).not.toMatch(/>\+ New filing</);
+    expect(v).not.toMatch(/btn btn-ghost btn-sm" disabled=\{run\.isPending\}/);
+  });
 });

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Icon } from '@lexdraft/ui';
 import { useCases } from '@/hooks/useCases';
 import { useCreateEfiling, useEfilingFilings, useRunEfilingTracking, type FilingKind } from '@/hooks/useEfiling';
 import { KIND_LABEL, STATUS_LABEL, STATUS_TONE, TRACKING_LABEL, errMsg, formatDateTime } from './format';
@@ -30,14 +31,14 @@ export function FilingsList({ caseId, onOpen, initialNewCaseId }: {
           and connects the matter as soon as the court registers it. You get a notification after every check.
         </p>
         <div className="row" style={{ gap: 8 }}>
-          <button type="button" className="btn btn-ghost btn-sm" disabled={run.isPending}
+          <button type="button" className="btn btn-sm" disabled={run.isPending}
             onClick={() => run.mutate(undefined, {
               onSuccess: () => setRunMessage('eCourts check queued. Results arrive as a notification.'),
               onError: (err) => setRunMessage(errMsg(err, 'Could not start the check')),
             })}>
             Check eCourts now
           </button>
-          <button type="button" className="btn btn-primary btn-sm" onClick={() => setCreating(true)}>+ New filing</button>
+          <button type="button" className="btn btn-primary btn-sm" onClick={() => setCreating(true)}><Icon name="plus" size={12} /> New filing</button>
         </div>
       </div>
       {runMessage ? <p className="body-sm muted">{runMessage}</p> : null}
