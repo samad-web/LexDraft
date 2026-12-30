@@ -56,7 +56,7 @@ export function LetterheadPicker({
         <option value="__default__">
           {data?.effectiveDefault
             ? `Default - ${data.effectiveDefault.name}`
-            : 'Default (none configured)'}
+            : 'Default (none yet)'}
         </option>
         <option value="__none__">No letterhead</option>
         {items.length > 0 && (

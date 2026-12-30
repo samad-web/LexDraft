@@ -552,8 +552,8 @@ function BriefPanel({
       <div className="matter-intel-empty">
         <div className="heading-md" style={{ marginBottom: 8 }}>No brief yet</div>
         <p className="body-sm muted" style={{ marginBottom: 20, maxWidth: 460 }}>
-          Generate a synthesised brief across the {documentCount > 0 ? `${documentCount} ingested ` : ''}
-          document{documentCount === 1 ? '' : 's'} in this matter: posture, key facts, disputed issues,
+          Get a case brief from the {documentCount > 0 ? `${documentCount} added ` : ''}
+          document{documentCount === 1 ? '' : 's'} in this matter: where the case stands, key facts, disputed issues,
           chronology, and open questions.
         </p>
         <button
@@ -568,7 +568,7 @@ function BriefPanel({
         </button>
         {documentCount === 0 && (
           <p className="body-xs muted" style={{ marginTop: 8 }}>
-            Ingest at least one document to enable brief generation.
+            Add at least one document to get a case brief.
           </p>
         )}
       </div>
@@ -665,7 +665,7 @@ function BriefPanel({
         }
       >
         <p className="body-sm">
-          The current brief will be archived and a new one synthesised from
+          The current brief will be archived and a new one written from
           the current document summaries. This may take 10–30 seconds.
         </p>
       </Modal>
@@ -1076,7 +1076,7 @@ function ChatStream({
         {messages.length === 0 && !optimisticUser && !streaming && (
           <div className="muted body-sm" style={{ padding: 16 }}>
             {documentCount === 0
-              ? 'Ingest at least one document to enable grounded chat.'
+              ? 'Add at least one document to ask questions about this matter.'
               : 'Ask a question about this matter. Answers cite the source documents.'}
           </div>
         )}

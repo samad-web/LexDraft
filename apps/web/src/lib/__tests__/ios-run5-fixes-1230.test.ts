@@ -96,4 +96,12 @@ describe('iPhone walk 6 fixes (2026-12-30)', () => {
     expect(read('views/CaseDetailView.tsx')).toMatch(/label: 'Delete case',\s*icon: 'trash' as const,\s*danger: true,/);
     expect(read('styles/globals.css')).toMatch(/\.more-menu-item\.is-danger \{ color: var\(--danger\); \}/);
   });
+  it('/app/members without admin.users (its list API): the calm page', () => {
+    expect(read('App.tsx')).toMatch(/path="\/app\/members"\s+element=\{<NeedsFeature feature="admin\.users" title="Members"><MembersView \/><\/NeedsFeature>\}/);
+  });
+  it('plain words in the case AI tab and a letterhead option that fits a phone', () => {
+    const m = read('components/matter-intel/MatterIntelPanel.tsx');
+    expect(m).not.toMatch(/Ingest at least|grounded chat|synthesised/);
+    expect(read('components/letterhead/LetterheadPicker.tsx')).toMatch(/'Default \(none yet\)'/);
+  });
 });
