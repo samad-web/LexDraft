@@ -267,8 +267,20 @@ describe('iPhone walk 6 fixes (2026-12-30)', () => {
     expect(stateOfCourt(null)).toBeUndefined();
     expect(stateFromCourts(['Madras High Court', 'Bombay High Court', 'City Civil Court, Chennai', 'Family Court'])).toBe('Tamil Nadu');
     expect(stateFromCourts(['Family Court'])).toBeUndefined();
+    // A state named outright beats a city word; multi-state courts say nothing.
+    expect(stateOfCourt('District Court, Bilaspur, Himachal Pradesh')).toBe('Himachal Pradesh');
+    expect(stateOfCourt('Civil Court, Aurangabad, Bihar')).toBe('Bihar');
+    expect(stateOfCourt('Devbhumi Dwarka District Court, Gujarat')).toBe('Gujarat');
+    expect(stateOfCourt('Kota, Chhattisgarh')).toBe('Chhattisgarh');
+    expect(stateOfCourt('High Court of Bombay at Goa')).toBe('Goa');
+    expect(stateOfCourt('Andhra Pradesh High Court, Hyderabad')).toBe('Andhra Pradesh');
+    expect(stateOfCourt('Supreme Court of India, New Delhi')).toBeUndefined();
+    expect(stateOfCourt('Punjab and Haryana High Court')).toBeUndefined();
+    expect(stateOfCourt('Gauhati High Court, Kohima Bench')).toBeUndefined();
+    expect(stateOfCourt('National Consumer Disputes Redressal Commission, New Delhi')).toBeUndefined();
+    expect(stateOfCourt('Delhi High Court')).toBe('Delhi');
     const v = read('views/CalculatorsView.tsx');
-    expect(v).toMatch(/const cases = useCases\(undefined, \{ enabled: !profileState \}\);/);
+    expect(v).toMatch(/const cases = useCases\(undefined, \{ enabled: profile\.isSuccess && !fromProfile \}\);/);
     expect(v).toMatch(/\?\? matchStateCode\(states, stateFromCourts\(\(cases\.data \?\? \[\]\)\.map\(\(c\) => c\.court\)\)\)/);
   });
   it('walk 11: sheet footer covers the real bottom inset; plain labels', () => {
@@ -277,7 +289,7 @@ describe('iPhone walk 6 fixes (2026-12-30)', () => {
     expect(read('components/EditCaseModal.tsx')).not.toMatch(/COURT LEVEL|court level/);
     const cd = read('views/ClientDetailView.tsx');
     expect(cd).not.toMatch(/Linked by client name|Last contact: none yet/);
-    expect(cd).toMatch(/note=\{nextHearing \? 'Across their cases' : 'None posted yet'\}/);
+    expect(cd).toMatch(/note=\{nextHearing \? 'Soonest of their cases' : 'None upcoming'\}/);
     expect(read('styles/ios-app.css')).toMatch(/html\.ios-app \.ct-cal-nav \.ct-cal-export \{ display: none; \}/);
   });
   it('walk 11: the credits label never starts a line with the reset date dot', async () => {

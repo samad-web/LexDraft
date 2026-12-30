@@ -276,7 +276,7 @@ export function CaseDetailView() {
   // The next date already posted as a hearing is no default for a new one
   // (it invited a duplicate, walk 11); an eCourts date with no hearing yet is.
   const nextIsPosted = (timeline.data ?? []).some(
-    (e) => e.kind === 'hearing' && (e.hearingDate ?? e.at.slice(0, 10)) === data?.next,
+    (e) => e.kind === 'hearing' && !!c.next && e.hearingDate === c.next,
   );
   const openTasks = caseTasks.filter((t) => t.column !== 'done').length;
   const ecourtsCourt = c.ecourtsCourtTier ?? 'DC';

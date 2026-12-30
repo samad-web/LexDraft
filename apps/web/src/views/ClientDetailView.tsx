@@ -193,7 +193,7 @@ export function ClientDetailView(): JSX.Element {
           <Fact
             label="Next hearing"
             value={nextHearing ? formatDay(nextHearing) : '—'}
-            note={nextHearing ? 'Across their cases' : 'None posted yet'}
+            note={nextHearing ? 'Soonest of their cases' : 'None upcoming'}
             text
           />
         </div>

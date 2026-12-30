@@ -557,8 +557,10 @@ export function matchStateCode(states: Pick<StateRef, 'stateCode' | 'stateName'>
 function useStateChoice(states: StateRef[]): [string, (code: string) => void] {
   const profile = useOnboardingProfile();
   const profileState = profile.data?.state;
-  const cases = useCases(undefined, { enabled: !profileState });
-  const home = matchStateCode(states, profileState)
+  const fromProfile = matchStateCode(states, profileState);
+  // Only once the profile is known to have no usable state.
+  const cases = useCases(undefined, { enabled: profile.isSuccess && !fromProfile });
+  const home = fromProfile
     ?? matchStateCode(states, stateFromCourts((cases.data ?? []).map((c) => c.court)));
   const [picked, setPicked] = useState<string | null>(null);
   return [picked ?? home ?? states[0]?.stateCode ?? 'MH', setPicked];
