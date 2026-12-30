@@ -728,10 +728,10 @@ function PrivacyPanel() {
         </div>
       </SettingsRow>
 
-      {/* WhatsApp set-up tips (nurture v2): consent 'whatsapp_updates' v1 ---- */}
+      {/* WhatsApp tips and updates (nurture v2): consent 'whatsapp_updates' v2 ---- */}
       <SettingsRow
         eyebrow="WhatsApp"
-        title="WhatsApp set-up tips"
+        title="WhatsApp tips and updates"
         description="Your choice is saved in the consent history below. You can change it here at any time."
       >
         <WhatsAppTipsSetting />

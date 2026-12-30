@@ -1,6 +1,6 @@
 /** Nurture v2 (2026-12-29): WhatsApp set-up tips consent. Settings switch
  *  reads GET /me/dpdp/consents, writes POST /me/dpdp/consent
- *  {consentType:'whatsapp_updates', consentVersion:'v1', granted}; optimistic
+ *  {consentType:'whatsapp_updates', consentVersion:'v2', granted}; optimistic
  *  with rollback + toast. API mocked. */
 import { renderToStaticMarkup } from 'react-dom/server';
 import { MutationObserver, QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -67,14 +67,14 @@ describe('whatsAppTipsMutationOptions', () => {
     await run(true);
     expect(apiMock.post).toHaveBeenCalledWith('/me/dpdp/consent', {
       consentType: 'whatsapp_updates',
-      consentVersion: 'v1',
+      consentVersion: 'v2',
       granted: true,
     });
     apiMock.post.mockResolvedValue(rec({ granted: false }));
     await run(false);
     expect(apiMock.post).toHaveBeenLastCalledWith('/me/dpdp/consent', {
       consentType: 'whatsapp_updates',
-      consentVersion: 'v1',
+      consentVersion: 'v2',
       granted: false,
     });
   });
@@ -143,7 +143,7 @@ describe('Settings switch (WhatsAppTipsSetting)', () => {
     const html = render([terms]);
     expect(html).toContain(WHATSAPP_TIPS_TEXT);
     expect(WHATSAPP_TIPS_TEXT).toBe(
-      'Send me DifAi set-up tips and occasional product updates on WhatsApp at my number. I can reply STOP at any time.',
+      'Send me DifAi set-up tips, short practice tips and occasional news about DifAi features and plans on WhatsApp at my number (at most 1 a day and 3 a week). I can reply STOP at any time.',
     );
     expect(html).toMatch(/role="switch" aria-checked="false"/);
     expect(html).toContain('WhatsApp tips are off');

@@ -3,7 +3,7 @@
  *
  * The choice lives in the DPDP consent ledger: read from
  * `GET /me/dpdp/consents` (newest first) and written with
- * `POST /me/dpdp/consent {consentType:'whatsapp_updates', consentVersion:'v1', granted}`.
+ * `POST /me/dpdp/consent {consentType:'whatsapp_updates', consentVersion:'v2' (v1 until 2026-12-30: the narrower "set-up tips" text), granted}`.
  * The api copies the latest choice onto the sales lead (crm_leads.whatsapp_consent_at).
  *
  * Used by the Settings switch (Privacy & Data) and the one-tap card on the
@@ -17,10 +17,10 @@ import { useUIStore, type ToastModel } from '@/store/ui';
 import { CONSENTS_KEY, fetchConsents, type ConsentRecord } from '@/hooks/useDpdp';
 
 export const WHATSAPP_CONSENT_TYPE = 'whatsapp_updates';
-export const WHATSAPP_CONSENT_VERSION = 'v1';
+export const WHATSAPP_CONSENT_VERSION = 'v2';
 /** Shown next to the switch; the consent the user gives is to exactly this text. */
 export const WHATSAPP_TIPS_TEXT =
-  'Send me DifAi set-up tips and occasional product updates on WhatsApp at my number. I can reply STOP at any time.';
+  'Send me DifAi set-up tips, short practice tips and occasional news about DifAi features and plans on WhatsApp at my number (at most 1 a day and 3 a week). I can reply STOP at any time.';
 
 export const WHATSAPP_TIPS_TOAST = {
   on: 'WhatsApp tips are on. Reply STOP at any time to stop them.',

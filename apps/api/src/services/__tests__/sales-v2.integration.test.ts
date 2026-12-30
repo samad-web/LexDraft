@@ -187,12 +187,17 @@ describe('consent gate', () => {
     expect((await outMsgs(l.id)).map((m) => [m.body, m.category])).toEqual([['Hi Priya, a DifAi tip for Tamil courts.', 'MARKETING']]);
   });
 
-  it('a person sending by hand is not gated by consent', async () => {
+  it('a person sending by hand may write free text, but a MARKETING template needs consent there too', async () => {
     const f = await seedFirm('Manual firm', 'Solo');
     const u = await seedUser(f.id, { isSuperadmin: true, role: 'Managing Partner' });
     const l = await lead();
-    expect((await sendManual(l.id, { templateKey: 'mkt_tip' }, u.id)).status).toBe('SIMULATED');
+    await expect(sendManual(l.id, { templateKey: 'mkt_tip' }, u.id)).rejects.toMatchObject({ code: 'no_whatsapp_consent' });
+    expect((await sendManual(l.id, { text: 'Hello, how can we help?' }, u.id)).status).toBe('SIMULATED');
     await expect(sendToLead((await findLead(l.id))!, { templateKey: 'mkt_tip', automated: true })).rejects.toBeInstanceOf(SkipError);
+    const ok = await lead({ whatsapp_consent_at: new Date() });
+    expect((await sendManual(ok.id, { templateKey: 'mkt_tip' }, u.id)).status).toBe('SIMULATED');
+    const stopped = await lead({ whatsapp_consent_at: new Date(), marketing_opt_out_at: new Date() });
+    await expect(sendManual(stopped.id, { templateKey: 'mkt_tip' }, u.id)).rejects.toMatchObject({ code: 'marketing_opt_out' });
   });
 
   it('outside the 24-hour window a template Meta has not approved is skipped', async () => {

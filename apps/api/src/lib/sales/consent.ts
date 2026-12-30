@@ -5,7 +5,7 @@
  *    (crm_leads.whatsapp_consent_at), no "Stop promotions"
  *    (marketing_opt_out_at) and no STOP ALL (message_opt_in false).
  *  - UTILITY (their own demo, order or account) needs only message_opt_in.
- *  - Only automated sends are gated: a person writing from the lead page decides.
+ *  - A person on the lead page may write free text or send UTILITY; a MARKETING template needs consent there too.
  */
 import type { SalesTemplateCategory } from '@lexdraft/types';
 

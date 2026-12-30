@@ -48,7 +48,7 @@ function WhatsAppTipsCardBody() {
       aria-labelledby="wa-tips-title"
       style={{ marginTop: 18, padding: '14px 16px', border: '1px solid var(--border-default)', borderRadius: 'var(--radius-md)', maxWidth: 680 }}
     >
-      <h2 id="wa-tips-title" style={{ fontSize: 16, fontWeight: 600, margin: 0 }}>Get set-up tips on WhatsApp?</h2>
+      <h2 id="wa-tips-title" style={{ fontSize: 16, fontWeight: 600, margin: 0 }}>Get tips and updates on WhatsApp?</h2>
       <p className="body-sm" style={{ margin: '6px 0 12px', color: 'var(--text-secondary)', lineHeight: 1.5 }}>{WHATSAPP_TIPS_TEXT}</p>
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
         <button type="button" className="btn btn-primary btn-sm" disabled={save.isPending} onClick={() => save.mutate(true)}>

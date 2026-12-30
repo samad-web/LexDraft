@@ -64,7 +64,7 @@ describe('WhatsAppTipsCard', () => {
   it('flag on: shows the question, the consent text and both buttons', () => {
     flags.WHATSAPP_TIPS_CARD_ENABLED = true;
     const html = render();
-    expect(html).toContain('Get set-up tips on WhatsApp?');
+    expect(html).toContain('Get tips and updates on WhatsApp?');
     expect(html).toContain(WHATSAPP_TIPS_TEXT);
     expect(html).toMatch(/<button[^>]*>Yes, send tips<\/button>/);
     expect(html).toMatch(/<button[^>]*>No thanks<\/button>/);
@@ -115,6 +115,6 @@ describe('placement', () => {
     const s = src('views/SettingsView.tsx');
     const privacy = s.indexOf('function PrivacyPanel()');
     expect(s.indexOf('<WhatsAppTipsSetting />')).toBeGreaterThan(privacy);
-    expect(s).toContain('title="WhatsApp set-up tips"');
+    expect(s).toContain('title="WhatsApp tips and updates"');
   });
 });

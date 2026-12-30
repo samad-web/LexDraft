@@ -173,7 +173,9 @@ export async function sendToLead(lead: LeadRow, input: SendInput): Promise<{ mes
   }
   // Text written in a step is a session message (inside the 24-hour window): not a template category.
   const category = tpl ? templateCategory(tpl) : null;
-  if (input.automated) {
+  // MARKETING needs the lead's yes, whoever sends it (the Privacy Policy promises no promotional messages without it).
+  // A person may still write free text or send a UTILITY template from the lead page.
+  if (!input.ignoreOptOut) {
     const blocked = consentBlock(lead, category);
     if (blocked) throw new SkipError(blocked);
   }
@@ -306,7 +308,7 @@ export async function withLeadLock<T>(leadId: string, what: string, fn: (tx: Ret
   }) as Promise<T>;
 }
 
-export const CONSENT_QUESTION = 'One quick question: may DifAi send you a few set-up tips and an occasional update on this number? You can reply STOP at any time.';
+export const CONSENT_QUESTION = 'One quick question: may DifAi send you set-up tips, short practice tips and occasional news about DifAi features and plans on this number? At most 1 a day and 3 a week. You can reply STOP at any time.';
 const ASKED_TITLE = 'Asked for WhatsApp tips consent';
 
 /**
