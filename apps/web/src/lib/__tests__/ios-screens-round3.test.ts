@@ -43,7 +43,7 @@ describe('Plan & billing in the app', () => {
   });
   it('credit line adds up on its face', () => {
     const d = { balance: 190, allowance: 150, usedThisCycle: 10, topup: 50, resetsAt: null };
-    expect(creditMeterLabel(d)).toBe('190 credits left (140 of this month’s 150 + 50 extra)');
+    expect(creditMeterLabel(d)).toBe('190 credits left (140 of 150 this month + 50 extra)');
     expect(creditMeterLabel({ ...d, balance: 140, topup: 0 })).toBe('140 credits left · 10 of 150 used this month');
     expect(creditMeterLabel(d, true)).toBe('190 credits left · 10 used this month');
   });
