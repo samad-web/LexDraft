@@ -12,7 +12,7 @@ vi.mock('@capacitor/core', async (orig) => {
 
 import type { User } from '@lexdraft/types';
 import { useAuthStore } from '@/store/auth';
-import { sendHeartbeat, trackEvent, trackPageView, trackingOff } from '../track';
+import { scrubPath, sendHeartbeat, trackEvent, trackPageView, trackingOff } from '../track';
 
 const mapStorage = () => {
   const m = new Map<string, string>();
@@ -162,5 +162,16 @@ describe('heartbeat', () => {
     trackPageView('/admin');
     sendHeartbeat();
     expect(fetches).toHaveLength(0);
+  });
+});
+
+describe('link tokens never reach page-view records', () => {
+  it('replaces the token in co-counsel, invite and e-sign links', () => {
+    expect(scrubPath('/co-counsel/accept/AbC-123_xyz')).toBe('/co-counsel/accept/:token');
+    expect(scrubPath('/invite/tok123')).toBe('/invite/:token');
+    expect(scrubPath('/sign/tok123')).toBe('/sign/:token');
+  });
+  it('leaves other pages alone', () => {
+    for (const p of ['/', '/app/co-counsel', '/app/co-counsel/c1', '/app/cases/c1', '/signup', '/auth', '/s']) expect(scrubPath(p)).toBe(p);
   });
 });

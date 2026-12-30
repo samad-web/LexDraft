@@ -54,7 +54,7 @@ The ask was to make the feature "encrypted". Encryption at rest does not stop a 
 - Revoke while guest has the page open → next fetch 404 → "Access to this matter was removed".
 - Guest re-handed a revoked case → `on conflict` reactivates the grant (already coded).
 - Concurrent double-accept of one link → invitation status check inside the transaction (`for update`) so only one wins.
-- Firm A deletes the case → cascades remove grant (existing FK).
+- Firm A deletes the case → hidden from the guest at once (every guest read, the link and the matter chat check `cases.deleted_at is null`); the FK cascade removes the grant at the 30-day purge. (Before 2026-12-30 the guest kept it for those 30 days.)
 
 ## Acceptance criteria
 1. A guest calling firm A's cases, clients, documents (list + download), hearings, notes, drafts endpoints for any case — including the handed one — gets empty/404. Only `/co-counsel/guest-cases/:id` returns data.
@@ -72,3 +72,18 @@ The ask was to make the feature "encrypted". Encryption at rest does not stop a 
 - D2 Link bound to recipient's WhatsApp number.
 - D3 Guest sees matter chat from grant date only.
 - D4 Unused email / cross-firm-user API paths deleted; any outside advocate (new or existing) is reached by the phone-bound link.
+
+## Security review 2026-12-30 (owner: "the link should be openable only one time ... the case documents are the real thing")
+Checked and holding: one link = one claim (invitation row locked, status pending → accepted in one transaction; reuse, a second device or anyone else gets 409); only the WhatsApp number the link was made for can claim it (OTP-proved; users can't change their phone after sign-up); token 24 random bytes, 7 days; no path to document file bytes for a guest (all download/presign/share routes are firm-scoped); guests can't pass a matter on.
+Fixed:
+- Cancel now kills the link itself (invitations row cancelled too; claimInvite also locks the request and needs it pending). Before, a cancelled link could still be claimed by its recipient for 7 days.
+- Deleted case: gone for the guest at once (see Edge cases); a link to a deleted case can't be opened or claimed.
+- Uploaded case notes (whose body is the full file text) are not shown to guests; documents stay name-only. Labels now say "Shared" means the firm and any co-counsel on the matter.
+- Member-invite token routes (/invitations) only handle kind = 'firm_member', so a co-counsel token can't be looked up or "joined" there, and co-counsel links no longer show in the firm's member-invite list.
+- Page-view tracking replaces link tokens with :token.
+Round 2 (review of the fixes):
+- Cancel and accept at the same moment: cancel now locks the invitation before the request (same order as accept), cancels only a pending request, and a losing cancel gets 409. Before, a cancel could overwrite an accepted handover so the firm saw "Cancelled" while the guest kept access and revoke was refused.
+- Every refusal (used, cancelled, expired request, deleted case) happens before a new advocate's account is created; the public preview refuses a link whose request isn't pending (covers links cancelled before the fix; production had 0 such links on 2026-12-30).
+- Expired co-counsel links are marked expired with the firm's handover list, and pending co-counsel links no longer count as team seats (seat checks and plan change count kind = 'firm_member' only).
+- Matter-chat fan-out (live events, mention notifications) goes only to firm members and to guests with an active grant on a live case.
+Known, low: matter-chat reply previews can quote 140 chars of a pre-grant message; a message edited within 15 min before the grant is pushed live to the guest. The public link preview shows the reason text to whoever holds a live link.

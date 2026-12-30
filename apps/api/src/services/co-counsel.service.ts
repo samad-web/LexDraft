@@ -167,6 +167,11 @@ export const coCounselService = {
       where i.id = hr.invitation_id and hr.source_firm_id = ${firmId}::uuid
         and hr.status = 'pending' and i.expires_at < now()
     `;
+    await sql`
+      update invitations set status = 'expired'
+      where firm_id = ${firmId}::uuid and kind = 'co_counsel_handover'
+        and status = 'pending' and expires_at < now()
+    `;
     const rows = await sql<HandoverRow[]>`
       ${sql.unsafe(HANDOVER_SELECT)}
       where hr.source_firm_id = ${firmId}::uuid
@@ -288,10 +293,31 @@ export const coCounselService = {
       }
     }
 
-    await sql`
-      update handover_requests set status = 'cancelled', resolved_at = now()
-      where id = ${id}::uuid and source_firm_id = ${firmId}::uuid
-    `;
+    // The link itself dies too (security review 2026-12-30): before, only the
+    // request was marked cancelled and the recipient could still claim the
+    // still-pending invitation.
+    // Locks in the same order as claimInvite (invitation, then request), so a
+    // cancel and an accept at the same moment can't deadlock; whichever comes
+    // second sees the other's result. A cancel that loses gets a clean 409
+    // and never overwrites an accepted handover.
+    await sql.begin(async (tx) => {
+      await tx`
+        select id from invitations
+        where id = (select invitation_id from handover_requests where id = ${id}::uuid)
+        for update
+      `;
+      const done = await tx`
+        update handover_requests set status = 'cancelled', resolved_at = now()
+        where id = ${id}::uuid and source_firm_id = ${firmId}::uuid and status = 'pending'
+        returning id
+      `;
+      if (done.length === 0) throw new ConflictError('Only pending handover requests can be cancelled');
+      await tx`
+        update invitations set status = 'cancelled'
+        where id = (select invitation_id from handover_requests where id = ${id}::uuid)
+          and status = 'pending'
+      `;
+    });
     const [row] = await sql<HandoverRow[]>`${sql.unsafe(HANDOVER_SELECT)} where hr.id = ${id}::uuid`;
     return fromRow(row!);
   },
@@ -359,17 +385,19 @@ export const coCounselService = {
     `;
     const [row] = await sql<Array<{
       case_title: string; case_cnr: string; invited_name: string | null; firm_name: string;
-      message: string | null; status: string; expires_at: Date; phone: string | null;
+      message: string | null; status: string; expires_at: Date; phone: string | null; request_status: string | null;
     }>>`
-      select c.title as case_title, c.cnr as case_cnr, i.invited_name, i.firm_name, i.message, i.status, i.expires_at, i.phone
+      select c.title as case_title, c.cnr as case_cnr, i.invited_name, i.firm_name, i.message, i.status, i.expires_at, i.phone,
+             (select hr.status::text from handover_requests hr where hr.invitation_id = i.id limit 1) as request_status
       from invitations i
-      join cases c on c.id = i.case_id
+      join cases c on c.id = i.case_id and c.deleted_at is null
       where i.token = ${token} and i.kind = 'co_counsel_handover'
       limit 1
     `;
     if (!row) throw new NotFoundError('Invitation not found');
     if (row.status === 'expired') throw new ConflictError('This invitation has expired');
     if (row.status !== 'pending') throw new ConflictError(`This invitation is ${row.status}`);
+    if (row.request_status && row.request_status !== 'pending') throw new ConflictError('This invitation is no longer valid');
     return {
       caseTitle: row.case_title,
       caseCnr: row.case_cnr,
@@ -444,7 +472,7 @@ export const coCounselService = {
       select c.title, c.cnr, c.court, c.stage, c.status, c.next_hearing,
              g.granting_firm_id, g.created_at
       from case_guest_grants g
-      join cases c on c.id = g.case_id
+      join cases c on c.id = g.case_id and c.deleted_at is null
       where g.case_id = ${caseId}::uuid and g.guest_user_id = ${userId}::uuid and g.status = 'active'
       limit 1
     `;
@@ -526,6 +554,9 @@ export const coCounselService = {
       from case_notes n
       left join users u on u.id = n.author_user_id
       where n.case_id = ${caseId}::uuid and n.visibility = 'shared'
+        -- An uploaded note's body is the full text of the file: documents
+        -- are shown to a guest by name only, so their text is too (2026-12-30).
+        and n.source <> 'uploaded'
       order by n.created_at desc
     `;
     return rows.map((r) => ({
@@ -555,7 +586,9 @@ export const coCounselService = {
     const sql = db();
     if (!sql) return [];
     const rows = await sql<Array<{ case_id: string }>>`
-      select case_id from case_guest_grants where guest_user_id = ${userId}::uuid and status = 'active'
+      select g.case_id from case_guest_grants g
+      join cases c on c.id = g.case_id and c.deleted_at is null
+      where g.guest_user_id = ${userId}::uuid and g.status = 'active'
     `;
     const views = await Promise.all(rows.map((r) => coCounselService.guestCaseView(userId, r.case_id)));
     return views;
@@ -579,12 +612,19 @@ interface InviteRow {
 }
 
 async function loadPendingInvite(sql: Sql, token: string): Promise<InviteRow> {
-  const [inv] = await sql<InviteRow[]>`
-    select id, case_id, firm_id, email, phone, status, expires_at from invitations
-    where token = ${token} and kind = 'co_counsel_handover' limit 1
+  const [inv] = await sql<Array<InviteRow & { case_live: boolean; request_status: string | null }>>`
+    select i.id, i.case_id, i.firm_id, i.email, i.phone, i.status, i.expires_at,
+           exists (select 1 from cases c where c.id = i.case_id and c.deleted_at is null) as case_live,
+           (select hr.status::text from handover_requests hr where hr.invitation_id = i.id limit 1) as request_status
+    from invitations i
+    where i.token = ${token} and i.kind = 'co_counsel_handover' limit 1
   `;
   if (!inv) throw new NotFoundError('Invitation not found');
   if (inv.status !== 'pending') throw new ConflictError(`This invitation is ${inv.status}`);
+  // Checked here too (not only in claimInvite) so a dead link is refused
+  // before a new advocate's account is created.
+  if (inv.request_status && inv.request_status !== 'pending') throw new ConflictError('This invitation is no longer valid');
+  if (!inv.case_live) throw new ConflictError('This matter is no longer available');
   if (inv.expires_at.getTime() < Date.now()) throw new ConflictError('This invitation has expired');
   if (!inv.case_id) throw new UnprocessableEntityError('Invitation has no linked case');
   return inv;
@@ -620,9 +660,15 @@ async function claimInvite(sql: Sql, invitationId: string, userId: string, newAc
       select case_id, firm_id, status from invitations where id = ${invitationId} for update
     `;
     if (!inv || inv.status !== 'pending') throw new ConflictError('This invitation has already been used');
-    const [req] = await tx<Array<{ id: string }>>`
-      select id from handover_requests where invitation_id = ${invitationId} limit 1
+    const [req] = await tx<Array<{ id: string; status: string }>>`
+      select id, status from handover_requests where invitation_id = ${invitationId} limit 1 for update
     `;
+    // A cancelled or expired request never comes back to life through its link.
+    if (req && req.status !== 'pending') throw new ConflictError('This invitation is no longer valid');
+    const [live] = await tx<Array<{ ok: boolean }>>`
+      select true as ok from cases where id = ${inv.case_id}::uuid and deleted_at is null limit 1
+    `;
+    if (!live) throw new ConflictError('This matter is no longer available');
     const [g] = await tx<GrantRow[]>`
       insert into case_guest_grants (case_id, guest_user_id, granting_firm_id, handover_request_id)
       values (${inv.case_id}::uuid, ${userId}::uuid, ${inv.firm_id}::uuid, ${req?.id ?? null})
@@ -680,8 +726,9 @@ async function endGuestAccess(sql: Sql, caseId: string, userId: string): Promise
  *  accidentally being more permissive than another. */
 async function assertGuestGrant(sql: NonNullable<ReturnType<typeof db>>, userId: string, caseId: string): Promise<boolean> {
   const [row] = await sql<Array<{ id: string }>>`
-    select id from case_guest_grants
-    where case_id = ${caseId}::uuid and guest_user_id = ${userId}::uuid and status = 'active'
+    select g.id from case_guest_grants g
+    join cases c on c.id = g.case_id and c.deleted_at is null
+    where g.case_id = ${caseId}::uuid and g.guest_user_id = ${userId}::uuid and g.status = 'active'
     limit 1
   `;
   return !!row;

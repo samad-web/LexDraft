@@ -106,7 +106,7 @@ export function SaveAsNoteModal({ open, onClose, title, text, defaultCaseId }: P
       </Field>
       <Field label="WHO CAN SEE IT" wide>
         <div role="radiogroup" aria-label="Who can see it" className="row" style={{ gap: 16 }}>
-          {([['shared', 'Shared with the team'], ['private', 'Only me']] as const).map(([v, label]) => (
+          {([['shared', 'Shared with the team and co-counsel'], ['private', 'Only me']] as const).map(([v, label]) => (
             <label key={v} className="row" style={{ gap: 6, alignItems: 'center', cursor: 'pointer' }}>
               <input type="radio" name="note-visibility" checked={visibility === v} onChange={() => setVisibility(v)} />
               {label}

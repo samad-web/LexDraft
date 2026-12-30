@@ -162,13 +162,13 @@ export async function assertSeatCapNotExceeded(firmId: string | null, role: stri
         where firm_id = ${firmId}::uuid and status = 'active'
           and (${ex}::uuid is null or id <> ${ex}::uuid))
        + (select count(*)::int from invitations
-          where firm_id = ${firmId}::uuid and status = 'pending'
+          where firm_id = ${firmId}::uuid and status = 'pending' and kind = 'firm_member'
             and (${skip}::text is null or id::text <> ${skip}::text))) as used,
       ((select count(*)::int from users
         where firm_id = ${firmId}::uuid and status = 'active' and role = any(${munshiRoles})
           and (${ex}::uuid is null or id <> ${ex}::uuid))
        + (select count(*)::int from invitations
-          where firm_id = ${firmId}::uuid and status = 'pending' and role = any(${munshiRoles})
+          where firm_id = ${firmId}::uuid and status = 'pending' and kind = 'firm_member' and role = any(${munshiRoles})
             and (${skip}::text is null or id::text <> ${skip}::text))) as munshi_used
     from firms f
     where f.id = ${firmId}::uuid
@@ -266,10 +266,10 @@ export const invitationsService = {
     if (!firmId) return [];
     const sql = db();
     if (sql) {
-      await sql`update invitations set status = 'expired' where status = 'pending' and expires_at < now() and firm_id = ${firmId}::uuid`;
+      await sql`update invitations set status = 'expired' where status = 'pending' and expires_at < now() and firm_id = ${firmId}::uuid and kind = 'firm_member'`;
       const rows = await sql<InvitationRow[]>`
         ${sql.unsafe(INVITATION_SELECT)}
-        where firm_id = ${firmId}::uuid
+        where firm_id = ${firmId}::uuid and kind = 'firm_member'
         order by created_at desc
       `;
       return rows.map(fromRow);
@@ -380,6 +380,7 @@ export const invitationsService = {
         where id = ${id}
           and status = 'pending'
           and firm_id = ${firmId}::uuid
+          and kind = 'firm_member'
         returning id
       `;
       return rows.length > 0;
@@ -405,6 +406,7 @@ export const invitationsService = {
         where id = ${id}
           and status = 'pending'
           and firm_id = ${firmId}::uuid
+          and kind = 'firm_member'
         returning id, firm_id, email, role, firm_name, invited_by_id, invited_by_name,
                   status, token, expires_at, accepted_at, message, created_at
       `;
@@ -429,11 +431,11 @@ export const invitationsService = {
     if (sql) {
       await sql`
         update invitations set status = 'expired'
-        where token = ${token} and status = 'pending' and expires_at < now()
+        where token = ${token} and status = 'pending' and expires_at < now() and kind = 'firm_member'
       `;
       const rows = await sql<InvitationRow[]>`
         ${sql.unsafe(INVITATION_SELECT)}
-        where token = ${token} limit 1
+        where token = ${token} and kind = 'firm_member' limit 1
       `;
       const row = rows[0];
       if (!row) throw Object.assign(new Error('Invitation not found'), { status: 404 });
@@ -470,7 +472,7 @@ export const invitationsService = {
     if (sql) {
       const rows = await sql<InvitationRow[]>`
         ${sql.unsafe(INVITATION_SELECT)}
-        where token = ${token} limit 1
+        where token = ${token} and kind = 'firm_member' limit 1
       `;
       const row = rows[0];
       if (!row) throw Object.assign(new Error('Invitation not found'), { status: 404 });
@@ -550,7 +552,7 @@ export const invitationsService = {
   async join(token: string, userId: string): Promise<void> {
     const sql = db();
     if (!sql) throw Object.assign(new Error('Database not configured'), { status: 503 });
-    const [row] = await sql<InvitationRow[]>`${sql.unsafe(INVITATION_SELECT)} where token = ${token} limit 1`;
+    const [row] = await sql<InvitationRow[]>`${sql.unsafe(INVITATION_SELECT)} where token = ${token} and kind = 'firm_member' limit 1`;
     if (!row) throw Object.assign(new Error('Invitation not found'), { status: 404 });
     const inv = fromRow(row);
     const firmId = row.firm_id;
