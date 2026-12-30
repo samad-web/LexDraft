@@ -247,5 +247,7 @@ describe('iPhone walk 6 fixes (2026-12-30)', () => {
     expect(compactNumbers(2, 9)).toEqual([1, 2, '…', 9]);
     expect(compactNumbers(8, 9)).toEqual([1, '…', 8, 9]);
     expect(compactNumbers(9, 9)).toEqual([1, '…', 9]);
+    expect(compactNumbers(5, 3)).toEqual([1, '…', 3]);
+    expect(compactNumbers(0, 3)).toEqual([1, '…', 3]);
   });
 });

@@ -119,6 +119,8 @@ export function collapseNumbers(current: number, total: number): Array<number | 
 /** First, current and last page, with "…" wherever pages are skipped. */
 export function compactNumbers(current: number, total: number): Array<number | '…'> {
   if (total <= 1) return [1];
+  // A caller's page can briefly outrun a shrinking total (Error log).
+  current = Math.min(Math.max(1, current), total);
   const out: Array<number | '…'> = [1];
   if (current > 2) out.push('…');
   if (current !== 1 && current !== total) out.push(current);
