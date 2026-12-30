@@ -910,7 +910,7 @@ describe('review round 5d', () => {
   it('"internal hidden" on a filtered list counts only the internal leads that match the filter', async () => {
     const read = async () => {
       const [all, due] = await Promise.all([listLeads({ pageSize: 200 }, admin.id), listLeads({ followUp: 'due', pageSize: 200 }, admin.id)]);
-      return { all: all.hiddenInternal, due: due.hiddenInternal, dueTotal: due.total };
+      return { all: all.hiddenInternal ?? 0, due: due.hiddenInternal ?? 0, dueTotal: due.total };
     };
     const before = await read();
     await lead({ stage: 'QUALIFIED', internal: true }); // no follow-up: not in the due list
