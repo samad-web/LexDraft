@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Icon, Skeleton } from '@lexdraft/ui';
 import type { FlowRunSummary, SalesCallOutcome, SalesLead, SalesLeadDetail, SalesLeadPatch, SalesMeta, SalesStage, SalesTask } from '@lexdraft/types';
@@ -71,6 +71,9 @@ function LeadBody({ detail, meta, onDeleted }: { detail: SalesLeadDetail; meta: 
   const confirm = useConfirm();
   const toast = useToasts();
   const [action, setAction] = useState<ActionKey | null>(null);
+  // An opened action (Log a call, …) can start below the fold on a phone: bring it into view.
+  const actionPanel = useRef<HTMLDivElement>(null);
+  useEffect(() => { if (action) revealPanel(actionPanel.current); }, [action]);
   const del = useSalesMutation(() => salesApi.deleteLead(lead.id), LEAD_VIEWS);
   const openTasks = detail.tasks.filter((t) => !t.done);
   const doneTasks = detail.tasks.filter((t) => t.done);
@@ -135,7 +138,7 @@ function LeadBody({ detail, meta, onDeleted }: { detail: SalesLeadDetail; meta: 
           ))}
         </div>
         {action && (
-          <div id="lead-action-panel" className="lead-action-panel">
+          <div id="lead-action-panel" ref={actionPanel} className="lead-action-panel">
             {action === 'send' && <SendPanel lead={lead} onDone={() => setAction(null)} />}
             {action === 'phone' && <PhonePanel lead={lead} onDone={() => setAction(null)} />}
             {action === 'call' && <CallPanel lead={lead} meta={meta} onDone={() => setAction(null)} />}
@@ -165,6 +168,13 @@ function LeadBody({ detail, meta, onDeleted }: { detail: SalesLeadDetail; meta: 
       </div>
     </>
   );
+}
+
+/** Scrolls an opened panel into view, smoothly unless the person asked for less motion. */
+export function revealPanel(el: HTMLElement | null) {
+  if (!el || typeof el.scrollIntoView !== 'function') return;
+  const reduce = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  el.scrollIntoView({ block: 'nearest', behavior: reduce ? 'auto' : 'smooth' });
 }
 
 /** "Internal / test lead" switch (admin accuracy, migration 0162): superadmins only, audited lead.internal. */
@@ -431,8 +441,10 @@ export function TaskItem({ task: t, assignee, leadLink = false }: { task: SalesT
   return (
     <li style={{ fontSize: 13, padding: '10px 0', borderBottom: '1px solid var(--border-subtle)', gap: 8 }} className="col">
       <div style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}>
-        <input type="checkbox" checked={t.done} style={{ width: 20, height: 20, marginTop: 1, flex: 'none' }} aria-label={`Done: ${t.title}`}
-          onChange={(e) => toggle.mutate({ id: t.id, done: e.target.checked }, { onError: onErr })} />
+        <label className="acc-check-hit">
+          <input type="checkbox" checked={t.done} style={{ width: 20, height: 20, marginTop: 1, flex: 'none' }} aria-label={`Done: ${t.title}`}
+            onChange={(e) => toggle.mutate({ id: t.id, done: e.target.checked }, { onError: onErr })} />
+        </label>
         <div style={{ flex: 1, minWidth: 0 }}>
           <div style={{ textDecoration: t.done ? 'line-through' : undefined, fontSize: 14 }}>
             {manual && <span className="badge" style={{ marginRight: 6 }}>Send by hand</span>}{t.title}

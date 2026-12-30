@@ -365,7 +365,7 @@ export function BillingView() {
                       <td>
                         <div>
                           <Link to={`/admin/firms/${e.firmId}`}>{e.firmName ?? e.userName ?? 'Firm'}</Link>
-                          {e.internal && <span className="badge badge-vermillion" style={{ marginLeft: 6, fontSize: 10 }} title="Internal / test account: not in the counts or totals">Internal</span>}
+                          {e.internal && <span className="badge badge-vermillion acc-badge-xs" style={{ marginLeft: 6, fontSize: 10 }} title="Internal / test account: not in the counts or totals">Internal</span>}
                           {e.userName && e.userName !== e.firmName && <div style={{ fontSize: 12 }}>{e.userName}</div>}
                           {e.byAdmin && <div className="muted" style={{ fontSize: 11 }}>{e.status === 'free' ? 'given' : 'recorded'} by {e.byAdmin}</div>}
                           <div className="muted" style={{ fontSize: 11 }}>

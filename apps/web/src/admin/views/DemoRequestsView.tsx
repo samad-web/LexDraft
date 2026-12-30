@@ -151,7 +151,7 @@ export function DemoRequestsView() {
                   <td className="acc-demo-who">
                     <div style={{ fontWeight: 600 }}>
                       {r.name}
-                      {r.internal && <span className="badge badge-vermillion" style={{ marginLeft: 6, fontSize: 10 }} title="Internal / test booking: left out of the dashboard numbers">Internal</span>}
+                      {r.internal && <span className="badge badge-vermillion acc-badge-xs" style={{ marginLeft: 6, fontSize: 10 }} title="Internal / test booking: left out of the dashboard numbers">Internal</span>}
                     </div>
                     {r.firmName && <div className="muted">{r.firmName}</div>}
                     {(r.city || r.practiceSize) && <div className="muted">{[r.city, r.practiceSize].filter(Boolean).join(' · ')}</div>}
