@@ -488,12 +488,21 @@ export async function syncAccountOwner(userId: string): Promise<void> {
     insert into crm_leads (name, phone, email, city, source, account_type, user_id, firm_id, value)
     values (${o.name}, ${o.phone}, ${o.email}, ${o.city}, 'SIGNUP', ${accountType}, ${o.user_id}::uuid, ${o.firm_id}::uuid, ${value})
     on conflict (phone) do update set
-      user_id = excluded.user_id, firm_id = excluded.firm_id,
+      -- A lead that belongs to another live account is not taken over (two accounts with
+      -- one phone number flipped the lead between them every backstop run).
+      user_id = case when crm_leads.user_id is null or crm_leads.user_id = excluded.user_id
+                       or not exists (select 1 from users x where x.id = crm_leads.user_id)
+                     then excluded.user_id else crm_leads.user_id end,
+      firm_id = case when crm_leads.user_id is null or crm_leads.user_id = excluded.user_id
+                       or not exists (select 1 from users x where x.id = crm_leads.user_id)
+                     then excluded.firm_id else crm_leads.firm_id end,
       email = coalesce(crm_leads.email, excluded.email), city = coalesce(crm_leads.city, excluded.city),
       account_type = coalesce(excluded.account_type, crm_leads.account_type),
       value = coalesce(excluded.value, crm_leads.value)
     returning *, (xmax = 0) as inserted`;
   if (!lead) return;
+  // The lead stayed with another account: nothing of it is this user's to change.
+  if (!lead.inserted && lead.user_id !== o.user_id) return;
   const linkedNow = lead.inserted || (!!before && before.user_id !== o.user_id);
   if (linkedNow) {
     // Fixed at sign-up: where they came from, and the WhatsApp choice they made (if any).

@@ -601,6 +601,21 @@ describe('where leads come from', () => {
     expect(await leadOf(o.phone)).toMatchObject({ stage: 'WON', deal_value: '1699.00' });
   });
 
+  it('two accounts with one phone number: the lead stays with the first, no flip, no repeated history', async () => {
+    const a = await owner();
+    const b = await owner({ phone: a.phone });
+    await syncAccountOwner(a.userId);
+    for (let i = 0; i < 3; i++) { await syncAccountOwner(b.userId); await syncAccountOwner(a.userId); }
+    const l = await leadOf(a.phone);
+    expect(l!.user_id).toBe(a.userId);
+    const [h] = await sql()<{ n: number }[]>`select count(*)::int as n from crm_activities where lead_id = ${l!.id}::uuid and title = 'Signed up on difai.in'`;
+    expect(h!.n).toBe(1);
+    // The first account is deleted: the second may take the lead over then.
+    await sql()`delete from users where id = ${a.userId}::uuid`;
+    await syncAccountOwner(b.userId);
+    expect((await leadOf(a.phone))!.user_id).toBe(b.userId);
+  });
+
   it('invited members, superadmins and demo firms are not leads', async () => {
     const o = await owner();
     const member = await seedUser(o.firmId, { role: 'Associate' });
