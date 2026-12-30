@@ -63,8 +63,17 @@ export const ACTIVITY_TRACKING_SINCE = '2026-12-29';
 export const activityTrackingNote = (): string =>
   `Activity tracking started ${fmtAdminDay(ACTIVITY_TRACKING_SINCE)}; earlier days use AI use only.`;
 
-/** Last active: a day-only record (an active day, no time) shows the day only, never "12:00 am". */
-export function fmtLastActive(at: string | null | undefined, dayOnly: boolean | null | undefined, empty = 'No activity recorded'): string {
+/** Last active unknown (review round 5): sign-ins are only tracked since ACTIVITY_TRACKING_SINCE, so for
+ *  an account made before then "never" would be wrong: "Not tracked before 29 Dec 2026". An account made
+ *  on or after that day with nothing recorded reads "No activity yet". */
+export function noActivityText(createdAt?: string | Date | null): string {
+  if (createdAt && istDayOf(createdAt) >= ACTIVITY_TRACKING_SINCE) return 'No activity yet';
+  return `Not tracked before ${fmtAdminDay(ACTIVITY_TRACKING_SINCE)}`;
+}
+
+/** Last active: a day-only record (an active day, no time) shows the day only, never "12:00 am".
+ *  Nothing recorded: `empty`, by default noActivityText() ("Not tracked before 29 Dec 2026"). */
+export function fmtLastActive(at: string | null | undefined, dayOnly: boolean | null | undefined, empty = noActivityText()): string {
   if (!at) return empty;
   return dayOnly ? fmtAdminDay(at, empty) : fmtAdminDateTime(at, empty);
 }

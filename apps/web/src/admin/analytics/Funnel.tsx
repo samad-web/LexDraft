@@ -65,6 +65,7 @@ export function Funnel({ steps, compare, rateKnown = true, trackedSignups, track
                 <div className="acc-funnel-track" aria-hidden><span style={{ width: `${pct}%` }} /></div>
                 <div className="acc-funnel-meta">
                   {i > 0 && <span>{fmtPct(share)} of the sign-ups</span>}
+                  {s.note && <span className="acc-card-note">{s.note}</span>}
                   {compare && <DeltaBadge value={s.count} previous={s.previous} />}
                 </div>
               </li>

@@ -15,6 +15,25 @@ export function spendRate(d: Pick<AdminAiSpend, 'estimate'> & { usdInr?: number 
   return d.estimate.usd > 0 ? d.estimate.inr / d.estimate.usd : 0;
 }
 
+/** The AI spend card's data (shared cache with the card). */
+export const useAiSpend = () => useQuery({ queryKey: KEY, queryFn: () => api.get<AdminAiSpend>('/admin/ai-spend') });
+
+/** The ₹ the card shows: Anthropic's bill when read, else DifAi's estimate (every account). */
+export function cardSpendInr(d: AdminAiSpend): number {
+  return d.provider ? usdToInr(d.provider.usd, spendRate(d)) : d.estimate.inr;
+}
+
+/** Review round 5: the AI usage page's "totals differ" note only when the two ₹ totals really differ
+ *  (by ₹1 or more). Null when they agree. */
+export function spendDiffNote(pageInr: number, d: AdminAiSpend | undefined): string | null {
+  if (!d) return null;
+  const card = cardSpendInr(d);
+  if (Math.abs(card - pageInr) < 1) return null;
+  return d.provider
+    ? '“AI spend this month” below is Anthropic’s bill for the calendar month and every account, so it differs from this DifAi estimate.'
+    : '“AI spend this month” below counts the calendar month and every account (it is the bill), so its total differs from this one.';
+}
+
 /**
  * AI spend guard (admin-ai-spend-guard.md): month-to-date spend vs budget,
  * alerts, and the platform AI pause. Top-ups stay in the Anthropic Console.
@@ -23,7 +42,7 @@ export function spendRate(d: Pick<AdminAiSpend, 'estimate'> & { usdInr?: number 
 export function AiSpendCard({ compact = false }: { compact?: boolean }) {
   const qc = useQueryClient();
   const showToast = useUIStore((s) => s.showToast);
-  const { data, isLoading, isError } = useQuery({ queryKey: KEY, queryFn: () => api.get<AdminAiSpend>('/admin/ai-spend') });
+  const { data, isLoading, isError } = useAiSpend();
   const [budget, setBudget] = useState<string | null>(null);
   const [alerts, setAlerts] = useState<string | null>(null);
   const [autopause, setAutopause] = useState<boolean | null>(null);
@@ -68,7 +87,9 @@ export function AiSpendCard({ compact = false }: { compact?: boolean }) {
         {data.paused && <span className="badge" role="status">AI PAUSED</span>}
       </div>
       <div className="body-sm muted" style={{ marginTop: 2 }}>
-        Calendar month so far ({fmtAdminDate(data.monthStart)} to today, the month Anthropic bills by)
+        {/* Review round 5: this is the provider bill, every account (internal / test included). Anthropic bills by
+            the UTC calendar month, so the month starts at 5:30 am India time on the 1st. */}
+        Anthropic’s bill for every account (internal / test included) · calendar month so far ({fmtAdminDate(data.monthStart)}, 5:30 am India time, to today)
       </div>
 
       <div className="row" style={{ gap: 28, margin: '12px 0 8px', flexWrap: 'wrap' }}>

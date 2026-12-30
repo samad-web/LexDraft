@@ -23,7 +23,7 @@ export function CallFigures({ data }: { data: AdminCommandCenter }) {
         label="Never contacted"
         icon="chat"
         value={u ? fmtNum(u.uncontacted) : '—'}
-        note={u && u.total ? `of ${fmtNum(u.total)} not paid yet · open lead over 24 h old, no call or message by a person${offListText(u) ? ` · ${offListText(u)}` : ''}` : undefined}
+        note={u && u.total ? `of ${fmtNum(u.total)} not paid yet · open lead over 24 h old, no call, message or stage update by a person${offListText(u) ? ` · ${offListText(u)}` : ''}` : undefined}
       />
       <KpiTile
         label="Lead response time"
@@ -31,7 +31,7 @@ export function CallFigures({ data }: { data: AdminCommandCenter }) {
         value={!r ? '—' : r.medianHours == null ? 'No calls yet' : hoursText(r.medianHours)}
         note={!r ? 'not available'
           : r.leads === 0 ? 'no leads in the last 90 days'
-          : `median to the first call or message by a person · ${responseShare(r)} · ${fmtNum(r.waiting ?? r.uncontacted)} waiting`}
+          : `median to first contact by a person (call, message or stage update) · ${responseShare(r)} · ${fmtNum(r.waiting ?? r.uncontacted)} waiting`}
         to="/admin/sales/leads?contact=none"
       />
     </div>

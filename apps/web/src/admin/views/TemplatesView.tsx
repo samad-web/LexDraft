@@ -8,6 +8,7 @@ import { useConfirm } from '@/components/ConfirmDialog';
 import { useUIStore } from '@/store/ui';
 import { Pagination } from '@/components/Pagination';
 import { usePagination } from '@/hooks/usePagination';
+import { fmtAdminDateTime } from '../dates';
 
 export function TemplatesView() {
   const [scope, setScope] = useState<TemplateScope | ''>('');
@@ -103,7 +104,7 @@ export function TemplatesView() {
                   <td>{t.name}</td>
                   <td className="mono" style={{ fontSize: 12 }}>{t.slug}</td>
                   <td><span className="badge">{t.scope}</span></td>
-                  <td className="mono" style={{ fontSize: 12 }}>{new Date(t.updatedAt).toLocaleString()}</td>
+                  <td style={{ fontSize: 12 }}>{fmtAdminDateTime(t.updatedAt)}</td>
                   <td style={{ textAlign: 'right' }}>
                     <div style={{ display: 'inline-flex', gap: 6 }}>
                       <button type="button" className="btn btn-sm" onClick={() => setEditing(t)}>Edit</button>

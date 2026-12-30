@@ -8,6 +8,7 @@ import { useUIStore } from '@/store/ui';
 import { adminApi } from '../api';
 import { freeAccountLabel } from '../free-account';
 import { istToday } from '../ist-today';
+import { noActivityText } from '../dates';
 import {
   fmtDay, istDay, useCompTaskDone, useComplimentary, useEndComplimentary, useGrantComplimentary, useUpdateComplimentary,
 } from '../billing-queries';
@@ -28,7 +29,7 @@ const DEFAULT_CREDITS = 100_000;
 type View = 'current' | 'ending' | 'ended' | 'all';
 
 const errMsg = (e: unknown, fallback: string) => (e as Error)?.message || fallback;
-const credits = (n: number | null) => (n == null ? 'plan default' : n >= DEFAULT_CREDITS ? `${n.toLocaleString('en-IN')} (no real limit)` : n.toLocaleString('en-IN'));
+const credits = (n: number | null) => (n == null ? 'plan default' : n >= DEFAULT_CREDITS ? 'Unlimited (fair use)' : n.toLocaleString('en-IN'));
 
 const ONE_LINE = { whiteSpace: 'nowrap' } as const;
 
@@ -49,8 +50,8 @@ export function givenText(a: Pick<AdminComplimentaryAccount, 'grantedAt' | 'gran
 }
 
 /** "Today" / "Yesterday" / "5 days ago" in India calendar days (a visit at 11 pm yesterday is "Yesterday", not "Today"). */
-export function ago(iso: string | null, now = new Date()): string {
-  if (!iso) return 'Never';
+export function ago(iso: string | null, now = new Date(), createdAt?: string | null): string {
+  if (!iso) return noActivityText(createdAt);
   const dayNo = (d: Date) => Math.floor(Date.parse(istToday(d)) / 86_400_000);
   const days = dayNo(now) - dayNo(new Date(iso));
   if (days <= 0) return 'Today';
@@ -169,15 +170,25 @@ function AccountRow({ a, onEdit }: { a: AdminComplimentaryAccount; onEdit: (k: '
       </td>
       <td style={{ fontSize: 13 }}>{a.planLabel}</td>
       <td style={{ fontSize: 12, minWidth: 110 }}>
-        <span className="tabular">{a.creditsUsedThisMonth.toLocaleString('en-IN')}</span>
-        <span className="muted"> of {credits(a.creditsPerMonth)}</span>
+        {/* Review round 5: the 1,00,000 "no real limit" cap reads "Unlimited (fair use)", not "0 of 1,00,000". */}
+        {a.creditsPerMonth != null && a.creditsPerMonth >= DEFAULT_CREDITS ? (
+          <>
+            <span>Unlimited (fair use)</span>
+            <div className="muted"><span className="tabular">{a.creditsUsedThisMonth.toLocaleString('en-IN')}</span> used this month</div>
+          </>
+        ) : (
+          <>
+            <span className="tabular">{a.creditsUsedThisMonth.toLocaleString('en-IN')}</span>
+            <span className="muted"> of {credits(a.creditsPerMonth)}</span>
+          </>
+        )}
         {a.creditsPerMonth != null && a.creditsPerMonth < DEFAULT_CREDITS && (
           <div aria-hidden style={{ height: 4, borderRadius: 2, background: 'var(--border-subtle)', marginTop: 4 }}>
             <div style={{ width: `${pct}%`, height: '100%', borderRadius: 2, background: 'var(--text-primary)' }} />
           </div>
         )}
       </td>
-      <td style={{ fontSize: 12 }}>{ago(a.lastActiveAt)}</td>
+      <td style={{ fontSize: 12 }}>{ago(a.lastActiveAt, undefined, a.grantedAt)}</td>
       <td style={{ fontSize: 12 }} title={given.title}>
         <div style={{ whiteSpace: 'nowrap' }}>{given.line}</div>
         {given.by && <div className="muted" style={{ fontSize: 11, maxWidth: 130, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{given.by}</div>}
@@ -329,7 +340,7 @@ function GiveModal({ onClose }: { onClose: () => void }) {
           <Field label="Plan" required>
             <Select value={f.plan} onChange={(v) => setF((x) => ({ ...x, plan: v }))} options={PLAN_OPTIONS} />
           </Field>
-          <Field label="AI credits a month" required help={`${DEFAULT_CREDITS.toLocaleString('en-IN')} = no real limit (most use under 300).`}>
+          <Field label="AI credits a month" required help={`${DEFAULT_CREDITS.toLocaleString('en-IN')} = unlimited (fair use; most use under 300).`}>
             <input className="input" type="number" min={0} max={DEFAULT_CREDITS} step={1} value={f.credits} onChange={set('credits')} aria-invalid={!creditsOk} />
           </Field>
         </div>
@@ -397,7 +408,7 @@ function EditModal({ kind, account, onClose }: { kind: 'extend' | 'credits' | 'e
   const description = kind === 'end'
     ? 'Their plan ends now. Next time they open DifAi they are asked to pick a paid plan (older free-launch accounts go back to the free launch plan). Open follow-up tasks are closed.'
     : kind === 'extend' ? `Now: ${account.until ? `until ${fmtDay(account.until)}` : 'no end date'}. A new end date gets its own reminder task.`
-      : `Now: ${credits(account.creditsPerMonth)} a month. A lower number takes effect from next month.`;
+      : `Now: ${account.creditsPerMonth != null && account.creditsPerMonth >= DEFAULT_CREDITS ? 'unlimited (fair use)' : `${credits(account.creditsPerMonth)} a month`}. A lower number takes effect from next month.`;
 
   return (
     <Modal open onClose={onClose} title={title} description={description} onSubmit={submit}
@@ -420,7 +431,7 @@ function EditModal({ kind, account, onClose }: { kind: 'extend' | 'credits' | 'e
           </div>
         )}
         {kind === 'credits' && (
-          <Field label="AI credits a month" help={`${DEFAULT_CREDITS.toLocaleString('en-IN')} = no real limit.`}>
+          <Field label="AI credits a month" help={`${DEFAULT_CREDITS.toLocaleString('en-IN')} = unlimited (fair use).`}>
             <input className="input" type="number" min={0} max={DEFAULT_CREDITS} value={creditsIn} onChange={(e) => setCreditsIn(e.target.value)} />
           </Field>
         )}

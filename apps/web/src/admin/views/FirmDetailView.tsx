@@ -8,7 +8,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { DatePicker, Icon, Select } from '@lexdraft/ui';
 import { FirmStatusBadge, statusOf } from './FirmsView';
 import { RowMenu, type RowMenuItem } from '../RowMenu';
-import { activityTrackingNote, fmtAdminDateTime, fmtAdminDay, fmtLastActive } from '../dates';
+import { activityTrackingNote, fmtAdminDateTime, fmtAdminDay, fmtLastActive, noActivityText } from '../dates';
 import { whatsappLink } from '../analytics/filters';
 import type {
   BillingStatus, FeatureFlag, FeatureModule, FirmPlanTier, FirmStatus,
@@ -167,7 +167,7 @@ function CustomerCard({ firm }: { firm: Firm }) {
     ['Came from', c ? (c.cameFromLabel ? <span title={c.cameFromRaw || undefined}>{c.cameFromLabel}</span> : 'Not recorded') : '…'],
     ['Signed up', fmtAdminDay(firm.createdAt)],
     // Sign-in, AI use or an active day (lib/last-active); a day-only record shows the day, not a time.
-    ['Last active', <span key="la" title={`${c?.lastActiveDayOnly ? 'Active that day (the time is not recorded). ' : ''}${activityTrackingNote()}`}>{fmtLastActive(c?.lastActiveAt, c?.lastActiveDayOnly)}</span>],
+    ['Last active', <span key="la" title={`${c?.lastActiveDayOnly ? 'Active that day (the time is not recorded). ' : ''}${activityTrackingNote()}`}>{fmtLastActive(c?.lastActiveAt, c?.lastActiveDayOnly, noActivityText(firm.createdAt))}</span>],
   ];
   return (
     <section className="card acc-customer" aria-labelledby="firm-customer-h">

@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Select, Skeleton, SkeletonText } from '@lexdraft/ui';
 import { CopyButton } from '@/components/CopyButton';
 import { Pagination } from '@/components/Pagination';
@@ -65,10 +66,32 @@ function shortId(id: string | null): string {
   return id ? id.slice(0, 8) : '-';
 }
 
+/** Filters from the address bar (review round 5): the Overview "New errors (24 hours)" card opens
+ *  `?hours=24&resolved=false&kind=faults`, its 403 line `…&kind=user&status=403`, so the list total
+ *  equals the card's count. Unknown values are ignored. */
+export function errorLogParams(sp: URLSearchParams, now = Date.now()): { tab: ResolvedTab; kind: ErrorKind; status: string; hours: number | null; since: string | undefined } {
+  const r = sp.get('resolved');
+  const k = sp.get('kind');
+  const st = sp.get('status');
+  const h = Number(sp.get('hours'));
+  const hours = Number.isInteger(h) && h > 0 && h <= 24 * 90 ? h : null;
+  return {
+    tab: r === 'true' ? 'resolved' : r === 'all' ? 'all' : 'unresolved',
+    kind: KIND_TABS.some(([v]) => v === k) ? (k as ErrorKind) : 'faults',
+    status: st && STATUS_OPTIONS.some((o) => o.value === st) ? st : '',
+    hours,
+    since: hours ? new Date(now - hours * 3600_000).toISOString() : undefined,
+  };
+}
+
 export function ErrorLogView() {
-  const [tab, setTab] = useState<ResolvedTab>('unresolved');
-  const [kind, setKind] = useState<ErrorKind>('faults');
-  const [status, setStatus] = useState<string>('');
+  const [params, setParams] = useSearchParams();
+  const fromUrl = useMemo(() => errorLogParams(params), [params]);
+  const [tab, setTab] = useState<ResolvedTab>(fromUrl.tab);
+  const [kind, setKind] = useState<ErrorKind>(fromUrl.kind);
+  const [status, setStatus] = useState<string>(fromUrl.status);
+  const since = fromUrl.since;
+  const clearWindow = () => { const next = new URLSearchParams(params); next.delete('hours'); setParams(next, { replace: true }); };
   const [page, setPage] = useState(1);
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
@@ -76,6 +99,7 @@ export function ErrorLogView() {
   const offset = (page - 1) * pageSize;
 
   const listQuery = useErrorLogList({
+    since,
     status: status ? Number(status) : undefined,
     resolved: tab === 'all' ? 'all' : tab === 'resolved' ? 'true' : 'false',
     kind,
@@ -178,6 +202,11 @@ export function ErrorLogView() {
             options={STATUS_OPTIONS.filter((o) => !o.value || kind === 'all' || (kind === 'faults') === Number(o.value) >= 500)}
           />
         </div>
+        {fromUrl.hours != null && (
+          <button type="button" className="chip chip-sm active" onClick={clearWindow} title="Show every time instead">
+            Last {fromUrl.hours === 24 ? '24 hours' : `${fromUrl.hours} hours`} ✕
+          </button>
+        )}
       </div>
 
       {/* ---- table ----------------------------------------------------- */}

@@ -121,3 +121,11 @@
   /* A name link above its email / phone line stays on its own line (block level). */
   [data-ui='chambers'] a.acc-cell-title { display: flex; align-items: center; min-height: 40px; }
 }
+
+/* ---------- Billing: "N internal / test rows hidden" (review round 5) ---------- */
+/* The toggle wraps on a phone: the hint drops to its own line, so its " · "
+   separator is hidden there (a line never starts with a dot). */
+@media (max-width: 640px) {
+  [data-ui='chambers'] .bill-internal-toggle .bill-sep { display: none; }
+  [data-ui='chambers'] .bill-internal-toggle .bill-internal-note { flex-basis: 100%; padding-left: 24px; }
+}

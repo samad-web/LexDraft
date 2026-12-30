@@ -8,7 +8,7 @@ import { TrendCard } from '../analytics/TrendCard';
 import { BreakdownTable, ChannelTable, LandingPagesTable, SourcesTable, type Unattributed } from '../analytics/tables';
 import { Funnel } from '../analytics/Funnel';
 import { deviceLabel, platformLabel } from '../analytics/channels';
-import { fmtNum, fmtPct, signupRateText, trackingStartedNote } from '../analytics/format';
+import { appUseText, fmtNum, fmtPct, signupRateText, trackingStartedNote } from '../analytics/format';
 import { rangeText } from '../analytics/filters';
 
 /**
@@ -42,7 +42,7 @@ export function TrafficView() {
         <>
           <Section id="tr-sum" title="Summary" description={<>For <strong>{rangeText(state.from, state.to)}</strong>{state.compare ? ', compared with the same number of days before' : ''}.</>}>
             <div className="acc-kpis">
-              <KpiTile label="Visitors" icon="globe" value={fmtNum(d.kpis.visitors.value)} metric={state.compare ? d.kpis.visitors : undefined} note="different people" />
+              <KpiTile label="Visitors" icon="globe" value={fmtNum(d.kpis.visitors.value)} metric={state.compare ? d.kpis.visitors : undefined} note="different people, prospects only" />
               <KpiTile label="Visits" icon="pulse" value={fmtNum(d.kpis.sessions.value)} metric={state.compare ? d.kpis.sessions : undefined} note="a visit ends after 30 min idle" />
               <KpiTile label="Page views" icon="eye" value={fmtNum(d.kpis.pageViews.value)} metric={state.compare ? d.kpis.pageViews : undefined} />
               <KpiTile label="Sign-ups" icon="user" value={fmtNum(d.kpis.signups.value)} metric={state.compare ? d.kpis.signups : undefined} />
@@ -54,6 +54,12 @@ export function TrafficView() {
                 note={d.signupRateKnown === false ? `not known for this period: ${trackingStartedNote(d.trackingSince) ?? 'visit tracking started later'}` : 'sign-ups from a tracked visit, per 100 visitors'}
               />
             </div>
+            {/* Review round 5: sessions on signed-in or staff screens are existing users / staff, not prospects. */}
+            <p className="acc-card-note" role="note" style={{ margin: 0 }}>
+              Visitors, visits and page views count prospects only: visits from an existing account’s browser or app, and visits that reached
+              signed-in screens (the app) or staff screens (sales, admin), are left out.
+              {d.appUse ? <> {appUseText(d.appUse)}.</> : null}
+            </p>
             <TrendCard series={d.series} metrics={['visitors', 'pageViews', 'signups', 'leads', 'paid']} />
           </Section>
 

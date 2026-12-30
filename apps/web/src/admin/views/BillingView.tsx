@@ -29,7 +29,9 @@ const STATUS_TONE: Record<AdminBillingActivityRow['status'], BadgeTone> = {
 
 const STATUS_CHIPS: Array<[Exclude<BillingActivityStatus, 'all'> | 'all', string]> = [
   ['all', 'All'], ['signup', 'Sign-ups'], ['checkout', 'Opened payment page, not paying'], ['paid', 'Paid'], ['failed', 'Payment failed'],
-  ['review', 'Wrong amount'], ['ended', 'Ended'], ['free', 'Free accounts'],
+  // Review round 5: these two chips are billing EVENTS, named for what they count. "Ended" on the
+  // tile and step 6 is plans that ran out (firms.renews_at); the Free accounts page is free accounts running now.
+  ['review', 'Wrong amount'], ['ended', 'Cancelled / expired events'], ['free', 'Free account given (events)'],
 ];
 
 const PLAN_OPTIONS = [
@@ -53,6 +55,17 @@ export function signupsByPlanText(byPlan: Record<string, number>, period = 'in t
   const name = (p: string) => (p === 'none' || p === 'unknown' ? 'No plan picked yet' : PLAN_OPTIONS.find((o) => o.value === p)?.label ?? p);
   const parts = entries.sort((a, b) => b[1] - a[1]).map(([p, n]) => `${name(p)} ${n}`);
   return `Plans picked by the ${total} sign-up${total === 1 ? '' : 's'} ${period}: ${parts.join(' · ')}`;
+}
+
+/** Step 3: "10 paid (7 new, 3 renewals)"; credit packs named when there are any. No split → "10 paid". */
+export function paidText(paid: number, split?: { new: number; renewals: number; packs: number } | null): string {
+  if (!split || paid === 0) return `${paid} paid`;
+  const parts = [
+    split.new ? `${split.new} new` : null,
+    split.renewals ? `${split.renewals} renewal${split.renewals === 1 ? '' : 's'}` : null,
+    split.packs ? `${split.packs} credit pack${split.packs === 1 ? '' : 's'}` : null,
+  ].filter(Boolean);
+  return parts.length ? `${paid} paid (${parts.join(', ')})` : `${paid} paid`;
 }
 
 /** Short pill text so a status never wraps; the full label is its tooltip. */
@@ -107,7 +120,7 @@ export function rangeDates(r: Range, custom: { from: string; to: string }): { fr
 }
 
 /** Billing ?focus= views opened from the Overview's to-do cards. */
-export const FOCUS_VIEWS = ['payment_problems', 'plans_ending'] as const;
+export const FOCUS_VIEWS = ['payment_problems', 'plans_ending', 'payment_not_reflected'] as const;
 export type FocusView = (typeof FOCUS_VIEWS)[number];
 const STATUS_VALUES = new Set<string>(STATUS_CHIPS.map(([v]) => v));
 
@@ -121,6 +134,10 @@ export function billingParams(sp: URLSearchParams): { focus: FocusView | null; s
   };
 }
 
+const FOCUS_TITLES: Record<FocusView, string> = {
+  payment_problems: 'Payment problems', plans_ending: 'Plans ending in 7 days', payment_not_reflected: 'Payment not reflected',
+};
+
 /** The full list behind an Overview to-do card: same rule and count, every firm. */
 function FocusList({ focus, onClose }: { focus: FocusView; onClose: () => void }) {
   const q = useCommandBucket(focus);
@@ -129,7 +146,7 @@ function FocusList({ focus, onClose }: { focus: FocusView; onClose: () => void }
     <section className="card col" style={{ padding: 20, gap: 10 }} aria-labelledby="bill-focus">
       <div className="row" style={{ justifyContent: 'space-between', alignItems: 'baseline', gap: 8, flexWrap: 'wrap' }}>
         <h2 id="bill-focus" className="eyebrow" style={{ margin: 0 }}>
-          {b ? `${b.label} · ${b.count}` : focus === 'payment_problems' ? 'Payment problems' : 'Plans ending in 7 days'}
+          {b ? `${b.label} · ${b.count}` : FOCUS_TITLES[focus]}
         </h2>
         <button type="button" className="btn btn-ghost btn-sm" onClick={onClose}>Show all billing</button>
       </div>
@@ -189,7 +206,7 @@ export function BillingView() {
     { label: 'Paying now', value: String(s.payingFirms), hint: 'Paid plans still running · internal / test accounts left out' },
     { label: 'Monthly revenue', value: inr(s.mrrInr, false), hint: 'Ex-GST, yearly plans per month' },
     { label: 'Renewal due', value: String(s.renewalsDue ?? 0), hint: 'Paid plans ending in 7 days' },
-    { label: 'Ended, not renewed', value: String(s.endedRecently ?? 0), hint: 'Paid plans that ran out (30 days)' },
+    { label: 'Ended, not renewed', value: String(s.endedRecently ?? 0), hint: 'Paid plans that ran out and were not renewed (last 30 days)', to: '/admin/firms?status=plan_ended' },
     { label: 'Free accounts', value: String(s.complimentaryFirms ?? 0), hint: 'Given by DifAi, running now · not revenue', to: '/admin/complimentary' },
     { label: 'Follow up', value: String(s.abandonedCheckouts), hint: 'Opened payment page, not paying now (last 30 days)' },
     ...((s.paymentsToReview ?? 0) > 0 ? [{ label: 'Payments to review', value: String(s.paymentsToReview), hint: 'Wrong amount: nothing applied (30 days)' }] : []),
@@ -199,13 +216,15 @@ export function BillingView() {
   // The footer uses the ledger's own split (same filters as the "Sign-ups" chip, so the same N);
   // an older API without it falls back to the 30-day summary.
   const footerByPlan = totals?.signupsByPlan ?? (range === '30' && !plan && !q ? s?.signupsByPlan : undefined);
-  const steps: Array<{ n: number; label: string; value: string; status?: BillingActivityStatus }> = [
+  const steps: Array<{ n: number; label: string; value: string; status?: BillingActivityStatus; to?: string; title?: string }> = [
     { n: 1, label: 'Signed up', value: String(c?.signup ?? '—'), status: 'signup' },
     { n: 2, label: 'Plan chosen', value: c ? `${c.checkout} opened payment, not paying` : '—', status: 'checkout' },
-    { n: 3, label: 'Payment', value: c ? `${c.paid} paid · ${c.failed} payment failed${c.review ? ` · ${c.review} wrong amount` : ''}` : '—', status: 'paid' },
+    { n: 3, label: 'Payment', value: c ? `${paidText(c.paid, totals?.paidSplit)} · ${c.failed} payment failed${c.review ? ` · ${c.review} wrong amount` : ''}` : '—', status: 'paid' },
     { n: 4, label: 'GST invoice', value: totals ? `${totals.invoices} issued` : '—' },
     { n: 5, label: 'Renewal due', value: s ? `${s.renewalsDue ?? 0} in 7 days` : '—' },
-    { n: 6, label: 'Ended', value: String(c?.ended ?? '—'), status: 'ended' },
+    // Review round 5: the tile's rule (plan ran out, not renewed, from the renewal day), not ledger events.
+    { n: 6, label: 'Ran out, not renewed', value: totals?.plansEnded != null ? String(totals.plansEnded) : '—', to: '/admin/firms?status=plan_ended',
+      title: 'Paid plans whose renewal day fell in this period and that were not renewed (same rule as the "Ended, not renewed" tile)' },
     { n: 7, label: 'Refunded', value: 'In Razorpay' },
   ];
 
@@ -242,7 +261,7 @@ export function BillingView() {
       )}
 
       <section className="card" style={{ padding: 20 }} aria-labelledby="bill-steps">
-        <h2 id="bill-steps" className="eyebrow" style={{ margin: '0 0 12px' }}>How accounts moved in this period, in order</h2>
+        <h2 id="bill-steps" className="eyebrow" style={{ margin: '0 0 12px' }}>How accounts moved in this period</h2>
         <ol style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(128px, 1fr))', gap: 8, listStyle: 'none', margin: 0, padding: 0 }}>
           {steps.map((st) => {
             const inner = (
@@ -255,7 +274,9 @@ export function BillingView() {
               padding: '10px 12px', border: '1px solid var(--border-subtle)', borderRadius: 'var(--radius-sm)', textAlign: 'left' as const };
             return (
               <li key={st.n}>
-                {st.status ? (
+                {st.to ? (
+                  <Link to={st.to} title={st.title} className="row-clickable" style={{ ...box, color: 'inherit', textDecoration: 'none' }}>{inner}</Link>
+                ) : st.status ? (
                   <button type="button" className={`row-clickable${status === st.status ? ' active' : ''}`} aria-pressed={status === st.status}
                     onClick={() => { setStatus(st.status!); setTab('activity'); }}
                     style={{ ...box, background: status === st.status ? 'var(--bg-surface-2)' : 'transparent', color: 'inherit', cursor: 'pointer', font: 'inherit' }}>
@@ -307,8 +328,9 @@ export function BillingView() {
           <label className="bill-internal-toggle body-sm">
             <input type="checkbox" role="switch" aria-checked={showInternal} checked={showInternal} onChange={(e) => setShowInternal(e.target.checked)} />
             <span>Show internal / test accounts</span>
-            {!showInternal && hiddenInternal > 0 && <span className="muted"> · {hiddenInternal} internal / test row{hiddenInternal === 1 ? '' : 's'} hidden</span>}
-            {showInternal && <span className="muted"> · shown with an Internal badge, never in the counts or totals</span>}
+            {/* The separator is its own span, hidden on phones so a wrapped line never starts with a dot. */}
+            {!showInternal && hiddenInternal > 0 && <span className="muted bill-internal-note"><span className="bill-sep" aria-hidden> · </span>{hiddenInternal} internal / test row{hiddenInternal === 1 ? '' : 's'} hidden</span>}
+            {showInternal && <span className="muted bill-internal-note"><span className="bill-sep" aria-hidden> · </span>shown with an Internal badge, never in the counts or totals</span>}
           </label>
         )}
       </section>

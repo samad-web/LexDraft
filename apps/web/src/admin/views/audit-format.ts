@@ -27,6 +27,8 @@ const ACTION_LABELS: Record<string, string> = {
   'firm.internal': 'Marked internal / test',
   'lead.internal': 'Lead marked internal / test',
   'demo.internal': 'Demo booking marked internal / test',
+  // Review round 5.
+  'demo.status': 'Demo booking status changed',
   'user.update': 'User details changed',
   'user.suspend': 'User suspended',
   'user.suspended': 'User suspended',
@@ -57,6 +59,8 @@ const ACTION_LABELS: Record<string, string> = {
   'sales.lead.delete': 'Lead deleted',
   'sales.stage': 'Lead moved to a new stage',
   'sales.message.send': 'WhatsApp message sent',
+  // Review round 5: a call logged on the lead (payload outcome).
+  'sales.contact.log': 'Call logged',
   'sales.rule.create': 'Automation added',
   'sales.rule.update': 'Automation changed',
   'sales.rule.delete': 'Automation deleted',
@@ -126,11 +130,25 @@ const INTERNAL_SWITCH: Record<string, { on: string; off: string }> = {
   'demo.internal': { on: 'Demo booking marked internal / test', off: 'Demo booking: removed internal / test mark' },
 };
 
+/** Stored enum values shown as words in audit details and labels (call outcomes, demo statuses). */
+export const AUDIT_VALUE_WORDS: Record<string, string> = {
+  spoke: 'Spoke to them', call_back: 'Asked us to call back', not_interested: 'Not interested',
+  no_answer: 'No answer', busy: 'Busy / cut the call', wrong_number: 'Wrong number',
+  new: 'New', contacted: 'Contacted', demoed: 'Demo done', won: 'Won', lost: 'Lost', missed: 'Missed',
+};
+
 /** "firm.complimentary.grant" → "Free account given"; unknown keys read as words. Pass the
  *  payload so a switch that goes both ways (firm / lead / demo internal) reads the right way. */
 export function auditActionLabel(action: string, payload?: Record<string, unknown> | null): string {
   const sw = INTERNAL_SWITCH[action];
   if (sw && payload && typeof payload.internal === 'boolean') return payload.internal ? sw.on : sw.off;
+  // Review round 5: "Call logged: No answer", "Demo booking set to Demo done".
+  if (action === 'sales.contact.log' && payload && typeof payload.outcome === 'string') {
+    return `Call logged: ${AUDIT_VALUE_WORDS[payload.outcome] ?? words(payload.outcome)}`;
+  }
+  if (action === 'demo.status' && payload && typeof payload.status === 'string') {
+    return `Demo booking set to ${AUDIT_VALUE_WORDS[payload.status] ?? words(payload.status)}`;
+  }
   const known = ACTION_LABELS[action];
   if (known) return known;
   // Fallback: "case.create" → "Case added", "firm.notes_added" → "Firm: notes added".
@@ -178,7 +196,10 @@ export function auditPayloadLines(payload: Record<string, unknown> | null | unde
         // A stage key ("DEMO_BOOKED") reads as words ("Demo booked").
         const value = /^(stage|from|to)$/i.test(k) && typeof v === 'string' && /^[A-Z][A-Z_]*$/.test(v)
           ? capitalise(v.toLowerCase().replace(/_/g, ' '))
-          : formatValue(v);
+          // A call outcome / demo status key ("no_answer", "demoed") reads as words.
+          : /^(outcome|status|before)$/i.test(k) && typeof v === 'string' && AUDIT_VALUE_WORDS[v]
+            ? AUDIT_VALUE_WORDS[v]!
+            : formatValue(v);
         out.push({ key, value, isId: /(^id$|Id$|_id$)/.test(k) });
       }
     }

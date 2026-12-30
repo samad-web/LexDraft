@@ -23,10 +23,11 @@ export function fmtWhenShort(iso: string, now = new Date()): string {
   return new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', timeZone: 'Asia/Kolkata' });
 }
 
-/** "Advocate · 4 Jan", or "Advocate · free until 4 Jan" when the detail leads into the day. */
+/** "Advocate · 4 Jan", or "Advocate · free until 4 Jan" / "Late since 27 Dec" when the detail leads into the day. */
 export function itemMeta(it: { detail?: string | null; at?: string | null }, now = new Date()): string {
   const at = it.at ? fmtWhenShort(it.at, now) : null;
-  if (it.detail && at && /\buntil$/.test(it.detail)) return `${it.detail} ${at}`;
+  if (it.detail && at && /\b(until|since)$/.test(it.detail)) return `${it.detail} ${at}`;
+  if (it.detail && !at) return it.detail.replace(/\s*·?\s*\b(until|since)$/, '');
   return [it.detail, at].filter(Boolean).join(' · ');
 }
 
@@ -108,7 +109,11 @@ function BucketCard({ b, compact }: { b: CommandBucket; compact: boolean }) {
       </ul>
       {b.extra && b.extra.count > 0 && (
         <div className="acc-todo-extra" style={{ borderTop: '1px solid var(--border-subtle)', marginTop: 8, paddingTop: 8 }}>
-          <p className="acc-todo-hint" style={{ margin: 0 }}><strong>{fmtNum(b.extra.count)}</strong> · {b.extra.label}</p>
+          <p className="acc-todo-hint" style={{ margin: 0 }}>
+            {b.extra.plus
+              ? <Link to={b.extra.to} className="no-underline"><strong>+ {fmtNum(b.extra.count)}</strong> {b.extra.label}</Link>
+              : <><strong>{fmtNum(b.extra.count)}</strong> · {b.extra.label}</>}
+          </p>
           <ul className="acc-todo-items">
             {b.extra.items.slice(0, n).map((it) => (
               <li key={it.id}>

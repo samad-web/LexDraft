@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Skeleton } from '@lexdraft/ui';
 import { api } from '@/lib/api';
@@ -38,6 +39,20 @@ export interface DemoRequestRow {
   internal?: boolean;
   internalMarked?: boolean;
   internalReason?: string | null;
+  /** Review round 5 (API lib/demo-action, the Overview "Demos needing action" rule): the booked time
+   *  passed over an hour ago with no outcome, or no time booked and still new after 24 hours. */
+  needsAction?: 'time_passed' | 'not_scheduled' | null;
+}
+
+/** The badge words for a row that needs action (same words as the Overview to-do card). */
+export const DEMO_ACTION_LABEL: Record<'time_passed' | 'not_scheduled', string> = {
+  time_passed: 'Time passed: mark the outcome',
+  not_scheduled: 'Not scheduled yet',
+};
+
+/** `?action=1` (the Overview card's "See all"): only the rows that need action. */
+export function needsActionRows<T extends Pick<DemoRequestRow, 'needsAction'>>(rows: T[], only: boolean): T[] {
+  return only ? rows.filter((r) => !!r.needsAction) : rows;
 }
 
 /** Rows to show: real bookings, plus internal / test ones when `showInternal`. Counts on the page use the same rows. */
@@ -87,7 +102,10 @@ export function DemoRequestsView() {
   const setStatus = useMutation({
     mutationFn: (b: { id: string; status: DemoStatus }) =>
       api.patch<DemoRequestRow>(`/admin/demo-requests/${b.id}`, { status: b.status }),
-    onSuccess: () => qc.invalidateQueries({ queryKey: KEY }),
+    onSuccess: () => Promise.all([
+      qc.invalidateQueries({ queryKey: KEY }),
+      qc.invalidateQueries({ queryKey: ['admin', 'command-center'] }),
+    ]),
     onError: (err) => showToast({ type: 'vermillion', text: (err as Error)?.message || 'Couldn’t change the status' }),
   });
   const setInternal = useMutation({
@@ -102,8 +120,17 @@ export function DemoRequestsView() {
     onError: (err) => showToast({ type: 'vermillion', text: (err as Error)?.message || 'Couldn’t change the internal mark' }),
   });
   const [showInternal, setShowInternal] = useState(false);
+  const [params, setParams] = useSearchParams();
+  const onlyAction = params.get('action') === '1';
   const all = data?.items ?? [];
-  const { rows: items, hidden } = visibleDemos(all, showInternal);
+  const { rows: visible, hidden } = visibleDemos(all, showInternal);
+  const actionCount = visible.filter((r) => !!r.needsAction).length;
+  const items = needsActionRows(visible, onlyAction);
+  const toggleAction = () => {
+    const next = new URLSearchParams(params);
+    if (onlyAction) next.delete('action'); else next.set('action', '1');
+    setParams(next, { replace: true });
+  };
   const DEMO_LIST_CAP = 200;
   const fresh = items.filter((r) => r.status === 'new').length;
 
@@ -125,6 +152,14 @@ export function DemoRequestsView() {
             Show internal / test bookings{hidden > 0 ? ` (${hidden} hidden)` : ''}
           </label>
         )}
+        {!isLoading && !isError && (actionCount > 0 || onlyAction) && (
+          <div style={{ marginTop: 8 }}>
+            <button type="button" className={`chip chip-sm${onlyAction ? ' active' : ''}`} aria-pressed={onlyAction} onClick={toggleAction}
+              title="Booked time passed over an hour ago with no outcome, or no time booked and still new after 24 hours">
+              Needing action · {actionCount}
+            </button>
+          </div>
+        )}
       </header>
 
       <section className="card" style={{ padding: 0, overflowX: 'auto' }}>
@@ -135,7 +170,7 @@ export function DemoRequestsView() {
         ) : isError ? (
           <p className="body-sm" role="alert" style={{ padding: 20 }}>Couldn’t load demo requests. Refresh to try again.</p>
         ) : items.length === 0 ? (
-          <p className="body-sm muted" style={{ padding: 20 }}>{hidden ? 'No real demo requests yet (only internal / test ones).' : 'No demo requests yet.'}</p>
+          <p className="body-sm muted" style={{ padding: 20 }}>{onlyAction ? 'No demo needs action right now.' : hidden ? 'No real demo requests yet (only internal / test ones).' : 'No demo requests yet.'}</p>
         ) : (
           <table className="tbl acc-demo-tbl" style={{ width: '100%', fontSize: 13 }}>
             <thead>
@@ -168,6 +203,9 @@ export function DemoRequestsView() {
                   </td>
                   <td className="acc-demo-when">
                     <div style={{ fontWeight: r.scheduledAt ? 600 : undefined }} className={r.scheduledAt ? undefined : 'muted'}>{when.main}</div>
+                    {r.needsAction && (
+                      <div><span className="badge badge-amber acc-badge-xs acc-demo-action" style={{ fontSize: 10 }}>{DEMO_ACTION_LABEL[r.needsAction]}</span></div>
+                    )}
                     {when.sub && <div className="muted">{when.sub}</div>}
                     {r.meetUrl && <div><a href={r.meetUrl} target="_blank" rel="noopener noreferrer">Meet link</a></div>}
                     <div className="muted acc-demo-sent">{requestKind(r)} · sent {fmtAdminDateTime(r.submittedAt)}</div>

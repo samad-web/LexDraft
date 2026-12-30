@@ -101,9 +101,14 @@ export function chipCounts(base: FirmSummary[], hideInternal: boolean): { all: n
   return { all: hideInternal ? base.length - byStatus.internal : base.length, byStatus, noUsers: byStatus.no_users };
 }
 
-/** `?days=90`: signed up in the last N days (same window as the Overview tile, now - N × 24 h). */
+/** `?days=90`: signed up in the last N India calendar days, today included (the Overview tile's
+ *  window since review round 5: from 00:00 IST of the day N - 1 days ago). */
 export function signedUpWithin(f: Pick<FirmSummary, 'createdAt'>, days: number | null, now = Date.now()): boolean {
-  return days == null || Date.parse(f.createdAt) > now - days * 86_400_000;
+  if (days == null) return true;
+  const IST = 5.5 * 3600_000;
+  const local = new Date(now + IST);
+  const start = Date.UTC(local.getUTCFullYear(), local.getUTCMonth(), local.getUTCDate() - (days - 1)) - IST;
+  return Date.parse(f.createdAt) >= start;
 }
 
 export function FirmsView() {

@@ -6,7 +6,7 @@ import type { AdminUserSummary, UserStatus } from '@lexdraft/types';
 import { adminApi } from '../api';
 import { campaignText, cameFromLabel, cameFromRaw } from '../came-from-label';
 import { useAdminUsers, useDeleteUser, useResetMfa, useResetPassword, useSetFirmFreePlan, useUpdateUser } from '../queries';
-import { activityTrackingNote, fmtAdminDate } from '../dates';
+import { activityTrackingNote, fmtAdminDate, noActivityText } from '../dates';
 import { RowMenu, type RowMenuItem } from '../RowMenu';
 import { istToday } from '../ist-today';
 import './admin-fix2-a.css';
@@ -66,10 +66,11 @@ export function usersPlanText(u: Pick<AdminUserSummary, 'freePlan' | 'planStatus
 export const lastActive = (u: Pick<AdminUserSummary, 'lastActiveAt' | 'lastSeenAt'>): string | null =>
   u.lastActiveAt ?? u.lastSeenAt ?? null;
 
-/** "Active 29 Dec 2026" by the India calendar day, or "Not active yet". */
-export function activeLine(u: Pick<AdminUserSummary, 'lastActiveAt' | 'lastSeenAt'>): string {
+/** "Active 29 Dec 2026" by the India calendar day; nothing recorded: "Not tracked before 29 Dec 2026"
+ *  for an account made before tracking started, else "No activity yet" (review round 5). */
+export function activeLine(u: Pick<AdminUserSummary, 'lastActiveAt' | 'lastSeenAt'> & { createdAt?: string | null }): string {
   const at = lastActive(u);
-  return at ? `Active ${formatDate(at)}` : 'Not active yet'; // fmtAdminDate is the India day
+  return at ? `Active ${formatDate(at)}` : noActivityText(u.createdAt); // fmtAdminDate is the India day
 }
 
 const INTERNAL_REASON_LABEL: Record<NonNullable<AdminUserSummary['internalReason']>, string> = {

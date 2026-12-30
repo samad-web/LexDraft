@@ -16,9 +16,9 @@ import { isNotReady, useAnalyticsOverview, useCommandCenter } from '../analytics
 import { BarList, KpiSkeleton, KpiTile, LoadFailed, NotReady, Section } from '../analytics/parts';
 import { CallList, hoursText, offListText, responseShare } from '../analytics/CallList';
 import { channelLabel, platformLabel } from '../analytics/channels';
-import { fmtInr, fmtInrCompact, fmtNum, signupRateText, trackingStartedNote } from '../analytics/format';
+import { appUseText, fmtInr, fmtInrCompact, fmtNum, signupRateText, trackingStartedNote } from '../analytics/format';
 import { rangeText, todayIst } from '../analytics/filters';
-import { activityTrackingNote, fmtAdminDateTime } from '../dates';
+import { ACTIVITY_TRACKING_SINCE, activityTrackingNote, fmtAdminDateTime, fmtAdminDay } from '../dates';
 import { auditActionLabel, auditTargetLabel } from './audit-format';
 
 // The superadmin Overview (admin-command-center.md), ordered for an owner
@@ -162,7 +162,7 @@ function BusinessToday({ analytics, command, compare }: {
         label="Active users today"
         icon="pulse"
         value={k && endsToday ? fmtNum(k.dau.value) : k ? fmtNum(k.dau.value) : '—'}
-        note={k ? (endsToday ? 'signed in today' : 'on the last day of the period') : 'after the next update'}
+        note={k ? (endsToday ? 'signed in or used AI today' : 'signed in or used AI on the last day of the period') : 'after the next update'}
         to="/admin/live"
       />
     </div>
@@ -172,12 +172,18 @@ function BusinessToday({ analytics, command, compare }: {
 /** The Overview's "Not paid yet" set, in the Firms list's status names (lib/firm-status). */
 const NOT_PAID = ['unpaid', 'trial', 'trial_ended', 'past_due'] as const;
 
-/** "12 never paid · 4 trial running · 2 trial ended · 2 payment failed" (zeros left out). */
+/** "12 never paid (8 never picked a plan, 4 left at the payment page) · 4 trial running · 2 payment failed"
+ *  (zeros left out). "Never paid" is split by how far they got when the API sends unpaidSplit. */
 export function notPaidBreakdown(u: NonNullable<AdminCommandCenter['unpaidSignups']>): string {
   const b = u.byStatus;
   if (!b) return 'real firms not paying, not free accounts';
+  const sp = u.unpaidSplit;
+  const split = sp && b.unpaid ? [
+    [sp.noPlan, 'never picked a plan'], [sp.planNoCheckout, 'picked a plan, no payment page'], [sp.checkout, 'left at the payment page'],
+  ].filter(([n]) => Number(n) > 0).map(([n, l]) => `${fmtNum(Number(n))} ${l}`) : [];
   const parts = [
-    [b.unpaid, 'never paid'], [b.trial, 'trial running'], [b.trial_ended, 'trial ended'], [b.past_due, 'payment failed'],
+    [b.unpaid, split.length > 1 ? `never paid (${split.join(', ')})` : split.length === 1 ? `never paid (${String(split[0]).replace(/^\d[\d,]* /, '')})` : 'never paid'],
+    [b.trial, 'trial running'], [b.trial_ended, 'trial ended'], [b.past_due, 'payment failed'],
   ].filter(([n]) => Number(n) > 0).map(([n, l]) => `${fmtNum(Number(n))} ${l}`);
   return parts.length ? parts.join(' · ') : 'everyone who signed up is paying or on a free account';
 }
@@ -191,11 +197,11 @@ export function CallNote({ data, showing }: { data: AdminCommandCenter; showing?
   const first = [
     'Newest first',
     showing ? showing.replace(/\.$/, '') : null,
-    u && u.total ? `${fmtNum(u.uncontacted)} of ${fmtNum(u.total)} not contacted by a person yet (open lead over 24 h old)` : null,
+    u && u.total ? `${fmtNum(u.uncontacted)} of ${fmtNum(u.total)} not contacted by a person yet (open lead over 24 h old: no call, message or stage update)` : null,
   ].filter(Boolean).join(' · ');
   const why = u ? offListText(u) : null;
   const second = r && r.leads > 0
-    ? `Lead response time: ${r.medianHours == null ? 'no calls yet' : `${hoursText(r.medianHours)} median`} to the first call or message · ${responseShare(r)}`
+    ? `Lead response time: ${r.medianHours == null ? 'no calls yet' : `${hoursText(r.medianHours)} median`} to first contact by a person · ${responseShare(r)}`
     : 'A call in the first day is the best chance of a sale';
   return (
     <>
@@ -367,7 +373,12 @@ function LeadsBlock({ data, loading, failed }: { data: AdminCommandCenter | unde
       </div>
       <div className="acc-grid-2">
         <div className="card acc-tablecard">
-          <div className="acc-tablecard-head"><h3 className="acc-card-title">Where leads came from</h3></div>
+          <div className="acc-tablecard-head">
+            <div>
+              <h3 className="acc-card-title">Where leads came from</h3>
+              <div className="acc-card-note">“Demo booking” = leads from the demo form: one lead per phone number, so it can be fewer than the demo bookings on Traffic.</div>
+            </div>
+          </div>
           <BarList label="Leads by source" empty="No leads yet." format={fmtNum} rows={l.bySource.map((s) => ({ key: s.key, label: s.label, value: s.count }))} />
         </div>
         <div className="card acc-tablecard">
@@ -424,8 +435,10 @@ function UsersBlock({ analytics, compare }: { analytics: ReturnType<typeof useAn
       <div className="acc-kpis acc-kpis--4">
         {k ? (
           <>
-            <KpiTile label="Active this week" icon="user" value={fmtNum(k.wau.value)} metric={compare ? k.wau : undefined} note="last 7 days" />
-            <KpiTile label="Active this month" icon="clients" value={fmtNum(k.mau.value)} metric={compare ? k.mau : undefined} note="last 30 days" />
+            <KpiTile label="Active this week" icon="user" value={fmtNum(k.wau.value)} metric={compare ? k.wau : undefined}
+              note={activeWindowNote('last 7 days', analytics.data?.activityPartial?.wau)} />
+            <KpiTile label="Active this month" icon="clients" value={fmtNum(k.mau.value)} metric={compare ? k.mau : undefined}
+              note={activeWindowNote('last 30 days', analytics.data?.activityPartial?.mau)} />
           </>
         ) : (
           <>
@@ -441,19 +454,23 @@ function UsersBlock({ analytics, compare }: { analytics: ReturnType<typeof useAn
           ].filter(Boolean).join(' · ') : undefined} to="/admin/firms" />
         <KpiTile label="Matters" icon="cases" value={s ? fmtNum(s.caseCount) : '…'} note="not deleted, real customers' firms" />
       </div>
-      {analytics.data && analytics.data.platforms.length > 0 && (
+      {analytics.data && analytics.data.platforms.some((p) => p.activeUsers > 0) && (
         <div className="card acc-tablecard">
           <div className="acc-tablecard-head">
             <div>
               <h3 className="acc-card-title">Website, Android or iPhone</h3>
-              <div className="acc-card-note">Signed-in users in this period, by where they used DifAi.</div>
+              {/* Review round 5: signed-in users only; visitors (prospects) are on Traffic & sources. */}
+              <div className="acc-card-note">Signed-in users in this period, by where they used DifAi. One person can use more than one.</div>
             </div>
           </div>
           <BarList
             label="Users by platform"
             format={fmtNum}
-            rows={analytics.data.platforms.map((p) => ({ key: p.key, label: platformLabel(p.key), value: p.activeUsers, note: `${fmtNum(p.visitors)} visitors` }))}
+            rows={analytics.data.platforms.filter((p) => p.activeUsers > 0).map((p) => ({ key: p.key, label: platformLabel(p.key), value: p.activeUsers }))}
           />
+          {analytics.data.appUse && (analytics.data.appUse.sessions > 0 || analytics.data.appUse.staffSessions > 0) && (
+            <div className="acc-card-note" style={{ padding: '0 16px 12px' }}>{appUseText(analytics.data.appUse)}</div>
+          )}
         </div>
       )}
       {analytics.data && (
@@ -479,6 +496,12 @@ function UsersBlock({ analytics, compare }: { analytics: ReturnType<typeof useAn
   );
 }
 
+/** "last 30 days" or "last 30 days · partial: tracking since 29 Dec" when the window starts before
+ *  activity tracking began (review round 5). */
+export function activeWindowNote(base: string, partial: boolean | undefined): string {
+  return partial ? `${base} · partial: tracking since ${fmtAdminDay(ACTIVITY_TRACKING_SINCE).replace(/ \d{4}$/, '')}` : base;
+}
+
 function AiTokensCard() {
   const { data } = usePlatformStats();
   const ai = data?.aiUsage;
@@ -494,7 +517,7 @@ function AiTokensCard() {
         <Icon name="arrow" size={16} />
       </div>
       <div className="acc-kpi-value">{t(ai.totalTokens)} <span className="acc-kpi-unit">tokens</span></div>
-      <div className="acc-card-note">About {fmtInr(ai.estCostInr)} in AI cost · internal / test accounts left out, like AI usage</div>
+      <div className="acc-card-note">About {fmtInr(ai.estCostInr)} in AI cost (DifAi estimate) · India days · internal / test accounts left out, like AI usage</div>
     </Link>
   );
 }

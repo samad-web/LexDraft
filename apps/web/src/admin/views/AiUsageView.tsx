@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { AiUsageUsersTable } from './AiUsageUsersTable';
-import { AiSpendCard } from './AiSpendCard';
+import { AiSpendCard, spendDiffNote, useAiSpend } from './AiSpendCard';
 import type { AdminAiUsageResponse, AiUsageByFeature, AiUsageByFirm } from '@lexdraft/types';
 import { monthStartUtcIso } from '../queries';
 import { useAiUsageReport } from './ai-usage-queries';
@@ -27,7 +27,7 @@ export function formatTokens(n: number): string {
 
 /** "This month (1 Dec 2026 to today)" / "Last 30 days". */
 export function rangeLabel(range: Range, now = new Date()): string {
-  return range === 'month' ? `This month (${fmtAdminDate(monthStartUtcIso(now))} to today)` : `Last ${range} days`;
+  return range === 'month' ? `This month (${fmtAdminDate(monthStartUtcIso(now))} to today)` : `Last ${range} days (India days, today included)`;
 }
 
 /**
@@ -54,7 +54,10 @@ export function AiUsageView() {
   const [range, setRange] = useState<Range>('month');
   const [includeInternal, setIncludeInternal] = useState(false);
   const { data, isLoading } = useAiUsageReport(range, includeInternal);
+  const spend = useAiSpend();
   const period = rangeLabel(range);
+  // Only when the two ₹ totals really differ (review round 5).
+  const diffNote = data ? spendDiffNote(data.totals.estCostInr, spend.data) : null;
 
   return (
     <div className="col stagger" style={{ gap: 28 }}>
@@ -105,10 +108,10 @@ export function AiUsageView() {
               <span>Include internal / test accounts</span>
               <span className="muted">{internalNote(data, includeInternal)}</span>
             </label>
-            {(range !== 'month' || !includeInternal) && (
+            {diffNote && (
               <p className="body-sm muted" style={{ margin: 0 }}>
-                “AI spend this month” below counts the calendar month and every account (it is the bill), so its total differs from this one.
-                Pick <strong>This month</strong> with <strong>Include internal / test accounts</strong> on to see the same number here.
+                {diffNote}
+                {(range !== 'month' || !includeInternal) && <> Pick <strong>This month</strong> with <strong>Include internal / test accounts</strong> on to compare like with like.</>}
               </p>
             )}
           </section>
