@@ -273,6 +273,11 @@ export function CaseDetailView() {
   });
 
   const hearingCount = (timeline.data ?? []).filter((e) => e.kind === 'hearing').length;
+  // The next date already posted as a hearing is no default for a new one
+  // (it invited a duplicate, walk 11); an eCourts date with no hearing yet is.
+  const nextIsPosted = (timeline.data ?? []).some(
+    (e) => e.kind === 'hearing' && !!c.next && e.hearingDate === c.next,
+  );
   const openTasks = caseTasks.filter((t) => t.column !== 'done').length;
   const ecourtsCourt = c.ecourtsCourtTier ?? 'DC';
   const tabs = CASE_TABS.filter((t) =>
@@ -638,7 +643,7 @@ export function CaseDetailView() {
         defaultCase={c.title}
         defaultCaseId={c.id}
         defaultCourt={c.court}
-        defaultDate={c.next || undefined}
+        defaultDate={c.next && !nextIsPosted ? c.next : undefined}
       />
       <NewDiaryEntryModal
         open={diaryOpen}

@@ -158,7 +158,8 @@ export function ClientDetailView(): JSX.Element {
     .map((m) => m.next)
     .filter((d): d is string => !!d && /^\d{4}-\d{2}-\d{2}/.test(d))
     .sort()
-    .find((d) => d.slice(0, 10) >= new Date().toISOString().slice(0, 10));
+    // The phone's date, not UTC (00:00-05:30 IST counted yesterday as upcoming).
+    .find((d) => d.slice(0, 10) >= new Intl.DateTimeFormat('en-CA').format(new Date()));
 
   return (
     <div className="col stagger cm-client" style={{ gap: 24 }}>
@@ -188,12 +189,12 @@ export function ClientDetailView(): JSX.Element {
         </div>
         <div className="cm-kpis">
           <Fact label="Open matters" value={String(client.mattersOpen)} note="Live for this client" />
-          <Fact label="Total matters" value={String(matters.length)} note="Linked by client name" />
+          <Fact label="Total matters" value={String(matters.length)} note="All their cases" />
           <Fact label="Documents" value={String(clientDocs.length)} note="Across their cases" />
           <Fact
             label="Next hearing"
             value={nextHearing ? formatDay(nextHearing) : '—'}
-            note={client.lastContact ? `Last contact ${formatDay(client.lastContact)}` : 'Last contact: none yet'}
+            note={nextHearing ? 'Soonest of their cases' : 'None upcoming'}
             text
           />
         </div>

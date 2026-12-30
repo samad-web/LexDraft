@@ -667,3 +667,9 @@ html.ios-app .dc-footer .cm-meter--compact .cm-meter-row span { white-space: nor
 /* Case > Hearings: the header's "Add hearing date" is the one add button
    (the tab's own copy repeated it, walk 10). The empty state keeps its. */
 html.ios-app .cs-tab-add { display: none; }
+
+/* Calendar: one way to get hearings into the phone's calendar, the live
+   feed ("Add to my calendar"); the one-off file export beside it left users
+   guessing which to tap (walk 11). */
+html.ios-app .ct-cal-nav .ct-cal-export { display: none; }
+html.ios-app .ct-cal-nav > a.btn { margin-left: auto; }

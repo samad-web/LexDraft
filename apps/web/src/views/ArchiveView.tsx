@@ -47,9 +47,11 @@ export function ArchiveView() {
       <PageHeader
         title="Closed Matters"
         description="Read-only register of disposed matters, kept with their final orders."
-        meta={isLoading || isError ? undefined : `${archive.length} matters`}
+        meta={isLoading || isError ? undefined : `${archive.length} ${archive.length === 1 ? 'matter' : 'matters'}`}
       />
 
+      {/* Nothing closed yet: no zero filters or search over an empty list (walk 11). */}
+      {(isLoading || isError || archive.length > 0 || filter !== 'all' || query !== '') && (
       <div className="fm-toolbar">
         <div className="fm-chips" role="group" aria-label="Filter by outcome">
           <FilterChip label="All"        active={filter === 'all'} count={counts.all}        onClick={() => setFilter('all')} />
@@ -65,6 +67,7 @@ export function ArchiveView() {
           label="Search archive"
         />
       </div>
+      )}
 
       <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
         <table className="tbl fm-tbl">

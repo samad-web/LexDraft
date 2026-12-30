@@ -250,4 +250,80 @@ describe('iPhone walk 6 fixes (2026-12-30)', () => {
     expect(compactNumbers(5, 3)).toEqual([1, '…', 3]);
     expect(compactNumbers(0, 3)).toEqual([1, '…', 3]);
   });
+  it('walk 11: Add hearing does not pre-fill a date that is already a posted hearing', () => {
+    const v = read('views/CaseDetailView.tsx');
+    expect(v).toMatch(/const nextIsPosted = \(timeline\.data \?\? \[\]\)\.some\(/);
+    expect(v).toMatch(/defaultDate=\{c\.next && !nextIsPosted \? c\.next : undefined\}/);
+  });
+  it('walk 11: calculators fall back to the state of the firm\'s courts', async () => {
+    const { stateOfCourt, stateFromCourts } = await import('../court-state');
+    expect(stateOfCourt('Metropolitan Magistrate Court, Chennai')).toBe('Tamil Nadu');
+    expect(stateOfCourt('Madras High Court')).toBe('Tamil Nadu');
+    expect(stateOfCourt('Bombay High Court')).toBe('Maharashtra');
+    expect(stateOfCourt('High Court of Kerala at Ernakulam')).toBe('Kerala');
+    expect(stateOfCourt('City Civil Court, Bengaluru')).toBe('Karnataka');
+    expect(stateOfCourt('Saket District Court')).toBe('Delhi');
+    expect(stateOfCourt('Family Court')).toBeUndefined();
+    expect(stateOfCourt(null)).toBeUndefined();
+    expect(stateFromCourts(['Madras High Court', 'Bombay High Court', 'City Civil Court, Chennai', 'Family Court'])).toBe('Tamil Nadu');
+    expect(stateFromCourts(['Family Court'])).toBeUndefined();
+    // A state named outright beats a city word; multi-state courts say nothing.
+    expect(stateOfCourt('District Court, Bilaspur, Himachal Pradesh')).toBe('Himachal Pradesh');
+    expect(stateOfCourt('Civil Court, Aurangabad, Bihar')).toBe('Bihar');
+    expect(stateOfCourt('Devbhumi Dwarka District Court, Gujarat')).toBe('Gujarat');
+    expect(stateOfCourt('Kota, Chhattisgarh')).toBe('Chhattisgarh');
+    expect(stateOfCourt('High Court of Bombay at Goa')).toBe('Goa');
+    expect(stateOfCourt('Andhra Pradesh High Court, Hyderabad')).toBe('Andhra Pradesh');
+    expect(stateOfCourt('Supreme Court of India, New Delhi')).toBeUndefined();
+    expect(stateOfCourt('Punjab and Haryana High Court')).toBeUndefined();
+    expect(stateOfCourt('Gauhati High Court, Kohima Bench')).toBeUndefined();
+    expect(stateOfCourt('National Consumer Disputes Redressal Commission, New Delhi')).toBeUndefined();
+    expect(stateOfCourt('Delhi High Court')).toBe('Delhi');
+    expect(stateOfCourt('NCDRC, New Delhi')).toBeUndefined();
+    expect(stateOfCourt('NCLAT New Delhi')).toBeUndefined();
+    expect(stateOfCourt('Punjab-Haryana High Court')).toBeUndefined();
+    expect(stateOfCourt('Guwahati High Court')).toBeUndefined();
+    expect(stateOfCourt('District Court, Guwahati')).toBe('Assam');
+    expect(stateOfCourt('National Company Law Tribunal, Chennai')).toBe('Tamil Nadu');
+    expect(stateOfCourt('High Court of Sikkim')).toBe('Sikkim');
+    expect(stateOfCourt('Udaipur, Tripura')).toBe('Tripura');
+    expect(stateOfCourt('District Court, Chandigarh')).toBe('Chandigarh');
+    expect(stateOfCourt('Tamil-Nadu State Consumer Commission')).toBe('Tamil Nadu');
+    const v = read('views/CalculatorsView.tsx');
+    expect(v).toMatch(/const cases = useCases\(undefined, \{ enabled: profile\.isSuccess && !fromProfile \}\);/);
+    expect(v).toMatch(/\?\? matchStateCode\(states, stateFromCourts\(\(cases\.data \?\? \[\]\)\.map\(\(c\) => c\.court\)\)\)/);
+  });
+  it('walk 11: sheet footer covers the real bottom inset; plain labels', () => {
+    expect(read('styles/globals.css')).toMatch(/bottom: calc\(-1 \* max\(28px, env\(safe-area-inset-bottom\)\)\);/);
+    expect(read('components/EditCaseModal.tsx')).toMatch(/<Field label="COURT">/);
+    expect(read('components/EditCaseModal.tsx')).not.toMatch(/COURT LEVEL|court level/);
+    const cd = read('views/ClientDetailView.tsx');
+    expect(cd).not.toMatch(/Linked by client name|Last contact: none yet/);
+    expect(cd).toMatch(/note=\{nextHearing \? 'Soonest of their cases' : 'None upcoming'\}/);
+    expect(read('styles/ios-app.css')).toMatch(/html\.ios-app \.ct-cal-nav \.ct-cal-export \{ display: none; \}/);
+  });
+  it('walk 11: the credits label never starts a line with the reset date dot', async () => {
+    const { creditMeterLabel } = await import('../../components/DraftMeter');
+    const label = creditMeterLabel({ balance: 140, allowance: 150, usedThisCycle: 10, topup: 0, resetsAt: '2027-01-01T12:00:00Z' });
+    expect(label).toMatch(/month\u00a0· resets 1\u00a0Jan$/);
+  });
+  it('walk 11: Clause Bank says no "0 categories" over its chips', () => {
+    expect(read('views/ClausesView.tsx')).toMatch(/\$\{grouped\.size > 0 \? ` · \$\{grouped\.size\}/);
+  });
+  it('walk 11: iPhone large titles balance their two lines', () => {
+    expect(read('styles/ios-screens.css')).toMatch(/color: var\(--text-primary\);\s*\/\*[^*]*\*\/\s*text-wrap: balance;\s*\}\s*html\.ios-app \.page-header-desc/);
+  });
+  it('walk 11: Limitation has no row of zero filters when there are no deadlines', () => {
+    expect(read('views/LimitationView.tsx')).toMatch(/\{\(isLoading \|\| isError \|\| sorted\.length > 0 \|\| filter !== 'all'\) && \(\s*<div className="ct-toolbar">/);
+  });
+  it('walk 11: an empty archive shows no zero filters, and "1 matter"', () => {
+    const v = read('views/ArchiveView.tsx');
+    expect(v).toMatch(/\{\(isLoading \|\| isError \|\| archive\.length > 0 \|\| filter !== 'all' \|\| query !== ''\) && \(\s*<div className="fm-toolbar">/);
+    expect(v).toMatch(/archive\.length === 1 \? 'matter' : 'matters'/);
+  });
+  it('walk 11: an empty physical register shows no zero filters, and "1 document"', () => {
+    const v = read('views/PhysicalDocsView.tsx');
+    expect(v).toMatch(/\{!\(list\.isSuccess && items\.length === 0 && filter === 'all' && !q\) && \(\s*<div className="fm-chips"/);
+    expect(v).toMatch(/items\.length === 1 \? 'document' : 'documents'/);
+  });
 });
