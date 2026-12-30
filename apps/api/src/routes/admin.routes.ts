@@ -579,18 +579,20 @@ adminRouter.post('/team/:id/revoke', async (req, res, next) => {
 
 // ---- impersonation ---------------------------------------------------------
 
-adminRouter.post('/impersonate/:userId', async (req, res, next) => {
-  try {
-    res.json(await impersonationService.start(req.params.userId!, actor(req)));
-  } catch (err) { next(err); }
-});
-
+// /impersonate/end before /impersonate/:userId: Express takes the first match, so 'end' was read as
+// a user id (400 "Invalid userId") and the end of an act-as session was never audited.
 const EndImpersonation = z.object({ targetUserId: z.string().uuid().nullable().optional() });
 adminRouter.post('/impersonate/end', async (req, res, next) => {
   try {
     const body = EndImpersonation.parse(req.body ?? {});
     await impersonationService.end(actor(req), body.targetUserId ?? null);
     res.status(204).end();
+  } catch (err) { next(err); }
+});
+
+adminRouter.post('/impersonate/:userId', async (req, res, next) => {
+  try {
+    res.json(await impersonationService.start(req.params.userId!, actor(req)));
   } catch (err) { next(err); }
 });
 
