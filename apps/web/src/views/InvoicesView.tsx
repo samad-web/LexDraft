@@ -241,7 +241,7 @@ export function InvoicesView() {
             }
           }}
         >
-          <Icon name="download" size={14} /> {exportingPdf ? 'Exporting…' : 'Export PDF'}
+          <Icon name="download" size={14} /> {exportingPdf ? 'Preparing…' : 'Download PDF'}
         </button>
         <Gate feature="billing.invoice">
           <button

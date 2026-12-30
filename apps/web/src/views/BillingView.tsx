@@ -231,7 +231,10 @@ export function BillingView() {
                   {STATUS_WORD[data.current.planStatus ?? ''] ?? data.current.planStatus ?? 'Free'}
                 </span>
               </div>
-              <div className="cm-current-note">{data.plans.find((p) => p.id === current)?.for ?? 'Plan & billing'}</div>
+              {/* No fallback text: "Plan & billing" repeated the page title (walk 8). */}
+              {data.plans.find((p) => p.id === current)?.for && (
+                <div className="cm-current-note">{data.plans.find((p) => p.id === current)?.for}</div>
+              )}
             </div>
             {/* iPhone / Android app: plan status only (App Store 3.1.1, Play
                 payments policy): no "Paid until" or billing rows, and no

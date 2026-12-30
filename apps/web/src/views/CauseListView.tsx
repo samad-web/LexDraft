@@ -186,7 +186,7 @@ export function CauseListView() {
             <Icon name="download" size={14} /> Download PDF
           </button>
           <button type="button" className="btn btn-primary" disabled={sync.isPending} onClick={() => { void syncFromEcourts(); }}>
-            <Icon name="upload" size={14} /> {sync.isPending ? 'Starting…' : syncing ? 'Syncing from eCourts…' : 'Sync from eCourts'}
+            <Icon name="ecourts" size={14} /> {sync.isPending ? 'Starting…' : syncing ? 'Syncing from eCourts…' : 'Sync from eCourts'}
           </button>
         </>}
       />

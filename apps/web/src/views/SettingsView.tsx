@@ -162,7 +162,7 @@ function CalendarFeedPanel() {
         title="Hearings in your calendar"
         description={f?.on
           ? 'On. Your hearings show in the calendar you added them to and update by themselves about every hour. Anyone with this link can see them, so keep it to yourself; Reset makes a new one.'
-          : 'See the firm’s hearings in Apple Calendar on iPhone, iPad and Mac, or in Google Calendar or Outlook, updated by themselves. Apple or Google keep a copy of the case names, courts and dates in your calendar account.'}
+          : 'See the firm’s hearings in Apple Calendar on iPhone, iPad and Mac, or in Google Calendar or Outlook, kept up to date automatically. Apple or Google keep a copy of the case names, courts and dates in your calendar account.'}
       >
         <div className="fm-set-actions" style={{ flexWrap: 'wrap', gap: 8 }}>
           {!f?.on ? (
@@ -787,8 +787,8 @@ function PrivacyPanel() {
         description="Honours your right of access under DPDP §11."
       >
         <p>
-          Download all of your personal data we hold - drafts, profile, audit
-          entries, consent history.
+          Download all of your personal data we hold: drafts, profile, audit
+          entries and consent history.
         </p>
         <div className="fm-set-actions">
           <button

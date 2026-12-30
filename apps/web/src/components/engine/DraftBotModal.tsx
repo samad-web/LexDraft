@@ -846,7 +846,7 @@ export function DraftBotModal({ open, onClose, inline, docLabel, preset, selecte
           <p className="dc-sub">
             Name the document and give the facts in your own words, or attach the cheque, notice or order.
             Have your own format? Use <strong>Attach format</strong> and the draft follows it.
-            The engine writes the complete document; anything genuinely missing is left as a marked
+            DifAi writes the complete document; anything genuinely missing is left as a marked
             <code>[placeholder]</code> for you to fill.
           </p>
         </div>

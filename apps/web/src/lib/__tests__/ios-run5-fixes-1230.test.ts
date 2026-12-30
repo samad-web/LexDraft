@@ -185,4 +185,69 @@ describe('iPhone walk 6 fixes (2026-12-30)', () => {
     expect(css).toMatch(/@media \(max-width: 400px\) \{\s*html\.ios-app \.cs-docs-head \.cs-count \{ flex-basis: 100%; margin-right: 0; \}/);
     expect(read('views/ReviewQueueView.tsx')).not.toMatch(/main Review page/);
   });
+  it('walk 9: Draft wording, public deletion page, home state in calculators, no made-up hearing date', async () => {
+    expect(read('components/engine/DraftBotModal.tsx')).not.toMatch(/The engine writes/);
+    const legal = read('views/LegalView.tsx');
+    expect(legal).not.toMatch(/cancel it from the same screen/);
+    expect(legal).toMatch(/to cancel before then, email \{mail\}/);
+    const { matchStateCode } = await import('../../views/CalculatorsView');
+    const states = [{ stateCode: 'MH', stateName: 'Maharashtra' }, { stateCode: 'TN', stateName: 'Tamil Nadu' }];
+    expect(matchStateCode(states, 'Tamil Nadu')).toBe('TN');
+    expect(matchStateCode(states, ' tn ')).toBe('TN');
+    expect(matchStateCode(states, 'Kerala')).toBeUndefined();
+    expect(matchStateCode(states, null)).toBeUndefined();
+    expect(read('components/NewCaseModal.tsx')).toMatch(/const \[next, setNext\] = useState<string>\(''\);/);
+    expect(read('views/BillingView.tsx')).not.toMatch(/\?\? 'Plan & billing'/);
+  });
+  it('walk 10: banner cards use readable text; Diary field has room on small phones', () => {
+    const css = read('styles/ios-app.css');
+    expect(css).toMatch(/background: var\(--ios-cell\) !important;[\s\S]{0,200}color: var\(--text-primary\) !important;/);
+    expect(css).toMatch(/@media \(max-width: 400px\) \{\s*html\.ios-app \.ct-assist-form \.ct-icon-tile \{ display: none; \}/);
+  });
+  it('walk 10: Document Vault type chips only when there is a real choice', () => {
+    const v = read('views/DocumentsView.tsx');
+    expect(v).toMatch(/const showChips = chip !== 'all' \|\| chipRowKept \|\| \(usefulChips\.length >= 2 && narrows\);/);
+    expect(v).toMatch(/onClick=\{\(\) => \{ setChip\(c\.id\); setChipRowKept\(true\); \}\}/);
+    expect(v).toMatch(/setFolder\(f\.id\); setShowBin\(false\); setChipRowKept\(false\);/);
+    expect(v).toMatch(/\{showChips && \(\s*<div className="fm-chips"/);
+    expect(v).toMatch(/CHIPS\.filter\(\(c\) => !c\.test \|\| \(chipHits\[c\.id\] \?\? 0\) > 0 \|\| chip === c\.id\)/);
+  });
+  it('walk 10: format names wrap to two lines instead of being cut on small phones', () => {
+    const v = read('views/FormatsView.tsx');
+    expect(v).toMatch(/WebkitLineClamp: 2, WebkitBoxOrient: 'vertical'/);
+    expect(v).not.toMatch(/textOverflow: 'ellipsis', whiteSpace: 'nowrap' \}\}>\{f\.title\}/);
+  });
+  it('walk 10: iPhone pager shows Prev, the current page and Next on one line', () => {
+    expect(read('components/Pagination.tsx')).not.toMatch(/className="pagination"/);
+    expect(read('styles/ios-screens.css')).toMatch(/html\.ios-app nav\[aria-label="Pagination"\] \.btn \{ min-width: 44px; \}/);
+    expect(read('styles/ios-screens.css')).not.toMatch(/pagination-pages > button\[aria-label/);
+    expect(read('components/Pagination.tsx')).toMatch(/const narrow = useMediaQuery\('\(max-width: 430px\)'\) && isIOSUI\(\);/);
+  });
+  it('validation: credits bar has a valid range when the allowance is 0 or a value is not a number', () => {
+    const v = read('components/DraftMeter.tsx');
+    expect(v).toMatch(/const scale = Math\.max\(Number\.isFinite\(total\) \? total : 0, left, 1\);/);
+    expect(v).toMatch(/aria-valuemax=\{scale\}\s*aria-valuenow=\{left\}/);
+  });
+  it('walk 10: case Hearings tab has one add button on iPhone', () => {
+    expect(read('components/case/CaseTabs.tsx')).toMatch(/action=\{<span className="cs-tab-add">\{addBtn\}<\/span>\}/);
+    expect(read('styles/ios-app.css')).toMatch(/html\.ios-app \.cs-tab-add \{ display: none; \}/);
+    expect(read('views/CaseDetailView.tsx')).toMatch(/<Icon name="plus" size=\{14\} \/> Add hearing date/);
+  });
+  it('walk 10: Cases section count keeps its space after the dot', () => {
+    expect(read('styles/ios-screens.css')).toMatch(/html\.ios-app \.cs-section-count::before \{ content: '·\\00a0'; \}/);
+  });
+  it('validation: compact iPhone pager marks every skipped run with …', async () => {
+    const { compactNumbers } = await import('../../components/Pagination');
+    expect(compactNumbers(1, 1)).toEqual([1]);
+    expect(compactNumbers(1, 2)).toEqual([1, 2]);
+    expect(compactNumbers(2, 2)).toEqual([1, 2]);
+    expect(compactNumbers(1, 3)).toEqual([1, '…', 3]);
+    expect(compactNumbers(2, 3)).toEqual([1, 2, 3]);
+    expect(compactNumbers(4, 7)).toEqual([1, '…', 4, '…', 7]);
+    expect(compactNumbers(2, 9)).toEqual([1, 2, '…', 9]);
+    expect(compactNumbers(8, 9)).toEqual([1, '…', 8, 9]);
+    expect(compactNumbers(9, 9)).toEqual([1, '…', 9]);
+    expect(compactNumbers(5, 3)).toEqual([1, '…', 3]);
+    expect(compactNumbers(0, 3)).toEqual([1, '…', 3]);
+  });
 });

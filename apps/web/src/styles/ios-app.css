@@ -503,10 +503,19 @@ html.ios-app .main:has(> .ios-navbar) > :not(.ios-navbar):not(.content) {
   border: 0 !important;
   border-radius: 14px !important;
   background: var(--ios-cell) !important;
+  /* The offline / update strips set inverse text for a dark strip: on the
+     light card it was invisible (walk 10). */
+  color: var(--text-primary) !important;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
   padding-left: 14px !important;
   padding-right: 14px !important;
 }
+/* "Plan ends today" / "0 credits": the red strip became a plain card, so
+   keep the warning red in the text and give its button a red edge. */
+html.ios-app .main:has(> .ios-navbar) > .trial-banner--critical .trial-banner-label { color: #D70015; }
+html.ios-app[data-theme='dark'] .main:has(> .ios-navbar) > .trial-banner--critical .trial-banner-label { color: var(--ios-red); }
+html.ios-app .main:has(> .ios-navbar) > .trial-banner--critical .trial-banner-note { color: var(--text-tertiary); }
+html.ios-app .main:has(> .ios-navbar) > .trial-banner--critical .trial-banner-btn { border-color: var(--ios-red); }
 
 /* ---- Notifications: an iOS sheet (grabber, rounded top, dimmed page) ---- */
 @keyframes ios-sheet-up {
@@ -581,6 +590,8 @@ html.ios-app .auth-ios-back {
    doesn't list the payments policy (App Store 3.1.1); the Terms still cover
    it. CSS, not LegalView, so the legal text and its PDF hash stay as they are. */
 html.ios-app .legal-page footer a[href="/refund-policy"] { display: none; }
+/* Footer links: tight rows (the 44pt touch rows plus a 16px gap left big holes, walk 10). */
+html.ios-app .legal-page footer { row-gap: 0 !important; }
 
 /* New matter ("Open a case file") is its own dialog (.cs-dialog, not
    .modal-shell), so it missed the sheet rules above and sat centred: with the
@@ -618,6 +629,13 @@ html.ios-app .cs-docs-head .cs-count { margin-right: auto; }
    analytics stage labels ("Written statement") and the Draft credits line
    no longer cut off. */
 html.ios-app .ct-assist-form .btn-ghost.btn-sm { padding: 0 8px; min-width: 36px; }
+html.ios-app .tour-card:focus { outline: none; }
+/* Button icons keep their size next to a long label (Sync from eCourts, walk 10). */
+html.ios-app .btn > svg { flex-shrink: 0; }
+/* Small phones: the Diary assistant field gets the room of the icon tile. */
+@media (max-width: 400px) {
+  html.ios-app .ct-assist-form .ct-icon-tile { display: none; }
+}
 html.ios-app .fm-stage { grid-template-columns: 132px minmax(0, 1fr) 32px; gap: 10px; }
 html.ios-app .dc-footer .cm-meter--compact { flex-basis: 100%; }
 html.ios-app .dc-footer .cm-meter--compact .cm-meter-row span { white-space: normal; }
@@ -645,3 +663,7 @@ html.ios-app .dc-footer .cm-meter--compact .cm-meter-row span { white-space: nor
     border-color: var(--text-primary);
   }
 }
+
+/* Case > Hearings: the header's "Add hearing date" is the one add button
+   (the tab's own copy repeated it, walk 10). The empty state keeps its. */
+html.ios-app .cs-tab-add { display: none; }

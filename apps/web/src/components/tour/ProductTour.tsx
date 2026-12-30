@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { useLocation } from 'react-router-dom';
 import { Wordmark } from '@/components/brand/Logo';
 import { useAuthStore } from '@/store/auth';
+import { isIOSUI } from '@/lib/ios-ui';
 
 // =============================================================================
 // ProductTour - the first-visit guide. The first time a member reaches their
@@ -118,6 +119,12 @@ export function ProductTour() {
   const [cardH, setCardH] = useState(220);
 
   const eligible = !!user && !user.isSuperadmin && !actAs;
+
+  // iPhone: the button gets no script focus (it drew a double ring), so the
+  // card takes focus instead and VoiceOver starts inside the tour.
+  useEffect(() => {
+    if (index !== null && isIOSUI()) cardRef.current?.focus({ preventScroll: true });
+  }, [index]);
 
   const finish = useCallback(() => {
     if (user) {
@@ -236,7 +243,7 @@ export function ProductTour() {
           skippable); on the iPhone a tap on the dimmed screen closes it, as a
           sheet would. */}
       <div className="tour-block" onClick={ios ? finish : undefined} />
-      <div ref={cardRef} className="tour-card" style={cardStyle} key={index}>
+      <div ref={cardRef} className="tour-card" style={cardStyle} key={index} tabIndex={-1}>
         {!step.targets && (
           <span className="tour-mark"><Wordmark height={26} /></span>
         )}
@@ -250,7 +257,8 @@ export function ProductTour() {
           {!last && <button type="button" className="btn btn-ghost btn-sm" onClick={finish}>Skip tour</button>}
           <span style={{ flex: 1 }} />
           {index > 0 && <button type="button" className="btn btn-sm" onClick={back}>Back</button>}
-          <button type="button" className="btn btn-primary btn-sm" onClick={next} autoFocus>
+          {/* iPhone: no script focus, which drew a double ring on the button (walk 8). */}
+          <button type="button" className="btn btn-primary btn-sm" onClick={next} autoFocus={!isIOSUI()}>
             {index === 0 ? 'Show me around' : last ? 'Get started' : 'Next'}
           </button>
         </div>

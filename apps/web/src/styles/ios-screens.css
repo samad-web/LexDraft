@@ -642,7 +642,8 @@ html.ios-app[data-ui='chambers'] .cs-section-head {
 html.ios-app[data-ui='chambers'] .cs-section-head > span:first-child { color: var(--ios-label-2); }
 html.ios-app .cs-section-count,
 html.ios-app[data-ui='chambers'] .cs-section-count { padding: 0; border: 0; background: transparent; font-size: 13px; color: var(--ios-label-2); }
-html.ios-app .cs-section-count::before { content: '· '; }
+/* No-break space: a plain trailing space collapsed to "LATER ·3" (walk 10). */
+html.ios-app .cs-section-count::before { content: '·\00a0'; }
 html.ios-app .cs-rows { background: var(--bg-surface); border-radius: 12px; overflow: hidden; }
 html.ios-app .cs-rows > li { position: relative; }
 html.ios-app .cs-rows > li + li { border-top: 0; }
@@ -712,7 +713,12 @@ html.ios-app .ios-list-link > svg:last-child { width: 14px; height: 14px; color:
 html.ios-app .ios-list-link:active { background: var(--ios-cell-press); opacity: 1; }
 
 /* Pager */
-html.ios-app .pagination .btn { min-width: 44px; }
+html.ios-app nav[aria-label="Pagination"] .btn { min-width: 44px; }
+/* iPhone portrait: Pagination renders 1 … 5 … 9 itself (compactNumbers);
+   narrow gaps so Prev 1 … 5 … 9 Next fits 375. */
+@media (max-width: 430px) {
+  html.ios-app .pagination-pages > span { padding: 0 2px !important; }
+}
 
 /* =================================================================
    Hearings: Cause List (CauseListView)

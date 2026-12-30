@@ -28,7 +28,7 @@ export function OfflineGate({ children }: { children: ReactNode }) {
       <EmptyState
         icon="globe"
         title="This needs internet"
-        description="Turn on mobile data or Wi-Fi. Your saved cases, bare acts and calculators work without it."
+        description="Turn on mobile data or Wi-Fi. Saved cases in Court Mode, bare acts and calculators work without it."
         action={
           // No "Try again": the page opens by itself once the signal is back.
           <div className="row" style={{ gap: 8, justifyContent: 'center' }}>

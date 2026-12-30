@@ -8,6 +8,7 @@ import { exportPdf, escapeReportHtml } from '@/lib/export-doc';
 import { resolveLetterhead } from '@/lib/letterhead-resolve';
 import { LetterheadPicker } from '@/components/letterhead/LetterheadPicker';
 import { useUrlTab } from '@/hooks/useUrlTab';
+import { useOnboardingProfile } from '@/hooks/useBilling';
 import {
   useCalculatorStates,
   useCourtFee,
@@ -65,7 +66,7 @@ function VerificationBadge({ verification }: { verification: { verified: boolean
     <div className="row" style={{ gap: 6, alignItems: 'flex-start', flex: '1 1 260px', minWidth: 0 }}>
       <Icon name="flag" size={13} className="muted" style={{ marginTop: 2, flexShrink: 0 }} />
       <span className="body-xs muted" style={{ lineHeight: 1.5, flex: '1 1 0', minWidth: 0 }}>
-        Indicative estimate - schedules change by gazette notification. Confirm with {verification.source || 'the court schedule'} before filing.
+        Indicative estimate: schedules change by gazette notification. Confirm with {verification.source || 'the court schedule'} before filing.
       </span>
     </div>
   );
@@ -327,6 +328,9 @@ function CalcSheet({
                   options={labelSelectOptions}
                 />
               </div>
+              {/* Type toggle + remove wrap together: on a phone the bin was left
+                  alone on its own row (walk 9/10). */}
+              <div className="row" style={{ gap: 8, alignItems: 'center', flex: '0 0 auto', marginLeft: 'auto' }}>
               <div className="row" role="group" aria-label="Line type" style={segmentStyle}>
                 {(['percent', 'fixed'] as const).map((m) => (
                   <button
@@ -352,6 +356,7 @@ function CalcSheet({
               >
                 <Icon name="trash" size={13} />
               </button>
+              </div>
             </div>
             {l.custom && (
               <input
@@ -534,8 +539,26 @@ interface StateRef {
   instruments: string[];
 }
 
+/** The state from the advocate's practice profile ("Tamil Nadu" or "TN"), if
+ *  it is one of the calculator's states. Walk 9: a Chennai advocate opened
+ *  the calculators on Maharashtra's Act (the first state in the list). */
+export function matchStateCode(states: Pick<StateRef, 'stateCode' | 'stateName'>[], profileState: string | null | undefined): string | undefined {
+  const s = profileState?.trim().toLowerCase();
+  if (!s) return undefined;
+  return states.find((x) => x.stateCode.toLowerCase() === s || x.stateName.toLowerCase() === s)?.stateCode;
+}
+
+/** The state shown: the user's pick, else the profile's state (no first
+ *  frame on Maharashtra when the profile is cached), else the first state. */
+function useStateChoice(states: StateRef[]): [string, (code: string) => void] {
+  const profile = useOnboardingProfile();
+  const home = matchStateCode(states, profile.data?.state);
+  const [picked, setPicked] = useState<string | null>(null);
+  return [picked ?? home ?? states[0]?.stateCode ?? 'MH', setPicked];
+}
+
 function CourtFeePanel({ states }: { states: StateRef[] }) {
-  const [stateCode, setStateCode] = useState<string>(states[0]?.stateCode ?? 'MH');
+  const [stateCode, setStateCode] = useStateChoice(states);
   const [valueStr, setValueStr] = useState<string>('500000');
   const value = Number(valueStr) || 0;
 
@@ -625,7 +648,7 @@ function CourtFeePanel({ states }: { states: StateRef[] }) {
 /* ------------------------------------------------------------ stamp duty */
 
 function StampDutyPanel({ states }: { states: StateRef[] }) {
-  const [stateCode, setStateCode] = useState<string>(states[0]?.stateCode ?? 'MH');
+  const [stateCode, setStateCode] = useStateChoice(states);
   const currentState = states.find((s) => s.stateCode === stateCode);
   const [instrument, setInstrument] = useState<string>(currentState?.instruments[0] ?? 'saleDeed');
   const [valueStr, setValueStr] = useState<string>('2500000');
@@ -662,7 +685,8 @@ function StampDutyPanel({ states }: { states: StateRef[] }) {
   // Conveyances are registered, so seed the state's registration fee as a
   // second line - the full cost at the Sub-Registrar in one figure.
   const registrationPct = REGISTRABLE_INSTRUMENTS.has(safeInstrument)
-    ? INDIA_STATES_BY_CODE[stateCode]?.registrationPct ?? 0
+    // The fee table calls Telangana TG; lib/india-states calls it TS.
+    ? INDIA_STATES_BY_CODE[stateCode === 'TG' ? 'TS' : stateCode]?.registrationPct ?? 0
     : 0;
   const registrationExtras = useMemo<SeedExtra[]>(
     () => (registrationPct > 0 ? [{ label: 'Registration fee', rate: registrationPct }] : []),

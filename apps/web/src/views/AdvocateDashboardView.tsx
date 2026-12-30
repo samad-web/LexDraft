@@ -126,7 +126,7 @@ export function AdvocateDashboardView() {
             <span className="ios-hide">{firm}</span>
             {data && <>
               {' · '}{data.practice.activeMatters} active {data.practice.activeMatters === 1 ? 'matter' : 'matters'}
-              {' · '}{today.length} today, {week.length} more this week{scope === 'firm' ? ` across the ${org}` : ''}
+              {' · '}<span style={{ whiteSpace: 'nowrap' }}>{today.length} today</span>, <span style={{ whiteSpace: 'nowrap' }}>{week.length} more this week</span>{scope === 'firm' ? ` across the ${org}` : ''}
               {urgent > 0 && <> · <strong className="adv-sub-urgent">{urgent} urgent</strong></>}
             </>}
           </p>
