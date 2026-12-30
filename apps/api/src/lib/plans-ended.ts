@@ -4,6 +4,10 @@
  * the Billing tile "Ended, not renewed" (the last 30 India days) and step 6 of "How accounts
  * moved in this period" (the page's period). The ledger's "Cancelled / expired events" chip is a
  * different thing (billing events) and says so.
+ *
+ * A firm that paid but whose plan was not updated (lib/payment-not-applied, status
+ * "Paid · plan not updated", review round 5c) did not run out: it is left out here, because its
+ * status is not Plan ended (firmStatusColumns reads payment_not_applied).
  */
 import type { db } from '../db/client';
 import { firmOwnerJoin, firmStatusColumns, planRanOutDay, type FirmStatusInput } from './firm-status';

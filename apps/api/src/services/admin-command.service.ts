@@ -13,10 +13,11 @@ import type {
 } from '@lexdraft/types';
 import { db } from '../db/client';
 import { logger } from '../logger';
-import { FREE_NOW, PAID_NOW } from '../lib/paid-now';
+import { FREE_NOW } from '../lib/paid-now';
 import { dateOnly, istDateOnly } from '../lib/date-only';
 import { serverFaultSql } from './error-log.service';
-import { internalDemo, internalFirm, internalLead, internalLists, paidNowReal, realInvoice, realPlanPayment } from '../lib/internal-accounts';
+import { internalDemo, internalFirm, internalLead, internalLists, paidNowReal } from '../lib/internal-accounts';
+import { paymentNotAppliedJoin } from '../lib/payment-not-applied';
 import { leadHasFreeAccount, leadLastPersonContact, leadNotContacted, personContactActivity } from '../lib/sales/person-contact';
 import { DEMO_ACTION_LABELS, demoActionReasonSql, type DemoActionReason } from '../lib/demo-action';
 import { firmCustomerStatus, firmOwnerJoin, firmStatusColumns } from '../lib/firm-status';
@@ -50,7 +51,7 @@ export const FORBIDDEN_24H_LINK = '/admin/errors?hours=24&resolved=false&kind=us
 
 /** Fixed order on screen: money and people first, housekeeping last. */
 export const BUCKETS: Record<CommandBucketKey, BucketMeta> = {
-  payment_not_reflected: { label: 'Payment not reflected', hint: 'A real plan payment or GST invoice in the last 35 days, but the firm is not counted as paying (no running paid plan or no monthly revenue recorded). Check the firm’s plan: the payment may not have been applied.', to: '/admin/billing?focus=payment_not_reflected', severity: 'urgent' },
+  payment_not_reflected: { label: 'Payment not reflected', hint: 'A real plan payment or GST invoice in the last 35 days, but the firm is not counted as paying (no running paid plan, renewal date not moved or no monthly revenue recorded). These firms show as “Paid · plan not updated” on Firms. Check the firm’s plan: the payment was not applied.', to: '/admin/billing?focus=payment_not_reflected', severity: 'urgent' },
   payment_problems:     { label: 'Payment problems', hint: 'Failed, on hold or wrong amount in the last 30 India days, not paid since.', to: '/admin/billing?focus=payment_problems', severity: 'urgent' },
   leads_uncontacted:    { label: 'Leads nobody has contacted', hint: 'Open leads (any stage before Paid) that came in over 24 hours ago and nobody at DifAi has reached: no call that got through, no message by a person, and no person moved them to Contacted or later or marked their demo contacted, done or won (a message from them, an automation or a call with no answer does not count).', to: '/admin/sales/leads?contact=none', severity: 'urgent' },
   followups_due:        { label: 'Follow-ups due', hint: 'Open leads whose follow-up is overdue or due today (leads with a free account running count as converted).', to: '/admin/sales/leads?followUp=due', severity: 'today' },
@@ -127,7 +128,8 @@ const readers: Record<CommandBucketKey, (sql: Sql, endOfToday: Date, limit?: num
     return {
       count: total(rows),
       severity: overdue > 0 ? 'urgent' : 'today',
-      hint: overdue > 0 ? `${overdue} overdue, the rest due today.` : undefined,
+      // Overdue = before now; due today = later today (India). The leads list chips use the same split.
+      hint: overdue > 0 ? `${overdue} overdue${total(rows) > overdue ? `, ${total(rows) - overdue} due today` : ''}.` : undefined,
       items: rows.map((r) => ({
         id: r.id, title: r.name, at: iso(r.next_follow_up_at), to: `/admin/sales?lead=${r.id}`,
         detail: `${new Date(r.next_follow_up_at).getTime() < now ? 'Overdue' : 'Due today'} · ${STAGES[r.stage as keyof typeof STAGES]?.label ?? r.stage}`,
@@ -260,29 +262,15 @@ const readers: Record<CommandBucketKey, (sql: Sql, endOfToday: Date, limit?: num
   },
 
   async payment_not_reflected(sql, _endOfToday, limit = 5) {
-    // Money self-check: a real plan payment (realPlanPayment) or a real GST invoice (realInvoice) in the
-    // last 35 India days by a real firm that is NOT counted as paying (PAID_NOW). Expected 0: it catches a
-    // payment hook that did not set the plan / mrr_inr. Not flagged: the plan ran its course after the
-    // payment (renews_at after the payment and passed), it was cancelled / expired after the payment,
-    // or the firm is suspended (an owner decision).
-    const since = istLastDays(35).start;
+    // Money self-check, ONE rule with the firm status "Paid · plan not updated" (lib/payment-not-applied):
+    // a real plan payment or real GST invoice in the last 35 India days by a real firm that is NOT counted
+    // as paying (PAID_NOW). Expected 0: it catches a payment hook that did not set the plan / mrr_inr /
+    // renews_at. Not flagged: the plan ran its course after the payment, it was cancelled / expired after
+    // the payment, the firm is suspended or a free account (owner decisions).
     const rows = await sql<{ id: string; name: string; paid_at: Date; paise: string | number | null; mrr: number | null; total: number }[]>`
-      with pay as (
-        select e.firm_id, e.created_at as at, coalesce(e.amount_paise, e.amount_inr * 100) as paise
-        from billing_events e join firms f on f.id = e.firm_id
-        where e.created_at >= ${since} and ${realPlanPayment(sql, 'e', 'f')}
-        union all
-        select i.firm_id, i.issued_at, i.total_paise
-        from subscription_invoices i where i.issued_at >= ${since} and ${realInvoice(sql, 'i')}
-      ), last as (
-        select distinct on (firm_id) firm_id, at, paise from pay order by firm_id, at desc
-      )
-      select f.id, f.name, last.at as paid_at, last.paise, f.mrr_inr as mrr, count(*) over()::int as total
-      from last join firms f on f.id = last.firm_id
-      where not ${internalFirm(sql, 'f')} and not (${sql.unsafe(PAID_NOW)}) and f.status <> 'suspended'
-        and not (f.renews_at is not null and f.renews_at > last.at and f.renews_at <= now())
-        and not exists (select 1 from billing_events x where x.firm_id = f.id and x.kind in ('cancelled', 'expired') and x.created_at > last.at)
-      order by last.at desc limit ${limit}`;
+      select f.id, f.name, pna.at as paid_at, pna.paise, f.mrr_inr as mrr, count(*) over()::int as total
+      from firms f ${paymentNotAppliedJoin(sql)}
+      order by pna.at desc limit ${limit}`;
     return {
       count: total(rows),
       items: rows.map((r) => ({
@@ -467,7 +455,7 @@ async function readUnpaidSignups(sql: Sql, now: Date, days = 90): Promise<AdminC
   const rows = await sql<{
     firm_id: string; status: string | null; plan_status: string | null; free_plan: boolean | null; complimentary: boolean | null;
     complimentary_until: Date | null; complimentary_ended_at: Date | null; complimentary_note: string | null; renews_at: Date | null;
-    mrr_inr: number | null; trial_ends_at: Date | null; owner_onboarded_at: Date | null; created_at: Date; payment_problem: boolean;
+    mrr_inr: number | null; trial_ends_at: Date | null; owner_onboarded_at: Date | null; created_at: Date; payment_problem: boolean; payment_not_applied: boolean;
     user_count: number; internal: boolean;
     user_id: string | null; name: string | null; email: string | null; phone: string | null; selected_plan: string | null;
     custom_plan_name: string | null; checkout_started: boolean; lead_id: string | null; last_contact_at: Date | null; not_contacted: boolean;

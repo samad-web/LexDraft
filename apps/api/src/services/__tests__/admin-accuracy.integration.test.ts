@@ -27,6 +27,7 @@ import { demoRequestsService } from '../demo-requests.service';
 import { auditNamesService } from '../audit-names.service';
 import { billingService } from '../billing.service';
 import { firm360Service } from '../firm360.service';
+import { countPlansEnded } from '../../lib/plans-ended';
 import { evaluatePlanState, getPlanState, invalidatePlanStatusCache } from '../plan-status.service';
 
 const sql = () => getIntegrationSql();
@@ -836,5 +837,51 @@ describe('review round 5', () => {
     const b = await bucket('payment_not_reflected');
     expect(b.count - before).toBe(1);
     expect(b.items.some((i) => i.to === `/admin/firms/${stuck.firmId}`)).toBe(true);
+  });
+});
+
+describe('review round 5c: "Paid · plan not updated" is one status everywhere', () => {
+  it('the Overview bucket, Billing focus, firm status, Plans ended and the Firms chips agree', async () => {
+    const overviewBucket = async () => (await adminCommandService.overview()).buckets.find((b) => b.key === 'payment_not_reflected')!;
+    const firmsBy = async () => {
+      const firms = (await adminService.listFirms()).filter((f) => !f.internal);
+      return {
+        notApplied: firms.filter((f) => f.customerStatus === 'payment_not_applied').map((f) => f.id).sort(),
+        planEnded: firms.filter((f) => f.customerStatus === 'plan_ended').length,
+      };
+    };
+    const before = {
+      bucket: (await overviewBucket()).count, firms: await firmsBy(),
+      ended: await countPlansEnded(sql() as never, null, null), endedTile: (await billingService.adminSummary()).endedRecently ?? 0,
+    };
+
+    // Paid today, but the hook did not move renews_at forward (it passed 3 days ago).
+    const stuck = await payingFirm('real', -3);
+    await payment(stuck.firmId);
+    // Control: the same plan ran out with no payment since: Plan ended, counted in Plans ended.
+    const ended = await payingFirm('real', -3);
+
+    const ov = await overviewBucket();
+    const focus = await adminCommandService.bucket('payment_not_reflected');
+    const firms = await firmsBy();
+    const firm = await adminService.getFirm(stuck.firmId);
+
+    // One firm more in the bucket; the Overview and Billing ?focus= list the same firms.
+    expect(ov.count - before.bucket).toBe(1);
+    expect(focus.count).toBe(ov.count);
+    const focusIds = focus.items.map((i) => i.to!.replace('/admin/firms/', '')).sort();
+    expect(focusIds).toContain(stuck.firmId);
+    // The firm status (Firms list, chips, firm page) is the bucket, firm for firm.
+    expect(firm!.customerStatus).toBe('payment_not_applied');
+    expect(firm!.customerStatusLabel).toBe('Paid · plan not updated');
+    expect(firms.notApplied).toEqual(focusIds);
+    expect(firms.notApplied.length - before.firms.notApplied.length).toBe(1);
+    // Not "Plan ended": only the control firm moved the Plan ended chip and the Plans ended counts.
+    expect(firms.planEnded - before.firms.planEnded).toBe(1);
+    expect((await adminService.getFirm(ended.firmId))!.customerStatus).toBe('plan_ended');
+    expect((await countPlansEnded(sql() as never, null, null)) - before.ended).toBe(1);
+    expect(((await billingService.adminSummary()).endedRecently ?? 0) - before.endedTile).toBe(1);
+    // Not paying until the plan is fixed (PAID_NOW): MRR is honest.
+    expect(firm!.payingNow).toBe(false);
   });
 });

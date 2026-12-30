@@ -4,6 +4,7 @@ import type { CommandBucket, CommandSeverity } from '@lexdraft/types';
 import { useCommandCenter } from './queries';
 import { LoadFailed } from './parts';
 import { fmtNum, fmtWhen } from './format';
+import { isDateOnly } from '../dates';
 
 const SEVERITY: Record<CommandSeverity, { label: string; rank: number }> = {
   urgent: { label: 'Act now', rank: 0 },
@@ -23,10 +24,23 @@ export function fmtWhenShort(iso: string, now = new Date()): string {
   return new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', timeZone: 'Asia/Kolkata' });
 }
 
-/** "Advocate · 4 Jan", or "Advocate · free until 4 Jan" / "Late since 27 Dec" when the detail leads into the day. */
+/** After "since" (review round 5c): "12:28 am today", else "29 Dec, 4:10 pm" (India time); a day
+ *  without a time reads "today" or "29 Dec". */
+export function sinceText(iso: string, now = new Date()): string {
+  const opts = { timeZone: 'Asia/Kolkata' } as const;
+  const d = new Date(isDateOnly(iso) ? `${iso}T12:00:00+05:30` : iso);
+  const sameDay = d.toLocaleDateString('en-CA', opts) === now.toLocaleDateString('en-CA', opts);
+  const date = d.toLocaleDateString('en-IN', { ...opts, day: 'numeric', month: 'short' });
+  if (isDateOnly(iso)) return sameDay ? 'today' : date;
+  const time = d.toLocaleTimeString('en-IN', { ...opts, hour: 'numeric', minute: '2-digit' }).toLowerCase();
+  return sameDay ? `${time} today` : `${date}, ${time}`;
+}
+
+/** "Advocate · 4 Jan", or "Advocate · free until 4 Jan" / "Late since 12:28 am today" when the detail leads into the day. */
 export function itemMeta(it: { detail?: string | null; at?: string | null }, now = new Date()): string {
+  if (it.detail && it.at && /\bsince$/.test(it.detail)) return `${it.detail} ${sinceText(it.at, now)}`;
   const at = it.at ? fmtWhenShort(it.at, now) : null;
-  if (it.detail && at && /\b(until|since)$/.test(it.detail)) return `${it.detail} ${at}`;
+  if (it.detail && at && /\buntil$/.test(it.detail)) return `${it.detail} ${at}`;
   if (it.detail && !at) return it.detail.replace(/\s*·?\s*\b(until|since)$/, '');
   return [it.detail, at].filter(Boolean).join(' · ');
 }

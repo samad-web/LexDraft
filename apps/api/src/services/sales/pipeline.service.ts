@@ -17,11 +17,11 @@ const STAGE_KEYS_OPEN = STAGE_KEYS.filter((k) => STAGES[k].kind === 'open');
 import { formatDate, formatTime } from '../../lib/sales/rules';
 import { SkipError } from '../../lib/sales/consent';
 import { sourceSnapshot } from '../../lib/sales/lead-source';
-import { CALL_OUTCOMES, compareLeads, dueTodayIst, fillTemplate, isFollowUpDue, nextActionOf, sendBlockReason } from '../../lib/sales/follow-up';
+import { CALL_OUTCOMES, compareLeads, fillTemplate, isFollowUpDue, nextActionOf, sendBlockReason } from '../../lib/sales/follow-up';
 import { CHANNEL_LABELS, channelOfCameFrom, sourceName } from '../../lib/traffic-channel';
 import { normalizePhone } from '../phone-otp.service';
 import { internalLead, internalLeadReason } from '../../lib/internal-accounts';
-import { demoContactTitle, isPersonContactStage, leadHasFreeAccount, leadNotContacted, personContactActivity } from '../../lib/sales/person-contact';
+import { demoContactTitle, isPersonContactStage, leadHasFreeAccount, leadNotContacted, leadPersonContacted, personContactActivity } from '../../lib/sales/person-contact';
 import { auditService } from '../audit.service';
 import { addActivity, findLead, leadCameFrom, leadCameFromJoins, sqlOrThrow, toCard, toLead, type LeadRow } from './leads.repo';
 import { storedCameFrom } from '../../lib/came-from';
@@ -360,9 +360,10 @@ export async function listLeads(f: SalesLeadListQuery, actorId: string, now = ne
   const stage = f.stage ?? 'open';
   const assigned = f.assigned === 'me' ? actorId : f.assigned ?? null;
   const showInternal = f.internal === 'show';
-  const rows = await sql<(LeadRow & { free_account: boolean })[]>`
+  const rows = await sql<(LeadRow & { free_account: boolean; person_contacted: boolean })[]>`
     select l.*, ${leadCameFrom(sql)}, ${internalLead(sql, 'l')} as internal,
-      ${leadHasFreeAccount(sql, 'l')} as free_account from crm_leads l ${leadCameFromJoins(sql)}
+      ${leadHasFreeAccount(sql, 'l')} as free_account, ${leadPersonContacted(sql, 'l')} as person_contacted
+    from crm_leads l ${leadCameFromJoins(sql)}
     where (${stage === 'all'} or (${stage === 'open'} and l.stage = any(${open}::text[])) or l.stage = ${stage})
       and (${f.source ?? null}::text is null or l.source = ${f.source ?? null})
       and (${f.temperature ?? null}::text is null or l.temperature = ${f.temperature ?? null})
@@ -385,19 +386,22 @@ export async function listLeads(f: SalesLeadListQuery, actorId: string, now = ne
     return {
       ...toCard(r), phone: l.phone, email: l.email, messageOptIn: l.messageOptIn, lastInboundAt: l.lastInboundAt, createdAt: l.createdAt,
       next: nextActionOf({ stage: r.stage, temperature: r.temperature, nextFollowUpAt: r.next_follow_up_at, lastContactAt: r.last_contact_at }, now),
+      // Review round 5c: a contact stage with no person contact (lib/sales/person-contact) was set automatically.
+      stageSetAutomatically: isPersonContactStage(r.stage) && !r.person_contacted,
     };
   });
   if (f.channel) leads = leads.filter((l) => (f.channel === 'unknown' ? l.channel == null : l.channel === f.channel));
   const followUpLead = (l: SalesLeadRow) => !freeAccount.has(l.id);
   const counts = {
     overdue: leads.filter((l) => l.next === 'overdue' && followUpLead(l)).length,
-    // Every follow-up dated today (IST), also the ones already overdue.
-    today: leads.filter((l) => l.next !== 'closed' && dueTodayIst(l.nextFollowUpAt, now) && followUpLead(l)).length,
+    // Due later today (IST), not overdue yet (review round 5c): Overdue + Due today = the Overview
+    // "Follow-ups due" card's total ("N overdue, M due today").
+    today: leads.filter((l) => l.next === 'today' && followUpLead(l)).length,
     hot: leads.filter((l) => l.next === 'hot').length,
     new: leads.filter((l) => l.next === 'new').length,
   };
   if (f.followUp === 'overdue') leads = leads.filter((l) => l.next === 'overdue' && followUpLead(l));
-  else if (f.followUp === 'today') leads = leads.filter((l) => l.next !== 'closed' && dueTodayIst(l.nextFollowUpAt, now) && followUpLead(l));
+  else if (f.followUp === 'today') leads = leads.filter((l) => l.next === 'today' && followUpLead(l));
   // "Due or overdue" = the Overview "Follow-ups due" card exactly: open stage, follow-up before the
   // end of today (IST), not internal (hidden above), no free account running.
   else if (f.followUp === 'due') leads = leads.filter((l) => isFollowUpDue(l, now) && followUpLead(l));

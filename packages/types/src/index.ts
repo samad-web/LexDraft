@@ -1253,7 +1253,7 @@ export interface FirmSummary {
 
 export type FirmCustomerStatus =
   | 'paying' | 'free' | 'free_launch' | 'trial' | 'trial_ended' | 'past_due'
-  | 'unpaid' | 'plan_ended' | 'suspended' | 'internal' | 'no_users';
+  | 'unpaid' | 'plan_ended' | 'payment_not_applied' | 'suspended' | 'internal' | 'no_users';
 
 /** The "Customer" summary at the top of a firm's page. */
 export interface FirmCustomerSummary {

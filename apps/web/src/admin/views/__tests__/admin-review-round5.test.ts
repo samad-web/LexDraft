@@ -89,7 +89,12 @@ describe('J: audit rows read as words', () => {
 describe('N: smaller wording', () => {
   it('"Late since" joins the day; without a day it reads "Late"', () => {
     const now = new Date('2026-12-30T04:00:00Z');
-    expect(itemMeta({ detail: 'Late since', at: '2026-12-27T06:00:00Z' }, now)).toBe('Late since 27 Dec');
+    expect(itemMeta({ detail: 'Late since', at: '2026-12-27T06:00:00Z' }, now)).toBe('Late since 27 Dec, 11:30 am');
+    // Review round 5c: the time first, then the day word.
+    expect(itemMeta({ detail: 'Late since', at: '2026-12-29T18:58:00Z' }, now)).toBe('Late since 12:28 am today');
+    expect(itemMeta({ detail: 'Late since', at: '2026-12-29T10:40:00Z' }, now)).toBe('Late since 29 Dec, 4:10 pm');
+    expect(itemMeta({ detail: 'Late since', at: '2026-12-29' }, now)).toBe('Late since 29 Dec');
+    expect(itemMeta({ detail: 'Plan · free until', at: '2027-01-04' }, now)).toContain('free until');
     expect(itemMeta({ detail: 'Asha · Late since', at: null }, now)).toBe('Asha · Late');
   });
   it('never paid is split by how far they got', () => {

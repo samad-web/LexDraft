@@ -294,7 +294,7 @@ describe('review round 5', () => {
   });
 
   it('M: "Payment not reflected" lists a real payment by a firm not counted as paying, urgent first', async () => {
-    state.answers = [['with pay as', [
+    state.answers = [['pna.at as paid_at', [
       { id: 'f9', name: 'Iyer Chambers', paid_at: new Date('2026-12-28T06:00:00Z'), paise: 82482, mrr: 0, total: 1 },
     ]]];
     const { body } = await get();
@@ -302,12 +302,13 @@ describe('review round 5', () => {
     const b = bucket(body, 'payment_not_reflected');
     expect(b).toMatchObject({ count: 1, severity: 'urgent', to: '/admin/billing?focus=payment_not_reflected' });
     expect(b.items[0]).toMatchObject({ title: 'Iyer Chambers', to: '/admin/firms/f9', detail: '₹825 paid · not counted as paying (MRR ₹0)' });
-    const i = state.queries.findIndex((x) => x.includes('with pay as'));
-    const q = state.queries[i]!;
-    // Real plan payments (realPlanPayment) or real invoices (realInvoice), firms not PAID_NOW, internal left out.
-    expect(q).toContain('and not (?)');
+    // One rule (lib/payment-not-applied, review round 5c), joined in as a fragment: real plan payments
+    // (realPlanPayment) or real invoices (realInvoice), firms not PAID_NOW, internal left out.
+    expect(state.queries.find((x) => x.includes('pna.at as paid_at'))).toContain('from firms f ?');
+    const i = state.queries.findIndex((x) => x.includes('pna.at') && x.includes('and not (?)'));
+    expect(i).toBeGreaterThanOrEqual(0);
     expect(state.values[i]).toContain(PAID_NOW);
-    expect(q).toContain('from subscription_invoices i');
+    expect(state.queries.some((x) => x.includes('from subscription_invoices i'))).toBe(true);
     expect(state.queries.some((x) => x.includes('coalesce(?.total_paise, 0) > 100'))).toBe(true);
   });
 

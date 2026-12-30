@@ -46,13 +46,19 @@ const STATUS_OPTIONS = [
   { value: '429', label: '429 Rate Limited' },
 ];
 
-// Default window for the stats strip - "last 7 days". The operator can't
-// change this from the UI yet; keeping it fixed avoids the analytics rabbit
-// hole. If a wider window is needed, edit here.
-function defaultStatsRange(): { since: string; until: string } {
-  const until = new Date();
-  const since = new Date(until.getTime() - 7 * 24 * 60 * 60 * 1000);
-  return { since: since.toISOString(), until: until.toISOString() };
+// Window for the stats strip: "last 7 days" by default. When the list is
+// filtered by `?hours=` (the Overview "New errors (24 hours)" card) the tiles
+// follow the same window (review round 5c), so the numbers on the page agree.
+export function statsRange(hours: number | null, now = Date.now()): { since: string; until: string } {
+  const h = hours ?? 7 * 24;
+  return { since: new Date(now - h * 3600_000).toISOString(), until: new Date(now).toISOString() };
+}
+
+/** The stats window in words: { long: "Last 24 hours", short: "24h" }, default { "Last 7 days", "7d" }. */
+export function statsWindowText(hours: number | null): { long: string; short: string } {
+  if (hours == null) return { long: 'Last 7 days', short: '7d' };
+  if (hours % 24 === 0 && hours > 24) return { long: `Last ${hours / 24} days`, short: `${hours / 24}d` };
+  return { long: `Last ${hours === 1 ? 'hour' : `${hours} hours`}`, short: `${hours}h` };
 }
 
 function statusToneClass(status: number, resolved: boolean): string {
@@ -107,8 +113,9 @@ export function ErrorLogView() {
     offset,
   });
 
-  const statsRange = useMemo(defaultStatsRange, []);
-  const statsQuery = useErrorLogStats({ ...statsRange, kind });
+  const range = useMemo(() => statsRange(fromUrl.hours), [fromUrl.hours]);
+  const statsQuery = useErrorLogStats({ ...range, kind });
+  const win = statsWindowText(fromUrl.hours);
 
   const items   = listQuery.data?.items ?? [];
   const total   = listQuery.data?.total ?? 0;
@@ -130,28 +137,27 @@ export function ErrorLogView() {
       </header>
 
       {/* ---- stats strip -------------------------------------------------
-          Fixed last-7-days window, independent of the tab/status filters
-          below - see defaultStatsRange(). Labelled explicitly here so it
-          doesn't read as if it recomputes with the list. */}
+          Last 7 days, or the list's `?hours=` window - see statsRange().
+          Independent of the tab/status filters below; labelled explicitly. */}
       <div className="col" style={{ gap: 8 }}>
         <div className="eyebrow" style={{ fontSize: 11 }}>
-          Last 7 days · {KIND_TABS.find(([k]) => k === kind)![1].toLowerCase()} · fixed window, not affected by the other filters
+          {win.long} · {KIND_TABS.find(([k]) => k === kind)![1].toLowerCase()} · {fromUrl.hours != null ? 'same window as the list, not affected by the other filters' : 'fixed window, not affected by the other filters'}
         </div>
         <div className="grid-auto-sm" style={{ gap: 12 }}>
-          <StatCard label={kind === 'user' ? 'User messages (7d)' : kind === 'all' ? 'Logged (7d)' : 'Server faults (7d)'} value={stats?.totalCount.toLocaleString() ?? '-'} />
+          <StatCard label={`${kind === 'user' ? 'User messages' : kind === 'all' ? 'Logged' : 'Server faults'} (${win.short})`} value={stats?.totalCount.toLocaleString() ?? '-'} />
           <StatCard
-            label="Unresolved (7d)"
+            label={`Unresolved (${win.short})`}
             value={stats?.unresolvedCount.toLocaleString() ?? '-'}
             tone={stats && stats.unresolvedCount > 0 ? 'danger' : undefined}
           />
           <StatCard
-            label="Top path (7d)"
+            label={`Top path (${win.short})`}
             value={topPath ? topPath.path : '-'}
             sub={topPath ? `${topPath.count} hits` : undefined}
             mono
           />
           <StatCard
-            label="Top error class (7d)"
+            label={`Top error class (${win.short})`}
             value={topError ? topError.name : '-'}
             sub={topError ? `${topError.count} hits` : undefined}
             mono

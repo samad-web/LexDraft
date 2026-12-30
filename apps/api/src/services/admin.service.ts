@@ -151,6 +151,7 @@ interface FirmRow {
   owner_phone?: string | null;
   owner_onboarded_at?: Date | null;
   payment_problem?: boolean;
+  payment_not_applied?: boolean;
 }
 
 interface BrandingRow {
@@ -259,6 +260,7 @@ function customerStatusOf(r: FirmRow): Partial<FirmSummary> {
     complimentary_ended_at: r.complimentary_ended_at ?? null, complimentary_note: r.complimentary_note ?? null,
     renews_at: r.renews_at, mrr_inr: r.mrr_inr, trial_ends_at: r.trial_ends_at ?? null,
     owner_onboarded_at: r.owner_onboarded_at ?? null, created_at: r.created_at, payment_problem: r.payment_problem ?? false,
+    payment_not_applied: r.payment_not_applied ?? false,
   });
   return {
     customerStatus: st.status, customerStatusLabel: st.label, customerStatusUntil: st.until,
@@ -287,7 +289,7 @@ interface ListUserExtras {
   internal: boolean; internal_reason: string | null; last_active_at: Date | null; last_active_day_only?: boolean | null;
   firm_status: string | null; mrr_inr: number | null; custom_plan_name: string | null; firm_internal: boolean;
   complimentary: boolean | null; complimentary_until: Date | null; complimentary_ended_at: Date | null; complimentary_note: string | null;
-  user_count: number | null; owner_onboarded_at: Date | null; payment_problem: boolean | null; firm_created_at?: Date | null;
+  user_count: number | null; owner_onboarded_at: Date | null; payment_problem: boolean | null; payment_not_applied?: boolean | null; firm_created_at?: Date | null;
 }
 
 function rowToUserSummary(r: UserRow): AdminUserSummary {
@@ -812,6 +814,7 @@ export const adminService = {
         complimentary_ended_at: r.complimentary_ended_at ?? null, complimentary_note: r.complimentary_note ?? null,
         renews_at: r.renews_at ?? null, mrr_inr: r.mrr_inr ?? null, trial_ends_at: r.trial_ends_at ?? null,
         owner_onboarded_at: r.owner_onboarded_at ?? null, created_at: r.firm_created_at ?? r.created_at, payment_problem: r.payment_problem ?? false,
+        payment_not_applied: r.payment_not_applied ?? false,
       }) : null;
       return {
         ...rowToUserSummary(r),

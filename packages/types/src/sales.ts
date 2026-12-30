@@ -175,6 +175,8 @@ export interface SalesLeadRow extends SalesLeadCard {
   lastInboundAt: string | null;
   createdAt: string;
   next: SalesNextAction;
+  /** At Contacted or later, but no person contacted the lead (the stage was set by an automation). */
+  stageSetAutomatically?: boolean;
 }
 
 export type SalesLeadSort = 'next' | 'newest' | 'oldest' | 'followup' | 'name' | 'value';
