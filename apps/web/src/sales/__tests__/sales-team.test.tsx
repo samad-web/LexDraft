@@ -102,7 +102,7 @@ describe('routing', () => {
     const at = app.indexOf('salesRedirect(location.pathname, user)');
     expect(at).toBeGreaterThan(0);
     expect(at).toBeLessThan(app.indexOf('if (isPublic) {'));
-    expect(at).toBeLessThan(app.indexOf('user.needsTermsAcceptance'));
+    expect(at).toBeLessThan(app.indexOf('if (user.needsTermsAcceptance'));
     expect(at).toBeLessThan(app.indexOf("location.pathname.startsWith('/onboarding')"));
     expect(app).toMatch(/import\('@\/sales\/SalesApp'\)/); // lazy chunk
   });

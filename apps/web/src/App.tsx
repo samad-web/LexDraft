@@ -235,7 +235,9 @@ export function App() {
 
   // Co-counsel guest mode (lib/guest-mode.ts): an account without a plan that
   // has matters shared with it opens only those matters.
-  const sharedMatters = useGuestCases(!!user?.needsOnboarding && !user.isSuperadmin && !actAs && !user.salesRole);
+  // Not before the Terms are agreed: the server answers 403 terms_required
+  // until then, and the Terms screen comes first anyway.
+  const sharedMatters = useGuestCases(!!user?.needsOnboarding && !user.needsTermsAcceptance && !user.isSuperadmin && !actAs && !user.salesRole);
 
   // Pages that open without signing in (lib/public-paths.ts). Every route in
   // the public branch below must be listed there.

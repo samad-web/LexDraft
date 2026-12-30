@@ -1257,6 +1257,9 @@ export const authService = {
     // The accept page has the same unticked Terms box as sign-up, so the
     // agreement is recorded here and the new guest is not asked again.
     if (record.acceptedTerms === true) await recordTermsAcceptance(user, meta);
+    // A new account has no plan yet: the web app opens the guest-only view
+    // straight away instead of the full app until /me is fetched again.
+    if (db()) user.needsOnboarding = true;
     return { user, token: issueToken(user) };
   },
 };

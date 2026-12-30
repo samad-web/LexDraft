@@ -475,6 +475,8 @@ describe('security review round 3 - low items (2026-12-30)', () => {
       name: 'Terms Once', signupToken: signupToken('terms-once@integration.test', phone), password: 'Longenough1!', acceptTerms: true,
     }, { ip: '203.0.113.9', userAgent: 'vitest' });
     expect(res.auth!.user.needsTermsAcceptance).toBeFalsy();
+    // No plan yet: the web app opens the guest-only view at once.
+    expect(res.auth!.user.needsOnboarding).toBe(true);
     const [c] = await getIntegrationSql()<Array<{ n: number; ip: string | null }>>`
       select count(*)::int as n, max(ip::text) as ip from consent_log
       where user_id = ${res.auth!.user.id}::uuid and granted`;

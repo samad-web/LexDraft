@@ -17,6 +17,34 @@ import { logger } from '../logger';
  * potentially log every signed-in user out during a brief DB hiccup. The
  * cache layer absorbs most of these anyway.
  */
+/**
+ * Only the Terms + Privacy check of requireActivePlan, for routes that skip
+ * the plan check on purpose (/co-counsel: an unpaid guest still reaches the
+ * matters shared with them, but not before agreeing to the Terms). Same
+ * bypasses and the same fail-open on a lookup error.
+ */
+export async function requireTermsAgreed(req: Request, res: Response, next: NextFunction): Promise<void> {
+  if (!req.user) {
+    res.status(401).json({ error: 'Authentication required' });
+    return;
+  }
+  if (req.user.isSuperadmin || req.user.actAs) {
+    next();
+    return;
+  }
+  try {
+    const state = await getPlanState(req.user.id);
+    if (state.termsAccepted === false) {
+      next(new ForbiddenError('Agree to the Terms of Service and Privacy Policy to continue.', { code: 'terms_required' }));
+      return;
+    }
+    next();
+  } catch (err) {
+    logger.warn({ err, userId: req.user.id }, 'requireTermsAgreed lookup failed; allowing through');
+    next();
+  }
+}
+
 export async function requireActivePlan(req: Request, res: Response, next: NextFunction): Promise<void> {
   if (!req.user) {
     res.status(401).json({ error: 'Authentication required' });

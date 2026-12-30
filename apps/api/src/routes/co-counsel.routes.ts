@@ -22,6 +22,7 @@ import { strongPassword } from '../lib/password';
 import { firmIdForUser } from '../services/tenant';
 import { requireFeature } from '../services/permissions.service';
 import { requireAuth } from '../middleware/auth';
+import { requireTermsAgreed } from '../middleware/requireActivePlan';
 import { validate, uuidParam } from '../middleware/validate';
 import { tokenLookupLimiter } from '../middleware/rateLimit';
 import { UnauthorizedError } from '../lib/errors';
@@ -84,6 +85,16 @@ coCounselRouter.post(
 // ---- Authenticated -----------------------------------------------------------
 
 coCounselRouter.use(requireAuth);
+
+// /co-counsel is mounted without requireActivePlan (unpaid guests must reach
+// their shared matters), so the Terms check is applied here on its own. The
+// signed-in "accept as me" stays open: accepting is how the matter arrives,
+// and the web app's Terms screen comes right after.
+const AS_ME = /^\/accept\/by-token\/[^/]+\/as-me\/?$/;
+coCounselRouter.use((req, res, next) => {
+  if (AS_ME.test(req.path)) { next(); return; }
+  void requireTermsAgreed(req, res, next);
+});
 
 coCounselRouter.get('/requests', requireFeature('matter.view'), async (req, res, next) => {
   try {

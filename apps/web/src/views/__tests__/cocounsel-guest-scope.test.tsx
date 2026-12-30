@@ -53,4 +53,8 @@ describe('co-counsel accept page and guest case page (web)', () => {
     // No silent "by accepting you agree" line in place of the box.
     expect(view).not.toContain('By accepting you agree');
   });
+
+  it('shared matters are not fetched before the Terms are agreed (the server says 403 terms_required)', () => {
+    expect(src('App.tsx')).toContain('useGuestCases(!!user?.needsOnboarding && !user.needsTermsAcceptance &&');
+  });
 });
