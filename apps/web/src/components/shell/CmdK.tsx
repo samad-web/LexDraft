@@ -11,6 +11,7 @@ import { useQuickSearch } from '@/hooks/useQuickSearch';
 import { visibleNavGroups } from './nav-config';
 import { isIOSUI } from '@/lib/ios-ui';
 import { shownCnr } from '@/lib/cnr';
+import { placeholderName } from '@/lib/doc-name';
 
 interface Command {
   id: string;
@@ -86,7 +87,7 @@ export function CmdK() {
         hint: mono(l.stage), run: () => navigate('/app/leads'),
       })),
       ...r.drafts.map((d): Command => ({
-        id: `draft.${d.id}`, label: d.title, group: 'Drafts', icon: 'draft',
+        id: `draft.${d.id}`, label: placeholderName(d.title, d.docType), group: 'Drafts', icon: 'draft',
         hint: mono(d.docType),
         // review item 11: a teammate's draft (read-only) opens in its case's file.
         run: () => (d.readOnly && d.caseId
@@ -94,7 +95,7 @@ export function CmdK() {
           : navigate('/app/draft', { state: { draftId: d.id } })),
       })),
       ...r.documents.map((d): Command => ({
-        id: `doc.${d.id}`, label: d.name, group: 'Documents', icon: 'documents',
+        id: `doc.${d.id}`, label: placeholderName(d.name, d.caseLabel), group: 'Documents', icon: 'documents',
         hint: mono(d.caseLabel),
         run: () => navigate(d.caseId ? `/app/cases/${d.caseId}?tab=documents` : '/app/documents'),
       })),

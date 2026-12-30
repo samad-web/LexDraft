@@ -6,7 +6,7 @@ import { citationText } from '@/views/CalculatorsView';
 import { creditAmount } from '@/lib/credit-costs';
 import { readdirSync, statSync } from 'node:fs';
 import { avatarLetters } from '@/views/TasksView';
-import { shownName, withShownName } from '@/lib/doc-name';
+import { isOnlyGap, placeholderName, safeFileName, shownName, withShownName } from '@/lib/doc-name';
 
 // iPhone simulator walk 5 (2026-12-30): New matter under the clock, plan /
 // role pages opened by link showing errors, wording that read as a status,
@@ -382,6 +382,16 @@ describe('iPhone walk 6 fixes (2026-12-30)', () => {
     expect(shownName({ name: '[advocate name to be provided]', type: 'Legal notice', case: 'ABC v. XYZ' })).toBe('Legal notice · ABC v. XYZ');
     expect(shownName({ name: '[x]', type: 'Draft', case: '' })).toBe('Draft');
     expect(shownName({ name: '[x]', type: '', case: '' })).toBe('Untitled draft');
+    // Unfiled drafts are listed with case "-": no "· -" tail.
+    expect(shownName({ name: '[Name]', type: 'Legal notice', case: '-' })).toBe('Legal notice');
+    expect(isOnlyGap('**[Name]**')).toBe(true);
+    expect(isOnlyGap('[Date]  [Place]')).toBe(true);
+    expect(isOnlyGap('[Name], Advocate')).toBe(false);
+    expect(placeholderName('[ ]:', 'Bail application')).toBe('Bail application');
+    expect(safeFileName('Notice · 12/2024')).toBe('Notice · 12-2024');
+    expect(read('hooks/useDrafts.ts')).toMatch(/placeholderName\(d\.title, d\.docType, d\.matter\)/);
+    expect(read('components/shell/CmdK.tsx')).toMatch(/label: placeholderName\(d\.title, d\.docType\)/);
+    expect(read('components/DocumentViewerModal.tsx')).toMatch(/`\$\{safeFileName\(doc\.name\)\}\.pdf`/);
     const doc = { name: 'Bail', type: 'Draft', case: 'ABC' };
     expect(withShownName(doc)).toBe(doc);
     const hooks = read('hooks/useDocuments.ts');
@@ -423,6 +433,7 @@ describe('iPhone walk 6 fixes (2026-12-30)', () => {
     expect(creditAmount(188.5)).toBe('188½');
     expect(creditAmount(0.5)).toBe('½');
     expect(creditAmount(200)).toBe('200');
+    expect(creditAmount(-0.5)).toBe('-½');
     expect(read('components/shell/MorePage.tsx')).toMatch(/`\$\{creditAmount\(credits\.data\.balance\)\} left`/);
     expect(read('components/shell/Sidebar.tsx')).toMatch(/`\$\{creditAmount\(credits\.data\.balance\)\} left`/);
   });
@@ -437,7 +448,7 @@ describe('iPhone walk 6 fixes (2026-12-30)', () => {
     expect(read('views/CalendarView.tsx')).toMatch(/`\$\{upcoming\.length\} ahead this month`/);
     expect(read('components/NeedsFeature.tsx')).toMatch(/description=\{NO_ACCESS_COPY\}/);
     expect(read('components/case/CaseTabs.tsx')).toMatch(/Due \{fmtDay\(t\.due\)\} · \{t\.assigneeName \?\? t\.assignee\}/);
-    expect(read('styles/ios-screens.css')).toMatch(/html\.ios-app\[data-ui='chambers'\] \.cm-filters \{\s*flex-wrap: nowrap;\s*overflow-x: auto;/);
+    expect(read('styles/ios-screens.css')).toMatch(/@media \(max-width: 767px\) \{\s*html\.ios-app\[data-ui='chambers'\] \.cm-filters \{\s*flex-wrap: nowrap;\s*overflow-x: auto;/);
     expect(read('views/ClausesView.tsx')).toMatch(/clauses\.length === 0 \? ' is-empty-bank' : ''/);
     expect(read('styles/chambers/ai.css')).toMatch(/\.ai-clauses-grid\.is-empty-bank \.ai-clauses-rail \{ display: none; \}/);
     const calc = read('views/CalculatorsView.tsx');
