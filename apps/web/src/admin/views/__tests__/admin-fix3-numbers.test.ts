@@ -44,7 +44,7 @@ describe('P6: a day-only last active shows the date only', () => {
   it('never "12:00 am" for an active-day record', () => {
     expect(fmtLastActive('2026-12-24T18:30:00.000Z', true)).toBe('25 Dec 2026');
     expect(fmtLastActive('2026-12-25T09:15:00.000Z', false)).toMatch(/^25 Dec 2026, 2:45\s?pm$/i);
-    expect(fmtLastActive(null, false)).toBe('No activity recorded');
+    expect(fmtLastActive(null, false)).toBe('Not tracked before 29 Dec 2026');
   });
   it('one "tracking started" date everywhere', () => {
     expect(ACTIVITY_TRACKING_SINCE).toBe('2026-12-29');

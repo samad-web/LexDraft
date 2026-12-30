@@ -17,11 +17,11 @@ const STAGE_KEYS_OPEN = STAGE_KEYS.filter((k) => STAGES[k].kind === 'open');
 import { formatDate, formatTime } from '../../lib/sales/rules';
 import { SkipError } from '../../lib/sales/consent';
 import { sourceSnapshot } from '../../lib/sales/lead-source';
-import { CALL_OUTCOMES, compareLeads, dueTodayIst, fillTemplate, nextActionOf, sendBlockReason } from '../../lib/sales/follow-up';
+import { CALL_OUTCOMES, compareLeads, fillTemplate, isFollowUpDue, nextActionOf, sendBlockReason } from '../../lib/sales/follow-up';
 import { CHANNEL_LABELS, channelOfCameFrom, sourceName } from '../../lib/traffic-channel';
 import { normalizePhone } from '../phone-otp.service';
 import { internalLead, internalLeadReason } from '../../lib/internal-accounts';
-import { leadNotContacted } from '../../lib/sales/person-contact';
+import { demoContactTitle, isPersonContactStage, leadHasFreeAccount, leadNotContacted, leadPersonContacted, personContactActivity } from '../../lib/sales/person-contact';
 import { auditService } from '../audit.service';
 import { addActivity, findLead, leadCameFrom, leadCameFromJoins, sqlOrThrow, toCard, toLead, type LeadRow } from './leads.repo';
 import { storedCameFrom } from '../../lib/came-from';
@@ -55,11 +55,16 @@ export async function moveStage(m: MoveStage): Promise<SalesLead> {
   const lostReason = m.lostReason?.trim() || null;
   if (m.to === 'LOST' && !lostReason) throw new BadRequestError('Please record why the lead was lost');
 
+  // A PERSON moving the lead to Contacted or later has reached them (admin-accuracy.md, review
+  // round 5): last contact is set, and the timeline row below (with their user id) is the record.
+  // Automations and system moves (no actorId) never count as contact.
+  const personContact = !!m.actorId && isPersonContactStage(m.to);
   const activityId = await sql.begin(async (tx) => {
     // Matching the old stage means two people moving the same card can't silently overwrite each other.
     const moved = await tx`
       update crm_leads set
         stage = ${m.to},
+        last_contact_at = case when ${personContact} then now() else last_contact_at end,
         lost_reason = ${m.to === 'LOST' ? lostReason : null},
         won_at = ${m.to === 'WON' ? new Date() : null},
         deal_value = case when ${m.to === 'WON'} then coalesce(${m.dealValue ?? null}::numeric, deal_value, value) else deal_value end
@@ -71,6 +76,13 @@ export async function moveStage(m: MoveStage): Promise<SalesLead> {
       title: `Stage ${stageLabel(lead.stage)} → ${STAGES[m.to].label}`, body: lostReason,
     }, tx as never);
   });
+
+  // A person moving the lead back to New (e.g. undoing a mis-click): last contact is recomputed from
+  // the real contact rows, so an undone contact-stage move no longer counts (review round 5b).
+  if (m.actorId && m.to === 'NEW') {
+    await sql`update crm_leads l set last_contact_at = (select max(a.created_at) from crm_activities a
+      where a.lead_id = l.id and ${personContactActivity(sql, 'a')}) where l.id = ${lead.id}::uuid`;
+  }
 
   // Flows that end at this stage stop before anything new starts.
   await stopRunsForLead(lead.id, { stage: m.to, reason: `Lead moved to ${STAGES[m.to].label}` }).catch((err) =>
@@ -337,6 +349,7 @@ export async function markSentByHand(id: string, input: { body: string; template
 
 const LIST_CAP = 5000;
 
+
 /** The leads list: filters in SQL, the "what to do next" order in code (lib/sales/follow-up.ts). */
 export async function listLeads(f: SalesLeadListQuery, actorId: string, now = new Date()): Promise<SalesLeadList> {
   const sql = sqlOrThrow();
@@ -347,8 +360,10 @@ export async function listLeads(f: SalesLeadListQuery, actorId: string, now = ne
   const stage = f.stage ?? 'open';
   const assigned = f.assigned === 'me' ? actorId : f.assigned ?? null;
   const showInternal = f.internal === 'show';
-  const rows = await sql<LeadRow[]>`
-    select l.*, ${leadCameFrom(sql)}, ${internalLead(sql, 'l')} as internal from crm_leads l ${leadCameFromJoins(sql)}
+  const rows = await sql<(LeadRow & { free_account: boolean; person_contacted: boolean })[]>`
+    select l.*, ${leadCameFrom(sql)}, ${internalLead(sql, 'l')} as internal,
+      ${leadHasFreeAccount(sql, 'l')} as free_account, ${leadPersonContacted(sql, 'l')} as person_contacted
+    from crm_leads l ${leadCameFromJoins(sql)}
     where (${stage === 'all'} or (${stage === 'open'} and l.stage = any(${open}::text[])) or l.stage = ${stage})
       and (${f.source ?? null}::text is null or l.source = ${f.source ?? null})
       and (${f.temperature ?? null}::text is null or l.temperature = ${f.temperature ?? null})
@@ -363,24 +378,33 @@ export async function listLeads(f: SalesLeadListQuery, actorId: string, now = ne
   // counts) unless "Show internal" is on; hiddenInternal says how many.
   const hiddenInternal = showInternal ? 0 : rows.filter((r) => r.internal).length;
   const visible = showInternal ? rows : rows.filter((r) => !r.internal);
+  // A lead whose firm has a free account running counts as converted (lib/sales/person-contact
+  // leadHasFreeAccount): it is not a follow-up due, the same as the Overview "Follow-ups due" card.
+  const freeAccount = new Set(visible.filter((r) => r.free_account).map((r) => r.id));
   let leads: SalesLeadRow[] = visible.map((r) => {
     const l = toLead(r);
     return {
       ...toCard(r), phone: l.phone, email: l.email, messageOptIn: l.messageOptIn, lastInboundAt: l.lastInboundAt, createdAt: l.createdAt,
       next: nextActionOf({ stage: r.stage, temperature: r.temperature, nextFollowUpAt: r.next_follow_up_at, lastContactAt: r.last_contact_at }, now),
+      // Review round 5c: a contact stage with no person contact (lib/sales/person-contact) was set automatically.
+      stageSetAutomatically: isPersonContactStage(r.stage) && !r.person_contacted,
     };
   });
   if (f.channel) leads = leads.filter((l) => (f.channel === 'unknown' ? l.channel == null : l.channel === f.channel));
+  const followUpLead = (l: SalesLeadRow) => !freeAccount.has(l.id);
   const counts = {
-    overdue: leads.filter((l) => l.next === 'overdue').length,
-    // Every follow-up dated today (IST), also the ones already overdue.
-    today: leads.filter((l) => l.next !== 'closed' && dueTodayIst(l.nextFollowUpAt, now)).length,
+    overdue: leads.filter((l) => l.next === 'overdue' && followUpLead(l)).length,
+    // Due later today (IST), not overdue yet (review round 5c): Overdue + Due today = the Overview
+    // "Follow-ups due" card's total ("N overdue, M due today").
+    today: leads.filter((l) => l.next === 'today' && followUpLead(l)).length,
     hot: leads.filter((l) => l.next === 'hot').length,
     new: leads.filter((l) => l.next === 'new').length,
   };
-  if (f.followUp === 'overdue') leads = leads.filter((l) => l.next === 'overdue');
-  else if (f.followUp === 'today') leads = leads.filter((l) => l.next !== 'closed' && dueTodayIst(l.nextFollowUpAt, now));
-  else if (f.followUp === 'due') leads = leads.filter((l) => l.next === 'overdue' || l.next === 'today');
+  if (f.followUp === 'overdue') leads = leads.filter((l) => l.next === 'overdue' && followUpLead(l));
+  else if (f.followUp === 'today') leads = leads.filter((l) => l.next === 'today' && followUpLead(l));
+  // "Due or overdue" = the Overview "Follow-ups due" card exactly: open stage, follow-up before the
+  // end of today (IST), not internal (hidden above), no free account running.
+  else if (f.followUp === 'due') leads = leads.filter((l) => isFollowUpDue(l, now) && followUpLead(l));
   else if (f.followUp === 'none') leads = leads.filter((l) => !l.nextFollowUpAt);
   leads.sort(compareLeads(f.sort ?? 'next'));
   const pageSize = Math.min(Math.max(f.pageSize ?? 50, 1), 200);
@@ -488,12 +512,21 @@ export async function syncAccountOwner(userId: string): Promise<void> {
     insert into crm_leads (name, phone, email, city, source, account_type, user_id, firm_id, value)
     values (${o.name}, ${o.phone}, ${o.email}, ${o.city}, 'SIGNUP', ${accountType}, ${o.user_id}::uuid, ${o.firm_id}::uuid, ${value})
     on conflict (phone) do update set
-      user_id = excluded.user_id, firm_id = excluded.firm_id,
+      -- A lead that belongs to another live account is not taken over (two accounts with
+      -- one phone number flipped the lead between them every backstop run).
+      user_id = case when crm_leads.user_id is null or crm_leads.user_id = excluded.user_id
+                       or not exists (select 1 from users x where x.id = crm_leads.user_id)
+                     then excluded.user_id else crm_leads.user_id end,
+      firm_id = case when crm_leads.user_id is null or crm_leads.user_id = excluded.user_id
+                       or not exists (select 1 from users x where x.id = crm_leads.user_id)
+                     then excluded.firm_id else crm_leads.firm_id end,
       email = coalesce(crm_leads.email, excluded.email), city = coalesce(crm_leads.city, excluded.city),
       account_type = coalesce(excluded.account_type, crm_leads.account_type),
       value = coalesce(excluded.value, crm_leads.value)
     returning *, (xmax = 0) as inserted`;
   if (!lead) return;
+  // The lead stayed with another account: nothing of it is this user's to change.
+  if (!lead.inserted && lead.user_id !== o.user_id) return;
   const linkedNow = lead.inserted || (!!before && before.user_id !== o.user_id);
   if (linkedNow) {
     // Fixed at sign-up: where they came from, and the WhatsApp choice they made (if any).
@@ -585,14 +618,21 @@ export async function syncDemoBooking(demoRequestId: string): Promise<void> {
   }
 }
 
-/** Sales marked the demo request done / lost in Admin > Demo requests. */
-export async function syncDemoStatus(demoRequestId: string, status: string): Promise<void> {
+/** Sales marked the demo request done / lost in Admin > Demo requests. `actorId`: the person who
+ *  changed it. Contacted, done or won by a person means they reached the lead (review round 5): a
+ *  timeline row "Demo request set to …" with their user id records it, and last contact is set. */
+export async function syncDemoStatus(demoRequestId: string, status: string, actorId: string | null = null): Promise<void> {
   const sql = db();
   if (!sql) return;
   const [lead] = await sql<{ id: string }[]>`select id from crm_leads where demo_request_id = ${demoRequestId}::uuid`;
   if (!lead) return;
-  if (status === 'demoed') await moveStage({ leadId: lead.id, to: 'DEMO_DONE', forwardOnly: true });
-  if (status === 'contacted') await moveStage({ leadId: lead.id, to: 'CONTACTED', forwardOnly: true });
+  const contactTitle = actorId ? demoContactTitle(status) : null;
+  if (contactTitle) {
+    await sql`update crm_leads set last_contact_at = now() where id = ${lead.id}::uuid`;
+    await addActivity(lead.id, { type: 'SYSTEM', userId: actorId, title: contactTitle });
+  }
+  if (status === 'demoed') await moveStage({ leadId: lead.id, to: 'DEMO_DONE', forwardOnly: true, actorId });
+  if (status === 'contacted') await moveStage({ leadId: lead.id, to: 'CONTACTED', forwardOnly: true, actorId });
   if (status === 'missed') {
     // The call nobody answered: one event per booked time (a rebooked call can be missed again).
     const [d] = await sql<{ scheduled_at: Date | null }[]>`select scheduled_at from demo_requests where id = ${demoRequestId}::uuid`;
@@ -660,8 +700,8 @@ export const salesHooks = {
   demoBooked(demoRequestId: string) {
     void syncDemoBooking(demoRequestId).catch((err) => logger.error({ err, demoRequestId }, 'sales: demo sync failed'));
   },
-  demoStatus(demoRequestId: string, status: string) {
-    void syncDemoStatus(demoRequestId, status).catch((err) => logger.error({ err, demoRequestId }, 'sales: demo status sync failed'));
+  demoStatus(demoRequestId: string, status: string, actorId: string | null = null) {
+    void syncDemoStatus(demoRequestId, status, actorId).catch((err) => logger.error({ err, demoRequestId }, 'sales: demo status sync failed'));
   },
   checkoutStarted(userId: string, e: { orderId: string; planName: string; amountPaise: number }) {
     void syncCheckoutStarted(userId, e).catch((err) => logger.error({ err, userId }, 'sales: checkout sync failed'));

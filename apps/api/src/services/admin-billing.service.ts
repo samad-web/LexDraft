@@ -19,6 +19,7 @@ import { internalFirm, internalLists, realMoney } from '../lib/internal-accounts
 import { PAID_NOW } from '../lib/paid-now';
 import { founderJoin, signupFirm } from '../lib/signups';
 import { dateOnly, istDateOnly } from '../lib/date-only';
+import { countPlansEnded } from '../lib/plans-ended';
 import { GST_PCT } from '../lib/plans';
 import { planName } from './firm360.service';
 
@@ -59,6 +60,11 @@ export const STATUS_KINDS: Record<Exclude<BillingActivityStatus, 'all'>, string[
 };
 
 const PAID_KINDS = STATUS_KINDS.paid;
+
+/** The Paid chip's kinds by kind of payment: a first plan payment, a renewal or plan change, a credit pack. */
+export const PAID_SPLIT: Record<string, 'new' | 'renewals' | 'packs'> = {
+  subscription_active: 'new', renewed: 'renewals', plan_changed: 'renewals', pack_bought: 'packs',
+};
 
 const fmtDay = (d: Date) => d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata' });
 
@@ -314,10 +320,15 @@ export const adminBillingService = {
         group by f.selected_plan`,
       this.invoiceTotals({ plan: plan ?? undefined, from: from ?? undefined, to: to ?? undefined, q: q.q }),
     ]);
+    // Step 6 "Plan ran out, not renewed" in the period (lib/plans-ended, review round 5): the Billing
+    // tile's rule, over the page's dates (and plan); not billing events.
+    const plansEnded = await countPlansEnded(sql, from, to, plan);
 
     const page = rows.slice(0, limit);
     const last = page[page.length - 1];
     const tally = { ...EMPTY_COUNTS };
+    // "10 paid (7 new, 3 renewals)": the Paid chip split by kind (review round 5).
+    const paidSplit = { new: 0, renewals: 0, packs: 0 };
     let hiddenInternal = 0;
     for (const c of counts) {
       if (c.internal) {
@@ -328,12 +339,13 @@ export const adminBillingService = {
       if (!c.counted) continue;
       const s = eventInfo(c.kind).status;
       if (s !== 'info') tally[s] += c.n;
+      if (s === 'paid') paidSplit[PAID_SPLIT[c.kind] ?? 'new'] += c.n;
     }
     const now = new Date();
     return {
       items: page.map((r) => toRow(r, now)),
       next: rows.length > limit && last ? `${last.created_at.toISOString()}_${last.id}` : null,
-      totals: { ...money, counts: tally, hiddenInternal, signupsByPlan: Object.fromEntries(byPlan.map((r) => [r.plan ?? 'none', r.n])) },
+      totals: { ...money, counts: tally, hiddenInternal, paidSplit, plansEnded, signupsByPlan: Object.fromEntries(byPlan.map((r) => [r.plan ?? 'none', r.n])) },
     };
   },
 

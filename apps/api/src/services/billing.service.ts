@@ -11,6 +11,7 @@ import { FREE_PLAN_ENDS_AT } from '../lib/free-plan';
 import { FREE_NOW, PAID_NOW } from '../lib/paid-now';
 import { internalFirm, paidNowReal } from '../lib/internal-accounts';
 import { istLastDays, signupsIn } from '../lib/signups';
+import { countPlansEnded } from '../lib/plans-ended';
 import {
   BRIEF_PACK_DAYS, BRIEF_PACKS, isBriefPack, isPaidPlan, isV4Plan, MUNSHI, MUNSHI_ROLES, monthlyValueInr, periodPriceInr,
   PLANS, PRIOR_V5_PACK_PRICES, V4_PACK_PRICES, v4ChargePaise, v5PlanFor, withGstPaise,
@@ -922,16 +923,16 @@ else { document.getElementById('m').textContent = 'The payment page could not lo
     const [renewal] = await sql<{ due: number }[]>`
       select count(*)::int as due from firms f
       where ${paidNowReal(sql)} and f.renews_at <= now() + interval '7 days'`;
-    const [ended] = await sql<{ n: number }[]>`
-      select count(*)::int n from firms f
-      where f.status = 'active' and f.plan_status = 'active' and not coalesce(f.free_plan, false) and not f.complimentary
-        and coalesce(f.mrr_inr, 0) > 0 and f.renews_at <= now() and f.renews_at > now() - interval '30 days' and not ${real}`;
+
     const [trials] = await sql<{ n: number }[]>`
       select count(*)::int n from firms f
       where f.plan_status = 'trial' and not coalesce(f.free_plan, false)
         and f.trial_ends_at between now() and now() + interval '7 days' and not ${real}`;
     // The last 30 India days: the same window as Billing's default range and the Overview.
     const w = istLastDays(30);
+    // "Ended, not renewed": paid plans whose renewal day passed in the last 30 India days and that
+    // were not renewed (lib/plans-ended, review round 5): the same rule as step 6 on the page.
+    const endedN = await countPlansEnded(sql, w.from, w.to);
     // One per firm that opened the payment page and is not paying now: the
     // Billing "Opened payment page" chip's rule over the same 30 days.
     const [abandoned] = await sql<{ n: number }[]>`
@@ -957,7 +958,7 @@ else { document.getElementById('m').textContent = 'The payment page could not lo
       signupsByPlan: Object.fromEntries(byPlan.map((r) => [r.plan ?? 'none', r.n])),
       complimentaryFirms: comp?.n ?? 0,
       renewalsDue: renewal?.due ?? 0,
-      endedRecently: ended?.n ?? 0,
+      endedRecently: endedN,
     };
   },
 };

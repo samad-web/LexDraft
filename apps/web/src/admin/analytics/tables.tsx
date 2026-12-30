@@ -36,7 +36,7 @@ export function ChannelTable({ rows, compare, full = false, range, limit, unattr
       note="Every visit is put in one channel, from its campaign tags or the site that sent it."
       csv={{
         filename: `difai-channels_${stamp(range.from, range.to)}`,
-        headers: ['Channel', 'Visitors', 'Visitors before', 'Sessions', 'Sign-ups', 'Sign-ups before', 'Leads', 'Demos', 'Paid', 'Revenue (INR, ex-GST)', 'Sign-up rate'],
+        headers: ['Channel', 'Visitors', 'Visitors before', 'Sessions', 'Sign-ups', 'Sign-ups before', 'Leads', 'Demo bookings', 'Paid', 'Revenue (INR, ex-GST)', 'Sign-up rate'],
         rows: sorted,
         toRow: (r) => [r.label || channelLabel(r.channel), r.visitors, r.previousVisitors ?? '', r.sessions, r.signups, r.previousSignups ?? '', r.leads, r.demos, r.paid, r.revenueInr, rateKnown ? (r.conversionRate * 100).toFixed(1) + '%' : ''],
       }}
@@ -56,7 +56,7 @@ export function ChannelTable({ rows, compare, full = false, range, limit, unattr
               <th scope="col" style={R}>Sign-ups</th>
               <th scope="col" style={R} title={rateKnown ? 'Sign-ups that came from a tracked visit, per 100 visitors from this channel' : rateNote ?? 'Not known for this period'}>Sign-ups / 100 visitors</th>
               {full && <th scope="col" style={R}>Leads</th>}
-              {full && <th scope="col" style={R}>Demos</th>}
+              {full && <th scope="col" style={R} title="Demo bookings sent in this period (the demo form), by where the person came from: sign-up or not. A lead from the demo form is one per phone number, so leads from it can be fewer.">Demo bookings</th>}
               <th scope="col" style={R}>Paid</th>
               {full && <th scope="col" style={R} title="First payments in the period, before GST">Revenue, ex-GST</th>}
             </tr>

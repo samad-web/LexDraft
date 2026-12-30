@@ -40,7 +40,7 @@ export const useLiveNow = (everyMs = 30_000) =>
   });
 
 /** One to-do bucket in full, for Billing ?focus= (same rule and count as the Overview card). */
-export const useCommandBucket = (key: 'payment_problems' | 'plans_ending' | null) =>
+export const useCommandBucket = (key: 'payment_problems' | 'plans_ending' | 'payment_not_reflected' | null) =>
   useQuery({
     queryKey: [...analyticsKeys.command, 'bucket', key] as const,
     queryFn: () => api.get<CommandBucket>(`/admin/command-center/bucket/${key}`),

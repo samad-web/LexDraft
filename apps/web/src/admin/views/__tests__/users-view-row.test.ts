@@ -41,7 +41,7 @@ describe('users table text', () => {
     expect(lastActive({ lastActiveAt: null, lastSeenAt: '2026-12-20T10:00:00Z' })).toBe('2026-12-20T10:00:00Z');
     // 29 Dec 20:00 UTC is 30 Dec in India.
     expect(activeLine({ lastActiveAt: '2026-12-29T20:00:00Z', lastSeenAt: null })).toBe('Active 30 Dec 2026');
-    expect(activeLine({ lastActiveAt: null, lastSeenAt: null })).toBe('Not active yet');
+    expect(activeLine({ lastActiveAt: null, lastSeenAt: null })).toBe('Not tracked before 29 Dec 2026');
   });
 
   it('free filter, status pill and internal tooltip', () => {

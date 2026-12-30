@@ -24,6 +24,8 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
  *  target type 'lead'; flow / rule / template / run / settings rows stay 'platform'. */
 export const SALES_LEAD_ACTIONS: ReadonlySet<string> = new Set([
   'sales.lead.create', 'sales.lead.update', 'sales.lead.delete', 'sales.stage', 'sales.message.send', 'sales.phone.reveal',
+  // Review round 5: a call logged on the lead.
+  'sales.contact.log',
 ]);
 export const salesAuditTargetType = (action: string): 'lead' | 'platform' => (SALES_LEAD_ACTIONS.has(action) ? 'lead' : 'platform');
 

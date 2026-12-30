@@ -14,6 +14,8 @@ export type CommandBucketKey =
   | 'demos'               // demo calls today and in the next 7 days
   | 'plans_ending'        // paid plans ending in the next 7 days
   | 'payment_problems'    // failed / on hold / amount mismatch, not fixed since
+  | 'payment_not_reflected' // review round 5: a real plan payment in 35 days, firm not counted as paying (should be 0)
+  | 'demos_action'        // review round 5: demo time passed with no outcome, or not scheduled after 24 h
   | 'free_accounts'       // complimentary (₹0) accounts to review
   | 'templates_unapproved'// WhatsApp messages with no Meta-approved template linked
   | 'errors_24h';         // new, unresolved server errors in the last 24 hours
@@ -47,7 +49,9 @@ export interface CommandBucket {
   unavailable?: boolean;
   /** A second, labelled line in the same card, NOT part of `count` (e.g. free
    *  accounts ending in 14 days under "Plans ending in 7 days"). */
-  extra?: { label: string; count: number; items: CommandItem[]; to: string };
+  extra?: { label: string; count: number; items: CommandItem[]; to: string;
+    /** Show as "+ N label" (an addition to the main count, e.g. 403s under "New errors"). */
+    plus?: boolean };
 }
 
 export interface CommandLeadCount {
@@ -133,6 +137,9 @@ export interface AdminCommandCenter {
      *  (paying, older than 90 days…). Adds up to uncontactedLeads − uncontacted. */
     uncontactedOffList?: { demoNoSignup: number; noSignup: number; signedUpNotListed: number };
     byStatus?: { unpaid: number; trial: number; trial_ended: number; past_due: number };
+    /** "Never paid" (byStatus.unpaid) by how far they got: left at the payment page, picked a paid plan
+     *  but never opened the payment page, never picked a plan. Adds up to byStatus.unpaid. */
+    unpaidSplit?: { checkout: number; planNoCheckout: number; noPlan: number };
   } | null;
   responseTime: LeadResponseTime | null;
   metaAds: MetaAdsSpend | null;

@@ -103,6 +103,11 @@ export interface BillingTotals {
   /** The "Sign-ups" chip's firms by the plan they picked (firms.selected_plan; 'none' = no plan
    *  picked yet), same filters: the values add up to counts.signup. Optional for older API builds. */
   signupsByPlan?: Record<string, number>;
+  /** counts.paid by kind (review round 5): first plan payments, renewals / plan changes, credit packs. Adds up to counts.paid. */
+  paidSplit?: { new: number; renewals: number; packs: number };
+  /** Step 6 (review round 5, lib/plans-ended): firms whose PAID plan ran out (renewal day passed) on a day
+   *  in the period and were not renewed, real firms only; the Billing tile's rule. Not billing events. */
+  plansEnded?: number;
 }
 
 export interface AdminBillingActivityPage {

@@ -67,14 +67,14 @@ export default function SalesLeadsView() {
         <button type="button" className={`chip${query.followUp === 'overdue' ? ' active' : ''}`} onClick={() => set({ followUp: query.followUp === 'overdue' ? null : 'overdue' })}>
           Overdue <strong>{data?.counts.overdue ?? '·'}</strong>
         </button>
-        <button type="button" className={`chip${query.followUp === 'today' ? ' active' : ''}`} title="Follow-ups dated today (India time), also the ones already overdue" onClick={() => set({ followUp: query.followUp === 'today' ? null : 'today' })}>
+        <button type="button" className={`chip${query.followUp === 'today' ? ' active' : ''}`} title="Follow-ups due later today (India time), not overdue yet. Overdue + Due today = the Overview's Follow-ups due" onClick={() => set({ followUp: query.followUp === 'today' ? null : 'today' })}>
           Due today <strong>{data?.counts.today ?? '·'}</strong>
         </button>
         <button type="button" className={`chip${query.temperature === 'HOT' ? ' active' : ''}`} onClick={() => set({ temperature: query.temperature === 'HOT' ? null : 'HOT' })}>Hot</button>
         <button type="button" className={`chip${query.stage === 'NEW' ? ' active' : ''}`} onClick={() => set({ stage: query.stage === 'NEW' ? null : 'NEW' })}>New</button>
         <button type="button" className={`chip${query.assigned === 'me' ? ' active' : ''}`} onClick={() => set({ assigned: query.assigned === 'me' ? null : 'me' })}>Mine</button>
         <button type="button" className={`chip${query.contact === 'none' ? ' active' : ''}`}
-          title="Open leads (any stage before Paid) that came in over 24 hours ago and nobody at DifAi has reached by a call or a message"
+          title="Open leads (any stage before Paid) that came in over 24 hours ago and that no person at DifAi has contacted: no call that got through or message by a person, and no person moved them to Contacted or later or changed their demo booking to contacted, done or won. Automatic stage moves do not count."
           aria-pressed={query.contact === 'none'} onClick={() => set({ contact: query.contact === 'none' ? null : 'none' })}>
           {query.contact === 'none' ? <>Nobody has contacted them (open, over 24 h) <span aria-hidden>×</span></> : 'Nobody has contacted them'}
         </button>
@@ -205,6 +205,7 @@ export function LeadTable({ rows, meta, onOpen }: { rows: SalesLeadRow[]; meta: 
               <td>
                 <div className="col" style={{ gap: 6, alignItems: 'flex-start' }}>
                   <StageBar stage={l.stage} label={stageLabel(meta, l.stage)} />
+                  {l.stageSetAutomatically && <span className="muted" style={{ fontSize: 11.5 }}>Stage set automatically: no contact by a person yet</span>}
                   <TempMark t={l.temperature} />
                 </div>
               </td>

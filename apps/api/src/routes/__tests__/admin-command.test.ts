@@ -37,7 +37,9 @@ vi.mock('../../db/client', () => ({
 }));
 
 import { adminCommandRouter } from '../admin-command.routes';
-import { BUCKET_ORDER, endOfTodayIst, groupSignupChannels, istDaysBetween } from '../../services/admin-command.service';
+import { BUCKET_ORDER, ERRORS_24H_LINK, FORBIDDEN_24H_LINK, endOfTodayIst, groupSignupChannels, istDaysBetween, neverPaidSplit } from '../../services/admin-command.service';
+import { istLastDays } from '../../lib/signups';
+import { PAID_NOW } from '../../lib/paid-now';
 
 let server: Server;
 let base = '';
@@ -84,7 +86,7 @@ describe('buckets', () => {
       ['from billing_events e where e.kind in', [
         { id: 'ev-1', firm_id: 'firm-9', name: 'Rao Chambers', kind: 'payment_mismatch', amount_inr: 699, created_at: new Date('2026-12-28T10:00:00Z'), total: 1 },
       ]],
-      ['from error_log e', [
+      ['group by e.error_name', [
         { id: 'e1', error_name: 'TypeError', message: 'x is undefined', n: 4, last_at: new Date('2026-12-29T08:00:00Z'), total: 6 },
       ]],
       ['order by f.complimentary_until asc nulls last', [
@@ -180,7 +182,9 @@ describe('signed up, not paid', () => {
       { ...firm, user_id: null, firm_id: 'f7', name: null, email: null, user_count: 0, created_at: new Date(Date.now() - day) },
     ]]];
     const { body } = await get();
-    expect(body.unpaidSignups).toMatchObject({ total: 3, uncontacted: 1, days: 90, byStatus: { unpaid: 2, trial: 1, trial_ended: 0, past_due: 0 } });
+    expect(body.unpaidSignups).toMatchObject({ total: 3, uncontacted: 1, days: 90, byStatus: { unpaid: 2, trial: 1, trial_ended: 0, past_due: 0 },
+      // Review round 5 (N): "never paid" split by how far they got.
+      unpaidSplit: { checkout: 1, planNoCheckout: 0, noPlan: 1 } });
     expect(body.unpaidSignups!.items.map((i) => i.name)).toEqual(['Adv. Priya', 'Kumar', 'Trial']);
     expect(body.unpaidSignups!.items[0]).toMatchObject({ name: 'Adv. Priya', planPicked: 'Advocate', checkoutStarted: true, daysSince: 3, leadId: 'lead-1', lastContactAt: null, phone: '+919800000001' });
     expect(body.unpaidSignups!.items[1]).toMatchObject({ planPicked: null, checkoutStarted: false, daysSince: 0 });
@@ -228,7 +232,103 @@ describe('signed up, not paid', () => {
     const { body } = await get();
     expect(body.responseTime).toMatchObject({ leads: 0, uncontacted: 0, medianHours: null, within24hRate: 0, leadsOver24h: 0 });
     expect(body.unpaidSignups).toEqual({ days: 90, total: 0, uncontacted: 0, items: [], byStatus: { unpaid: 0, trial: 0, trial_ended: 0, past_due: 0 },
-      uncontactedLeads: 0, uncontactedOffList: { demoNoSignup: 0, noSignup: 0, signedUpNotListed: 0 } });
+      uncontactedLeads: 0, uncontactedOffList: { demoNoSignup: 0, noSignup: 0, signedUpNotListed: 0 },
+      unpaidSplit: { checkout: 0, planNoCheckout: 0, noPlan: 0 } });
+  });
+});
+
+describe('review round 5', () => {
+  it('A: "Leads nobody has contacted" counts a person\'s own stage move or demo update as contact', async () => {
+    await get();
+    const q = state.queries.find((x) => x.includes('order by l.created_at asc limit 5'))!;
+    // Built from the shared rule (lib/sales/person-contact leadPersonContacted): last_contact_at, or a person-contact row.
+    expect(state.queries.some((x) => x.includes("type = 'STAGE_CHANGE' and ?.user_id is not null and ?.title like any(?::text[])"))).toBe(true);
+    expect(state.queries.some((x) => x.includes("type = 'SYSTEM' and ?.user_id is not null and ?.title = any(?::text[])"))).toBe(true);
+    expect(q).toBeTruthy();
+  });
+
+  it('B: "Follow-ups due → See all" opens the leads list filtered to due follow-ups', async () => {
+    expect(bucket((await get()).body, 'followups_due').to).toBe('/admin/sales/leads?followUp=due');
+  });
+
+  it('D: demos needing action (time passed, no outcome; not scheduled after 24 h), internal left out', async () => {
+    state.answers = [["x.reason = 'time_passed'", [
+      { id: 'd1', name: 'Adv. Rao', firm_name: 'Rao & Co', scheduled_at: new Date('2026-12-29T05:00:00Z'), submitted_at: new Date('2026-12-27T05:00:00Z'), reason: 'time_passed', total: 3, passed: 2 },
+      { id: 'd2', name: 'Kumar', firm_name: null, scheduled_at: null, submitted_at: new Date('2026-12-28T05:00:00Z'), reason: 'not_scheduled', total: 3, passed: 2 },
+    ]]];
+    const b = bucket((await get()).body, 'demos_action');
+    expect(b).toMatchObject({ count: 3, label: 'Demos needing action', to: '/admin/demo-requests?action=1', severity: 'today' });
+    expect(b.hint).toBe('2 with the time passed and no outcome, 1 not scheduled yet.');
+    expect(b.items[0]).toMatchObject({ title: 'Adv. Rao', detail: 'Time passed: mark the outcome · Rao & Co', at: '2026-12-29T05:00:00.000Z' });
+    expect(b.items[1]).toMatchObject({ detail: 'Not scheduled yet', at: '2026-12-28T05:00:00.000Z' });
+    const q = state.queries.find((x) => x.includes("x.reason = 'time_passed'"))!;
+    expect(q).toContain('from demo_requests d where not');
+    expect(state.queries.some((x) => x.includes("status in ('new', 'contacted') then 'time_passed'"))).toBe(true);
+  });
+
+  it('K: errors open the Error log filtered like the count; 403s are a "+ N" second line', async () => {
+    state.answers = [
+      ['e.status = 403', [{ path: '/api/court/prep', n: 5, last_at: new Date('2026-12-30T04:00:00Z'), total: 7 }]],
+      ['group by e.error_name', [{ id: 'e1', error_name: 'TypeError', message: 'boom', n: 2, last_at: new Date('2026-12-30T05:00:00Z'), total: 2 }]],
+    ];
+    const b = bucket((await get()).body, 'errors_24h');
+    expect(b.count).toBe(2);
+    expect(b.to).toBe(ERRORS_24H_LINK);
+    expect(ERRORS_24H_LINK).toBe('/admin/errors?hours=24&resolved=false&kind=faults');
+    expect(b.items[0]!.to).toBe(ERRORS_24H_LINK);
+    expect(b.extra).toMatchObject({ count: 7, plus: true, to: FORBIDDEN_24H_LINK, label: expect.stringContaining('access denied (403)') });
+    expect(b.extra!.items[0]).toMatchObject({ title: '/api/court/prep', detail: '5 times' });
+  });
+
+  it('K: no 403s → no second line', async () => {
+    expect(bucket((await get()).body, 'errors_24h').extra).toBeUndefined();
+  });
+
+  it('L: rolling windows are India calendar days (payment problems 30, response time 90, not paid yet 90)', async () => {
+    await get();
+    const at = (frag: string) => state.values[state.queries.findIndex((q) => q.includes(frag))]!;
+    const iso = (vals: unknown[]) => vals.filter((v): v is Date => v instanceof Date).map((d) => d.toISOString());
+    expect(iso(at("e.kind in ('payment_failed', 'on_hold', 'payment_mismatch')"))).toContain(istLastDays(30).start.toISOString());
+    expect(iso(at('percentile_cont(0.5)'))).toContain(istLastDays(90).start.toISOString());
+    expect(iso(at('left join lateral (select u.id, u.name, u.email, u.phone from users u'))).toContain(istLastDays(90).start.toISOString());
+  });
+
+  it('M: "Payment not reflected" lists a real payment by a firm not counted as paying, urgent first', async () => {
+    state.answers = [['pna.at as paid_at', [
+      { id: 'f9', name: 'Iyer Chambers', paid_at: new Date('2026-12-28T06:00:00Z'), paise: 82482, mrr: 0, total: 1 },
+    ]]];
+    const { body } = await get();
+    expect(body.buckets[0]!.key).toBe('payment_not_reflected');
+    const b = bucket(body, 'payment_not_reflected');
+    expect(b).toMatchObject({ count: 1, severity: 'urgent', to: '/admin/billing?focus=payment_not_reflected' });
+    expect(b.items[0]).toMatchObject({ title: 'Iyer Chambers', to: '/admin/firms/f9', detail: '₹825 paid · not counted as paying (MRR ₹0)' });
+    // One rule (lib/payment-not-applied, review round 5c), joined in as a fragment: real plan payments
+    // (realPlanPayment) or real invoices (realInvoice), firms not PAID_NOW, internal left out.
+    expect(state.queries.find((x) => x.includes('pna.at as paid_at'))).toContain('from firms f ?');
+    const i = state.queries.findIndex((x) => x.includes('pna.at') && x.includes('and not (?)'));
+    expect(i).toBeGreaterThanOrEqual(0);
+    expect(state.values[i]).toContain(PAID_NOW);
+    expect(state.queries.some((x) => x.includes('from subscription_invoices i'))).toBe(true);
+    expect(state.queries.some((x) => x.includes('coalesce(?.total_paise, 0) > 100'))).toBe(true);
+  });
+
+  it('M: nothing to flag → 0', async () => {
+    expect(bucket((await get()).body, 'payment_not_reflected')).toMatchObject({ count: 0, items: [] });
+  });
+
+  it('N: overdue sales tasks read "Late since <time>"', async () => {
+    state.answers = [['from crm_tasks t left join crm_leads l', [
+      { id: 't1', title: 'Call back', due_at: new Date(Date.now() - 3 * 3600_000), priority: 'HIGH', lead_id: 'l1', lead_name: 'Adv. Nair', total: 1 },
+    ]]];
+    const b = bucket((await get()).body, 'sales_tasks');
+    expect(b.items[0]!.detail).toBe('Adv. Nair · High priority · Late since');
+  });
+
+  it('N: never paid split adds up', () => {
+    expect(neverPaidSplit([
+      { checkoutStarted: true, planPicked: true }, { checkoutStarted: false, planPicked: true }, { checkoutStarted: false, planPicked: false },
+      { checkoutStarted: true, planPicked: false },
+    ])).toEqual({ checkout: 2, planNoCheckout: 1, noPlan: 1 });
   });
 });
 

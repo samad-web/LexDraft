@@ -108,6 +108,8 @@ export interface AnalyticsFunnelStep {
   previous: number | null;
   /** A context number (different people from the sign-up cohort), not a funnel step. Optional for older API builds. */
   context?: boolean;
+  /** One line under the step saying what it counts (review round 5: "booked a demo" vs "Demo bookings"). */
+  note?: string;
 }
 
 export interface AdminAnalyticsOverview {
@@ -120,6 +122,13 @@ export interface AdminAnalyticsOverview {
   /** "Active users" counts signed-in days (user_activity_days, from 29 Dec 2026) and,
    *  for every day, people who used AI that India day. Optional for older API builds. */
   activityTrackingSince?: string | null;
+  /** Review round 5: the WAU / MAU window (7 / 30 India days ending `to`) starts before activity
+   *  tracking began, so the value is partial ("partial: tracking since 29 Dec"). Optional for older API builds. */
+  activityPartial?: { wau: boolean; mau: boolean };
+  /** Review round 5: sessions in the period that reached signed-in app screens (/app/…; internal users
+   *  left out) and staff screens (/sales/…, /admin/…). They are not prospects: left out of visitors,
+   *  page views, channel visitors and the sign-up rate. Optional for older API builds. */
+  appUse?: { sessions: number; staffSessions: number };
   kpis: {
     visitors: AnalyticsMetric;
     sessions: AnalyticsMetric;

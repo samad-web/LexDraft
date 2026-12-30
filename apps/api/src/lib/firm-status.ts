@@ -6,7 +6,7 @@
  * Built on the same rules as every admin number: PAID_NOW / FREE_NOW
  * (lib/paid-now) and the internal / test rule (lib/internal-accounts).
  * First match wins:
- *   internal → no users → suspended → free account → past due (plan_status)
+ *   internal → paid, plan not updated (lib/payment-not-applied) → no users → suspended → free account → past due (plan_status)
  *   → paying → payment failed (recent, not paid since) → free launch plan
  *   → trial / trial ended / signed up, not paid → cancelled / ended.
  */
@@ -15,6 +15,7 @@ import type { PendingQuery, Row } from 'postgres';
 import type { db } from '../db/client';
 import { dateOnly, istDateOnly } from './date-only';
 import { isFreeNow, isPaidNow } from './paid-now';
+import { paymentNotApplied } from './payment-not-applied';
 
 type Sql = NonNullable<ReturnType<typeof db>>;
 
@@ -36,6 +37,8 @@ export interface FirmStatusInput {
   created_at: Date | string;
   /** A failed / on-hold / wrong-amount payment in 30 days, not paid since (the "Payment problems" bucket rule). */
   payment_problem?: boolean | null;
+  /** Paid but the plan was not updated (lib/payment-not-applied: the "Payment not reflected" rule). */
+  payment_not_applied?: boolean | null;
 }
 
 export interface FirmStatusOut {
@@ -56,6 +59,7 @@ export const FIRM_STATUS_LABELS: Record<FirmCustomerStatus, string> = {
   past_due: 'Payment failed',
   unpaid: 'Never paid',
   plan_ended: 'Plan ended',
+  payment_not_applied: 'Paid · plan not updated',
   suspended: 'Suspended',
   internal: 'Internal / test',
   no_users: 'No users',
@@ -84,6 +88,9 @@ export function firmCustomerStatus(f: FirmStatusInput, now = new Date()): FirmSt
   const t = now.getTime();
 
   if (f.internal) return out('internal');
+  // Before everything else: the SQL rule already leaves out internal, suspended, free accounts and
+  // firms paying now, so this status and the "Payment not reflected" to-do list the same firms.
+  if (f.payment_not_applied) return out('payment_not_applied');
   if (Number(f.user_count ?? 0) === 0) return out('no_users');
   if (f.status === 'suspended') return out('suspended');
   if (isFreeNow(f, now)) {
@@ -126,9 +133,21 @@ export function firmCustomerStatus(f: FirmStatusInput, now = new Date()): FirmSt
 }
 
 /**
+ * "Plan ran out and was not renewed" (admin-accuracy.md, review round 5): the ONE Billing "Ended"
+ * rule (the tile, step 6). The firm's status is Plan ended because its PAID plan's renewal day
+ * (firms.renews_at) passed: not cancelled, not a free account or the free launch plan ending.
+ * Returns that renewal day ("YYYY-MM-DD"), else null.
+ */
+export function planRanOutDay(f: FirmStatusInput, now = new Date()): string | null {
+  const st = firmCustomerStatus(f, now);
+  if (st.status !== 'plan_ended' || f.free_plan || f.plan_status === 'cancelled' || f.complimentary || f.complimentary_ended_at) return null;
+  return dateOnly(f.renews_at);
+}
+
+/**
  * Columns firmCustomerStatus needs beyond the firm row, on `firms f`:
  * user_count (members not deleted), the owner (first Firm Admin, else the
- * first member) and payment_problem. Add `firmOwnerJoin` to the FROM.
+ * first member), payment_problem and payment_not_applied. Add `firmOwnerJoin` to the FROM.
  */
 export function firmStatusColumns(sql: Sql): PendingQuery<Row[]> {
   return sql`f.trial_ends_at, f.complimentary, f.complimentary_until, f.complimentary_ended_at, f.complimentary_note,
@@ -139,7 +158,8 @@ export function firmStatusColumns(sql: Sql): PendingQuery<Row[]> {
             where pe.firm_id = f.id and pe.kind in ('payment_failed', 'on_hold', 'payment_mismatch')
               and pe.created_at > now() - interval '30 days'
               and not exists (select 1 from billing_events ps where ps.firm_id = f.id
-                              and ps.kind in ('subscription_active', 'renewed', 'plan_changed') and ps.created_at > pe.created_at)) as payment_problem`;
+                              and ps.kind in ('subscription_active', 'renewed', 'plan_changed') and ps.created_at > pe.created_at)) as payment_problem,
+    ${paymentNotApplied(sql)} as payment_not_applied`;
 }
 
 /** FROM addition for firmStatusColumns: the firm's owner as `own`. */

@@ -7,6 +7,7 @@ import { customPlanService } from '../services/custom-plan.service';
 import { aiSpendService } from '../services/ai-spend.service';
 import { Router } from 'express';
 import { z } from 'zod';
+import { istLastDays } from '../lib/signups';
 import { strongPassword } from '../lib/password';
 import { rejectNonUuidParams } from '../middleware/validate';
 import { superadminService } from '../services/superadmin.service';
@@ -67,14 +68,15 @@ const AiUsageQuery = z.object({
   internal: z.literal('show').optional(),
 });
 
-/** [start, now) for an AI usage query: `from` (clamped to the last year) or the last `days`. */
-function aiUsageWindow(q: { days?: number; from?: string }): { start: Date; end: Date } {
-  const end = new Date();
+/** The window of an AI usage query: `from` (clamped to the last year) to now, or the last `days`
+ *  India calendar days (today and the days before, review round 5: like every other day count). */
+export function aiUsageWindow(q: { days?: number; from?: string }, now = new Date()): { start: Date; end: Date } {
   if (q.from) {
-    const yearAgo = end.getTime() - 365 * 24 * 60 * 60 * 1000;
-    return { start: new Date(Math.min(end.getTime(), Math.max(yearAgo, new Date(q.from).getTime()))), end };
+    const yearAgo = now.getTime() - 365 * 24 * 60 * 60 * 1000;
+    return { start: new Date(Math.min(now.getTime(), Math.max(yearAgo, new Date(q.from).getTime()))), end: now };
   }
-  return { start: new Date(end.getTime() - (q.days ?? 30) * 24 * 60 * 60 * 1000), end };
+  const w = istLastDays(q.days ?? 30, now);
+  return { start: w.start, end: w.end };
 }
 
 adminRouter.get('/ai-usage', async (req, res, next) => {
@@ -545,7 +547,7 @@ const DemoStatusPatch = z.object({ status: z.enum(DEMO_STATUSES) }).strict();
 adminRouter.patch('/demo-requests/:id', async (req, res, next) => {
   try {
     const { status } = DemoStatusPatch.parse(req.body);
-    res.json(await demoRequestsService.setStatus(req.params.id!, status));
+    res.json(await demoRequestsService.setStatus(req.params.id!, status, actor(req)));
   } catch (err) { next(err); }
 });
 

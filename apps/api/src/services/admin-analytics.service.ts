@@ -14,7 +14,11 @@
  * leave out free-launch firms; sign-ups leave out free accounts given by DifAi
  * (complimentary: they did not come through marketing). "Visitors" are
  * prospects: visits from a browser / app already linked to an existing
- * account are that user's activity (DAU / WAU / MAU), not visitors.
+ * account are that user's activity (DAU / WAU / MAU), not visitors; and
+ * (review round 5) a session that reached a signed-in screen (/app/…) or a
+ * staff screen (/sales/…, /admin/…) is an existing user or staff, not a
+ * prospect: it is left out of visitors, page views, channel visitors and the
+ * sign-up rate, and counted apart as "App use (signed-in screens)".
  */
 import type {
   AdminAnalyticsOverview, AnalyticsBreakdownRow, AnalyticsChannelRow, AnalyticsDailyPoint, AnalyticsFunnelStep,
@@ -28,6 +32,30 @@ import { addDays, periodOfInstant, type Period } from '../lib/analytics-period';
 import { internalDemo, internalFirm, internalLead, internalLists, internalUser, realPlanPayment } from '../lib/internal-accounts';
 import { signupsIn } from '../lib/signups';
 import { ACTIVITY_TRACKING_SINCE } from '../lib/last-active';
+
+// ---- prospects vs signed-in screens ---------------------------------------------
+
+/** Paths of signed-in screens (the app) and staff screens (sales team, admin). */
+export const APP_PATH_RE = '^/app(/|$)';
+export const STAFF_PATH_RE = '^/(sales|admin)(/|$)';
+export const SIGNED_IN_PATH_RE = '^/(app|sales|admin)(/|$)';
+
+/** A path is a signed-in or staff screen (the same rule as the SQL below, for tests and rows in code). */
+export const isSignedInPath = (path: string | null | undefined): boolean => !!path && new RegExp(SIGNED_IN_PATH_RE).test(path);
+
+/** SQL boolean on web_sessions (alias, e.g. 's'): the session landed on or viewed a page matching `re`. */
+function sessionReached(sql: Sql, alias: string, re: string) {
+  const a = sql(alias);
+  return sql`(coalesce(${a}.landing_path, '') ~ ${re} or exists (select 1 from web_events sre
+    where sre.sid = ${a}.sid and sre.type = 'page_view' and coalesce(sre.path, '') ~ ${re}))`;
+}
+
+/** Pure: WAU / MAU windows (7 / 30 India days ending `to`) that start before activity tracking began
+ *  (lib/last-active ACTIVITY_TRACKING_SINCE): their value is partial (review round 5). */
+export function activityPartial(to: string, since: string | null | undefined): { wau: boolean; mau: boolean } {
+  if (!since) return { wau: false, mau: false };
+  return { wau: addDays(to, -6) < since, mau: addDays(to, -29) < since };
+}
 
 // ---- raw rows ------------------------------------------------------------------
 
@@ -79,6 +107,8 @@ export interface OverviewRaw {
   trackingSince: Date | null;
   /** First signed-in day recorded in user_activity_days (activity tracking start). */
   activitySince?: string | null;
+  /** Sessions in the current period that reached signed-in app screens / staff screens (review round 5). */
+  appUse?: { sessions: number; staffSessions: number };
 }
 
 // ---- attribution ---------------------------------------------------------------
@@ -275,6 +305,8 @@ export function buildOverview(p: Period, raw: OverviewRaw): AdminAnalyticsOvervi
     trackingSince: raw.trackingSince ? raw.trackingSince.toISOString() : null,
     signupRateKnown,
     activityTrackingSince: raw.activitySince ?? null,
+    activityPartial: activityPartial(f.to, raw.activitySince),
+    appUse: raw.appUse ?? { sessions: 0, staffSessions: 0 },
     kpis, series, channels, sources: sourceList, landingPages, devices, platforms, funnel,
     unattributed: { signups: unknown('signup'), leads: unknown('lead'), demos: unknown('demo'), paid: unknown('paid'),
       revenueInr: revenue('cur', (x) => !x.a.channel) },
@@ -299,7 +331,8 @@ export function buildFunnel(i: {
     { key: 'visited', label: 'Visitors', count: i.visitors, previous: i.prevVisitors, context: true },
     { key: 'signup_started', label: 'Opened the sign-up page', count: i.started, previous: i.prevStarted, context: true },
     { key: 'signed_up', label: 'Signed up in this period', count: cur.length, previous: prev ? prev.length : null },
-    { key: 'demo_booked', label: 'Of them, booked a demo', count: n(cur, (r) => !!r.bookedDemo)!, previous: n(prev, (r) => !!r.bookedDemo) },
+    { key: 'demo_booked', label: 'Of them, booked a demo', count: n(cur, (r) => !!r.bookedDemo)!, previous: n(prev, (r) => !!r.bookedDemo),
+      note: 'Same email on a demo booking, or their lead came from the demo form, at any time. "Demo bookings" (Traffic) counts every booking in the period, sign-up or not.' },
     { key: 'paid', label: 'Of them, paid', count: n(cur, (r) => !!r.hasPaid)!, previous: n(prev, (r) => !!r.hasPaid) },
     { key: 'first_draft', label: 'Of them, made a first AI draft', count: n(cur, (r) => !!r.hasDraft)!, previous: n(prev, (r) => !!r.hasDraft) },
   ];
@@ -321,7 +354,8 @@ async function loadRaw(sql: Sql, p: Period): Promise<OverviewRaw> {
       ${f.device ? sql`and ${a}.device = ${f.device}` : sql``}`;
   };
   // Prospect sessions: not from a browser / app already linked to an internal
-  // user or to an account made before the visit.
+  // user or to an account made before the visit, and (review round 5) not a
+  // session that reached a signed-in or staff screen (/app, /sales, /admin).
   const prospects = sql`
     select s.sid, s.vid, s.channel, s.source, s.medium, s.campaign, s.landing_path, s.platform, s.device, s.page_views,
            case when s.started_at >= ${p.curStart} then 'cur' else 'prev' end as period,
@@ -329,7 +363,10 @@ async function loadRaw(sql: Sql, p: Period): Promise<OverviewRaw> {
     from web_sessions s
     where s.started_at >= ${p.start} and s.started_at < ${p.end} ${sFilter('s')}
       and not exists (select 1 from web_sessions s2 join users u2 on u2.id = s2.user_id
-                      where s2.vid = s.vid and (${internal('u2')} or u2.created_at < s.started_at - interval '1 minute'))`;
+                      where s2.vid = s.vid and (${internal('u2')} or u2.created_at < s.started_at - interval '1 minute'))
+      -- The browser / app device (vid), not just this session: a device that reached a signed-in or
+      -- staff screen in any session is an existing user or staff member, not a prospect (round 5b).
+      and not exists (select 1 from web_sessions s3 where s3.vid = s.vid and ${sessionReached(sql, 's3', SIGNED_IN_PATH_RE)})`;
   const platformA = f.platform ? sql`and a.platform = ${f.platform}` : sql``;
   // Active users: signed-in days (user_activity_days only started on 29 Dec 2026)
   // plus every India day someone used AI (ai_token_usage), so earlier days are not 0.
@@ -345,7 +382,7 @@ async function loadRaw(sql: Sql, p: Period): Promise<OverviewRaw> {
   const prevLast = p.prevTo ?? f.to;
   const firstActDay = addDays(prevLast < lastDay ? prevLast : lastDay, -30);
 
-  const [sessions, eventRows, signups, leads, demos, paid, windows, active, since] = await Promise.all([
+  const [sessions, eventRows, signups, leads, demos, paid, windows, active, since, appUse] = await Promise.all([
     sql<SessAggRow[]>`
       with s as (${prospects})
       select period, day, channel, source, medium, campaign, landing_path, device, platform,
@@ -430,6 +467,14 @@ async function loadRaw(sql: Sql, p: Period): Promise<OverviewRaw> {
           and not ${internal('u')} ${f.platform ? sql`and s.platform = ${f.platform}` : sql``} ${f.device ? sql`and s.device = ${f.device}` : sql``}
         group by s.device`,
     sql<{ t: Date | null }[]>`select (select min(started_at) from web_sessions) as t`,
+    // "App use (signed-in screens)": sessions of the current period that reached the app (internal
+    // users' sessions left out) and, apart, staff screens (sales team / admin).
+    sql<{ sessions: number; staff_sessions: number }[]>`
+      select (count(*) filter (where ${sessionReached(sql, 's', APP_PATH_RE)}
+                and not exists (select 1 from users au where au.id = s.user_id and ${internal('au')})))::int as sessions,
+             (count(*) filter (where ${sessionReached(sql, 's', STAFF_PATH_RE)}))::int as staff_sessions
+      from web_sessions s
+      where s.started_at >= ${p.curStart} and s.started_at < ${p.end} ${sFilter('s')}`,
   ]);
 
   const people: PersonRow[] = [
@@ -458,6 +503,7 @@ async function loadRaw(sql: Sql, p: Period): Promise<OverviewRaw> {
     trackingSince: since[0]?.t ?? null,
     // One date everywhere (lib/last-active): an earlier user_activity_days row is test / seed data.
     activitySince: ACTIVITY_TRACKING_SINCE,
+    appUse: { sessions: Number(appUse[0]?.sessions ?? 0), staffSessions: Number(appUse[0]?.staff_sessions ?? 0) },
   };
 }
 

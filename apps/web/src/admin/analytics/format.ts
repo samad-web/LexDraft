@@ -90,3 +90,8 @@ export function fmtWhen(iso: string, now = new Date()): string {
   }
   return `${d.toLocaleDateString('en-IN', { ...opts, day: 'numeric', month: 'short' })} ${time}`;
 }
+
+/** "App use (signed-in screens): 42 sessions · 6 on staff screens · not counted as visitors" (review round 5). */
+export function appUseText(a: { sessions: number; staffSessions: number }): string {
+  return `App use (signed-in screens): ${fmtNum(a.sessions)} session${a.sessions === 1 ? '' : 's'}${a.staffSessions ? ` · ${fmtNum(a.staffSessions)} on staff screens` : ''} · not counted as visitors`;
+}

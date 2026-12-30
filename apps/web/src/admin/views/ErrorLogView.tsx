@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Select, Skeleton, SkeletonText } from '@lexdraft/ui';
 import { CopyButton } from '@/components/CopyButton';
 import { Pagination } from '@/components/Pagination';
@@ -45,13 +46,19 @@ const STATUS_OPTIONS = [
   { value: '429', label: '429 Rate Limited' },
 ];
 
-// Default window for the stats strip - "last 7 days". The operator can't
-// change this from the UI yet; keeping it fixed avoids the analytics rabbit
-// hole. If a wider window is needed, edit here.
-function defaultStatsRange(): { since: string; until: string } {
-  const until = new Date();
-  const since = new Date(until.getTime() - 7 * 24 * 60 * 60 * 1000);
-  return { since: since.toISOString(), until: until.toISOString() };
+// Window for the stats strip: "last 7 days" by default. When the list is
+// filtered by `?hours=` (the Overview "New errors (24 hours)" card) the tiles
+// follow the same window (review round 5c), so the numbers on the page agree.
+export function statsRange(hours: number | null, now = Date.now()): { since: string; until: string } {
+  const h = hours ?? 7 * 24;
+  return { since: new Date(now - h * 3600_000).toISOString(), until: new Date(now).toISOString() };
+}
+
+/** The stats window in words: { long: "Last 24 hours", short: "24h" }, default { "Last 7 days", "7d" }. */
+export function statsWindowText(hours: number | null): { long: string; short: string } {
+  if (hours == null) return { long: 'Last 7 days', short: '7d' };
+  if (hours % 24 === 0 && hours > 24) return { long: `Last ${hours / 24} days`, short: `${hours / 24}d` };
+  return { long: `Last ${hours === 1 ? 'hour' : `${hours} hours`}`, short: `${hours}h` };
 }
 
 function statusToneClass(status: number, resolved: boolean): string {
@@ -65,10 +72,32 @@ function shortId(id: string | null): string {
   return id ? id.slice(0, 8) : '-';
 }
 
+/** Filters from the address bar (review round 5): the Overview "New errors (24 hours)" card opens
+ *  `?hours=24&resolved=false&kind=faults`, its 403 line `…&kind=user&status=403`, so the list total
+ *  equals the card's count. Unknown values are ignored. */
+export function errorLogParams(sp: URLSearchParams, now = Date.now()): { tab: ResolvedTab; kind: ErrorKind; status: string; hours: number | null; since: string | undefined } {
+  const r = sp.get('resolved');
+  const k = sp.get('kind');
+  const st = sp.get('status');
+  const h = Number(sp.get('hours'));
+  const hours = Number.isInteger(h) && h > 0 && h <= 24 * 90 ? h : null;
+  return {
+    tab: r === 'true' ? 'resolved' : r === 'all' ? 'all' : 'unresolved',
+    kind: KIND_TABS.some(([v]) => v === k) ? (k as ErrorKind) : 'faults',
+    status: st && STATUS_OPTIONS.some((o) => o.value === st) ? st : '',
+    hours,
+    since: hours ? new Date(now - hours * 3600_000).toISOString() : undefined,
+  };
+}
+
 export function ErrorLogView() {
-  const [tab, setTab] = useState<ResolvedTab>('unresolved');
-  const [kind, setKind] = useState<ErrorKind>('faults');
-  const [status, setStatus] = useState<string>('');
+  const [params, setParams] = useSearchParams();
+  const fromUrl = useMemo(() => errorLogParams(params), [params]);
+  const [tab, setTab] = useState<ResolvedTab>(fromUrl.tab);
+  const [kind, setKind] = useState<ErrorKind>(fromUrl.kind);
+  const [status, setStatus] = useState<string>(fromUrl.status);
+  const since = fromUrl.since;
+  const clearWindow = () => { const next = new URLSearchParams(params); next.delete('hours'); setParams(next, { replace: true }); };
   const [page, setPage] = useState(1);
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
@@ -76,6 +105,7 @@ export function ErrorLogView() {
   const offset = (page - 1) * pageSize;
 
   const listQuery = useErrorLogList({
+    since,
     status: status ? Number(status) : undefined,
     resolved: tab === 'all' ? 'all' : tab === 'resolved' ? 'true' : 'false',
     kind,
@@ -83,8 +113,9 @@ export function ErrorLogView() {
     offset,
   });
 
-  const statsRange = useMemo(defaultStatsRange, []);
-  const statsQuery = useErrorLogStats({ ...statsRange, kind });
+  const range = useMemo(() => statsRange(fromUrl.hours), [fromUrl.hours]);
+  const statsQuery = useErrorLogStats({ ...range, kind });
+  const win = statsWindowText(fromUrl.hours);
 
   const items   = listQuery.data?.items ?? [];
   const total   = listQuery.data?.total ?? 0;
@@ -106,28 +137,27 @@ export function ErrorLogView() {
       </header>
 
       {/* ---- stats strip -------------------------------------------------
-          Fixed last-7-days window, independent of the tab/status filters
-          below - see defaultStatsRange(). Labelled explicitly here so it
-          doesn't read as if it recomputes with the list. */}
+          Last 7 days, or the list's `?hours=` window - see statsRange().
+          Independent of the tab/status filters below; labelled explicitly. */}
       <div className="col" style={{ gap: 8 }}>
         <div className="eyebrow" style={{ fontSize: 11 }}>
-          Last 7 days · {KIND_TABS.find(([k]) => k === kind)![1].toLowerCase()} · fixed window, not affected by the other filters
+          {win.long} · {KIND_TABS.find(([k]) => k === kind)![1].toLowerCase()} · {fromUrl.hours != null ? 'same window as the list, not affected by the other filters' : 'fixed window, not affected by the other filters'}
         </div>
         <div className="grid-auto-sm" style={{ gap: 12 }}>
-          <StatCard label={kind === 'user' ? 'User messages (7d)' : kind === 'all' ? 'Logged (7d)' : 'Server faults (7d)'} value={stats?.totalCount.toLocaleString() ?? '-'} />
+          <StatCard label={`${kind === 'user' ? 'User messages' : kind === 'all' ? 'Logged' : 'Server faults'} (${win.short})`} value={stats?.totalCount.toLocaleString() ?? '-'} />
           <StatCard
-            label="Unresolved (7d)"
+            label={`Unresolved (${win.short})`}
             value={stats?.unresolvedCount.toLocaleString() ?? '-'}
             tone={stats && stats.unresolvedCount > 0 ? 'danger' : undefined}
           />
           <StatCard
-            label="Top path (7d)"
+            label={`Top path (${win.short})`}
             value={topPath ? topPath.path : '-'}
             sub={topPath ? `${topPath.count} hits` : undefined}
             mono
           />
           <StatCard
-            label="Top error class (7d)"
+            label={`Top error class (${win.short})`}
             value={topError ? topError.name : '-'}
             sub={topError ? `${topError.count} hits` : undefined}
             mono
@@ -178,6 +208,11 @@ export function ErrorLogView() {
             options={STATUS_OPTIONS.filter((o) => !o.value || kind === 'all' || (kind === 'faults') === Number(o.value) >= 500)}
           />
         </div>
+        {fromUrl.hours != null && (
+          <button type="button" className="chip chip-sm active" onClick={clearWindow} title="Show every time instead">
+            Last {fromUrl.hours === 24 ? '24 hours' : `${fromUrl.hours} hours`} ✕
+          </button>
+        )}
       </div>
 
       {/* ---- table ----------------------------------------------------- */}

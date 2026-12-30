@@ -43,16 +43,18 @@ export function matchesFilter(f: FirmSummary, filter: FirmFilter, now = Date.now
 
 /** Chip order: money first, then people to chase, then the rest. */
 export const STATUS_ORDER: FirmCustomerStatus[] = [
-  'paying', 'free', 'trial', 'past_due', 'unpaid', 'trial_ended', 'plan_ended', 'free_launch', 'suspended', 'no_users', 'internal',
+  'paying', 'free', 'trial', 'payment_not_applied', 'past_due', 'unpaid', 'trial_ended', 'plan_ended', 'free_launch', 'suspended', 'no_users', 'internal',
 ];
 export const STATUS_NAMES: Record<FirmCustomerStatus, string> = {
   paying: 'Paying', free: 'Free account', free_launch: 'Free launch', trial: 'Trial', trial_ended: 'Trial ended',
   past_due: 'Payment failed', unpaid: 'Never paid', plan_ended: 'Plan ended', suspended: 'Suspended',
-  internal: 'Internal', no_users: 'No users',
+  payment_not_applied: 'Paid · plan not updated', internal: 'Internal', no_users: 'No users',
 };
 export const STATUS_TONE: Record<FirmCustomerStatus, BadgeTone> = {
   paying: 'sage', free: 'cream', free_launch: 'cream', trial: 'cobalt', trial_ended: 'amber', past_due: 'vermillion',
   unpaid: 'default', plan_ended: 'default', suspended: 'vermillion', internal: 'default', no_users: 'default',
+  // Paid, but the plan was not updated (the Overview's "Payment not reflected"): fix the plan.
+  payment_not_applied: 'vermillion',
 };
 
 /** The firm's status; older API builds without it fall back to a rough guess. */
@@ -101,9 +103,14 @@ export function chipCounts(base: FirmSummary[], hideInternal: boolean): { all: n
   return { all: hideInternal ? base.length - byStatus.internal : base.length, byStatus, noUsers: byStatus.no_users };
 }
 
-/** `?days=90`: signed up in the last N days (same window as the Overview tile, now - N × 24 h). */
+/** `?days=90`: signed up in the last N India calendar days, today included (the Overview tile's
+ *  window since review round 5: from 00:00 IST of the day N - 1 days ago). */
 export function signedUpWithin(f: Pick<FirmSummary, 'createdAt'>, days: number | null, now = Date.now()): boolean {
-  return days == null || Date.parse(f.createdAt) > now - days * 86_400_000;
+  if (days == null) return true;
+  const IST = 5.5 * 3600_000;
+  const local = new Date(now + IST);
+  const start = Date.UTC(local.getUTCFullYear(), local.getUTCMonth(), local.getUTCDate() - (days - 1)) - IST;
+  return Date.parse(f.createdAt) >= start;
 }
 
 export function FirmsView() {
@@ -304,7 +311,9 @@ export function FirmsView() {
 export function FirmStatusBadge({ f }: { f: FirmSummary }) {
   const st = statusOf(f);
   const label = f.customerStatusLabel ?? STATUS_NAMES[st];
-  const reason = st === 'internal' && f.internalReason ? INTERNAL_REASON[f.internalReason] : undefined;
+  const reason = st === 'internal' && f.internalReason ? INTERNAL_REASON[f.internalReason]
+    : st === 'payment_not_applied' ? 'A real payment came in, but the plan was not updated (not counted as paying). Fix the plan on the firm page.'
+    : undefined;
   return <Badge tone={STATUS_TONE[st]} className="acc-firms-badge" title={reason ?? label}>{label}</Badge>;
 }
 

@@ -1,6 +1,7 @@
 /** Admin UX review 2026-12-29: the error log shows the error message (cut
  *  short, full text on hover) and the firm name in a column that fits. */
 import { renderToStaticMarkup } from 'react-dom/server';
+import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
 import type { ErrorLogListItem } from '../../hooks/useErrorLog';
 
@@ -22,7 +23,7 @@ import { ErrorLogView } from '../ErrorLogView';
 
 describe('ErrorLogView row', () => {
   it('shows the message with the full text in a tooltip, the firm and the user', () => {
-    const html = renderToStaticMarkup(<ErrorLogView />);
+    const html = renderToStaticMarkup(<MemoryRouter><ErrorLogView /></MemoryRouter>);
     expect(html).toContain('What went wrong');
     expect(html).toContain('title="UpstreamError: The drafting engine did not answer within 60 seconds"');
     expect(html).toContain('Adv. Harish Iyer');
@@ -34,7 +35,7 @@ describe('ErrorLogView row', () => {
 
 describe('ErrorLogView kind filter (admin polish 2026-12-29)', () => {
   it('defaults to server faults and offers user messages (4xx) and all', () => {
-    const html = renderToStaticMarkup(<ErrorLogView />);
+    const html = renderToStaticMarkup(<MemoryRouter><ErrorLogView /></MemoryRouter>);
     expect(html).toMatch(/aria-pressed="true"[^>]*>Server faults/);
     expect(html).toContain('User messages (4xx)');
     expect(html).toContain('Server faults (7d)');
