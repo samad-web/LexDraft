@@ -607,3 +607,19 @@ html.ios-app.kb-open .cs-dialog-scrim {
   bottom: auto;
   height: var(--vv-height, 100%);
 }
+
+/* Case Documents header (walk 7): title on its own row, then the count on
+   the left and the buttons on the right, on one centred line. */
+html.ios-app .cs-docs-head { align-items: center; row-gap: 10px; }
+html.ios-app .cs-docs-head .cs-card-titles { flex-basis: 100%; }
+html.ios-app .cs-docs-head .cs-count { margin-right: auto; }
+
+/* Touch screens keep :hover after a tap, so a tapped primary button stayed
+   grey ("Add hearing date", walk 7). No hover look on a phone. */
+@media (hover: none) {
+  html.ios-app .btn-primary:hover,
+  html.ios-app .btn-cobalt:hover {
+    background: var(--text-primary);
+    border-color: var(--text-primary);
+  }
+}

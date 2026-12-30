@@ -129,4 +129,13 @@ describe('iPhone walk 6 fixes (2026-12-30)', () => {
     for (const [file, re] of checks) expect(read(file)).toMatch(re);
     expect(read('App.tsx')).toMatch(/description=\{isIOSUI\(\) \? 'This page doesn’t exist or has moved\.' :/);
   });
+  it('walk 7: deletion copy, AI tab, documents header, no sticky hover on primary buttons', () => {
+    const s = read('views/SettingsView.tsx');
+    expect(s).not.toMatch(/retention window/);
+    expect(read('components/DeletionConfirmModal.tsx')).toMatch(/You are signed out at once\./);
+    expect(read('components/matter-intel/MatterIntelPanel.tsx')).not.toMatch(/ingested yet/);
+    const css = read('styles/ios-app.css');
+    expect(css).toMatch(/html\.ios-app \.cs-docs-head \.cs-count \{ margin-right: auto; \}/);
+    expect(css).toMatch(/@media \(hover: none\) \{\s*html\.ios-app \.btn-primary:hover,/);
+  });
 });

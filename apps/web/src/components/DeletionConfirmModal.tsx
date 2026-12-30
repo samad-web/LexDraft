@@ -59,7 +59,7 @@ export function DeletionConfirmModal({
       onClose={onClose}
       eyebrow="DPDP §11 · Right to erasure"
       title="Delete my account permanently"
-      description="Your data will be soft-deleted immediately and purged after the retention window you pick. You can cancel any time before purge."
+      description="You are signed out at once. Your account and personal data are erased after the waiting period you pick; until then you can cancel."
       width={520}
       onSubmit={(e) => {
         e.preventDefault();

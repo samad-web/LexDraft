@@ -868,8 +868,8 @@ function PrivacyPanel() {
         ) : (
           <>
             <p>
-              Your data will be marked for deletion and permanently purged after
-              the retention window. Until then you can cancel.
+              You choose the waiting period on the next screen (30 days unless
+              you change it).
             </p>
             <div className="fm-set-actions">
               <button
@@ -1030,8 +1030,8 @@ function AboutDataCard() {
           </p>
           <p>
             Exports are generated on demand and are not retained server-side
-            once downloaded. Deletion requests honour a retention window so you
-            can cancel if requested in error.
+            once downloaded. Deletion requests have a waiting period, so you
+            can cancel one made by mistake.
           </p>
           <p>
             For full terms, see our{' '}
