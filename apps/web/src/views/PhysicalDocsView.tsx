@@ -115,7 +115,7 @@ export function PhysicalDocsView() {
             aria-pressed={filter === f.id}
           >
             {f.label}
-            <span className="fm-count">{counts[f.id]}</span>
+            {!list.isLoading && <span className="fm-count">{counts[f.id]}</span>}
           </button>
         ))}
       </div>

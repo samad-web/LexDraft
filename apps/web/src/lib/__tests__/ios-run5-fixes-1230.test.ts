@@ -283,6 +283,9 @@ describe('iPhone walk 6 fixes (2026-12-30)', () => {
     expect(stateOfCourt('NCLAT New Delhi')).toBeUndefined();
     expect(stateOfCourt('Punjab-Haryana High Court')).toBeUndefined();
     expect(stateOfCourt('Guwahati High Court')).toBeUndefined();
+    expect(stateOfCourt('Kohima Bench, Gauhati HC')).toBeUndefined();
+    expect(stateOfCourt('District Court, Udaipur')).toBe('Rajasthan');
+    expect(stateOfCourt('National Green Tribunal, Principal Bench, New Delhi')).toBeUndefined();
     expect(stateOfCourt('District Court, Guwahati')).toBe('Assam');
     expect(stateOfCourt('National Company Law Tribunal, Chennai')).toBe('Tamil Nadu');
     expect(stateOfCourt('High Court of Sikkim')).toBe('Sikkim');

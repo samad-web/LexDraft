@@ -19,7 +19,7 @@ const STATES: ReadonlyArray<[name: string, stateWords: RegExp, places: RegExp]> 
   ['Delhi', /\bdelhi\b/i, /\b(tis\s*hazari|saket|rohini|karkardooma|patiala\s*house)\b/i],
   ['West Bengal', /\bwest[\s-]*bengal\b/i, /\b(calcutta|kolkata|howrah|alipore)\b/i],
   ['Gujarat', /\bgujarat\b/i, /\b(ahmedabad|surat|vadodara|rajkot|gandhinagar)\b/i],
-  ['Rajasthan', /\brajasthan\b/i, /\b(jaipur|jodhpur)\b/i],
+  ['Rajasthan', /\brajasthan\b/i, /\b(jaipur|jodhpur|udaipur)\b/i],
   ['Uttar Pradesh', /\buttar[\s-]*pradesh\b/i, /\b(allahabad|prayagraj|lucknow|kanpur|noida|ghaziabad|varanasi|agra)\b/i],
   ['Madhya Pradesh', /\bmadhya[\s-]*pradesh\b/i, /\b(jabalpur|indore|bhopal|gwalior)\b/i],
   ['Punjab', /\bpunjab\b/i, /\b(ludhiana|amritsar|jalandhar|mohali)\b/i],
@@ -50,7 +50,7 @@ const STATES: ReadonlyArray<[name: string, stateWords: RegExp, places: RegExp]> 
 
 /** Courts with more than one state (or the whole country) in their reach.
  *  Multi-bench tribunals (NCLT, DRT, ITAT, CAT) fall through to their city. */
-const MULTI_STATE = /\b(supreme\s*court|apex\s*court|sc\s+of\s+india|ncdrc|nclat|national\s+consumer|national\s+company\s+law\s+appellate|ngt\s+principal|punjab\s*(and|&|-|\/)\s*haryana|gauhati\s+high\s+court|guwahati\s+high\s+court|jammu\s*(and|&)\s*kashmir\s*(and|&)\s*ladakh)\b/i;
+const MULTI_STATE = /\b(supreme\s*court|apex\s*court|sc\s+of\s+india|ncdrc|nclat|national\s+consumer|national\s+company\s+law\s+appellate|ngt\s+principal|national\s+green\s+tribunal\s*,?\s*\(?principal|punjab\s*(and|&|-|\/)\s*haryana|(gauhati|guwahati)\s+(high\s+court|hc)|jammu\s*(and|&)\s*kashmir\s*(and|&)\s*ladakh)\b/i;
 
 /** The state named by one court string, if any. */
 export function stateOfCourt(court: string | null | undefined): string | undefined {
