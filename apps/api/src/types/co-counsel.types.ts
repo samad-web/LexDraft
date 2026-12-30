@@ -77,6 +77,9 @@ export interface GuestCaseView {
   nextHearing: string | null;
   grantedBy: string;
   grantedAt: string;
+  /** The sender's note on the handover ("please appear on Monday"). Shown
+   *  only after the link is accepted, never on the public link preview. */
+  note: string | null;
 }
 
 /** Read-only hearing row for a guest's case view. Mirrors the shape of
@@ -130,6 +133,8 @@ export interface AcceptHandoverByTokenInput {
   signupToken: string;
   /** Strong password for the new account (owner 2026-11-18). */
   password: string;
+  /** The ticked Terms + Privacy box, recorded in consent_log like any sign-up. */
+  acceptTerms: true;
 }
 
 export interface AcceptHandoverResult {

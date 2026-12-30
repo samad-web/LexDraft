@@ -30,10 +30,13 @@ const HEARTBEAT_MS = 25_000;
 // 150 uuids * ~39 bytes stays well inside the 8000-byte NOTIFY cap.
 const RECIPIENTS_PER_NOTIFY = 150;
 
-/** Event as it travels over NOTIFY - message events carry only the id. */
+/** Event as it travels over NOTIFY - message events carry only the id.
+ *  `visibleFrom` (ISO) marks a co-counsel guest group: the message is loaded
+ *  for them with that grant time, so a reply quote from before it is hidden.
+ *  It never reaches the client. */
 export type TeamChatRefEvent =
-  | { type: 'message.created'; conversationId: string; messageId: string }
-  | { type: 'message.updated'; conversationId: string; messageId: string }
+  | { type: 'message.created'; conversationId: string; messageId: string; visibleFrom?: string }
+  | { type: 'message.updated'; conversationId: string; messageId: string; visibleFrom?: string }
   | Extract<TeamChatStreamEvent, { type: 'message.hidden' | 'conversation.read' | 'conversation.updated' }>;
 
 interface Envelope {
@@ -41,7 +44,7 @@ interface Envelope {
   event: TeamChatRefEvent;
 }
 
-type MessageLoader = (messageId: string) => Promise<TeamMessage | undefined>;
+type MessageLoader = (messageId: string, visibleFrom?: Date | null) => Promise<TeamMessage | undefined>;
 
 const clients = new Map<string, Set<Response>>();
 let loadMessage: MessageLoader | null = null;
@@ -58,19 +61,23 @@ function frame(event: TeamChatStreamEvent): string {
   return `event: ${event.type}\ndata: ${JSON.stringify(event)}\n\n`;
 }
 
+/** The frame a recipient receives for a reference event (undefined = drop). */
+async function toStreamEvent(ref: TeamChatRefEvent): Promise<TeamChatStreamEvent | undefined> {
+  if (ref.type === 'message.created' || ref.type === 'message.updated') {
+    const visibleFrom = ref.visibleFrom ? new Date(ref.visibleFrom) : null;
+    const message = loadMessage ? await loadMessage(ref.messageId, visibleFrom) : undefined;
+    if (!message) return undefined;
+    return { type: ref.type, conversationId: ref.conversationId, message };
+  }
+  return ref;
+}
+
 async function deliverLocal(envelope: Envelope): Promise<void> {
   const targets = envelope.to.filter((id) => clients.has(id));
   if (targets.length === 0) return;
 
-  let event: TeamChatStreamEvent;
-  const ref = envelope.event;
-  if (ref.type === 'message.created' || ref.type === 'message.updated') {
-    const message = loadMessage ? await loadMessage(ref.messageId) : undefined;
-    if (!message) return;
-    event = { type: ref.type, conversationId: ref.conversationId, message };
-  } else {
-    event = ref;
-  }
+  const event = await toStreamEvent(envelope.event);
+  if (!event) return;
 
   const chunk = frame(event);
   for (const userId of targets) {
@@ -82,6 +89,8 @@ async function deliverLocal(envelope: Envelope): Promise<void> {
 }
 
 export const teamChatRealtime = {
+  toStreamEvent,
+
   /** The service registers how to turn a message id into its DTO. */
   setMessageLoader(fn: MessageLoader): void {
     loadMessage = fn;

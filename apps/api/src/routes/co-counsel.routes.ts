@@ -46,6 +46,7 @@ const AcceptByToken = z.object({
   signupToken: z.string().min(20).max(4096),
   /** Owner 2026-11-18: every Google sign-up also sets a strong password. */
   password: strongPassword,
+  acceptTerms: z.literal(true, { errorMap: () => ({ message: 'Agree to the Terms of Service and Privacy Policy to continue.' }) }),
 }).strict();
 
 export const coCounselRouter: Router = Router();
@@ -70,7 +71,9 @@ coCounselRouter.post(
   async (req, res, next) => {
     try {
       const body = req.body as z.infer<typeof AcceptByToken>;
-      const result = await coCounselService.acceptByToken((req.params as { token: string }).token, body);
+      const result = await coCounselService.acceptByToken((req.params as { token: string }).token, body, {
+        ip: req.ip ?? null, userAgent: req.get('user-agent')?.slice(0, 512) ?? null,
+      });
       res.status(201).json(result);
     } catch (err) { next(err); }
   },

@@ -52,7 +52,15 @@ describe('Google sign-up through a team invite or co-counsel link needs a strong
   });
 
   it.each(routes)('%s: strong password passes validation; the unverified token is what fails', async (path) => {
-    const r = await post(path, { ...base0, password: 'Longenough1!' });
+    // The co-counsel accept page also carries the ticked Terms box.
+    const terms = path.startsWith('/co-counsel') ? { acceptTerms: true } : {};
+    const r = await post(path, { ...base0, password: 'Longenough1!', ...terms });
     expect(r.status).not.toBe(400);
+  });
+
+  it('co-counsel link: no Terms agreement → 400', async () => {
+    const r = await post(`/co-counsel/accept/by-token/${token}`, { ...base0, password: 'Longenough1!' });
+    expect(r.status).toBe(400);
+    expect(r.text).toContain('Terms of Service');
   });
 });

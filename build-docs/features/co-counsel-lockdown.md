@@ -86,4 +86,9 @@ Round 2 (review of the fixes):
 - Every refusal (used, cancelled, expired request, deleted case) happens before a new advocate's account is created; the public preview refuses a link whose request isn't pending (covers links cancelled before the fix; production had 0 such links on 2026-12-30).
 - Expired co-counsel links are marked expired with the firm's handover list, and pending co-counsel links no longer count as team seats (seat checks and plan change count kind = 'firm_member' only).
 - Matter-chat fan-out (live events, mention notifications) goes only to firm members and to guests with an active grant on a live case.
-Known, low: matter-chat reply previews can quote 140 chars of a pre-grant message; a message edited within 15 min before the grant is pushed live to the guest. The public link preview shows the reason text to whoever holds a live link.
+Round 3 (the five low items, owner 2026-12-30: "yes fix them, validate to 100% and deploy"):
+- Reply quotes: a reply that quotes a message from before the guest's grant reaches the guest with no quote, in the message list and in live events (live events for guests carry their grant time, `visibleFrom`, and the message is loaded with it). A guest can't reply to (quote) a message they can't see (400).
+- Edits and delete-for-everyone of a message from before the grant are not sent to the guest at all; newer messages still are.
+- The sender's note ("reason") is no longer in the public link preview. The guest sees it on the matter page after accepting (GuestCaseView.note).
+- A new advocate accepting a link ticks the same unticked Terms + Privacy box as sign-up (acceptTerms: true, required); it is recorded in consent_log with IP and browser, so they are not asked again. Existing DifAi users accepting "as me" already agreed at their own sign-up.
+- The matter chat's member list and "People on this case" list show an outside advocate only while their grant is active on a live matter (same rule as the fan-out); a leftover assignment no longer counts, and such a user gets 404 on the matter discussion.

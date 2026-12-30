@@ -111,6 +111,13 @@ export function GuestCaseDetailView() {
         <GuestNextDate next={summary.nextHearing} />
       </section>
 
+      {summary.note && (
+        <blockquote className="cs-guest-handover-note" style={{ margin: '0 0 14px', padding: '10px 14px', borderLeft: '2px solid var(--border-default)', color: 'var(--text-secondary)' }}>
+          <div className="body-xs muted" style={{ marginBottom: 4 }}>Note from {summary.grantedBy}</div>
+          <div className="body-sm" style={{ whiteSpace: 'pre-wrap' }}>{summary.note}</div>
+        </blockquote>
+      )}
+
       <div className="cs-guest-note" role="note">
         <Icon name="shield" size={16} />
         <span style={{ flex: 1 }}>

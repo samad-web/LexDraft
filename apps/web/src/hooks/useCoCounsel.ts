@@ -71,6 +71,8 @@ export interface GuestCaseView {
   nextHearing: string | null;
   grantedBy: string;
   grantedAt: string;
+  /** The sender's note, shown only after accepting (never on the link preview). */
+  note?: string | null;
 }
 
 export interface GuestHearingView {
@@ -116,7 +118,6 @@ export interface CoCounselInvitePreview {
   caseCnr: string;
   invitedName: string | null;
   sourceFirmName: string;
-  reason: string | null;
   expiresAt: string;
   /** Last 4 digits of the WhatsApp number the link is bound to. */
   phoneHint: string | null;
@@ -174,7 +175,7 @@ export function useCoCounselInviteByToken(token: string | undefined) {
 /** Public - accept the invite, creating the guest's own trial account. */
 export function useAcceptCoCounselByToken() {
   return useMutation({
-    mutationFn: ({ token, body }: { token: string; body: { name: string; signupToken: string; password: string } }) =>
+    mutationFn: ({ token, body }: { token: string; body: { name: string; signupToken: string; password: string; acceptTerms: true } }) =>
       api.post<AcceptHandoverResult>(`/co-counsel/accept/by-token/${token}`, body),
   });
 }

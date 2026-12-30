@@ -7,7 +7,7 @@ import {
   UnprocessableEntityError,
 } from '../lib/errors';
 import { assignmentsService, isHeadRole, type Actor } from './assignments.service';
-import { authService } from './auth.service';
+import { authService, type ConsentMeta } from './auth.service';
 import { notificationsStore } from './notifications.service';
 import { normalizePhone } from './phone-otp.service';
 import { generateId, generateToken, isoPlusDays } from './invitations.service';
@@ -370,9 +370,11 @@ export const coCounselService = {
     await endGuestAccess(sql, caseId, userId);
   },
 
-  /** Public token lookup - safe subset only, no internal ids. */
+  /** Public token lookup - safe subset only, no internal ids. The sender's
+   *  note is left out: anyone holding the link sees this preview, so the note
+   *  shows only after the bound number accepts (guestCaseView.note). */
   async lookupInviteByToken(token: string): Promise<{
-    caseTitle: string; caseCnr: string; invitedName: string | null; sourceFirmName: string; reason: string | null; expiresAt: string;
+    caseTitle: string; caseCnr: string; invitedName: string | null; sourceFirmName: string; expiresAt: string;
     /** Last 4 digits of the WhatsApp number the link is bound to, so the
      *  recipient knows which number to verify. Null on legacy rows. */
     phoneHint: string | null;
@@ -385,9 +387,9 @@ export const coCounselService = {
     `;
     const [row] = await sql<Array<{
       case_title: string; case_cnr: string; invited_name: string | null; firm_name: string;
-      message: string | null; status: string; expires_at: Date; phone: string | null; request_status: string | null;
+      status: string; expires_at: Date; phone: string | null; request_status: string | null;
     }>>`
-      select c.title as case_title, c.cnr as case_cnr, i.invited_name, i.firm_name, i.message, i.status, i.expires_at, i.phone,
+      select c.title as case_title, c.cnr as case_cnr, i.invited_name, i.firm_name, i.status, i.expires_at, i.phone,
              (select hr.status::text from handover_requests hr where hr.invitation_id = i.id limit 1) as request_status
       from invitations i
       join cases c on c.id = i.case_id and c.deleted_at is null
@@ -403,7 +405,6 @@ export const coCounselService = {
       caseCnr: row.case_cnr,
       invitedName: row.invited_name,
       sourceFirmName: row.firm_name,
-      reason: row.message,
       expiresAt: row.expires_at.toISOString(),
       phoneHint: row.phone ? row.phone.slice(-4) : null,
     };
@@ -414,7 +415,7 @@ export const coCounselService = {
    * (own unpaid Solo firm, never the referring firm), then the guest grant,
    * in one transaction.
    */
-  async acceptByToken(token: string, body: AcceptHandoverByTokenInput): Promise<AcceptHandoverResult> {
+  async acceptByToken(token: string, body: AcceptHandoverByTokenInput, meta?: ConsentMeta): Promise<AcceptHandoverResult> {
     const sql = db();
     if (!sql) throw new UnprocessableEntityError('Database not configured');
     const invRow = await loadPendingInvite(sql, token);
@@ -432,7 +433,7 @@ export const coCounselService = {
       phone,
       phoneVerified,
       password: body.password,
-    });
+    }, meta);
     const grant = await claimInvite(sql, invRow.id, auth.user.id, true);
     return { auth, grant: grantFromRow(grant), upsell: { eligible: true } };
   },
@@ -467,10 +468,11 @@ export const coCounselService = {
     if (!sql) throw new NotFoundError('Case not found');
     const [row] = await sql<Array<{
       title: string; cnr: string; court: string; stage: string; status: string;
-      next_hearing: Date | string | null; granting_firm_id: string; created_at: Date;
+      next_hearing: Date | string | null; granting_firm_id: string; created_at: Date; note: string | null;
     }>>`
       select c.title, c.cnr, c.court, c.stage, c.status, c.next_hearing,
-             g.granting_firm_id, g.created_at
+             g.granting_firm_id, g.created_at,
+             (select hr.reason from handover_requests hr where hr.id = g.handover_request_id) as note
       from case_guest_grants g
       join cases c on c.id = g.case_id and c.deleted_at is null
       where g.case_id = ${caseId}::uuid and g.guest_user_id = ${userId}::uuid and g.status = 'active'
@@ -488,6 +490,7 @@ export const coCounselService = {
       nextHearing: row.next_hearing ? (row.next_hearing instanceof Date ? row.next_hearing.toISOString().slice(0, 10) : row.next_hearing) : null,
       grantedBy: firm?.name ?? 'another firm',
       grantedAt: row.created_at.toISOString(),
+      note: row.note,
     };
   },
 

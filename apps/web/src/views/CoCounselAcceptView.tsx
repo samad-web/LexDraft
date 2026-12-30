@@ -13,6 +13,7 @@ import { useAcceptCoCounselAsMe, useAcceptCoCounselByToken, useCoCounselInviteBy
 import { GoogleWhatsAppVerify, type VerifiedGoogleSignup } from '@/components/GoogleWhatsAppVerify';
 import { NewPasswordField } from '@/components/NewPasswordField';
 import { passwordProblem } from '@/lib/password';
+import { TermsAgree } from '@/components/TermsConsent';
 import { isMfaChallenge, type SignInResult } from '@/lib/auth-types';
 import { useAuthStore } from '@/store/auth';
 import { useUIStore } from '@/store/ui';
@@ -31,6 +32,7 @@ export function CoCounselAcceptView() {
   const [name, setName] = useState('');
   const [verified, setVerified] = useState<VerifiedGoogleSignup | null>(null);
   const [password, setPassword] = useState('');
+  const [agreedTerms, setAgreedTerms] = useState(false);
 
   // Existing DifAi user: accept onto their own account. The server checks
   // their verified WhatsApp number against the one this link is bound to.
@@ -55,9 +57,9 @@ export function CoCounselAcceptView() {
 
   const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!token || !verified || passwordProblem(password)) return;
+    if (!token || !verified || passwordProblem(password) || !agreedTerms) return;
     accept.mutate(
-      { token, body: { name: name.trim(), signupToken: verified.signupToken, password } },
+      { token, body: { name: name.trim(), signupToken: verified.signupToken, password, acceptTerms: true } },
       {
         onSuccess: (result) => {
           if (result.auth) {
@@ -159,19 +161,6 @@ export function CoCounselAcceptView() {
               <div className="body-md">
                 You&rsquo;ve been asked to take over <strong>{data.caseTitle}</strong>.
               </div>
-              {data.reason && (
-                <p
-                  className="body-sm"
-                  style={{
-                    marginTop: 10,
-                    paddingLeft: 12,
-                    borderLeft: '2px solid var(--border-default)',
-                    color: 'var(--text-secondary)',
-                  }}
-                >
-                  &ldquo;{data.reason}&rdquo;
-                </p>
-              )}
               <p className="body-xs muted" style={{ marginTop: 12 }}>
                 You get read access to this one matter - its hearings, shared notes and document list.
                 {data.phoneHint && <> Only the WhatsApp number ending <strong>{data.phoneHint}</strong> can accept.</>}
@@ -218,6 +207,7 @@ export function CoCounselAcceptView() {
                 />
               </div>
               <NewPasswordField id="cocounsel-password" value={password} onChange={setPassword} />
+              <TermsAgree id="cocounsel-terms" checked={agreedTerms} onChange={setAgreedTerms} />
               {accept.isError && (
                 <div
                   role="alert"
@@ -239,7 +229,7 @@ export function CoCounselAcceptView() {
               <button
                 type="submit"
                 className="btn btn-primary btn-lg"
-                disabled={accept.isPending || !name.trim() || !!passwordProblem(password)}
+                disabled={accept.isPending || !name.trim() || !!passwordProblem(password) || !agreedTerms}
                 style={{ marginTop: 4 }}
               >
                 {accept.isPending ? 'Setting up…' : 'Accept and take over this matter'}
@@ -247,9 +237,6 @@ export function CoCounselAcceptView() {
             </form>
             )}
 
-            <div className="body-sm muted" style={{ textAlign: 'center', marginTop: 4 }}>
-              By accepting you agree to DifAi&rsquo;s terms of service and privacy policy.
-            </div>
           </>
         )}
       </div>

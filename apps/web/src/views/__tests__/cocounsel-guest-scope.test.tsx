@@ -29,3 +29,28 @@ describe('co-counsel guest scope (web)', () => {
     expect(onb).toContain('<SharedWithYou />');
   });
 });
+
+// Security review 2026-12-30, low items (co-counsel-lockdown.md).
+describe('co-counsel accept page and guest case page (web)', () => {
+  it('the public link preview never shows the sender’s note', () => {
+    const view = src('views/CoCounselAcceptView.tsx');
+    expect(view).not.toMatch(/\.reason\b/);
+    const hook = src('hooks/useCoCounsel.ts');
+    const preview = hook.slice(hook.indexOf('export interface CoCounselInvitePreview'), hook.indexOf('const KEY ='));
+    expect(preview).not.toContain('reason');
+  });
+
+  it('the note shows on the guest case page, after accepting', () => {
+    expect(src('views/GuestCaseDetailView.tsx')).toContain('{summary.note}');
+  });
+
+  it('a new account ticks the Terms box, and the accept request carries it', () => {
+    const view = src('views/CoCounselAcceptView.tsx');
+    expect(view).toContain('<TermsAgree id="cocounsel-terms" checked={agreedTerms} onChange={setAgreedTerms} />');
+    expect(view).toContain('password, acceptTerms: true }');
+    expect(view).toMatch(/disabled=\{accept\.isPending[^}]*!agreedTerms\}/);
+    expect(view).toContain('|| !agreedTerms) return;');
+    // No silent "by accepting you agree" line in place of the box.
+    expect(view).not.toContain('By accepting you agree');
+  });
+});

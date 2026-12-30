@@ -9,7 +9,7 @@
 
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
-import { beforeAll, describe, expect, it } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { getIntegrationSql } from '../../__tests__/integration-db';
 import { seedFirm, seedUser, type SeededFirm, type SeededUser } from '../../__tests__/integration-fixtures';
 import { assignmentsService } from '../assignments.service';
@@ -20,6 +20,7 @@ import { getPlanState } from '../plan-status.service';
 import { documentsService } from '../documents.service';
 import { teamChatService, type Viewer } from '../team-chat.service';
 import { invitationsService } from '../invitations.service';
+import { teamChatRealtime, type TeamChatRefEvent } from '../team-chat-realtime';
 
 const GUEST_PHONE = '+919876500001';
 const OUTSIDER_PHONE = '+919876500002';
@@ -211,13 +212,13 @@ describe('co-counsel lockdown - real Postgres', () => {
     const link = await shareLink(caseY, NEW_PHONE);
 
     await expect(coCounselService.acceptByToken(link.token, {
-      name: 'Wrong Person', signupToken: signupToken('wrong@integration.test', '+919876500004'), password: 'Longenough1!',
+      name: 'Wrong Person', signupToken: signupToken('wrong@integration.test', '+919876500004'), password: 'Longenough1!', acceptTerms: true,
     })).rejects.toMatchObject({ status: 403 });
     const [stray] = await sql<Array<{ n: number }>>`select count(*)::int as n from users where email = 'wrong@integration.test'`;
     expect(stray!.n).toBe(0);
 
     const res = await coCounselService.acceptByToken(link.token, {
-      name: 'New Advocate', signupToken: signupToken('new@integration.test', NEW_PHONE), password: 'Longenough1!',
+      name: 'New Advocate', signupToken: signupToken('new@integration.test', NEW_PHONE), password: 'Longenough1!', acceptTerms: true,
     });
     expect(res.auth?.user.email).toBe('new@integration.test');
     // Owner 2026-11-18: the new co-counsel account has the password they chose.
@@ -235,7 +236,7 @@ describe('co-counsel lockdown - real Postgres', () => {
     const phone = '+919876500011';
     const link = await shareLink(caseX, phone);
     const res = await coCounselService.acceptByToken(link.token, {
-      name: 'Unpaid Guest', signupToken: signupToken('unpaid-guest@integration.test', phone), password: 'Longenough1!',
+      name: 'Unpaid Guest', signupToken: signupToken('unpaid-guest@integration.test', phone), password: 'Longenough1!', acceptTerms: true,
     });
     const id = res.auth!.user.id;
     const [f] = await sql<Array<{ free_plan: boolean; trial_ends_at: Date | null; onboarded_at: Date | null }>>`
@@ -268,7 +269,7 @@ describe('one link, one person, one time (owner 2026-12-30)', () => {
     await expect(coCounselService.lookupInviteByToken(link.token)).rejects.toMatchObject({ status: 409 });
     await expect(coCounselService.acceptByTokenAsUser(link.token, outsider.id)).rejects.toMatchObject({ status: 409 });
     await expect(coCounselService.acceptByToken(link.token, {
-      name: 'Late Comer', signupToken: signupToken('late@integration.test', '+919876500009'), password: 'Longenough1!',
+      name: 'Late Comer', signupToken: signupToken('late@integration.test', '+919876500009'), password: 'Longenough1!', acceptTerms: true,
     })).rejects.toMatchObject({ status: 409 });
     const [stray] = await getIntegrationSql()<Array<{ n: number }>>`select count(*)::int as n from users where email = 'late@integration.test'`;
     expect(stray!.n).toBe(0);
@@ -358,7 +359,7 @@ describe('security review round 2 (2026-12-30)', () => {
     const link = await shareLink(caseG, '+919876500011');
     await casesService.remove(caseG, firmA.id);
     await expect(coCounselService.acceptByToken(link.token, {
-      name: 'No Account', signupToken: signupToken('noaccount@integration.test', '+919876500011'), password: 'Longenough1!',
+      name: 'No Account', signupToken: signupToken('noaccount@integration.test', '+919876500011'), password: 'Longenough1!', acceptTerms: true,
     })).rejects.toMatchObject({ status: 409 });
     const [n] = await getIntegrationSql()<Array<{ n: number }>>`select count(*)::int as n from users where email = 'noaccount@integration.test'`;
     expect(n!.n).toBe(0);
@@ -372,9 +373,131 @@ describe('security review round 2 (2026-12-30)', () => {
     await sql`update handover_requests set status = 'cancelled' where id = ${link.id}::uuid`;
     await expect(coCounselService.lookupInviteByToken(link.token)).rejects.toMatchObject({ status: 409 });
     await expect(coCounselService.acceptByToken(link.token, {
-      name: 'Old Link', signupToken: signupToken('oldlink@integration.test', '+919876500012'), password: 'Longenough1!',
+      name: 'Old Link', signupToken: signupToken('oldlink@integration.test', '+919876500012'), password: 'Longenough1!', acceptTerms: true,
     })).rejects.toMatchObject({ status: 409 });
     const [n] = await sql<Array<{ n: number }>>`select count(*)::int as n from users where email = 'oldlink@integration.test'`;
     expect(n!.n).toBe(0);
+  });
+});
+
+describe('security review round 3 - low items (2026-12-30)', () => {
+  const base = { court: 'Madras HC', stage: 'Arguments', client: 'Client L', status: 'Active' as const, next: '2026-12-01', type: 'civil' as const, visibleToClient: false };
+  afterEach(() => { vi.restoreAllMocks(); });
+
+  /** A matter with a chat, the teammate on it, and one message from before any guest. */
+  async function matterWithChat(cnr: string, title: string) {
+    const sql = getIntegrationSql();
+    const caseId = (await casesService.create({ ...base, cnr, title }, firmA.id)).id;
+    await sql`insert into case_assignments (case_id, user_id, role_on_case) values (${caseId}::uuid, ${teammate.id}::uuid, 'collaborator')`;
+    const [conv] = await sql<Array<{ id: string }>>`
+      insert into conversations (firm_id, kind, case_id, created_by)
+      values (${firmA.id}::uuid, 'matter', ${caseId}::uuid, ${teammate.id}::uuid) returning id`;
+    const [old] = await sql<Array<{ id: string }>>`
+      insert into messages (firm_id, conversation_id, author_id, body, created_at)
+      values (${firmA.id}::uuid, ${conv!.id}::uuid, ${teammate.id}::uuid, 'internal strategy before the guest', now() - interval '1 day')
+      returning id`;
+    return { caseId, convId: conv!.id, oldId: old!.id };
+  }
+
+  function capturePublish() {
+    const sent: Array<{ to: string[]; event: TeamChatRefEvent }> = [];
+    vi.spyOn(teamChatRealtime, 'publish').mockImplementation(async (to, event) => { sent.push({ to: [...to], event }); });
+    return sent;
+  }
+
+  it('L1: a reply quoting a message from before the grant shows the guest no quote (list and live), and a guest cannot quote one', async () => {
+    const { caseId, convId, oldId } = await matterWithChat('CNR/L/1', 'Quote v. Leak');
+    const link = await shareLink(caseId, GUEST_PHONE);
+    await coCounselService.acceptByTokenAsUser(link.token, guest.id);
+
+    const sent = capturePublish();
+    const reply = await teamChatService.sendMessage(viewer(teammate), convId, { body: 'see above', replyToId: oldId });
+    expect(reply.replyTo?.body).toBe('internal strategy before the guest');
+
+    const guestMsg = (await teamChatService.listMessages(viewer(guest), convId)).items.find((m) => m.id === reply.id)!;
+    expect(guestMsg.body).toBe('see above');
+    expect(guestMsg.replyTo).toBeNull();
+    const firmMsg = (await teamChatService.listMessages(viewer(teammate), convId)).items.find((m) => m.id === reply.id)!;
+    expect(firmMsg.replyTo?.body).toBe('internal strategy before the guest');
+
+    // Live: the guest's event is built with their grant time, the firm's without.
+    const forGuest = sent.find((e) => e.to.includes(guest.id))!;
+    const forFirm = sent.find((e) => e.to.includes(teammate.id))!;
+    expect(forGuest.to).not.toContain(teammate.id);
+    const guestFrame = await teamChatRealtime.toStreamEvent(forGuest.event);
+    const firmFrame = await teamChatRealtime.toStreamEvent(forFirm.event);
+    expect(guestFrame && 'message' in guestFrame ? guestFrame.message.replyTo : 'missing').toBeNull();
+    expect(firmFrame && 'message' in firmFrame ? firmFrame.message.replyTo?.body : null).toBe('internal strategy before the guest');
+
+    await expect(teamChatService.sendMessage(viewer(guest), convId, { body: 'what was this?', replyToId: oldId }))
+      .rejects.toMatchObject({ status: 400 });
+  });
+
+  it('L2: editing or deleting a message sent before the grant sends the guest nothing', async () => {
+    const { caseId, convId } = await matterWithChat('CNR/L/2', 'Edit v. Push');
+    const early = await teamChatService.sendMessage(viewer(teammate), convId, { body: 'draft view, firm only' });
+    await getIntegrationSql()`update messages set created_at = now() - interval '2 minutes' where id = ${early.id}::uuid`;
+    const link = await shareLink(caseId, GUEST_PHONE);
+    await coCounselService.acceptByTokenAsUser(link.token, guest.id);
+
+    const sent = capturePublish();
+    await teamChatService.editMessage(viewer(teammate), early.id, 'edited view, still firm only', undefined);
+    await teamChatService.deleteMessage(viewer(teammate), early.id, 'everyone');
+    const updates = sent.filter((e) => e.event.type === 'message.updated');
+    expect(updates.length).toBeGreaterThan(0);
+    expect(updates.flatMap((e) => e.to)).not.toContain(guest.id);
+    expect(updates.flatMap((e) => e.to)).toContain(teammate.id);
+
+    // A message sent after the grant still reaches the guest.
+    sent.length = 0;
+    await teamChatService.sendMessage(viewer(teammate), convId, { body: 'welcome aboard' });
+    expect(sent.flatMap((e) => e.to)).toContain(guest.id);
+  });
+
+  it('L3: the public link preview has no note; the guest sees it after accepting', async () => {
+    const caseId = (await casesService.create({ ...base, cnr: 'CNR/L/3', title: 'Note v. Preview' }, firmA.id)).id;
+    const r = await coCounselService.requestHandover({
+      caseId, firmId: firmA.id, actor: actor(head),
+      input: { target: { open: true, phone: GUEST_PHONE }, reason: 'Client wants to settle for 4 lakh; appear Monday' },
+    });
+    const preview = await coCounselService.lookupInviteByToken(r.shareToken!);
+    expect(JSON.stringify(preview)).not.toContain('4 lakh');
+    expect(preview).not.toHaveProperty('reason');
+    await coCounselService.acceptByTokenAsUser(r.shareToken!, guest.id);
+    expect((await coCounselService.guestCaseView(guest.id, caseId)).note).toBe('Client wants to settle for 4 lakh; appear Monday');
+  });
+
+  it('L4: a new advocate accepting with the Terms box ticked is not asked for Terms again', async () => {
+    const caseId = (await casesService.create({ ...base, cnr: 'CNR/L/4', title: 'Terms v. Twice' }, firmA.id)).id;
+    const phone = '+919876500014';
+    const link = await shareLink(caseId, phone);
+    const res = await coCounselService.acceptByToken(link.token, {
+      name: 'Terms Once', signupToken: signupToken('terms-once@integration.test', phone), password: 'Longenough1!', acceptTerms: true,
+    }, { ip: '203.0.113.9', userAgent: 'vitest' });
+    expect(res.auth!.user.needsTermsAcceptance).toBeFalsy();
+    const [c] = await getIntegrationSql()<Array<{ n: number; ip: string | null }>>`
+      select count(*)::int as n, max(ip::text) as ip from consent_log
+      where user_id = ${res.auth!.user.id}::uuid and granted`;
+    expect(c!.n).toBe(1);
+    expect(c!.ip).toContain('203.0.113.9');
+    expect((await getPlanState(res.auth!.user.id)).termsAccepted).toBe(true);
+  });
+
+  it('L5: an outside advocate without an active grant is not listed as a member of the matter chat', async () => {
+    const { caseId, convId } = await matterWithChat('CNR/L/5', 'Members v. Stale');
+    const link = await shareLink(caseId, GUEST_PHONE);
+    await coCounselService.acceptByTokenAsUser(link.token, guest.id);
+    const listed = async () => (await teamChatService.getMatterDiscussion(viewer(teammate), caseId));
+    let d = await listed();
+    expect(d.assignees.map((a) => a.userId)).toContain(guest.id);
+    expect(d.conversation?.members.map((m) => m.userId)).toContain(guest.id);
+    // Grant ended but the assignment row left behind.
+    await getIntegrationSql()`update case_guest_grants set status = 'revoked', revoked_at = now() where case_id = ${caseId}::uuid and guest_user_id = ${guest.id}::uuid`;
+    d = await listed();
+    expect(d.assignees.map((a) => a.userId)).not.toContain(guest.id);
+    expect(d.conversation?.members.map((m) => m.userId)).not.toContain(guest.id);
+    expect(d.conversation?.members.map((m) => m.userId)).toContain(teammate.id);
+    await expect(teamChatService.getMatterDiscussion(viewer(guest), caseId)).rejects.toMatchObject({ status: 404 });
+    expect(convId).toBeTruthy();
   });
 });

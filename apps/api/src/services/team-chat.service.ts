@@ -83,6 +83,7 @@ interface MessageRow {
   reply_author_name: string | null;
   reply_body: string | null;
   reply_deleted: boolean | null;
+  reply_created_at: Date | null;
 }
 
 interface SummaryRow {
@@ -126,16 +127,21 @@ function preview(body: string, max = 140): string {
   return flat.length > max ? `${flat.slice(0, max - 1)}…` : flat;
 }
 
-function rowToMessage(r: MessageRow): TeamMessage {
+/** `visibleFrom` is a co-counsel guest's grant time: a reply that quotes a
+ *  message from before it carries no quote, so nothing older leaks through
+ *  the reply preview (co-counsel-lockdown.md). */
+function rowToMessage(r: MessageRow, visibleFrom?: Date | null): TeamMessage {
   const deleted = r.deleted_for_everyone_at != null;
   const created = r.created_at instanceof Date ? r.created_at : new Date(r.created_at);
+  const replyHidden = !!(visibleFrom && r.reply_id && r.reply_created_at
+    && new Date(r.reply_created_at).getTime() < visibleFrom.getTime());
   return {
     id: r.id,
     conversationId: r.conversation_id,
     authorId: r.author_id,
     authorName: r.author_name ?? 'Former member',
     body: deleted ? null : r.body,
-    replyTo: r.reply_id
+    replyTo: r.reply_id && !replyHidden
       ? {
           id: r.reply_id,
           authorName: r.reply_author_name ?? 'Former member',
@@ -181,14 +187,14 @@ const MESSAGE_SELECT = `
          m.attachments, m.created_at, m.edited_at, m.deleted_for_everyone_at,
          coalesce((select array_agg(mm.user_id::text) from message_mentions mm where mm.message_id = m.id), '{}') as mentions,
          r.id as reply_id, ru.name as reply_author_name, r.body as reply_body,
-         (r.deleted_for_everyone_at is not null) as reply_deleted
+         (r.deleted_for_everyone_at is not null) as reply_deleted, r.created_at as reply_created_at
   from messages m
   left join users u  on u.id = m.author_id
   left join messages r on r.id = m.reply_to_id
   left join users ru on ru.id = r.author_id
 `;
 
-async function loadMessageDto(messageId: string): Promise<TeamMessage | undefined> {
+async function loadMessageDto(messageId: string, visibleFrom?: Date | null): Promise<TeamMessage | undefined> {
   const sql = db();
   if (!sql) return undefined;
   const rows = await sql<MessageRow[]>`
@@ -196,7 +202,7 @@ async function loadMessageDto(messageId: string): Promise<TeamMessage | undefine
     where m.id = ${messageId}::uuid
     limit 1
   `;
-  return rows[0] ? rowToMessage(rows[0]) : undefined;
+  return rows[0] ? rowToMessage(rows[0], visibleFrom) : undefined;
 }
 
 teamChatRealtime.setMessageLoader(loadMessageDto);
@@ -295,6 +301,52 @@ async function memberIds(conv: ConversationRow): Promise<string[]> {
   return rows.map((r) => r.user_id);
 }
 
+/** Who gets a live event about one message, grouped by what they may see.
+ *  Firm members (and every direct/group member) see everything. A co-counsel
+ *  guest sees only messages from their grant time on, so an edit or delete of
+ *  an older message never reaches them, and a newer message is loaded with
+ *  their grant time so its reply quote can be hidden. */
+async function messageAudience(conv: ConversationRow, messageCreatedAt: Date): Promise<Array<{ to: string[]; visibleFrom: Date | null }>> {
+  if (conv.kind !== 'matter') return [{ to: await memberIds(conv), visibleFrom: null }];
+  const sql = requireSql();
+  const rows = await sql<Array<{ user_id: string; guest: boolean; since: Date | null }>>`
+    select ca.user_id, (u.firm_id is distinct from c.firm_id) as guest, g.created_at as since
+    from case_assignments ca
+    join users u on u.id = ca.user_id
+    join cases c on c.id = ca.case_id
+    left join case_guest_grants g
+      on g.case_id = ca.case_id and g.guest_user_id = ca.user_id and g.status = 'active'
+    where ca.case_id = ${conv.case_id}::uuid
+      and (u.firm_id = c.firm_id or (c.deleted_at is null and g.id is not null))
+  `;
+  const firm: string[] = [];
+  const guests = new Map<number, string[]>();
+  for (const r of rows) {
+    if (!r.guest) { firm.push(r.user_id); continue; }
+    if (!r.since || r.since.getTime() > messageCreatedAt.getTime()) continue;
+    const key = r.since.getTime();
+    guests.set(key, [...(guests.get(key) ?? []), r.user_id]);
+  }
+  return [
+    { to: firm, visibleFrom: null },
+    ...Array.from(guests, ([t, to]) => ({ to, visibleFrom: new Date(t) })),
+  ];
+}
+
+async function publishMessageEvent(
+  conv: ConversationRow,
+  type: 'message.created' | 'message.updated',
+  messageId: string,
+  messageCreatedAt: Date,
+): Promise<void> {
+  for (const group of await messageAudience(conv, messageCreatedAt)) {
+    await teamChatRealtime.publish(group.to, {
+      type, conversationId: conv.id, messageId,
+      ...(group.visibleFrom ? { visibleFrom: group.visibleFrom.toISOString() } : {}),
+    });
+  }
+}
+
 async function members(conv: ConversationRow): Promise<ConversationMember[]> {
   const sql = requireSql();
   const rows = conv.kind === 'matter'
@@ -302,9 +354,16 @@ async function members(conv: ConversationRow): Promise<ConversationMember[]> {
         select ca.user_id, u.name, 'member' as role, cm.last_read_at
         from case_assignments ca
         join users u on u.id = ca.user_id
+        join cases c on c.id = ca.case_id
         left join conversation_members cm
           on cm.conversation_id = ${conv.id}::uuid and cm.user_id = ca.user_id
         where ca.case_id = ${conv.case_id}::uuid
+          -- Same rule as memberIds: firm members, or guests with an active
+          -- grant on a live matter. A stale outside assignment is not listed.
+          and (u.firm_id = c.firm_id
+            or (c.deleted_at is null and exists (
+              select 1 from case_guest_grants g
+              where g.case_id = ca.case_id and g.guest_user_id = ca.user_id and g.status = 'active')))
         order by u.name
       `
     : await sql<Array<{ user_id: string; name: string; role: 'admin' | 'member'; last_read_at: Date | null }>>`
@@ -696,7 +755,7 @@ export const teamChatService = {
       limit ${PAGE_SIZE + 1}
     `;
     const hasMore = rows.length > PAGE_SIZE;
-    const page = rows.slice(0, PAGE_SIZE).reverse().map(rowToMessage);
+    const page = rows.slice(0, PAGE_SIZE).reverse().map((r) => rowToMessage(r, since));
     return { items: page, nextCursor: hasMore ? page[0]?.id ?? null : null };
   },
 
@@ -715,8 +774,11 @@ export const teamChatService = {
     }
     const attachments = await validateAttachments(input.attachments, conv.firm_id);
     if (input.replyToId) {
+      // A guest can only quote what they can see (messages from their grant on).
+      const since = conv.kind === 'matter' ? (await matterAccess(conv, viewer.id)).since : null;
+      const fromJoin = since ? sql`and created_at >= ${since}` : sql``;
       const [r] = await sql<Array<{ id: string }>>`
-        select id from messages where id = ${input.replyToId}::uuid and conversation_id = ${conv.id}::uuid limit 1
+        select id from messages where id = ${input.replyToId}::uuid and conversation_id = ${conv.id}::uuid ${fromJoin} limit 1
       `;
       if (!r) throw new BadRequestError('The message you replied to is not in this conversation');
     }
@@ -745,7 +807,7 @@ export const teamChatService = {
 
     const message = await loadMessageDto(messageId);
     if (!message) throw new NotFoundError('Message not found');
-    await teamChatRealtime.publish(recipients, { type: 'message.created', conversationId: conv.id, messageId });
+    await publishMessageEvent(conv, 'message.created', messageId, new Date(message.createdAt));
 
     // Notifications are best-effort and must not delay or fail the send.
     void (async () => {
@@ -791,7 +853,7 @@ export const teamChatService = {
       }
     });
     await audit(viewer, 'team_chat.message.edit', messageId, { conversationId: conv.id });
-    await teamChatRealtime.publish(recipients, { type: 'message.updated', conversationId: conv.id, messageId });
+    await publishMessageEvent(conv, 'message.updated', messageId, msg.created_at);
     return (await loadMessageDto(messageId))!;
   },
 
@@ -821,7 +883,7 @@ export const teamChatService = {
     }
     await sql`update messages set deleted_for_everyone_at = now() where id = ${messageId}::uuid`;
     await audit(viewer, 'team_chat.message.delete_for_everyone', messageId, { conversationId: conv.id });
-    await teamChatRealtime.publish(await memberIds(conv), { type: 'message.updated', conversationId: conv.id, messageId });
+    await publishMessageEvent(conv, 'message.updated', messageId, msg.created_at);
     return (await loadMessageDto(messageId))!;
   },
 
@@ -856,8 +918,16 @@ export const teamChatService = {
     if (!matter) throw new NotFoundError('Matter not found');
     const assignees = await sql<Array<{ user_id: string; name: string; role_on_case: 'lead' | 'collaborator' | 'observer' }>>`
       select ca.user_id, u.name, ca.role_on_case
-      from case_assignments ca join users u on u.id = ca.user_id
+      from case_assignments ca
+      join users u on u.id = ca.user_id
+      join cases c on c.id = ca.case_id
       where ca.case_id = ${caseId}::uuid
+        -- An outside advocate counts only with an active grant on a live
+        -- matter (same rule as memberIds / matterAccess).
+        and (u.firm_id = c.firm_id
+          or (c.deleted_at is null and exists (
+            select 1 from case_guest_grants g
+            where g.case_id = ca.case_id and g.guest_user_id = ca.user_id and g.status = 'active')))
       order by case ca.role_on_case when 'lead' then 0 else 1 end, u.name
     `;
     const isMember = assignees.some((a) => a.user_id === viewer.id);
