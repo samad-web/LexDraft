@@ -232,4 +232,7 @@ describe('iPhone walk 6 fixes (2026-12-30)', () => {
     expect(read('styles/ios-app.css')).toMatch(/html\.ios-app \.cs-tab-add \{ display: none; \}/);
     expect(read('views/CaseDetailView.tsx')).toMatch(/<Icon name="plus" size=\{14\} \/> Add hearing date/);
   });
+  it('walk 10: Cases section count keeps its space after the dot', () => {
+    expect(read('styles/ios-screens.css')).toMatch(/html\.ios-app \.cs-section-count::before \{ content: '·\\00a0'; \}/);
+  });
 });

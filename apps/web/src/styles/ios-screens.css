@@ -642,7 +642,8 @@ html.ios-app[data-ui='chambers'] .cs-section-head {
 html.ios-app[data-ui='chambers'] .cs-section-head > span:first-child { color: var(--ios-label-2); }
 html.ios-app .cs-section-count,
 html.ios-app[data-ui='chambers'] .cs-section-count { padding: 0; border: 0; background: transparent; font-size: 13px; color: var(--ios-label-2); }
-html.ios-app .cs-section-count::before { content: '· '; }
+/* No-break space: a plain trailing space collapsed to "LATER ·3" (walk 10). */
+html.ios-app .cs-section-count::before { content: '·\00a0'; }
 html.ios-app .cs-rows { background: var(--bg-surface); border-radius: 12px; overflow: hidden; }
 html.ios-app .cs-rows > li { position: relative; }
 html.ios-app .cs-rows > li + li { border-top: 0; }
