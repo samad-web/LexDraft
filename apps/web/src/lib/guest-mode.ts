@@ -25,9 +25,11 @@ export type NotOnboardedRoute = { kind: 'guest' } | { kind: 'redirect'; to: stri
  * - Anything else: a guest (one or more shared matters) goes to the list;
  *   anyone else picks a plan, as before.
  */
-export function notOnboardedRoute(pathname: string, search: string, hasSharedMatters: boolean): NotOnboardedRoute {
+export function notOnboardedRoute(pathname: string, search: string, hasSharedMatters: boolean | null): NotOnboardedRoute {
   if (/[?&]checkout=/.test(search)) return { kind: 'redirect', to: `/onboarding${search}` };
   if (isGuestPath(pathname)) return { kind: 'guest' };
-  if (hasSharedMatters) return { kind: 'redirect', to: GUEST_HOME };
+  // null = the list could not be loaded (no signal, server error). The list
+  // page shows that and reloads by itself; the plan page would strand a guest.
+  if (hasSharedMatters !== false) return { kind: 'redirect', to: GUEST_HOME };
   return { kind: 'redirect', to: `/onboarding${search}` };
 }

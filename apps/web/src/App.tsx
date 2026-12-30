@@ -5,7 +5,7 @@ import { useEffect, useLayoutEffect, lazy, Suspense } from 'react';
 import { clarityRoute } from '@/lib/clarity';
 import { useTrack } from '@/lib/track';
 import { isPublicPath } from '@/lib/public-paths';
-import { isGuestPath, notOnboardedRoute } from '@/lib/guest-mode';
+import { GUEST_HOME, isGuestPath, notOnboardedRoute } from '@/lib/guest-mode';
 import { GuestShell } from '@/components/co-counsel/GuestShell';
 import { useGuestCases } from '@/hooks/useCoCounsel';
 import { useQuery } from '@tanstack/react-query';
@@ -319,7 +319,9 @@ export function App() {
   if (location.pathname.startsWith('/onboarding')) {
     // Back from paying (?checkout=…): practice + ID details next (owner 2026-12-25).
     if (!onboarding) return <Navigate to={/[?&]checkout=(paid|done)/.test(location.search) ? '/finish-profile?from=payment' : '/app/dashboard'} replace />;
-    // Android app: no plan picker or payment, only a neutral notice.
+    // Android app: no plan picker or payment, only a neutral notice. A
+    // co-counsel guest there goes to their shared matters instead.
+    if (Capacitor.isNativePlatform() && (sharedMatters.data?.length ?? 0) > 0) return <Navigate to={GUEST_HOME} replace />;
     return <><Suspense fallback={pageFallback}>{Capacitor.isNativePlatform() ? <NativeSetupIncompleteView /> : <OnboardingView />}</Suspense><Toast /></>;
   }
   // No plan yet (owner 2026-11-19, 2026-12-30): a co-counsel guest opens only
@@ -329,7 +331,7 @@ export function App() {
   // from Razorpay shows the right onboarding screen.
   if (onboarding) {
     if (sharedMatters.isLoading && !isGuestPath(location.pathname)) return pageFallback;
-    const route = notOnboardedRoute(location.pathname, location.search, (sharedMatters.data?.length ?? 0) > 0);
+    const route = notOnboardedRoute(location.pathname, location.search, sharedMatters.data ? sharedMatters.data.length > 0 : null);
     if (route.kind === 'redirect') return <Navigate to={route.to} replace />;
     return (
       <>
