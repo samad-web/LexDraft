@@ -138,9 +138,12 @@ export function ArchiveView() {
         onChange={pager.setPage}
       />
 
-      <div className="fm-reg-foot">
-        {filtered.length} of {archive.length} matters match filters
-      </div>
+      {/* Nothing archived: the empty state says it; "0 of 0" only repeated it (walk 9). */}
+      {archive.length > 0 && (
+        <div className="fm-reg-foot">
+          {filtered.length} of {archive.length} matters match filters
+        </div>
+      )}
     </div>
   );
 }
