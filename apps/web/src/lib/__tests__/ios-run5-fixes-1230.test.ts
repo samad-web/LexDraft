@@ -118,7 +118,7 @@ describe('iPhone walk 6 fixes (2026-12-30)', () => {
   });
   it('placeholders short enough for a 375pt phone; 404 without a raw path in the app', () => {
     const checks: Array<[string, RegExp]> = [
-      ['components/DiaryAssistantBar.tsx', /placeholder='Ask or log, e\.g\. "what’s on this week\?"'/],
+      ['components/DiaryAssistantBar.tsx', /placeholder="Ask or log a hearing"/],
       ['views/CourtModeView.tsx', /placeholder="Search cases, notes, documents"/],
       ['views/FormatsView.tsx', /placeholder="Search formats, e\.g\. vakalat"/],
       ['views/PhysicalDocsView.tsx', /placeholder="Search title, file no\., location"/],
@@ -172,5 +172,17 @@ describe('iPhone walk 6 fixes (2026-12-30)', () => {
     const api = (p: string) => readFileSync(resolve(__dirname, '../../../../api/src', p), 'utf8');
     expect(api('services/dpdp.service.ts')).toMatch(/await tx`delete from push_subscriptions where user_id = \$\{userId\}::uuid`;/);
     expect(api('services/auth.service.ts')).toMatch(/code: 'account_deleted'/);
+  });
+  it('walk 8: Diary / court placeholders fit, offline card reopens by itself, small-phone layouts', () => {
+    expect(read('components/DiaryAssistantBar.tsx')).toMatch(/placeholder="Ask or log a hearing"/);
+    for (const f of ['components/NewCaseModal.tsx', 'components/EditCaseModal.tsx']) {
+      expect(read(f)).toMatch(/placeholder="e\.g\. High Court of Madras"/);
+    }
+    expect(read('components/NewCaseModal.tsx')).toMatch(/placeholder="e\.g\. ABC Traders v\. XYZ"/);
+    expect(read('components/OfflineGate.tsx')).toMatch(/if \(online && gate === 'needs-internet'\) setGate\('show'\)/);
+    const css = read('styles/ios-app.css');
+    expect(css).toMatch(/html\.ios-app \.fm-stage \{ grid-template-columns: 132px minmax\(0, 1fr\) 28px; gap: 10px; \}/);
+    expect(css).toMatch(/@media \(max-width: 400px\) \{\s*html\.ios-app \.cs-docs-head \.cs-count \{ flex-basis: 100%; margin-right: 0; \}/);
+    expect(read('views/ReviewQueueView.tsx')).not.toMatch(/main Review page/);
   });
 });

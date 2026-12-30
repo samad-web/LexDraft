@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { EmptyState } from '@lexdraft/ui';
 import { isOffline, useNet } from '@/lib/connectivity';
@@ -17,6 +17,9 @@ export function OfflineGate({ children }: { children: ReactNode }) {
   const navigate = useNavigate();
   const [gate, setGate] = useState(() => gateFor(pathname, isOffline()));
   const online = useNet((s) => s.status === 'online');
+  // Signal back: open the page by itself instead of leaving "This needs
+  // internet" under the "Back online" bar (walk 8).
+  useEffect(() => { if (online && gate === 'needs-internet') setGate('show'); }, [online, gate]);
 
   if (gate === 'show') return <>{children}</>;
   if (gate === 'court') return <Navigate to="/app/court" replace />; // opening the app with no signal

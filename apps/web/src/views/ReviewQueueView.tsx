@@ -68,10 +68,10 @@ export function ReviewQueueView() {
         <EmptyState
           icon="review"
           title="Nothing assigned to you yet"
-          description="When a colleague assigns you a contract review, it'll show up here. You can also pick up unassigned reviews from the main Review page."
+          description="When a colleague assigns you a contract review, it'll show up here. You can also pick up unassigned reviews on the Contract Review page."
           action={
             <Link className="btn btn-primary" to="/app/review">
-              Open Review
+              Go to Contract Review
             </Link>
           }
         />
