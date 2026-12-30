@@ -385,7 +385,7 @@ function TeamWorkload({ today, week }: { today: DayHearing[]; week: DayHearing[]
               </span>
               <span className="adv-team-nums">
                 <span><strong>{m.activeMatters}</strong> matters</span>
-                <span>{t ? <><strong>{t}</strong> today</> : 'not in court today'}{w ? ` · ${w} this week` : ''}</span>
+                <span>{t ? <><strong>{t}</strong> today</> : 'not in court today'}{w ? ` · ${w} in the next 7 days` : ''}</span>
               </span>
             </li>
           );

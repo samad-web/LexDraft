@@ -96,7 +96,7 @@ const CATALOG: KpiDef[] = [
       for (const e of m) if (!best || e[1] > best[1]) best = e;
       return {
         icon: 'calendar', label: 'Next 7 days', value: String(week.length), to: '/app/calendar', cta: 'Open calendar',
-        clue: best ? <>Busiest: <strong>{shortDate(best[0])}</strong> · {best[1]} {plural(best[1], 'hearing')}</> : 'Nothing listed yet this week.',
+        clue: best ? <>Busiest: <strong>{shortDate(best[0])}</strong> · {best[1]} {plural(best[1], 'hearing')}</> : 'Nothing listed in the next 7 days.',
       };
     },
   },
@@ -109,7 +109,7 @@ const CATALOG: KpiDef[] = [
       return {
         icon: 'limitation', label: 'Limitation due', value: String(n), unit: ' in 7 days', to: '/app/limitation', cta: 'Limitation tracker',
         tone: n ? 'rose' : undefined, alert: n ? `${n} ${plural(n, 'limitation')} due` : undefined,
-        clue: firstRow(g, 'No limitation period runs out this week.', 'Earliest: '),
+        clue: firstRow(g, 'No limitation period runs out in the next 7 days.', 'Earliest: '),
       };
     },
   },
@@ -127,7 +127,7 @@ const CATALOG: KpiDef[] = [
     },
   },
   {
-    id: 'unassigned', name: 'Unassigned hearings', why: 'Hearings this week with no advocate on them.',
+    id: 'unassigned', name: 'Unassigned hearings', why: 'Hearings in the next 7 days with no advocate on them.',
     available: teamOnly,
     build: ({ today, week }) => {
       const t = today.filter((h) => h.unassigned);
@@ -137,7 +137,7 @@ const CATALOG: KpiDef[] = [
       return {
         icon: 'members', label: 'Unassigned', value: String(n), unit: ` ${plural(n, 'hearing')}`, to: '/app/causelist', cta: 'Assign advocates',
         tone: t.length ? 'rose' : w.length ? 'amber' : undefined, alert: t.length ? `Assign advocate · ${t.length} today` : undefined,
-        clue: first ? <>First: <strong>{first.case}</strong> · {t.length ? `today ${first.time}` : shortDate(first.date)}</> : 'Every hearing this week has an advocate.',
+        clue: first ? <>First: <strong>{first.case}</strong> · {t.length ? `today ${first.time}` : shortDate(first.date)}</> : 'Every hearing in the next 7 days has an advocate.',
       };
     },
   },
