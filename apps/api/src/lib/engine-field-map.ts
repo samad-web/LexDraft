@@ -24,11 +24,20 @@ export interface MappedFields {
  *  this caps the indexed form keys we scan (cheque_no_2 … cheque_no_N). */
 export const MAX_CHEQUES = 12;
 
+/** "48,320.75", "50000.00", "4,75,000=00" and "500 and 75 paise" without their paise: the engine takes whole rupees, and the
+ *  decimal point must not be lost with the commas (it made the amount 100 times as much). */
+const withoutPaise = (s: string): string => s
+  .replace(/\s*(?:and|&|\.)?\s*(?<![\d,])\d{1,2}\s*(?:paise|paisa|ps\.?)(?![a-z])/gi, '')
+  .replace(/(\d)\s*[.=]\s*\d{1,2}(?!\d|[.,]\d)/g, '$1');
+
+/** The engine takes a rate in whole percent. "12.5%" must not become 125 or 12: it stays open. */
+const rateCannotBeSent = (key: string, v: unknown): boolean => /_rate$|_pct$/.test(key) && /\d\.\d*[1-9]/.test(String(v));
+
 /** Coerce a currency/amount string like "4,75,000" or "475000" to an int. */
 function toAmount(v: unknown): number | undefined {
-  if (typeof v === 'number') return v;
+  if (typeof v === 'number') return Math.trunc(v);
   if (typeof v === 'string') {
-    const digits = v.replace(/[^0-9]/g, '');
+    const digits = withoutPaise(v).replace(/[^0-9]/g, '');
     return digits ? Number.parseInt(digits, 10) : undefined;
   }
   return undefined;
@@ -237,7 +246,7 @@ function coerceKind(kind: string, v: unknown): unknown {
         : /^(no|false|0)$/i.test(String(s)) ? false
         : undefined; // unrecognised -> absent, not a guessed boolean
     case 'int': {
-      const n = typeof s === 'number' ? s : parseInt(String(s).replace(/[^0-9-]/g, ''), 10);
+      const n = typeof s === 'number' ? Math.trunc(s) : parseInt(withoutPaise(String(s)).replace(/[^0-9-]/g, ''), 10);
       return Number.isFinite(n) ? n : undefined;
     }
     case 'string_list':
@@ -406,7 +415,7 @@ function coerceToEntry(entry: ContractEntry, mapped: MappedFields): MappedFields
     if (spec?.kind === 'list' && spec.itemFields?.length) {
       coerced = coerceRecordList(spec.itemFields, v);
     } else if (spec) {
-      coerced = coerceKind(spec.kind, v);
+      coerced = spec.kind === 'int' && rateCannotBeSent(k, v) ? undefined : coerceKind(spec.kind, v);
     } else {
       coerced = v;
     }
