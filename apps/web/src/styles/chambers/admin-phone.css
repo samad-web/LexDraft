@@ -101,3 +101,18 @@
   [data-ui='chambers'] .wf-out-label { font-size: 13px; max-width: 120px; }
   [data-ui='chambers'] .wf-canvas .react-flow__edge-text { font-size: 11px; }
 }
+
+/* ---------- Phone check round 2 (P3) ---------- */
+@media (max-width: 640px) {
+  /* Trend card measure tabs wrap instead of scrolling with no hint. */
+  [data-ui='chambers'] .acc-tabs { flex-wrap: wrap; overflow-x: visible; }
+  /* Links that are the tap target of a row or card: at least 40 px tall.
+     Phone number in the lead panel, names in call lists, Billing focus panels,
+     Users cards, template previews, and the to-do cards' Open / See all. */
+  [data-ui='chambers'] td a,
+  [data-ui='chambers'] .lead-drawer a[href^='tel:'],
+  [data-ui='chambers'] .acc-cell-title,
+  [data-ui='chambers'] .acc-todo-all {
+    display: inline-flex; align-items: center; min-height: 40px;
+  }
+}
