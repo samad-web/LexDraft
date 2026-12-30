@@ -305,7 +305,7 @@ function DocRow({
             <span className="chip chip-sm">{titleCase(doc.summary.documentType)}</span>
           )}
           <span className="ai-field-meta">
-            {new Date(doc.ingestedAt).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}
+            {new Date(doc.ingestedAt).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}
           </span>
         </div>
       </div>

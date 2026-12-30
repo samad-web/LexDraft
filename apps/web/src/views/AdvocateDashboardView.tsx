@@ -265,7 +265,7 @@ function NeedsAttention({ groups }: { groups: AttentionGroup[] }) {
         <div className="adv-empty">
           <span className="adv-empty-icon tint-green"><Icon name="check" size={22} /></span>
           <div className="adv-empty-title">All clear</div>
-          <div className="adv-muted">No deadlines, objections or overdue work.</div>
+          <div className="adv-muted">No deadlines, objections or overdue tasks.</div>
         </div>
       ) : (
         <ul className="adv-list">

@@ -51,7 +51,7 @@ describe('case file: a teammate\'s draft', () => {
     const html = panel();
     expect(html).toContain('Shared notice');
     expect(html).toContain('by Priya');
-    expect(html).toContain('2h ago');
+    expect(html).toContain('2 h ago'); // the server's short label in the app's words
     expect(html).toContain('Read only');
     expect(html).toContain('Make a copy: Shared notice');
     expect(html).not.toContain('Delete Shared notice');

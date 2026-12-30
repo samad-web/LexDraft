@@ -65,7 +65,9 @@ export function statusFor(doc: Pick<DocumentRecord, 'type' | 'kind'>): { label: 
   const t = doc.type.toLowerCase();
   if (/final|signed|filed/i.test(t)) return { label: 'Filed', cls: 'is-solid' };
   if (/draft/i.test(t)) return { label: 'Draft', cls: 'is-dashed' };
-  if (/notice/i.test(t)) return { label: 'Sent', cls: 'is-strong' };
+  // No "Sent" guessed from a notice's type: an attached notice file sat
+  // under an unsent draft saying SENT (walk 14).
+  if (/notice/i.test(t)) return { label: 'Notice', cls: 'is-strong' };
   return { label: doc.type.toUpperCase(), cls: 'is-muted' };
 }
 
@@ -405,7 +407,7 @@ export function DocumentsView() {
                                     title={d.reviewId ? 'Open review' : 'Review: mark a copy with a pen and margin notes'}
                                     aria-label={`${d.reviewId ? 'Open review' : 'Review'}: ${d.name}`}
                                   >
-                                    <Icon name="edit" size={13} />
+                                    <Icon name="review" size={13} />
                                   </button>
                                 </Gate>
                               )}

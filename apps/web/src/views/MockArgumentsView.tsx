@@ -244,7 +244,7 @@ function Landing(props: {
                       {findLanguage(s.languageCode).englishName} ·{' '}
                       {s.turnCount} turn{s.turnCount === 1 ? '' : 's'} ·{' '}
                       {new Date(s.startedAt).toLocaleDateString('en-IN')}{' '}
-                      {new Date(s.startedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                      {new Date(s.startedAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}
                     </div>
                   </div>
                   <div className="ai-ma-row-side">
@@ -925,7 +925,7 @@ function SessionDetails(props: {
           <DetailField label="Input mode" value={s.inputMode === 'voice' ? 'Voice' : 'Text only'} />
           <DetailField
             label="Started"
-            value={`${new Date(s.startedAt).toLocaleDateString('en-IN')} · ${new Date(s.startedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`}
+            value={`${new Date(s.startedAt).toLocaleDateString('en-IN')} · ${new Date(s.startedAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}`}
           />
           <DetailField
             label="Turns so far"
@@ -1894,7 +1894,7 @@ function Review(props: { sessionId: string; onBack: () => void }): JSX.Element {
             {new Date(s.startedAt).toLocaleDateString('en-IN')} ·{' '}
             {s.turns.length} turn{s.turns.length === 1 ? '' : 's'}
             {r && (
-              <> · last reviewed {new Date(r.generatedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</>
+              <> · last reviewed {new Date(r.generatedAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}</>
             )}
           </div>
         </div>
