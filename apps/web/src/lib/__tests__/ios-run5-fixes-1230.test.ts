@@ -204,4 +204,10 @@ describe('iPhone walk 6 fixes (2026-12-30)', () => {
     expect(css).toMatch(/background: var\(--ios-cell\) !important;[\s\S]{0,200}color: var\(--text-primary\) !important;/);
     expect(css).toMatch(/@media \(max-width: 400px\) \{\s*html\.ios-app \.ct-assist-form \.ct-icon-tile \{ display: none; \}/);
   });
+  it('walk 10: Document Vault type chips only when there is a real choice', () => {
+    const v = read('views/DocumentsView.tsx');
+    expect(v).toMatch(/const showChips = chip !== 'all' \|\| usefulChips >= 2;/);
+    expect(v).toMatch(/\{showChips && \(\s*<div className="fm-chips"/);
+    expect(v).toMatch(/CHIPS\.filter\(\(c\) => !c\.test \|\| \(chipHits\[c\.id\] \?\? 0\) > 0 \|\| chip === c\.id\)/);
+  });
 });

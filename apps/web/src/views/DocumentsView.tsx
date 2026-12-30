@@ -157,6 +157,20 @@ export function DocumentsView() {
     return map;
   }, [all]);
 
+  // Type chips that would show something in the open folder. The chip row
+  // only appears when there are two kinds to choose between (or a chip is
+  // on), so it doesn't repeat the folder list with filters that match
+  // nothing (walk 10, Document Vault).
+  const chipHits = useMemo(() => {
+    const folderDef = FOLDERS.find((f) => f.id === folder);
+    const inFolder = folderDef?.match ? all.filter(folderDef.match) : all;
+    const map: Record<string, number> = {};
+    for (const c of CHIPS) map[c.id] = c.test ? inFolder.filter(c.test).length : inFolder.length;
+    return map;
+  }, [all, folder]);
+  const usefulChips = CHIPS.filter((c) => c.test && (chipHits[c.id] ?? 0) > 0).length;
+  const showChips = chip !== 'all' || usefulChips >= 2;
+
   const filtered = useMemo(() => {
     const folderDef = FOLDERS.find((f) => f.id === folder);
     const chipDef = CHIPS.find((c) => c.id === chip);
@@ -254,8 +268,9 @@ export function DocumentsView() {
             </div>
           </div>
 
+          {showChips && (
           <div className="fm-chips" role="group" aria-label="Document type">
-            {CHIPS.map((c) => (
+            {CHIPS.filter((c) => !c.test || (chipHits[c.id] ?? 0) > 0 || chip === c.id).map((c) => (
               <button
                 key={c.id}
                 type="button"
@@ -267,6 +282,7 @@ export function DocumentsView() {
               </button>
             ))}
           </div>
+          )}
 
           <div className="card fm-docs-card">
             {docs.isLoading && (
