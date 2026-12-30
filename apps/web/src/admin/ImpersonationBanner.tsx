@@ -36,7 +36,7 @@ export function ImpersonationBanner() {
     >
       <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
         <span
-          className="mono"
+          className="mono acc-badge-xs"
           style={{ fontSize: 10, letterSpacing: '0.18em', textTransform: 'uppercase', opacity: 0.7 }}
         >
           Impersonating

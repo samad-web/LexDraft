@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Navigate, useLocation, useSearchParams } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { Skeleton } from '@lexdraft/ui';
 import type { SalesBoardColumn, SalesLeadCard, SalesLeadInput, SalesMeta, SalesStage } from '@lexdraft/types';
@@ -9,7 +9,7 @@ import { LEAD_VIEWS, errorText, salesApi, salesKeys, useLeadSearch, useSalesMeta
 import { useBoardInternal } from './internal-queries';
 import { accountLabel, money, planMove, sourceLabel, stageLabel } from '../../sales/describe';
 import { channelLabel, followUpText, stagesInOrder } from '../../sales/leads';
-import { SalesViewToggle, TempMark } from '../../sales/lead-bits';
+import { SalesViewToggle, TempMark, pipelineOpensAsList, readPipelineView } from '../../sales/lead-bits';
 import { SalesHeader } from '../../sales/SalesHeader';
 import { LeadPanel } from './LeadPanel';
 import { LostReasonModal } from './LostReasonModal';
@@ -24,6 +24,14 @@ export { LostReasonModal };
 // =============================================================================
 
 export function SalesBoardView() {
+  const { search } = useLocation();
+  // Phones (under 600 px) open the pipeline as the list, unless the Board was picked with the switch.
+  const [asList] = useState(() => typeof window !== 'undefined' && pipelineOpensAsList(window.innerWidth, readPipelineView()));
+  if (asList) return <Navigate to={`/admin/sales/leads${search}`} replace />;
+  return <SalesBoard />;
+}
+
+function SalesBoard() {
   const [params, setParams] = useSearchParams();
   const leadId = params.get('lead');
   const openLead = (id: string | null) => {
@@ -165,7 +173,7 @@ export function Board({ columns: initial, meta, mine, onOpen }: { columns: Sales
                     <li key={l.id} draggable onDragStart={() => setDragging(l.id)} onDragEnd={() => setDragging(null)}
                       className="card row-clickable sales-card" style={{ opacity: dragging === l.id ? 0.4 : 1 }}>
                       <button type="button" className="btn btn-ghost name" onClick={() => onOpen(l.id)}>{l.name}</button>
-                      {l.internal && <span className="badge badge-vermillion" style={{ alignSelf: 'flex-start', fontSize: 10 }} title="Internal / test lead: left out of the dashboard numbers">Internal</span>}
+                      {l.internal && <span className="badge badge-vermillion acc-badge-xs" style={{ alignSelf: 'flex-start', fontSize: 10 }} title="Internal / test lead: left out of the dashboard numbers">Internal</span>}
                       <div className="meta">{[l.code, l.city, l.accountType ? accountLabel(l.accountType) : null].filter(Boolean).join(' · ')}</div>
                       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
                         <TempMark t={l.temperature} />

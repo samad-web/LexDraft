@@ -354,7 +354,7 @@ function MembersCard({ firm }: { firm: NonNullable<ReturnType<typeof useFirm>['d
               {firm.members.map((m) => (
                 <tr key={m.id}>
                   {/* Cut-off names / emails: the full text on hover, over the whole cell (fix round 4). */}
-                  <td title={m.name}><span className="firm-ellipsis" title={m.name}>{m.name}{m.isSuperadmin && <span className="badge badge-vermillion" style={{ marginLeft: 8, fontSize: 10 }}>Super</span>}</span></td>
+                  <td title={m.name}><span className="firm-ellipsis" title={m.name}>{m.name}{m.isSuperadmin && <span className="badge badge-vermillion acc-badge-xs" style={{ marginLeft: 8, fontSize: 10 }}>Super</span>}</span></td>
                   <td style={{ fontSize: 12 }} title={m.email}><span className="firm-ellipsis" title={m.email}>{m.email}</span></td>
                   <td><span className="firm-wrap">{m.role}</span></td>
                   <td>

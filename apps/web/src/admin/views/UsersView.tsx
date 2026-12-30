@@ -350,7 +350,7 @@ export function UsersView() {
     <div className="col stagger" style={{ gap: 24 }}>
       <header>
         <div className="eyebrow" style={{ marginBottom: 8 }}>Users</div>
-        <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 12 }}>
+        <div className="acc-users-head" style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 12 }}>
           <h1 className="display-md">
             Cross-firm directory · {capped ? 'newest 500' : users.length - internalCount}
             {internalCount > 0 && (

@@ -26,6 +26,7 @@ import './styles/chambers/firm.css';
 import './styles/chambers/admin.css';
 import './styles/chambers/admin-ux.css';
 import './styles/chambers/admin-polish.css';
+import './styles/chambers/admin-phone.css';
 // iPhone app only (html.ios-app, lib/native.ts); loaded last.
 import './styles/ios-app.css';
 import { registerPushWorker } from './hooks/usePush';
