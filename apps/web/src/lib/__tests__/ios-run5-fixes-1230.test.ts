@@ -292,6 +292,7 @@ describe('iPhone walk 6 fixes (2026-12-30)', () => {
     expect(stateOfCourt('Family Court, Bandra')).toBe('Maharashtra');
     expect(stateOfCourt('Calcutta High Court, Esplanade Row West, Kolkata')).toBe('West Bengal');
     expect(stateOfCourt('Gauhati H.C')).toBeUndefined();
+    expect(stateOfCourt('Guwahati HCL office')).toBe('Assam');
     expect(stateOfCourt('High Court at Gauhati')).toBeUndefined();
     expect(stateOfCourt('District Court, Udaipur')).toBe('Rajasthan');
     expect(stateOfCourt('National Green Tribunal, Principal Bench, New Delhi')).toBeUndefined();
