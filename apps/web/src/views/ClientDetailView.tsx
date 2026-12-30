@@ -158,7 +158,8 @@ export function ClientDetailView(): JSX.Element {
     .map((m) => m.next)
     .filter((d): d is string => !!d && /^\d{4}-\d{2}-\d{2}/.test(d))
     .sort()
-    .find((d) => d.slice(0, 10) >= new Date().toISOString().slice(0, 10));
+    // The phone's date, not UTC (00:00-05:30 IST counted yesterday as upcoming).
+    .find((d) => d.slice(0, 10) >= new Intl.DateTimeFormat('en-CA').format(new Date()));
 
   return (
     <div className="col stagger cm-client" style={{ gap: 24 }}>

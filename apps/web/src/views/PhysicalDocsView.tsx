@@ -85,7 +85,7 @@ export function PhysicalDocsView() {
       <PageHeader
         title="Physical Docs"
         description="Where each paper original is now, and who has custody of it."
-        meta={list.data ? `${items.length} documents` : undefined}
+        meta={list.data ? `${items.length} ${items.length === 1 ? 'document' : 'documents'}` : undefined}
         actions={
           <Gate feature="matter.create">
             <button type="button" className="btn btn-primary" onClick={() => setModalOpen(true)}>
@@ -103,6 +103,8 @@ export function PhysicalDocsView() {
       </PageHeader>
       <NewPhysicalDocModal open={modalOpen} onClose={() => setModalOpen(false)} />
 
+      {/* Empty register: no row of zero filters (walk 11). */}
+      {!(list.isSuccess && items.length === 0 && filter === 'all' && !q) && (
       <div className="fm-chips" role="group" aria-label="Filter by where the original is">
         {FILTERS.map((f) => (
           <button
@@ -117,6 +119,7 @@ export function PhysicalDocsView() {
           </button>
         ))}
       </div>
+      )}
 
       <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
         <table className="tbl fm-tbl">

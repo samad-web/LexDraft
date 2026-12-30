@@ -10,7 +10,7 @@ import { LetterheadPicker } from '@/components/letterhead/LetterheadPicker';
 import { useUrlTab } from '@/hooks/useUrlTab';
 import { useOnboardingProfile } from '@/hooks/useBilling';
 import { useCases } from '@/hooks/useCases';
-import { stateFromCourts } from '@/lib/court-state';
+import { stateFromCourts, stateOfCourt } from '@/lib/court-state';
 import {
   useCalculatorStates,
   useCourtFee,
@@ -557,7 +557,9 @@ export function matchStateCode(states: Pick<StateRef, 'stateCode' | 'stateName'>
 function useStateChoice(states: StateRef[]): [string, (code: string) => void] {
   const profile = useOnboardingProfile();
   const profileState = profile.data?.state;
-  const fromProfile = matchStateCode(states, profileState);
+  // The profile's state, else its own primary court or city.
+  const fromProfile = matchStateCode(states, profileState)
+    ?? matchStateCode(states, stateOfCourt(profile.data?.primaryCourt) ?? stateOfCourt(profile.data?.city));
   // Only once the profile is known to have no usable state.
   const cases = useCases(undefined, { enabled: profile.isSuccess && !fromProfile });
   const home = fromProfile

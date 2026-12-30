@@ -167,6 +167,8 @@ export function LimitationView() {
         ))}
       </div>
 
+      {/* No deadlines: no row of "0" filters to tap (walk 11). */}
+      {(isLoading || isError || sorted.length > 0 || filter !== 'all') && (
       <div className="ct-toolbar">
         {FILTERS.map((f) => (
           <button
@@ -186,6 +188,7 @@ export function LimitationView() {
           </button>
         )}
       </div>
+      )}
 
       <div className="ct-card" style={{ overflow: 'hidden' }}>
         <div className="ct-lrow is-head" role="row">

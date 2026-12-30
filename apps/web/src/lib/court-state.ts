@@ -10,33 +10,47 @@
  * serve several states say nothing about the firm's own state.
  */
 const STATES: ReadonlyArray<[name: string, stateWords: RegExp, places: RegExp]> = [
-  ['Tamil Nadu', /\btamil\s*nadu\b/i, /\b(madras|chennai|madurai|coimbatore|tiruchirappalli|trichy|salem|tirunelveli|vellore)\b/i],
+  ['Tamil Nadu', /\btamil[\s-]*nadu\b/i, /\b(madras|chennai|madurai|coimbatore|tiruchirappalli|trichy|salem|tirunelveli|vellore)\b/i],
   ['Maharashtra', /\bmaharashtra\b/i, /\b(bombay|mumbai|pune|nagpur|aurangabad|thane|nashik)\b/i],
   ['Karnataka', /\bkarnataka\b/i, /\b(bengaluru|bangalore|mysuru|mysore|dharwad|kalaburagi|mangaluru|mangalore)\b/i],
   ['Kerala', /\bkerala\b/i, /\b(ernakulam|kochi|cochin|thiruvananthapuram|trivandrum|kozhikode|calicut|thrissur)\b/i],
-  ['Andhra Pradesh', /\bandhra\s*pradesh\b/i, /\b(amaravati|vijayawada|visakhapatnam|guntur|tirupati)\b/i],
+  ['Andhra Pradesh', /\bandhra[\s-]*pradesh\b/i, /\b(amaravati|vijayawada|visakhapatnam|guntur|tirupati)\b/i],
   ['Telangana', /\btelangana\b/i, /\b(hyderabad|secunderabad|warangal)\b/i],
   ['Delhi', /\bdelhi\b/i, /\b(tis\s*hazari|saket|rohini|karkardooma|patiala\s*house)\b/i],
-  ['West Bengal', /\bwest\s*bengal\b/i, /\b(calcutta|kolkata|howrah|alipore)\b/i],
+  ['West Bengal', /\bwest[\s-]*bengal\b/i, /\b(calcutta|kolkata|howrah|alipore)\b/i],
   ['Gujarat', /\bgujarat\b/i, /\b(ahmedabad|surat|vadodara|rajkot|gandhinagar)\b/i],
-  ['Rajasthan', /\brajasthan\b/i, /\b(jaipur|jodhpur|udaipur)\b/i],
-  ['Uttar Pradesh', /\buttar\s*pradesh\b/i, /\b(allahabad|prayagraj|lucknow|kanpur|noida|ghaziabad|varanasi|agra)\b/i],
-  ['Madhya Pradesh', /\bmadhya\s*pradesh\b/i, /\b(jabalpur|indore|bhopal|gwalior)\b/i],
+  ['Rajasthan', /\brajasthan\b/i, /\b(jaipur|jodhpur)\b/i],
+  ['Uttar Pradesh', /\buttar[\s-]*pradesh\b/i, /\b(allahabad|prayagraj|lucknow|kanpur|noida|ghaziabad|varanasi|agra)\b/i],
+  ['Madhya Pradesh', /\bmadhya[\s-]*pradesh\b/i, /\b(jabalpur|indore|bhopal|gwalior)\b/i],
   ['Punjab', /\bpunjab\b/i, /\b(ludhiana|amritsar|jalandhar|mohali)\b/i],
   ['Haryana', /\bharyana\b/i, /\b(gurugram|gurgaon|faridabad)\b/i],
   ['Bihar', /\bbihar\b/i, /\bpatna\b/i],
   ['Odisha', /\b(odisha|orissa)\b/i, /\b(cuttack|bhubaneswar)\b/i],
-  ['Assam', /\bassam\b/i, /\bguwahati\b/i],
+  ['Assam', /\bassam\b/i, /\b(guwahati|gauhati)\b/i],
   ['Jharkhand', /\bjharkhand\b/i, /\branchi\b/i],
   ['Chhattisgarh', /\bchhattisgarh\b/i, /\braipur\b/i],
   ['Goa', /\bgoa\b/i, /\b(panaji|margao)\b/i],
   ['Uttarakhand', /\buttarakhand\b/i, /\b(nainital|dehradun)\b/i],
   ['Himachal Pradesh', /\bhimachal\b/i, /\bshimla\b/i],
   ['Puducherry', /\b(puducherry|pondicherry)\b/i, /$^/],
+  ['Sikkim', /\bsikkim\b/i, /\bgangtok\b/i],
+  ['Tripura', /\btripura\b/i, /\bagartala\b/i],
+  ['Manipur', /\bmanipur\b/i, /\bimphal\b/i],
+  ['Meghalaya', /\bmeghalaya\b/i, /\bshillong\b/i],
+  ['Mizoram', /\bmizoram\b/i, /\baizawl\b/i],
+  ['Nagaland', /\bnagaland\b/i, /\b(kohima|dimapur)\b/i],
+  ['Arunachal Pradesh', /\barunachal\b/i, /\bitanagar\b/i],
+  ['Jammu & Kashmir', /\b(jammu|kashmir)\b/i, /\bsrinagar\b/i],
+  ['Ladakh', /\bladakh\b/i, /\bleh\b/i],
+  ['Chandigarh', /\bchandigarh\b/i, /$^/],
+  ['Andaman & Nicobar Islands', /\b(andaman|nicobar)\b/i, /\bport\s*blair\b/i],
+  ['Lakshadweep', /\blakshadweep\b/i, /\bkavaratti\b/i],
+  ['Dadra & Nagar Haveli and Daman & Diu', /\b(dadra|nagar\s*haveli|daman|diu)\b/i, /\bsilvassa\b/i],
 ];
 
-/** Courts with more than one state (or the whole country) in their reach. */
-const MULTI_STATE = /\b(supreme\s*court|punjab\s*(and|&)\s*haryana|gauhati|national)\b/i;
+/** Courts with more than one state (or the whole country) in their reach.
+ *  Multi-bench tribunals (NCLT, DRT, ITAT, CAT) fall through to their city. */
+const MULTI_STATE = /\b(supreme\s*court|apex\s*court|sc\s+of\s+india|ncdrc|nclat|national\s+consumer|national\s+company\s+law\s+appellate|ngt\s+principal|punjab\s*(and|&|-|\/)\s*haryana|gauhati\s+high\s+court|guwahati\s+high\s+court|jammu\s*(and|&)\s*kashmir\s*(and|&)\s*ladakh)\b/i;
 
 /** The state named by one court string, if any. */
 export function stateOfCourt(court: string | null | undefined): string | undefined {

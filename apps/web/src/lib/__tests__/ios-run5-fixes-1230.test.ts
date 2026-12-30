@@ -279,6 +279,16 @@ describe('iPhone walk 6 fixes (2026-12-30)', () => {
     expect(stateOfCourt('Gauhati High Court, Kohima Bench')).toBeUndefined();
     expect(stateOfCourt('National Consumer Disputes Redressal Commission, New Delhi')).toBeUndefined();
     expect(stateOfCourt('Delhi High Court')).toBe('Delhi');
+    expect(stateOfCourt('NCDRC, New Delhi')).toBeUndefined();
+    expect(stateOfCourt('NCLAT New Delhi')).toBeUndefined();
+    expect(stateOfCourt('Punjab-Haryana High Court')).toBeUndefined();
+    expect(stateOfCourt('Guwahati High Court')).toBeUndefined();
+    expect(stateOfCourt('District Court, Guwahati')).toBe('Assam');
+    expect(stateOfCourt('National Company Law Tribunal, Chennai')).toBe('Tamil Nadu');
+    expect(stateOfCourt('High Court of Sikkim')).toBe('Sikkim');
+    expect(stateOfCourt('Udaipur, Tripura')).toBe('Tripura');
+    expect(stateOfCourt('District Court, Chandigarh')).toBe('Chandigarh');
+    expect(stateOfCourt('Tamil-Nadu State Consumer Commission')).toBe('Tamil Nadu');
     const v = read('views/CalculatorsView.tsx');
     expect(v).toMatch(/const cases = useCases\(undefined, \{ enabled: profile\.isSuccess && !fromProfile \}\);/);
     expect(v).toMatch(/\?\? matchStateCode\(states, stateFromCourts\(\(cases\.data \?\? \[\]\)\.map\(\(c\) => c\.court\)\)\)/);
@@ -294,10 +304,26 @@ describe('iPhone walk 6 fixes (2026-12-30)', () => {
   });
   it('walk 11: the credits label never starts a line with the reset date dot', async () => {
     const { creditMeterLabel } = await import('../../components/DraftMeter');
-    const label = creditMeterLabel({ balance: 140, allowance: 150, usedThisCycle: 10, topup: 0, resetsAt: '2027-01-01T00:00:00Z' });
+    const label = creditMeterLabel({ balance: 140, allowance: 150, usedThisCycle: 10, topup: 0, resetsAt: '2027-01-01T12:00:00Z' });
     expect(label).toMatch(/month\u00a0· resets 1\u00a0Jan$/);
   });
   it('walk 11: Clause Bank says no "0 categories" over its chips', () => {
     expect(read('views/ClausesView.tsx')).toMatch(/\$\{grouped\.size > 0 \? ` · \$\{grouped\.size\}/);
+  });
+  it('walk 11: iPhone large titles balance their two lines', () => {
+    expect(read('styles/ios-screens.css')).toMatch(/color: var\(--text-primary\);\s*\/\*[^*]*\*\/\s*text-wrap: balance;\s*\}\s*html\.ios-app \.page-header-desc/);
+  });
+  it('walk 11: Limitation has no row of zero filters when there are no deadlines', () => {
+    expect(read('views/LimitationView.tsx')).toMatch(/\{\(isLoading \|\| isError \|\| sorted\.length > 0 \|\| filter !== 'all'\) && \(\s*<div className="ct-toolbar">/);
+  });
+  it('walk 11: an empty archive shows no zero filters, and "1 matter"', () => {
+    const v = read('views/ArchiveView.tsx');
+    expect(v).toMatch(/\{\(isLoading \|\| isError \|\| archive\.length > 0 \|\| filter !== 'all' \|\| query !== ''\) && \(\s*<div className="fm-toolbar">/);
+    expect(v).toMatch(/archive\.length === 1 \? 'matter' : 'matters'/);
+  });
+  it('walk 11: an empty physical register shows no zero filters, and "1 document"', () => {
+    const v = read('views/PhysicalDocsView.tsx');
+    expect(v).toMatch(/\{!\(list\.isSuccess && items\.length === 0 && filter === 'all' && !q\) && \(\s*<div className="fm-chips"/);
+    expect(v).toMatch(/items\.length === 1 \? 'document' : 'documents'/);
   });
 });

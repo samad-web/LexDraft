@@ -97,6 +97,8 @@ html.ios-app [data-large-title] {
   font-style: normal;
   letter-spacing: 0.01em;
   color: var(--text-primary);
+  /* Two-line titles split evenly, never one word alone ("Duty", walk 11). */
+  text-wrap: balance;
 }
 html.ios-app .page-header-desc { display: none; }
 html.ios-app .page-header-meta {
