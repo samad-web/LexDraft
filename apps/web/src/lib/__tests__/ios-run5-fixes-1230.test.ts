@@ -185,4 +185,18 @@ describe('iPhone walk 6 fixes (2026-12-30)', () => {
     expect(css).toMatch(/@media \(max-width: 400px\) \{\s*html\.ios-app \.cs-docs-head \.cs-count \{ flex-basis: 100%; margin-right: 0; \}/);
     expect(read('views/ReviewQueueView.tsx')).not.toMatch(/main Review page/);
   });
+  it('walk 9: Draft wording, public deletion page, home state in calculators, no made-up hearing date', async () => {
+    expect(read('components/engine/DraftBotModal.tsx')).not.toMatch(/The engine writes/);
+    const legal = read('views/LegalView.tsx');
+    expect(legal).not.toMatch(/cancel it from the same screen/);
+    expect(legal).toMatch(/to cancel before then, email \{mail\}/);
+    const { matchStateCode } = await import('../../views/CalculatorsView');
+    const states = [{ stateCode: 'MH', stateName: 'Maharashtra' }, { stateCode: 'TN', stateName: 'Tamil Nadu' }];
+    expect(matchStateCode(states, 'Tamil Nadu')).toBe('TN');
+    expect(matchStateCode(states, ' tn ')).toBe('TN');
+    expect(matchStateCode(states, 'Kerala')).toBeUndefined();
+    expect(matchStateCode(states, null)).toBeUndefined();
+    expect(read('components/NewCaseModal.tsx')).toMatch(/const \[next, setNext\] = useState<string>\(''\);/);
+    expect(read('views/BillingView.tsx')).not.toMatch(/\?\? 'Plan & billing'/);
+  });
 });

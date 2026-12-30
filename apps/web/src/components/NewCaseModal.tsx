@@ -134,7 +134,9 @@ export function NewCaseModal({ open, onClose, defaultType, prefill }: NewCaseMod
   }, [open]);
   const [stage, setStage] = useState<CaseStage | string>('Filing');
   const [status, setStatus] = useState<CaseStatus>('Active');
-  const [next, setNext] = useState<string>(todayPlus(14));
+  // Empty: a made-up date (today + 14) was saved as the next hearing when the
+  // advocate left it alone (walk 9). The API stores '' as no date.
+  const [next, setNext] = useState<string>('');
 
   // ---- eCourts auto-fetch: when the advocate enters a valid 16-char CNR, look
   // the case up on eCourts and pre-fill title / court / next-hearing so they
@@ -178,7 +180,7 @@ export function NewCaseModal({ open, onClose, defaultType, prefill }: NewCaseMod
     const next = toIsoDate(h.date_next_list || '');
     const last = toIsoDate(h.date_last_list || '');
     const iso = next && !next.startsWith('0000') ? next : last >= todayPlus(0) ? last : '';
-    if (iso) setNext((cur) => (cur === todayPlus(14) || !cur ? iso : cur));
+    if (iso) setNext((cur) => (!cur ? iso : cur));
     showToast({ type: 'sage', text: 'Case details fetched from eCourts' });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cnrLookup.data]);

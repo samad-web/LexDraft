@@ -349,7 +349,7 @@ export function ContractReviewView() {
             <p className="ai-drop-hint">
               {fileName
                 ? 'Drop another to replace, or edit the text in the box below'
-                : 'PDF, DOCX, or plain text - read on your device, never uploaded as-is'}
+                : 'PDF, DOCX or plain text, read on your device and never uploaded as-is'}
             </p>
             <label className="btn">
               Browse files

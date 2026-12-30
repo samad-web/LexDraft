@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { useLocation } from 'react-router-dom';
 import { Wordmark } from '@/components/brand/Logo';
 import { useAuthStore } from '@/store/auth';
+import { isIOSUI } from '@/lib/ios-ui';
 
 // =============================================================================
 // ProductTour - the first-visit guide. The first time a member reaches their
@@ -250,7 +251,8 @@ export function ProductTour() {
           {!last && <button type="button" className="btn btn-ghost btn-sm" onClick={finish}>Skip tour</button>}
           <span style={{ flex: 1 }} />
           {index > 0 && <button type="button" className="btn btn-sm" onClick={back}>Back</button>}
-          <button type="button" className="btn btn-primary btn-sm" onClick={next} autoFocus>
+          {/* iPhone: no script focus, which drew a double ring on the button (walk 8). */}
+          <button type="button" className="btn btn-primary btn-sm" onClick={next} autoFocus={!isIOSUI()}>
             {index === 0 ? 'Show me around' : last ? 'Get started' : 'Next'}
           </button>
         </div>

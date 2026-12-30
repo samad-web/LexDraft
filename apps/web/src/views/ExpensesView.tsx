@@ -207,7 +207,7 @@ export function ExpensesView() {
             }
           }}
         >
-          <Icon name="download" size={14} /> {exportingPdf ? 'Exporting…' : 'Export'}
+          <Icon name="download" size={14} /> {exportingPdf ? 'Preparing…' : 'Download PDF'}
         </button>
         <Gate feature="billing.expense">
           <button
@@ -237,7 +237,7 @@ export function ExpensesView() {
         <div className="cm-kpi">
           <div className="cm-kpi-label">Reimbursable</div>
           <div className="cm-kpi-value">{formatINR(stats.reimbursable)}</div>
-          <div className="cm-kpi-note">Owed back to fee earners</div>
+          <div className="cm-kpi-note">Owed back to staff</div>
         </div>
         <div className="cm-kpi">
           <div className="cm-kpi-label">Billable</div>
@@ -292,7 +292,7 @@ export function ExpensesView() {
         ) : filteredRows.length === 0 ? (
           <EmptyState
             icon="expenses"
-            title={rows.length === 0 ? 'No disbursements logged' : 'No expenses match'}
+            title={rows.length === 0 ? 'No expenses logged' : 'No expenses match'}
             description={
               rows.length === 0
                 ? 'Track court fees, travel, and other case-related costs. Approved expenses flow into the next invoice.'

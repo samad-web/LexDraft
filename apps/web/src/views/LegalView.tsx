@@ -627,7 +627,7 @@ export function DeleteAccountView() {
       </ul>
       <p>
         Deletion is scheduled for 30 days after your request (you can pick another window when confirming).
-        Until then you can cancel it from the same screen. After that the data is permanently erased.
+        You are signed out at once and can&rsquo;t sign in again; to cancel before then, email {mail}. After that the data is permanently erased.
       </p>
 
       <H3>What we keep</H3>

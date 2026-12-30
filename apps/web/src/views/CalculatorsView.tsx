@@ -8,6 +8,7 @@ import { exportPdf, escapeReportHtml } from '@/lib/export-doc';
 import { resolveLetterhead } from '@/lib/letterhead-resolve';
 import { LetterheadPicker } from '@/components/letterhead/LetterheadPicker';
 import { useUrlTab } from '@/hooks/useUrlTab';
+import { useOnboardingProfile } from '@/hooks/useBilling';
 import {
   useCalculatorStates,
   useCourtFee,
@@ -65,7 +66,7 @@ function VerificationBadge({ verification }: { verification: { verified: boolean
     <div className="row" style={{ gap: 6, alignItems: 'flex-start', flex: '1 1 260px', minWidth: 0 }}>
       <Icon name="flag" size={13} className="muted" style={{ marginTop: 2, flexShrink: 0 }} />
       <span className="body-xs muted" style={{ lineHeight: 1.5, flex: '1 1 0', minWidth: 0 }}>
-        Indicative estimate - schedules change by gazette notification. Confirm with {verification.source || 'the court schedule'} before filing.
+        Indicative estimate: schedules change by gazette notification. Confirm with {verification.source || 'the court schedule'} before filing.
       </span>
     </div>
   );
@@ -534,8 +535,28 @@ interface StateRef {
   instruments: string[];
 }
 
+/** The state from the advocate's practice profile ("Tamil Nadu" or "TN"), if
+ *  it is one of the calculator's states. Walk 9: a Chennai advocate opened
+ *  the calculators on Maharashtra's Act (the first state in the list). */
+export function matchStateCode(states: Pick<StateRef, 'stateCode' | 'stateName'>[], profileState: string | null | undefined): string | undefined {
+  const s = profileState?.trim().toLowerCase();
+  if (!s) return undefined;
+  return states.find((x) => x.stateCode.toLowerCase() === s || x.stateName.toLowerCase() === s)?.stateCode;
+}
+
+/** Starts on the profile's state once it is known, unless the user already picked one. */
+function useHomeState(states: StateRef[], onHome: (code: string) => void): () => void {
+  const profile = useOnboardingProfile();
+  const home = matchStateCode(states, profile.data?.state);
+  const [picked, setPicked] = useState(false);
+  useEffect(() => { if (home && !picked) onHome(home); }, [home, picked]); // eslint-disable-line react-hooks/exhaustive-deps
+  return () => setPicked(true);
+}
+
 function CourtFeePanel({ states }: { states: StateRef[] }) {
-  const [stateCode, setStateCode] = useState<string>(states[0]?.stateCode ?? 'MH');
+  const [stateCode, setStateCodeRaw] = useState<string>(states[0]?.stateCode ?? 'MH');
+  const markPicked = useHomeState(states, setStateCodeRaw);
+  const setStateCode = (v: string) => { markPicked(); setStateCodeRaw(v); };
   const [valueStr, setValueStr] = useState<string>('500000');
   const value = Number(valueStr) || 0;
 
@@ -625,7 +646,9 @@ function CourtFeePanel({ states }: { states: StateRef[] }) {
 /* ------------------------------------------------------------ stamp duty */
 
 function StampDutyPanel({ states }: { states: StateRef[] }) {
-  const [stateCode, setStateCode] = useState<string>(states[0]?.stateCode ?? 'MH');
+  const [stateCode, setStateCodeRaw] = useState<string>(states[0]?.stateCode ?? 'MH');
+  const markPicked = useHomeState(states, setStateCodeRaw);
+  const setStateCode = (v: string) => { markPicked(); setStateCodeRaw(v); };
   const currentState = states.find((s) => s.stateCode === stateCode);
   const [instrument, setInstrument] = useState<string>(currentState?.instruments[0] ?? 'saleDeed');
   const [valueStr, setValueStr] = useState<string>('2500000');

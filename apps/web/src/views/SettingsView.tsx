@@ -787,8 +787,8 @@ function PrivacyPanel() {
         description="Honours your right of access under DPDP §11."
       >
         <p>
-          Download all of your personal data we hold - drafts, profile, audit
-          entries, consent history.
+          Download all of your personal data we hold: drafts, profile, audit
+          entries and consent history.
         </p>
         <div className="fm-set-actions">
           <button
