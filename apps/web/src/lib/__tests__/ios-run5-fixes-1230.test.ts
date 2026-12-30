@@ -142,7 +142,7 @@ describe('iPhone walk 6 fixes (2026-12-30)', () => {
     const modal = read('components/Modal.tsx');
     // autoFocus fields keep focus on the web only; the iPhone app focuses the sheet.
     expect(modal).toMatch(/if \(!isIOSUI\(\) && root\.contains\(document\.activeElement\)\) return;/);
-    expect(modal).toMatch(/useLayoutEffect\(\(\) => \{\s*if \(!open \|\| !isIOSUI\(\)\) return;/);
+    expect(modal).toMatch(/useIsoLayoutEffect\(\(\) => \{\s*if \(!open \|\| !rendered \|\| !isIOSUI\(\)\) return;/);
     expect(read('components/NewCaseModal.tsx')).toMatch(/autoFocus=\{!isIOSUI\(\)\}/);
     // A deletion request deactivates the account (dpdp.service requestDeletion), so
     // the in-app cancel can't be reached: no copy may promise it.
@@ -152,7 +152,21 @@ describe('iPhone walk 6 fixes (2026-12-30)', () => {
     const settings = read('views/SettingsView.tsx');
     expect(settings).toMatch(/navigate\('\/auth\?reason=account_deleted', \{ replace: true \}\)/);
     const auth = read('views/AuthView.tsx');
-    expect(auth).toMatch(/account_deleted: 'Your account is scheduled for deletion/);
+    expect(auth).toMatch(/account_deleted: `Your account is scheduled for deletion[^`]*\$\{OPERATOR\.email\}/);
     expect(auth).toMatch(/planReason !== 'account_inactive' && planReason !== 'account_deleted'\) return NATIVE_COPY\.planInactive/);
+  });
+  it('walk 7 small: Mark adjourned sits under the hearing details on small phones', () => {
+    expect(read('styles/ios-app.css')).toMatch(/@media \(max-width: 480px\) \{\s*html\.ios-app \.cs-line:has\(> \.cs-line-end > \.btn\) \{ flex-wrap: wrap; row-gap: 8px; \}/);
+  });
+  it('review 1230 (2): sheet focus works for kept-mounted sheets; deletion has no dead cancel; API side', () => {
+    const modal = read('components/Modal.tsx');
+    expect(modal).toMatch(/if \(!open \|\| !rendered \|\| !isIOSUI\(\)\) return;/);
+    expect(modal).toMatch(/\}, \[open, rendered\]\);/);
+    expect(modal).toMatch(/const useIsoLayoutEffect = typeof window === 'undefined' \? useEffect : useLayoutEffect;/);
+    const settings = read('views/SettingsView.tsx');
+    expect(settings).not.toMatch(/Cancel deletion|useCancelDeletion/);
+    const api = (p: string) => readFileSync(resolve(__dirname, '../../../../api/src', p), 'utf8');
+    expect(api('services/dpdp.service.ts')).toMatch(/await tx`delete from push_subscriptions where user_id = \$\{userId\}::uuid`;/);
+    expect(api('services/auth.service.ts')).toMatch(/code: 'account_deleted'/);
   });
 });

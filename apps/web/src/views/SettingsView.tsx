@@ -14,7 +14,6 @@ import { PillNav } from '@/components/PillNav';
 import { PageHeader } from '@/components/PageHeader';
 import { DeletionConfirmModal } from '@/components/DeletionConfirmModal';
 import {
-  useCancelDeletion,
   useConsentHistory,
   useDeletionStatus,
   useExportMyData,
@@ -772,7 +771,6 @@ function PrivacyPanel() {
   const exportMutation = useExportMyData();
   const { data: pendingDeletion } = useDeletionStatus();
   const requestDeletion = useRequestDeletion();
-  const cancelDeletion = useCancelDeletion();
   const { data: consents = [], isLoading: consentsLoading } = useConsentHistory();
 
   const [deleteOpen, setDeleteOpen] = useState(false);
@@ -850,24 +848,9 @@ function PrivacyPanel() {
         danger
       >
         {pendingDeletion ? (
-          <PendingDeletionState
-            scheduledPurgeAt={pendingDeletion.scheduledPurgeAt}
-            isCancelling={cancelDeletion.isPending}
-            onCancel={async () => {
-              try {
-                await cancelDeletion.mutateAsync();
-                showToast({ type: 'sage', text: 'Deletion cancelled.' });
-              } catch (err) {
-                showToast({
-                  type: 'vermillion',
-                  text:
-                    err instanceof Error
-                      ? err.message
-                      : 'Could not cancel deletion.',
-                });
-              }
-            }}
-          />
+          // No in-app cancel: the request deactivates the account, so
+          // /me/dpdp/deletion-cancel can't be reached (review 1230).
+          <PendingDeletionState scheduledPurgeAt={pendingDeletion.scheduledPurgeAt} />
         ) : (
           <>
             <p>
@@ -967,15 +950,7 @@ function ConsentTable({ rows }: { rows: ConsentRecord[] }) {
   );
 }
 
-function PendingDeletionState({
-  scheduledPurgeAt,
-  isCancelling,
-  onCancel,
-}: {
-  scheduledPurgeAt: string;
-  isCancelling: boolean;
-  onCancel: () => void;
-}) {
+function PendingDeletionState({ scheduledPurgeAt }: { scheduledPurgeAt: string }) {
   const date = new Date(scheduledPurgeAt);
   const dateStr = Number.isNaN(date.getTime())
     ? scheduledPurgeAt
@@ -993,16 +968,6 @@ function PendingDeletionState({
         <div>
           Deletion scheduled for <strong>{dateStr}</strong>. <span>To cancel, write to {OPERATOR.email} before then.</span>
         </div>
-      </div>
-      <div className="fm-set-actions">
-        <button
-          type="button"
-          className="btn"
-          disabled={isCancelling}
-          onClick={onCancel}
-        >
-          {isCancelling ? 'Cancelling…' : 'Cancel deletion'}
-        </button>
       </div>
     </>
   );

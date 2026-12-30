@@ -35,6 +35,7 @@ import { passwordProblem, PASSWORD_RULE } from '@/lib/password';
 import { FOREIGN_NUMBER_MESSAGE, isIndianMobile, readIndianMobile, toE164India } from '@/lib/indian-phone';
 import type { BillingCycle, PaidPlanId } from '@lexdraft/types';
 import { trackEvent } from '@/lib/track';
+import { OPERATOR } from '@/lib/legal';
 
 // =============================================================================
 // AuthView - Sign in / Sign up + 3-step onboarding
@@ -92,7 +93,7 @@ const PLAN_REASON_MESSAGES: Record<string, string> = {
   // phase3: suspended / removed by the firm admin (api.ts sends 401 account_inactive here).
   account_inactive: 'Your access to DifAi has been turned off. Contact your firm admin.',
   // Settings → Delete my account signs out here (the account is deactivated).
-  account_deleted: 'Your account is scheduled for deletion and you have been signed out. To cancel, write to support@sirahdigital.in within the waiting period you picked.',
+  account_deleted: `Your account is scheduled for deletion and you have been signed out. To cancel, write to ${OPERATOR.email} within the waiting period you picked.`,
 };
 
 /** The API error code of a failed request ('' if none). */

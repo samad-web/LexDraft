@@ -614,6 +614,15 @@ html.ios-app .cs-docs-head { align-items: center; row-gap: 10px; }
 html.ios-app .cs-docs-head .cs-card-titles { flex-basis: 100%; }
 html.ios-app .cs-docs-head .cs-count { margin-right: auto; }
 
+/* Hearing rows with "Mark adjourned" (walk 7, small phones): the button goes
+   under the details instead of squeezing them into a narrow column. 56px =
+   the 44px date block + the 12px gap. */
+@media (max-width: 480px) {
+  html.ios-app .cs-line:has(> .cs-line-end > .btn) { flex-wrap: wrap; row-gap: 8px; }
+  html.ios-app .cs-line:has(> .cs-line-end > .btn) > .cs-line-main { flex-basis: calc(100% - 56px); }
+  html.ios-app .cs-line:has(> .cs-line-end > .btn) > .cs-line-end { margin-left: 56px; }
+}
+
 /* Touch screens keep :hover after a tap, so a tapped primary button stayed
    grey ("Add hearing date", walk 7). No hover look on a phone. */
 @media (hover: none) {

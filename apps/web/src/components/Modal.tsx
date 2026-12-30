@@ -3,6 +3,9 @@ import { createPortal } from 'react-dom';
 import { useReducedMotion } from '../hooks/useReducedMotion';
 import { isIOSUI } from '../lib/ios-ui';
 
+// useLayoutEffect warns under renderToStaticMarkup (SSR tests); it is a no-op there anyway.
+const useIsoLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
+
 interface ModalProps {
   open: boolean;
   onClose: () => void;
@@ -88,14 +91,17 @@ export function Modal({
   // iPhone app: a child field with autoFocus has already taken focus by the
   // time this layout effect runs (children commit first). Move focus to the
   // sheet before paint so the keyboard never flashes up when a sheet opens.
-  useLayoutEffect(() => {
-    if (!open || !isIOSUI()) return;
+  // Runs again when `rendered` flips: a sheet kept mounted with open=false
+  // mounts its shell (and the autoFocus field) one commit after `open` turns
+  // true (review 1230).
+  useIsoLayoutEffect(() => {
+    if (!open || !rendered || !isIOSUI()) return;
     const root = shellRef.current;
     const active = document.activeElement;
     if (root && active instanceof HTMLElement && active !== root && root.contains(active)) {
       root.focus();
     }
-  }, [open]);
+  }, [open, rendered]);
 
   // Focus management: capture the trigger element on open, focus the shell,
   // and restore focus to the trigger on close. Keyboard users keep their
