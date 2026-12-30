@@ -186,7 +186,7 @@ export function CaseDocumentsPanel({ matterTitle, matterId }: Props) {
 
       {/* Type filters: only when there is something to choose between (a lone
           "All" chip filtered nothing, walk 9). */}
-      {(filter !== 'all' || BUCKETS.some((b) => b.id !== 'all' && counts[b.id] > 0)) && (
+      {(filter !== 'all' || BUCKETS.filter((b) => b.id !== 'all' && counts[b.id] > 0).length >= 2) && (
       <div className="cs-docs-chips" role="group" aria-label="Document type">
         {BUCKETS.filter((b) => b.id === 'all' || counts[b.id] > 0).map((b) => (
           <button

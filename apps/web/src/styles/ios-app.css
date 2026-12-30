@@ -512,8 +512,10 @@ html.ios-app .main:has(> .ios-navbar) > :not(.ios-navbar):not(.content) {
 }
 /* "Plan ends today" / "0 credits": the red strip became a plain card, so
    keep the warning red in the text and give its button a red edge. */
-html.ios-app .main > .trial-banner--critical .trial-banner-label { color: var(--ios-red); }
-html.ios-app .main > .trial-banner--critical .trial-banner-btn { border-color: var(--ios-red); }
+html.ios-app .main:has(> .ios-navbar) > .trial-banner--critical .trial-banner-label { color: #D70015; }
+html.ios-app[data-theme='dark'] .main:has(> .ios-navbar) > .trial-banner--critical .trial-banner-label { color: var(--ios-red); }
+html.ios-app .main:has(> .ios-navbar) > .trial-banner--critical .trial-banner-note { color: var(--text-tertiary); }
+html.ios-app .main:has(> .ios-navbar) > .trial-banner--critical .trial-banner-btn { border-color: var(--ios-red); }
 
 /* ---- Notifications: an iOS sheet (grabber, rounded top, dimmed page) ---- */
 @keyframes ios-sheet-up {
