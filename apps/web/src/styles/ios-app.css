@@ -663,3 +663,7 @@ html.ios-app .dc-footer .cm-meter--compact .cm-meter-row span { white-space: nor
     border-color: var(--text-primary);
   }
 }
+
+/* Case > Hearings: the header's "Add hearing date" is the one add button
+   (the tab's own copy repeated it, walk 10). The empty state keeps its. */
+html.ios-app .cs-tab-add { display: none; }

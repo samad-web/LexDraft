@@ -91,7 +91,9 @@ export function CaseHearingsTab({
   return (
     <div className="cs-tab-body">
       <section className="card">
-        <SectionHead title="Upcoming" count={upcoming.length} sub="Posted dates for this matter, soonest first." action={addBtn} />
+        {/* iPhone hides this copy: the page header's "Add hearing date" is
+            the same action, right above (walk 10). */}
+        <SectionHead title="Upcoming" count={upcoming.length} sub="Posted dates for this matter, soonest first." action={<span className="cs-tab-add">{addBtn}</span>} />
         {upcoming.length === 0
           ? <p className="cs-muted">No upcoming hearing. Post the next date so it shows on the cause list.</p>
           : <HearingList rows={upcoming} today={today} onAdjourn={onAdjourn} />}

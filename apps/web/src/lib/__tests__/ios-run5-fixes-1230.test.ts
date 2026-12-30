@@ -227,4 +227,9 @@ describe('iPhone walk 6 fixes (2026-12-30)', () => {
     expect(v).toMatch(/const scale = Math\.max\(Number\.isFinite\(total\) \? total : 0, left, 1\);/);
     expect(v).toMatch(/aria-valuemax=\{scale\}\s*aria-valuenow=\{left\}/);
   });
+  it('walk 10: case Hearings tab has one add button on iPhone', () => {
+    expect(read('components/case/CaseTabs.tsx')).toMatch(/action=\{<span className="cs-tab-add">\{addBtn\}<\/span>\}/);
+    expect(read('styles/ios-app.css')).toMatch(/html\.ios-app \.cs-tab-add \{ display: none; \}/);
+    expect(read('views/CaseDetailView.tsx')).toMatch(/<Icon name="plus" size=\{14\} \/> Add hearing date/);
+  });
 });
