@@ -463,8 +463,8 @@ export function App() {
               <Route path="/app/physical-docs" element={<PhysicalDocsView />} />
               {/* Plan / role pages: a plain "not part of your account" when opened by a link without access. */}
               <Route path="/app/firm"       element={<NeedsFeature feature="firm.dashboard.view" title="Firm Overview"><FirmDashboardView /></NeedsFeature>} />
-              <Route path="/app/members"    element={<MembersView />} />
-              <Route path="/app/manage"     element={<ManageView />} />
+              <Route path="/app/members"    element={<NeedsFeature feature="admin.users" title="Members"><MembersView /></NeedsFeature>} />
+              <Route path="/app/manage"     element={<NeedsFeature feature="admin.users" title="Roles & Access"><ManageView /></NeedsFeature>} />
               <Route path="/app/team-chat"  element={<TeamChatView />} />
               <Route path="/app/analytics"  element={<AnalyticsView />} />
               <Route path="/app/sanhita"             element={<SanhitaView />} />

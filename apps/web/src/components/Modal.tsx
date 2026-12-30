@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { useReducedMotion } from '../hooks/useReducedMotion';
+import { isIOSUI } from '../lib/ios-ui';
 
 interface ModalProps {
   open: boolean;
@@ -95,7 +96,11 @@ export function Modal({
       // itself (tabIndex=-1 below makes it programmatically focusable).
       const root = shellRef.current;
       if (!root) return;
-      const first = root.querySelector<HTMLElement>(
+      // iPhone app: focus the sheet itself. Focusing its first field popped the
+      // keyboard (and opened Add hearing's case list over Date / Time) the
+      // moment a sheet opened, which native iOS sheets don't do (walk 6).
+      // A field with its own autoFocus still gets focus.
+      const first = isIOSUI() ? null : root.querySelector<HTMLElement>(
         'input, textarea, select, button, [href], [tabindex]:not([tabindex="-1"])',
       );
       (first ?? root).focus();

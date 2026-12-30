@@ -13,6 +13,7 @@ describe('iPhone walk 5 fixes (2026-12-30)', () => {
     const css = read('styles/ios-app.css');
     expect(css).toMatch(/html\.ios-app \.cs-dialog-scrim \{\s*align-items: flex-end;\s*padding: calc\(var\(--safe-top\) \+ 8px\) 0 0;/);
     expect(css).toMatch(/html\.ios-app \.cs-dialog \{\s*width: 100%;\s*max-height: 100%;/);
+    expect(css).toMatch(/html\.ios-app\.kb-open \.cs-dialog-foot \{ position: static; padding-bottom: 16px; \}/);
     expect(css).toMatch(/html\.ios-app\.kb-open \.cs-dialog-scrim \{\s*top: var\(--vv-top, 0px\);\s*bottom: auto;\s*height: var\(--vv-height, 100%\);/);
   });
 
@@ -30,6 +31,8 @@ describe('iPhone walk 5 fixes (2026-12-30)', () => {
     expect(app).toMatch(/path="\/app\/analytics"\s+element=\{<AnalyticsView \/>\}/);
     const gate = read('components/NeedsFeature.tsx');
     expect(gate).toMatch(/if \(!features \|\| features\.includes\(feature\)\) return <>\{children\}<\/>;/);
+    // Only this session's server answer blocks (not the list remembered on the device).
+    expect(gate).toMatch(/const features = q\.dataUpdatedAt > 0 \? q\.data\?\.features : undefined;/);
     // No purchase prompt in what it shows (App Store 3.1.1); comments stripped.
     const code = gate.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
     expect(code).not.toMatch(/difai\.in|upgrade|buy|subscribe/i);
@@ -70,6 +73,35 @@ describe('iPhone walk 5 fixes (2026-12-30)', () => {
 
   it('native: the view behind the WebView uses the page colour (no black gap by the keyboard)', () => {
     const swift = readFileSync(resolve(__dirname, '../../..', 'ios/App/App/SceneDelegate.swift'), 'utf8');
-    expect(swift).toMatch(/view\.backgroundColor = \.systemGroupedBackground/);
+    // The WebView IS the bridge controller's root view (Capacitor loadView), so the gap shows the window.
+    expect(swift).toMatch(/window\?\.backgroundColor = \.systemGroupedBackground/);
+    expect(swift).not.toMatch(/^\s*view\.backgroundColor = /m);
+  });
+});
+
+describe('iPhone walk 6 fixes (2026-12-30)', () => {
+  it('sheets in the app focus themselves, not their first field (no keyboard / case list on open)', () => {
+    expect(read('components/Modal.tsx')).toMatch(/const first = isIOSUI\(\) \? null : root\.querySelector<HTMLElement>\(/);
+  });
+  it('/app/manage without admin.users: the calm page, not a silent jump to Home', () => {
+    expect(read('App.tsx')).toMatch(/path="\/app\/manage"\s+element=\{<NeedsFeature feature="admin\.users" title="Roles & Access"><ManageView \/><\/NeedsFeature>\}/);
+  });
+  it('deletion row describes a request, not something already done', () => {
+    const s = read('views/SettingsView.tsx');
+    expect(s).not.toMatch(/Your data is marked for deletion and purged after the retention window\./);
+    expect(s).toMatch(/Asks to delete your account and its data\./);
+  });
+  it('"Delete case" in More actions is red', () => {
+    expect(read('components/MoreMenu.tsx')).toMatch(/className=\{`more-menu-item\$\{it\.danger \? ' is-danger' : ''\}`\}/);
+    expect(read('views/CaseDetailView.tsx')).toMatch(/label: 'Delete case',\s*icon: 'trash' as const,\s*danger: true,/);
+    expect(read('styles/globals.css')).toMatch(/\.more-menu-item\.is-danger \{ color: var\(--danger\); \}/);
+  });
+  it('/app/members without admin.users (its list API): the calm page', () => {
+    expect(read('App.tsx')).toMatch(/path="\/app\/members"\s+element=\{<NeedsFeature feature="admin\.users" title="Members"><MembersView \/><\/NeedsFeature>\}/);
+  });
+  it('plain words in the case AI tab and a letterhead option that fits a phone', () => {
+    const m = read('components/matter-intel/MatterIntelPanel.tsx');
+    expect(m).not.toMatch(/Ingest at least|grounded chat|synthesised/);
+    expect(read('components/letterhead/LetterheadPicker.tsx')).toMatch(/'Default \(none yet\)'/);
   });
 });

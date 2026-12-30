@@ -843,7 +843,7 @@ function PrivacyPanel() {
       <SettingsRow
         eyebrow="Danger zone"
         title="Delete my account permanently"
-        description="Your data is marked for deletion and purged after the retention window."
+        description="Asks to delete your account and its data. You can cancel within the waiting period; after it, everything is erased."
         danger
       >
         {pendingDeletion ? (

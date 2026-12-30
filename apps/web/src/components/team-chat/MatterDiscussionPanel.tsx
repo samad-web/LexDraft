@@ -14,7 +14,8 @@ export function discussionGateTitle(canManage: boolean): string {
 export function discussionGateText(canManage: boolean): string {
   return canManage
     ? 'The discussion is shared by the people assigned to this matter. Join it yourself, or add colleagues from Matter team.'
-    : 'Ask the matter lead or your firm admin to add you to this matter.';
+    // No "ask your firm admin": the firm admin read it too (walk 6).
+    : 'Ask the matter lead to add you to this matter team.';
 }
 
 /**
