@@ -115,7 +115,7 @@ export function SanhitaView() {
               <th>Old title</th>
               <th style={{ width: 140 }}>To</th>
               <th>New title</th>
-              <th style={{ width: 220 }}>Mind the gap</th>
+              <th style={{ width: 220 }}>Watch for</th>
             </tr>
           </thead>
           <tbody>

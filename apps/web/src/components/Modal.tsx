@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { useReducedMotion } from '../hooks/useReducedMotion';
 import { isIOSUI } from '../lib/ios-ui';
@@ -85,6 +85,18 @@ export function Modal({
     return () => { document.body.style.overflow = prev; };
   }, [open]);
 
+  // iPhone app: a child field with autoFocus has already taken focus by the
+  // time this layout effect runs (children commit first). Move focus to the
+  // sheet before paint so the keyboard never flashes up when a sheet opens.
+  useLayoutEffect(() => {
+    if (!open || !isIOSUI()) return;
+    const root = shellRef.current;
+    const active = document.activeElement;
+    if (root && active instanceof HTMLElement && active !== root && root.contains(active)) {
+      root.focus();
+    }
+  }, [open]);
+
   // Focus management: capture the trigger element on open, focus the shell,
   // and restore focus to the trigger on close. Keyboard users keep their
   // place instead of being dumped at the top of the document.
@@ -96,12 +108,14 @@ export function Modal({
       // itself (tabIndex=-1 below makes it programmatically focusable).
       const root = shellRef.current;
       if (!root) return;
-      // A field with its own autoFocus already has focus: leave it there.
-      if (root.contains(document.activeElement)) return;
+      // Web: a field with its own autoFocus already has focus, leave it there.
+      // (The iPhone app always focuses the sheet: see below.)
+      if (!isIOSUI() && root.contains(document.activeElement)) return;
       // iPhone app: focus the sheet itself. Focusing its first field popped the
       // keyboard (and opened Add hearing's case list over Date / Time) the
       // moment a sheet opened, which native iOS sheets don't do (walk 6).
-      // (A field with its own autoFocus keeps focus: the check above.)
+      // This also overrides autoFocus fields there (review 1230: ~20 sheets
+      // still set autoFocus), matching the layout effect above.
       const first = isIOSUI() ? null : root.querySelector<HTMLElement>(
         'input, textarea, select, button, [href], [tabindex]:not([tabindex="-1"])',
       );

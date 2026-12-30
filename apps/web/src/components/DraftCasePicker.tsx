@@ -110,7 +110,7 @@ export function DraftCasePicker({ selected, onSelect, onOpenCase, readSummary }:
       ) : (
         <>
           <p className="dc-card-text">
-            The engine drafts against its real court, CNR and parties, and reads its notes and papers.
+            DifAi drafts with this case’s court, CNR and parties, and reads its notes and papers.
           </p>
           <div className="dc-search">
             <Icon name="search" size={14} />
