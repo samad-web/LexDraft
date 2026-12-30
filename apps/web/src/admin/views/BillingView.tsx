@@ -141,7 +141,7 @@ function FocusList({ focus, onClose }: { focus: FocusView; onClose: () => void }
         <ul className="col" style={{ listStyle: 'none', margin: 0, padding: 0, gap: 6 }}>
           {b.items.map((it) => (
             <li key={it.id} className="row" style={{ gap: 8, justifyContent: 'space-between', flexWrap: 'wrap', borderTop: '1px solid var(--border-subtle)', paddingTop: 6 }}>
-              <Link to={it.to}>{it.title}</Link>
+              <Link to={it.to} className="acc-focus-link">{it.title}</Link>
               <span className="muted body-sm">{itemMeta(it)}</span>
             </li>
           ))}
@@ -365,7 +365,7 @@ export function BillingView() {
                       <td>
                         <div>
                           <Link to={`/admin/firms/${e.firmId}`}>{e.firmName ?? e.userName ?? 'Firm'}</Link>
-                          {e.internal && <span className="badge badge-vermillion" style={{ marginLeft: 6, fontSize: 10 }} title="Internal / test account: not in the counts or totals">Internal</span>}
+                          {e.internal && <span className="badge badge-vermillion acc-badge-xs" style={{ marginLeft: 6, fontSize: 10 }} title="Internal / test account: not in the counts or totals">Internal</span>}
                           {e.userName && e.userName !== e.firmName && <div style={{ fontSize: 12 }}>{e.userName}</div>}
                           {e.byAdmin && <div className="muted" style={{ fontSize: 11 }}>{e.status === 'free' ? 'given' : 'recorded'} by {e.byAdmin}</div>}
                           <div className="muted" style={{ fontSize: 11 }}>

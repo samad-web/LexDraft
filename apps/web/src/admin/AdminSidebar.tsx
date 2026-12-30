@@ -83,7 +83,7 @@ export function AdminSidebar() {
       </div>
 
       <div style={{ padding: '0 20px 8px' }}>
-        <span className="badge badge-vermillion mono" style={{ fontSize: 10 }}>
+        <span className="badge badge-vermillion mono acc-badge-xs" style={{ fontSize: 10 }}>
           PLATFORM ADMIN
         </span>
       </div>

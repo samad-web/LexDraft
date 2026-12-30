@@ -329,16 +329,21 @@ function FirmRow({ f }: { f: FirmSummary }) {
       <td><FirmStatusBadge f={f} /></td>
       <td className="acc-firms-ellipsis" title={f.planName}>{f.planName}</td>
       <td className="tabular acc-firms-nowrap">{fmtAdminDay(f.createdAt)}</td>
-      <td className="mono tabular" style={{ textAlign: 'right' }}
+      {/* Monospace on the value only, not the cell: on a phone card the cell's "MRR" label keeps
+          the label font, and the amount and its "until" line stay together on the right. */}
+      <td className="tabular" style={{ textAlign: 'right' }}
         title={st === 'paying' ? `Paid and running now${f.customerStatusUntil ? `, until ${fmtAdminDay(f.customerStatusUntil)}` : ''}` : 'Not paying now, so no monthly revenue'}>
-        {st === 'paying' ? (
-          <>
-            ₹{f.plan.mrrInr.toLocaleString('en-IN')}
-            {f.customerStatusUntil && <div className="acc-firms-sub acc-firms-until">until {fmtAdminDay(f.customerStatusUntil)}</div>}
-          </>
-        ) : '—'}
+        <div className="acc-firms-cell mono" style={{ fontSize: 'inherit' }}>
+          {st === 'paying' ? (
+            <>
+              ₹{f.plan.mrrInr.toLocaleString('en-IN')}
+              {f.customerStatusUntil && <div className="acc-firms-sub acc-firms-until">until {fmtAdminDay(f.customerStatusUntil)}</div>}
+            </>
+          ) : '—'}
+        </div>
       </td>
-      <td style={{ textAlign: 'right' }}>
+      {/* On a phone card the firm's name is the link, so this row is hidden there. */}
+      <td className="acc-firms-open" style={{ textAlign: 'right' }}>
         <Link to={`/admin/firms/${f.id}`} className="no-underline acc-firms-nowrap">Open →</Link>
       </td>
     </tr>

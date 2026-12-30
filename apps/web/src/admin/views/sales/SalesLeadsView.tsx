@@ -133,9 +133,9 @@ export function InternalToggle({ hidden, shown, onChange }: { hidden: number; sh
   if (!shown && hidden === 0) return null;
   const link = { background: 'none', border: 0, padding: 0, color: 'inherit', textDecoration: 'underline', cursor: 'pointer', font: 'inherit' } as const;
   return shown ? (
-    <> · internal / test leads shown <button type="button" style={link} onClick={() => onChange(false)}>Hide them</button></>
+    <> · internal / test leads shown <button type="button" className="sales-link-btn" style={link} onClick={() => onChange(false)}>Hide them</button></>
   ) : (
-    <> · {hidden} internal / test lead{hidden === 1 ? '' : 's'} hidden <button type="button" style={link} onClick={() => onChange(true)}>Show</button></>
+    <> · {hidden} internal / test lead{hidden === 1 ? '' : 's'} hidden <button type="button" className="sales-link-btn" style={link} onClick={() => onChange(true)}>Show</button></>
   );
 }
 
@@ -184,10 +184,10 @@ export function LeadTable({ rows, meta, onOpen }: { rows: SalesLeadRow[]; meta: 
           {rows.map((l) => (
             <tr key={l.id} className="row-clickable" style={{ cursor: 'pointer' }} onClick={() => onOpen(l.id)}>
               <td>
-                <button type="button" className="btn btn-ghost" onClick={(e) => { e.stopPropagation(); onOpen(l.id); }}
+                <button type="button" className="btn btn-ghost sales-lead-name" onClick={(e) => { e.stopPropagation(); onOpen(l.id); }}
                   style={{ padding: 0, height: 'auto', minHeight: 0, fontWeight: 600, fontSize: 14, textAlign: 'left', justifyContent: 'flex-start' }}>{l.name}</button>
                 {l.internal && (
-                  <span className="badge badge-vermillion" style={{ marginLeft: 8, fontSize: 10 }}
+                  <span className="badge badge-vermillion acc-badge-xs" style={{ marginLeft: 8, fontSize: 10 }}
                     title="Internal / test lead: left out of the dashboard numbers">Internal</span>
                 )}
                 <div className="muted" style={{ fontSize: 12 }}>
@@ -209,8 +209,11 @@ export function LeadTable({ rows, meta, onOpen }: { rows: SalesLeadRow[]; meta: 
                 </div>
               </td>
               <td className="sales-leads-from">
-                <div style={{ fontSize: 13 }}>{channelLabel(meta, l.channel)}</div>
-                <div className="muted" style={{ fontSize: 11.5 }}>{sourceLabel(l.source)}</div>
+                {/* One wrapper, so a phone card shows "came from" and the lead type as two lines. */}
+                <div className="sales-leads-from-cell">
+                  <div style={{ fontSize: 13 }}>{channelLabel(meta, l.channel)}</div>
+                  <div className="muted" style={{ fontSize: 11.5 }}>{sourceLabel(l.source)}</div>
+                </div>
               </td>
               <td style={{ fontSize: 13 }}>{who(l.assignedToId)}</td>
               <td className="num" style={{ fontSize: 13 }}>{l.value ? `${money(l.value)}/mo` : '-'}</td>

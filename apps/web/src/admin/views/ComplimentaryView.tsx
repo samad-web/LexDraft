@@ -188,11 +188,13 @@ function AccountRow({ a, onEdit }: { a: AdminComplimentaryAccount; onEdit: (k: '
           <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: 6 }}>
             {a.openTasks.map((t) => (
               <li key={t.id} style={{ display: 'flex', gap: 8, alignItems: 'flex-start' }}>
-                <input type="checkbox" aria-label={`Done: ${t.title}`} disabled={done.isPending} style={{ marginTop: 2 }}
-                  onChange={() => done.mutate({ id: t.id, done: true }, {
-                    onSuccess: () => showToast({ type: 'sage', text: 'Task done' }),
-                    onError: (e) => showToast({ type: 'vermillion', text: errMsg(e, 'Couldn’t save') }),
-                  })} />
+                <label className="acc-check-hit">
+                  <input type="checkbox" aria-label={`Done: ${t.title}`} disabled={done.isPending} style={{ marginTop: 2 }}
+                    onChange={() => done.mutate({ id: t.id, done: true }, {
+                      onSuccess: () => showToast({ type: 'sage', text: 'Task done' }),
+                      onError: (e) => showToast({ type: 'vermillion', text: errMsg(e, 'Couldn’t save') }),
+                    })} />
+                </label>
                 <span>
                   {t.title.replace(/^Free account · [^:]+: /, '')}
                   <span className="muted"> · {t.overdue ? <strong style={{ color: 'var(--text-primary)' }}>late, </strong> : ''}due {fmtDay(t.dueAt)}</span>

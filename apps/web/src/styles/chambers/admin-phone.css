@@ -1,0 +1,123 @@
+/* Super-admin console on phones (phone check 2026-12-30, 390 / 430 / 360 px
+   with touch). Every rule here sits under a phone width (max 640 px), a touch
+   screen (pointer: coarse) or is layout-neutral, so the computer layouts at
+   1280 / 1440 do not change. Kept apart from admin.css / admin-ux.css /
+   admin-polish.css so parallel admin branches do not collide. Selectors
+   start with [data-ui='chambers'] where a lazily loaded sheet (sales.css,
+   admin-logs.css, the Wireflow <style>) would otherwise win the tie. */
+
+/* ---------- Users: the heading row wraps (no sideways scroll at 360) ---------- */
+@media (max-width: 640px) {
+  [data-ui='chambers'] .acc-users-head { flex-wrap: wrap; }
+  [data-ui='chambers'] .acc-users-head > h1 { min-width: 0; overflow-wrap: anywhere; }
+}
+
+/* ---------- Task checkboxes: a 44 px tap area round a small box ---------- */
+/* The label wraps the checkbox. On a touch screen or a phone it grows to
+   44 x 44 (chambers.css already gives a checkbox label 44 px on touch) and the
+   negative margin keeps the row where it was. On a computer it is just the box. */
+.acc-check-hit { display: inline-flex; align-items: center; justify-content: center; flex: none; cursor: pointer; }
+@media (pointer: coarse), (max-width: 640px) {
+  [data-ui='chambers'] .acc-check-hit { min-width: 44px; min-height: 44px; margin: -12px; }
+}
+
+/* ---------- Lead panel ---------- */
+/* An opened action scrolls into view clear of the sticky top bar. */
+[data-ui='chambers'] .lead-action-panel { scroll-margin-top: 72px; scroll-margin-bottom: 16px; }
+@media (max-width: 640px) {
+  /* Stage chips wrap instead of scrolling sideways with no hint. */
+  [data-ui='chambers'] .lead-stepper { flex-wrap: wrap; overflow-x: visible; }
+  [data-ui='chambers'] .lead-stepper button { flex: 1 1 auto; }
+  /* The toast sits in a strip at the bottom while a lead is open; the drawer
+     keeps that strip free below its last controls and below an opened action,
+     so the toast never covers them. */
+  body:has(.lead-drawer) .toast { bottom: calc(12px + env(safe-area-inset-bottom, 0px)); }
+  [data-ui='chambers'] .lead-drawer { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
+  [data-ui='chambers'] .lead-action-panel { scroll-margin-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
+}
+
+/* ---------- Leads list: phone cards ---------- */
+.sales-leads-from-cell { min-width: 0; }
+@media (max-width: 640px) {
+  /* "Came from" on one line, the lead type on its own line under it; words
+     are not broken in the middle. */
+  [data-ui='chambers'] .sales-leads-tbl > tbody > tr > td.sales-leads-from { overflow-wrap: normal; }
+  .sales-leads-from-cell { text-align: right; overflow-wrap: break-word; }
+}
+
+/* ---------- Firms list: phone cards ---------- */
+@media (max-width: 640px) {
+  /* The firm's name is the link; the "Open →" row is left out. */
+  [data-ui='chambers'] .acc-firms-tbl > tbody > tr > td.acc-firms-open { display: none; }
+}
+
+/* ---------- Tap targets of 40 px or more on touch screens and phones ---------- */
+@media (pointer: coarse), (max-width: 640px) {
+  /* "Show" / "Hide them" for internal / test leads (inline styles: !important). */
+  .sales-link-btn { display: inline-flex !important; align-items: center; min-height: 40px; padding: 0 6px !important; vertical-align: middle; }
+  /* Sidebar "More" pill. */
+  [data-ui='chambers'] .acc-nav-more { height: 40px; min-width: 40px; padding: 0 14px; justify-content: center; }
+  /* Log a call: outcome and follow-up chips. */
+  [data-ui='chambers'] .lead-action-panel .chip { min-height: 44px; }
+  /* Errors page: request ID copy buttons. */
+  [data-ui='chambers'] .errlog-copy { min-height: 40px; min-width: 40px; }
+  /* Wireflow zoom buttons (React Flow Controls). */
+  [data-ui='chambers'] .wf-canvas .react-flow__controls-button { width: 40px; height: 40px; padding: 10px; }
+  [data-ui='chambers'] .wf-canvas .react-flow__controls-button svg { max-width: 16px; max-height: 16px; }
+}
+@media (pointer: coarse) and (max-width: 1023px), (max-width: 640px) {
+  [data-ui='chambers'] .sidebar:not(.is-open) .acc-nav-more { padding: 0 10px; }
+}
+@media (max-width: 640px) {
+  /* Lead and firm names in the phone cards (inline styles: !important). */
+  .sales-lead-name { min-height: 40px !important; }
+  [data-ui='chambers'] .acc-firms-name { display: flex; align-items: center; min-height: 40px; }
+}
+
+/* ---------- Traffic "Day by day": the chart shrinks to its card ---------- */
+@media (max-width: 640px) {
+  [data-ui='chambers'] .acc-trend { min-width: 0; max-width: 100%; }
+  [data-ui='chambers'] .acc-chart { min-width: 0; }
+  [data-ui='chambers'] .acc-chart-plot { min-width: 0; max-width: 100%; }
+  [data-ui='chambers'] .acc-chart-plot svg { max-width: 100%; height: auto; }
+}
+
+/* ---------- Smallest text: 11 px at least on phones ---------- */
+@media (max-width: 640px) {
+  [data-ui='chambers'] .acc-topbar-titles .eyebrow,
+  [data-ui='chambers'] .acc-shell .nav-group-title,
+  [data-ui='chambers'] .acc-sev,
+  [data-ui='chambers'] .acc-todo-grid--compact .acc-sev,
+  [data-ui='chambers'] .acc-best,
+  [data-ui='chambers'] .acc-users-chip { font-size: 11px; }
+  [data-ui='chambers'] .acc-users-internal-count { font-size: max(11px, 0.55em); }
+  /* Small "Internal" / "Super" badges set inline at 10 px. */
+  .acc-badge-xs { font-size: 11px !important; }
+  [data-ui='chambers'] .audit-details > summary::before { font-size: 11px; }
+  /* Wireflow: the canvas opens zoomed out (down to 0.85), so the node
+     captions are set larger to stay about 11 px on screen. */
+  [data-ui='chambers'] .wf-pill { font-size: 11px; }
+  [data-ui='chambers'] .wf-sub { font-size: 13px; }
+  [data-ui='chambers'] .wf-out-label { font-size: 13px; max-width: 120px; }
+  [data-ui='chambers'] .wf-canvas .react-flow__edge-text { font-size: 11px; }
+}
+
+/* ---------- Phone check round 2 (P3) ---------- */
+@media (max-width: 640px) {
+  /* Trend card measure tabs wrap instead of scrolling with no hint. */
+  [data-ui='chambers'] .acc-tabs { flex-wrap: wrap; overflow-x: visible; }
+  /* Links that are the tap target of a row or card: at least 40 px tall.
+     Phone number in the lead panel, names in call lists, Billing focus panels,
+     Users cards, template previews, and the to-do cards' Open / See all. */
+  [data-ui='chambers'] td a,
+  [data-ui='chambers'] .lead-drawer a[href^='tel:'],
+  [data-ui='chambers'] .acc-todo-all,
+  [data-ui='chambers'] .acc-focus-link {
+    display: inline-flex; align-items: center; min-height: 40px;
+  }
+  /* Buttons keep their own display (full-width preview; name cut with "…"); only taller. */
+  [data-ui='chambers'] .acc-users-namebtn { min-height: 40px; max-width: 100%; }
+  [data-ui='chambers'] .tpl-preview { min-height: 40px; align-items: center; }
+  /* A name link above its email / phone line stays on its own line (block level). */
+  [data-ui='chambers'] a.acc-cell-title { display: flex; align-items: center; min-height: 40px; }
+}

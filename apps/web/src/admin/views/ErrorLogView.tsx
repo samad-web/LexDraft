@@ -302,7 +302,7 @@ function ErrorRow({
       </td>
       <td onClick={(e) => e.stopPropagation()}>
         {row.requestId ? (
-          <CopyButton value={row.requestId} label={shortId(row.requestId)} />
+          <CopyButton value={row.requestId} label={shortId(row.requestId)} className="errlog-copy" />
         ) : <span className="muted">-</span>}
       </td>
     </tr>
@@ -387,7 +387,7 @@ function ErrorDrawer({ id, onClose }: { id: string; onClose: () => void }) {
                 <div className="muted">Firm</div>
                 <div>{data.firmName ?? '-'}</div>
                 <div className="muted">Request id</div>
-                <div>{data.requestId ? <CopyButton value={data.requestId} /> : '-'}</div>
+                <div>{data.requestId ? <CopyButton value={data.requestId} className="errlog-copy" /> : '-'}</div>
                 <div className="muted">IP</div>
                 <div className="mono">{data.ip ?? '-'}</div>
                 <div className="muted">User agent</div>
