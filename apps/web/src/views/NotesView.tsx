@@ -162,7 +162,7 @@ function CaseChoice({ picked, onPick, visibility, onVisibility, autoOpen }: {
           value={visibility}
           onChange={(v) => onVisibility(v as CaseNoteVisibility)}
           options={[
-            { value: 'shared', label: 'Shared with the team on this case' },
+            { value: 'shared', label: 'Shared with the team and co-counsel on this case' },
             { value: 'private', label: 'Only me' },
           ]}
         />

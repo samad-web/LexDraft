@@ -288,10 +288,20 @@ export const coCounselService = {
       }
     }
 
-    await sql`
-      update handover_requests set status = 'cancelled', resolved_at = now()
-      where id = ${id}::uuid and source_firm_id = ${firmId}::uuid
-    `;
+    // The link itself dies too (security review 2026-12-30): before, only the
+    // request was marked cancelled and the recipient could still claim the
+    // still-pending invitation.
+    await sql.begin(async (tx) => {
+      await tx`
+        update handover_requests set status = 'cancelled', resolved_at = now()
+        where id = ${id}::uuid and source_firm_id = ${firmId}::uuid
+      `;
+      await tx`
+        update invitations set status = 'cancelled'
+        where id = (select invitation_id from handover_requests where id = ${id}::uuid)
+          and status = 'pending'
+      `;
+    });
     const [row] = await sql<HandoverRow[]>`${sql.unsafe(HANDOVER_SELECT)} where hr.id = ${id}::uuid`;
     return fromRow(row!);
   },
@@ -363,7 +373,7 @@ export const coCounselService = {
     }>>`
       select c.title as case_title, c.cnr as case_cnr, i.invited_name, i.firm_name, i.message, i.status, i.expires_at, i.phone
       from invitations i
-      join cases c on c.id = i.case_id
+      join cases c on c.id = i.case_id and c.deleted_at is null
       where i.token = ${token} and i.kind = 'co_counsel_handover'
       limit 1
     `;
@@ -444,7 +454,7 @@ export const coCounselService = {
       select c.title, c.cnr, c.court, c.stage, c.status, c.next_hearing,
              g.granting_firm_id, g.created_at
       from case_guest_grants g
-      join cases c on c.id = g.case_id
+      join cases c on c.id = g.case_id and c.deleted_at is null
       where g.case_id = ${caseId}::uuid and g.guest_user_id = ${userId}::uuid and g.status = 'active'
       limit 1
     `;
@@ -526,6 +536,9 @@ export const coCounselService = {
       from case_notes n
       left join users u on u.id = n.author_user_id
       where n.case_id = ${caseId}::uuid and n.visibility = 'shared'
+        -- An uploaded note's body is the full text of the file: documents
+        -- are shown to a guest by name only, so their text is too (2026-12-30).
+        and n.source <> 'uploaded'
       order by n.created_at desc
     `;
     return rows.map((r) => ({
@@ -555,7 +568,9 @@ export const coCounselService = {
     const sql = db();
     if (!sql) return [];
     const rows = await sql<Array<{ case_id: string }>>`
-      select case_id from case_guest_grants where guest_user_id = ${userId}::uuid and status = 'active'
+      select g.case_id from case_guest_grants g
+      join cases c on c.id = g.case_id and c.deleted_at is null
+      where g.guest_user_id = ${userId}::uuid and g.status = 'active'
     `;
     const views = await Promise.all(rows.map((r) => coCounselService.guestCaseView(userId, r.case_id)));
     return views;
@@ -620,9 +635,15 @@ async function claimInvite(sql: Sql, invitationId: string, userId: string, newAc
       select case_id, firm_id, status from invitations where id = ${invitationId} for update
     `;
     if (!inv || inv.status !== 'pending') throw new ConflictError('This invitation has already been used');
-    const [req] = await tx<Array<{ id: string }>>`
-      select id from handover_requests where invitation_id = ${invitationId} limit 1
+    const [req] = await tx<Array<{ id: string; status: string }>>`
+      select id, status from handover_requests where invitation_id = ${invitationId} limit 1 for update
     `;
+    // A cancelled or expired request never comes back to life through its link.
+    if (req && req.status !== 'pending') throw new ConflictError('This invitation is no longer valid');
+    const [live] = await tx<Array<{ ok: boolean }>>`
+      select true as ok from cases where id = ${inv.case_id}::uuid and deleted_at is null limit 1
+    `;
+    if (!live) throw new ConflictError('This matter is no longer available');
     const [g] = await tx<GrantRow[]>`
       insert into case_guest_grants (case_id, guest_user_id, granting_firm_id, handover_request_id)
       values (${inv.case_id}::uuid, ${userId}::uuid, ${inv.firm_id}::uuid, ${req?.id ?? null})
@@ -680,8 +701,9 @@ async function endGuestAccess(sql: Sql, caseId: string, userId: string): Promise
  *  accidentally being more permissive than another. */
 async function assertGuestGrant(sql: NonNullable<ReturnType<typeof db>>, userId: string, caseId: string): Promise<boolean> {
   const [row] = await sql<Array<{ id: string }>>`
-    select id from case_guest_grants
-    where case_id = ${caseId}::uuid and guest_user_id = ${userId}::uuid and status = 'active'
+    select g.id from case_guest_grants g
+    join cases c on c.id = g.case_id and c.deleted_at is null
+    where g.case_id = ${caseId}::uuid and g.guest_user_id = ${userId}::uuid and g.status = 'active'
     limit 1
   `;
   return !!row;

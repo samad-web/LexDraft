@@ -487,7 +487,7 @@ function NewCaseNoteModal({ open, onClose, caseId, matterTitle }: NewCaseNoteMod
           value={visibility}
           onChange={(v) => setVisibility(v as CaseNoteVisibility)}
           options={[
-            { value: 'shared', label: 'Shared - visible to the whole firm' },
+            { value: 'shared', label: 'Shared - your firm and any co-counsel on this matter' },
             { value: 'private', label: 'Private - only you can see this' },
           ]}
         />

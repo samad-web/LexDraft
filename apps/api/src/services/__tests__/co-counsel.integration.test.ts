@@ -19,6 +19,7 @@ import { coCounselService } from '../co-counsel.service';
 import { getPlanState } from '../plan-status.service';
 import { documentsService } from '../documents.service';
 import { teamChatService, type Viewer } from '../team-chat.service';
+import { invitationsService } from '../invitations.service';
 
 const GUEST_PHONE = '+919876500001';
 const OUTSIDER_PHONE = '+919876500002';
@@ -253,14 +254,12 @@ describe('one link, one person, one time (owner 2026-12-30)', () => {
     const caseZ = (await casesService.create({ ...base, cnr: 'CNR/Z/1', title: 'Once v. Only' }, firmA.id)).id;
     const link = await shareLink(caseZ, GUEST_PHONE);
 
-    // Two accepts at the same moment (double tap, two devices): exactly one wins.
-    const race = await Promise.allSettled([
-      coCounselService.acceptByTokenAsUser(link.token, guest.id),
-      coCounselService.acceptByTokenAsUser(link.token, guest.id),
-    ]);
-    expect(race.filter((r) => r.status === 'fulfilled')).toHaveLength(1);
-    const lost = race.find((r) => r.status === 'rejected') as PromiseRejectedResult;
-    expect(lost.reason).toMatchObject({ status: 409 });
+    // A second accept (double tap, second device) is refused. Two at the very
+    // same moment are serialised by the row locks in claimInvite (invitation +
+    // request `for update`); the local PGlite test database can't run two
+    // connections at once, so this checks the sequential case.
+    await coCounselService.acceptByTokenAsUser(link.token, guest.id);
+    await expect(coCounselService.acceptByTokenAsUser(link.token, guest.id)).rejects.toMatchObject({ status: 409 });
     const grants = await getIntegrationSql()<Array<{ n: number }>>`
       select count(*)::int as n from case_guest_grants where case_id = ${caseZ}::uuid`;
     expect(grants[0]!.n).toBe(1);
@@ -282,6 +281,60 @@ describe('one link, one person, one time (owner 2026-12-30)', () => {
     // After leaving, the old link stays dead; only firm A can send a new one.
     await coCounselService.leaveGuestCase(guest.id, caseZ);
     await expect(coCounselService.acceptByTokenAsUser(link.token, guest.id)).rejects.toMatchObject({ status: 409 });
-    await expect(coCounselService.guestCaseDetail(guest.id, caseZ)).rejects.toMatchObject({ status: 404 });
+    await expect(coCounselService.guestCaseView(guest.id, caseZ)).rejects.toMatchObject({ status: 404 });
+  });
+});
+
+describe('security review fixes (2026-12-30)', () => {
+  const base = { court: 'Madras HC', stage: 'Evidence', client: 'Client S', status: 'Active' as const, next: '2026-12-01', type: 'civil' as const, visibleToClient: false };
+
+  it('H1: Cancel kills the link: the recipient can no longer open or claim it', async () => {
+    const caseC = (await casesService.create({ ...base, cnr: 'CNR/C/1', title: 'Cancelled v. Link' }, firmA.id)).id;
+    const link = await shareLink(caseC, GUEST_PHONE);
+    await coCounselService.cancelHandover(link.id, firmA.id, head.id);
+    await expect(coCounselService.lookupInviteByToken(link.token)).rejects.toMatchObject({ status: 409 });
+    await expect(coCounselService.acceptByTokenAsUser(link.token, guest.id)).rejects.toMatchObject({ status: 409 });
+    expect(await coCounselService.listGuestCases(guest.id).then((l) => l.map((c) => c.caseId))).not.toContain(caseC);
+  });
+
+  it('H2 + H3: uploaded-file text never reaches the guest, and a deleted case disappears for them at once', async () => {
+    const sql = getIntegrationSql();
+    const caseD = (await casesService.create({ ...base, cnr: 'CNR/D/1', title: 'Deleted v. Matter' }, firmA.id)).id;
+    await sql`
+      insert into case_notes (firm_id, case_id, author_user_id, visibility, source, title, body, storage_key) values
+        (${firmA.id}::uuid, ${caseD}::uuid, ${head.id}::uuid, 'shared', 'typed', 'Typed shared', 'hearing moved', null),
+        (${firmA.id}::uuid, ${caseD}::uuid, ${head.id}::uuid, 'shared', 'uploaded', 'Client affidavit', 'FULL FILE TEXT', ${'notes/' + caseD + '/a.pdf'})`;
+    const link = await shareLink(caseD, GUEST_PHONE);
+    await coCounselService.acceptByTokenAsUser(link.token, guest.id);
+    // (guestCaseDetail runs these in parallel; PGlite can't, so one by one.)
+    await coCounselService.guestCaseView(guest.id, caseD);
+    const notes = await coCounselService.listGuestNotes(guest.id, caseD);
+    expect(notes.map((n) => n.title)).toEqual(['Typed shared']);
+    expect(JSON.stringify(notes)).not.toContain('FULL FILE TEXT');
+
+    expect(await casesService.remove(caseD, firmA.id)).toBe(true);
+    await expect(coCounselService.guestCaseView(guest.id, caseD)).rejects.toMatchObject({ status: 404 });
+    expect((await coCounselService.listGuestCases(guest.id)).map((c) => c.caseId)).not.toContain(caseD);
+    expect(await coCounselService.listGuestNotes(guest.id, caseD)).toEqual([]);
+    expect(await coCounselService.listGuestDocuments(guest.id, caseD)).toEqual([]);
+  });
+
+  it('H2: a link to a deleted case can no longer be opened or claimed', async () => {
+    const caseE = (await casesService.create({ ...base, cnr: 'CNR/E/1', title: 'Gone v. Before' }, firmA.id)).id;
+    const link = await shareLink(caseE, GUEST_PHONE);
+    await casesService.remove(caseE, firmA.id);
+    await expect(coCounselService.lookupInviteByToken(link.token)).rejects.toMatchObject({ status: 404 });
+    await expect(coCounselService.acceptByTokenAsUser(link.token, guest.id)).rejects.toMatchObject({ status: 409 });
+  });
+
+  it('D1: member-invite pages ignore co-counsel links, and firm admins never see them in the invite list', async () => {
+    const caseF = (await casesService.create({ ...base, cnr: 'CNR/F/1', title: 'Invite v. Page' }, firmA.id)).id;
+    const link = await shareLink(caseF, GUEST_PHONE);
+    await expect(invitationsService.lookupByToken(link.token)).rejects.toMatchObject({ status: 404 });
+    await expect(invitationsService.join(link.token, outsider.id)).rejects.toMatchObject({ status: 404 });
+    const listed = await invitationsService.list(firmA.id);
+    expect(listed.some((i) => i.token === link.token)).toBe(false);
+    // still a working co-counsel link
+    await expect(coCounselService.lookupInviteByToken(link.token)).resolves.toMatchObject({ phoneHint: '0001' });
   });
 });
