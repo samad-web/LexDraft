@@ -11,7 +11,7 @@ import type { SalesTemplateCategory } from '@lexdraft/types';
 
 export type SkipReason =
   | 'no_whatsapp_consent' | 'marketing_opt_out' | 'template_not_approved' | 'marketing_cap'
-  | 'consent_required' | 'contact_opted_out';
+  | 'consent_required' | 'contact_opted_out' | 'quiet_hours';
 
 /** A message that must not (or cannot) go, for a reason that is not a fault. A flow step with onSendFail 'skip' moves on. */
 export class SkipError extends Error {
@@ -28,6 +28,7 @@ export const SKIP_TEXT: Record<SkipReason, string> = {
   marketing_cap: 'Marketing limit for this customer reached',
   consent_required: 'WhatsApp (Wasi) needs the customer\'s consent first',
   contact_opted_out: 'The customer opted out on WhatsApp',
+  quiet_hours: 'Marketing messages are not sent between 9 pm and 9 am (IST). Try again in the morning.',
 };
 
 export const isSkip = (err: unknown): err is SkipError => err instanceof SkipError;

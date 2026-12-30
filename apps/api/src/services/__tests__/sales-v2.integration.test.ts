@@ -188,6 +188,7 @@ describe('consent gate', () => {
   });
 
   it('a person sending by hand may write free text, but a MARKETING template needs consent there too', async () => {
+    at(next(1, 11));
     const f = await seedFirm('Manual firm', 'Solo');
     const u = await seedUser(f.id, { isSuperadmin: true, role: 'Managing Partner' });
     const l = await lead();
@@ -198,6 +199,20 @@ describe('consent gate', () => {
     expect((await sendManual(ok.id, { templateKey: 'mkt_tip' }, u.id)).status).toBe('SIMULATED');
     const stopped = await lead({ whatsapp_consent_at: new Date(), marketing_opt_out_at: new Date() });
     await expect(sendManual(stopped.id, { templateKey: 'mkt_tip' }, u.id)).rejects.toMatchObject({ code: 'marketing_opt_out' });
+  });
+
+  it('a person sending MARKETING by hand keeps to the caps and quiet hours; free text still goes', async () => {
+    const f = await seedFirm('Manual caps firm', 'Solo');
+    const u = await seedUser(f.id, { isSuperadmin: true, role: 'Managing Partner' });
+    const l = await lead({ whatsapp_consent_at: new Date() });
+    // An earlier marketing message the same IST day (the row time comes from the DB clock, so it is set here).
+    await pastMarketing(l.id, next(2, 11));
+    at(next(2, 15));
+    await expect(sendManual(l.id, { templateKey: 'mkt_tip' }, u.id)).rejects.toMatchObject({ code: 'marketing_cap' });
+    const night = await lead({ whatsapp_consent_at: new Date() });
+    at(next(2, 22));
+    await expect(sendManual(night.id, { templateKey: 'mkt_tip' }, u.id)).rejects.toMatchObject({ code: 'quiet_hours' });
+    expect((await sendManual(night.id, { text: 'Hello, how can we help?' }, u.id)).status).toBe('SIMULATED');
   });
 
   it('outside the 24-hour window a template Meta has not approved is skipped', async () => {

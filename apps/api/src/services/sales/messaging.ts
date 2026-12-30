@@ -21,7 +21,7 @@ import { db } from '../../db/client';
 import { env } from '../../env';
 import { logger } from '../../logger';
 import { whatsappService, type SalesWhatsApp } from '../whatsapp.service';
-import { firstName, formatDate, formatTime, renderTemplate } from '../../lib/sales/rules';
+import { firstName, formatDate, formatTime, inQuietHours, renderTemplate } from '../../lib/sales/rules';
 import { courtLanguage } from '../../lib/sales/court-language';
 import { capFreeAt } from '../../lib/sales/caps';
 import { SkipError, consentBlock, templateCategory } from '../../lib/sales/consent';
@@ -154,7 +154,7 @@ export interface SendInput {
   sentBy?: string | null;
   /** Automated MARKETING: refuse (SkipError 'marketing_cap') when over the caps. Flows check the caps themselves to hold the run. */
   checkCap?: boolean;
-  /** Only the "you are unsubscribed" confirmation: goes even though the lead just opted out. */
+  /** Only the STOP ALL confirmation and the wrong-number apology (free text): go even though the lead just opted out. */
   ignoreOptOut?: boolean;
 }
 
@@ -183,9 +183,12 @@ export async function sendToLead(lead: LeadRow, input: SendInput): Promise<{ mes
   // inside the window too. Older templates: outside the window only a template goes, and Meta has not approved this one.
   if (isV2(tpl) && tpl!.wasi_status !== 'approved') throw new SkipError('template_not_approved');
   if (tpl?.wasi_status && tpl.wasi_status !== 'approved' && !windowOpen(lead)) throw new SkipError('template_not_approved');
-  if (input.automated && input.checkCap && category === 'MARKETING' && capFreeAt(await marketingSendTimes(lead.id), new Date())) {
+  // The Privacy Policy promises at most 1 a day / 3 a week and nothing late at night, for a person's sends too.
+  // Flows send automated without checkCap: they check the caps themselves to hold the run.
+  if (category === 'MARKETING' && (input.checkCap || !input.automated) && capFreeAt(await marketingSendTimes(lead.id), new Date())) {
     throw new SkipError('marketing_cap');
   }
+  if (category === 'MARKETING' && !input.automated && inQuietHours(new Date())) throw new SkipError('quiet_hours');
   const source = tpl?.body ?? input.text ?? '';
   if (!source.trim()) throw new Error('The message is empty');
   const vars = await leadVars(lead, input.vars);
@@ -241,7 +244,7 @@ export async function sendToLead(lead: LeadRow, input: SendInput): Promise<{ mes
 // ---- consent ---------------------------------------------------------------
 
 const CONSENT_TYPE = 'whatsapp_updates';
-const CONSENT_VERSION = 'v1';
+const CONSENT_VERSION = 'v2'; // v2 (2026-12-30): tips, practice tips and news on features and plans; at most 1 a day, 3 a week
 
 /** Tell Wasi the customer's choice. Never fails the caller: a log line is enough. */
 export async function wasiConsent(phone: string, status: 'opted_in' | 'opted_out', method: 'website_form' | 'whatsapp_reply' | 'other', note: string) {
