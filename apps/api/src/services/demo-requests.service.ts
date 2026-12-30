@@ -4,6 +4,7 @@ import { logger } from '../logger';
 import { ConflictError, NotFoundError } from '../lib/errors';
 import { internalDemo, internalDemoReason } from '../lib/internal-accounts';
 import { auditService } from './audit.service';
+import { demoActionReason, type DemoActionReason } from '../lib/demo-action';
 
 /**
  * demo-requests.service — public capture of "show me the product" submissions
@@ -40,6 +41,9 @@ export interface DemoRequestAdminRow {
   internalMarked: boolean;
   /** 'marked' | 'company_email' | 'test_list' | 'account', null when not internal. */
   internalReason: string | null;
+  /** Review round 5 (lib/demo-action): the time passed with no outcome, or not scheduled after 24 h.
+   *  The Overview "Demos needing action" rule; null for internal rows. */
+  needsAction: DemoActionReason | null;
 }
 
 interface AdminRow {
@@ -66,7 +70,7 @@ interface AdminRow {
 
 const iso = (d: string | Date | null) => (d instanceof Date ? d.toISOString() : d);
 
-function fromAdminRow(r: AdminRow): DemoRequestAdminRow {
+function fromAdminRow(r: AdminRow, now = new Date()): DemoRequestAdminRow {
   return {
     id: r.id,
     submittedAt: r.submitted_at instanceof Date ? r.submitted_at.toISOString() : r.submitted_at,
@@ -87,6 +91,7 @@ function fromAdminRow(r: AdminRow): DemoRequestAdminRow {
     internal: !!r.internal,
     internalMarked: !!r.internal_marked,
     internalReason: r.internal_reason ?? null,
+    needsAction: demoActionReason({ scheduledAt: r.scheduled_at, submittedAt: r.submitted_at, status: r.status, internal: !!r.internal }, now),
   };
 }
 
@@ -189,7 +194,8 @@ export const demoRequestsService = {
        order by d.submitted_at desc
        limit ${limit}
     `;
-    return rows.map(fromAdminRow);
+    const now = new Date();
+    return rows.map((r) => fromAdminRow(r, now));
   },
 
   /** Mark / unmark a booking "Internal / test": left out of every admin number.
@@ -208,10 +214,13 @@ export const demoRequestsService = {
     return fromAdminRow(row!);
   },
 
-  /** Sales moves a request along: new -> contacted -> demoed -> won | lost. */
-  async setStatus(id: string, status: DemoStatus): Promise<DemoRequestAdminRow> {
+  /** Sales moves a request along: new -> contacted -> demoed -> won | lost. `actor`: the person
+   *  (audited `demo.status` with the status before; contacted / done / won by a person counts as
+   *  contact on the linked lead, lib/sales/person-contact). */
+  async setStatus(id: string, status: DemoStatus, actor: { id: string; email: string } | null = null): Promise<DemoRequestAdminRow> {
     const sql = db();
     if (!sql) throw new Error('DATABASE_URL not configured');
+    const [before] = await sql<{ status: DemoStatus }[]>`select status from demo_requests where id = ${id}::uuid`;
     const rows = await sql<AdminRow[]>`
       with u as (update demo_requests set status = ${status} where id = ${id}::uuid returning *)
       select ${adminColumns(sql)} from u d
@@ -221,7 +230,13 @@ export const demoRequestsService = {
       throw err;
     });
     if (!rows[0]) throw new NotFoundError('Demo request not found');
-    salesHooks.demoStatus(id, status); // Demo done / Contacted / Missed on the lead (sales-pipeline.md)
+    if (actor) {
+      await auditService.write({
+        actorUserId: actor.id, actorEmail: actor.email, action: 'demo.status', targetType: 'demo_request', targetId: id,
+        payload: { status, before: before?.status ?? null, name: rows[0].name },
+      });
+    }
+    salesHooks.demoStatus(id, status, actor?.id ?? null); // Demo done / Contacted / Missed on the lead (sales-pipeline.md)
     return fromAdminRow(rows[0]);
   },
 };

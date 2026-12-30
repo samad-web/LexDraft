@@ -26,6 +26,7 @@ import type {
   UserStatus,
 } from '@lexdraft/types';
 import { db } from '../db/client';
+import { istLastDays } from '../lib/signups';
 import { storedCameFrom } from '../lib/came-from';
 import { NotFoundError } from '../lib/errors';
 import { auditService } from './audit.service';
@@ -1007,8 +1008,8 @@ export const adminService = {
     }
     // Last-30-day AI usage summary for the dashboard cards. Window is computed
     // here (Date.now is fine server-side) and handed to the report service.
-    const aiEnd = new Date();
-    const aiStart = new Date(aiEnd.getTime() - 30 * 24 * 60 * 60 * 1000);
+    // The last 30 India calendar days (today and the 29 before), like the AI usage page's "30 days".
+    const { start: aiStart, end: aiEnd } = istLastDays(30);
 
     // Real customers only: internal / test firms and users (lib/internal-accounts)
     // are left out; the superadmin count stays as it is.

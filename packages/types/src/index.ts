@@ -1543,7 +1543,8 @@ export interface AdminBillingSummary {
   complimentaryFirms?: number;
   /** Paid plans that end in the next 7 days (renewal due). */
   renewalsDue?: number;
-  /** Paid plans that ended in the last 30 days and were not renewed. */
+  /** Paid plans that ran out (renewal day passed) in the last 30 India days and were not renewed
+   *  (lib/plans-ended, review round 5): the same rule as Billing step 6. */
   endedRecently?: number;
 }
 
@@ -1646,6 +1647,8 @@ export type AuditAction =
   | 'firm.internal'
   // Internal / test lead and demo booking switches (admin accuracy, migration 0162).
   | 'lead.internal' | 'demo.internal'
+  // Review round 5: Demo requests status changed by a person (payload status, before).
+  | 'demo.status'
   | 'firm.land_records.set'
   | 'invoice.whatsapp.resend'
   // Terms + Privacy PDF by email, "Send again" (legal-pack-email.md).
@@ -1654,6 +1657,8 @@ export type AuditAction =
   | 'firm.complimentary.grant' | 'firm.complimentary.update' | 'firm.complimentary.end'
   // Sales pipeline (sales-pipeline.md).
   | 'sales.lead.create' | 'sales.lead.update' | 'sales.lead.delete' | 'sales.stage' | 'sales.message.send'
+  // Review round 5: a call logged on a lead (payload outcome).
+  | 'sales.contact.log'
   | 'sales.rule.create' | 'sales.rule.update' | 'sales.rule.delete'
   | 'sales.template.create' | 'sales.template.update' | 'sales.template.delete' | 'sales.template.test' | 'sales.template.submit'
   | 'sales.flow.create' | 'sales.flow.update' | 'sales.flow.delete' | 'sales.flow.start' | 'sales.flow.stop' | 'sales.flow.test'

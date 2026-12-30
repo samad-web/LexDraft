@@ -133,13 +133,16 @@ on('post', '/leads/:id/stage', async (req) => {
   await audit(req, 'sales.stage', lead.id, { stage: b.stage });
   return lead;
 });
-on('post', '/leads/:id/contact', (req) => {
+on('post', '/leads/:id/contact', async (req) => {
   const b = z.object({
     note: z.string().max(2000).default(''),
     outcome: z.enum(Object.keys(CALL_OUTCOMES) as [SalesCallOutcome, ...SalesCallOutcome[]]).optional(),
     nextFollowUpAt: z.string().datetime().nullish(),
   }).parse(req.body ?? {});
-  return pipeline.logContact(idOf(req), b.note, req.user!.id, { outcome: b.outcome, nextFollowUpAt: b.nextFollowUpAt });
+  const lead = await pipeline.logContact(idOf(req), b.note, req.user!.id, { outcome: b.outcome, nextFollowUpAt: b.nextFollowUpAt });
+  // Review round 5: a logged call is audited too (target type lead, so the lead's name shows).
+  await audit(req, 'sales.contact.log', lead.id, { outcome: b.outcome ?? 'spoke', name: lead.name });
+  return lead;
 });
 /** A template or own words filled in for this lead, and whether Send now works (24-hour rule). */
 on('post', '/leads/:id/preview', (req) => pipeline.previewMessage(idOf(req), MessageInput.parse(req.body)));

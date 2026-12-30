@@ -126,6 +126,18 @@ export function firmCustomerStatus(f: FirmStatusInput, now = new Date()): FirmSt
 }
 
 /**
+ * "Plan ran out and was not renewed" (admin-accuracy.md, review round 5): the ONE Billing "Ended"
+ * rule (the tile, step 6). The firm's status is Plan ended because its PAID plan's renewal day
+ * (firms.renews_at) passed: not cancelled, not a free account or the free launch plan ending.
+ * Returns that renewal day ("YYYY-MM-DD"), else null.
+ */
+export function planRanOutDay(f: FirmStatusInput, now = new Date()): string | null {
+  const st = firmCustomerStatus(f, now);
+  if (st.status !== 'plan_ended' || f.free_plan || f.plan_status === 'cancelled' || f.complimentary || f.complimentary_ended_at) return null;
+  return dateOnly(f.renews_at);
+}
+
+/**
  * Columns firmCustomerStatus needs beyond the firm row, on `firms f`:
  * user_count (members not deleted), the owner (first Firm Admin, else the
  * first member) and payment_problem. Add `firmOwnerJoin` to the FROM.

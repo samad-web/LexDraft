@@ -6,6 +6,7 @@
  */
 import type { CameFrom, SalesLeadSort, SalesNextAction, SalesSource, SalesStage, SalesTemperature, TrafficChannel } from '@lexdraft/types';
 import { channelOfCameFrom } from '../traffic-channel';
+import { STAGES, STAGE_KEYS } from './stages';
 
 const IST_MS = 5.5 * 3_600_000;
 
@@ -31,6 +32,15 @@ export function dueTodayIst(nextFollowUpAt: Date | string | null, now = new Date
   const t = new Date(nextFollowUpAt).getTime();
   return t >= startOfIstDay(now).getTime() && t < endOfIstDay(now).getTime();
 }
+
+/** A follow-up is due (review round 5): an OPEN lead whose next follow-up is before the end of today
+ *  (India). The Overview "Follow-ups due" card's rule (admin-command.service followups_due), in code,
+ *  used by the leads list `?followUp=due` (which also leaves out free accounts, like the card). */
+export function isFollowUpDue(l: { stage: string; nextFollowUpAt: string | Date | null }, now = new Date()): boolean {
+  if (!l.nextFollowUpAt || !OPEN_STAGES.includes(l.stage)) return false;
+  return new Date(l.nextFollowUpAt).getTime() < endOfIstDay(now).getTime();
+}
+const OPEN_STAGES: string[] = STAGE_KEYS.filter((k) => STAGES[k].kind === 'open');
 
 export interface NextActionInput {
   stage: SalesStage;

@@ -339,6 +339,9 @@ export async function logContact(v: Viewer, id: string, input: { outcome: SalesC
   const lead = await visibleLead(v, id);
   const callBack = input.outcome === 'call_back' && input.callBackAt ? new Date(input.callBackAt) : null;
   await pipeline.logContact(id, input.note ?? '', v.id, { outcome: input.outcome, ...(callBack ? { nextFollowUpAt: callBack.toISOString() } : {}) });
+  // Review round 5: a logged call is audited, as on the admin lead page.
+  await auditService.write({ actorUserId: v.id, actorEmail: v.email ?? '', action: 'sales.contact.log', targetType: 'lead', targetId: id,
+    payload: { outcome: input.outcome, name: lead.name, via: 'sales' } });
   if (callBack) {
     // The reminder comes 15 minutes before the time they asked for.
     await sql`
