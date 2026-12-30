@@ -89,7 +89,7 @@ describe('iPhone walk 6 fixes (2026-12-30)', () => {
   it('deletion row describes a request, not something already done', () => {
     const s = read('views/SettingsView.tsx');
     expect(s).not.toMatch(/Your data is marked for deletion and purged after the retention window\./);
-    expect(s).toMatch(/Asks to delete your account and its data\./);
+    expect(s).toMatch(/Asks to delete your account: you are signed out at once, can cancel within the waiting period, and after it your account and personal data are erased\./);
   });
   it('"Delete case" in More actions is red', () => {
     expect(read('components/MoreMenu.tsx')).toMatch(/className=\{`more-menu-item\$\{it\.danger \? ' is-danger' : ''\}`\}/);
@@ -103,5 +103,17 @@ describe('iPhone walk 6 fixes (2026-12-30)', () => {
     const m = read('components/matter-intel/MatterIntelPanel.tsx');
     expect(m).not.toMatch(/Ingest at least|grounded chat|synthesised/);
     expect(read('components/letterhead/LetterheadPicker.tsx')).toMatch(/'Default \(none yet\)'/);
+  });
+  it('sheets keep a self-focused field focused, and no case list pops up on Add deadline / Request coverage', () => {
+    const m = read('components/Modal.tsx');
+    // The keep-focus check runs before the iPhone shell focus.
+    expect(m.indexOf('if (root.contains(document.activeElement)) return;')).toBeGreaterThan(-1);
+    expect(m.indexOf('if (root.contains(document.activeElement)) return;')).toBeLessThan(m.indexOf('const first = isIOSUI() ? null'));
+    expect(m).toMatch(/if \(e\.shiftKey && \(active === first \|\| active === root\)\) \{/);
+    expect(read('components/NewLimitationModal.tsx')).toMatch(/autoFocus=\{!editing && !isIOSUI\(\)\}/);
+    expect(read('components/RequestCoverageModal.tsx')).toMatch(/autoFocus=\{!defaults\?\.caseLabel && !isIOSUI\(\)\}/);
+  });
+  it('the Members menu entry needs admin.users, like the page', () => {
+    expect(read('components/shell/nav-config.ts')).toMatch(/\{ label: 'Members',\s+to: '\/app\/members', requiresFeature: 'admin\.users' \}/);
   });
 });
