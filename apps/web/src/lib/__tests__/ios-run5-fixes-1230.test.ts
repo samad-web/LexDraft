@@ -250,4 +250,34 @@ describe('iPhone walk 6 fixes (2026-12-30)', () => {
     expect(compactNumbers(5, 3)).toEqual([1, '…', 3]);
     expect(compactNumbers(0, 3)).toEqual([1, '…', 3]);
   });
+  it('walk 11: Add hearing does not pre-fill a date that is already a posted hearing', () => {
+    const v = read('views/CaseDetailView.tsx');
+    expect(v).toMatch(/const nextIsPosted = \(timeline\.data \?\? \[\]\)\.some\(/);
+    expect(v).toMatch(/defaultDate=\{c\.next && !nextIsPosted \? c\.next : undefined\}/);
+  });
+  it('walk 11: calculators fall back to the state of the firm\'s courts', async () => {
+    const { stateOfCourt, stateFromCourts } = await import('../court-state');
+    expect(stateOfCourt('Metropolitan Magistrate Court, Chennai')).toBe('Tamil Nadu');
+    expect(stateOfCourt('Madras High Court')).toBe('Tamil Nadu');
+    expect(stateOfCourt('Bombay High Court')).toBe('Maharashtra');
+    expect(stateOfCourt('High Court of Kerala at Ernakulam')).toBe('Kerala');
+    expect(stateOfCourt('City Civil Court, Bengaluru')).toBe('Karnataka');
+    expect(stateOfCourt('Saket District Court')).toBe('Delhi');
+    expect(stateOfCourt('Family Court')).toBeUndefined();
+    expect(stateOfCourt(null)).toBeUndefined();
+    expect(stateFromCourts(['Madras High Court', 'Bombay High Court', 'City Civil Court, Chennai', 'Family Court'])).toBe('Tamil Nadu');
+    expect(stateFromCourts(['Family Court'])).toBeUndefined();
+    const v = read('views/CalculatorsView.tsx');
+    expect(v).toMatch(/const cases = useCases\(undefined, \{ enabled: !profileState \}\);/);
+    expect(v).toMatch(/\?\? matchStateCode\(states, stateFromCourts\(\(cases\.data \?\? \[\]\)\.map\(\(c\) => c\.court\)\)\)/);
+  });
+  it('walk 11: sheet footer covers the real bottom inset; plain labels', () => {
+    expect(read('styles/globals.css')).toMatch(/bottom: calc\(-1 \* max\(28px, env\(safe-area-inset-bottom\)\)\);/);
+    expect(read('components/EditCaseModal.tsx')).toMatch(/<Field label="COURT">/);
+    expect(read('components/EditCaseModal.tsx')).not.toMatch(/COURT LEVEL|court level/);
+    const cd = read('views/ClientDetailView.tsx');
+    expect(cd).not.toMatch(/Linked by client name|Last contact: none yet/);
+    expect(cd).toMatch(/note=\{nextHearing \? 'Across their cases' : 'None posted yet'\}/);
+    expect(read('styles/ios-app.css')).toMatch(/html\.ios-app \.ct-cal-nav \.ct-cal-export \{ display: none; \}/);
+  });
 });

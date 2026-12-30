@@ -73,7 +73,7 @@ export function EditCaseModal({ open, onClose, c }: EditCaseModalProps) {
       onClose={onClose}
       eyebrow="Edit matter"
       title="Edit details"
-      description="Change the court level when the matter moves up (e.g. appeal to the High Court) or another advocate takes it over."
+      description="Change the court when the matter moves up (e.g. appeal to the High Court) or another advocate takes it over."
       onSubmit={handleSubmit}
       footer={
         <>
@@ -91,7 +91,7 @@ export function EditCaseModal({ open, onClose, c }: EditCaseModalProps) {
         <Field label="CLIENT">
           <input className="input" value={client} onChange={(e) => setClient(e.target.value)} />
         </Field>
-        <Field label="COURT LEVEL">
+        <Field label="COURT">
           <input
             className="input"
             value={court}

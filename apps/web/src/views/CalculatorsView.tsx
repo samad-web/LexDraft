@@ -9,6 +9,8 @@ import { resolveLetterhead } from '@/lib/letterhead-resolve';
 import { LetterheadPicker } from '@/components/letterhead/LetterheadPicker';
 import { useUrlTab } from '@/hooks/useUrlTab';
 import { useOnboardingProfile } from '@/hooks/useBilling';
+import { useCases } from '@/hooks/useCases';
+import { stateFromCourts } from '@/lib/court-state';
 import {
   useCalculatorStates,
   useCourtFee,
@@ -549,10 +551,15 @@ export function matchStateCode(states: Pick<StateRef, 'stateCode' | 'stateName'>
 }
 
 /** The state shown: the user's pick, else the profile's state (no first
- *  frame on Maharashtra when the profile is cached), else the first state. */
+ *  frame on Maharashtra when the profile is cached), else the state most of
+ *  the firm's matters are in (walk 11: no state on the profile, all matters
+ *  in Chennai, calculators on Maharashtra), else the first state. */
 function useStateChoice(states: StateRef[]): [string, (code: string) => void] {
   const profile = useOnboardingProfile();
-  const home = matchStateCode(states, profile.data?.state);
+  const profileState = profile.data?.state;
+  const cases = useCases(undefined, { enabled: !profileState });
+  const home = matchStateCode(states, profileState)
+    ?? matchStateCode(states, stateFromCourts((cases.data ?? []).map((c) => c.court)));
   const [picked, setPicked] = useState<string | null>(null);
   return [picked ?? home ?? states[0]?.stateCode ?? 'MH', setPicked];
 }

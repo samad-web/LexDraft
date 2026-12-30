@@ -188,12 +188,12 @@ export function ClientDetailView(): JSX.Element {
         </div>
         <div className="cm-kpis">
           <Fact label="Open matters" value={String(client.mattersOpen)} note="Live for this client" />
-          <Fact label="Total matters" value={String(matters.length)} note="Linked by client name" />
+          <Fact label="Total matters" value={String(matters.length)} note="All their cases" />
           <Fact label="Documents" value={String(clientDocs.length)} note="Across their cases" />
           <Fact
             label="Next hearing"
             value={nextHearing ? formatDay(nextHearing) : '—'}
-            note={client.lastContact ? `Last contact ${formatDay(client.lastContact)}` : 'Last contact: none yet'}
+            note={nextHearing ? 'Across their cases' : 'None posted yet'}
             text
           />
         </div>
