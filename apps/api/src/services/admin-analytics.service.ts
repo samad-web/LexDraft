@@ -364,7 +364,9 @@ async function loadRaw(sql: Sql, p: Period): Promise<OverviewRaw> {
     where s.started_at >= ${p.start} and s.started_at < ${p.end} ${sFilter('s')}
       and not exists (select 1 from web_sessions s2 join users u2 on u2.id = s2.user_id
                       where s2.vid = s.vid and (${internal('u2')} or u2.created_at < s.started_at - interval '1 minute'))
-      and not ${sessionReached(sql, 's', SIGNED_IN_PATH_RE)}`;
+      -- The browser / app device (vid), not just this session: a device that reached a signed-in or
+      -- staff screen in any session is an existing user or staff member, not a prospect (round 5b).
+      and not exists (select 1 from web_sessions s3 where s3.vid = s.vid and ${sessionReached(sql, 's3', SIGNED_IN_PATH_RE)})`;
   const platformA = f.platform ? sql`and a.platform = ${f.platform}` : sql``;
   // Active users: signed-in days (user_activity_days only started on 29 Dec 2026)
   // plus every India day someone used AI (ai_token_usage), so earlier days are not 0.

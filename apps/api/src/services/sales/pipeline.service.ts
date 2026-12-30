@@ -21,7 +21,7 @@ import { CALL_OUTCOMES, compareLeads, dueTodayIst, fillTemplate, isFollowUpDue, 
 import { CHANNEL_LABELS, channelOfCameFrom, sourceName } from '../../lib/traffic-channel';
 import { normalizePhone } from '../phone-otp.service';
 import { internalLead, internalLeadReason } from '../../lib/internal-accounts';
-import { demoContactTitle, isPersonContactStage, leadHasFreeAccount, leadNotContacted } from '../../lib/sales/person-contact';
+import { demoContactTitle, isPersonContactStage, leadHasFreeAccount, leadNotContacted, personContactActivity } from '../../lib/sales/person-contact';
 import { auditService } from '../audit.service';
 import { addActivity, findLead, leadCameFrom, leadCameFromJoins, sqlOrThrow, toCard, toLead, type LeadRow } from './leads.repo';
 import { storedCameFrom } from '../../lib/came-from';
@@ -76,6 +76,13 @@ export async function moveStage(m: MoveStage): Promise<SalesLead> {
       title: `Stage ${stageLabel(lead.stage)} → ${STAGES[m.to].label}`, body: lostReason,
     }, tx as never);
   });
+
+  // A person moving the lead back to New (e.g. undoing a mis-click): last contact is recomputed from
+  // the real contact rows, so an undone contact-stage move no longer counts (review round 5b).
+  if (m.actorId && m.to === 'NEW') {
+    await sql`update crm_leads l set last_contact_at = (select max(a.created_at) from crm_activities a
+      where a.lead_id = l.id and ${personContactActivity(sql, 'a')}) where l.id = ${lead.id}::uuid`;
+  }
 
   // Flows that end at this stage stop before anything new starts.
   await stopRunsForLead(lead.id, { stage: m.to, reason: `Lead moved to ${STAGES[m.to].label}` }).catch((err) =>

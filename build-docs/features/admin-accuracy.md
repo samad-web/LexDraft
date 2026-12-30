@@ -131,3 +131,7 @@ After a data-analyst review and a product/UX review. Each rule below is used eve
 - **L. India calendar days** for: Not paid yet (90), lead response time (90), payment problems (30), AI use (30): the window starts at 00:00 India time N-1 days ago (`istLastDays`). The Firms page `?days=` uses the same.
 - **M. Payment not reflected** (urgent to-do, Billing `?focus=payment_not_reflected`): a real firm whose latest real payment (plan payment event or real GST invoice, last 35 India days) is not counted as paying now: not in `PAID_NOW`, not suspended, the plan did not simply run out after the payment, and no later cancelled / expired event.
 - **N. Smaller**: "never paid" split by how far they got (never picked a plan / picked a plan, no payment page / left at the payment page); "Demo booking(s)" used for the demo form everywhere (with a note on leads vs bookings); "signed in or used AI today"; an overdue sales task reads "Late since …"; Templates dates use the normal admin date format; a free account's 1,00,000 credits read "Unlimited (fair use)"; on phones the Billing internal note no longer starts a line with a dot.
+
+### Review round 5b (after independent audit round 2)
+- A contact-stage move that a person undoes within 10 minutes (moved back to New) is a mis-click, not contact. A person moving a lead back to New recomputes last contact from the real contact rows.
+- Visitors, page views and channel visitors leave out the whole device (vid) if it reached a signed-in or staff screen in any session, not just that session.

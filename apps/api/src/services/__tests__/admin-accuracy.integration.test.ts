@@ -690,6 +690,21 @@ describe('review round 5', () => {
     expect(await notContacted([viaDemo2])).toEqual([true]);
   });
 
+  it('A (5b): a contact-stage move undone within minutes (back to New) is a mis-click, not contact', async () => {
+    const misclick = await lead();
+    await moveStage({ leadId: misclick, to: 'QUALIFIED', actorId: admin.id });
+    await moveStage({ leadId: misclick, to: 'NEW', actorId: admin.id });
+    expect(await notContacted([misclick])).toEqual([true]);
+    const [m] = await sql()<{ c: Date | null }[]>`select last_contact_at as c from crm_leads where id = ${misclick}::uuid`;
+    expect(m!.c).toBeNull();
+    // A real call before the mis-click still counts after it.
+    const called = await lead();
+    await logContact(called, 'Spoke to them', admin.id, { outcome: 'spoke' });
+    await moveStage({ leadId: called, to: 'QUALIFIED', actorId: admin.id });
+    await moveStage({ leadId: called, to: 'NEW', actorId: admin.id });
+    expect(await notContacted([called])).toEqual([false]);
+  });
+
   it('J: a demo status change by a person is audited demo.status with the status before, and names resolve', async () => {
     const d = await demo({ scheduledAt: at(50) });
     await demoRequestsService.setStatus(d, 'contacted', admin);
@@ -773,10 +788,18 @@ describe('review round 5', () => {
     await sess('/pricing', ['/pricing', '/']);
     await sess('/', ['/', '/app/dashboard']); // went on into the app: an existing user
     await sess('/admin', ['/admin']); // staff
+    // 5b: the same device (vid) launched the app at "/" in one session and reached /app in another.
+    const dev = `r5v-${uniq()}`;
+    for (const [landing, views] of [['/', ['/']], ['/app/dashboard', ['/app/dashboard']]] as const) {
+      const sid = `r5s-${uniq()}`;
+      await sql()`insert into web_sessions (sid, vid, channel, source, landing_path, platform, page_views)
+        values (${sid}, ${dev}, 'app', 'app', ${landing}, 'ios', ${views.length})`;
+      for (const v of views) await sql()`insert into web_events (sid, vid, type, path) values (${sid}, ${dev}, 'page_view', ${v})`;
+    }
     const after = await read();
     expect(after.kpis.visitors.value - before.kpis.visitors.value).toBe(1);
     expect(after.kpis.pageViews.value - before.kpis.pageViews.value).toBe(2);
-    expect(after.appUse!.sessions - before.appUse!.sessions).toBe(1);
+    expect(after.appUse!.sessions - before.appUse!.sessions).toBe(2); // the /app session + the device's /app/dashboard session
     expect(after.appUse!.staffSessions - before.appUse!.staffSessions).toBe(1);
     // G: today's WAU / MAU windows start before activity tracking (29 Dec 2026) until late January.
     expect(after.activityPartial).toBeDefined();

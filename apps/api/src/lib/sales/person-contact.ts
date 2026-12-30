@@ -43,6 +43,9 @@ export const isPersonContactStage = (s: string): boolean => (PERSON_CONTACT_STAG
 /** Timeline title endings of a move into a contact stage: moveStage writes "Stage New → Contacted". */
 export const CONTACT_STAGE_TITLE_PATTERNS = PERSON_CONTACT_STAGES.map((k) => `Stage % → ${STAGES[k].label}`);
 
+/** A move back to New: "Stage Contacted → New". */
+export const UNDO_TITLE_PATTERN = `Stage % → ${STAGES.NEW.label}`;
+
 /** Linked demo request statuses a person sets that mean they reached the lead, and the timeline
  *  title written for each (pipeline.service syncDemoStatus). */
 export const DEMO_CONTACT_STATUS_LABELS: Record<string, string> = { contacted: 'Contacted', demoed: 'Demo done', won: 'Won' };
@@ -55,7 +58,11 @@ export function personContactActivity(sql: Sql, alias = 'a'): Frag {
   const a = sql(alias);
   return sql`((${a}.type = 'CALL' and ${a}.title <> all(${NO_CONTACT_CALL_TITLES}::text[]))
     or (${a}.type = 'MESSAGE' and (${a}.user_id is not null or ${a}.title like 'WhatsApp sent from a phone%'))
-    or (${a}.type = 'STAGE_CHANGE' and ${a}.user_id is not null and ${a}.title like any(${CONTACT_STAGE_TITLE_PATTERNS}::text[]))
+    or (${a}.type = 'STAGE_CHANGE' and ${a}.user_id is not null and ${a}.title like any(${CONTACT_STAGE_TITLE_PATTERNS}::text[])
+        -- A move undone within 10 minutes (moved back to New) was a mis-click, not contact.
+        and not exists (select 1 from crm_activities und where und.lead_id = ${a}.lead_id and und.type = 'STAGE_CHANGE'
+                        and und.created_at > ${a}.created_at and und.created_at <= ${a}.created_at + interval '10 minutes'
+                        and und.title like ${UNDO_TITLE_PATTERN}))
     or (${a}.type = 'SYSTEM' and ${a}.user_id is not null and ${a}.title = any(${DEMO_CONTACT_TITLES}::text[])))`;
 }
 
