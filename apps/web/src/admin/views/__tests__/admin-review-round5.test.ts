@@ -102,7 +102,7 @@ describe('N: smaller wording', () => {
     expect(notPaidBreakdown(u as never)).toBe('12 never paid (8 never picked a plan, 4 left at the payment page) · 2 payment failed');
   });
   it('app use is shown apart from visitors', () => {
-    expect(appUseText({ sessions: 42, staffSessions: 6 })).toBe('App use (signed-in screens): 42 sessions · 6 on staff screens · not counted as visitors');
-    expect(appUseText({ sessions: 1, staffSessions: 0 })).toBe('App use (signed-in screens): 1 session · not counted as visitors');
+    expect(appUseText({ sessions: 42, staffSessions: 6 })).toBe('App use (signed-in screens): 42 sessions · 6 on staff screens · not counted as visitors · iPhone app sessions can include DifAi staff (not linked to an account yet)');
+    expect(appUseText({ sessions: 1, staffSessions: 0 })).toBe('App use (signed-in screens): 1 session · not counted as visitors · iPhone app sessions can include DifAi staff (not linked to an account yet)');
   });
 });
