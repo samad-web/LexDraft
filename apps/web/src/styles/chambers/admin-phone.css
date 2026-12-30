@@ -111,8 +111,13 @@
      Users cards, template previews, and the to-do cards' Open / See all. */
   [data-ui='chambers'] td a,
   [data-ui='chambers'] .lead-drawer a[href^='tel:'],
-  [data-ui='chambers'] .acc-cell-title,
-  [data-ui='chambers'] .acc-todo-all {
+  [data-ui='chambers'] .acc-todo-all,
+  [data-ui='chambers'] .acc-focus-link {
     display: inline-flex; align-items: center; min-height: 40px;
   }
+  /* Buttons keep their own display (full-width preview; name cut with "…"); only taller. */
+  [data-ui='chambers'] .acc-users-namebtn { min-height: 40px; max-width: 100%; }
+  [data-ui='chambers'] .tpl-preview { min-height: 40px; align-items: center; }
+  /* A name link above its email / phone line stays on its own line (block level). */
+  [data-ui='chambers'] a.acc-cell-title { display: flex; align-items: center; min-height: 40px; }
 }

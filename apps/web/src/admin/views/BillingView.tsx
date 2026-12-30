@@ -141,7 +141,7 @@ function FocusList({ focus, onClose }: { focus: FocusView; onClose: () => void }
         <ul className="col" style={{ listStyle: 'none', margin: 0, padding: 0, gap: 6 }}>
           {b.items.map((it) => (
             <li key={it.id} className="row" style={{ gap: 8, justifyContent: 'space-between', flexWrap: 'wrap', borderTop: '1px solid var(--border-subtle)', paddingTop: 6 }}>
-              <Link to={it.to}>{it.title}</Link>
+              <Link to={it.to} className="acc-focus-link">{it.title}</Link>
               <span className="muted body-sm">{itemMeta(it)}</span>
             </li>
           ))}
