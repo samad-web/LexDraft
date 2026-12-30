@@ -48,21 +48,26 @@ export function CreditMeter({ compact = false }: { compact?: boolean }) {
   }
   const usedPct = data.allowance > 0 ? Math.min(100, Math.round((data.usedThisCycle / data.allowance) * 100)) : 100;
   const label = creditMeterLabel(data, compact);
+  // Share of all this cycle's credits (plan + extra) still left.
+  const leftPct = total > 0 ? Math.max(0, Math.min(100, Math.round((data.balance / total) * 100))) : 0;
   return (
     <div className={`cm-meter${compact ? ' cm-meter--compact' : ''}`}>
       <div className="cm-meter-row">
         <span>{label}</span>
       </div>
+      {/* The bar shows what is LEFT of this month's credits, like the label
+          that leads with "N credits left" (a nearly empty "used" bar read as
+          nearly out, walk 10). */}
       <div
         className="cm-meter-track"
         role="progressbar"
-        aria-label="AI credits used this month"
+        aria-label="AI credits left"
         aria-valuemin={0}
-        aria-valuemax={data.allowance}
-        aria-valuenow={data.usedThisCycle}
+        aria-valuemax={total}
+        aria-valuenow={Math.max(0, Math.min(total, data.balance))}
         aria-valuetext={label}
       >
-        <span className="cm-meter-fill" style={{ width: `${usedPct}%` }} />
+        <span className="cm-meter-fill" style={{ width: `${leftPct}%` }} />
       </div>
       {!compact && usedPct >= 80 && (
         <p className="cm-meter-note" role="status">
