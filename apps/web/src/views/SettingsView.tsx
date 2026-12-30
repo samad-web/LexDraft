@@ -662,7 +662,7 @@ function SecurityPanel() {
               <span className="fm-status-mark is-off" aria-hidden><Icon name="shield" size={16} /></span>
               <div>
                 <div className="fm-status-title">Not set up</div>
-                <div className="fm-status-sub">Signing in with only your password or {otherSignIns()} account</div>
+                <div className="fm-status-sub">You sign in with just your password or your {otherSignIns()} account.</div>
               </div>
             </div>
             {status.data.required && (
@@ -808,7 +808,7 @@ function PrivacyPanel() {
             }}
           >
             <Icon name="download" size={14} />
-            {exportMutation.isPending ? 'Preparing export…' : 'Download my data (.json)'}
+            {exportMutation.isPending ? 'Preparing export…' : 'Download my data'}
           </button>
         </div>
       </SettingsRow>

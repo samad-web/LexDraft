@@ -614,6 +614,19 @@ html.ios-app .cs-docs-head { align-items: center; row-gap: 10px; }
 html.ios-app .cs-docs-head .cs-card-titles { flex-basis: 100%; }
 html.ios-app .cs-docs-head .cs-count { margin-right: auto; }
 
+/* Walk 8: Diary assistant mic button narrower so the field has room;
+   analytics stage labels ("Written statement") and the Draft credits line
+   no longer cut off. */
+html.ios-app .ct-assist-form .btn-ghost.btn-sm { padding: 0 8px; min-width: 36px; }
+html.ios-app .fm-stage { grid-template-columns: 132px minmax(0, 1fr) 32px; gap: 10px; }
+html.ios-app .dc-footer .cm-meter--compact { flex-basis: 100%; }
+html.ios-app .dc-footer .cm-meter--compact .cm-meter-row span { white-space: normal; }
+/* Case Documents on small phones: the count gets its own row, so Upload and
+   Handwritten page sit together on one line instead of wrapping apart. */
+@media (max-width: 400px) {
+  html.ios-app .cs-docs-head .cs-count { flex-basis: 100%; margin-right: 0; }
+}
+
 /* Hearing rows with "Mark adjourned" (walk 7, small phones): the button goes
    under the details instead of squeezing them into a narrow column. 48px =
    the 36px iPhone date block (ios-screens.css) + the 12px gap (case.css). */

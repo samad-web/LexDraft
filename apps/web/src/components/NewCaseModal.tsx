@@ -357,7 +357,7 @@ export function NewCaseModal({ open, onClose, defaultType, prefill }: NewCaseMod
             className="input"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            placeholder="e.g. PQR Traders v. LMN Agencies"
+            placeholder="e.g. ABC Traders v. XYZ"
             autoFocus={!isIOSUI()}
           />
         </Field>
@@ -376,7 +376,7 @@ export function NewCaseModal({ open, onClose, defaultType, prefill }: NewCaseMod
               className="input"
               value={court}
               onChange={(e) => setCourt(e.target.value)}
-              placeholder="e.g. District Court, Chennai / High Court of Madras"
+              placeholder="e.g. High Court of Madras"
             />
           </Field>
           <Field
@@ -387,7 +387,7 @@ export function NewCaseModal({ open, onClose, defaultType, prefill }: NewCaseMod
               : cnrValid && cnrLookup.queued ? 'eCourts is busy; fetching in the background, details fill in shortly'
               : cnrValid && cnrLookup.isError && cnrLookup.isNotFound ? 'No eCourts record yet. Save anyway; DifAi keeps checking at 9 AM and 7 PM'
               : cnrValid && cnrLookup.isError ? 'eCourts is not responding. Save anyway; it will connect automatically when eCourts is back'
-              : 'Optional: enter a 16-char CNR to auto-fetch from eCourts'
+              : 'Optional: with the 16-character CNR, the details come from eCourts'
             }
           >
             <div style={{ position: 'relative', width: '100%' }}>
