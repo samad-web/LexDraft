@@ -503,6 +503,9 @@ html.ios-app .main:has(> .ios-navbar) > :not(.ios-navbar):not(.content) {
   border: 0 !important;
   border-radius: 14px !important;
   background: var(--ios-cell) !important;
+  /* The offline / update strips set inverse text for a dark strip: on the
+     light card it was invisible (walk 10). */
+  color: var(--text-primary) !important;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
   padding-left: 14px !important;
   padding-right: 14px !important;
@@ -619,6 +622,10 @@ html.ios-app .cs-docs-head .cs-count { margin-right: auto; }
    no longer cut off. */
 html.ios-app .ct-assist-form .btn-ghost.btn-sm { padding: 0 8px; min-width: 36px; }
 html.ios-app .tour-card:focus { outline: none; }
+/* Small phones: the Diary assistant field gets the room of the icon tile. */
+@media (max-width: 400px) {
+  html.ios-app .ct-assist-form .ct-icon-tile { display: none; }
+}
 html.ios-app .fm-stage { grid-template-columns: 132px minmax(0, 1fr) 32px; gap: 10px; }
 html.ios-app .dc-footer .cm-meter--compact { flex-basis: 100%; }
 html.ios-app .dc-footer .cm-meter--compact .cm-meter-row span { white-space: normal; }

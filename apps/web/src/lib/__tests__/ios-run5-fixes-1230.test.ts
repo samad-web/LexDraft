@@ -199,4 +199,9 @@ describe('iPhone walk 6 fixes (2026-12-30)', () => {
     expect(read('components/NewCaseModal.tsx')).toMatch(/const \[next, setNext\] = useState<string>\(''\);/);
     expect(read('views/BillingView.tsx')).not.toMatch(/\?\? 'Plan & billing'/);
   });
+  it('walk 10: banner cards use readable text; Diary field has room on small phones', () => {
+    const css = read('styles/ios-app.css');
+    expect(css).toMatch(/background: var\(--ios-cell\) !important;[\s\S]{0,200}color: var\(--text-primary\) !important;/);
+    expect(css).toMatch(/@media \(max-width: 400px\) \{\s*html\.ios-app \.ct-assist-form \.ct-icon-tile \{ display: none; \}/);
+  });
 });
