@@ -139,12 +139,18 @@ function send(body: object): void {
   sendBeacon(url, json);
 }
 
+/** Link tokens never go into page-view records (co-counsel handover, member
+ *  invite, e-sign): the page name is kept, the token is replaced. */
+export function scrubPath(path: string): string {
+  return path.replace(/^\/(co-counsel\/accept|invite|sign)\/[^/?#]+/, '/$1/:token');
+}
+
 function sendEvent(type: EventType, path: string): void {
   if (isAdminPath(path)) return;
   const vid = visitorId();
   const s = vid ? session() : null;
   if (!vid || !s) return;
-  send({ vid, sid: s.sid, type, path: path.slice(0, 300), platform: platform(), w: width(), ...(s.fresh ? landingSource() : {}) });
+  send({ vid, sid: s.sid, type, path: scrubPath(path).slice(0, 300), platform: platform(), w: width(), ...(s.fresh ? landingSource() : {}) });
 }
 
 /** One page view (the route hook calls it on every route change). */

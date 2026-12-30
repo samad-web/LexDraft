@@ -236,8 +236,8 @@ async function loadConversation(conversationId: string): Promise<ConversationRow
  *  only messages from their grant date on (co-counsel-lockdown.md). */
 async function matterAccess(conv: ConversationRow, userId: string): Promise<{ member: boolean; since: Date | null }> {
   const sql = requireSql();
-  const [row] = await sql<Array<{ guest: boolean; since: Date | null }>>`
-    select (u.firm_id is distinct from c.firm_id) as guest, g.created_at as since
+  const [row] = await sql<Array<{ guest: boolean; since: Date | null; deleted: boolean }>>`
+    select (u.firm_id is distinct from c.firm_id) as guest, g.created_at as since, (c.deleted_at is not null) as deleted
     from case_assignments ca
     join users u on u.id = ca.user_id
     join cases c on c.id = ca.case_id
@@ -248,7 +248,8 @@ async function matterAccess(conv: ConversationRow, userId: string): Promise<{ me
   `;
   if (!row) return { member: false, since: null };
   if (!row.guest) return { member: true, since: null };
-  return row.since ? { member: true, since: row.since } : { member: false, since: null };
+  // A deleted matter is gone for the guest at once, not after the 30-day purge.
+  return row.since && !row.deleted ? { member: true, since: row.since } : { member: false, since: null };
 }
 
 /** The viewer's membership role, or null when they can't see the conversation. */
@@ -278,7 +279,14 @@ async function memberIds(conv: ConversationRow): Promise<string[]> {
   const sql = requireSql();
   const rows = conv.kind === 'matter'
     ? await sql<Array<{ user_id: string }>>`
-        select user_id from case_assignments where case_id = ${conv.case_id}::uuid
+        select ca.user_id from case_assignments ca
+        join users u on u.id = ca.user_id
+        join cases c on c.id = ca.case_id
+        where ca.case_id = ${conv.case_id}::uuid
+          and (u.firm_id = c.firm_id
+            or (c.deleted_at is null and exists (
+              select 1 from case_guest_grants g
+              where g.case_id = ca.case_id and g.guest_user_id = ca.user_id and g.status = 'active')))
       `
     : await sql<Array<{ user_id: string }>>`
         select user_id from conversation_members
@@ -334,7 +342,10 @@ async function summaries(viewer: Viewer, conversationId?: string): Promise<Summa
       left join case_guest_grants g
         on g.case_id = c.case_id and g.guest_user_id = ${viewer.id}::uuid and g.status = 'active'
       left join conversation_members cm on cm.conversation_id = c.id and cm.user_id = ${viewer.id}::uuid
-      where c.kind = 'matter' and (c.firm_id = vu.firm_id or g.id is not null) ${only} ${matterHasMessages}
+      where c.kind = 'matter'
+        and (c.firm_id = vu.firm_id
+          or (g.id is not null and exists (select 1 from cases dc where dc.id = c.case_id and dc.deleted_at is null)))
+        ${only} ${matterHasMessages}
     )
     select c.id, c.kind, c.case_id, c.title, c.last_message_at, mine.muted, mine.my_role,
            cs.title as case_title,
