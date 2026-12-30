@@ -332,7 +332,7 @@ export const legalPackEmailService = {
       where f.status = 'active' and not coalesce(f.is_demo, false)
         and (
           (${sql.unsafe(PAID_NOW)})
-          or (coalesce(f.complimentary, false) and f.plan_status = 'active' and f.renews_at > now())
+          or (coalesce(f.complimentary, false) and f.plan_status = 'active' and (f.renews_at is null or f.renews_at > now())) -- a free account with no end date counts too
         )
         and not o.is_superadmin
         and lower(o.email) <> all(${testEmails}::text[])
