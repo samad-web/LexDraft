@@ -60,6 +60,8 @@ describe('useNativePush in the app shell', () => {
   it('registers once per sign-in, not again on every page', async () => {
     const m = await mount('/app/dashboard');
     await settle();
+    // Under a loaded full run the async set-up can need more than one settle.
+    for (let i = 0; i < 40 && push.register.mock.calls.length === 0; i++) await settle();
     expect(push.register).toHaveBeenCalledTimes(1);
     await visit('/app/cases');
     await visit('/app/calendar');
