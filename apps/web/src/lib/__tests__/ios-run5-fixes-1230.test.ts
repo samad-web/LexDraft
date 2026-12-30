@@ -220,7 +220,8 @@ describe('iPhone walk 6 fixes (2026-12-30)', () => {
   it('walk 10: iPhone pager shows Prev, the current page and Next on one line', () => {
     expect(read('components/Pagination.tsx')).not.toMatch(/className="pagination"/);
     expect(read('styles/ios-screens.css')).toMatch(/html\.ios-app nav\[aria-label="Pagination"\] \.btn \{ min-width: 44px; \}/);
-    expect(read('styles/ios-screens.css')).toMatch(/@media \(max-width: 430px\) \{\s*html\.ios-app \.pagination-pages > button\[aria-label\^="Page "\]:not\(\[aria-current="page"\]\):not\(:nth-child\(2\)\):not\(:nth-last-child\(2\)\) \{ display: none; \}/);
+    expect(read('styles/ios-screens.css')).not.toMatch(/pagination-pages > button\[aria-label/);
+    expect(read('components/Pagination.tsx')).toMatch(/const narrow = useMediaQuery\('\(max-width: 430px\)'\) && isIOSUI\(\);/);
   });
   it('validation: credits bar has a valid range when the allowance is 0 or a value is not a number', () => {
     const v = read('components/DraftMeter.tsx');
@@ -234,5 +235,17 @@ describe('iPhone walk 6 fixes (2026-12-30)', () => {
   });
   it('walk 10: Cases section count keeps its space after the dot', () => {
     expect(read('styles/ios-screens.css')).toMatch(/html\.ios-app \.cs-section-count::before \{ content: '·\\00a0'; \}/);
+  });
+  it('validation: compact iPhone pager marks every skipped run with …', async () => {
+    const { compactNumbers } = await import('../../components/Pagination');
+    expect(compactNumbers(1, 1)).toEqual([1]);
+    expect(compactNumbers(1, 2)).toEqual([1, 2]);
+    expect(compactNumbers(2, 2)).toEqual([1, 2]);
+    expect(compactNumbers(1, 3)).toEqual([1, '…', 3]);
+    expect(compactNumbers(2, 3)).toEqual([1, 2, 3]);
+    expect(compactNumbers(4, 7)).toEqual([1, '…', 4, '…', 7]);
+    expect(compactNumbers(2, 9)).toEqual([1, 2, '…', 9]);
+    expect(compactNumbers(8, 9)).toEqual([1, '…', 8, 9]);
+    expect(compactNumbers(9, 9)).toEqual([1, '…', 9]);
   });
 });

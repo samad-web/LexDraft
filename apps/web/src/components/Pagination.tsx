@@ -1,4 +1,6 @@
 import { useMemo } from 'react';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
+import { isIOSUI } from '@/lib/ios-ui';
 
 interface PaginationProps {
   page: number;
@@ -25,7 +27,13 @@ export function Pagination(props: PaginationProps) {
   const { page, totalPages, total, pageSize, onChange } = props;
   const hideOnSinglePage = props.hideOnSinglePage ?? true;
 
-  const numbers = useMemo(() => collapseNumbers(page, totalPages), [page, totalPages]);
+  // iPhone portrait: 1 … 5 … 9. The full row wrapped "Next" onto a line of
+  // its own at 375 (walk 10, Sanhita); every hidden run keeps its "…".
+  const narrow = useMediaQuery('(max-width: 430px)') && isIOSUI();
+  const numbers = useMemo(
+    () => (narrow ? compactNumbers(page, totalPages) : collapseNumbers(page, totalPages)),
+    [narrow, page, totalPages],
+  );
 
   if (hideOnSinglePage && totalPages <= 1) return null;
 
@@ -94,7 +102,7 @@ export function Pagination(props: PaginationProps) {
  * Produce a compact list of page numbers with `…` gaps. Always includes the
  * first and last page; shows the two pages either side of the current.
  */
-function collapseNumbers(current: number, total: number): Array<number | '…'> {
+export function collapseNumbers(current: number, total: number): Array<number | '…'> {
   if (total <= 7) {
     return Array.from({ length: total }, (_, i) => i + 1);
   }
@@ -104,6 +112,17 @@ function collapseNumbers(current: number, total: number): Array<number | '…'> 
   if (left > 2) out.push('…');
   for (let n = left; n <= right; n += 1) out.push(n);
   if (right < total - 1) out.push('…');
+  out.push(total);
+  return out;
+}
+
+/** First, current and last page, with "…" wherever pages are skipped. */
+export function compactNumbers(current: number, total: number): Array<number | '…'> {
+  if (total <= 1) return [1];
+  const out: Array<number | '…'> = [1];
+  if (current > 2) out.push('…');
+  if (current !== 1 && current !== total) out.push(current);
+  if (current < total - 1) out.push('…');
   out.push(total);
   return out;
 }

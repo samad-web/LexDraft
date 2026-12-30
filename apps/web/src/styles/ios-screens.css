@@ -714,12 +714,9 @@ html.ios-app .ios-list-link:active { background: var(--ios-cell-press); opacity:
 
 /* Pager */
 html.ios-app nav[aria-label="Pagination"] .btn { min-width: 44px; }
-/* iPhone portrait: Prev, first, current, last, Next (1 … 5 … 9). The full
-   number row (1 … 3 4 5 6 7 … 9) wrapped "Next" onto a line of its own
-   (walk 10, Sanhita at 375). First and last are the children right after
-   Prev and right before Next. */
+/* iPhone portrait: Pagination renders 1 … 5 … 9 itself (compactNumbers);
+   narrow gaps so Prev 1 … 5 … 9 Next fits 375. */
 @media (max-width: 430px) {
-  html.ios-app .pagination-pages > button[aria-label^="Page "]:not([aria-current="page"]):not(:nth-child(2)):not(:nth-last-child(2)) { display: none; }
   html.ios-app .pagination-pages > span { padding: 0 2px !important; }
 }
 
