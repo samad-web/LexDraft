@@ -70,6 +70,21 @@ export const PUSH_PRE_ASK = {
   confirmLabel: 'Continue',
   cancelLabel: 'Not now',
 };
+/** "Not now" is remembered per user on this phone, so the question doesn't
+ *  come back on every launch; Settings can still turn reminders on. */
+export const PRE_ASK_SNOOZE_MS = 14 * 24 * 60 * 60 * 1000;
+const snoozeKey = (userId: string) => `difai.pushPreAsk.snoozed.${userId}`;
+export function preAskSnoozed(userId: string, now = Date.now()): boolean {
+  try {
+    const at = Number(localStorage.getItem(snoozeKey(userId)) ?? 0);
+    return at > 0 && now - at < PRE_ASK_SNOOZE_MS;
+  } catch { return false; }
+}
+function snoozePreAsk(userId: string): void {
+  try { localStorage.setItem(snoozeKey(userId), String(Date.now())); } catch { /* private mode: ask again later */ }
+}
+/** Another dialog (a confirm, a sheet) is open: don't stack the question on it. */
+const dialogOpen = () => typeof document !== 'undefined' && !!document.querySelector('[role="dialog"], [role="alertdialog"]');
 export function shouldAskOnPage(firstAppPath: string | null, pathname: string): boolean {
   return firstAppPath !== null && pathname.startsWith('/app/') && pathname !== firstAppPath;
 }
@@ -122,6 +137,7 @@ export function useNativePush(userId: string | undefined): void {
           await PushNotifications.register();
         } else if (perm.receive !== 'denied') {
           if (platform === 'ios') {
+            if (preAskSnoozed(userId)) return;
             const here = path.current.startsWith('/app/') ? path.current : null;
             ask.current = { armed: true, asked: false, firstAppPath: here };
             setArmed(true);
@@ -152,16 +168,18 @@ export function useNativePush(userId: string | undefined): void {
     const t = setTimeout(() => {
       fired = true;
       if (ask.current !== a || !a.armed) return;
+      if (dialogOpen()) { a.asked = false; return; } // busy: ask on a later page
       void (async () => {
         const yes = await confirmRef.current(PUSH_PRE_ASK);
-        if (yes && ask.current === a && a.armed) await enableNativePush();
+        if (!yes) { if (userId) snoozePreAsk(userId); return; }
+        if (ask.current === a && a.armed) await enableNativePush();
       })().catch(() => undefined);
     }, IOS_ASK_DELAY_MS);
     return () => {
       clearTimeout(t);
       if (!fired) a.asked = false; // left the page at once: ask on the next one
     };
-  }, [armed, pathname]);
+  }, [armed, pathname, userId]);
 }
 
 export interface PushTestResult {

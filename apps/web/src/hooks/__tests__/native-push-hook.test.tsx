@@ -94,6 +94,35 @@ describe('useNativePush in the app shell', () => {
     await m.unmount();
   });
 
+  it('iPhone: "Not now" is remembered for 14 days on this phone (no ask on every launch)', async () => {
+    const mem = new Map<string, string>();
+    vi.stubGlobal('localStorage', { getItem: (k: string) => mem.get(k) ?? null, setItem: (k: string, v: string) => { mem.set(k, v); } });
+    try {
+      env.receive = 'prompt';
+      preAsk.answer = false;
+      let m = await mount('/app/dashboard');
+      await settle();
+      await visit('/app/cases');
+      await act(async () => { await new Promise((r) => setTimeout(r, 1_700)); });
+      await settle();
+      await m.unmount();
+      expect(preAsk.fn).toHaveBeenCalledTimes(1);
+      const { preAskSnoozed, PRE_ASK_SNOOZE_MS } = await import('../useNativePush');
+      expect(preAskSnoozed('user-1')).toBe(true);
+      expect(preAskSnoozed('user-1', Date.now() + PRE_ASK_SNOOZE_MS + 1)).toBe(false);
+      // Next launch: no question.
+      m = await mount('/app/dashboard');
+      await settle();
+      await visit('/app/cases');
+      await act(async () => { await new Promise((r) => setTimeout(r, 1_700)); });
+      await settle();
+      expect(preAsk.fn).toHaveBeenCalledTimes(1);
+      await m.unmount();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it('signed out while setting up: the listeners it added are removed', async () => {
     let open!: () => void;
     const gate = new Promise<void>((r) => { open = r; });
