@@ -590,6 +590,8 @@ html.ios-app .auth-ios-back {
    doesn't list the payments policy (App Store 3.1.1); the Terms still cover
    it. CSS, not LegalView, so the legal text and its PDF hash stay as they are. */
 html.ios-app .legal-page footer a[href="/refund-policy"] { display: none; }
+/* Footer links: tight rows (the 44pt touch rows plus a 16px gap left big holes, walk 10). */
+html.ios-app .legal-page footer { row-gap: 0 !important; }
 
 /* New matter ("Open a case file") is its own dialog (.cs-dialog, not
    .modal-shell), so it missed the sheet rules above and sat centred: with the
