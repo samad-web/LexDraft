@@ -165,6 +165,10 @@ describe('iPhone walk 6 fixes (2026-12-30)', () => {
     expect(modal).toMatch(/const useIsoLayoutEffect = typeof window === 'undefined' \? useEffect : useLayoutEffect;/);
     const settings = read('views/SettingsView.tsx');
     expect(settings).not.toMatch(/Cancel deletion|useCancelDeletion/);
+    const banner = read('components/DeletionScheduledBanner.tsx');
+    expect(banner).not.toMatch(/Cancel deletion|useCancelDeletion|You can cancel/);
+    expect(banner).toMatch(/To cancel, write\s+to \{OPERATOR\.email\} before then\./);
+    expect(read('styles/ios-app.css')).toMatch(/> \.cs-line-end \{ margin-left: 52px; \}/);
     const api = (p: string) => readFileSync(resolve(__dirname, '../../../../api/src', p), 'utf8');
     expect(api('services/dpdp.service.ts')).toMatch(/await tx`delete from push_subscriptions where user_id = \$\{userId\}::uuid`;/);
     expect(api('services/auth.service.ts')).toMatch(/code: 'account_deleted'/);
