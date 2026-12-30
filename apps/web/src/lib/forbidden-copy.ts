@@ -2,7 +2,8 @@
 // are for logs, not people. Shown as-is on a page opened from an old link or
 // a typed URL, they read like a crash (iPhone check 2026-12-30).
 
-export const NO_ACCESS_COPY = 'You do not have access to this. Ask your firm admin if you need it.';
+// Plan or role: "ask your firm admin" read oddly to the firm admin (walk 5).
+export const NO_ACCESS_COPY = 'This isn\'t included in your plan or role.';
 
 /** A readable message for a 403 whose text is the server's bare refusal; null keeps the server's own words. */
 export function forbiddenCopy(status: number | undefined, message: string | null | undefined): string | null {

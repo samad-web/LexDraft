@@ -151,4 +151,16 @@ html.ios-app .auth-page .auth-submit {
   box-shadow: none;
   opacity: 1;
 }
-html.ios-app .auth-page .auth-submit:disabled { opacity: 0.45; }
+/* Disabled: a grey fill with dim text, never dimmed twice. In dark the
+   app-wide disabled fill plus this button's own 45% left only a faint
+   outline (walk 5: "Sign in" / "Send code" nearly invisible). */
+html.ios-app .auth-page .auth-submit:disabled {
+  opacity: 1;
+  background: rgba(118, 118, 128, 0.2);
+  border-color: transparent;
+  color: rgba(60, 60, 67, 0.45);
+}
+html.ios-app[data-theme='dark'] .auth-page .auth-submit:disabled {
+  background: rgba(118, 118, 128, 0.36);
+  color: rgba(235, 235, 245, 0.45);
+}

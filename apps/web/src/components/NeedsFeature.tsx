@@ -1,0 +1,32 @@
+import type { ReactNode } from 'react';
+import { Link } from 'react-router-dom';
+import { EmptyState } from '@lexdraft/ui';
+import { useMeFeatures } from '@/hooks/useFirmAdmin';
+import { PageHeader } from './PageHeader';
+import { isIOSUI } from '@/lib/ios-ui';
+
+/**
+ * A page only some accounts can use (plan or role), opened by a link, a
+ * notification or a typed address while the menu hides it. Without the
+ * feature the page would load and then show the server's 403 as an error
+ * ("Couldn't load… Check your connection", iPhone walk 5), so it says plainly
+ * that the page isn't part of this account instead. While the feature list is
+ * still loading, or could not be loaded, the page renders as before.
+ * Says nothing about buying a plan: no purchase prompts in the iPhone app
+ * (App Store 3.1.1).
+ */
+export function NeedsFeature({ feature, title, children }: { feature: string; title: string; children: ReactNode }) {
+  const features = useMeFeatures().data?.features;
+  if (!features || features.includes(feature)) return <>{children}</>;
+  return (
+    <div className="col" style={{ gap: 16 }}>
+      <PageHeader title={title} />
+      <EmptyState
+        icon="shield"
+        title="Not part of your account"
+        description={`${title} isn't included in your plan or role.`}
+        action={<Link to="/app/dashboard" className="btn">{isIOSUI() ? 'Go to Home' : 'Back to Dashboard'}</Link>}
+      />
+    </div>
+  );
+}
