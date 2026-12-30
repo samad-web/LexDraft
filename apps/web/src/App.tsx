@@ -142,6 +142,7 @@ const AdminLiveView = lazy(() => import('@/admin/views/LiveView').then((m) => ({
 import { ImpersonationBanner } from '@/admin/ImpersonationBanner';
 import { ProductTour } from '@/components/tour/ProductTour';
 import { ComingSoon } from '@/components/ComingSoon';
+import { NeedsFeature } from '@/components/NeedsFeature';
 
 // Catch-all for any /app/* URL that doesn't match a known route. Shows the
 // unmatched path and a way back, instead of silently pretending the user
@@ -157,7 +158,7 @@ function NotFoundView() {
       description={<>There's no page at <code className="mono">{location.pathname}</code>.</>}
       action={
         <button type="button" className="btn btn-sm" onClick={() => navigate('/app/dashboard')}>
-          Back to Dashboard
+          {isIOSUI() ? 'Go to Home' : 'Back to Dashboard'}
         </button>
       }
     />
@@ -460,18 +461,19 @@ export function App() {
               <Route path="/app/stamp"      element={<Navigate to="/app/calculators?tab=stamp-duty" replace />} />
               <Route path="/app/archive"    element={<ArchiveView />} />
               <Route path="/app/physical-docs" element={<PhysicalDocsView />} />
-              <Route path="/app/firm"       element={<FirmDashboardView />} />
+              {/* Plan / role pages: a plain "not part of your account" when opened by a link without access. */}
+              <Route path="/app/firm"       element={<NeedsFeature feature="firm.dashboard.view" title="Firm Overview"><FirmDashboardView /></NeedsFeature>} />
               <Route path="/app/members"    element={<MembersView />} />
               <Route path="/app/manage"     element={<ManageView />} />
               <Route path="/app/team-chat"  element={<TeamChatView />} />
               <Route path="/app/analytics"  element={<AnalyticsView />} />
               <Route path="/app/sanhita"             element={<SanhitaView />} />
               <Route path="/app/calculators"         element={<CalculatorsView />} />
-              <Route path="/app/coverage"            element={<CoverageView />} />
+              <Route path="/app/coverage"            element={<NeedsFeature feature="coverage.requests" title="Coverage Board"><CoverageView /></NeedsFeature>} />
               <Route path="/app/co-counsel"          element={<GuestCasesListView />} />
               <Route path="/app/co-counsel/:caseId"  element={<GuestCaseDetailView />} />
-              <Route path="/app/practice-analytics"  element={<PracticeAnalyticsView />} />
-              <Route path="/app/engagement"          element={<EngagementTemplatesView />} />
+              <Route path="/app/practice-analytics"  element={<NeedsFeature feature="practice.analytics" title="Workload & Profitability"><PracticeAnalyticsView /></NeedsFeature>} />
+              <Route path="/app/engagement"          element={<NeedsFeature feature="engagement.letters" title="Engagement Letters"><EngagementTemplatesView /></NeedsFeature>} />
               {/* Older plan-status notifications point at /app/billing. */}
               <Route path="/app/billing" element={<Navigate to="/app/settings" replace />} />
               <Route path="*" element={<NotFoundView />} />

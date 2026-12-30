@@ -239,10 +239,10 @@ export function PortalLoginPanel({ onConnected }: { onConnected?: () => void } =
 
   const captchaImg = (
     <div className="row" style={{ gap: 4, alignItems: 'center' }}>
-      <span style={{ flexShrink: 0, width: 120, height: 40, border: '1px solid var(--border-default)', borderRadius: 'var(--radius-sm)', background: '#ffffff', display: 'grid', placeItems: 'center', overflow: 'hidden' }}>
+      <span style={{ flexShrink: 0, width: 120, height: 40, border: '1px solid var(--border-default)', borderRadius: 'var(--radius-sm)', background: captchaImage ? '#ffffff' : 'var(--bg-surface)', display: 'grid', placeItems: 'center', overflow: 'hidden' }}>
         {captchaImage
           ? <img src={`data:image/png;base64,${captchaImage}`} alt="eFiling captcha" style={{ width: 116, height: 36, objectFit: 'contain' }} />
-          : <span className="body-sm muted">{loadingCaptcha ? 'Loading…' : ''}</span>}
+          : <span className="body-xs muted">{loadingCaptcha ? 'Loading…' : 'Tap New code'}</span>}
       </span>
       <button type="button" className="btn btn-ghost btn-sm" aria-label="Play captcha audio" title="Hear the code" onClick={() => { void playCaptcha(); }} disabled={!captchaImage || loadingCaptcha}>
         Listen

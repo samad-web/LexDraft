@@ -18,7 +18,9 @@ export function usePageMeta(): { title: string; eyebrow: string; tab?: string } 
     [meFeatures.data, location.pathname, user?.plan],
   );
   const segment = location.pathname.split('/')[2] || 'dashboard';
-  const fallback = ROUTE_TITLES[segment] || { title: segment, eyebrow: '' };
+  // An address with no page (a typo, an old link) is titled as such, not with
+  // its raw path ("this-page-does-not-exist" in the iPhone nav bar, walk 5).
+  const fallback = ROUTE_TITLES[segment] || (segment === 'court' ? { title: 'Court Mode', eyebrow: '' } : { title: 'Page not found', eyebrow: '' });
   if (!located) return fallback;
   // The active tab of a grouped entry (e.g. "Sanhita (IPC → BNS)" under Legal
   // Research), for the iPhone nav bar title.

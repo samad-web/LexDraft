@@ -1,0 +1,75 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { NO_ACCESS_COPY, forbiddenCopy } from '../forbidden-copy';
+
+// iPhone simulator walk 5 (2026-12-30): New matter under the clock, plan /
+// role pages opened by link showing errors, wording that read as a status,
+// the 404 title, dark-mode disabled buttons and the native gap by the keyboard.
+const read = (p: string) => readFileSync(resolve(__dirname, '../..', p), 'utf8');
+
+describe('iPhone walk 5 fixes (2026-12-30)', () => {
+  it('New matter (.cs-dialog) is a bottom sheet clear of the clock and follows the keyboard', () => {
+    const css = read('styles/ios-app.css');
+    expect(css).toMatch(/html\.ios-app \.cs-dialog-scrim \{\s*align-items: flex-end;\s*padding: calc\(var\(--safe-top\) \+ 8px\) 0 0;/);
+    expect(css).toMatch(/html\.ios-app \.cs-dialog \{\s*width: 100%;\s*max-height: 100%;/);
+    expect(css).toMatch(/html\.ios-app\.kb-open \.cs-dialog-scrim \{\s*top: var\(--vv-top, 0px\);\s*bottom: auto;\s*height: var\(--vv-height, 100%\);/);
+  });
+
+  it('plan / role pages say "not part of your account" instead of loading into a 403', () => {
+    const app = read('App.tsx');
+    for (const [path, feature] of [
+      ['/app/firm', 'firm.dashboard.view'],
+      ['/app/coverage', 'coverage.requests'],
+      ['/app/practice-analytics', 'practice.analytics'],
+      ['/app/engagement', 'engagement.letters'],
+    ] as const) {
+      expect(app).toMatch(new RegExp(`path="${path}"\\s+element=\\{<NeedsFeature feature="${feature.replace(/\./g, '\\.')}"`));
+    }
+    // The analytics API checks reports.activity, not the menu's analytics.firm: no gate there.
+    expect(app).toMatch(/path="\/app\/analytics"\s+element=\{<AnalyticsView \/>\}/);
+    const gate = read('components/NeedsFeature.tsx');
+    expect(gate).toMatch(/if \(!features \|\| features\.includes\(feature\)\) return <>\{children\}<\/>;/);
+    // No purchase prompt in what it shows (App Store 3.1.1); comments stripped.
+    const code = gate.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+    expect(code).not.toMatch(/difai\.in|upgrade|buy|subscribe/i);
+  });
+
+  it('403 wording names the plan or role, not "ask your firm admin" (the admin read it)', () => {
+    expect(NO_ACCESS_COPY).toBe("This isn't included in your plan or role.");
+    expect(forbiddenCopy(403, "Forbidden: missing 'practice.analytics'")).toBe(NO_ACCESS_COPY);
+  });
+
+  it('adjourn buttons are actions ("Mark adjourned"), not a status beside an upcoming hearing', () => {
+    expect(read('components/case/CaseTabs.tsx')).toMatch(/Mark adjourned/);
+    expect(read('components/DayHearingsModal.tsx')).toMatch(/Mark adjourned/);
+  });
+
+  it('Add hearing: the case list does not open by itself in the app', () => {
+    expect(read('components/NewHearingModal.tsx')).toMatch(/autoFocus=\{!caseLabel && !isIOSUI\(\)\}/);
+  });
+
+  it('sign-out confirmation is destructive (red)', () => {
+    expect(read('components/shell/MorePage.tsx')).toMatch(/confirmLabel: 'Sign out', cancelLabel: 'Cancel', danger: true/);
+  });
+
+  it('an address with no page is titled "Page not found", not its raw path', () => {
+    expect(read('components/shell/page-meta.ts')).toMatch(/\{ title: 'Page not found', eyebrow: '' \}/);
+    expect(read('App.tsx')).toMatch(/\{isIOSUI\(\) \? 'Go to Home' : 'Back to Dashboard'\}/);
+  });
+
+  it('sign-in disabled buttons: one visible grey fill in light and dark', () => {
+    const css = read('styles/ios-auth.css');
+    expect(css).toMatch(/html\.ios-app \.auth-page \.auth-submit:disabled \{\s*opacity: 1;/);
+    expect(css).toMatch(/html\.ios-app\[data-theme='dark'\] \.auth-page \.auth-submit:disabled \{/);
+  });
+
+  it('eFiling captcha box is white only behind a captcha image', () => {
+    expect(read('components/efiling/PortalLoginPanel.tsx')).toMatch(/background: captchaImage \? '#ffffff' : 'var\(--bg-surface\)'/);
+  });
+
+  it('native: the view behind the WebView uses the page colour (no black gap by the keyboard)', () => {
+    const swift = readFileSync(resolve(__dirname, '../../..', 'ios/App/App/SceneDelegate.swift'), 'utf8');
+    expect(swift).toMatch(/view\.backgroundColor = \.systemGroupedBackground/);
+  });
+});

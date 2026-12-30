@@ -83,7 +83,7 @@ export function MorePage() {
   const creditText = !credits.data ? '' : credits.data.unlimited ? 'Unlimited' : `${credits.data.balance} left`;
 
   const onSignOut = async () => {
-    if (await confirm({ title: 'Sign out of DifAi?', confirmLabel: 'Sign out', cancelLabel: 'Cancel' })) {
+    if (await confirm({ title: 'Sign out of DifAi?', confirmLabel: 'Sign out', cancelLabel: 'Cancel', danger: true })) {
       await signOut();
       navigate('/');
     }

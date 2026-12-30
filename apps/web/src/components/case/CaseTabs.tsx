@@ -142,7 +142,8 @@ function HearingList({ rows, today, onAdjourn, adjournFirstOnly = false }: {
                   onClick={() => onAdjourn!(h)}
                   title="Record that this hearing was adjourned, and to which date"
                 >
-                  Adjourned
+                  {/* An action, not a status: a bare "Adjourned" beside an upcoming hearing read as its state (walk 5). */}
+                  Mark adjourned
                 </button>
               </span>
             )}

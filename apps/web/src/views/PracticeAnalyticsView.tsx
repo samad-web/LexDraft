@@ -229,7 +229,8 @@ function ProfitabilityTab() {
     <div className="col" style={{ gap: 16 }}>
       <div className="row" style={{ flexWrap: 'wrap', gap: 12, alignItems: 'flex-end' }}>
         <label className="fm-date-filter">
-          <span className="fm-eyebrow">Opened since</span>
+          {/* iOS shows an empty date box with no placeholder: say what empty means (walk 5). */}
+          <span className="fm-eyebrow">Opened since{since ? '' : ' · all dates'}</span>
           <input
             type="date"
             className="input"

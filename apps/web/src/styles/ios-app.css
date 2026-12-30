@@ -546,12 +546,23 @@ html.ios-app .notif-panel::before {
 }
 
 /* Reset password (iPhone check 12-30): a top-left "‹ Sign in", since the
-   bottom link hides under the keyboard. Fixed under the clock like a nav bar. */
-html.ios-app .auth-ios-back {
+   bottom link hides under the keyboard. A solid strip under the clock like a
+   nav bar (fields scroll under it, not through it); the head makes room. */
+html.ios-app .auth-ios-bar {
   position: fixed;
   top: var(--safe-top);
-  left: 8px;
+  left: 0;
+  right: 0;
+  height: 44px;
   z-index: 41;
+  display: flex;
+  align-items: center;
+  padding-left: max(8px, env(safe-area-inset-left, 0px));
+  background: var(--bg-base);
+}
+html.ios-app .auth-signin-head:has(> .auth-ios-bar) { padding-top: 44px; }
+html.ios-app .auth-ios-back:focus-visible { outline: 2px solid var(--ios-tint); outline-offset: 2px; border-radius: 8px; }
+html.ios-app .auth-ios-back {
   display: inline-flex;
   align-items: center;
   gap: 5px;
@@ -570,3 +581,27 @@ html.ios-app .auth-ios-back {
    doesn't list the payments policy (App Store 3.1.1); the Terms still cover
    it. CSS, not LegalView, so the legal text and its PDF hash stay as they are. */
 html.ios-app .legal-page footer a[href="/refund-policy"] { display: none; }
+
+/* New matter ("Open a case file") is its own dialog (.cs-dialog, not
+   .modal-shell), so it missed the sheet rules above and sat centred: with the
+   keyboard up its top ran under the clock (walk 5). Same bottom sheet on a
+   phone, clear of the clock, following the visible area above the keyboard. */
+@media (max-width: 640px) {
+  html.ios-app .cs-dialog-scrim {
+    align-items: flex-end;
+    padding: calc(var(--safe-top) + 8px) 0 0;
+  }
+  html.ios-app .cs-dialog {
+    width: 100%;
+    max-height: 100%;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    border-bottom: 0;
+  }
+  html.ios-app .cs-dialog-foot { padding-bottom: max(16px, env(safe-area-inset-bottom)); }
+  html.ios-app.kb-open .cs-dialog-foot { padding-bottom: 16px; }
+}
+html.ios-app.kb-open .cs-dialog-scrim {
+  top: var(--vv-top, 0px);
+  bottom: auto;
+  height: var(--vv-height, 100%);
+}

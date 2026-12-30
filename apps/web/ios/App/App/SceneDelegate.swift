@@ -51,6 +51,11 @@ class DifAiBridgeViewController: CAPBridgeViewController {
         // them with its native slide. The web side drew its own drawer swipe
         // from that edge; it is off in the iPhone app (components/shell/EdgeSwipe).
         webView?.allowsBackForwardNavigationGestures = true
+        // With the keyboard up the WebView shrinks above it (Keyboard resize
+        // "native") and this view shows in the gap by the keyboard's rounded
+        // corners: black by default (walk 5). The app's own page colour in
+        // both appearances (#f2f2f7 light, black dark).
+        view.backgroundColor = .systemGroupedBackground
         let cover = UIView(frame: view.bounds)
         cover.backgroundColor = .white
         cover.autoresizingMask = [.flexibleWidth, .flexibleHeight]

@@ -194,12 +194,12 @@ export function DiaryView() {
                 orientation: 'landscape',
               });
             } catch (err) {
-              const msg = err instanceof Error ? err.message : 'Print failed';
+              const msg = err instanceof Error ? err.message : 'Could not make the PDF. Try again.';
               showToast({ type: 'vermillion', text: msg });
             }
           }}
         >
-          <Icon name="download" size={14} /> Print
+          <Icon name="download" size={14} /> Download PDF
         </button>
         <button
           type="button"

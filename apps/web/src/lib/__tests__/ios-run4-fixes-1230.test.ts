@@ -41,8 +41,10 @@ describe('iPhone walk 4 fixes (2026-12-30)', () => {
 
   it('reset password: a top-left "‹ Sign in" in the iPhone app', () => {
     const f = read('components/ForgotPassword.tsx');
-    expect(f).toMatch(/\{isIOSUI\(\) && \(\s*<button type="button" className="auth-ios-back" onClick=\{goBack\}/);
+    expect(f).toMatch(/\{isIOSUI\(\) && \(\s*<div className="auth-ios-bar">\s*<button type="button" className="auth-ios-back" onClick=\{goBack\}/);
     const css = read('styles/ios-app.css');
-    expect(css).toMatch(/html\.ios-app \.auth-ios-back \{[^}]*position: fixed;[^}]*top: var\(--safe-top\);/);
+    // A solid strip (content scrolls under it), clear of the landscape inset, with room made in the head.
+    expect(css).toMatch(/html\.ios-app \.auth-ios-bar \{[^}]*position: fixed;[^}]*top: var\(--safe-top\);[^}]*padding-left: max\(8px, env\(safe-area-inset-left, 0px\)\);[^}]*background: var\(--bg-base\);/);
+    expect(css).toMatch(/html\.ios-app \.auth-signin-head:has\(> \.auth-ios-bar\) \{ padding-top: 44px; \}/);
   });
 });

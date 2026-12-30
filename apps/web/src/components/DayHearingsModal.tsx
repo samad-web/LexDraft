@@ -152,7 +152,7 @@ export function DayHearingsModal({ open, onClose, iso, onAdd, onEdit }: Props) {
                           aria-label={`Mark the hearing at ${h.time} adjourned`}
                           title="Record that this hearing was adjourned, and to which date"
                         >
-                          Adjourned
+                          Mark adjourned
                         </button>
                       )}
                       <button
