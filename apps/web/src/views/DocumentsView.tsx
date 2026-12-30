@@ -282,7 +282,7 @@ export function DocumentsView() {
                 type="button"
                 className={`chip${chip === c.id ? ' active' : ''}`}
                 aria-pressed={chip === c.id}
-                onClick={() => { setChip(c.id); if (c.test) setChipRowKept(true); }}
+                onClick={() => { setChip(c.id); setChipRowKept(true); }}
               >
                 {c.label}
               </button>

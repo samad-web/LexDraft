@@ -207,7 +207,7 @@ describe('iPhone walk 6 fixes (2026-12-30)', () => {
   it('walk 10: Document Vault type chips only when there is a real choice', () => {
     const v = read('views/DocumentsView.tsx');
     expect(v).toMatch(/const showChips = chip !== 'all' \|\| chipRowKept \|\| \(usefulChips\.length >= 2 && narrows\);/);
-    expect(v).toMatch(/onClick=\{\(\) => \{ setChip\(c\.id\); if \(c\.test\) setChipRowKept\(true\); \}\}/);
+    expect(v).toMatch(/onClick=\{\(\) => \{ setChip\(c\.id\); setChipRowKept\(true\); \}\}/);
     expect(v).toMatch(/setFolder\(f\.id\); setShowBin\(false\); setChipRowKept\(false\);/);
     expect(v).toMatch(/\{showChips && \(\s*<div className="fm-chips"/);
     expect(v).toMatch(/CHIPS\.filter\(\(c\) => !c\.test \|\| \(chipHits\[c\.id\] \?\? 0\) > 0 \|\| chip === c\.id\)/);
@@ -220,7 +220,7 @@ describe('iPhone walk 6 fixes (2026-12-30)', () => {
   it('walk 10: iPhone pager shows Prev, the current page and Next on one line', () => {
     expect(read('components/Pagination.tsx')).not.toMatch(/className="pagination"/);
     expect(read('styles/ios-screens.css')).toMatch(/html\.ios-app nav\[aria-label="Pagination"\] \.btn \{ min-width: 44px; \}/);
-    expect(read('styles/ios-screens.css')).toMatch(/@media \(max-width: 430px\) \{\s*html\.ios-app \.pagination-pages > button\[aria-label\^="Page "\]:not\(\[aria-current="page"\]\),\s*html\.ios-app \.pagination-pages > span \{ display: none; \}/);
+    expect(read('styles/ios-screens.css')).toMatch(/@media \(max-width: 430px\) \{\s*html\.ios-app \.pagination-pages > button\[aria-label\^="Page "\]:not\(\[aria-current="page"\]\):not\(:nth-child\(2\)\):not\(:nth-last-child\(2\)\) \{ display: none; \}/);
   });
   it('validation: credits bar has a valid range when the allowance is 0 or a value is not a number', () => {
     const v = read('components/DraftMeter.tsx');
