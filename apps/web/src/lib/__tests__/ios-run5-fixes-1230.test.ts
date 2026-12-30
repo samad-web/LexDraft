@@ -13,6 +13,7 @@ describe('iPhone walk 5 fixes (2026-12-30)', () => {
     const css = read('styles/ios-app.css');
     expect(css).toMatch(/html\.ios-app \.cs-dialog-scrim \{\s*align-items: flex-end;\s*padding: calc\(var\(--safe-top\) \+ 8px\) 0 0;/);
     expect(css).toMatch(/html\.ios-app \.cs-dialog \{\s*width: 100%;\s*max-height: 100%;/);
+    expect(css).toMatch(/html\.ios-app\.kb-open \.cs-dialog-foot \{ position: static; padding-bottom: 16px; \}/);
     expect(css).toMatch(/html\.ios-app\.kb-open \.cs-dialog-scrim \{\s*top: var\(--vv-top, 0px\);\s*bottom: auto;\s*height: var\(--vv-height, 100%\);/);
   });
 
@@ -30,6 +31,8 @@ describe('iPhone walk 5 fixes (2026-12-30)', () => {
     expect(app).toMatch(/path="\/app\/analytics"\s+element=\{<AnalyticsView \/>\}/);
     const gate = read('components/NeedsFeature.tsx');
     expect(gate).toMatch(/if \(!features \|\| features\.includes\(feature\)\) return <>\{children\}<\/>;/);
+    // Only this session's server answer blocks (not the list remembered on the device).
+    expect(gate).toMatch(/const features = q\.dataUpdatedAt > 0 \? q\.data\?\.features : undefined;/);
     // No purchase prompt in what it shows (App Store 3.1.1); comments stripped.
     const code = gate.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
     expect(code).not.toMatch(/difai\.in|upgrade|buy|subscribe/i);
@@ -70,6 +73,8 @@ describe('iPhone walk 5 fixes (2026-12-30)', () => {
 
   it('native: the view behind the WebView uses the page colour (no black gap by the keyboard)', () => {
     const swift = readFileSync(resolve(__dirname, '../../..', 'ios/App/App/SceneDelegate.swift'), 'utf8');
-    expect(swift).toMatch(/view\.backgroundColor = \.systemGroupedBackground/);
+    // The WebView IS the bridge controller's root view (Capacitor loadView), so the gap shows the window.
+    expect(swift).toMatch(/window\?\.backgroundColor = \.systemGroupedBackground/);
+    expect(swift).not.toMatch(/^\s*view\.backgroundColor = /m);
   });
 });

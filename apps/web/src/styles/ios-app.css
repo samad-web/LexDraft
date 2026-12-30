@@ -598,7 +598,9 @@ html.ios-app .legal-page footer a[href="/refund-policy"] { display: none; }
     border-bottom: 0;
   }
   html.ios-app .cs-dialog-foot { padding-bottom: max(16px, env(safe-area-inset-bottom)); }
-  html.ios-app.kb-open .cs-dialog-foot { padding-bottom: 16px; }
+  /* Keyboard up: the footer scrolls with the form (as .modal-footer above)
+     instead of covering the field being typed in. */
+  html.ios-app.kb-open .cs-dialog-foot { position: static; padding-bottom: 16px; }
 }
 html.ios-app.kb-open .cs-dialog-scrim {
   top: var(--vv-top, 0px);

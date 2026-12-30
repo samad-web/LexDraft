@@ -160,7 +160,8 @@ test('skip link exists and moves focus to main when activated', async ({ page })
 
 test('unknown /app route shows the in-app 404 with a way back', async ({ page }) => {
   await page.goto('/app/no-such-screen-e2e');
-  await expect(page.getByText('Page not found')).toBeVisible();
+  // The top bar also says "Page not found" now: the empty state's own title.
+  await expect(page.locator('.empty-state-title', { hasText: 'Page not found' })).toBeVisible();
   await page.getByRole('button', { name: 'Back to Dashboard' }).click();
   await expect(page).toHaveURL(/\/app\/dashboard/);
 });

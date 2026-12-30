@@ -16,7 +16,11 @@ import { isIOSUI } from '@/lib/ios-ui';
  * (App Store 3.1.1).
  */
 export function NeedsFeature({ feature, title, children }: { feature: string; title: string; children: ReactNode }) {
-  const features = useMeFeatures().data?.features;
+  const q = useMeFeatures();
+  // Only the server's answer from this session blocks: the list remembered on
+  // the device (Court Mode, offline) may predate an upgrade or a role change,
+  // and when /me/features fails the page renders as before.
+  const features = q.dataUpdatedAt > 0 ? q.data?.features : undefined;
   if (!features || features.includes(feature)) return <>{children}</>;
   return (
     <div className="col" style={{ gap: 16 }}>
