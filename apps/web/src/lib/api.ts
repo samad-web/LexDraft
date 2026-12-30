@@ -137,6 +137,11 @@ apiClient.interceptors.response.use(
       // Two-step login for admins (review item 18): ask for the code, or take
       // them to set-up. Only admin routes answer this; the session stays.
       useUIStore.getState().setMfaGate(code === 'mfa_setup_required' ? 'setup' : 'verify');
+    } else if (status === 403 && (code === 'terms_required' || code === 'onboarding_required')) {
+      // The saved user is older than the server's rule (e.g. a new Terms
+      // version): reload it so the Terms or setup screen shows now, and Court
+      // Mode stops sending in the background (canUseApp) until it is done.
+      void queryClient.invalidateQueries({ queryKey: ['me'], exact: true });
     } else if (status === 429 && code === 'ai_quota_exceeded') {
       // Monthly AI cap hit. Surface upgrade-or-wait modal.
       useUIStore.getState().showCapPrompt({
