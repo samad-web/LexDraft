@@ -433,6 +433,10 @@ export const coCounselService = {
       phone,
       phoneVerified,
       password: body.password,
+      // Recorded only when the box was actually ticked. An accept page from
+      // before the box (an app copy not yet updated) still works; that
+      // account sees the in-app Terms screen once instead.
+      acceptedTerms: body.acceptTerms === true,
     }, meta);
     const grant = await claimInvite(sql, invRow.id, auth.user.id, true);
     return { auth, grant: grantFromRow(grant), upsell: { eligible: true } };

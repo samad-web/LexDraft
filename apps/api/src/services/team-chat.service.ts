@@ -347,6 +347,11 @@ async function publishMessageEvent(
   }
 }
 
+/** The viewer's grant time on a matter thread (null = sees everything). */
+async function viewerSince(conv: ConversationRow, viewerId: string): Promise<Date | null> {
+  return conv.kind === 'matter' ? (await matterAccess(conv, viewerId)).since : null;
+}
+
 async function members(conv: ConversationRow): Promise<ConversationMember[]> {
   const sql = requireSql();
   const rows = conv.kind === 'matter'
@@ -838,7 +843,7 @@ export const teamChatService = {
     }
     const next = body.trim();
     if (!next) throw new BadRequestError('Message is empty');
-    if (next === msg.body) return (await loadMessageDto(messageId))!;
+    if (next === msg.body) return (await loadMessageDto(messageId, await viewerSince(conv, viewer.id)))!;
 
     const recipients = await memberIds(conv);
     const cleanMentions = Array.from(new Set(mentions ?? [])).filter((id) => recipients.includes(id) && id !== viewer.id);
@@ -854,7 +859,7 @@ export const teamChatService = {
     });
     await audit(viewer, 'team_chat.message.edit', messageId, { conversationId: conv.id });
     await publishMessageEvent(conv, 'message.updated', messageId, msg.created_at);
-    return (await loadMessageDto(messageId))!;
+    return (await loadMessageDto(messageId, await viewerSince(conv, viewer.id)))!;
   },
 
   async deleteMessage(viewer: Viewer, messageId: string, scope: 'me' | 'everyone'): Promise<TeamMessage | null> {
@@ -877,14 +882,14 @@ export const teamChatService = {
     }
 
     if (msg.author_id !== viewer.id) throw new ForbiddenError('You can only delete your own messages for everyone');
-    if (msg.deleted_for_everyone_at) return (await loadMessageDto(messageId))!;
+    if (msg.deleted_for_everyone_at) return (await loadMessageDto(messageId, await viewerSince(conv, viewer.id)))!;
     if (Date.now() - msg.created_at.getTime() > DELETE_FOR_EVERYONE_WINDOW_MS) {
       throw new ForbiddenError('Messages can only be deleted for everyone within 48 hours of sending');
     }
     await sql`update messages set deleted_for_everyone_at = now() where id = ${messageId}::uuid`;
     await audit(viewer, 'team_chat.message.delete_for_everyone', messageId, { conversationId: conv.id });
     await publishMessageEvent(conv, 'message.updated', messageId, msg.created_at);
-    return (await loadMessageDto(messageId))!;
+    return (await loadMessageDto(messageId, await viewerSince(conv, viewer.id)))!;
   },
 
   async markRead(viewer: Viewer, conversationId: string): Promise<void> {
@@ -1004,8 +1009,11 @@ export const teamChatService = {
       select id from conversations where case_id = ${caseId}::uuid and kind = 'matter' limit 1
     `;
     if (!c) return;
-    const now = await sql<Array<{ user_id: string }>>`select user_id from case_assignments where case_id = ${caseId}::uuid`;
-    await teamChatRealtime.publish([...extraRecipients, ...now.map((r) => r.user_id)], {
+    // Current members by the same rule as every other fan-out (a guest only
+    // with an active grant on a live matter); extraRecipients are the people
+    // just removed, so their list refreshes too.
+    const now = await memberIds({ id: c.id, firm_id: '', kind: 'matter', case_id: caseId, title: null });
+    await teamChatRealtime.publish([...extraRecipients, ...now], {
       type: 'conversation.updated',
       conversationId: c.id,
     });

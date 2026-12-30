@@ -133,8 +133,10 @@ export interface AcceptHandoverByTokenInput {
   signupToken: string;
   /** Strong password for the new account (owner 2026-11-18). */
   password: string;
-  /** The ticked Terms + Privacy box, recorded in consent_log like any sign-up. */
-  acceptTerms: true;
+  /** The ticked Terms + Privacy box, recorded in consent_log like any sign-up.
+   *  Missing only from accept pages built before the box (then not recorded,
+   *  and the in-app Terms screen asks once). */
+  acceptTerms?: true;
 }
 
 export interface AcceptHandoverResult {

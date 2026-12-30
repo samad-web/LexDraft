@@ -58,9 +58,14 @@ describe('Google sign-up through a team invite or co-counsel link needs a strong
     expect(r.status).not.toBe(400);
   });
 
-  it('co-counsel link: no Terms agreement → 400', async () => {
-    const r = await post(`/co-counsel/accept/by-token/${token}`, { ...base0, password: 'Longenough1!' });
+  it('co-counsel link: an unticked Terms box (false) → 400', async () => {
+    const r = await post(`/co-counsel/accept/by-token/${token}`, { ...base0, password: 'Longenough1!', acceptTerms: false });
     expect(r.status).toBe(400);
     expect(r.text).toContain('Terms of Service');
+  });
+
+  it('co-counsel link: an older accept page without the box still passes validation', async () => {
+    const r = await post(`/co-counsel/accept/by-token/${token}`, { ...base0, password: 'Longenough1!' });
+    expect(r.status).not.toBe(400);
   });
 });

@@ -481,6 +481,32 @@ describe('security review round 3 - low items (2026-12-30)', () => {
     expect(c!.n).toBe(1);
     expect(c!.ip).toContain('203.0.113.9');
     expect((await getPlanState(res.auth!.user.id)).termsAccepted).toBe(true);
+
+    // An accept page from before the box: the account is made, nothing is
+    // recorded, and the in-app Terms screen asks once.
+    const phone2 = '+919876500015';
+    const link2 = await shareLink(caseId, phone2);
+    const old = await coCounselService.acceptByToken(link2.token, {
+      name: 'Old App', signupToken: signupToken('old-app@integration.test', phone2), password: 'Longenough1!',
+    });
+    expect(old.grant.status).toBe('active');
+    const [c2] = await getIntegrationSql()<Array<{ n: number }>>`
+      select count(*)::int as n from consent_log where user_id = ${old.auth!.user.id}::uuid`;
+    expect(c2!.n).toBe(0);
+    expect((await getPlanState(old.auth!.user.id)).termsAccepted).toBe(false);
+  });
+
+  it('L4b: the service never records Terms without the tick, whoever calls it', async () => {
+    const caseId = (await casesService.create({ ...base, cnr: 'CNR/L/4B', title: 'Terms v. Proof' }, firmA.id)).id;
+    const phone = '+919876500016';
+    const link = await shareLink(caseId, phone);
+    const res = await coCounselService.acceptByToken(link.token, {
+      name: 'No Tick', signupToken: signupToken('no-tick@integration.test', phone), password: 'Longenough1!',
+      acceptTerms: false as unknown as true,
+    });
+    const [c] = await getIntegrationSql()<Array<{ n: number }>>`
+      select count(*)::int as n from consent_log where user_id = ${res.auth!.user.id}::uuid`;
+    expect(c!.n).toBe(0);
   });
 
   it('L5: an outside advocate without an active grant is not listed as a member of the matter chat', async () => {
@@ -499,5 +525,34 @@ describe('security review round 3 - low items (2026-12-30)', () => {
     expect(d.conversation?.members.map((m) => m.userId)).toContain(teammate.id);
     await expect(teamChatService.getMatterDiscussion(viewer(guest), caseId)).rejects.toMatchObject({ status: 404 });
     expect(convId).toBeTruthy();
+
+    // Adding someone to the matter: the stale guest is not told the thread changed.
+    const sent = capturePublish();
+    await teamChatService.publishMatterUpdate(caseId);
+    expect(sent.flatMap((e) => e.to)).toContain(teammate.id);
+    expect(sent.flatMap((e) => e.to)).not.toContain(guest.id);
+  });
+
+  it('L1b: a guest editing or deleting their own reply gets no pre-grant quote back', async () => {
+    const sql = getIntegrationSql();
+    const { caseId, convId, oldId } = await matterWithChat('CNR/L/6', 'Own v. Quote');
+    const link = await shareLink(caseId, GUEST_PHONE);
+    await coCounselService.acceptByTokenAsUser(link.token, guest.id);
+    // A reply made before this fix (quoting a pre-grant message).
+    const [mine] = await sql<Array<{ id: string }>>`
+      insert into messages (firm_id, conversation_id, author_id, body, reply_to_id)
+      values (${firmA.id}::uuid, ${convId}::uuid, ${guest.id}::uuid, 'my reply', ${oldId}::uuid) returning id`;
+    capturePublish();
+    const edited = await teamChatService.editMessage(viewer(guest), mine!.id, 'my reply, edited', undefined);
+    expect(edited.replyTo).toBeNull();
+    const same = await teamChatService.editMessage(viewer(guest), mine!.id, 'my reply, edited', undefined);
+    expect(same.replyTo).toBeNull();
+    const deleted = await teamChatService.deleteMessage(viewer(guest), mine!.id, 'everyone');
+    expect(deleted?.replyTo).toBeNull();
+    const again = await teamChatService.deleteMessage(viewer(guest), mine!.id, 'everyone');
+    expect(again?.replyTo).toBeNull();
+    // The firm still sees the quote.
+    const firmView = (await teamChatService.listMessages(viewer(teammate), convId)).items.find((m) => m.id === mine!.id)!;
+    expect(firmView.replyTo?.id).toBe(oldId);
   });
 });

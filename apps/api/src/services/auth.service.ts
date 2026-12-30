@@ -1230,6 +1230,8 @@ export const authService = {
     phone: string;
     phoneVerified?: boolean;
     password: string;
+    /** True only when the accept page's Terms box was ticked. */
+    acceptedTerms?: boolean;
   }, meta?: ConsentMeta): Promise<AuthResponse> {
     const existing = await findByEmail(record.email);
     if (existing) throw new ConflictError('Email already registered');
@@ -1254,7 +1256,7 @@ export const authService = {
     );
     // The accept page has the same unticked Terms box as sign-up, so the
     // agreement is recorded here and the new guest is not asked again.
-    await recordTermsAcceptance(user, meta);
+    if (record.acceptedTerms === true) await recordTermsAcceptance(user, meta);
     return { user, token: issueToken(user) };
   },
 };

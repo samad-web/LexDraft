@@ -46,7 +46,9 @@ const AcceptByToken = z.object({
   signupToken: z.string().min(20).max(4096),
   /** Owner 2026-11-18: every Google sign-up also sets a strong password. */
   password: strongPassword,
-  acceptTerms: z.literal(true, { errorMap: () => ({ message: 'Agree to the Terms of Service and Privacy Policy to continue.' }) }),
+  // Required by the current accept page (unticked box). Optional only so an
+  // accept page from before the box still works; false is always refused.
+  acceptTerms: z.literal(true, { errorMap: () => ({ message: 'Agree to the Terms of Service and Privacy Policy to continue.' }) }).optional(),
 }).strict();
 
 export const coCounselRouter: Router = Router();
