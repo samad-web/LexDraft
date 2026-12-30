@@ -80,7 +80,7 @@ export function BareActsView() {
           </div>
           <label className="col" style={{ gap: 6, maxWidth: 480 }}>
             <span className="sr-only">Search {short}</span>
-            <input className="input" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={`Section number or words, e.g. 103 or cheating`} />
+            <input className="input" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Section or words, e.g. 103" />
           </label>
           {act.isError && <p className="body-sm" role="alert">Couldn’t open this Act on this phone. Open DifAi once with internet.</p>}
           <ul className="col" style={{ gap: 4, padding: 0, margin: 0, listStyle: 'none' }}>
