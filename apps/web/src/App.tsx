@@ -5,6 +5,9 @@ import { useEffect, useLayoutEffect, lazy, Suspense } from 'react';
 import { clarityRoute } from '@/lib/clarity';
 import { useTrack } from '@/lib/track';
 import { isPublicPath } from '@/lib/public-paths';
+import { isGuestPath, notOnboardedRoute } from '@/lib/guest-mode';
+import { GuestShell } from '@/components/co-counsel/GuestShell';
+import { useGuestCases } from '@/hooks/useCoCounsel';
 import { useQuery } from '@tanstack/react-query';
 import { Capacitor } from '@capacitor/core';
 import type { User } from '@lexdraft/types';
@@ -230,6 +233,10 @@ export function App() {
   // must open), nor for sales staff (sales-team.md: no firm, no AI features).
   const aiConsent = useAiConsentState(user?.id, !user || !!user.isSuperadmin || !!actAs || signInAgain || !!user.salesRole);
 
+  // Co-counsel guest mode (lib/guest-mode.ts): an account without a plan that
+  // has matters shared with it opens only those matters.
+  const sharedMatters = useGuestCases(!!user?.needsOnboarding && !user.isSuperadmin && !actAs && !user.salesRole);
+
   // Pages that open without signing in (lib/public-paths.ts). Every route in
   // the public branch below must be listed there.
   const isPublic = isPublicPath(location.pathname);
@@ -315,26 +322,29 @@ export function App() {
     // Android app: no plan picker or payment, only a neutral notice.
     return <><Suspense fallback={pageFallback}>{Capacitor.isNativePlatform() ? <NativeSetupIncompleteView /> : <OnboardingView />}</Suspense><Toast /></>;
   }
-  // A co-counsel guest without a plan (owner 2026-11-19) can open only the
-  // matters shared with them; everything else goes to plan selection.
-  if (onboarding && /^\/app\/co-counsel\/[^/]+$/.test(location.pathname)) {
+  // No plan yet (owner 2026-11-19, 2026-12-30): a co-counsel guest opens only
+  // the matters shared with them (list + each matter) in a shell with nothing
+  // else in it; any other page brings them back to the list. Anyone else
+  // without a plan goes to plan selection, keeping ?checkout=… so a return
+  // from Razorpay shows the right onboarding screen.
+  if (onboarding) {
+    if (sharedMatters.isLoading && !isGuestPath(location.pathname)) return pageFallback;
+    const route = notOnboardedRoute(location.pathname, location.search, (sharedMatters.data?.length ?? 0) > 0);
+    if (route.kind === 'redirect') return <Navigate to={route.to} replace />;
     return (
       <>
-        <div role="note" style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center', justifyContent: 'space-between', padding: '10px 16px', borderBottom: '1px solid var(--border-subtle)', fontSize: 14 }}>
-          <span>Shared with you, read-only. To use DifAi for your own matters, choose a plan.</span>
-          <button type="button" className="btn btn-primary" onClick={() => navigate('/onboarding')}>Choose a plan</button>
-        </div>
-        <main className="content" id="main-content" tabIndex={-1}>
+        <GuestShell>
           <Suspense fallback={pageFallback}>
-            <Routes><Route path="/app/co-counsel/:caseId" element={<GuestCaseDetailView />} /></Routes>
+            <Routes>
+              <Route path="/app/co-counsel" element={<GuestCasesListView />} />
+              <Route path="/app/co-counsel/:caseId" element={<GuestCaseDetailView />} />
+            </Routes>
           </Suspense>
-        </main>
+        </GuestShell>
         <Toast />
       </>
     );
   }
-  // Keep ?checkout=… so a return from Razorpay shows the right onboarding screen.
-  if (onboarding) return <Navigate to={`/onboarding${location.search}`} replace />;
   // After payment: practice + ID details (owner 2026-12-25). Full page, skippable.
   if (location.pathname === '/finish-profile') {
     if (user.isSuperadmin || actAs) return <Navigate to="/app/dashboard" replace />;

@@ -198,11 +198,12 @@ export function useLeaveGuestCase() {
 }
 
 /** Cases the current user has cross-firm guest access to (read-only). */
-export function useGuestCases() {
+export function useGuestCases(enabled = true) {
   return useQuery({
     queryKey: [...KEY, 'guest-cases'],
     queryFn: () => api.get<{ items: GuestCaseView[] }>('/co-counsel/guest-cases'),
     select: (r) => r.items,
+    enabled,
   });
 }
 
