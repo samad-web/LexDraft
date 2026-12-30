@@ -54,9 +54,9 @@ export function ArchiveView() {
       {(isLoading || isError || archive.length > 0 || filter !== 'all' || query !== '') && (
       <div className="fm-toolbar">
         <div className="fm-chips" role="group" aria-label="Filter by outcome">
-          <FilterChip label="All"        active={filter === 'all'} count={isLoading ? undefined : counts.all}        onClick={() => setFilter('all')} />
+          <FilterChip label="All"        active={filter === 'all'} count={isLoading || isError ? undefined : counts.all}        onClick={() => setFilter('all')} />
           {OUTCOMES.map((o) => (
-            <FilterChip key={o} label={o} active={filter === o} count={isLoading ? undefined : counts[o]} onClick={() => setFilter(o)} />
+            <FilterChip key={o} label={o} active={filter === o} count={isLoading || isError ? undefined : counts[o]} onClick={() => setFilter(o)} />
           ))}
         </div>
         <span className="spacer" />

@@ -57,15 +57,21 @@ export function PhysicalDocsView() {
   );
   const items = list.data ?? [];
   const pager = usePagination(items);
+  // Chip counts from the whole register (the list above is filtered on the
+  // server, so the other chips read 0 under a filter). Same query as the
+  // unfiltered list, so no extra request on "All".
+  const register = usePhysicalDocuments();
+  const allItems = register.data;
 
   const counts = useMemo<Record<FilterOption['id'], number>>(() => {
+    const rows = allItems ?? [];
     const t: Record<FilterOption['id'], number> = {
-      all: items.length, in_chambers: 0, court_file: 0, client: 0,
+      all: rows.length, in_chambers: 0, court_file: 0, client: 0,
       co_counsel: 0, archive_box: 0, returned: 0, lost: 0,
     };
-    for (const it of items) t[it.status] = (t[it.status] ?? 0) + 1;
+    for (const it of rows) t[it.status] = (t[it.status] ?? 0) + 1;
     return t;
-  }, [items]);
+  }, [allItems]);
 
   const remove = useDeletePhysicalDocument();
   const confirm = useConfirm();
@@ -104,7 +110,7 @@ export function PhysicalDocsView() {
       <NewPhysicalDocModal open={modalOpen} onClose={() => setModalOpen(false)} />
 
       {/* Empty register: no row of zero filters (walk 11). */}
-      {!(list.isSuccess && items.length === 0 && filter === 'all' && !q) && (
+      {!(register.isSuccess && (allItems?.length ?? 0) === 0 && filter === 'all') && (
       <div className="fm-chips" role="group" aria-label="Filter by where the original is">
         {FILTERS.map((f) => (
           <button
@@ -115,7 +121,7 @@ export function PhysicalDocsView() {
             aria-pressed={filter === f.id}
           >
             {f.label}
-            {!list.isLoading && <span className="fm-count">{counts[f.id]}</span>}
+            {allItems && <span className="fm-count">{counts[f.id]}</span>}
           </button>
         ))}
       </div>

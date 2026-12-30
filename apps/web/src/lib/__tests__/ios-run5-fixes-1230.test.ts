@@ -284,6 +284,13 @@ describe('iPhone walk 6 fixes (2026-12-30)', () => {
     expect(stateOfCourt('Punjab-Haryana High Court')).toBeUndefined();
     expect(stateOfCourt('Guwahati High Court')).toBeUndefined();
     expect(stateOfCourt('Kohima Bench, Gauhati HC')).toBeUndefined();
+    expect(stateOfCourt('Gauhati H.C.')).toBeUndefined();
+    expect(stateOfCourt('High Court of Gauhati')).toBeUndefined();
+    expect(stateOfCourt('NGT (Principal Bench), New Delhi')).toBeUndefined();
+    expect(stateOfCourt('Principal Bench, NGT, New Delhi')).toBeUndefined();
+    expect(stateOfCourt('Chief Judicial Magistrate, Kamrup')).toBe('Assam');
+    expect(stateOfCourt('Family Court, Bandra')).toBe('Maharashtra');
+    expect(stateOfCourt('Gomati District Court')).toBe('Tripura');
     expect(stateOfCourt('District Court, Udaipur')).toBe('Rajasthan');
     expect(stateOfCourt('National Green Tribunal, Principal Bench, New Delhi')).toBeUndefined();
     expect(stateOfCourt('District Court, Guwahati')).toBe('Assam');
@@ -326,7 +333,8 @@ describe('iPhone walk 6 fixes (2026-12-30)', () => {
   });
   it('walk 11: an empty physical register shows no zero filters, and "1 document"', () => {
     const v = read('views/PhysicalDocsView.tsx');
-    expect(v).toMatch(/\{!\(list\.isSuccess && items\.length === 0 && filter === 'all' && !q\) && \(\s*<div className="fm-chips"/);
+    expect(v).toMatch(/\{!\(register\.isSuccess && \(allItems\?\.length \?\? 0\) === 0 && filter === 'all'\) && \(\s*<div className="fm-chips"/);
+    expect(v).toMatch(/const register = usePhysicalDocuments\(\);/);
     expect(v).toMatch(/items\.length === 1 \? 'document' : 'documents'/);
   });
 });
