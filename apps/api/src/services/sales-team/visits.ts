@@ -329,8 +329,8 @@ export async function checkOut(v: Viewer, id: string): Promise<SalesVisitActionR
 }
 
 /**
- * Send confirmation / Send reminder: the meeting's own date, time and person.
- * The confirmation says "{{rep}} will come to your office", so only for visits
+ * Send confirmation / Send reminder: the meeting's own date and time (the reminder names the person).
+ * The confirmation says "someone from the DifAi team will come to your office", so only for visits
  * (video and phone demos booked on difai.in get the booker's own confirmation
  * email and invite). The reminder says "in about 15 minutes", so only then.
  */
