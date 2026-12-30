@@ -8,6 +8,7 @@ import type { DocumentRecord } from '@lexdraft/types';
 import { useDocuments, useDeleteDocument } from '@/hooks/useDocuments';
 import { useDeleteDraft, useMakeDraftCopy } from '@/hooks/useDrafts';
 import { canEditInDifai } from '@/lib/imported-docs';
+import { isIOSUI } from '@/lib/ios-ui';
 import { blankReview, canReview, reviewErrorText, reviewFromDocument, reviewFromDocuments } from '@/lib/review-copy';
 import { useUIStore } from '@/store/ui';
 import { DocumentViewerModal } from './DocumentViewerModal';
@@ -178,7 +179,7 @@ export function CaseDocumentsPanel({ matterTitle, matterId }: Props) {
             onClick={() => blankReview(matterTitle).then((id) => navigate(`/app/review/${id}`))
               .catch((e: Error) => showToast({ type: 'amber', text: reviewErrorText(e.message) }))}
           >
-            <Icon name="edit" size={13} /> New handwritten page
+            <Icon name="edit" size={13} /> {isIOSUI() ? 'Handwritten page' : 'New handwritten page'}
           </button>
         </Gate>
       </div>

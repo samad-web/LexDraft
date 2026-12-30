@@ -273,7 +273,7 @@ export function ExpensesView() {
         <PageSearch
           value={q}
           onChange={setQ}
-          placeholder="Search by description, category, or expense no.…"
+          placeholder="Search description or category"
           label="Search expenses"
         />
       </div>

@@ -237,7 +237,7 @@ function DocumentsPane({ caseId, documents, isLoading, selectedDocId, onSelect }
         {isLoading && <DocSkeletonList count={3} />}
         {!isLoading && documents.length === 0 && (
           <div className="muted body-sm" style={{ padding: '20px 4px' }}>
-            No documents ingested yet. Upload files or pull from the matter to begin.
+            No documents added yet. Upload files or bring them in from this case.
           </div>
         )}
         {documents.map((d) => (

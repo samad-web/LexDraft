@@ -97,7 +97,7 @@ export function PhysicalDocsView() {
         <PageSearch
           value={q}
           onChange={setQ}
-          placeholder="Search title, file number, matter or location…"
+          placeholder="Search title, file no., location"
           label="Search physical documents"
         />
       </PageHeader>

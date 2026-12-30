@@ -155,7 +155,8 @@ function NotFoundView() {
     <EmptyState
       icon="search"
       title="Page not found"
-      description={<>There's no page at <code className="mono">{location.pathname}</code>.</>}
+      // The iPhone app has no address bar: a raw path means nothing there.
+      description={isIOSUI() ? 'This page doesn’t exist or has moved.' : <>There's no page at <code className="mono">{location.pathname}</code>.</>}
       action={
         <button type="button" className="btn btn-sm" onClick={() => navigate('/app/dashboard')}>
           {isIOSUI() ? 'Go to Home' : 'Back to Dashboard'}

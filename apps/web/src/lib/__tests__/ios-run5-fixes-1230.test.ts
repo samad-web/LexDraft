@@ -89,7 +89,7 @@ describe('iPhone walk 6 fixes (2026-12-30)', () => {
   it('deletion row describes a request, not something already done', () => {
     const s = read('views/SettingsView.tsx');
     expect(s).not.toMatch(/Your data is marked for deletion and purged after the retention window\./);
-    expect(s).toMatch(/Asks to delete your account and its data\./);
+    expect(s).toMatch(/Asks to delete your account: you are signed out at once, can cancel within the waiting period, and after it your account and personal data are erased\./);
   });
   it('"Delete case" in More actions is red', () => {
     expect(read('components/MoreMenu.tsx')).toMatch(/className=\{`more-menu-item\$\{it\.danger \? ' is-danger' : ''\}`\}/);
@@ -103,5 +103,39 @@ describe('iPhone walk 6 fixes (2026-12-30)', () => {
     const m = read('components/matter-intel/MatterIntelPanel.tsx');
     expect(m).not.toMatch(/Ingest at least|grounded chat|synthesised/);
     expect(read('components/letterhead/LetterheadPicker.tsx')).toMatch(/'Default \(none yet\)'/);
+  });
+  it('sheets keep a self-focused field focused, and no case list pops up on Add deadline / Request coverage', () => {
+    const m = read('components/Modal.tsx');
+    // The keep-focus check runs before the iPhone shell focus.
+    expect(m.indexOf('if (root.contains(document.activeElement)) return;')).toBeGreaterThan(-1);
+    expect(m.indexOf('if (root.contains(document.activeElement)) return;')).toBeLessThan(m.indexOf('const first = isIOSUI() ? null'));
+    expect(m).toMatch(/if \(e\.shiftKey && \(active === first \|\| active === root\)\) \{/);
+    expect(read('components/NewLimitationModal.tsx')).toMatch(/autoFocus=\{!editing && !isIOSUI\(\)\}/);
+    expect(read('components/RequestCoverageModal.tsx')).toMatch(/autoFocus=\{!defaults\?\.caseLabel && !isIOSUI\(\)\}/);
+  });
+  it('the Members menu entry needs admin.users, like the page', () => {
+    expect(read('components/shell/nav-config.ts')).toMatch(/\{ label: 'Members',\s+to: '\/app\/members', requiresFeature: 'admin\.users' \}/);
+  });
+  it('placeholders short enough for a 375pt phone; 404 without a raw path in the app', () => {
+    const checks: Array<[string, RegExp]> = [
+      ['components/DiaryAssistantBar.tsx', /placeholder='Ask or log, e\.g\. "what’s on this week\?"'/],
+      ['views/CourtModeView.tsx', /placeholder="Search cases, notes, documents"/],
+      ['views/FormatsView.tsx', /placeholder="Search formats, e\.g\. vakalat"/],
+      ['views/PhysicalDocsView.tsx', /placeholder="Search title, file no\., location"/],
+      ['views/ExpensesView.tsx', /placeholder="Search description or category"/],
+      ['components/shell/CmdK.tsx', /placeholder="Search matters, CNR, clients, pages"/],
+      ['views/BareActsView.tsx', /placeholder="Section or words, e\.g\. 103"/],
+    ];
+    for (const [file, re] of checks) expect(read(file)).toMatch(re);
+    expect(read('App.tsx')).toMatch(/description=\{isIOSUI\(\) \? 'This page doesn’t exist or has moved\.' :/);
+  });
+  it('walk 7: deletion copy, AI tab, documents header, no sticky hover on primary buttons', () => {
+    const s = read('views/SettingsView.tsx');
+    expect(s).not.toMatch(/retention window/);
+    expect(read('components/DeletionConfirmModal.tsx')).toMatch(/You are signed out at once\./);
+    expect(read('components/matter-intel/MatterIntelPanel.tsx')).not.toMatch(/ingested yet/);
+    const css = read('styles/ios-app.css');
+    expect(css).toMatch(/html\.ios-app \.cs-docs-head \.cs-count \{ margin-right: auto; \}/);
+    expect(css).toMatch(/@media \(hover: none\) \{\s*html\.ios-app \.btn-primary:hover,/);
   });
 });

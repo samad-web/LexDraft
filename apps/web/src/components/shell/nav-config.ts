@@ -189,7 +189,8 @@ export const NAV_GROUPS: NavGroup[] = [
       {
         id: 'people', label: 'People & Roles', icon: 'members', to: '/app/members',
         tabs: [
-          { label: 'Members',        to: '/app/members', requiresFeature: 'firm.members.view' },
+          // The page's member list needs admin.users (/firm/users): offered only then (walk 6).
+          { label: 'Members',        to: '/app/members', requiresFeature: 'admin.users' },
           { label: 'Roles & Access', to: '/app/manage',  requiresFeature: 'admin.users' },
         ],
       },

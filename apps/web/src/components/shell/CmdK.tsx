@@ -344,7 +344,7 @@ export function CmdK() {
             autoFocus
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            placeholder="Search matters, CNR, parties, clients, drafts… or type a page name"
+            placeholder="Search matters, CNR, clients, pages"
             style={{
               flex: 1,
               background: 'transparent',

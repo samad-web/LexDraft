@@ -264,7 +264,7 @@ export function NewHearingModal({
             cases.isLoading
               ? 'Loading your matters…'
               : matterOptions.length > 0
-                ? 'Pick a past or open matter, or type a new one'
+                ? 'Pick a matter or type a new one'
                 : 'e.g. ABC v. XYZ'
           }
           required

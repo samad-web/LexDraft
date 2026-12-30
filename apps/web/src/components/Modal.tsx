@@ -96,10 +96,12 @@ export function Modal({
       // itself (tabIndex=-1 below makes it programmatically focusable).
       const root = shellRef.current;
       if (!root) return;
+      // A field with its own autoFocus already has focus: leave it there.
+      if (root.contains(document.activeElement)) return;
       // iPhone app: focus the sheet itself. Focusing its first field popped the
       // keyboard (and opened Add hearing's case list over Date / Time) the
       // moment a sheet opened, which native iOS sheets don't do (walk 6).
-      // A field with its own autoFocus still gets focus.
+      // (A field with its own autoFocus keeps focus: the check above.)
       const first = isIOSUI() ? null : root.querySelector<HTMLElement>(
         'input, textarea, select, button, [href], [tabindex]:not([tabindex="-1"])',
       );
@@ -134,7 +136,9 @@ export function Modal({
       const first = focusables[0]!;
       const last = focusables[focusables.length - 1]!;
       const active = document.activeElement;
-      if (e.shiftKey && active === first) {
+      // From the sheet itself (focused on open in the iPhone app), Shift+Tab
+      // wraps to the last control too instead of leaving the sheet.
+      if (e.shiftKey && (active === first || active === root)) {
         e.preventDefault();
         last.focus();
       } else if (!e.shiftKey && active === last) {

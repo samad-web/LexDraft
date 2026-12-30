@@ -158,7 +158,7 @@ export function DiaryAssistantBar({ onBriefing }: Props) {
           className="input"
           value={text}
           onChange={(e) => setText(e.target.value)}
-          placeholder='Tell the assistant… e.g. "log ABC v. XYZ hearing tomorrow 11am at HC Karnataka, arguments" or "what’s on this week?"'
+          placeholder='Ask or log, e.g. "what’s on this week?"'
           aria-label="Diary assistant command"
         />
         {dictation.supported && (

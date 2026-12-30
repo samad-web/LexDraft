@@ -108,7 +108,7 @@ export function CourtBoardView() {
       </div>
       <label className="col" style={{ gap: 6, maxWidth: 480 }}>
         <span className="sr-only">Search saved cases</span>
-        <input className="input" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search party, case number, note or document" />
+        <input className="input" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search cases, notes, documents" />
       </label>
       {!isLoading && cases.length === 0 && (
         <div style={{ marginTop: 24 }}>

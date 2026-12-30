@@ -90,7 +90,7 @@ export function FormatsView() {
         <input
           className="input"
           style={{ flex: 1, maxWidth: 520 }}
-          placeholder="Search formats (e.g. vakalat, warrant, copy application)"
+          placeholder="Search formats, e.g. vakalat"
           aria-label="Search formats"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
