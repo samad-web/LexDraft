@@ -95,7 +95,7 @@ export function CmdK() {
           : navigate('/app/draft', { state: { draftId: d.id } })),
       })),
       ...r.documents.map((d): Command => ({
-        id: `doc.${d.id}`, label: placeholderName(d.name, d.caseLabel), group: 'Documents', icon: 'documents',
+        id: `doc.${d.id}`, label: placeholderName(d.name, 'Document', d.caseLabel), group: 'Documents', icon: 'documents',
         hint: mono(d.caseLabel),
         run: () => navigate(d.caseId ? `/app/cases/${d.caseId}?tab=documents` : '/app/documents'),
       })),

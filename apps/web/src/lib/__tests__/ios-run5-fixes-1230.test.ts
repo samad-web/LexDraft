@@ -392,6 +392,8 @@ describe('iPhone walk 6 fixes (2026-12-30)', () => {
     expect(read('hooks/useDrafts.ts')).toMatch(/placeholderName\(d\.title, d\.docType, d\.matter\)/);
     expect(read('components/shell/CmdK.tsx')).toMatch(/label: placeholderName\(d\.title, d\.docType\)/);
     expect(read('components/DocumentViewerModal.tsx')).toMatch(/`\$\{safeFileName\(doc\.name\)\}\.pdf`/);
+    expect(read('components/DocumentViewerModal.tsx')).toMatch(/fileName: safeFileName\(data\?\.fileName \|\| doc\.name\)/);
+    expect(read('views/DraftingView.tsx')).toMatch(/`Loaded: \$\{placeholderName\(d\.title, d\.docType, d\.matter\)\}`/);
     const doc = { name: 'Bail', type: 'Draft', case: 'ABC' };
     expect(withShownName(doc)).toBe(doc);
     const hooks = read('hooks/useDocuments.ts');

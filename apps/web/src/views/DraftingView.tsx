@@ -81,6 +81,7 @@ import {
 import { ZoomPane } from '@/components/ZoomPane';
 import { LockedDraftCard } from '@/components/LockedDraftCard';
 import { draftErrorMessage } from '../lib/draft-error';
+import { placeholderName } from '@/lib/doc-name';
 
 const DEFAULT_DOC = 'Notice u/s 138 NI Act';
 
@@ -1312,7 +1313,7 @@ export function DraftingView() {
           .catch(() => {});
       }
     }
-    showToast({ type: 'sage', text: `Loaded: ${d.title}` });
+    showToast({ type: 'sage', text: `Loaded: ${placeholderName(d.title, d.docType, d.matter)}` });
   };
 
   useEffect(() => {
