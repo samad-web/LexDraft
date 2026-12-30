@@ -29,6 +29,9 @@ vi.mock('@capacitor/app', () => ({
 }));
 vi.mock('@capacitor/push-notifications', () => ({ PushNotifications: push }));
 vi.mock('@/lib/api', () => ({ api: { post } }));
+// The in-app question before the iPhone system prompt (true = Continue).
+const preAsk = vi.hoisted(() => ({ answer: true, fn: vi.fn() }));
+vi.mock('@/components/ConfirmDialog', () => ({ useConfirmOrNative: () => async (o: unknown) => { preAsk.fn(o); return preAsk.answer; } }));
 
 let go: NavigateFunction = () => undefined;
 
@@ -47,7 +50,7 @@ async function mount(start: string) {
 const visit = async (path: string) => { await act(async () => { go(path); }); await settle(); };
 
 beforeEach(() => {
-  env.platform = 'ios'; env.build = '4'; env.receive = 'granted';
+  env.platform = 'ios'; env.build = '4'; env.receive = 'granted'; preAsk.answer = true;
   vi.clearAllMocks();
   push.addListener.mockImplementation(async () => ({ remove: vi.fn(async () => undefined) }));
 });
@@ -73,7 +76,21 @@ describe('useNativePush in the app shell', () => {
     await visit('/app/cases');
     await act(async () => { await new Promise((r) => setTimeout(r, 1_700)); });
     await settle();
+    expect(preAsk.fn).toHaveBeenCalledTimes(1);
     expect(push.requestPermissions).toHaveBeenCalledTimes(1);
+    await m.unmount();
+  });
+
+  it('iPhone: "Not now" on the in-app question leaves the system prompt unused', async () => {
+    env.receive = 'prompt';
+    preAsk.answer = false;
+    const m = await mount('/app/dashboard');
+    await settle();
+    await visit('/app/cases');
+    await act(async () => { await new Promise((r) => setTimeout(r, 1_700)); });
+    await settle();
+    expect(preAsk.fn).toHaveBeenCalledTimes(1);
+    expect(push.requestPermissions).not.toHaveBeenCalled();
     await m.unmount();
   });
 

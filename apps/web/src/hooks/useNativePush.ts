@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Capacitor } from '@capacitor/core';
 import { api } from '@/lib/api';
+import { useConfirmOrNative } from '@/components/ConfirmDialog';
 
 // Native app notifications (build-docs/features/android-push.md and
 // mobile-push.md). Web push doesn't work inside the app's WebView, so the app
@@ -59,8 +60,16 @@ export async function enableNativePush(): Promise<NativePushState> {
 /** iPhone: the system prompt comes on the second app page the user opens
  *  after signing in, a moment after it shows - never on the sign-in, Terms or
  *  AI consent screens (those don't change the page address) and never on the
- *  first screen. Settings > Notifications can also ask, from a tap. */
+ *  first screen. Settings > Notifications can also ask, from a tap.
+ *  A short in-app question says what the reminders are for first (Apple's
+ *  advice); "Not now" leaves the system prompt unused for a later ask. */
 export const IOS_ASK_DELAY_MS = 1_500;
+export const PUSH_PRE_ASK = {
+  title: 'Get hearing reminders?',
+  message: 'DifAi can remind you about upcoming hearings and deadlines. You can change this any time in Settings.',
+  confirmLabel: 'Continue',
+  cancelLabel: 'Not now',
+};
 export function shouldAskOnPage(firstAppPath: string | null, pathname: string): boolean {
   return firstAppPath !== null && pathname.startsWith('/app/') && pathname !== firstAppPath;
 }
@@ -80,6 +89,9 @@ export function useNativePush(userId: string | undefined): void {
   path.current = pathname;
   const ask = useRef<AskState>({ armed: false, asked: false, firstAppPath: null });
   const [armed, setArmed] = useState(false);
+  const confirm = useConfirmOrNative();
+  const confirmRef = useRef(confirm);
+  confirmRef.current = confirm;
 
   useEffect(() => {
     if (!userId || !Capacitor.isNativePlatform()) return;
@@ -139,7 +151,11 @@ export function useNativePush(userId: string | undefined): void {
     let fired = false;
     const t = setTimeout(() => {
       fired = true;
-      if (ask.current === a && a.armed) void enableNativePush().catch(() => undefined);
+      if (ask.current !== a || !a.armed) return;
+      void (async () => {
+        const yes = await confirmRef.current(PUSH_PRE_ASK);
+        if (yes && ask.current === a && a.armed) await enableNativePush();
+      })().catch(() => undefined);
     }, IOS_ASK_DELAY_MS);
     return () => {
       clearTimeout(t);
