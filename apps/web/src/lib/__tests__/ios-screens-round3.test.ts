@@ -69,7 +69,7 @@ describe('Discussion tab', () => {
   it('plain words, a join button, and no tall empty card', () => {
     expect(discussionGateTitle(true)).toBe('Join the matter to see its discussion');
     expect(discussionGateText(false)).toBe('Ask the matter lead to add you to this matter team.');
-    expect(discussionGateText(false, false)).toBe('No one is on this matter yet. A partner or the firm head can add people to its team.');
+    expect(discussionGateText(false, false)).toBe('No one leads this matter yet. A managing partner, practice group lead or firm admin can add people to its team.');
     const p = read('components/team-chat/MatterDiscussionPanel.tsx');
     expect(p).toMatch(/Join this discussion/);
     expect(p).toMatch(/\{d\.isMember && d\.conversation \? \(\s*\n\s*<section className="card" style=\{\{ padding: 0, overflow: 'hidden', display: 'flex', flexDirection: 'column', height: 'min\(70vh, 720px\)'/);

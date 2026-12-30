@@ -96,7 +96,8 @@ export function CmdK() {
       })),
       ...r.documents.map((d): Command => ({
         id: `doc.${d.id}`, label: placeholderName(d.name, 'Document', d.caseLabel), group: 'Documents', icon: 'documents',
-        hint: mono(d.caseLabel),
+        // The label already names the matter when it stands in for a placeholder.
+        hint: placeholderName(d.name, 'Document', d.caseLabel) === d.name ? mono(d.caseLabel) : undefined,
         run: () => navigate(d.caseId ? `/app/cases/${d.caseId}?tab=documents` : '/app/documents'),
       })),
     ];

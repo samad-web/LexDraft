@@ -940,7 +940,9 @@
   [data-ui='chambers'] .cm-kpi-value { grid-area: value; margin-top: 0; font-size: 24px; text-align: right; }
   [data-ui='chambers'] .cm-kpi.is-alert::before { top: 0; bottom: 0; right: auto; width: 3px; height: auto; }
 
-  [data-ui='chambers'] .cm-toolbar { flex-direction: column; align-items: stretch; }
+  /* nowrap: a wrapping column stretches its items to the widest one's full
+     width, so a sideways-scrolling chip row widened the page (walk 13). */
+  [data-ui='chambers'] .cm-toolbar { flex-direction: column; align-items: stretch; flex-wrap: nowrap; }
   [data-ui='chambers'] .cm-toolbar .page-search { flex: 1 1 auto; min-width: 0; }
   [data-ui='chambers'] .cm-filters { gap: 6px; }
   [data-ui='chambers'] .cm-filters .chip { flex-shrink: 0; height: 36px; }

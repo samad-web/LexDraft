@@ -391,6 +391,8 @@ export function CasesListView({ onOpen }: CasesListViewProps) {
               description={
                 ecourtsAttention
                   ? 'Every live matter is connected to eCourts and refreshes at 9 AM and 7 PM.'
+                  : quick === 'week' && !q && filter === 'all' && stats.todayCount > 0
+                  ? `None after today. ${stats.todayCount === 1 ? '1 matter is' : `${stats.todayCount} matters are`} in court today.`
                   : anyNarrowing
                   ? 'Try a different search term or filter.'
                   : 'Open a new matter to start tracking hearings, parties, and documents.'
