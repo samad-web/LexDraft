@@ -316,6 +316,8 @@ describe('scheduled rules', () => {
 // =============================================================================
 describe('sending', () => {
   it('stores messages as simulated until the owner goes live, and going live needs a test first', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] }); // daytime: a rule's MARKETING send keeps to quiet hours
+    vi.setSystemTime(ist(11));
     await rule('LEAD_CREATED', [send('followup_nudge')]);
     const l = await consented();
     await fireTrigger('LEAD_CREATED', { leadId: l.id, refKey: 'x' });
@@ -335,6 +337,8 @@ describe('sending', () => {
   });
 
   it('live: outside the window only an approved Wasi template goes out', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] }); // daytime: a rule's MARKETING send keeps to quiet hours
+    vi.setSystemTime(ist(11));
     await setLive(true);
     await rule('LEAD_CREATED', [send('followup_nudge')]);
     const r2 = await rule('LEAD_CREATED', [send('welcome')]);
