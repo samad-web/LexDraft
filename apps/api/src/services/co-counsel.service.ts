@@ -167,6 +167,11 @@ export const coCounselService = {
       where i.id = hr.invitation_id and hr.source_firm_id = ${firmId}::uuid
         and hr.status = 'pending' and i.expires_at < now()
     `;
+    await sql`
+      update invitations set status = 'expired'
+      where firm_id = ${firmId}::uuid and kind = 'co_counsel_handover'
+        and status = 'pending' and expires_at < now()
+    `;
     const rows = await sql<HandoverRow[]>`
       ${sql.unsafe(HANDOVER_SELECT)}
       where hr.source_firm_id = ${firmId}::uuid
@@ -291,11 +296,22 @@ export const coCounselService = {
     // The link itself dies too (security review 2026-12-30): before, only the
     // request was marked cancelled and the recipient could still claim the
     // still-pending invitation.
+    // Locks in the same order as claimInvite (invitation, then request), so a
+    // cancel and an accept at the same moment can't deadlock; whichever comes
+    // second sees the other's result. A cancel that loses gets a clean 409
+    // and never overwrites an accepted handover.
     await sql.begin(async (tx) => {
       await tx`
-        update handover_requests set status = 'cancelled', resolved_at = now()
-        where id = ${id}::uuid and source_firm_id = ${firmId}::uuid
+        select id from invitations
+        where id = (select invitation_id from handover_requests where id = ${id}::uuid)
+        for update
       `;
+      const done = await tx`
+        update handover_requests set status = 'cancelled', resolved_at = now()
+        where id = ${id}::uuid and source_firm_id = ${firmId}::uuid and status = 'pending'
+        returning id
+      `;
+      if (done.length === 0) throw new ConflictError('Only pending handover requests can be cancelled');
       await tx`
         update invitations set status = 'cancelled'
         where id = (select invitation_id from handover_requests where id = ${id}::uuid)
@@ -369,9 +385,10 @@ export const coCounselService = {
     `;
     const [row] = await sql<Array<{
       case_title: string; case_cnr: string; invited_name: string | null; firm_name: string;
-      message: string | null; status: string; expires_at: Date; phone: string | null;
+      message: string | null; status: string; expires_at: Date; phone: string | null; request_status: string | null;
     }>>`
-      select c.title as case_title, c.cnr as case_cnr, i.invited_name, i.firm_name, i.message, i.status, i.expires_at, i.phone
+      select c.title as case_title, c.cnr as case_cnr, i.invited_name, i.firm_name, i.message, i.status, i.expires_at, i.phone,
+             (select hr.status::text from handover_requests hr where hr.invitation_id = i.id limit 1) as request_status
       from invitations i
       join cases c on c.id = i.case_id and c.deleted_at is null
       where i.token = ${token} and i.kind = 'co_counsel_handover'
@@ -380,6 +397,7 @@ export const coCounselService = {
     if (!row) throw new NotFoundError('Invitation not found');
     if (row.status === 'expired') throw new ConflictError('This invitation has expired');
     if (row.status !== 'pending') throw new ConflictError(`This invitation is ${row.status}`);
+    if (row.request_status && row.request_status !== 'pending') throw new ConflictError('This invitation is no longer valid');
     return {
       caseTitle: row.case_title,
       caseCnr: row.case_cnr,
@@ -594,12 +612,19 @@ interface InviteRow {
 }
 
 async function loadPendingInvite(sql: Sql, token: string): Promise<InviteRow> {
-  const [inv] = await sql<InviteRow[]>`
-    select id, case_id, firm_id, email, phone, status, expires_at from invitations
-    where token = ${token} and kind = 'co_counsel_handover' limit 1
+  const [inv] = await sql<Array<InviteRow & { case_live: boolean; request_status: string | null }>>`
+    select i.id, i.case_id, i.firm_id, i.email, i.phone, i.status, i.expires_at,
+           exists (select 1 from cases c where c.id = i.case_id and c.deleted_at is null) as case_live,
+           (select hr.status::text from handover_requests hr where hr.invitation_id = i.id limit 1) as request_status
+    from invitations i
+    where i.token = ${token} and i.kind = 'co_counsel_handover' limit 1
   `;
   if (!inv) throw new NotFoundError('Invitation not found');
   if (inv.status !== 'pending') throw new ConflictError(`This invitation is ${inv.status}`);
+  // Checked here too (not only in claimInvite) so a dead link is refused
+  // before a new advocate's account is created.
+  if (inv.request_status && inv.request_status !== 'pending') throw new ConflictError('This invitation is no longer valid');
+  if (!inv.case_live) throw new ConflictError('This matter is no longer available');
   if (inv.expires_at.getTime() < Date.now()) throw new ConflictError('This invitation has expired');
   if (!inv.case_id) throw new UnprocessableEntityError('Invitation has no linked case');
   return inv;

@@ -122,9 +122,9 @@ async function loadUser(userId: string): Promise<OwnerRow> {
            f.plan_tier, f.plan_status, coalesce(f.free_plan, false) as free_plan, f.trial_ends_at,
            f.renews_at, f.billing_cycle, f.selected_plan, f.razorpay_subscription_id, f.seats, f.munshi_seats,
            ((select count(*)::int from users m where m.firm_id = u.firm_id and m.status = 'active')
-            + (select count(*)::int from invitations i where i.firm_id = u.firm_id and i.status = 'pending')) as members,
+            + (select count(*)::int from invitations i where i.firm_id = u.firm_id and i.status = 'pending' and i.kind = 'firm_member')) as members,
            ((select count(*)::int from users m where m.firm_id = u.firm_id and m.status = 'active' and m.role = any(${MUNSHI_ROLES as string[]}))
-            + (select count(*)::int from invitations i where i.firm_id = u.firm_id and i.status = 'pending' and i.role = any(${MUNSHI_ROLES as string[]}))) as munshi_members
+            + (select count(*)::int from invitations i where i.firm_id = u.firm_id and i.status = 'pending' and i.kind = 'firm_member' and i.role = any(${MUNSHI_ROLES as string[]}))) as munshi_members
     from users u left join firms f on f.id = u.firm_id
     where u.id = ${userId}::uuid
   `;

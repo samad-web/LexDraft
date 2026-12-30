@@ -279,7 +279,14 @@ async function memberIds(conv: ConversationRow): Promise<string[]> {
   const sql = requireSql();
   const rows = conv.kind === 'matter'
     ? await sql<Array<{ user_id: string }>>`
-        select user_id from case_assignments where case_id = ${conv.case_id}::uuid
+        select ca.user_id from case_assignments ca
+        join users u on u.id = ca.user_id
+        join cases c on c.id = ca.case_id
+        where ca.case_id = ${conv.case_id}::uuid
+          and (u.firm_id = c.firm_id
+            or (c.deleted_at is null and exists (
+              select 1 from case_guest_grants g
+              where g.case_id = ca.case_id and g.guest_user_id = ca.user_id and g.status = 'active')))
       `
     : await sql<Array<{ user_id: string }>>`
         select user_id from conversation_members

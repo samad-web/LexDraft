@@ -81,4 +81,9 @@ Fixed:
 - Uploaded case notes (whose body is the full file text) are not shown to guests; documents stay name-only. Labels now say "Shared" means the firm and any co-counsel on the matter.
 - Member-invite token routes (/invitations) only handle kind = 'firm_member', so a co-counsel token can't be looked up or "joined" there, and co-counsel links no longer show in the firm's member-invite list.
 - Page-view tracking replaces link tokens with :token.
+Round 2 (review of the fixes):
+- Cancel and accept at the same moment: cancel now locks the invitation before the request (same order as accept), cancels only a pending request, and a losing cancel gets 409. Before, a cancel could overwrite an accepted handover so the firm saw "Cancelled" while the guest kept access and revoke was refused.
+- Every refusal (used, cancelled, expired request, deleted case) happens before a new advocate's account is created; the public preview refuses a link whose request isn't pending (covers links cancelled before the fix; production had 0 such links on 2026-12-30).
+- Expired co-counsel links are marked expired with the firm's handover list, and pending co-counsel links no longer count as team seats (seat checks and plan change count kind = 'firm_member' only).
+- Matter-chat fan-out (live events, mention notifications) goes only to firm members and to guests with an active grant on a live case.
 Known, low: matter-chat reply previews can quote 140 chars of a pre-grant message; a message edited within 15 min before the grant is pushed live to the guest. The public link preview shows the reason text to whoever holds a live link.

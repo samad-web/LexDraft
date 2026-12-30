@@ -249,7 +249,7 @@ describe('co-counsel lockdown - real Postgres', () => {
 });
 
 describe('one link, one person, one time (owner 2026-12-30)', () => {
-  it('a link opens once: a race has one winner, then nobody can open or claim it again, not even after the guest leaves', async () => {
+  it('a link opens once: a second accept is refused, then nobody can open or claim it again, not even after the guest leaves', async () => {
     const base = { court: 'Madras HC', stage: 'Evidence', client: 'Client Z', status: 'Active' as const, next: '2026-12-01', type: 'civil' as const, visibleToClient: false };
     const caseZ = (await casesService.create({ ...base, cnr: 'CNR/Z/1', title: 'Once v. Only' }, firmA.id)).id;
     const link = await shareLink(caseZ, GUEST_PHONE);
@@ -336,5 +336,45 @@ describe('security review fixes (2026-12-30)', () => {
     expect(listed.some((i) => i.token === link.token)).toBe(false);
     // still a working co-counsel link
     await expect(coCounselService.lookupInviteByToken(link.token)).resolves.toMatchObject({ phoneHint: '0001' });
+  });
+});
+
+describe('security review round 2 (2026-12-30)', () => {
+  const base = { court: 'Madras HC', stage: 'Evidence', client: 'Client R', status: 'Active' as const, next: '2026-12-01', type: 'civil' as const, visibleToClient: false };
+
+  it('F1: Cancel after the guest accepted is refused and never hides an accepted handover; revoke still works', async () => {
+    const caseR = (await casesService.create({ ...base, cnr: 'CNR/R/1', title: 'Race v. Cancel' }, firmA.id)).id;
+    const link = await shareLink(caseR, GUEST_PHONE);
+    await coCounselService.acceptByTokenAsUser(link.token, guest.id);
+    await expect(coCounselService.cancelHandover(link.id, firmA.id, head.id)).rejects.toMatchObject({ status: 409 });
+    const [hr] = await getIntegrationSql()<Array<{ status: string }>>`select status::text from handover_requests where id = ${link.id}::uuid`;
+    expect(hr!.status).toBe('accepted');
+    await coCounselService.revokeHandover(link.id, firmA.id, actor(head));
+    await expect(coCounselService.guestCaseView(guest.id, caseR)).rejects.toMatchObject({ status: 404 });
+  });
+
+  it('F4: a link to a deleted case is refused before a new advocate account is made', async () => {
+    const caseG = (await casesService.create({ ...base, cnr: 'CNR/G/1', title: 'Deleted v. First' }, firmA.id)).id;
+    const link = await shareLink(caseG, '+919876500011');
+    await casesService.remove(caseG, firmA.id);
+    await expect(coCounselService.acceptByToken(link.token, {
+      name: 'No Account', signupToken: signupToken('noaccount@integration.test', '+919876500011'), password: 'Longenough1!',
+    })).rejects.toMatchObject({ status: 409 });
+    const [n] = await getIntegrationSql()<Array<{ n: number }>>`select count(*)::int as n from users where email = 'noaccount@integration.test'`;
+    expect(n!.n).toBe(0);
+  });
+
+  it('F5: a link whose request was cancelled before the fix (invitation still pending) shows nothing and creates nothing', async () => {
+    const sql = getIntegrationSql();
+    const caseH = (await casesService.create({ ...base, cnr: 'CNR/H/1', title: 'Old v. Cancel' }, firmA.id)).id;
+    const link = await shareLink(caseH, '+919876500012');
+    // The pre-fix state: request cancelled, invitation left pending.
+    await sql`update handover_requests set status = 'cancelled' where id = ${link.id}::uuid`;
+    await expect(coCounselService.lookupInviteByToken(link.token)).rejects.toMatchObject({ status: 409 });
+    await expect(coCounselService.acceptByToken(link.token, {
+      name: 'Old Link', signupToken: signupToken('oldlink@integration.test', '+919876500012'), password: 'Longenough1!',
+    })).rejects.toMatchObject({ status: 409 });
+    const [n] = await sql<Array<{ n: number }>>`select count(*)::int as n from users where email = 'oldlink@integration.test'`;
+    expect(n!.n).toBe(0);
   });
 });

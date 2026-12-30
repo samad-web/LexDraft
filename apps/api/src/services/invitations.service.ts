@@ -162,13 +162,13 @@ export async function assertSeatCapNotExceeded(firmId: string | null, role: stri
         where firm_id = ${firmId}::uuid and status = 'active'
           and (${ex}::uuid is null or id <> ${ex}::uuid))
        + (select count(*)::int from invitations
-          where firm_id = ${firmId}::uuid and status = 'pending'
+          where firm_id = ${firmId}::uuid and status = 'pending' and kind = 'firm_member'
             and (${skip}::text is null or id::text <> ${skip}::text))) as used,
       ((select count(*)::int from users
         where firm_id = ${firmId}::uuid and status = 'active' and role = any(${munshiRoles})
           and (${ex}::uuid is null or id <> ${ex}::uuid))
        + (select count(*)::int from invitations
-          where firm_id = ${firmId}::uuid and status = 'pending' and role = any(${munshiRoles})
+          where firm_id = ${firmId}::uuid and status = 'pending' and kind = 'firm_member' and role = any(${munshiRoles})
             and (${skip}::text is null or id::text <> ${skip}::text))) as munshi_used
     from firms f
     where f.id = ${firmId}::uuid
