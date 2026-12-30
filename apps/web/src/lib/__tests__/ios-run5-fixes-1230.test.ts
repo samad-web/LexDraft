@@ -78,3 +78,22 @@ describe('iPhone walk 5 fixes (2026-12-30)', () => {
     expect(swift).not.toMatch(/^\s*view\.backgroundColor = /m);
   });
 });
+
+describe('iPhone walk 6 fixes (2026-12-30)', () => {
+  it('sheets in the app focus themselves, not their first field (no keyboard / case list on open)', () => {
+    expect(read('components/Modal.tsx')).toMatch(/const first = isIOSUI\(\) \? null : root\.querySelector<HTMLElement>\(/);
+  });
+  it('/app/manage without admin.users: the calm page, not a silent jump to Home', () => {
+    expect(read('App.tsx')).toMatch(/path="\/app\/manage"\s+element=\{<NeedsFeature feature="admin\.users" title="Roles & Access"><ManageView \/><\/NeedsFeature>\}/);
+  });
+  it('deletion row describes a request, not something already done', () => {
+    const s = read('views/SettingsView.tsx');
+    expect(s).not.toMatch(/Your data is marked for deletion and purged after the retention window\./);
+    expect(s).toMatch(/Asks to delete your account and its data\./);
+  });
+  it('"Delete case" in More actions is red', () => {
+    expect(read('components/MoreMenu.tsx')).toMatch(/className=\{`more-menu-item\$\{it\.danger \? ' is-danger' : ''\}`\}/);
+    expect(read('views/CaseDetailView.tsx')).toMatch(/label: 'Delete case',\s*icon: 'trash' as const,\s*danger: true,/);
+    expect(read('styles/globals.css')).toMatch(/\.more-menu-item\.is-danger \{ color: var\(--danger\); \}/);
+  });
+});

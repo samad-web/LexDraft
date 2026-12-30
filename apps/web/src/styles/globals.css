@@ -1156,6 +1156,7 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
 }
 .more-menu-item:hover:not(:disabled) { background: var(--bg-surface-2); }
 .more-menu-item:disabled { opacity: 0.45; cursor: not-allowed; }
+.more-menu-item.is-danger { color: var(--danger); }
 .more-menu-list.is-left { right: auto; left: 0; }
 .more-menu-list.is-up { top: auto; bottom: calc(100% + 6px); }
 /* Never wider than the screen, whichever side it opens from. */

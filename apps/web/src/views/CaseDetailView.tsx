@@ -359,6 +359,7 @@ export function CaseDetailView() {
               ...(iosApp && canDelete ? [{
                 label: 'Delete case',
                 icon: 'trash' as const,
+                danger: true,
                 onSelect: () => { void handleDelete(); },
                 disabled: deleteCase.isPending,
               }] : []),

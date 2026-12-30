@@ -68,7 +68,7 @@ describe('TEMP- placeholder CNR is never shown', () => {
 describe('Discussion tab', () => {
   it('plain words, a join button, and no tall empty card', () => {
     expect(discussionGateTitle(true)).toBe('Join the matter to see its discussion');
-    expect(discussionGateText(false)).toBe('Ask the matter lead or your firm admin to add you to this matter.');
+    expect(discussionGateText(false)).toBe('Ask the matter lead to add you to this matter team.');
     const p = read('components/team-chat/MatterDiscussionPanel.tsx');
     expect(p).toMatch(/Join this discussion/);
     expect(p).toMatch(/\{d\.isMember && d\.conversation \? \(\s*\n\s*<section className="card" style=\{\{ padding: 0, overflow: 'hidden', display: 'flex', flexDirection: 'column', height: 'min\(70vh, 720px\)'/);

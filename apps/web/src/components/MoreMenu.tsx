@@ -9,6 +9,8 @@ export interface MoreMenuItem {
   disabled?: boolean;
   /** Tooltip, e.g. why an item is disabled. */
   title?: string;
+  /** Destructive (delete): shown in red, as iOS and the web do for such actions. */
+  danger?: boolean;
 }
 
 /**
@@ -90,7 +92,7 @@ export function MoreMenu({ items, label = 'More' }: { items: MoreMenuItem[]; lab
               key={it.label}
               type="button"
               role="menuitem"
-              className="more-menu-item"
+              className={`more-menu-item${it.danger ? ' is-danger' : ''}`}
               disabled={it.disabled}
               title={it.title}
               onClick={() => { setOpen(false); it.onSelect(); }}
