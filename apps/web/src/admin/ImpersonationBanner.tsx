@@ -3,6 +3,14 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useAuthStore } from '@/store/auth';
 import { adminApi } from './api';
 
+/** End act-as: back on the admin's own session FIRST, then tell the server. Admin routes refuse an
+ *  act-as token (requireSuperadmin), so ending with it never wrote the user.impersonate.end audit
+ *  row (UX review round 4). Best-effort: the session has already ended in the browser. */
+export async function endActAs(o: { targetUserId: string; endLocal: () => void; callEnd: (id: string) => Promise<unknown> }): Promise<void> {
+  o.endLocal();
+  try { await o.callEnd(o.targetUserId); } catch { /* best-effort */ }
+}
+
 export function ImpersonationBanner() {
   const navigate = useNavigate();
   const user = useAuthStore((s) => s.user);
@@ -13,9 +21,11 @@ export function ImpersonationBanner() {
   if (!actAs || !user) return null;
 
   const handleEnd = async () => {
-    try { await adminApi.endImpersonation(user.id); } catch { /* best-effort */ }
-    qc.clear();
-    endImpersonation();
+    await endActAs({
+      targetUserId: user.id,
+      endLocal: () => { qc.clear(); endImpersonation(); },
+      callEnd: (id) => adminApi.endImpersonation(id),
+    });
     navigate('/admin');
   };
 
