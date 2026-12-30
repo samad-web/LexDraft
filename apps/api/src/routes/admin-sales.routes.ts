@@ -15,6 +15,7 @@ import { stopRun } from '../services/sales/flows.engine';
 import { ensureDefaults } from '../services/sales/defaults';
 import { ensureDefaultsV2 } from '../services/sales/defaults-v2';
 import { startFlowTestInBackground } from '../services/sales/flow-test';
+import { salesAuditTargetType } from '../services/audit-names.service';
 
 /**
  * Sales pipeline, automations and WhatsApp flows, superadmin only
@@ -28,8 +29,9 @@ type Handler = (req: Request) => Promise<unknown>;
 /** The :id path param (a uuid: rejectNonUuidParams checks it first). */
 const idOf = (req: Request) => String(req.params.id);
 const actor = (req: Request) => ({ id: req.user!.id, email: req.user!.email });
-const audit = (req: Request, action: Parameters<typeof auditService.write>[0]['action'], targetId?: string, payload?: object) =>
-  auditService.write({ actorUserId: req.user!.id, actorEmail: req.user!.email, action, targetType: 'platform', targetId, payload });
+type AuditAction = Parameters<typeof auditService.write>[0]['action'];
+const audit = (req: Request, action: AuditAction, targetId?: string, payload?: object) =>
+  auditService.write({ actorUserId: req.user!.id, actorEmail: req.user!.email, action, targetType: salesAuditTargetType(action), targetId, payload });
 
 function on(method: 'get' | 'post' | 'patch' | 'delete', path: string, handler: Handler) {
   adminSalesRouter[method](path, async (req, res, next) => {
@@ -79,7 +81,7 @@ on('patch', '/settings', async (req) => {
 
 // ---- board + leads ------------------------------------------------------------
 
-on('get', '/board', (req) => pipeline.getBoard({ assignedToId: req.query.mine === '1' ? req.user!.id : null }));
+on('get', '/board', (req) => pipeline.getBoard({ assignedToId: req.query.mine === '1' ? req.user!.id : null, showInternal: req.query.internal === 'show' }));
 const LeadListQuery = z.object({
   q: z.string().max(100).optional(),
   stage: z.union([z.enum(STAGE_KEYS), z.literal('open'), z.literal('all')]).optional(),
@@ -89,6 +91,10 @@ const LeadListQuery = z.object({
   assigned: z.union([z.string().uuid(), z.literal('me'), z.literal('none')]).optional(),
   followUp: z.enum(['overdue', 'today', 'due', 'none']).optional(),
   optIn: z.enum(['yes', 'no']).optional(),
+  /** 'none': the "Leads nobody has contacted" rule (open, over 24 h old, never contacted by a person). */
+  contact: z.literal('none').optional(),
+  /** 'show': internal / test leads too (hidden by default). */
+  internal: z.literal('show').optional(),
   sort: z.enum(['next', 'newest', 'oldest', 'followup', 'name', 'value']).optional(),
   page: z.coerce.number().int().min(1).max(1000).optional(),
   pageSize: z.coerce.number().int().min(1).max(200).optional(),
@@ -101,7 +107,7 @@ on('get', '/lead-list', (req) => pipeline.listLeads(LeadListQuery.parse(req.quer
 on('get', '/leads', (req) => pipeline.searchLeads(z.string().max(100).catch('').parse(req.query.q), Number(req.query.limit) || 50));
 on('post', '/leads', async (req) => {
   const lead = await pipeline.createLead(LeadInput.parse(req.body) as never, req.user!.id);
-  await audit(req, 'sales.lead.create', lead.id);
+  await audit(req, 'sales.lead.create', lead.id, { name: lead.name });
   return lead;
 });
 on('get', '/leads/:id', (req) => pipeline.leadDetail(idOf(req)));
@@ -111,9 +117,15 @@ on('patch', '/leads/:id', async (req) => {
   await audit(req, 'sales.lead.update', lead.id, { fields: Object.keys(patch) });
   return lead;
 });
+/** Internal / test lead switch (admin accuracy): left out of every admin number. Audited lead.internal. */
+on('patch', '/leads/:id/internal', (req) => {
+  const b = z.object({ internal: z.boolean() }).strict().parse(req.body);
+  return pipeline.setLeadInternal(idOf(req), b.internal, actor(req));
+});
 on('delete', '/leads/:id', async (req) => {
-  await pipeline.deleteLead(idOf(req));
-  await audit(req, 'sales.lead.delete', idOf(req));
+  const gone = await pipeline.deleteLead(idOf(req));
+  // The lead row is gone: its name in the payload keeps the audit row readable.
+  await audit(req, 'sales.lead.delete', idOf(req), { name: gone.name });
 });
 on('post', '/leads/:id/stage', async (req) => {
   const b = z.object({ stage: z.enum(STAGE_KEYS), lostReason: z.string().max(500).nullish(), dealValue: z.number().positive().nullish() }).strict().parse(req.body);

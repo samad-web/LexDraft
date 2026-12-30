@@ -23,6 +23,22 @@ vi.mock('../../middleware/auth', () => ({
   },
 }));
 
+// The beacon's optional Bearer header: "tok-<id>[:super][:actas]" verifies, anything else does not.
+vi.mock('../../services/auth.service', () => ({
+  authService: {
+    verify: (token: string) => {
+      if (!token.startsWith('tok-')) throw new Error('invalid token');
+      const [id, ...flags] = token.slice(4).split(':');
+      return { sub: id, email: 'x@y.z', role: 'Advocate', isSuperadmin: flags.includes('super'),
+        ...(flags.includes('actas') ? { actAs: { adminId: 'a', adminEmail: 'a@b.c' } } : {}) };
+    },
+  },
+}));
+vi.mock('../../env', async (orig) => {
+  const real = await orig<typeof import('../../env')>();
+  return { ...real, env: { ...real.env, hasDatabase: true } };
+});
+
 import express from 'express';
 import type { Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
@@ -69,6 +85,27 @@ describe('POST /api/t (beacon)', () => {
     }
     expect(await post('/api/t', '{bad json', { 'content-type': 'application/json' })).toBe(204);
     expect(calls.beacon).toHaveLength(0);
+  });
+
+  it('anonymous beacon: no user', async () => {
+    await post('/api/t', JSON.stringify(beacon), { 'content-type': 'text/plain' });
+    expect(calls.beacon[0]![2]).toBeNull();
+  });
+
+  it('a signed-in beacon (Bearer header, as the apps send it) carries the user id to link the session', async () => {
+    const uid = '11111111-1111-4111-8111-111111111111';
+    expect(await post('/api/t', JSON.stringify({ ...beacon, platform: 'ios' }), { 'content-type': 'text/plain', authorization: `Bearer tok-${uid}` })).toBe(204);
+    expect(calls.beacon).toHaveLength(1);
+    expect(calls.beacon[0]![2]).toBe(uid);
+  });
+
+  it('a bad token, a superadmin or an act-as session is recorded as anonymous (never linked)', async () => {
+    const uid = '22222222-2222-4222-8222-222222222222';
+    for (const auth of ['Bearer junk', `Bearer tok-${uid}:super`, `Bearer tok-${uid}:actas`, 'Bearer tok-not-a-uuid', `Basic tok-${uid}`]) {
+      expect(await post('/api/t', JSON.stringify(beacon), { 'content-type': 'text/plain', authorization: auth })).toBe(204);
+    }
+    expect(calls.beacon).toHaveLength(5);
+    expect(calls.beacon.every((c) => c[2] === null)).toBe(true);
   });
 
   it('bots and opted-out browsers are dropped', async () => {

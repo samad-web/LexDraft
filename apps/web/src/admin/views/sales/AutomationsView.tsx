@@ -8,6 +8,7 @@ import { errorText, salesApi, salesKeys, useRules, useSalesMeta, useSalesMutatio
 import { blankAction, describeAction, describeCondition, describeTrigger, duration, fmtDateTime } from '../../sales/describe';
 import { ActionsEditor, ConditionsEditor, Switch } from '../../sales/editors';
 import { SalesHeader } from '../../sales/SalesHeader';
+import '../../sales/sales-ux.css';
 
 // Automation rules: WHEN something happens, IF the lead matches, THEN do these things.
 
@@ -68,12 +69,12 @@ function RuleCard({ rule, meta, templates, onEdit }: { rule: AutomationRule; met
 
   return (
     <article className="card" style={{ padding: 16, opacity: rule.active ? 1 : 0.75 }}>
-      <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
+      <div className="sales-card-head" style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
         <div style={{ flex: 1, minWidth: 0 }}>
           <h2 style={{ fontSize: 15, fontWeight: 600, margin: 0 }}>{rule.name}</h2>
           {rule.description && <p className="muted" style={{ fontSize: 12, margin: '2px 0 0' }}>{rule.description}</p>}
         </div>
-        <Switch on={rule.active} label={`${rule.name} on or off`} disabled={toggle.isPending || checking} onToggle={() => void onToggle()} />
+        <Switch on={rule.active} name={rule.name} disabled={toggle.isPending || checking} onToggle={() => void onToggle()} />
         <button type="button" className="btn btn-sm" onClick={onEdit}>Edit</button>
       </div>
       <dl style={{ display: 'grid', gridTemplateColumns: 'auto 1fr', gap: '6px 12px', fontSize: 13, margin: '12px 0 0' }}>

@@ -119,7 +119,8 @@ export async function ruleReach(id: string): Promise<number | null> {
   const cutoff = new Date(Date.now() - r.delay_minutes * 60_000);
   const [n] = await sql<{ n: number }[]>`
     select count(*)::int as n from crm_leads
-    where stage not in ('WON', 'LOST', 'DISQUALIFIED') and coalesce(last_contact_at, created_at) < ${cutoff}`;
+    where stage not in ('WON', 'LOST', 'DISQUALIFIED')
+      and coalesce(greatest(last_contact_at, last_inbound_at), created_at) < ${cutoff}`;
   return n!.n;
 }
 

@@ -13,6 +13,13 @@ const STEP_TONE: Record<Step, BadgeTone> = {
 };
 
 /** One firm's billing life in the order it happened, ending with what comes next (razorpay-billing.md). */
+/** Plain words for a line DifAi worked out rather than recorded (fix round 3: was "from the plan dates"). */
+export function derivedNote(step: Step): string {
+  if (step === 'signed_up') return 'the day the account was made (no sign-up step was recorded)';
+  if (step === 'ended') return 'the end date has passed (no event was recorded)';
+  return 'worked out from the plan’s end date, not a recorded event';
+}
+
 export function FirmBillingTimelineCard({ firmId }: { firmId: string }) {
   const { data, isLoading, isError } = useFirmBillingTimeline(firmId);
   return (
@@ -38,12 +45,12 @@ export function FirmBillingTimelineCard({ firmId }: { firmId: string }) {
                   <div className="row" style={{ gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
                     <Badge tone={STEP_TONE[it.step]}>{STEP_LABEL[it.step]}</Badge>
                     <strong style={{ fontSize: 14, fontWeight: 600 }}>{it.label}</strong>
-                    {it.amountInr != null && it.amountInr > 0 && <span className="mono tabular body-sm">{inr(it.amountInr)}</span>}
+                    {it.amountInr != null && it.amountInr > 0 && <span className="tabular body-sm">{inr(it.amountInr)} incl. GST</span>}
                   </div>
                   <div className="muted body-sm" style={{ marginTop: 2 }}>
-                    <span className="mono">{fmtWhen(it.at)}</span>
+                    <span className="tabular">{fmtWhen(it.at)}</span>
                     {it.detail ? ` · ${it.detail}` : ''}
-                    {it.derived && it.step !== 'next' ? ' · from the plan dates' : ''}
+                    {it.derived && it.step !== 'next' ? ` · ${derivedNote(it.step)}` : ''}
                   </div>
                   {it.invoice && (
                     <button type="button" className="btn btn-ghost btn-sm mono" style={{ marginTop: 4, paddingLeft: 0 }}

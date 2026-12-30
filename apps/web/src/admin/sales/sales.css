@@ -82,3 +82,44 @@
 @media (pointer: coarse) {
   .sales-toggle a, .lead-stepper button { min-height: 44px; }
 }
+
+/* Leads list table: fits the card at 1280 px and up (the global
+   `.card > .tbl { min-width: max-content }` pushed Value behind a hidden
+   sideways scroll). Long "came from" names wrap. */
+@media (min-width: 1024px) {
+  .card > .tbl.sales-leads-tbl { min-width: 0; }
+  .sales-leads-tbl th, .sales-leads-tbl td { padding: 12px 14px; }
+  .sales-leads-tbl th.num, .sales-leads-tbl td.num { text-align: right; white-space: nowrap; }
+  .sales-leads-tbl td:last-child { white-space: nowrap; }
+  .sales-leads-from { max-width: 200px; }
+}
+
+/* Wireflow (views/sales/WireflowView.tsx): list beside the editor on a
+   computer, stacked on a phone. */
+.wf-layout { display: grid; grid-template-columns: minmax(220px, 270px) minmax(0, 1fr); gap: 14px; align-items: start; }
+.wf-list { padding: 10px; gap: 14px; position: sticky; top: 12px; max-height: calc(100vh - 40px); overflow-y: auto; }
+.wf-phone-note { display: none; }
+@media (max-width: 860px) {
+  .wf-layout { grid-template-columns: minmax(0, 1fr); }
+  .wf-list { position: static; max-height: 340px; }
+  .wf-phone-note {
+    display: flex; gap: 8px; align-items: flex-start; margin: 0; padding: 10px 12px;
+    border: 1px dashed var(--border-strong); border-radius: 10px; font-size: 13px; line-height: 1.45;
+  }
+  .wf-phone-note svg { flex: none; margin-top: 2px; }
+}
+@media (min-width: 861px) and (max-width: 1023px) { .wf-phone-note { display: none; } }
+
+/* React Flow minimap: a small, light box in the corner instead of a
+   200 x 150 grey block over the nodes. */
+.wf-canvas .react-flow__minimap {
+  --xy-minimap-background-color: var(--bg-surface);
+  --xy-minimap-mask-background-color: rgba(127, 127, 127, 0.14);
+  --xy-minimap-mask-stroke-color: var(--border-strong);
+  --xy-minimap-node-background-color: var(--text-secondary);
+  --xy-minimap-node-stroke-color: transparent;
+  margin: 10px; border: 1px solid var(--border-subtle); border-radius: 8px; overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+.wf-canvas .react-flow__minimap svg { width: 132px; height: 88px; display: block; }
+@media (max-width: 860px) { .wf-canvas .react-flow__minimap { display: none; } }

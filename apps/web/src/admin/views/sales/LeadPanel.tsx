@@ -15,6 +15,8 @@ import {
 } from '../../sales/leads';
 import { TempMark } from '../../sales/lead-bits';
 import { LostReasonModal } from './LostReasonModal';
+import { useAuthStore } from '@/store/auth';
+import { LEAD_INTERNAL_REASON, useSetLeadInternal } from './internal-queries';
 
 // =============================================================================
 // The lead's page, as a drawer over the board or the list (sales-pipeline.md,
@@ -73,7 +75,13 @@ function LeadBody({ detail, meta, onDeleted }: { detail: SalesLeadDetail; meta: 
   const openTasks = detail.tasks.filter((t) => !t.done);
   const doneTasks = detail.tasks.filter((t) => t.done);
   const next = nextStepText(detail);
-  const came = channelLabel(meta, detail.origin?.channel ?? lead.channel);
+  // "Meta ads · awareness_dec2026": channel without its hint, then the campaign
+  // (or the site); the raw values in the tooltip.
+  const channelName = channelLabel(meta, detail.origin?.channel ?? lead.channel).replace(/\s*\(.*\)\s*$/, '');
+  const cameDetail = detail.origin?.campaign || detail.origin?.source || '';
+  const came = cameDetail ? `${channelName} · ${cameDetail}` : channelName;
+  const cameRaw = [detail.origin?.source ? `source: ${detail.origin.source}` : '', detail.origin?.campaign ? `campaign: ${detail.origin.campaign}` : '',
+    detail.origin?.landing ? `first page: ${detail.origin.landing}` : ''].filter(Boolean).join(' · ');
 
   return (
     <>
@@ -86,21 +94,22 @@ function LeadBody({ detail, meta, onDeleted }: { detail: SalesLeadDetail; meta: 
         </div>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
           <TempMark t={lead.temperature} />
-          <span className="badge">{came}</span>
+          <span className="badge" title={cameRaw || undefined}>{came}</span>
           {lead.accountType && <span className="badge">{accountLabel(lead.accountType)}</span>}
           {!lead.messageOptIn && <span className="badge">Said STOP on WhatsApp</span>}
+          {(detail.internal?.internal ?? lead.internal) && <span className="badge badge-vermillion" title="Left out of the dashboard numbers">Internal / test</span>}
         </div>
       </header>
 
       <StageStepper lead={lead} meta={meta} />
 
       <dl className="lead-facts">
-        <div><dt>Came from</dt><dd>{came}{detail.origin?.source ? ` (${detail.origin.source})` : ''}</dd></div>
+        <div><dt>Came from</dt><dd title={cameRaw || undefined}>{came}</dd></div>
         {detail.origin?.campaign && <div><dt>Campaign</dt><dd>{detail.origin.campaign}</dd></div>}
         {detail.origin?.landing && <div><dt>First page</dt><dd>{detail.origin.landing}</dd></div>}
         <div><dt>Lead source</dt><dd>{sourceLabel(lead.source)}</dd></div>
         <div><dt>Next follow-up</dt><dd>{lead.nextFollowUpAt ? followUpText(lead.nextFollowUpAt) : 'Not set'}</dd></div>
-        <div><dt>Last spoken to</dt><dd>{fmtDateTime(lead.lastContactAt)}</dd></div>
+        <div><dt>Last call / message by us</dt><dd>{fmtDateTime(lead.lastContactAt)}</dd></div>
         <div><dt>Last WhatsApp from them</dt><dd>{fmtDateTime(lead.lastInboundAt)}</dd></div>
         <div><dt>Assigned to</dt><dd>{lead.assignedToId ? meta.team.find((m) => m.id === lead.assignedToId)?.name ?? 'Someone' : 'Nobody'}</dd></div>
         {lead.value ? <div><dt>Value</dt><dd>{moneyExact(lead.value)} a month</dd></div> : null}
@@ -145,6 +154,8 @@ function LeadBody({ detail, meta, onDeleted }: { detail: SalesLeadDetail; meta: 
       <Runs runs={detail.runs} />
       {doneTasks.length > 0 && <Tasks tasks={doneTasks} title={`Done tasks (${doneTasks.length})`} collapsed />}
 
+      <InternalLeadSwitch detail={detail} />
+
       <div className="lead-section">
         <button type="button" className="btn btn-sm" disabled={del.isPending}
           onClick={async () => {
@@ -153,6 +164,40 @@ function LeadBody({ detail, meta, onDeleted }: { detail: SalesLeadDetail; meta: 
           }}>Delete lead</button>
       </div>
     </>
+  );
+}
+
+/** "Internal / test lead" switch (admin accuracy, migration 0162): superadmins only, audited lead.internal. */
+export function InternalLeadSwitch({ detail }: { detail: SalesLeadDetail }) {
+  const isSuperadmin = useAuthStore((s) => !!s.user?.isSuperadmin);
+  const set = useSetLeadInternal(detail.lead.id);
+  const toast = useToasts();
+  if (!isSuperadmin || !detail.internal) return null;
+  const { marked, internal, reason } = detail.internal;
+  const byRule = internal && !marked;
+  return (
+    <section className="lead-section" aria-labelledby="lead-internal-h">
+      <h3 id="lead-internal-h" className="eyebrow" style={{ margin: '0 0 8px' }}>Internal / test lead</h3>
+      <label style={{ display: 'flex', alignItems: 'flex-start', gap: 10, cursor: set.isPending ? 'wait' : 'pointer', fontSize: 13 }}>
+        <input type="checkbox" role="switch" aria-checked={marked} checked={marked} disabled={set.isPending} style={{ marginTop: 3 }}
+          onChange={(e) => set.mutate(e.target.checked, {
+            onSuccess: () => toast.ok(e.target.checked ? 'Marked internal / test: left out of the numbers' : 'Counted as a real lead again'),
+            onError: (err) => toast.err(err, 'Couldn’t change the internal mark'),
+          })} />
+        <span>
+          <strong>Internal / test lead: left out of all dashboard numbers</strong>
+          <span className="muted" style={{ display: 'block', marginTop: 4 }}>
+            For DifAi’s own tests and people who are not real prospects. The lead keeps working; it is hidden from the board
+            and the list (unless “Show internal” is on) and left out of every count.
+          </span>
+        </span>
+      </label>
+      {byRule && (
+        <p className="muted" role="note" style={{ fontSize: 13, margin: '10px 0 0' }}>
+          Already left out automatically: {reason ? LEAD_INTERNAL_REASON[reason] : 'internal by the rule'}. This switch cannot count it back in.
+        </p>
+      )}
+    </section>
   );
 }
 

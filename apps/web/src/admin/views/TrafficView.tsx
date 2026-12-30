@@ -8,7 +8,7 @@ import { TrendCard } from '../analytics/TrendCard';
 import { BreakdownTable, ChannelTable, LandingPagesTable, SourcesTable, type Unattributed } from '../analytics/tables';
 import { Funnel } from '../analytics/Funnel';
 import { deviceLabel, platformLabel } from '../analytics/channels';
-import { fmtNum, fmtPct } from '../analytics/format';
+import { fmtNum, fmtPct, signupRateText, trackingStartedNote } from '../analytics/format';
 import { rangeText } from '../analytics/filters';
 
 /**
@@ -46,14 +46,21 @@ export function TrafficView() {
               <KpiTile label="Visits" icon="pulse" value={fmtNum(d.kpis.sessions.value)} metric={state.compare ? d.kpis.sessions : undefined} note="a visit ends after 30 min idle" />
               <KpiTile label="Page views" icon="eye" value={fmtNum(d.kpis.pageViews.value)} metric={state.compare ? d.kpis.pageViews : undefined} />
               <KpiTile label="Sign-ups" icon="user" value={fmtNum(d.kpis.signups.value)} metric={state.compare ? d.kpis.signups : undefined} />
-              <KpiTile label="Sign-up rate" icon="trend" value={fmtPct(d.kpis.conversionRate.value)} metric={state.compare ? d.kpis.conversionRate : undefined} note="sign-ups ÷ visitors" />
+              <KpiTile
+                label="Sign-up rate"
+                icon="trend"
+                value={signupRateText(d.kpis.trackedSignups?.value ?? d.kpis.signups.value, d.kpis.visitors.value, d.signupRateKnown)}
+                metric={state.compare && d.signupRateKnown !== false ? d.kpis.conversionRate : undefined}
+                note={d.signupRateKnown === false ? `not known for this period: ${trackingStartedNote(d.trackingSince) ?? 'visit tracking started later'}` : 'sign-ups from a tracked visit, per 100 visitors'}
+              />
             </div>
             <TrendCard series={d.series} metrics={['visitors', 'pageViews', 'signups', 'leads', 'paid']} />
           </Section>
 
           <Section id="tr-ch" title="Channels" description="Each visit counted once, in the channel that brought it.">
-            <ChannelInsight rows={d.channels} />
-            <ChannelTable rows={d.channels} compare={state.compare} range={range} full unattributed={(d as { unattributed?: Unattributed }).unattributed} />
+            <ChannelInsight rows={d.channels} rateKnown={d.signupRateKnown !== false} />
+            <ChannelTable rows={d.channels} compare={state.compare} range={range} full unattributed={(d as { unattributed?: Unattributed }).unattributed}
+              rateKnown={d.signupRateKnown !== false} rateNote={trackingStartedNote(d.trackingSince)} />
             <MetaAdsCard
               meta={command.data?.metaAds ?? null}
               visitors={ads?.visitors ?? 0}
@@ -76,8 +83,8 @@ export function TrafficView() {
             </div>
           </Section>
 
-          <Section id="tr-fun" title="From first visit to first draft" description="How many people reached each step in this period.">
-            <div className="card acc-tablecard"><Funnel steps={d.funnel} compare={state.compare} /></div>
+          <Section id="tr-fun" title="From first visit to first draft" description="The people who signed up in this period and what they did since, as shares of those sign-ups. Visitors are context: different people.">
+            <div className="card acc-tablecard"><Funnel steps={d.funnel} compare={state.compare} rateKnown={d.signupRateKnown !== false} trackedSignups={d.kpis.trackedSignups?.value} trackingSince={d.trackingSince} /></div>
           </Section>
         </>
       )}

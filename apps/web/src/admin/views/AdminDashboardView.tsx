@@ -4,7 +4,6 @@ import { Icon } from '@lexdraft/ui';
 import type { AdminBusinessOverview, AdminCommandCenter, ComposeReasonKind } from '@lexdraft/types';
 import { api } from '@/lib/api';
 import { useAuthStore } from '@/store/auth';
-import { LandRecordsSwitchCard } from './Firm360Cards';
 import { BusinessOverview } from './BusinessOverview';
 import { ActivationFunnel } from './ActivationFunnel';
 import { AiSpendCard } from './AiSpendCard';
@@ -15,34 +14,36 @@ import { FilterBar } from '../analytics/FilterBar';
 import { useFilterState } from '../analytics/useFilterState';
 import { isNotReady, useAnalyticsOverview, useCommandCenter } from '../analytics/queries';
 import { BarList, KpiSkeleton, KpiTile, LoadFailed, NotReady, Section } from '../analytics/parts';
-import { TrendCard } from '../analytics/TrendCard';
-import { ChannelTable, type Unattributed } from '../analytics/tables';
-import { CallFigures, CallList } from '../analytics/CallList';
-import { MetaAdsCard } from '../analytics/MetaAdsCard';
-import { ChannelInsight } from '../analytics/Insight';
-import { Funnel } from '../analytics/Funnel';
-import { platformLabel } from '../analytics/channels';
-import { fmtInr, fmtInrCompact, fmtNum, fmtPct } from '../analytics/format';
-import { addDays, rangeText, todayIst } from '../analytics/filters';
-import { channelLabel } from '../analytics/channels';
+import { CallList, hoursText, offListText, responseShare } from '../analytics/CallList';
+import { channelLabel, platformLabel } from '../analytics/channels';
+import { fmtInr, fmtInrCompact, fmtNum, signupRateText, trackingStartedNote } from '../analytics/format';
+import { rangeText, todayIst } from '../analytics/filters';
+import { activityTrackingNote, fmtAdminDateTime } from '../dates';
+import { auditActionLabel, auditTargetLabel } from './audit-format';
 
-// The superadmin Overview (admin-command-center.md): one page that answers
-// "who is on DifAi, what needs me, where do people come from, how is money
-// coming in, and is the product being used". Each answer is its own row.
+// The superadmin Overview (admin-command-center.md), ordered for an owner
+// (admin polish 2026-12-29): the business today first, then what needs you,
+// where people come from, money and plans, leads, activity, and the admin
+// log last. Detail lives on each linked page (Traffic & sources, Billing,
+// Leads); the Overview only summarises it.
 
-const JUMPS = [
-  ['acc-todo', 'To-do'],
+/** Section order, top to bottom (admin/__tests__ checks the page follows it). */
+export const OVERVIEW_SECTIONS = [
+  ['acc-today', 'Business today'],
+  ['acc-todo', 'Needs you today'],
   ['acc-acq', 'Where people come from'],
-  ['acc-leads', 'Leads & sales'],
-  ['acc-rev', 'Revenue'],
-  ['acc-users', 'Users & activity'],
-  ['acc-ops', 'Admin activity'],
+  ['acc-rev', 'Revenue & plans'],
+  ['acc-leads', 'Leads'],
+  ['acc-users', 'Activity'],
+  ['acc-ops', 'Recent admin activity'],
 ] as const;
 
 export function greeting(now = new Date()): string {
   const h = Number(now.toLocaleString('en-GB', { hour: '2-digit', hour12: false, timeZone: 'Asia/Kolkata' }));
   return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
 }
+
+const title = (id: (typeof OVERVIEW_SECTIONS)[number][0]) => OVERVIEW_SECTIONS.find(([k]) => k === id)![1];
 
 export function AdminDashboardView() {
   const user = useAuthStore((s) => s.user);
@@ -51,43 +52,65 @@ export function AdminDashboardView() {
   const { state, query, setState } = useFilterState();
   const analytics = useAnalyticsOverview(query);
   const command = useCommandCenter();
+  const period = rangeText(state.from, state.to);
 
   return (
     <div className="acc-page">
-      <header className="acc-page-head">
-        <div className="eyebrow">{new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Asia/Kolkata' })}</div>
-        <h1 className="heading-xl">{greeting()}{first ? `, ${first}` : ''}</h1>
-        <p className="acc-page-desc">Everything about DifAi in one place: who is online, what needs you today, where people come from and how the business is doing.</p>
+      <header className="acc-page-head acc-owner-head">
+        <div>
+          <div className="eyebrow">{new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Asia/Kolkata' })}</div>
+          <h1 className="heading-xl">{greeting()}{first ? `, ${first}` : ''}</h1>
+          <p className="acc-page-desc">How DifAi is doing today, what needs you, and where the money and people come from.</p>
+        </div>
+        <div className="acc-owner-period">
+          <FilterBar state={state} onChange={setState} dimensions={[]} />
+        </div>
       </header>
 
       <nav className="acc-jump" aria-label="Jump to a section">
-        {JUMPS.map(([id, label]) => <a key={id} href={`#${id}-h`} className="chip chip-sm no-underline">{label}</a>)}
+        {OVERVIEW_SECTIONS.map(([id, label]) => <a key={id} href={`#${id}-h`} className="chip chip-sm no-underline">{label}</a>)}
       </nav>
 
-      <LiveStrip />
+      <Section id="acc-today" eyebrow="At a glance" title={title('acc-today')} description={<>Money and people right now; sign-ups for <strong>{period}</strong>.</>}>
+        <BusinessToday analytics={analytics} command={command.data} compare={state.compare} />
+      </Section>
 
-      <Section id="acc-todo" eyebrow="Needs you" title="Today’s to-do" description="People to call first, then everything else counted live from leads, demos, billing and the error log. Each item opens where you fix it.">
-        {command.data && <CallFigures data={command.data} />}
-        {command.data && <CallList data={command.data.unpaidSignups} />}
-        <NeedsAttention />
+      <Section id="acc-todo" eyebrow="To-do" title={title('acc-todo')} description="Counted live from leads, demos, billing and the error log. Each card opens where you fix it.">
+        <NeedsAttention compact />
+        {command.data && (
+          <CallList
+            data={command.data.unpaidSignups}
+            limit={5}
+            note={(showing) => <CallNote data={command.data!} showing={showing} />}
+          />
+        )}
       </Section>
 
       <Section
         id="acc-acq"
         eyebrow="Acquisition"
-        title="Where people come from"
-        description={<>Visits, sign-ups and payments by channel for <strong>{rangeText(state.from, state.to)}</strong>.</>}
-        actions={<Link to={`/admin/traffic${location.search}`} className="btn btn-sm no-underline">Full traffic report <Icon name="arrow" size={14} /></Link>}
+        title={title('acc-acq')}
+        description={<>Top channels by sign-ups for <strong>{period}</strong>.</>}
+        actions={<Link to={`/admin/traffic${location.search}`} className="btn btn-sm no-underline">Traffic &amp; sources <Icon name="arrow" size={14} /></Link>}
       >
-        <FilterBar state={state} onChange={setState} />
-        <Acquisition analytics={analytics} compare={state.compare} range={state} command={command.data} />
+        <ChannelSummary analytics={analytics} command={command.data} />
+      </Section>
+
+      <Section
+        id="acc-rev"
+        eyebrow="Money"
+        title={title('acc-rev')}
+        description="Monthly revenue counts plans paid for and running now, before GST. Who is on which plan below."
+        actions={<Link to="/admin/billing" className="btn btn-sm no-underline">Billing <Icon name="arrow" size={14} /></Link>}
+      >
+        <RevenueBlock periodRevenue={analytics.data?.kpis.revenueInr} paid={analytics.data?.kpis.paid} compare={state.compare} period={period} />
       </Section>
 
       <Section
         id="acc-leads"
-        eyebrow="Leads & sales"
-        title="Leads by source and stage"
-        description="Everyone in the sales pipeline: where the lead came from and how far they have got."
+        eyebrow="Sales"
+        title={title('acc-leads')}
+        description="Everyone in the sales pipeline. Lead values are what a lead would pay a month: expected value, not revenue."
         actions={<>
           <Link to="/admin/sales/leads" className="btn btn-sm no-underline">All leads</Link>
           <Link to="/admin/sales" className="btn btn-sm no-underline">Pipeline <Icon name="arrow" size={14} /></Link>
@@ -96,105 +119,198 @@ export function AdminDashboardView() {
         <LeadsBlock data={command.data} loading={command.isLoading} failed={command.isError} />
       </Section>
 
-      <Section
-        id="acc-rev"
-        eyebrow="Revenue & billing"
-        title="Money coming in"
-        description="Monthly revenue from plans that are paid and running (before GST), and who is on which plan."
-        actions={<Link to="/admin/billing" className="btn btn-sm no-underline">Billing <Icon name="arrow" size={14} /></Link>}
-      >
-        <RevenueBlock command={command.data} periodRevenue={analytics.data?.kpis.revenueInr} compare={state.compare} />
-      </Section>
-
-      <Section id="acc-users" eyebrow="Users & activity" title="Is DifAi being used" description="Signed-in people per day, week and month, which app they use, and how well drafting works.">
+      <Section id="acc-users" eyebrow="Product" title={title('acc-users')} description="Who is online, signed-in people per week and month, and AI use.">
+        <LiveStrip />
         <UsersBlock analytics={analytics} compare={state.compare} />
       </Section>
 
-      <Section id="acc-ops" eyebrow="Operations" title="Recent admin activity" actions={<Link to="/admin/audit" className="btn btn-sm no-underline">Audit log <Icon name="arrow" size={14} /></Link>}>
+      <Section id="acc-ops" eyebrow="Operations" title={title('acc-ops')} actions={<Link to="/admin/audit" className="btn btn-sm no-underline">Audit log <Icon name="arrow" size={14} /></Link>}>
         <RecentAudit />
-        <LandRecordsSwitchCard />
       </Section>
     </div>
   );
 }
 
-// ---- acquisition -----------------------------------------------------------------
+// ---- business today ----------------------------------------------------------------
 
-function Acquisition({ analytics, compare, range, command }: {
+/** Six tiles, each linked to its page: MRR, paying firms, sign-ups, signed up but not paid, free accounts, active today. */
+function BusinessToday({ analytics, command, compare }: {
   analytics: ReturnType<typeof useAnalyticsOverview>;
-  compare: boolean;
-  range: { from: string; to: string };
   command: AdminCommandCenter | undefined;
+  compare: boolean;
 }) {
+  const biz = useQuery({ queryKey: ['admin', 'business'], queryFn: () => api.get<AdminBusinessOverview>('/admin/business') });
+  const k = analytics.data?.kpis;
+  const free = command?.buckets.find((b) => b.key === 'free_accounts');
+  const paying = biz.data?.planMix.reduce((n, p) => n + p.paidFirms, 0);
+  const u = command?.unpaidSignups;
+  const sc = command?.signupChannels;
+  const endsToday = analytics.data ? analytics.data.filter.to === todayIst() : false;
+  return (
+    <div className="acc-kpis acc-kpis--6">
+      <KpiTile label="Monthly revenue" icon="invoices" value={biz.data ? fmtInr(biz.data.mrrInr) : '…'} note="MRR, ex-GST · paid plans running now" to="/admin/billing" />
+      <KpiTile label="Paying firms" icon="building" value={paying == null ? '…' : fmtNum(paying)} note="paid and running now" to="/admin/firms?status=paying" />
+      {k ? (
+        <KpiTile label="Sign-ups" icon="user" value={fmtNum(k.signups.value)} metric={compare ? k.signups : undefined} note={compare ? undefined : 'in this period'} to="/admin/users" />
+      ) : (
+        <KpiTile label="Sign-ups" icon="user" value={sc ? fmtNum(sc.total) : '…'} note={sc ? `last ${sc.days} days` : undefined} to="/admin/users" />
+      )}
+      <KpiTile label={`Not paid yet (${u?.days ?? 90} days)`} icon="phone" value={u ? fmtNum(u.total) : '—'} note={u ? notPaidBreakdown(u) : undefined}
+        to={`/admin/firms?status=${NOT_PAID.join(',')}&days=${u?.days ?? 90}`} />
+      <KpiTile label="Free accounts" icon="handshake" value={free && !free.unavailable ? fmtNum(free.count) : '—'} note="given by DifAi · not revenue" to="/admin/complimentary" />
+      <KpiTile
+        label="Active users today"
+        icon="pulse"
+        value={k && endsToday ? fmtNum(k.dau.value) : k ? fmtNum(k.dau.value) : '—'}
+        note={k ? (endsToday ? 'signed in today' : 'on the last day of the period') : 'after the next update'}
+        to="/admin/live"
+      />
+    </div>
+  );
+}
+
+/** The Overview's "Not paid yet" set, in the Firms list's status names (lib/firm-status). */
+const NOT_PAID = ['unpaid', 'trial', 'trial_ended', 'past_due'] as const;
+
+/** "12 never paid · 4 trial running · 2 trial ended · 2 payment failed" (zeros left out). */
+export function notPaidBreakdown(u: NonNullable<AdminCommandCenter['unpaidSignups']>): string {
+  const b = u.byStatus;
+  if (!b) return 'real firms not paying, not free accounts';
+  const parts = [
+    [b.unpaid, 'never paid'], [b.trial, 'trial running'], [b.trial_ended, 'trial ended'], [b.past_due, 'payment failed'],
+  ].filter(([n]) => Number(n) > 0).map(([n, l]) => `${fmtNum(Number(n))} ${l}`);
+  return parts.length ? parts.join(' · ') : 'everyone who signed up is paying or on a free account';
+}
+
+/** The call list's note in two short lines (fix round 4: it was one dense sentence):
+ *  who is not contacted yet, then the response time. Why the bucket differs, when it does,
+ *  is a third, smaller line. */
+export function CallNote({ data, showing }: { data: AdminCommandCenter; showing?: string | null }) {
+  const u = data.unpaidSignups;
+  const r = data.responseTime;
+  const first = [
+    'Newest first',
+    showing ? showing.replace(/\.$/, '') : null,
+    u && u.total ? `${fmtNum(u.uncontacted)} of ${fmtNum(u.total)} not contacted by a person yet (open lead over 24 h old)` : null,
+  ].filter(Boolean).join(' · ');
+  const why = u ? offListText(u) : null;
+  const second = r && r.leads > 0
+    ? `Lead response time: ${r.medianHours == null ? 'no calls yet' : `${hoursText(r.medianHours)} median`} to the first call or message · ${responseShare(r)}`
+    : 'A call in the first day is the best chance of a sale';
+  return (
+    <>
+      <span className="acc-note-line">{first}.</span>
+      <span className="acc-note-line">{second}.</span>
+      {why && <span className="acc-note-line acc-note-why">{why}.</span>}
+    </>
+  );
+}
+
+// ---- where people come from (summary; the full report is Traffic & sources) ---------
+
+function ChannelSummary({ analytics, command }: { analytics: ReturnType<typeof useAnalyticsOverview>; command: AdminCommandCenter | undefined }) {
+  const location = useLocation();
   if (isNotReady(analytics.error)) {
-    const today = todayIst();
-    const sc = command?.signupChannels ?? null;
     return (
       <>
         <NotReady />
-        <SignupChannels data={sc} />
-        {command && (
-          <MetaAdsCard
-            meta={command.metaAds}
-            visitors={null}
-            signups={sc?.rows.find((r) => r.channel === 'paid_social')?.count ?? 0}
-            paid={null}
-            range={{ from: addDays(today, -((sc?.days ?? 30) - 1)), to: today }}
-            source={`Last ${sc?.days ?? 30} days · sign-ups tagged as Instagram / Facebook ads`}
-          />
-        )}
+        <SignupChannels data={command?.signupChannels ?? null} />
       </>
     );
   }
   if (analytics.isError) return <LoadFailed what="visitor numbers" onRetry={() => void analytics.refetch()} />;
   const d = analytics.data;
-  if (!d) return <KpiSkeleton count={7} />;
+  if (!d) return <KpiSkeleton count={3} />;
+  const top = topChannels(d.channels, 5);
+  // Fix round 4: the rows add up to the header totals: the channels after the top 5 go in
+  // one "Other channels" row, people with no known channel in a "No source recorded" row.
+  const rows = [...top, ...channelRemainderRows(d.channels, top, d.unattributed)];
   const k = d.kpis;
   return (
-    <>
-      <div className="acc-kpis acc-kpis--7">
-        <KpiTile label="Visitors" icon="globe" value={fmtNum(k.visitors.value)} metric={compare ? k.visitors : undefined} note={`${fmtNum(k.pageViews.value)} page views`} to="/admin/traffic" />
-        <KpiTile label="Sign-ups" icon="user" value={fmtNum(k.signups.value)} metric={compare ? k.signups : undefined} to="/admin/users" />
-        <KpiTile label="Sign-up rate" icon="trend" value={fmtPct(k.conversionRate.value)} metric={compare ? k.conversionRate : undefined} note="of visitors" />
-        <KpiTile label="Leads" icon="leads" value={fmtNum(k.leads.value)} metric={compare ? k.leads : undefined} to="/admin/sales/leads" />
-        <KpiTile label="Demos booked" icon="calendar" value={fmtNum(k.demos.value)} metric={compare ? k.demos : undefined} to="/admin/demo-requests" />
-        <KpiTile label="Paid" icon="check" value={fmtNum(k.paid.value)} metric={compare ? k.paid : undefined} note="first payments" to="/admin/billing" />
-        <KpiTile label="Revenue" icon="invoices" value={fmtInrCompact(k.revenueInr.value)} metric={compare ? k.revenueInr : undefined} note="new, ex-GST" />
-      </div>
-      {d.trackingSince && d.trackingSince.slice(0, 10) > range.from && (
-        <p className="acc-footnote">Visitor tracking started on {new Date(d.trackingSince).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}; days before that show sign-ups only.</p>
-      )}
-      <TrendCard series={d.series} />
-      <ChannelInsight rows={d.channels} />
-      <ChannelTable rows={d.channels} compare={compare} range={range} limit={6} unattributed={(d as { unattributed?: Unattributed }).unattributed} />
-      <div className="acc-grid-2">
-        {(() => {
-          const ads = d.channels.find((c) => c.channel === 'paid_social');
-          return (
-            <MetaAdsCard
-              meta={command?.metaAds ?? null}
-              visitors={ads?.visitors ?? 0}
-              signups={ads?.signups ?? 0}
-              paid={ads?.paid ?? 0}
-              range={range}
-              source={`${rangeText(range.from, range.to)} · visits tagged as Meta ads`}
-            />
-          );
-        })()}
-        <div className="card acc-tablecard">
-          <div className="acc-tablecard-head">
-            <div>
-              <h3 className="acc-card-title">From first visit to paying</h3>
-              <div className="acc-card-note">
-                {d.filter.channel ? `Only visitors from ${channelLabel(d.filter.channel)}.` : 'All channels. Pick one under “Came from” to see its own funnel.'}
-              </div>
-            </div>
+    <div className="card acc-tablecard">
+      <div className="acc-tablecard-head">
+        <div>
+          <h3 className="acc-card-title">Top channels</h3>
+          <div className="acc-card-note">
+            {fmtNum(k.visitors.value)} visitors · {fmtNum(k.signups.value)} sign-up{k.signups.value === 1 ? '' : 's'} (
+            {d.signupRateKnown === false
+              ? <>sign-up rate —: {trackingStartedNote(d.trackingSince) ?? 'visit tracking started later'}</>
+              : <>{signupRateText(k.trackedSignups?.value ?? k.signups.value, k.visitors.value, d.signupRateKnown)} per 100 visitors</>}
+            ) · {fmtNum(k.paid.value)} first payment{k.paid.value === 1 ? '' : 's'}
           </div>
-          <Funnel steps={d.funnel} compare={compare} />
         </div>
       </div>
-    </>
+      {rows.length === 0 ? <div className="acc-empty">No visits or sign-ups in this period.</div> : (
+        <div className="acc-tablecard-body">
+          <table className="tbl acc-tbl acc-chsum">
+            <thead>
+              <tr>
+                <th scope="col">Came from</th>
+                <th scope="col" style={{ textAlign: 'right' }}>Sign-ups</th>
+                <th scope="col" style={{ textAlign: 'right' }}>Visitors</th>
+                <th scope="col" style={{ textAlign: 'right' }}>Paid</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((c) => (
+                <tr key={c.channel}>
+                  <td className="acc-cell-title">{summaryRowLabel(c)}</td>
+                  <td className="tabular" style={{ textAlign: 'right' }}>{fmtNum(c.signups)}</td>
+                  <td className="tabular" style={{ textAlign: 'right' }}>{fmtNum(c.visitors)}</td>
+                  <td className="tabular" style={{ textAlign: 'right' }}>{fmtNum(c.paid)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {/* Phone: one line per channel instead of a tall card per row. */}
+          <ul className="acc-chsum-list">
+            {rows.map((c) => (
+              <li key={c.channel}>
+                <span className="acc-chsum-name">{summaryRowLabel(c)}</span>
+                <span className="acc-chsum-nums">{fmtNum(c.signups)} sign-up{c.signups === 1 ? '' : 's'} · {fmtNum(c.visitors)} visitors · {fmtNum(c.paid)} paid</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      <div className="acc-tablecard-foot">
+        <Link to={`/admin/traffic${location.search}`} className="no-underline">Every channel, source, page and device, with the funnel and Meta ads cost → </Link>
+      </div>
+    </div>
   );
+}
+
+type ChannelSummaryRow = { channel: string; label?: string; signups: number; visitors: number; paid: number };
+
+/** The rows under the top channels so the table adds up to its header (fix round 4):
+ *  "Other channels" = every channel not shown (sign-ups, visitors, paid summed), and
+ *  "No source recorded" = sign-ups / paid with no known channel. Rows that are all zero are left out. */
+export function channelRemainderRows(
+  all: ChannelSummaryRow[], shown: ChannelSummaryRow[],
+  unattributed?: { signups: number; paid: number } | null,
+): ChannelSummaryRow[] {
+  const out: ChannelSummaryRow[] = [];
+  const shownKeys = new Set(shown.map((r) => r.channel));
+  const rest = all.filter((r) => !shownKeys.has(r.channel));
+  const sum = (k: 'signups' | 'visitors' | 'paid') => rest.reduce((n, r) => n + (r[k] ?? 0), 0);
+  if (sum('signups') || sum('visitors') || sum('paid')) {
+    const n = rest.filter((r) => r.signups || r.visitors || r.paid).length;
+    out.push({ channel: '__other', label: `Other channels (${n})`, signups: sum('signups'), visitors: sum('visitors'), paid: sum('paid') });
+  }
+  if (unattributed && (unattributed.signups || unattributed.paid)) {
+    out.push({ channel: '__unknown', label: 'No source recorded', signups: unattributed.signups, visitors: 0, paid: unattributed.paid });
+  }
+  return out;
+}
+
+/** The two summed rows carry their own label; a channel reads as its channel name. */
+const summaryRowLabel = (c: ChannelSummaryRow) => (c.channel.startsWith('__') && c.label ? c.label : channelLabel(c.channel));
+
+/** Channels with any sign-ups or visitors, most sign-ups first (then visitors). */
+export function topChannels<T extends { channel: string; signups: number; visitors: number }>(rows: T[], n = 5): T[] {
+  return rows.filter((r) => r.signups > 0 || r.visitors > 0)
+    .sort((a, b) => b.signups - a.signups || b.visitors - a.visitors)
+    .slice(0, n);
 }
 
 /** Before visitor tracking: sign-ups of the last 30 days by where they first came from. */
@@ -215,13 +331,21 @@ function SignupChannels({ data }: { data: AdminCommandCenter['signupChannels'] }
         label="Sign-ups by channel"
         empty="No sign-ups with a recorded source in the last 30 days."
         format={fmtNum}
-        rows={data.rows.map((r) => ({ key: r.channel, label: r.label, value: r.count }))}
+        rows={data.rows.slice(0, 6).map((r) => ({ key: r.channel, label: r.label, value: r.count }))}
       />
     </div>
   );
 }
 
 // ---- leads ---------------------------------------------------------------------------
+
+/** What a stage's lead values mean: they are hopes, not money. */
+export function leadValueNote(stage: string, value: number): string | undefined {
+  if (!value) return undefined;
+  if (stage === 'LOST') return `${fmtInr(value)} a month lost potential value`;
+  if (stage === 'WON') return `${fmtInr(value)} a month in lead values (not MRR)`;
+  return `${fmtInr(value)} a month expected value`;
+}
 
 function LeadsBlock({ data, loading, failed }: { data: AdminCommandCenter | undefined; loading: boolean; failed: boolean }) {
   if (failed) return <LoadFailed what="leads" />;
@@ -234,10 +358,12 @@ function LeadsBlock({ data, loading, failed }: { data: AdminCommandCenter | unde
   const won = l.byStage.find((s) => s.key === 'WON');
   return (
     <>
-      <div className="acc-kpis">
+      <div className="acc-kpis acc-kpis--3">
         <KpiTile label="Leads in total" icon="leads" value={fmtNum(l.total)} note={`${fmtNum(l.newLast7Days)} new in 7 days`} to="/admin/sales/leads" />
-        <KpiTile label="Open leads" icon="tasks" value={fmtNum(openCount)} note={openValue ? `${fmtInr(openValue)} a month if all pay` : 'not paid or lost yet'} to="/admin/sales" />
-        <KpiTile label="Won (paid)" icon="check" value={fmtNum(won?.count ?? 0)} note={won?.value ? `${fmtInr(won.value)} a month` : undefined} to="/admin/sales" />
+        <KpiTile label="Open leads" icon="tasks" value={fmtNum(openCount)}
+          note={openValue ? `${fmtInr(openValue)} a month: expected monthly value of open leads (not revenue)` : 'not paid or lost yet'} to="/admin/sales" />
+        <KpiTile label="Won (paid)" icon="check" value={fmtNum(won?.count ?? 0)}
+          note={`all time${won?.value ? ` · ${fmtInr(won.value)} a month in lead values, not MRR` : ''}`} to="/admin/sales" />
       </div>
       <div className="acc-grid-2">
         <div className="card acc-tablecard">
@@ -249,7 +375,7 @@ function LeadsBlock({ data, loading, failed }: { data: AdminCommandCenter | unde
           <BarList
             label="Leads by stage"
             format={fmtNum}
-            rows={l.byStage.map((s) => ({ key: s.key, label: s.label, value: s.count, note: s.value ? `${fmtInr(s.value)} a month` : undefined, to: '/admin/sales' }))}
+            rows={l.byStage.map((s) => ({ key: s.key, label: s.label, value: s.count, note: leadValueNote(s.key, s.value), to: '/admin/sales' }))}
           />
         </div>
       </div>
@@ -259,24 +385,27 @@ function LeadsBlock({ data, loading, failed }: { data: AdminCommandCenter | unde
 
 // ---- revenue ---------------------------------------------------------------------------
 
-function RevenueBlock({ command, periodRevenue, compare }: {
-  command: AdminCommandCenter | undefined;
+function RevenueBlock({ periodRevenue, paid, compare, period }: {
   periodRevenue: { value: number; previous: number | null } | undefined;
+  paid: { value: number; previous: number | null } | undefined;
   compare: boolean;
+  period: string;
 }) {
   const biz = useQuery({ queryKey: ['admin', 'business'], queryFn: () => api.get<AdminBusinessOverview>('/admin/business') });
-  const free = command?.buckets.find((b) => b.key === 'free_accounts');
-  const paying = biz.data?.planMix.reduce((s, p) => s + p.paidFirms, 0);
+  const paying = biz.data?.planMix.reduce((n, p) => n + p.paidFirms, 0) ?? 0;
   return (
     <>
-      <div className="acc-kpis">
-        <KpiTile label="Monthly revenue" icon="invoices" value={biz.data ? fmtInr(biz.data.mrrInr) : '…'} note="MRR, paid plans running now" to="/admin/billing" />
-        <KpiTile label="Yearly run rate" icon="trend" value={biz.data ? fmtInrCompact(biz.data.arrInr) : '…'} note="ARR = MRR × 12" />
-        <KpiTile label="Paying firms" icon="building" value={paying == null ? '…' : fmtNum(paying)} to="/admin/firms" />
-        <KpiTile label="Free accounts" icon="handshake" value={free && !free.unavailable ? fmtNum(free.count) : '—'} note="complimentary, ₹0" to="/admin/complimentary" />
-        {periodRevenue && (
-          <KpiTile label="New revenue" icon="sparkle" value={fmtInrCompact(periodRevenue.value)} metric={compare ? periodRevenue : undefined} note="first payments in period" />
-        )}
+      <div className="acc-kpis acc-kpis--3">
+        <KpiTile label="Average per paying firm" icon="invoices" value={biz.data && paying ? fmtInr(Math.round(biz.data.mrrInr / paying)) : '—'}
+          note={paying ? `a month, ex-GST · MRR ${biz.data ? fmtInr(biz.data.mrrInr) : '…'} ÷ ${fmtNum(paying)} paying firms` : 'no paying firms yet'} to="/admin/firms?status=paying" />
+        <KpiTile label="Yearly run rate" icon="trend" value={biz.data ? fmtInrCompact(biz.data.arrInr) : '…'} note="ARR = MRR × 12, ex-GST" />
+        <KpiTile
+          label="First payments in period"
+          icon="sparkle"
+          value={periodRevenue ? fmtInrCompact(periodRevenue.value) : '—'}
+          metric={compare && periodRevenue ? periodRevenue : undefined}
+          note={`${paid ? `${fmtNum(paid.value)} new customer${paid.value === 1 ? '' : 's'} · ` : ''}${period} · ex-GST, yearly plans paid in full, so not comparable with MRR (Billing has all money collected)`}
+        />
       </div>
       <BusinessOverview plansOnly />
     </>
@@ -289,20 +418,28 @@ function UsersBlock({ analytics, compare }: { analytics: ReturnType<typeof useAn
   const stats = usePlatformStats();
   const k = analytics.data?.kpis;
   const s = stats.data;
+  const noUsers = s?.noUserFirms ?? 0;
   return (
     <>
-      <div className="acc-kpis">
+      <div className="acc-kpis acc-kpis--4">
         {k ? (
           <>
-            <KpiTile label="Active today" icon="pulse" value={fmtNum(k.dau.value)} metric={compare ? k.dau : undefined} note="on the last day" />
             <KpiTile label="Active this week" icon="user" value={fmtNum(k.wau.value)} metric={compare ? k.wau : undefined} note="last 7 days" />
             <KpiTile label="Active this month" icon="clients" value={fmtNum(k.mau.value)} metric={compare ? k.mau : undefined} note="last 30 days" />
           </>
         ) : (
-          <KpiTile label="Active accounts" icon="user" value={s ? fmtNum(s.users.active) : '…'} note={s ? `of ${fmtNum(s.users.total)} accounts` : undefined} to="/admin/users" />
+          <>
+            <KpiTile label="Active accounts" icon="user" value={s ? fmtNum(s.users.active) : '…'} note={s ? `of ${fmtNum(s.users.total)} accounts` : undefined} to="/admin/users" />
+            <KpiTile label="Accounts" icon="clients" value={s ? fmtNum(s.users.total) : '…'} note="real customers' people" to="/admin/users" />
+          </>
         )}
-        <KpiTile label="Firms" icon="building" value={s ? fmtNum(s.firms.total) : '…'} note={s ? `${fmtNum(s.firms.active)} active · ${fmtNum(s.firms.suspended)} suspended` : undefined} to="/admin/firms" />
-        <KpiTile label="Matters" icon="cases" value={s ? fmtNum(s.caseCount) : '…'} note="active, all firms" />
+        <KpiTile label="Firms" icon="building" value={s ? fmtNum(s.firms.total) : '…'}
+          note={s ? [
+            s.firms.suspended ? `${fmtNum(s.firms.suspended)} suspended` : null,
+            s.internalFirms ? `${fmtNum(s.internalFirms)} internal / test left out` : 'internal / test left out',
+            noUsers ? `${fmtNum(noUsers)} with no users left out` : null,
+          ].filter(Boolean).join(' · ') : undefined} to="/admin/firms" />
+        <KpiTile label="Matters" icon="cases" value={s ? fmtNum(s.caseCount) : '…'} note="not deleted, real customers' firms" />
       </div>
       {analytics.data && analytics.data.platforms.length > 0 && (
         <div className="card acc-tablecard">
@@ -319,12 +456,25 @@ function UsersBlock({ analytics, compare }: { analytics: ReturnType<typeof useAn
           />
         </div>
       )}
+      {analytics.data && (
+        <p className="acc-card-note" role="note" style={{ margin: 0 }}>
+          Active users count people who signed in or used AI that India day. {activityTrackingNote()}
+        </p>
+      )}
       <div className="acc-grid-2">
         <AiSpendCard compact />
         <AiTokensCard />
       </div>
-      <DraftingQuality />
-      <ActivationFunnel />
+      <details className="card acc-collapsible">
+        <summary>
+          <span className="acc-collapsible-title">Drafting quality and the weekly sign-up funnel</span>
+          <span className="acc-collapsible-note muted">Last 30 days of drafts; sign-up → paid → first draft by week</span>
+        </summary>
+        <div className="col" style={{ gap: 16, padding: '0 16px 16px' }}>
+          <DraftingQuality />
+          <ActivationFunnel />
+        </div>
+      </details>
     </>
   );
 }
@@ -344,7 +494,7 @@ function AiTokensCard() {
         <Icon name="arrow" size={16} />
       </div>
       <div className="acc-kpi-value">{t(ai.totalTokens)} <span className="acc-kpi-unit">tokens</span></div>
-      <div className="acc-card-note">About {fmtInr(ai.estCostInr)} in AI cost</div>
+      <div className="acc-card-note">About {fmtInr(ai.estCostInr)} in AI cost · internal / test accounts left out, like AI usage</div>
     </Link>
   );
 }
@@ -408,6 +558,14 @@ function DraftingQuality() {
   );
 }
 
+/** "Nair & Associates", "Whole platform", or "Firm (no longer exists)": never a raw id. */
+export function auditTargetText(e: { targetType: string; targetId?: string | null; targetName?: string | null; targetFirmName?: string | null }): string {
+  if (e.targetName) return e.targetFirmName && e.targetFirmName !== e.targetName ? `${e.targetName} · ${e.targetFirmName}` : e.targetName;
+  if (e.targetType === 'platform') return 'Whole platform';
+  if (!e.targetId) return '—';
+  return `${auditTargetLabel(e.targetType)} (no longer exists)`;
+}
+
 function RecentAudit() {
   const { data, isLoading } = usePlatformStats();
   if (isLoading || !data) return <KpiSkeleton count={1} />;
@@ -417,22 +575,23 @@ function RecentAudit() {
         <div className="acc-empty">No activity yet.</div>
       ) : (
         <div className="acc-tablecard-body">
+          {/* Same words and names as the Audit log page (views/audit-format, audit-names on the API). */}
           <table className="tbl acc-tbl">
             <thead>
               <tr>
-                <th scope="col">What</th>
+                <th scope="col">What happened</th>
                 <th scope="col">When</th>
-                <th scope="col">On</th>
-                <th scope="col">By</th>
+                <th scope="col">Firm / user</th>
+                <th scope="col">Done by</th>
               </tr>
             </thead>
             <tbody>
-              {data.recentAudit.map((e) => (
+              {data.recentAudit.slice(0, 5).map((e) => (
                 <tr key={e.id}>
-                  <td><span className="badge">{e.action.replace(/[._]/g, ' ')}</span></td>
-                  <td className="mono" style={{ fontSize: 12 }}>{new Date(e.createdAt).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}</td>
-                  <td className="body-sm">{e.targetType}{e.targetId ? ` · ${e.targetId.slice(0, 8)}` : ''}</td>
-                  <td className="body-sm">{e.actorEmail}</td>
+                  <td className="acc-cell-title" title={e.action}>{auditActionLabel(e.action, e.payload)}</td>
+                  <td className="body-sm" style={{ whiteSpace: 'nowrap' }}>{fmtAdminDateTime(e.createdAt)}</td>
+                  <td className="body-sm">{auditTargetText(e)}</td>
+                  <td className="body-sm">{e.actorName || e.actorEmail || 'DifAi (automatic)'}</td>
                 </tr>
               ))}
             </tbody>

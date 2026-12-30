@@ -1,4 +1,5 @@
 // Number and date formatting for the admin analytics views (Indian grouping).
+import { fmtWhenDay, isDateOnly } from '../dates';
 
 export const fmtNum = (n: number) => Math.round(n).toLocaleString('en-IN');
 
@@ -21,6 +22,37 @@ export function fmtPct(r: number): string {
   return `${p > 0 && p < 10 ? p.toFixed(1) : Math.round(p)}%`;
 }
 
+/**
+ * Sign-ups per 100 visitors, capped: "3.2", "100+" when there are more
+ * sign-ups than tracked visitors (some people sign up without a tracked
+ * visit, e.g. from the app), "—" with no visitors.
+ */
+export function fmtPer100(signups: number, visitors: number): string {
+  if (!visitors || !Number.isFinite(signups / visitors)) return '—';
+  const r = (signups / visitors) * 100;
+  if (r > 100) return '100+';
+  return r >= 10 ? String(Math.round(r)) : r.toFixed(1);
+}
+
+/**
+ * The sign-up rate (sign-ups per 100 visitors) as the admin shows it
+ * (admin-accuracy.md): "—" when the period starts before visit tracking
+ * (`known` false: sign-ups then include people visits could not see), else
+ * tracked sign-ups (their browser was a tracked visitor) per 100 visitors.
+ */
+export function signupRateText(trackedSignups: number, visitors: number, known: boolean | undefined): string {
+  if (known === false) return '—';
+  return fmtPer100(trackedSignups, visitors);
+}
+
+/** "visit tracking started 29 Dec" (India day of trackingSince), or null. */
+export function trackingStartedNote(trackingSince: string | null | undefined): string | null {
+  if (!trackingSince) return null;
+  const d = new Date(trackingSince);
+  if (Number.isNaN(d.getTime())) return null;
+  return `visit tracking started ${d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', timeZone: 'Asia/Kolkata' })}`;
+}
+
 /** YYYY-MM-DD → "29 Dec" */
 export function fmtDay(d: string): string {
   const [y, m, day] = d.split('-').map(Number);
@@ -39,8 +71,10 @@ export function fmtAgo(iso: string, now = Date.now()): string {
   return `${d} day${d === 1 ? '' : 's'} ago`;
 }
 
-/** ISO → "Today 4:30 pm", "Tomorrow 11:00 am", "31 Dec 3:00 pm" (India time). */
+/** ISO → "Today 4:30 pm", "Tomorrow 11:00 am", "31 Dec 3:00 pm" (India time).
+ *  A date-only "YYYY-MM-DD" (a plan's end day) → "Tomorrow", "1 Jan", no time. */
 export function fmtWhen(iso: string, now = new Date()): string {
+  if (isDateOnly(iso)) return fmtWhenDay(iso, now);
   const opts = { timeZone: 'Asia/Kolkata' } as const;
   const d = new Date(iso);
   const day = (x: Date) => x.toLocaleDateString('en-CA', opts);

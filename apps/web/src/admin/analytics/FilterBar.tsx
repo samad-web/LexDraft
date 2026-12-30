@@ -3,6 +3,9 @@ import { DatePicker, Icon, Select } from '@lexdraft/ui';
 import type { TrafficChannel, TrafficDevice, TrafficPlatform } from '@lexdraft/types';
 import { CHANNELS, CHANNEL_LABELS, DEVICES, DEVICE_LABELS, PLATFORMS, PLATFORM_LABELS } from './channels';
 import { activeFilterCount, DEFAULT_PRESET, PRESETS, previousRange, rangeFor, rangeText, todayIst, type DatePreset, type FilterState } from './filters';
+// Long picks ("Meta ads (Instagram / Facebook)") stay on one line with "…"
+// inside the box instead of wrapping over the label (admin UX review).
+import '../views/admin-ai.css';
 
 interface Props {
   state: FilterState;
@@ -52,7 +55,7 @@ export function FilterBar({ state, onChange, dimensions = ['channel', 'platform'
         </>
       )}
       {dimensions.includes('channel') && (
-        <div className="acc-filter">
+        <div className="acc-filter" title={state.channel ? CHANNEL_LABELS[state.channel] : undefined}>
           <label className="acc-filter-label" htmlFor={`${uid}-ch`}>Came from</label>
           <Select<'' | TrafficChannel>
             id={`${uid}-ch`}
@@ -64,7 +67,7 @@ export function FilterBar({ state, onChange, dimensions = ['channel', 'platform'
         </div>
       )}
       {dimensions.includes('platform') && (
-        <div className="acc-filter">
+        <div className="acc-filter" title={state.platform ? PLATFORM_LABELS[state.platform] : undefined}>
           <label className="acc-filter-label" htmlFor={`${uid}-pf`}>Platform</label>
           <Select<'' | TrafficPlatform>
             id={`${uid}-pf`}

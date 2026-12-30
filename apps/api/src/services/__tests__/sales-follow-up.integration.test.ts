@@ -41,6 +41,11 @@ async function lead(data: Record<string, unknown> = {}) {
   const [r] = await sql()<{ id: string }[]>`insert into crm_leads ${sql()(row as never, Object.keys(row) as never)} returning id`;
   return r!.id;
 }
+/** A lead who said yes to WhatsApp tips: the flow's "after" step is a MARKETING
+ *  template, and nurture v2 sends marketing only with recorded consent
+ *  (lib/sales/consent.ts). */
+const consentedLead = (data: Record<string, unknown> = {}) =>
+  lead({ whatsapp_consent_at: new Date(), whatsapp_consent_source: 'demo_form', ...data });
 const activities = (leadId: string) => sql()<{ type: string; title: string; body: string | null }[]>`
   select type, title, body from crm_activities where lead_id = ${leadId}::uuid order by created_at, id`;
 
@@ -64,7 +69,8 @@ describe('leads list', () => {
     const later = await lead({ name: 'Later', created_at: new Date(now - 5 * HOUR) });
     const hot = await lead({ name: 'Hot', temperature: 'HOT' });
     const fresh = await lead({ name: 'Fresh', stage: 'NEW', last_contact_at: null });
-    const overdue = await lead({ name: 'Overdue', next_follow_up_at: new Date(now - HOUR) });
+    // Due yesterday or earlier in IST (30 h ago), so it is overdue but not also "due today" (which counts overdue ones dated today).
+    const overdue = await lead({ name: 'Overdue', next_follow_up_at: new Date(now - 30 * HOUR) });
     const lost = await lead({ name: 'Gone', stage: 'LOST', lost_reason: 'price' });
     const wa1 = await lead({ name: 'Wrote in', source: 'WHATSAPP', message_opt_in: false });
 
@@ -149,7 +155,7 @@ describe('Manual step in a flow', () => {
 
   it('makes a task with the message filled in, waits, and carries on when it is done', async () => {
     const f = await manualFlow(true);
-    const id = await lead({ name: 'Ravi Kumar', assigned_to_id: admin.id });
+    const id = await consentedLead({ name: 'Ravi Kumar', assigned_to_id: admin.id });
     await startFlow(f.id, id, { refKey: `t:${id}` });
     expect(await runOf(id)).toMatchObject({ status: 'ACTIVE', current_node_id: 'call' });
     const [task] = (await listTasks({ leadId: id })).filter((t) => t.kind === 'MANUAL_MESSAGE');
@@ -181,7 +187,7 @@ describe('Manual step in a flow', () => {
 
   it('without a "not done in time" connection, carries on along Done', async () => {
     const f = await manualFlow(false);
-    const id = await lead();
+    const id = await consentedLead();
     await startFlow(f.id, id, { refKey: `t:${id}` });
     await timeIsUp(id);
     await continueDueRuns();

@@ -1,0 +1,59 @@
+/* Admin fix round 2 (admin-accuracy.md): billing tiles, firm page tables, AI usage, traffic. */
+
+/* Billing: money tiles and counts in the same weight as the other tiles, no monospace. */
+.bill-tile-value { font-size: 26px; font-weight: 600; margin-top: 6px; font-variant-numeric: tabular-nums; }
+.bill-money-value { font-size: 22px; font-weight: 600; margin-top: 6px; font-variant-numeric: tabular-nums; }
+.bill-internal-toggle { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; cursor: pointer; }
+.bill-internal-toggle input { margin: 0; }
+@media (max-width: 640px) {
+  .bill-tile-value { font-size: 22px; }
+  .bill-money-value { font-size: 18px; }
+}
+
+/* Firm page: tables that fit their card at 1280 / 1440. */
+.firm-tablewrap { overflow-x: auto; max-width: 100%; }
+.firm-members-tbl { table-layout: fixed; width: 100%; }
+.firm-members-tbl td, .firm-members-tbl th { vertical-align: top; }
+.firm-members-tbl .firm-ellipsis { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Fix round 3 (P7): the firm page's left column is ~540 px at 1280 and ~680 px at
+   1440. Firm tables use tighter cells, headers may wrap instead of being cut, the
+   role wraps rather than "Solo Ad…", and the status pill has room to its edge. */
+[data-ui='chambers'] .firm-tbl-tight th, [data-ui='chambers'] .firm-tbl-tight td { padding: 10px 10px; }
+[data-ui='chambers'] .firm-tbl-tight th { white-space: normal; line-height: 1.3; }
+[data-ui='chambers'] .firm-tbl-tight th:first-child, [data-ui='chambers'] .firm-tbl-tight td:first-child { padding-left: 14px; }
+[data-ui='chambers'] .firm-tbl-tight th:last-child, [data-ui='chambers'] .firm-tbl-tight td:last-child { padding-right: 14px; }
+.firm-members-tbl .firm-wrap { display: block; overflow-wrap: anywhere; }
+.firm-members-tbl col.firm-col-role { width: 124px; }
+.firm-members-tbl col.firm-col-status { width: 108px; }
+.firm-pay-tbl th.firm-col-via { min-width: 84px; }
+.firm-pay-tbl td.firm-via { white-space: normal; min-width: 84px; }
+.firm-members-tbl .firm-nowrap, .firm-pay-tbl .firm-nowrap { white-space: nowrap; }
+.firm-pay-tbl td { font-size: 13px; }
+.firm-pay-tbl .firm-when, .firm-ledger-tbl .firm-when { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.firm-pay-tbl .firm-when-time, .firm-ledger-tbl .firm-when-time { display: block; font-size: 11px; color: var(--text-tertiary); }
+.firm-pay-note { display: block; font-size: 11px; color: var(--text-tertiary); margin-top: 2px; }
+.firm-audit-when { font-size: 11px; color: var(--text-tertiary); white-space: nowrap; }
+.firm-id-field { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; font-size: 13px; }
+.firm-id-field code { font-size: 12px; overflow-wrap: anywhere; }
+
+/* Traffic chart: today's partial day. */
+.trend-partial-note { font-size: 11px; color: var(--text-tertiary); }
+
+/* Trend chart: today's part day drawn dashed and lighter. */
+[data-ui='chambers'] .acc-line.trend-partial-line { stroke-dasharray: 4 4; opacity: 0.55; }
+[data-ui='chambers'] .acc-dot.trend-partial-dot { fill: var(--bg-surface); stroke: var(--text-primary); stroke-width: 2; }
+.trend-partial-note { margin: 6px 0 0; }
+
+/* AI use per user on one firm's page (fix round 3, P7): the cap column keeps
+   its header and a "No cap" input whole; cost shows ₹ over $. */
+[data-ui='chambers'] .ai-users-compact th, [data-ui='chambers'] .ai-users-compact td { padding: 10px 10px; }
+[data-ui='chambers'] .ai-users-compact th:first-child, [data-ui='chambers'] .ai-users-compact td:first-child { padding-left: 16px; }
+[data-ui='chambers'] .ai-users-compact th:last-child, [data-ui='chambers'] .ai-users-compact td:last-child { padding-right: 16px; }
+[data-ui='chambers'] .ai-users-compact th { white-space: nowrap; }
+.ai-cap-col { min-width: 150px; }
+.ai-cap-input { width: 92px; flex: none; padding: 0 10px; }
+/* Fix round 4 (A2): on the firm page (559 px card at 1280) the table was 602 px wide and the
+   Set button was cut to "S". There the button sits under a narrower input. */
+.ai-users-compact .ai-cap-col { min-width: 0; }
+.ai-cap-form--stacked { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+.ai-cap-form--stacked .ai-cap-input { width: 76px; }

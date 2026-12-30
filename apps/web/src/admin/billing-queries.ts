@@ -4,6 +4,7 @@ import type {
   BillingActivityQuery, ComplimentaryGrantRequest, ComplimentaryGrantResponse, ComplimentaryUpdateRequest,
 } from '@lexdraft/types';
 import { api } from '@/lib/api';
+import { fmtAdminDateTime, fmtAdminDay, isDateOnly } from './dates';
 
 // Billing ledger + free (complimentary) accounts (razorpay-billing.md,
 // complimentary-accounts.md). Kept apart from queries.ts.
@@ -74,11 +75,11 @@ export const useCompTaskDone = () =>
 export const inr = (n: number | null | undefined, decimals = true) =>
   n == null ? '—' : `₹${n.toLocaleString('en-IN', { minimumFractionDigits: decimals ? 2 : 0, maximumFractionDigits: decimals ? 2 : 0 })}`;
 
-export const fmtWhen = (iso: string) =>
-  new Date(iso).toLocaleString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+/** "29 Dec 2026, 8:28 pm" (India time); a date-only "YYYY-MM-DD" shows the day only. */
+export const fmtWhen = (iso: string) => (isDateOnly(iso) ? fmtAdminDay(iso) : fmtAdminDateTime(iso));
 
-export const fmtDay = (iso: string) =>
-  new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+/** "29 Dec 2026": the India day, never a time. */
+export const fmtDay = (iso: string) => fmtAdminDay(iso);
 
 /** Today in India as YYYY-MM-DD. */
 export function istDay(offsetDays = 0): string {

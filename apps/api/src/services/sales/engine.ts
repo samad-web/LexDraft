@@ -190,14 +190,18 @@ async function runNoResponse(rule: RuleRow, now: Date) {
   let ran = 0;
   const cutoff = new Date(now.getTime() - rule.delay_minutes * 60_000);
   for (let after = '00000000-0000-0000-0000-000000000000'; ;) {
-    const leads = await sql<{ id: string; last_contact_at: Date | null; created_at: Date }[]>`
-      select id, last_contact_at, created_at from crm_leads
+    // Last spoken = the later of a person contacting them and them writing in
+    // (greatest() skips nulls), else when the lead came in. Since 0162 an
+    // inbound message sets only last_inbound_at, so both are read: the rule
+    // behaves as before and the dedupe key keeps the same value.
+    const leads = await sql<{ id: string; last_spoken_at: Date; created_at: Date }[]>`
+      select id, coalesce(greatest(last_contact_at, last_inbound_at), created_at) as last_spoken_at, created_at from crm_leads
       where stage <> all(${CLOSED_STAGES}::text[])
-        and ((last_contact_at < ${cutoff}) or (last_contact_at is null and created_at < ${cutoff}))
+        and coalesce(greatest(last_contact_at, last_inbound_at), created_at) < ${cutoff}
         and id > ${after}::uuid
       order by id limit ${PAGE}`;
     // Skip leads this rule already handled, in one query instead of one failed insert each.
-    const key = (l: (typeof leads)[number]) => `stale:${l.id}:${(l.last_contact_at ?? l.created_at).toISOString()}`;
+    const key = (l: (typeof leads)[number]) => `stale:${l.id}:${l.last_spoken_at.toISOString()}`;
     const keys = leads.map(key);
     const done = new Set((await sql<{ ref_key: string }[]>`
       select ref_key from automation_runs where rule_id = ${rule.id}::uuid and ref_key = any(${keys}::text[])`).map((r) => r.ref_key));

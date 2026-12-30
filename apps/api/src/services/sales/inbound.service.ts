@@ -158,12 +158,15 @@ export async function handleWasiEvent(body: WasiEvent): Promise<void> {
   if (!msg) return;
 
   const name = d.contact?.name?.trim() || phone;
+  // Only last_inbound_at: last_contact_at means a person at DifAi called or
+  // messaged them (admin "not contacted" counts read it; migration 0162). The
+  // no-response automation reads the later of the two, so it still never
+  // nudges someone who just wrote in.
   const [lead] = await sql<(LeadRow & { inserted: boolean })[]>`
-    insert into crm_leads (name, phone, source, last_inbound_at, last_contact_at)
-    values (${name.slice(0, 120)}, ${phone}, 'WHATSAPP', ${at}, ${at})
+    insert into crm_leads (name, phone, source, last_inbound_at)
+    values (${name.slice(0, 120)}, ${phone}, 'WHATSAPP', ${at})
     on conflict (phone) do update set
-      last_inbound_at = greatest(coalesce(crm_leads.last_inbound_at, '-infinity'), excluded.last_inbound_at),
-      last_contact_at = greatest(coalesce(crm_leads.last_contact_at, '-infinity'), excluded.last_contact_at)
+      last_inbound_at = greatest(coalesce(crm_leads.last_inbound_at, '-infinity'), excluded.last_inbound_at)
     returning *, (xmax = 0) as inserted`;
   if (!lead) return;
   await sql`update crm_messages set lead_id = ${lead.id}::uuid where id = ${msg.id}::uuid`;

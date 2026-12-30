@@ -41,9 +41,16 @@ export interface ErrorLogListResponse {
   total: number;
 }
 
+/** 'faults' = server errors (5xx) and background job errors; 'user' = 4xx
+ *  messages to the user ("Agree to the Terms…"); 'all' = both. */
+export type ErrorKind = 'faults' | 'user' | 'all';
+
 export interface ErrorLogStats {
   totalCount: number;
   unresolvedCount: number;
+  /** In the window, whatever the kind filter: server faults and user messages. */
+  faultCount?: number;
+  userMessageCount?: number;
   byStatus: Record<string, number>;
   byPath: Array<{ path: string; count: number }>;
   byErrorName: Array<{ name: string; count: number }>;
@@ -57,6 +64,8 @@ export interface ErrorLogQuery {
   firmId?: string;
   /** 'true' / 'false' / 'all'. Maps to the API's `resolved` enum. */
   resolved?: 'true' | 'false' | 'all';
+  /** Server faults / user messages (4xx) / all. */
+  kind?: ErrorKind;
   limit?: number;
   offset?: number;
 }
@@ -67,7 +76,7 @@ export const errorLogKeys = {
   all:    ['admin', 'errors'] as const,
   list:   (q: ErrorLogQuery) => ['admin', 'errors', 'list', q] as const,
   detail: (id: string)       => ['admin', 'errors', 'detail', id] as const,
-  stats:  (range: { since?: string; until?: string }) => ['admin', 'errors', 'stats', range] as const,
+  stats:  (range: { since?: string; until?: string; kind?: ErrorKind }) => ['admin', 'errors', 'stats', range] as const,
 };
 
 // ---------- API client ------------------------------------------------------
@@ -76,7 +85,7 @@ const errorLogApi = {
   list: (q: ErrorLogQuery) =>
     api.get<ErrorLogListResponse>('/admin/errors', q as Record<string, unknown>),
   get: (id: string) => api.get<ErrorLogDetail>(`/admin/errors/${id}`),
-  stats: (range: { since?: string; until?: string }) =>
+  stats: (range: { since?: string; until?: string; kind?: ErrorKind }) =>
     api.get<ErrorLogStats>('/admin/errors/stats', range as Record<string, unknown>),
   resolve: (id: string, note?: string) =>
     api.post<void>(`/admin/errors/${id}/resolve`, { note }),
@@ -103,7 +112,7 @@ export const useErrorLogDetail = (id: string | undefined) =>
     enabled: !!id,
   });
 
-export const useErrorLogStats = (range: { since?: string; until?: string } = {}) =>
+export const useErrorLogStats = (range: { since?: string; until?: string; kind?: ErrorKind } = {}) =>
   useQuery({
     queryKey: errorLogKeys.stats(range),
     queryFn: () => errorLogApi.stats(range),

@@ -216,7 +216,7 @@ export function RuleCanvas({ rule, meta, templates, onDirtyChange, onSaved, onDe
   );
 }
 
-function RuleSwitch({ rule, dirty }: { rule: AutomationRule; dirty: boolean }) {
+export function RuleSwitch({ rule, dirty }: { rule: AutomationRule; dirty: boolean }) {
   const confirm = useConfirm();
   const showToast = useUIStore((s) => s.showToast);
   const toggle = useSalesMutation((active: boolean) => salesApi.updateRule(rule.id, { active }), [salesKeys.rules]);
@@ -246,7 +246,7 @@ function RuleSwitch({ rule, dirty }: { rule: AutomationRule; dirty: boolean }) {
   return (
     <div className="col" style={{ gap: 4, fontSize: 12 }}>
       <span>{dirty ? 'Save first' : `Switched ${rule.active ? 'on' : 'off'}`}</span>
-      <Switch on={rule.active} label="Rule on or off" disabled={toggle.isPending || checking || dirty} onToggle={() => void onToggle()} />
+      <Switch on={rule.active} name={rule.name || 'this rule'} disabled={toggle.isPending || checking || dirty} onToggle={() => void onToggle()} />
     </div>
   );
 }

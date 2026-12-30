@@ -1,5 +1,7 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { fmtDay } from './format';
+import { todayIst } from './filters';
+import '../views/admin-fix2-b.css';
 
 // One series per day, drawn as a 2px ink line over a faint wash, with a
 // crosshair + tooltip on hover / tap / arrow keys and a table view
@@ -30,8 +32,15 @@ export function niceStep(max: number, lines = 4): number {
   return Math.max(step, raw < 1 ? 1 : step);
 }
 
-export function TrendChart({ points, label, format = (n) => n.toLocaleString('en-IN'), height = 220 }: {
+/** True when the series ends on today's India day: that last point is a day still in progress. */
+export function endsToday(points: TrendPoint[], today = todayIst()): boolean {
+  return points.length > 0 && points[points.length - 1]!.date === today;
+}
+
+export function TrendChart({ points, label, format = (n) => n.toLocaleString('en-IN'), height = 220, partialLast }: {
   points: TrendPoint[];
+  /** Mark the last point as a day still in progress. Defaults to "the last point is today (IST)". */
+  partialLast?: boolean;
   /** What is plotted, e.g. "Visitors per day". Also the chart's accessible name. */
   label: string;
   format?: (n: number) => string;
@@ -54,14 +63,21 @@ export function TrendChart({ points, label, format = (n) => n.toLocaleString('en
   const x = (i: number) => m.l + (n <= 1 ? iw / 2 : (i / (n - 1)) * iw);
   const y = (v: number) => m.t + ih - (v / top) * ih;
 
-  const line = points.map((p, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(p.value).toFixed(1)}`).join('');
-  const area = n > 1 ? `${line}L${x(n - 1).toFixed(1)},${y(0)}L${x(0).toFixed(1)},${y(0)}Z` : '';
+  // Today's point is a part day: draw the run up to it dashed so the dip does not read as a drop.
+  const partial = (partialLast ?? endsToday(points)) && n > 1;
+  const solidN = partial ? n - 1 : n;
+  const line = points.slice(0, solidN).map((p, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(p.value).toFixed(1)}`).join('');
+  const partialLine = partial
+    ? `M${x(n - 2).toFixed(1)},${y(points[n - 2]!.value).toFixed(1)}L${x(n - 1).toFixed(1)},${y(points[n - 1]!.value).toFixed(1)}`
+    : '';
+  const fullLine = points.map((p, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(p.value).toFixed(1)}`).join('');
+  const area = n > 1 ? `${fullLine}L${x(n - 1).toFixed(1)},${y(0)}L${x(0).toFixed(1)},${y(0)}Z` : '';
   const every = Math.max(1, Math.ceil(n / Math.max(2, Math.floor(iw / 64))));
 
   const total = points.reduce((s, p) => s + p.value, 0);
   const peak = points.reduce<TrendPoint | null>((b, p) => (!b || p.value > b.value ? p : b), null);
   const summary = n === 0 ? `${label}: no data`
-    : `${label}, ${fmtDay(points[0]!.date)} to ${fmtDay(points[n - 1]!.date)}. Total ${format(total)}${peak ? `, highest ${format(peak.value)} on ${fmtDay(peak.date)}` : ''}.`;
+    : `${label}, ${fmtDay(points[0]!.date)} to ${fmtDay(points[n - 1]!.date)}. Total ${format(total)}${peak ? `, highest ${format(peak.value)} on ${fmtDay(peak.date)}` : ''}.${partial ? ' The last day is today, so far.' : ''}`;
 
   const pick = (e: PointerEvent<SVGRectElement>) => {
     const r = e.currentTarget.getBoundingClientRect();
@@ -94,7 +110,7 @@ export function TrendChart({ points, label, format = (n) => n.toLocaleString('en
             <thead><tr><th scope="col">Day</th><th scope="col" style={{ textAlign: 'right' }}>{label}</th></tr></thead>
             <tbody>
               {points.map((p) => (
-                <tr key={p.date}><td>{fmtDay(p.date)}</td><td className="tabular" style={{ textAlign: 'right' }}>{format(p.value)}</td></tr>
+                <tr key={p.date}><td>{fmtDay(p.date)}{partial && p === points[n - 1] ? ' (today so far)' : ''}</td><td className="tabular" style={{ textAlign: 'right' }}>{format(p.value)}</td></tr>
               ))}
             </tbody>
           </table>
@@ -123,9 +139,10 @@ export function TrendChart({ points, label, format = (n) => n.toLocaleString('en
               </text>
             ) : null)}
             {area && <path className="acc-area" d={area} />}
-            {n > 1 && <path className="acc-line" d={line} />}
+            {solidN > 1 && <path className="acc-line" d={line} />}
+            {partialLine && <path className="acc-line trend-partial-line" d={partialLine} />}
             {n === 1 && <circle className="acc-dot" cx={x(0)} cy={y(points[0]!.value)} r={4} />}
-            {n > 1 && <circle className="acc-dot" cx={x(n - 1)} cy={y(points[n - 1]!.value)} r={4} />}
+            {n > 1 && <circle className={partial ? 'acc-dot trend-partial-dot' : 'acc-dot'} cx={x(n - 1)} cy={y(points[n - 1]!.value)} r={4} />}
             {active != null && a && (
               <g>
                 <line className="acc-cross" x1={x(active)} x2={x(active)} y1={m.t} y2={m.t + ih} />
@@ -139,10 +156,11 @@ export function TrendChart({ points, label, format = (n) => n.toLocaleString('en
           </svg>
           {a && (
             <div id={`${uid}-tip`} className="acc-tip" role="status" style={{ left: tipLeft }}>
-              <div className="acc-tip-date">{fmtDay(a.date)}</div>
+              <div className="acc-tip-date">{fmtDay(a.date)}{partial && active === n - 1 ? ', today so far' : ''}</div>
               <div className="acc-tip-value">{format(a.value)}</div>
             </div>
           )}
+          {partial && <p className="trend-partial-note">The dashed end is today, a day still in progress.</p>}
         </div>
       )}
     </div>

@@ -22,6 +22,17 @@ import type {
 } from '@lexdraft/types';
 import { db } from '../db/client';
 import { estimateCostUsd, USD_INR } from '../lib/ai-pricing';
+import { internalFirm, internalLists, internalUser } from '../lib/internal-accounts';
+
+type Sql = NonNullable<ReturnType<typeof db>>;
+
+/** SQL boolean on ai_token_usage (alias): the use is by an internal / test user or firm (lib/internal-accounts). */
+function internalUsage(sql: Sql, alias: string) {
+  const a = sql(alias);
+  const l = internalLists();
+  return sql`(exists (select 1 from users iau where iau.id = ${a}.user_id and ${internalUser(sql, 'iau', l)})
+    or exists (select 1 from firms iaf where iaf.id = ${a}.firm_id and ${internalFirm(sql, 'iaf', l)}))`;
+}
 
 interface ModelBucketRow {
   model: string | null;
@@ -85,46 +96,55 @@ function toBucket(r: { model: string | null; tokens_in: number; tokens_out: numb
 }
 
 export const aiUsageReportService = {
-  /** Headline totals for [start, end). Used by the dashboard cards + /stats. */
-  async summary(start: Date, end: Date): Promise<AiUsageSummary> {
+  /** Headline totals for [start, end). Used by the Overview "AI use, last 30 days" card (/stats)
+   *  and the AI spend card. Internal / test accounts' use is left out by default, like the AI
+   *  usage page; `includeInternal` counts everything (the AI spend card: what DifAi pays). */
+  async summary(start: Date, end: Date, opts: { includeInternal?: boolean } = {}): Promise<AiUsageSummary> {
     const sql = db();
     if (!sql) return EMPTY_SUMMARY;
+    const keep = opts.includeInternal ? sql`true` : sql`not ${internalUsage(sql, 't')}`;
     const rows = await sql<ModelBucketRow[]>`
-      select model,
-             coalesce(sum(tokens_in), 0)::bigint         as tokens_in,
-             coalesce(sum(tokens_out), 0)::bigint        as tokens_out,
-             coalesce(sum(cache_read_tokens), 0)::bigint  as cache_read,
-             coalesce(sum(cache_write_tokens), 0)::bigint as cache_write
-      from ai_token_usage
-      where created_at >= ${start} and created_at < ${end}
-      group by model
+      select t.model,
+             coalesce(sum(t.tokens_in), 0)::bigint         as tokens_in,
+             coalesce(sum(t.tokens_out), 0)::bigint        as tokens_out,
+             coalesce(sum(t.cache_read_tokens), 0)::bigint  as cache_read,
+             coalesce(sum(t.cache_write_tokens), 0)::bigint as cache_write
+      from ai_token_usage t
+      where t.created_at >= ${start} and t.created_at < ${end} and ${keep}
+      group by t.model
     `;
     return summariseModelBuckets(rows.map(toBucket));
   },
 
-  /** Full breakdown payload for GET /admin/ai-usage. */
-  async report(start: Date, end: Date): Promise<AdminAiUsageResponse> {
+  /** Full breakdown payload for GET /admin/ai-usage. Internal / test accounts'
+   *  use is left out unless `includeInternal` (their total comes back apart in
+   *  `internalLeftOut`, so the page still adds up to the AI spend card). Days are India days. */
+  async report(start: Date, end: Date, opts: { includeInternal?: boolean } = {}): Promise<AdminAiUsageResponse> {
     const sql = db();
     if (!sql) {
       return {
         rangeStart: start.toISOString(),
         rangeEnd: end.toISOString(),
         totals: EMPTY_SUMMARY,
+        usdInr: USD_INR,
         byFeature: [],
         byFirm: [],
         trend: [],
+        includeInternal: !!opts.includeInternal,
+        internalLeftOut: EMPTY_SUMMARY,
       };
     }
+    const keep = (alias: string) => (opts.includeInternal ? sql`true` : sql`not ${internalUsage(sql, alias)}`);
 
-    const [featureRows, firmRows, trendRows] = await Promise.all([
+    const [featureRows, firmRows, trendRows, leftOutRows] = await Promise.all([
       sql<FeatureBucketRow[]>`
         select feature, model,
                coalesce(sum(tokens_in), 0)::bigint         as tokens_in,
                coalesce(sum(tokens_out), 0)::bigint        as tokens_out,
                coalesce(sum(cache_read_tokens), 0)::bigint  as cache_read,
                coalesce(sum(cache_write_tokens), 0)::bigint as cache_write
-        from ai_token_usage
-        where created_at >= ${start} and created_at < ${end}
+        from ai_token_usage t
+        where t.created_at >= ${start} and t.created_at < ${end} and ${keep('t')}
         group by feature, model
       `,
       sql<FirmBucketRow[]>`
@@ -137,17 +157,27 @@ export const aiUsageReportService = {
                coalesce(sum(u.cache_write_tokens), 0)::bigint as cache_write
         from ai_token_usage u
         left join firms f on f.id = u.firm_id
-        where u.created_at >= ${start} and u.created_at < ${end}
+        where u.created_at >= ${start} and u.created_at < ${end} and ${keep('u')}
         group by u.firm_id, f.name, u.model
       `,
       sql<Array<{ day: string; tokens_in: number; tokens_out: number }>>`
-        select to_char(date_trunc('day', created_at), 'YYYY-MM-DD') as day,
+        select to_char(t.created_at at time zone 'Asia/Kolkata', 'YYYY-MM-DD') as day,
                coalesce(sum(tokens_in + cache_read_tokens + cache_write_tokens), 0)::bigint as tokens_in,
                coalesce(sum(tokens_out), 0)::bigint as tokens_out
-        from ai_token_usage
-        where created_at >= ${start} and created_at < ${end}
+        from ai_token_usage t
+        where t.created_at >= ${start} and t.created_at < ${end} and ${keep('t')}
         group by 1
         order by 1 asc
+      `,
+      opts.includeInternal ? Promise.resolve([] as ModelBucketRow[]) : sql<ModelBucketRow[]>`
+        select model,
+               coalesce(sum(tokens_in), 0)::bigint         as tokens_in,
+               coalesce(sum(tokens_out), 0)::bigint        as tokens_out,
+               coalesce(sum(cache_read_tokens), 0)::bigint  as cache_read,
+               coalesce(sum(cache_write_tokens), 0)::bigint as cache_write
+        from ai_token_usage t
+        where t.created_at >= ${start} and t.created_at < ${end} and ${internalUsage(sql, 't')}
+        group by model
       `,
     ]);
 
@@ -167,6 +197,7 @@ export const aiUsageReportService = {
           tokensOut: s.tokensOut,
           totalTokens: s.totalTokens,
           estCostUsd: s.estCostUsd,
+          estCostInr: s.estCostInr,
         };
       })
       .sort((a, b) => b.totalTokens - a.totalTokens);
@@ -193,6 +224,7 @@ export const aiUsageReportService = {
           tokensOut: s.tokensOut,
           totalTokens: s.totalTokens,
           estCostUsd: s.estCostUsd,
+          estCostInr: s.estCostInr,
         };
       })
       .sort((a, b) => b.totalTokens - a.totalTokens);
@@ -209,18 +241,23 @@ export const aiUsageReportService = {
       rangeStart: start.toISOString(),
       rangeEnd: end.toISOString(),
       totals,
+      usdInr: USD_INR,
       byFeature,
       byFirm,
       trend,
+      includeInternal: !!opts.includeInternal,
+      internalLeftOut: summariseModelBuckets(leftOutRows.map(toBucket)),
     };
   },
 
   /** Per-user AI use for [start, end) (admin-per-user-usage): calls, tokens,
    *  estimated cost, credits spent (net of refunds), top feature, cap. */
-  async byUser(start: Date, end: Date, firmId?: string): Promise<AdminAiUsageUser[]> {
+  async byUser(start: Date, end: Date, firmId?: string, opts: { includeInternal?: boolean } = {}): Promise<AdminAiUsageUser[]> {
     const sql = db();
     if (!sql) return [];
     const firm = firmId ?? null;
+    // Platform-wide, internal / test people are left out unless asked for; one firm's page shows all its people.
+    const skipInternal = !firm && !opts.includeInternal;
     const [tokens, credits, users] = await Promise.all([
       sql<Array<ModelBucketRow & { user_id: string; feature: string; calls: string }>>`
         select user_id, feature, model, count(*)::bigint as calls,
@@ -238,7 +275,8 @@ export const aiUsageReportService = {
       sql<{ id: string; name: string; email: string | null; role: string | null; firm_id: string | null; firm_name: string | null; cap: string | null }[]>`
         select u.id, u.name, u.email, u.role, u.firm_id, f.name as firm_name, u.credit_cap_month as cap
         from users u left join firms f on f.id = u.firm_id
-        where (${firm}::uuid is null or u.firm_id = ${firm}::uuid)`,
+        where (${firm}::uuid is null or u.firm_id = ${firm}::uuid)
+          and (${!skipInternal} or not ${internalUser(sql, 'u')})`,
     ]);
     const acc = new Map<string, { calls: number; tokensIn: number; tokensOut: number; usd: number; feat: Map<string, number> }>();
     for (const r of tokens) {

@@ -4,9 +4,34 @@ import type { AdminFirmLedgerPage, AdminFirmPayments } from '@lexdraft/types';
 import { api } from '@/lib/api';
 import { useUIStore } from '@/store/ui';
 import { downloadPdf } from './BillingView';
+import { fmtAdminDay } from '../dates';
 
-const when = (iso: string) => new Date(iso).toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
-const rupees = (n: number | null) => (n == null ? '—' : `₹${n.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`);
+import './admin-fix2-b.css';
+
+const when = (iso: string) => new Date(iso).toLocaleString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' });
+const dayOnly = (iso: string) => new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata' });
+const timeOnly = (iso: string) => new Date(iso).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' });
+const rupees = (n: number | null | undefined) => (n == null ? '—' : `₹${n.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`);
+
+type PaymentEvent = AdminFirmPayments['events'][number];
+
+/** One payments row in plain words (the billing ledger's labels; older API builds fall back to the raw fields). */
+export function paymentRowText(e: PaymentEvent): { event: string; plan: string; amount: string; paidVia: string; note: string | null; isPayment: boolean } {
+  const cycle = e.cycle && e.cycle !== 'one-time' ? (e.cycle === 'annual' ? 'yearly' : e.cycle) : null;
+  const plan = e.planLabel !== undefined ? e.planLabel : [e.plan, cycle].filter(Boolean).join(' · ') || null;
+  const isPayment = e.isPayment ?? ['subscription_active', 'renewed', 'plan_changed', 'pack_bought', 'payment_failed', 'on_hold', 'payment_mismatch'].includes(e.kind);
+  const raw = e.label ?? e.kind.replace(/_/g, ' ');
+  const amount = e.amountInclGstInr !== undefined ? e.amountInclGstInr : e.amountInr;
+  return {
+    event: raw.charAt(0).toUpperCase() + raw.slice(1),
+    plan: plan || '—',
+    amount: amount ? rupees(amount) : '—',
+    paidVia: isPayment ? e.paidVia ?? (e.provider === 'razorpay' ? 'Razorpay' : e.provider === 'test' ? 'Simulated (test)' : 'Recorded by hand') : '—',
+    // A free account's note (and a hand-recorded row's) belongs to the event, never to "Paid via".
+    note: e.note && (e.kind.startsWith('complimentary') || e.provider === 'manual' || e.kind === 'payment_mismatch') ? e.note : null,
+    isPayment,
+  };
+}
 
 /** Payments (online + manual) and GST invoices for one firm (admin-firm-360). */
 export function FirmPaymentsCard({ firmId }: { firmId: string }) {
@@ -20,19 +45,23 @@ export function FirmPaymentsCard({ firmId }: { firmId: string }) {
       {isLoading ? <div className="muted">Loading…</div> : isError || !data ? <div role="alert">Could not load payments.</div> : (
         <>
           {data.events.length === 0 ? <div className="muted body-sm">No payments yet.</div> : (
-            <div style={{ overflowX: 'auto' }}>
-              <table className="tbl">
-                <thead><tr><th>When</th><th>Event</th><th>Plan</th><th style={{ textAlign: 'right' }}>Amount</th><th>Paid via</th></tr></thead>
+            <div className="firm-tablewrap">
+              <table className="tbl firm-pay-tbl firm-tbl-tight">
+                <thead><tr><th>When</th><th>What happened</th><th>Plan</th><th style={{ textAlign: 'right' }} title="What the customer pays, GST included">Amount incl. GST</th><th className="firm-col-via">Paid via</th></tr></thead>
                 <tbody>
-                  {data.events.map((e) => (
-                    <tr key={e.id}>
-                      <td className="mono body-sm">{when(e.createdAt)}</td>
-                      <td>{e.kind.replace(/_/g, ' ')}</td>
-                      <td>{e.plan ?? '—'}{e.cycle ? ` · ${e.cycle}` : ''}</td>
-                      <td className="mono tabular" style={{ textAlign: 'right' }}>{rupees(e.amountInr)}</td>
-                      <td className="body-sm">{e.provider === 'manual' ? e.note ?? 'manual' : e.provider}</td>
-                    </tr>
-                  ))}
+                  {data.events.map((e) => {
+                    const t = paymentRowText(e);
+                    return (
+                      <tr key={e.id}>
+                        <td className="firm-when" title={when(e.createdAt)}>{dayOnly(e.createdAt)}<span className="firm-when-time">{timeOnly(e.createdAt)}</span></td>
+                        <td>{t.event}{t.note && <span className="firm-pay-note">{t.note}</span>}</td>
+                        <td>{t.plan}</td>
+                        <td className={`tabular firm-nowrap${t.isPayment ? '' : ' muted'}`} style={{ textAlign: 'right' }}
+                          title={t.isPayment || t.amount === '—' ? undefined : 'The amount on the payment page: not money received'}>{t.amount}</td>
+                        <td className="body-sm firm-via">{t.paidVia}</td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>
@@ -43,11 +72,11 @@ export function FirmPaymentsCard({ firmId }: { firmId: string }) {
               {data.invoices.map((i) => (
                 <li key={i.id} className="row" style={{ gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
                   <span className="mono">{i.invoiceNo}</span>
-                  <span className="body-sm muted">{new Date(i.issuedAt).toLocaleDateString('en-IN')}</span>
-                  <span className="mono tabular">{rupees(i.totalInr)}</span>
+                  <span className="body-sm muted">{dayOnly(i.issuedAt)}</span>
+                  <span className="tabular">{rupees(i.totalInr)} incl. GST</span>
                   <button type="button" className="btn btn-sm" onClick={() => void downloadPdf(i.id, i.invoiceNo)}>PDF</button>
                   <span className="body-sm muted">
-                    {i.whatsappSentAt ? `WhatsApp ✓ ${new Date(i.whatsappSentAt).toLocaleDateString('en-IN')}` : i.whatsappError ? `WhatsApp not sent: ${i.whatsappError}` : 'WhatsApp: not sent'}
+                    {i.whatsappSentAt ? `WhatsApp ✓ ${dayOnly(i.whatsappSentAt)}` : i.whatsappError ? `WhatsApp not sent: ${i.whatsappError}` : 'WhatsApp: not sent'}
                   </span>
                   <ResendWhatsapp invoiceId={i.id} firmId={firmId} />
                 </li>
@@ -75,15 +104,16 @@ export function FirmLedgerCard({ firmId }: { firmId: string }) {
       {q.isLoading ? <div className="muted">Loading…</div> : q.isError ? <div role="alert">Could not load credit history.</div>
         : rows.length === 0 ? <div className="muted body-sm">No credits used yet.</div> : (
           <div style={{ overflowX: 'auto' }}>
-            <table className="tbl">
+            <table className="tbl firm-ledger-tbl">
               <thead><tr><th>When</th><th>Who</th><th>What</th><th style={{ textAlign: 'right' }}>Credits</th></tr></thead>
               <tbody>
                 {rows.map((r) => (
                   <tr key={r.id}>
-                    <td className="mono body-sm">{when(r.createdAt)}</td>
+                    {/* Fix round 4: the day on one line, the time under it (as in Payments). */}
+                    <td className="body-sm firm-when" title={when(r.createdAt)}>{dayOnly(r.createdAt)}<span className="firm-when-time">{timeOnly(r.createdAt)}</span></td>
                     <td>{r.userName ?? '—'}</td>
                     <td>{r.action.replace(/_/g, ' ')}{r.kind === 'refund' ? ' (refund)' : ''}</td>
-                    <td className="mono tabular" style={{ textAlign: 'right' }}>{r.credits}</td>
+                    <td className="tabular" style={{ textAlign: 'right' }}>{r.credits}</td>
                   </tr>
                 ))}
               </tbody>
@@ -110,14 +140,14 @@ export function ExtendPlanCard({ firmId, renewsAt }: { firmId: string; renewsAt:
     onSuccess: (r) => {
       setReason('');
       void qc.invalidateQueries({ queryKey: ['admin'] });
-      showToast({ type: 'sage', text: `Paid until ${new Date(r.renewsAt).toLocaleDateString('en-IN')}` });
+      showToast({ type: 'sage', text: `Plan now runs until ${fmtAdminDay(r.renewsAt)}` });
     },
   });
   const valid = reason.trim().length >= 3;
   return (
     <section className="card" style={{ padding: 24 }}>
       <h2 className="heading-lg" style={{ marginBottom: 4 }}>Extend plan (no charge)</h2>
-      <p className="body-sm muted" style={{ marginBottom: 12 }}>Paid until {renewsAt ?? '—'}. Adds whole months; no payment, no invoice, credits keep their monthly cycle.</p>
+      <p className="body-sm muted" style={{ marginBottom: 12 }}>Plan runs until {fmtAdminDay(renewsAt, '—')}. Adds whole months; no payment, no invoice, credits keep their monthly cycle.</p>
       <form className="col" style={{ gap: 8 }} onSubmit={(e) => {
         e.preventDefault();
         if (valid && window.confirm(`Extend this firm's plan by ${months} month(s) at no charge?`)) m.mutate();

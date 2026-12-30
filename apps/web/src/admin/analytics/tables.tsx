@@ -1,7 +1,7 @@
 import type { AnalyticsBreakdownRow, AnalyticsChannelRow, AnalyticsPageRow, AnalyticsSourceRow } from '@lexdraft/types';
 import { BarCell, DeltaBadge, TableCard } from './parts';
 import { CHANNEL_HINTS, channelLabel } from './channels';
-import { fmtInr, fmtNum, fmtPct } from './format';
+import { fmtInr, fmtNum, fmtPct, signupRateText } from './format';
 import { bestChannel } from './Insight';
 
 const R = { textAlign: 'right' as const };
@@ -11,13 +11,17 @@ const stamp = (from: string, to: string) => `${from}_to_${to}`;
 /** People counted in the KPIs whose source is not known (sign-ups before tracking, invited members…). */
 export interface Unattributed { signups: number; leads: number; demos: number; paid: number; revenueInr: number }
 
-export function ChannelTable({ rows, compare, full = false, range, limit, unattributed }: {
+export function ChannelTable({ rows, compare, full = false, range, limit, unattributed, rateKnown = true, rateNote }: {
   rows: AnalyticsChannelRow[];
   compare: boolean;
   full?: boolean;
   range: { from: string; to: string };
   limit?: number;
   unattributed?: Unattributed | null;
+  /** False when the period starts before visit tracking: the rate column shows "—". */
+  rateKnown?: boolean;
+  /** "visit tracking started 29 Dec", the rate column's tooltip when it is unknown. */
+  rateNote?: string | null;
 }) {
   const sorted = [...rows].sort((a, b) => b.visitors - a.visitors || b.signups - a.signups);
   const best = bestChannel(rows);
@@ -34,7 +38,7 @@ export function ChannelTable({ rows, compare, full = false, range, limit, unattr
         filename: `difai-channels_${stamp(range.from, range.to)}`,
         headers: ['Channel', 'Visitors', 'Visitors before', 'Sessions', 'Sign-ups', 'Sign-ups before', 'Leads', 'Demos', 'Paid', 'Revenue (INR, ex-GST)', 'Sign-up rate'],
         rows: sorted,
-        toRow: (r) => [r.label || channelLabel(r.channel), r.visitors, r.previousVisitors ?? '', r.sessions, r.signups, r.previousSignups ?? '', r.leads, r.demos, r.paid, r.revenueInr, (r.conversionRate * 100).toFixed(1) + '%'],
+        toRow: (r) => [r.label || channelLabel(r.channel), r.visitors, r.previousVisitors ?? '', r.sessions, r.signups, r.previousSignups ?? '', r.leads, r.demos, r.paid, r.revenueInr, rateKnown ? (r.conversionRate * 100).toFixed(1) + '%' : ''],
       }}
       footer={unknown ? (
         <span className="acc-card-note">
@@ -50,11 +54,11 @@ export function ChannelTable({ rows, compare, full = false, range, limit, unattr
               <th scope="col">Channel</th>
               <th scope="col" style={R}>Visitors</th>
               <th scope="col" style={R}>Sign-ups</th>
-              <th scope="col" style={R} title="Sign-ups ÷ visitors">Sign-up rate</th>
+              <th scope="col" style={R} title={rateKnown ? 'Sign-ups that came from a tracked visit, per 100 visitors from this channel' : rateNote ?? 'Not known for this period'}>Sign-ups / 100 visitors</th>
               {full && <th scope="col" style={R}>Leads</th>}
               {full && <th scope="col" style={R}>Demos</th>}
               <th scope="col" style={R}>Paid</th>
-              {full && <th scope="col" style={R}>Revenue</th>}
+              {full && <th scope="col" style={R} title="First payments in the period, before GST">Revenue, ex-GST</th>}
             </tr>
           </thead>
           <tbody>
@@ -75,7 +79,7 @@ export function ChannelTable({ rows, compare, full = false, range, limit, unattr
                   {fmtNum(r.signups)}
                   {compare && <div><DeltaBadge value={r.signups} previous={r.previousSignups} /></div>}
                 </td>
-                <td style={R} className="tabular">{r.visitors ? fmtPct(r.conversionRate) : '—'}</td>
+                <td style={R} className="tabular" title={rateKnown ? undefined : rateNote ?? undefined}>{signupRateText(r.trackedSignups ?? r.signups, r.visitors, rateKnown)}</td>
                 {full && <td style={R} className="tabular">{fmtNum(r.leads)}</td>}
                 {full && <td style={R} className="tabular">{fmtNum(r.demos)}</td>}
                 <td style={R} className="tabular">{fmtNum(r.paid)}</td>

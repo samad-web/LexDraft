@@ -8,8 +8,11 @@ import {
   useErrorLogStats,
   useResolveError,
   useUnresolveError,
+  type ErrorKind,
   type ErrorLogListItem,
 } from '../hooks/useErrorLog';
+import { fmtAdminDateTime } from '../dates';
+import './admin-logs.css';
 
 /**
  * SuperAdmin viewer over the `error_log` table. Layout follows AuditLogView
@@ -22,6 +25,14 @@ import {
  */
 
 type ResolvedTab = 'unresolved' | 'resolved' | 'all';
+
+/** Server faults first (the default): 403 / 422 / 429 are mostly normal
+ *  messages to users ("Agree to the Terms…"), not something broken. */
+export const KIND_TABS: Array<[ErrorKind, string]> = [
+  ['faults', 'Server faults'],
+  ['user', 'User messages (4xx)'],
+  ['all', 'All'],
+];
 
 const STATUS_OPTIONS = [
   { value: '',    label: 'All statuses' },
@@ -56,6 +67,7 @@ function shortId(id: string | null): string {
 
 export function ErrorLogView() {
   const [tab, setTab] = useState<ResolvedTab>('unresolved');
+  const [kind, setKind] = useState<ErrorKind>('faults');
   const [status, setStatus] = useState<string>('');
   const [page, setPage] = useState(1);
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -66,12 +78,13 @@ export function ErrorLogView() {
   const listQuery = useErrorLogList({
     status: status ? Number(status) : undefined,
     resolved: tab === 'all' ? 'all' : tab === 'resolved' ? 'true' : 'false',
+    kind,
     limit: pageSize,
     offset,
   });
 
   const statsRange = useMemo(defaultStatsRange, []);
-  const statsQuery = useErrorLogStats(statsRange);
+  const statsQuery = useErrorLogStats({ ...statsRange, kind });
 
   const items   = listQuery.data?.items ?? [];
   const total   = listQuery.data?.total ?? 0;
@@ -87,7 +100,8 @@ export function ErrorLogView() {
         <div className="eyebrow" style={{ marginBottom: 8 }}>Internal error tracking</div>
         <h1 className="display-md">Error log · {total.toLocaleString()}</h1>
         <div className="muted" style={{ fontSize: 13, marginTop: 4 }}>
-          5xx errors and a curated subset of 4xx (403, 422, 429).
+          Server faults (5xx and background jobs) by default. Messages to users such as 403 “Agree to the Terms”
+          or 422 are logged too: see them under User messages (4xx).
         </div>
       </header>
 
@@ -97,10 +111,10 @@ export function ErrorLogView() {
           doesn't read as if it recomputes with the list. */}
       <div className="col" style={{ gap: 8 }}>
         <div className="eyebrow" style={{ fontSize: 11 }}>
-          Last 7 days · fixed window, not affected by the filters below
+          Last 7 days · {KIND_TABS.find(([k]) => k === kind)![1].toLowerCase()} · fixed window, not affected by the other filters
         </div>
         <div className="grid-auto-sm" style={{ gap: 12 }}>
-          <StatCard label="Errors (7d)" value={stats?.totalCount.toLocaleString() ?? '-'} />
+          <StatCard label={kind === 'user' ? 'User messages (7d)' : kind === 'all' ? 'Logged (7d)' : 'Server faults (7d)'} value={stats?.totalCount.toLocaleString() ?? '-'} />
           <StatCard
             label="Unresolved (7d)"
             value={stats?.unresolvedCount.toLocaleString() ?? '-'}
@@ -125,6 +139,23 @@ export function ErrorLogView() {
 
       {/* ---- filters --------------------------------------------------- */}
       <div style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
+        <div role="group" aria-label="Kind of error" style={{ display: 'inline-flex', gap: 4, flexWrap: 'wrap' }}>
+          {KIND_TABS.map(([k, label]) => {
+            const n = k === 'faults' ? stats?.faultCount : k === 'user' ? stats?.userMessageCount : undefined;
+            return (
+              <button
+                key={k}
+                type="button"
+                aria-pressed={kind === k}
+                className={`chip chip-sm${kind === k ? ' active' : ''}`}
+                onClick={() => { setKind(k); setStatus(''); setPage(1); }}
+                title={k === 'faults' ? 'Status 500 or more, and background job errors' : k === 'user' ? '403 / 404 / 422 / 429: normal answers to a user, not faults' : undefined}
+              >
+                {label}{n != null ? ` · ${n.toLocaleString('en-IN')}` : ''}
+              </button>
+            );
+          })}
+        </div>
         <div role="tablist" style={{ display: 'inline-flex', gap: 4 }}>
           {(['unresolved', 'resolved', 'all'] as ResolvedTab[]).map((t) => (
             <button
@@ -144,7 +175,7 @@ export function ErrorLogView() {
           <Select
             value={status}
             onChange={(v) => { setStatus(v); setPage(1); }}
-            options={STATUS_OPTIONS}
+            options={STATUS_OPTIONS.filter((o) => !o.value || kind === 'all' || (kind === 'faults') === Number(o.value) >= 500)}
           />
         </div>
       </div>
@@ -152,28 +183,24 @@ export function ErrorLogView() {
       {/* ---- table ----------------------------------------------------- */}
       {listQuery.isLoading ? (
         <div className="card" style={{ padding: 0, overflow: 'hidden' }} aria-busy="true">
-          <table className="tbl">
+          <table className="tbl errlog-tbl">
             <thead>
               <tr>
-                <th style={{ width: 180 }}>When</th>
-                <th style={{ width: 70 }}>Status</th>
-                <th>Route</th>
-                <th style={{ width: 140 }}>Error</th>
-                <th style={{ width: 200 }}>User</th>
-                <th style={{ width: 140 }}>Firm</th>
-                <th style={{ width: 130 }}>Request</th>
+                <th className="errlog-col-when">When</th>
+                <th className="errlog-col-status">Status</th>
+                <th>What went wrong</th>
+                <th className="errlog-col-who">User and firm</th>
+                <th className="errlog-col-req">Request</th>
               </tr>
             </thead>
             <tbody>
               {Array.from({ length: 8 }, (_, i) => (
                 <tr key={`sk-${i}`}>
-                  <td><Skeleton width={150} height={12} /></td>
+                  <td><Skeleton width={130} height={12} /></td>
                   <td><Skeleton width={40} height={20} radius="pill" /></td>
-                  <td><Skeleton width={220} height={13} /></td>
-                  <td><Skeleton width={110} height={13} /></td>
+                  <td><Skeleton width={260} height={13} /></td>
                   <td><Skeleton width={160} height={12} /></td>
-                  <td><Skeleton width={110} height={13} /></td>
-                  <td><Skeleton width={100} height={12} /></td>
+                  <td><Skeleton width={80} height={12} /></td>
                 </tr>
               ))}
             </tbody>
@@ -185,16 +212,14 @@ export function ErrorLogView() {
         </div>
       ) : (
         <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
-          <table className="tbl">
+          <table className="tbl errlog-tbl">
             <thead>
               <tr>
-                <th style={{ width: 180 }}>When</th>
-                <th style={{ width: 70 }}>Status</th>
-                <th>Route</th>
-                <th style={{ width: 140 }}>Error</th>
-                <th style={{ width: 200 }}>User</th>
-                <th style={{ width: 140 }}>Firm</th>
-                <th style={{ width: 130 }}>Request</th>
+                <th className="errlog-col-when">When</th>
+                <th className="errlog-col-status">Status</th>
+                <th>What went wrong</th>
+                <th className="errlog-col-who">User and firm</th>
+                <th className="errlog-col-req">Request</th>
               </tr>
             </thead>
             <tbody>
@@ -255,17 +280,26 @@ function ErrorRow({
       onClick={onSelect}
       aria-current={selected ? 'true' : undefined}
     >
-      <td className="mono" style={{ fontSize: 12 }}>
-        {new Date(row.occurredAt).toLocaleString()}
+      <td className="errlog-when">{fmtAdminDateTime(row.occurredAt)}</td>
+      <td className="tabular" style={{ fontWeight: 600 }}>{row.status}</td>
+      <td className="errlog-what">
+        {/* Message truncated here; full text on hover and in the drawer (click the row). */}
+        <div className="log-cell">
+        <div className="errlog-msg" title={`${row.errorName}: ${row.errorMessage}`}>
+          <strong>{row.errorName}</strong>
+          {row.errorMessage ? <span className="errlog-msg-text">: {row.errorMessage}</span> : null}
+        </div>
+        <div className="errlog-route" title={`${row.method} ${row.path}`}>
+          <span className="errlog-method">{row.method}</span> {row.path}
+        </div>
+        </div>
       </td>
-      <td className="mono tabular" style={{ fontWeight: 600 }}>{row.status}</td>
-      <td className="mono" style={{ fontSize: 12 }}>
-        <span className="badge" style={{ marginRight: 6 }}>{row.method}</span>
-        {row.path}
+      <td className="errlog-who">
+        <div className="log-cell">
+        <div className="errlog-firm" title={row.firmName ?? undefined}>{row.firmName ?? <span className="muted">No firm</span>}</div>
+        <div className="errlog-user" title={row.userEmail ?? undefined}>{row.userName || row.userEmail || 'Signed out'}</div>
+        </div>
       </td>
-      <td className="mono" style={{ fontSize: 12 }}>{row.errorName}</td>
-      <td style={{ fontSize: 13 }}>{row.userEmail ?? <span className="muted">-</span>}</td>
-      <td style={{ fontSize: 13 }}>{row.firmName ?? <span className="muted">-</span>}</td>
       <td onClick={(e) => e.stopPropagation()}>
         {row.requestId ? (
           <CopyButton value={row.requestId} label={shortId(row.requestId)} />
@@ -341,13 +375,13 @@ function ErrorDrawer({ id, onClose }: { id: string; onClose: () => void }) {
             <section>
               <div className="meta-grid" style={{ fontSize: 13 }}>
                 <div className="muted">When</div>
-                <div className="mono">{new Date(data.occurredAt).toLocaleString()}</div>
+                <div>{fmtAdminDateTime(data.occurredAt)}</div>
                 <div className="muted">Status</div>
                 <div className="mono tabular">{data.status}</div>
                 <div className="muted">Route</div>
                 <div className="mono">{data.method} {data.path}</div>
                 <div className="muted">Error</div>
-                <div className="mono">{data.errorName}: {data.errorMessage}</div>
+                <div style={{ overflowWrap: 'anywhere' }}><strong>{data.errorName}</strong>: {data.errorMessage}</div>
                 <div className="muted">User</div>
                 <div>{data.userEmail ?? '-'}{data.userName ? ` · ${data.userName}` : ''}</div>
                 <div className="muted">Firm</div>
@@ -404,7 +438,7 @@ function ErrorDrawer({ id, onClose }: { id: string; onClose: () => void }) {
               {isResolved ? (
                 <div className="col" style={{ gap: 8 }}>
                   <div className="muted" style={{ fontSize: 13 }}>
-                    Resolved at {data.resolvedAt ? new Date(data.resolvedAt).toLocaleString() : '-'}
+                    Resolved at {fmtAdminDateTime(data.resolvedAt)}
                     {data.resolutionNote ? ` · ${data.resolutionNote}` : ''}
                   </div>
                   <button

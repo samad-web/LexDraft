@@ -1,24 +1,39 @@
 import { useState } from 'react';
 import { Select, Skeleton } from '@lexdraft/ui';
-import type { AuditAction, AuditTargetType } from '@lexdraft/types';
+import type { AuditAction, AuditLogEntry, AuditTargetType } from '@lexdraft/types';
 import { useAuditLog } from '../queries';
 import { Pagination } from '@/components/Pagination';
 import { usePagination } from '@/hooks/usePagination';
+import { fmtAdminDateTime } from '../dates';
+import { auditActionLabel, auditActionOptions, auditPayloadLines, auditPayloadSummary, auditTargetLabel } from './audit-format';
+import './admin-logs.css';
+import './admin-fix2-a.css';
 
-// Narrow the dropdown to a runtime-checkable subset of AuditTargetType. The
-// full union is open enough that a hand-typed action string from the search
-// box can't be statically narrowed — see the cast guard below.
-const TARGET_TYPES = ['', 'firm', 'user', 'template', 'platform'] as const;
+// The target dropdown: a runtime-checkable subset of AuditTargetType.
+const TARGET_TYPES = ['', 'firm', 'user', 'lead', 'demo_request', 'template', 'platform'] as const;
 type TargetFilter = typeof TARGET_TYPES[number];
+
+/** Action dropdown (fix round 2): plain-English actions instead of a typed key. */
+export const ACTION_OPTIONS: Array<{ value: string; label: string }> = [
+  { value: '', label: 'All actions' },
+  ...auditActionOptions().map(([value, label]) => ({ value, label })),
+];
+
+/** Name of the firm / user / template; the API adds it (null = the row is gone). */
+function targetText(e: AuditLogEntry): string {
+  if (e.targetName) return e.targetName;
+  if (e.targetType === 'platform') return 'Whole platform';
+  if (!e.targetId) return '-';
+  // Older API without names: keep the short id so rows stay tellable apart.
+  if (e.targetName === undefined) return `${auditTargetLabel(e.targetType)} · ${e.targetId.slice(0, 8)}`;
+  return `${auditTargetLabel(e.targetType)} (no longer exists)`;
+}
 
 export function AuditLogView() {
   const [targetType, setTargetType] = useState<TargetFilter>('');
   const [actionFilter, setActionFilter] = useState('');
-  // The action filter is a free-text input; it's validated server-side
-  // against the AuditAction union. Cast at the boundary with the narrowest
-  // type we can express — undefined when empty, otherwise the string as
-  // the API contract expects (AuditAction). A bad value 404s gracefully.
-  const action = actionFilter.trim() ? (actionFilter.trim() as AuditAction) : undefined;
+  // Every choice is a key from the plain-English list, so the cast holds.
+  const action = actionFilter ? (actionFilter as AuditAction) : undefined;
   const { data: entries = [], isLoading } = useAuditLog({
     targetType: (targetType || undefined) as AuditTargetType | undefined,
     action,
@@ -33,7 +48,7 @@ export function AuditLogView() {
         <h1 className="display-md">Platform activity · {entries.length}</h1>
       </header>
 
-      <div style={{ display: 'flex', gap: 12 }}>
+      <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
         <div style={{ width: 200 }}>
           <Select
             value={targetType}
@@ -42,18 +57,23 @@ export function AuditLogView() {
               { value: '', label: 'All targets' },
               { value: 'firm', label: 'Firm' },
               { value: 'user', label: 'User' },
+              { value: 'lead', label: 'Lead' },
+              { value: 'demo_request', label: 'Demo booking' },
               { value: 'template', label: 'Template' },
               { value: 'platform', label: 'Platform' },
             ]}
           />
         </div>
-        <input
-          className="input"
-          style={{ flex: 1 }}
-          placeholder="Filter by action (e.g. firm.suspend)…"
-          value={actionFilter}
-          onChange={(e) => setActionFilter(e.target.value)}
-        />
+        <div className="fix2-audit-action" style={{ flex: 1, maxWidth: 360 }}>
+          <label htmlFor="audit-action-filter" className="sr-only">Filter by action</label>
+          <Select
+            id="audit-action-filter"
+            value={actionFilter}
+            onChange={setActionFilter}
+            options={ACTION_OPTIONS}
+            menuWidth={320}
+          />
+        </div>
       </div>
 
       {isLoading ? (
@@ -61,11 +81,11 @@ export function AuditLogView() {
           <table className="tbl" aria-busy="true">
             <thead>
               <tr>
-                <th style={{ width: 200 }}>When</th>
-                <th>Action</th>
-                <th>Target</th>
-                <th>Actor</th>
-                <th>Payload</th>
+                <th style={{ width: 190 }}>When</th>
+                <th>What happened</th>
+                <th>Firm / user</th>
+                <th>Done by</th>
+                <th>Details</th>
               </tr>
             </thead>
             <tbody>
@@ -86,27 +106,58 @@ export function AuditLogView() {
           <table className="tbl">
             <thead>
               <tr>
-                <th style={{ width: 200 }}>When</th>
-                <th>Action</th>
-                <th>Target</th>
-                <th>Actor</th>
-                <th>Payload</th>
+                <th style={{ width: 190 }}>When</th>
+                <th>What happened</th>
+                <th>Firm / user</th>
+                <th>Done by</th>
+                <th>Details</th>
               </tr>
             </thead>
             <tbody>
-              {pager.slice.map((e) => (
-                <tr key={e.id}>
-                  <td className="mono" style={{ fontSize: 12 }}>{new Date(e.createdAt).toLocaleString()}</td>
-                  <td><span className="badge mono" style={{ fontSize: 11 }}>{e.action}</span></td>
-                  <td className="mono" style={{ fontSize: 12 }}>
-                    {e.targetType}{e.targetId ? ` · ${e.targetId.slice(0, 8)}` : ''}
-                  </td>
-                  <td>{e.actorEmail}</td>
-                  <td className="mono" style={{ fontSize: 11, color: 'var(--text-tertiary)', maxWidth: 360, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                    {e.payload ? JSON.stringify(e.payload) : '-'}
-                  </td>
-                </tr>
-              ))}
+              {pager.slice.map((e) => {
+                const lines = auditPayloadLines(e.payload);
+                return (
+                  <tr key={e.id}>
+                    <td style={{ fontSize: 12.5, whiteSpace: 'nowrap' }}>{fmtAdminDateTime(e.createdAt)}</td>
+                    <td>
+                      <span className="audit-action" title={e.action}>{auditActionLabel(e.action, e.payload)}</span>
+                    </td>
+                    <td>
+                      <div className="log-cell">
+                      <div className="audit-name">
+                        {targetText(e)}
+                      </div>
+                      <div className="audit-sub">
+                        {[e.targetName && e.targetType !== 'platform' ? auditTargetLabel(e.targetType) : null, e.targetFirmName].filter(Boolean).join(' · ')}
+                      </div>
+                      </div>
+                    </td>
+                    <td>
+                      <div className="log-cell">
+                      <div className="audit-name">{e.actorName || e.actorEmail || 'DifAi (automatic)'}</div>
+                      {e.actorName && e.actorEmail && <div className="audit-sub">{e.actorEmail}</div>}
+                      </div>
+                    </td>
+                    <td className="audit-details-cell">
+                      {lines.length === 0 ? <span className="muted">-</span> : (
+                        <details className="audit-details">
+                          <summary>
+                            <span className="audit-details-preview">{auditPayloadSummary(e.payload)}</span>
+                          </summary>
+                          <dl className="audit-kv">
+                            {lines.map((l, i) => (
+                              <div key={`${l.key}-${i}`} className="audit-kv-row">
+                                <dt>{l.key}</dt>
+                                <dd>{l.value}</dd>
+                              </div>
+                            ))}
+                          </dl>
+                        </details>
+                      )}
+                    </td>
+                  </tr>
+                );
+              })}
               {entries.length === 0 && (
                 <tr><td colSpan={5} className="muted" style={{ textAlign: 'center', padding: 32 }}>No audit entries match.</td></tr>
               )}

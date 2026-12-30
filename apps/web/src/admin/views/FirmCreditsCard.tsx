@@ -1,3 +1,4 @@
+import { istToday } from '../ist-today';
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { CreditBalance } from '@lexdraft/types';
@@ -5,7 +6,8 @@ import { api } from '@/lib/api';
 import { useUIStore } from '@/store/ui';
 import { PAYMENT_MODES, type PaymentMode } from './CustomPlanCard';
 
-const today = () => new Date().toISOString().slice(0, 10);
+// India's today: the UTC day is yesterday between 00:00 and 05:30 IST.
+const today = () => istToday();
 const money = (n: number) => `₹${n.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
 /** Price for `credits` at `rate` ₹/credit: whole rupees ex-GST (what the
@@ -17,6 +19,13 @@ export function creditPrice(credits: number, rate: number): { amount: number; gs
 }
 
 type Balance = CreditBalance & { pricePerCreditInr?: number };
+
+/** What "Plan credits used" counts, so it is not read against "AI use per user"
+ *  (every credit spent in the last 30 days, from any grant, before this plan month too). */
+export function creditsWindowNote(resetsAt: string | null): string {
+  const day = resetsAt ? new Date(resetsAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata' }) : null;
+  return `Plan credits of this plan month${day ? ` (resets ${day})` : ''}. AI use per user below counts every credit spent in the last 30 days, also from packs and grants and before this plan month began.`;
+}
 
 /** A firm's AI credits; add credits free (goodwill) or sell them for an
  *  offline payment, priced per credit (then a GST invoice is issued). Audited. */
@@ -73,11 +82,12 @@ export function FirmCreditsCard({ firmId }: { firmId: string }) {
       <h2 className="heading-lg" style={{ marginBottom: 12 }}>AI credits</h2>
       {data && (
         <div className="row" style={{ gap: 24, marginBottom: 16, flexWrap: 'wrap' }}>
-          <div><div className="eyebrow">Left</div><div className="mono tabular" style={{ fontSize: 20, fontWeight: 600 }}>{data.balance}</div></div>
-          <div><div className="eyebrow">This month</div><div className="mono tabular">{data.usedThisCycle} / {data.allowance}</div></div>
-          <div><div className="eyebrow">Packs / grants</div><div className="mono tabular">{data.topup}</div></div>
+          <div><div className="eyebrow">Left</div><div className="tabular" style={{ fontSize: 20, fontWeight: 600 }}>{data.balance}</div></div>
+          <div><div className="eyebrow">Plan credits used</div><div className="tabular" title="Plan credits used in this plan month, of the month's plan credits">{data.usedThisCycle} / {data.allowance}</div></div>
+          <div><div className="eyebrow">Packs / grants left</div><div className="tabular">{data.topup}</div></div>
         </div>
       )}
+      {data && <p className="body-sm muted" style={{ margin: '-8px 0 16px' }}>{creditsWindowNote(data.resetsAt)}</p>}
       <form className="col" style={{ gap: 8 }} onSubmit={(e) => { e.preventDefault(); if (valid) grant.mutate(); }}>
         <div className="grid-2" style={{ gap: 8 }}>
           <label className="body-sm">Add credits

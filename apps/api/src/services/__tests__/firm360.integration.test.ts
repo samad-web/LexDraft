@@ -14,6 +14,7 @@ const admin = { id: '', email: 'owner@example.test' };
 async function firmOn(name: string, o: { plan: string; mrr: number; renewsInDays: number; status?: string; free?: boolean; planStatus?: string; createdMinsAgo?: number }) {
   const sql = getIntegrationSql();
   const f = await seedFirm(name, 'Solo');
+  await seedUser(f.id); // a real firm has people (firms with no users are left out of firm counts)
   await sql`update firms set selected_plan = ${o.plan}, mrr_inr = ${o.mrr}, plan_status = ${o.planStatus ?? 'active'}::billing_status,
     free_plan = ${o.free ?? false}, status = ${o.status ?? 'active'}::firm_status, seats = 1,
     renews_at = now() + make_interval(days => ${o.renewsInDays}),

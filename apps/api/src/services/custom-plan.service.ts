@@ -93,7 +93,9 @@ export const customPlanService = {
           munshi_seats = ${i.munshiSeats}, credit_allowance = ${i.creditsPerMonth},
           razorpay_subscription_id = null,
           -- A ₹0 custom plan is a free (complimentary) account; a paid one ends any free account.
-          complimentary_ended_at = case when complimentary and ${i.priceInr > 0} then now() else complimentary_ended_at end,
+          -- A ₹0 plan starts a free account again: clear an old end mark, or FREE_NOW would not count it.
+          complimentary_ended_at = case when complimentary and ${i.priceInr > 0} then now()
+                                        when ${i.priceInr === 0} then null else complimentary_ended_at end,
           complimentary = ${i.priceInr === 0},
           complimentary_granted_by = case when ${i.priceInr === 0} then ${actor.id}::uuid else complimentary_granted_by end,
           complimentary_granted_at = case when ${i.priceInr === 0} then now() else complimentary_granted_at end,

@@ -1,6 +1,7 @@
 // Shared domain types - the contract between apps/web and apps/api.
 // Mirrors the data shapes the design uses (see _design/lexdraft/project/data.jsx).
 
+import type { TrafficChannel } from './admin-analytics';
 export type ID = string;
 
 export type CaseType =
@@ -1224,9 +1225,67 @@ export interface FirmSummary {
   /** Land Records override for this firm: null = follow the platform switch + state. */
   landRecords: 'on' | 'off' | null;
   createdAt: string;
+  /** Paid and running now (PAID_NOW): only then is plan.mrrInr revenue. Optional for older API builds. */
+  payingNow?: boolean;
+  /** Internal / test account, left out of every admin number (superadmin
+   *  member, test email / phone lists, demo firm, or marked by hand). */
+  internal?: boolean;
+  /** Marked "Internal / test account" by hand (firms.internal). */
+  internalMarked?: boolean;
+  /** Who marked the firm internal by hand (name, else email) and when (firms.internal_marked_by / _at). */
+  internalMarkedBy?: string | null;
+  internalMarkedAt?: string | null;
+  /** Why it is internal; null when it is not. */
+  internalReason?: 'marked' | 'demo' | 'superadmin' | 'test_list' | null;
+  /** One honest status (lib/firm-status on the API: PAID_NOW / FREE_NOW / internal rule). */
+  customerStatus?: FirmCustomerStatus;
+  /** "Trial (ends 7 Jan 2027)", "Free account · Partner account". */
+  customerStatusLabel?: string;
+  /** The day the status runs to (paid until, free until, trial end), "YYYY-MM-DD". */
+  customerStatusUntil?: string | null;
+  /** Members not deleted; 0 = "No users" (left out of firm totals). */
+  userCount?: number;
+  /** The owner: first Firm Admin, else the first member. */
+  ownerName?: string | null;
+  ownerEmail?: string | null;
+  ownerPhone?: string | null;
+}
+
+export type FirmCustomerStatus =
+  | 'paying' | 'free' | 'free_launch' | 'trial' | 'trial_ended' | 'past_due'
+  | 'unpaid' | 'plan_ended' | 'suspended' | 'internal' | 'no_users';
+
+/** The "Customer" summary at the top of a firm's page. */
+export interface FirmCustomerSummary {
+  ownerId: ID | null;
+  /** Where the owner first came from: channel name + campaign ("Meta ads · awareness_dec2026"), '' when not recorded. */
+  cameFromLabel: string;
+  /** The raw utm / referrer values, for a tooltip. */
+  cameFromRaw: string;
+  signedUpAt: string;
+  /** Last time any member was seen. */
+  lastActiveAt: string | null;
+  /** lastActiveAt is a day-only record (user_activity_days): show the day, not a time. */
+  lastActiveDayOnly?: boolean;
+  /** Sum of the firm's GST invoices for real money before GST (₹): ₹1 / simulated test invoices left out. */
+  paidTotalExGstInr: number;
+  /** Test payments (₹1 or less, or simulated) left out of paidTotalExGstInr, incl. GST. */
+  testPaymentsLeftOut?: { count: number; totalInr: number };
+  invoices: number;
+  /** Real payments (not test, more than ₹1) that have no GST invoice (not in paidTotalExGstInr). */
+  paymentsWithoutInvoice?: number;
+  /** Next renewal day, "YYYY-MM-DD" (paying firms only). */
+  nextRenewal: string | null;
+  /** Drafts made (not deleted). */
+  aiDrafts: number;
+  /** The sales lead for this firm or its owner, if any. */
+  leadId: ID | null;
+  /** Free account note as given (e.g. "Partner account"). */
+  complimentaryNote: string | null;
 }
 
 export interface FirmDetail extends FirmSummary {
+  customer?: FirmCustomerSummary;
   branding: FirmBranding;
   flags: FeatureFlag[];
   /** Last 20 audit log rows scoped to this firm. */
@@ -1283,6 +1342,10 @@ export interface AdminUserSummary {
   selectedPlan?: BillingPlanId | null;
   /** Where the sign-up first came from (migration 0131). Null on older accounts. */
   cameFrom?: CameFrom | null;
+  /** cameFrom as a traffic channel (same rule as Traffic & sources), null when not recorded. */
+  cameFromChannel?: TrafficChannel | null;
+  /** DifAi sales staff (users.sales_role, migration 0170): internal, no firm. */
+  salesRole?: 'rep' | 'manager' | null;
   /** Verification details from /onboarding (migration 0097). */
   idDocumentType?: string | null;
   idDocumentNumber?: string | null;
@@ -1299,6 +1362,17 @@ export interface AdminUserSummary {
   storageLimitBytes?: number | null;
   /** Two-step login is set up (users list only). */
   mfaEnrolled?: boolean;
+  /** Internal / test (lib/internal-accounts): left out of every user number. Users list only. */
+  internal?: boolean;
+  internalReason?: 'superadmin' | 'sales_team' | 'company_email' | 'test_list' | 'firm' | null;
+  /** Latest of last_seen_at, AI use and active days (tracking started 29 Dec 2026). Users list only. */
+  lastActiveAt?: string | null;
+  /** lastActiveAt is a day-only record: show the day, not a time. Users list only. */
+  lastActiveDayOnly?: boolean;
+  /** The firm's one status (lib/firm-status) and plan name, for the Plan column. Users list only. */
+  firmStatus?: FirmCustomerStatus | null;
+  firmStatusLabel?: string | null;
+  planName?: string | null;
 }
 
 // ---- Self-serve billing (Razorpay, migrations 0096 + 0105 + 0107) --------------------
@@ -1457,11 +1531,13 @@ export interface AdminBillingSummary {
   mrrInr: number;
   /** Firms on a 14-day trial that ends within 7 days. */
   trialsEndingSoon: number;
-  /** Started checkout in the last 30 days but are not paying. */
+  /** Opened the payment page in the last 30 India days and are not paying now (no free account,
+   *  internal left out): one per firm, the Billing "Opened payment page" chip's rule. */
   abandonedCheckouts: number;
   /** Payments with the wrong amount held for review (last 30 days). */
   paymentsToReview?: number;
-  /** Sign-ups by chosen plan, last 30 days. */
+  /** Sign-ups by chosen plan (firms.selected_plan, 'none' = not picked), the last 30 India days:
+   *  the one sign-up set (lib/signups), so it adds up to the Overview "Sign-ups". */
   signupsByPlan: Record<string, number>;
   /** Free (complimentary) accounts now: never counted as paying (migration 0147). */
   complimentaryFirms?: number;
@@ -1566,6 +1642,10 @@ export type AuditAction =
   | 'firm.ai.paused'
   | 'firm.custom_plan.set'
   | 'firm.plan.extend'
+  // Internal / test account switch (admin accuracy, migration 0162).
+  | 'firm.internal'
+  // Internal / test lead and demo booking switches (admin accuracy, migration 0162).
+  | 'lead.internal' | 'demo.internal'
   | 'firm.land_records.set'
   | 'invoice.whatsapp.resend'
   // Terms + Privacy PDF by email, "Send again" (legal-pack-email.md).
@@ -1648,6 +1728,7 @@ export type AuditAction =
 
 export type AuditTargetType =
   | 'firm' | 'user' | 'template' | 'platform'
+  | 'demo_request'
   | 'case' | 'client' | 'invoice' | 'lead' | 'hearing' | 'document' | 'limitation'
   | 'expense'
   | 'case_note'
@@ -1667,6 +1748,12 @@ export interface AuditLogEntry {
   /** Free-form structured payload (before/after, reason, etc.). */
   payload: Record<string, unknown> | null;
   createdAt: string;
+  /** Admin audit page only: the firm / user / template name behind targetId. */
+  targetName?: string | null;
+  /** Admin audit page only: the firm of a user target. */
+  targetFirmName?: string | null;
+  /** Admin audit page only: the actor's name. */
+  actorName?: string | null;
 }
 
 export type TemplateScope = 'platform' | 'firm';
@@ -1696,6 +1783,10 @@ export interface ImpersonationGrant {
 /** Aggregate KPIs for the /admin home dashboard. */
 export interface PlatformStats {
   firms: { total: number; active: number; suspended: number };
+  /** Firms with no users at all, left out of `firms` (optional for older API builds). */
+  noUserFirms?: number;
+  /** Internal / test firms, left out of `firms` (optional for older API builds). */
+  internalFirms?: number;
   users: { total: number; active: number; superadmins: number };
   /** Sum of mrrInr across all active firms. */
   mrrInr: number;
@@ -1738,6 +1829,8 @@ export interface AiUsageByFeature {
   tokensOut: number;
   totalTokens: number;
   estCostUsd: number;
+  /** Same cost in ₹ at the API's one USD→INR rate. */
+  estCostInr: number;
 }
 
 export interface AiUsageByFirm {
@@ -1747,6 +1840,8 @@ export interface AiUsageByFirm {
   tokensOut: number;
   totalTokens: number;
   estCostUsd: number;
+  /** Same cost in ₹ at the API's one USD→INR rate. */
+  estCostInr: number;
 }
 
 export interface AiUsageTrendPoint {
@@ -1792,6 +1887,12 @@ export interface AdminBusinessOverview {
   stuckSignups: Array<{ firmId: ID; name: string; plan: string; createdAt: string; ownerEmail: string | null }>;
   /** Free (complimentary) accounts now, counted apart from paid plans. */
   complimentaryFirms?: number;
+  /** Active internal / test firms left out of every row above (optional for older API builds). */
+  internalFirms?: number;
+  /** Firms with no users at all, left out of every row above. */
+  noUserFirms?: number;
+  /** Suspended firms (not internal, with users), left out of the plan table. Optional for older API builds. */
+  suspendedFirms?: number;
 }
 
 /** GET /admin/business/funnel (activation-funnel): firms by sign-up week (IST, Monday), newest first. */
@@ -1814,7 +1915,17 @@ export interface AdminActivationFunnel {
 
 export interface AdminFirmPayments {
   events: Array<{ id: ID; kind: string; plan: string | null; cycle: string | null; provider: string; providerRef: string | null;
-    note: string | null; amountInr: number | null; createdAt: string }>;
+    note: string | null; amountInr: number | null; createdAt: string;
+    /** Plain words, the billing ledger's label ("Opened the payment page", "Paid · plan started", "Simulated (test)"). Optional for older API builds. */
+    label?: string;
+    /** "Advocate · monthly", the billing ledger's plan name. */
+    planLabel?: string | null;
+    /** One amount, GST included (like the billing timeline and ledger). */
+    amountInclGstInr?: number | null;
+    /** A payment of money (paid, failed, wrong amount): only then "Paid via" means something. */
+    isPayment?: boolean;
+    /** "Razorpay", "Recorded by hand", "Simulated (test)". */
+    paidVia?: string | null }>;
   invoices: SubscriptionInvoice[];
 }
 
@@ -1847,6 +1958,8 @@ export interface AdminAiSpend {
   provider: { usd: number; asOf: string | null } | null;
   providerError: string | null;
   estimate: { usd: number; inr: number };
+  /** The API's one USD→INR rate (lib/ai-pricing USD_INR); the page converts $ figures with it. */
+  usdInr: number;
   usedPct: number | null;
 }
 
@@ -1855,9 +1968,16 @@ export interface AdminAiUsageResponse {
   rangeStart: string;
   rangeEnd: string;
   totals: AiUsageSummary;
+  /** The API's one USD→INR rate (lib/ai-pricing USD_INR). */
+  usdInr: number;
   byFeature: AiUsageByFeature[];
   byFirm: AiUsageByFirm[];
+  /** One point per India day. */
   trend: AiUsageTrendPoint[];
+  /** Internal / test accounts' use is in the numbers above (false = left out, the default). Optional for older API builds. */
+  includeInternal?: boolean;
+  /** What was left out for internal / test accounts (zero when included). */
+  internalLeftOut?: AiUsageSummary;
 }
 
 export interface AdminCreateFirmRequest {

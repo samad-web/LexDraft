@@ -287,7 +287,7 @@ export async function createLead(v: Viewer, input: SalesNewLeadInput): Promise<S
   // A rep's own lead is theirs at once (accepted); a manager may give it to someone, or leave it unassigned.
   const to = isManager(v) ? input.assignedToId ?? null : v.id;
   if (to) await assignLead({ leadId: lead.id, toId: to, byId: v.id, reason: 'manual' });
-  await auditService.write({ actorUserId: v.id, actorEmail: v.email ?? '', action: 'sales.lead.create', targetType: 'platform', targetId: lead.id, payload: { via: 'sales' } });
+  await auditService.write({ actorUserId: v.id, actorEmail: v.email ?? '', action: 'sales.lead.create', targetType: 'lead', targetId: lead.id, payload: { via: 'sales' } });
   return leadDetail(v, lead.id);
 }
 
@@ -330,7 +330,7 @@ export async function moveStage(v: Viewer, id: string, stage: SalesStage, lostRe
 export async function revealPhone(v: Viewer, id: string): Promise<{ phone: string }> {
   const lead = await visibleLead(v, id);
   await addActivity(id, { type: 'SYSTEM', userId: v.id, title: 'Phone number viewed' });
-  await auditService.write({ actorUserId: v.id, actorEmail: v.email ?? '', action: 'sales.phone.reveal', targetType: 'platform', targetId: id });
+  await auditService.write({ actorUserId: v.id, actorEmail: v.email ?? '', action: 'sales.phone.reveal', targetType: 'lead', targetId: id });
   return { phone: lead.phone };
 }
 

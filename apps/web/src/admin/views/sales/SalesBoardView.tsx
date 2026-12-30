@@ -5,7 +5,8 @@ import { Skeleton } from '@lexdraft/ui';
 import type { SalesBoardColumn, SalesLeadCard, SalesLeadInput, SalesMeta, SalesStage } from '@lexdraft/types';
 import { Modal } from '@/components/Modal';
 import { useUIStore } from '@/store/ui';
-import { LEAD_VIEWS, errorText, salesApi, salesKeys, useBoard, useLeadSearch, useSalesMeta, useSalesMutation } from '../../sales-queries';
+import { LEAD_VIEWS, errorText, salesApi, salesKeys, useLeadSearch, useSalesMeta, useSalesMutation } from '../../sales-queries';
+import { useBoardInternal } from './internal-queries';
 import { accountLabel, money, planMove, sourceLabel, stageLabel } from '../../sales/describe';
 import { channelLabel, followUpText, stagesInOrder } from '../../sales/leads';
 import { SalesViewToggle, TempMark } from '../../sales/lead-bits';
@@ -33,8 +34,10 @@ export function SalesBoardView() {
   const [mine, setMine] = useState(false);
   const [q, setQ] = useState('');
   const [adding, setAdding] = useState(false);
+  // Internal / test leads are left out of the board (cards and counts) unless shown.
+  const [showInternal, setShowInternal] = useState(false);
   const meta = useSalesMeta();
-  const board = useBoard(mine);
+  const board = useBoardInternal(mine, showInternal);
 
   return (
     <div className="col stagger" style={{ gap: 20 }}>
@@ -53,6 +56,10 @@ export function SalesBoardView() {
           value={q} onChange={(e) => setQ(e.target.value)} style={{ maxWidth: 360 }} />
         <label style={{ display: 'flex', gap: 6, alignItems: 'center', fontSize: 13 }}>
           <input type="checkbox" checked={mine} onChange={(e) => setMine(e.target.checked)} /> Mine only
+        </label>
+        <label style={{ display: 'flex', gap: 6, alignItems: 'center', fontSize: 13 }}
+          title="Internal / test leads (DifAi's own, company addresses, test lists) are left out of the board and its counts">
+          <input type="checkbox" checked={showInternal} onChange={(e) => setShowInternal(e.target.checked)} /> Show internal / test leads
         </label>
       </div>
 
@@ -144,7 +151,10 @@ export function Board({ columns: initial, meta, mine, onOpen }: { columns: Sales
               <h2>{stageLabel(meta, col.stage)}</h2>
               <span className="count">{col.count}</span>
             </div>
-            <p className="muted" style={{ fontSize: 12, margin: '-4px 4px 10px' }}>{col.value ? `${money(col.value)} a month` : 'No value yet'}</p>
+            <p className="muted" style={{ fontSize: 12, margin: '-4px 4px 10px' }}
+              title="The monthly value typed on the leads: what they would pay, not revenue (revenue is on Billing).">
+              {col.value ? stageValueText(col.stage, money(col.value)) : 'No value yet'}
+            </p>
             {col.leads.length === 0 ? (
               <p className="sales-col-empty">{over === col.stage ? 'Drop here' : 'No leads here'}</p>
             ) : (
@@ -155,6 +165,7 @@ export function Board({ columns: initial, meta, mine, onOpen }: { columns: Sales
                     <li key={l.id} draggable onDragStart={() => setDragging(l.id)} onDragEnd={() => setDragging(null)}
                       className="card row-clickable sales-card" style={{ opacity: dragging === l.id ? 0.4 : 1 }}>
                       <button type="button" className="btn btn-ghost name" onClick={() => onOpen(l.id)}>{l.name}</button>
+                      {l.internal && <span className="badge badge-vermillion" style={{ alignSelf: 'flex-start', fontSize: 10 }} title="Internal / test lead: left out of the dashboard numbers">Internal</span>}
                       <div className="meta">{[l.code, l.city, l.accountType ? accountLabel(l.accountType) : null].filter(Boolean).join(' · ')}</div>
                       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
                         <TempMark t={l.temperature} />
@@ -222,4 +233,11 @@ export function AddLeadModal({ meta, onClose, onCreated }: { meta: SalesMeta; on
       </div>
     </Modal>
   );
+}
+
+/** Lead values are hopes, not money: "₹1,398 a month lost potential value". */
+export function stageValueText(stage: string, amount: string): string {
+  if (stage === 'LOST') return `${amount} a month lost potential value`;
+  if (stage === 'WON') return `${amount} a month in lead values`;
+  return `${amount} a month expected value`;
 }

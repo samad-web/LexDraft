@@ -6,7 +6,7 @@
 import type {
   SalesActivity, SalesBoardColumn, SalesCallOutcome, SalesLead, SalesLeadDetail, SalesLeadInput, SalesLeadList, SalesLeadListQuery,
   SalesLeadOrigin, SalesLeadRow, SalesLeadPatch, SalesMessage, SalesMessagePreview, SalesStage, SalesTask, SalesTemperature,
-  FlowRunSummary,
+  FlowRunSummary, SalesLeadInternalReason,
 } from '@lexdraft/types';
 import { db } from '../../db/client';
 import { logger } from '../../logger';
@@ -17,10 +17,14 @@ const STAGE_KEYS_OPEN = STAGE_KEYS.filter((k) => STAGES[k].kind === 'open');
 import { formatDate, formatTime } from '../../lib/sales/rules';
 import { SkipError } from '../../lib/sales/consent';
 import { sourceSnapshot } from '../../lib/sales/lead-source';
-import { CALL_OUTCOMES, compareLeads, fillTemplate, nextActionOf, sendBlockReason } from '../../lib/sales/follow-up';
+import { CALL_OUTCOMES, compareLeads, dueTodayIst, fillTemplate, nextActionOf, sendBlockReason } from '../../lib/sales/follow-up';
 import { CHANNEL_LABELS, channelOfCameFrom, sourceName } from '../../lib/traffic-channel';
 import { normalizePhone } from '../phone-otp.service';
-import { addActivity, findLead, sqlOrThrow, toCard, toLead, type LeadRow } from './leads.repo';
+import { internalLead, internalLeadReason } from '../../lib/internal-accounts';
+import { leadNotContacted } from '../../lib/sales/person-contact';
+import { auditService } from '../audit.service';
+import { addActivity, findLead, leadCameFrom, leadCameFromJoins, sqlOrThrow, toCard, toLead, type LeadRow } from './leads.repo';
+import { storedCameFrom } from '../../lib/came-from';
 import { fireTrigger } from './engine';
 import { askConsent, grantWhatsappConsent, leadVars, readSettings, sendToLead, stopMarketing, windowOpen } from './messaging';
 import { advance, stopRunsForLead } from './flows.engine';
@@ -89,21 +93,24 @@ export async function setTemperature(leadId: string, temperature: SalesTemperatu
   await fireTrigger('TEMPERATURE_CHANGED', { leadId, refKey: `temp:${activityId}`, depth });
 }
 
-export async function getBoard(filter: { assignedToId?: string | null } = {}): Promise<SalesBoardColumn[]> {
+export async function getBoard(filter: { assignedToId?: string | null; showInternal?: boolean } = {}): Promise<SalesBoardColumn[]> {
   const sql = sqlOrThrow();
   const since = new Date(Date.now() - CLOSED_DAYS * 86_400_000);
   const mine = filter.assignedToId ?? null;
   const open = BOARD_STAGES.filter((s) => STAGES[s].kind === 'open');
   // Open columns show every lead; Paid and Lost only the last 30 days.
+  // Internal / test leads (lib/internal-accounts) are left out of the cards and
+  // the column counts unless asked for ("Show internal"); then they carry a badge.
   const where = sql`l.stage = any(${BOARD_STAGES}::text[]) and (l.stage = any(${open}::text[]) or l.updated_at >= ${since})
-    and (${mine}::uuid is null or l.assigned_to_id = ${mine}::uuid)`;
+    and (${mine}::uuid is null or l.assigned_to_id = ${mine}::uuid)
+    and (${!!filter.showInternal} or not ${internalLead(sql, 'l')})`;
   const totals = await sql<{ stage: string; count: number; value: string | null }[]>`
     select l.stage, count(*)::int as count, sum(l.value) as value from crm_leads l where ${where} group by l.stage`;
   const cards = await sql<LeadRow[]>`
     select * from (
-      select l.*, u.came_from,
+      select l.*, ${leadCameFrom(sql)}, ${internalLead(sql, 'l')} as internal,
         row_number() over (partition by l.stage order by (l.temperature = 'HOT') desc, (l.temperature = 'WARM') desc, l.updated_at desc, l.id) as rn
-      from crm_leads l left join users u on u.id = l.user_id where ${where}
+      from crm_leads l ${leadCameFromJoins(sql)} where ${where}
     ) t where rn <= ${PER_COLUMN} order by rn`;
   return BOARD_STAGES.map((stage) => {
     const t = totals.find((x) => x.stage === stage);
@@ -176,10 +183,26 @@ export async function updateLead(id: string, patch: SalesLeadPatch, actorId: str
   return toLead((await findLead(id))!);
 }
 
-export async function deleteLead(id: string): Promise<void> {
+/** Mark / unmark a lead "Internal / test": left out of every admin number
+ *  (lib/internal-accounts internalLead). Superadmin only; audited lead.internal. */
+export async function setLeadInternal(id: string, internal: boolean, actor: { id: string; email: string }): Promise<SalesLead> {
   const sql = sqlOrThrow();
-  const rows = await sql`delete from crm_leads where id = ${id}::uuid returning id`;
+  const [before] = await sql<{ internal: boolean }[]>`select coalesce(internal, false) as internal from crm_leads where id = ${id}::uuid`;
+  if (!before) throw new NotFoundError('Lead not found');
+  await sql`update crm_leads set internal = ${internal}, internal_marked_by = ${actor.id}::uuid, internal_marked_at = now() where id = ${id}::uuid`;
+  await auditService.write({
+    actorUserId: actor.id, actorEmail: actor.email, action: 'lead.internal', targetType: 'lead', targetId: id,
+    payload: { internal, before: before.internal },
+  });
+  return toLead((await findLead(id))!);
+}
+
+/** Deletes the lead; returns its name so the audit row can still say who it was. */
+export async function deleteLead(id: string): Promise<{ name: string }> {
+  const sql = sqlOrThrow();
+  const rows = await sql<{ name: string }[]>`delete from crm_leads where id = ${id}::uuid returning name`;
   if (!rows.length) throw new NotFoundError('Lead not found');
+  return { name: rows[0]!.name };
 }
 
 export async function leadDetail(id: string): Promise<SalesLeadDetail> {
@@ -197,8 +220,12 @@ export async function leadDetail(id: string): Promise<SalesLeadDetail> {
     listTasks({ leadId: id, includeDone: true }),
     listRuns({ leadId: id }),
   ]);
+  const [mark] = await sql<{ internal: boolean; marked: boolean; reason: string | null }[]>`
+    select ${internalLead(sql, 'l')} as internal, coalesce(l.internal, false) as marked, ${internalLeadReason(sql, 'l')} as reason
+    from crm_leads l where l.id = ${id}::uuid`;
   return {
-    lead: toLead(lead),
+    lead: { ...toLead(lead), internal: !!mark?.internal },
+    internal: { internal: !!mark?.internal, marked: !!mark?.marked, reason: (mark?.reason ?? null) as SalesLeadInternalReason | null },
     origin: originOf(lead),
     activities: activities.map((a) => ({ id: a.id, type: a.type, title: a.title, body: a.body, userName: a.user_name, createdAt: a.created_at.toISOString() })),
     messages: messages.map((m) => ({ id: m.id, direction: m.direction, body: m.body, templateKey: m.template_key, status: m.status, error: m.error, automated: m.automated, createdAt: m.created_at.toISOString() })),
@@ -259,7 +286,7 @@ export async function sendManual(
 
 /** Where the lead's account first came from, for the lead page. Null when not linked or not recorded. */
 function originOf(lead: LeadRow): SalesLeadOrigin | null {
-  const cf = lead.came_from;
+  const cf = storedCameFrom(lead.came_from);
   if (!cf) return null;
   const channel = channelOfCameFrom(cf);
   const src = sourceName(cf);
@@ -319,8 +346,9 @@ export async function listLeads(f: SalesLeadListQuery, actorId: string, now = ne
   const open = STAGE_KEYS_OPEN;
   const stage = f.stage ?? 'open';
   const assigned = f.assigned === 'me' ? actorId : f.assigned ?? null;
+  const showInternal = f.internal === 'show';
   const rows = await sql<LeadRow[]>`
-    select l.*, u.came_from from crm_leads l left join users u on u.id = l.user_id
+    select l.*, ${leadCameFrom(sql)}, ${internalLead(sql, 'l')} as internal from crm_leads l ${leadCameFromJoins(sql)}
     where (${stage === 'all'} or (${stage === 'open'} and l.stage = any(${open}::text[])) or l.stage = ${stage})
       and (${f.source ?? null}::text is null or l.source = ${f.source ?? null})
       and (${f.temperature ?? null}::text is null or l.temperature = ${f.temperature ?? null})
@@ -328,8 +356,14 @@ export async function listLeads(f: SalesLeadListQuery, actorId: string, now = ne
       and (${f.optIn ?? null}::text is null or l.message_opt_in = ${f.optIn === 'yes'})
       and (${q === ''} or l.name ilike ${term} or l.code ilike ${term} or coalesce(l.email, '') ilike ${term} or coalesce(l.city, '') ilike ${term}
         or (${digits.length >= 4} and l.phone like ${`%${digits}%`}))
+      -- ?contact=none: the "Leads nobody has contacted" rule (lib/sales/person-contact), same as the Overview bucket.
+      and (${f.contact !== 'none'} or ${leadNotContacted(sql, 'l')})
     order by l.created_at desc limit ${LIST_CAP}`;
-  let leads: SalesLeadRow[] = rows.map((r) => {
+  // Internal / test leads are hidden (and left out of the total and the chip
+  // counts) unless "Show internal" is on; hiddenInternal says how many.
+  const hiddenInternal = showInternal ? 0 : rows.filter((r) => r.internal).length;
+  const visible = showInternal ? rows : rows.filter((r) => !r.internal);
+  let leads: SalesLeadRow[] = visible.map((r) => {
     const l = toLead(r);
     return {
       ...toCard(r), phone: l.phone, email: l.email, messageOptIn: l.messageOptIn, lastInboundAt: l.lastInboundAt, createdAt: l.createdAt,
@@ -339,18 +373,19 @@ export async function listLeads(f: SalesLeadListQuery, actorId: string, now = ne
   if (f.channel) leads = leads.filter((l) => (f.channel === 'unknown' ? l.channel == null : l.channel === f.channel));
   const counts = {
     overdue: leads.filter((l) => l.next === 'overdue').length,
-    today: leads.filter((l) => l.next === 'today').length,
+    // Every follow-up dated today (IST), also the ones already overdue.
+    today: leads.filter((l) => l.next !== 'closed' && dueTodayIst(l.nextFollowUpAt, now)).length,
     hot: leads.filter((l) => l.next === 'hot').length,
     new: leads.filter((l) => l.next === 'new').length,
   };
   if (f.followUp === 'overdue') leads = leads.filter((l) => l.next === 'overdue');
-  else if (f.followUp === 'today') leads = leads.filter((l) => l.next === 'today');
+  else if (f.followUp === 'today') leads = leads.filter((l) => l.next !== 'closed' && dueTodayIst(l.nextFollowUpAt, now));
   else if (f.followUp === 'due') leads = leads.filter((l) => l.next === 'overdue' || l.next === 'today');
   else if (f.followUp === 'none') leads = leads.filter((l) => !l.nextFollowUpAt);
   leads.sort(compareLeads(f.sort ?? 'next'));
   const pageSize = Math.min(Math.max(f.pageSize ?? 50, 1), 200);
   const page = Math.max(f.page ?? 1, 1);
-  return { leads: leads.slice((page - 1) * pageSize, page * pageSize), total: leads.length, page, pageSize, counts };
+  return { leads: leads.slice((page - 1) * pageSize, page * pageSize), total: leads.length, page, pageSize, counts, hiddenInternal };
 }
 
 // ---- tasks, notifications, runs -------------------------------------------

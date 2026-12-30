@@ -4,16 +4,24 @@ import { ExtendPlanCard, FirmLandRecordsCard, FirmLedgerCard, FirmPaymentsCard }
 import { CustomPlanCard } from './CustomPlanCard';
 import { FirmBillingTimelineCard } from './FirmBillingTimelineCard';
 import { FirmAiPauseToggle } from './AiSpendCard';
-import { useNavigate, useParams } from 'react-router-dom';
-import { DatePicker, Select } from '@lexdraft/ui';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import { DatePicker, Icon, Select } from '@lexdraft/ui';
+import { FirmStatusBadge, statusOf } from './FirmsView';
+import { RowMenu, type RowMenuItem } from '../RowMenu';
+import { activityTrackingNote, fmtAdminDateTime, fmtAdminDay, fmtLastActive } from '../dates';
+import { whatsappLink } from '../analytics/filters';
 import type {
   BillingStatus, FeatureFlag, FeatureModule, FirmPlanTier, FirmStatus,
 } from '@lexdraft/types';
 import {
-  useDeleteFirm, useFirm, useUpdateBranding, useUpdateFirm,
+  useDeleteFirm, useFirm, useSetFirmInternal, useUpdateBranding, useUpdateFirm,
   useUpdateFlags, useUpdatePlan,
 } from '../queries';
+import { INTERNAL_REASON } from '../internal';
 import { useUIStore } from '@/store/ui';
+import { useConfirmOrNative } from '@/components/ConfirmDialog';
+import { auditActionLabel } from './audit-format';
+import './admin-fix2-b.css';
 import { FirmCreditsCard } from './FirmCreditsCard';
 import { LegalPackEmailCard } from './LegalPackEmailCard';
 
@@ -35,6 +43,7 @@ export function FirmDetailView() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { data: firm, isLoading } = useFirm(id);
+  const [advancedOpen, setAdvancedOpen] = useState(false);
 
   if (isLoading || !firm) {
     return <div className="muted">Loading firm…</div>;
@@ -44,21 +53,39 @@ export function FirmDetailView() {
     <div className="col stagger" style={{ gap: 24 }}>
       <Header firm={firm} onBack={() => navigate('/admin/firms')} />
 
+      <CustomerCard firm={firm} />
+
       <div className="split-2-wide" style={{ gap: 24 }}>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
-          <BrandingCard firmId={firm.id} initial={firm.branding} />
-          <FlagsCard firmId={firm.id} initial={firm.flags} />
-          <MembersCard firm={firm} />
-          <AiUsageUsersTable days={30} firmId={firm.id} />
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 24, minWidth: 0 }}>
+          <PlanSummaryCard firm={firm} onAdvanced={() => setAdvancedOpen(true)} />
           <FirmBillingTimelineCard firmId={firm.id} />
           <FirmPaymentsCard firmId={firm.id} />
+          <MembersCard firm={firm} />
+          <AiUsageUsersTable days={30} firmId={firm.id} />
           <FirmLedgerCard firmId={firm.id} />
+          <BrandingCard firmId={firm.id} initial={firm.branding} />
+          <FlagsCard firmId={firm.id} initial={firm.flags} />
         </div>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
-          <PlanCard firmId={firm.id} initial={firm.plan} seats={firm.seats} status={firm.status} />
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 24, minWidth: 0 }}>
+          <InternalCard firm={firm} />
           <FirmCreditsCard firmId={firm.id} />
-          <ExtendPlanCard firmId={firm.id} renewsAt={firm.plan.renewsAt} />
-          <CustomPlanCard firmId={firm.id} />
+          <div id="firm-extend" className="acc-anchor"><ExtendPlanCard firmId={firm.id} renewsAt={firm.plan.renewsAt} /></div>
+          <div id="firm-custom-plan" className="acc-anchor"><CustomPlanCard firmId={firm.id} /></div>
+          <details id="firm-advanced" className="card acc-collapsible acc-anchor" open={advancedOpen}
+            onToggle={(e) => setAdvancedOpen((e.target as HTMLDetailsElement).open)}>
+            <summary>
+              <span className="acc-collapsible-title">Advanced (manual correction)</span>
+              <span className="acc-collapsible-note muted">Tier, billing status, MRR, renewal date, seats, suspend</span>
+            </summary>
+            <div style={{ padding: '0 20px 20px' }}>
+              <FirmIdField id={firm.id} />
+              <p role="note" className="acc-warn">
+                Only to correct a mistake. These fields change what the firm can use and what the dashboard counts as revenue,
+                with no payment, invoice or message to the customer. To change a plan, use <strong>Change plan</strong> above.
+              </p>
+              <PlanCard firmId={firm.id} initial={firm.plan} seats={firm.seats} status={firm.status} />
+            </div>
+          </details>
           <LegalPackEmailCard firmId={firm.id} />
           <FirmAiPauseToggle firmId={firm.id} paused={firm.aiPaused} />
           <FirmLandRecordsCard firmId={firm.id} mode={firm.landRecords} />
@@ -72,26 +99,133 @@ export function FirmDetailView() {
 
 // ---------- header -----------------------------------------------------------
 
-function Header({ firm, onBack }: { firm: NonNullable<ReturnType<typeof useFirm>['data']>; onBack: () => void }) {
+type Firm = NonNullable<ReturnType<typeof useFirm>['data']>;
+
+function Header({ firm, onBack }: { firm: Firm; onBack: () => void }) {
   return (
     <div>
       <button type="button" className="btn btn-ghost btn-sm" onClick={onBack} style={{ marginBottom: 8 }}>
         ← All firms
       </button>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 16 }}>
-        <div>
+      <div className="acc-firm-head">
+        <div style={{ minWidth: 0 }}>
           <div className="eyebrow">Firm</div>
-          <h1 className="display-md" style={{ marginTop: 4 }}>{firm.name}</h1>
-          <div className="mono muted" style={{ fontSize: 12, marginTop: 4 }}>{firm.id}</div>
+          <h1 className="display-md" style={{ marginTop: 4, overflowWrap: 'anywhere' }}>{firm.name}</h1>
         </div>
-        <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
+        <div className="acc-firm-head-badges">
+          <FirmStatusBadge f={firm} />
           <span className="badge">{firm.planName}</span>
-          <span className={`badge ${firm.status === 'active' ? 'badge-sage' : 'badge-vermillion'}`}>{firm.status}</span>
-          <span className="mono">{firm.seatsUsed} / {firm.seats} seats</span>
-          <span className="mono">{firm.caseCount} matters</span>
+          <span className="tabular">{firm.seatsUsed} / {firm.seats} seats</span>
+          <span className="tabular">{firm.caseCount} matter{firm.caseCount === 1 ? '' : 's'}</span>
         </div>
       </div>
     </div>
+  );
+}
+
+// ---------- customer summary (top of the page) -------------------------------
+
+/** An internal / test firm whose plan is paid and running: its MRR is real but left out of every total. */
+export function internalPaying(f: Pick<Firm, 'internal' | 'payingNow'>): boolean {
+  return !!f.internal && !!f.payingNow;
+}
+
+/** "₹699 a month, ex-GST", "₹1,557 a month: left out of totals (internal)", or "None (not paying now)". */
+export function mrrText(f: Pick<Firm, 'internal' | 'payingNow' | 'plan'>, st: string): string {
+  const mrr = `₹${f.plan.mrrInr.toLocaleString('en-IN')} a month`;
+  if (internalPaying(f)) return `${mrr}: left out of totals (internal)`;
+  return st === 'paying' ? `${mrr}, ex-GST` : 'None (not paying now)';
+}
+
+/** The firm id, for support and the database: copyable, under Advanced only. */
+function FirmIdField({ id }: { id: string }) {
+  const showToast = useUIStore((s) => s.showToast);
+  return (
+    <div className="firm-id-field">
+      <span className="muted">ID</span>
+      <code>{id}</code>
+      <button type="button" className="btn btn-sm btn-ghost" onClick={() => {
+        void navigator.clipboard?.writeText(id).then(() => showToast({ type: 'sage', text: 'Firm ID copied' }), () => undefined);
+      }}>Copy</button>
+    </div>
+  );
+}
+
+/** Who the customer is and where they stand, before any setting. */
+function CustomerCard({ firm }: { firm: Firm }) {
+  const c = firm.customer;
+  const tel = firm.ownerPhone ? `tel:${firm.ownerPhone.replace(/[^\d+]/g, '')}` : null;
+  const wa = whatsappLink(firm.ownerPhone, firm.ownerName ? `Hello ${firm.ownerName.replace(/^(adv\.?|advocate)\s+/i, '').split(' ')[0]}, this is DifAi.` : undefined);
+  const st = statusOf(firm);
+  const rows: Array<[string, React.ReactNode]> = [
+    ['Status', <FirmStatusBadge key="s" f={firm} />],
+    ['Plan', firm.planName],
+    ['Monthly revenue', mrrText(firm, st)],
+    ['Paid in total', c ? paidInTotalText(c) : '…'],
+    ['Next renewal', c?.nextRenewal ? fmtAdminDay(c.nextRenewal) : st === 'free' && firm.customerStatusUntil ? `Free until ${fmtAdminDay(firm.customerStatusUntil)}` : '—'],
+    ['AI drafts made', c ? c.aiDrafts.toLocaleString('en-IN') : '…'],
+    ['Came from', c ? (c.cameFromLabel ? <span title={c.cameFromRaw || undefined}>{c.cameFromLabel}</span> : 'Not recorded') : '…'],
+    ['Signed up', fmtAdminDay(firm.createdAt)],
+    // Sign-in, AI use or an active day (lib/last-active); a day-only record shows the day, not a time.
+    ['Last active', <span key="la" title={`${c?.lastActiveDayOnly ? 'Active that day (the time is not recorded). ' : ''}${activityTrackingNote()}`}>{fmtLastActive(c?.lastActiveAt, c?.lastActiveDayOnly)}</span>],
+  ];
+  return (
+    <section className="card acc-customer" aria-labelledby="firm-customer-h">
+      <div className="acc-customer-who">
+        <div className="eyebrow">Customer</div>
+        <h2 id="firm-customer-h" className="heading-lg" style={{ marginTop: 4 }}>{firm.ownerName ?? (firm.userCount === 0 ? 'No users yet' : 'Owner not found')}</h2>
+        {firm.ownerEmail && <div className="body-sm acc-customer-line"><a href={`mailto:${firm.ownerEmail}`}>{firm.ownerEmail}</a></div>}
+        {firm.ownerPhone && <div className="body-sm acc-customer-line tabular">{firm.ownerPhone}</div>}
+        <div className="acc-customer-actions">
+          {tel && <a href={tel} className="btn btn-sm no-underline"><Icon name="phone" size={14} /> Call</a>}
+          {wa && <a href={wa} target="_blank" rel="noreferrer" className="btn btn-sm no-underline"><Icon name="chat" size={14} /> WhatsApp</a>}
+          {c?.leadId && <Link to={`/admin/sales?lead=${c.leadId}`} className="btn btn-sm no-underline">Open lead</Link>}
+        </div>
+      </div>
+      <dl className="acc-customer-facts">
+        {rows.map(([k, v]) => (
+          <div key={k}><dt>{k}</dt><dd>{v}</dd></div>
+        ))}
+      </dl>
+    </section>
+  );
+}
+
+// ---------- plan & billing summary ------------------------------------------
+
+/** Read-only plan facts and one "Change plan" action that leads to the right tool. */
+function PlanSummaryCard({ firm, onAdvanced }: { firm: Firm; onAdvanced: () => void }) {
+  const navigate = useNavigate();
+  const st = statusOf(firm);
+  const go = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  const items: RowMenuItem[] = [
+    { label: 'Extend the paid plan (free months)', onSelect: () => go('firm-extend'), hidden: st !== 'paying' },
+    { label: 'Record a custom or offline-paid plan', onSelect: () => go('firm-custom-plan') },
+    { label: st === 'free' ? 'Change or end the free account' : 'Give a free account', onSelect: () => navigate('/admin/complimentary') },
+    { label: 'Correct by hand (advanced)', onSelect: () => { onAdvanced(); setTimeout(() => go('firm-advanced'), 50); }, danger: true },
+  ];
+  return (
+    <section className="card" style={{ padding: 24 }} aria-labelledby="firm-plan-h">
+      <div className="row" style={{ alignItems: 'baseline', gap: 8, flexWrap: 'wrap' }}>
+        <h2 id="firm-plan-h" className="heading-lg">Plan &amp; billing</h2>
+        <span className="spacer" />
+        <RowMenu items={items} label="Change plan" ariaLabel={`Change the plan of ${firm.name}`} />
+      </div>
+      <dl className="acc-plan-facts">
+        <div><dt>Plan</dt><dd>{firm.planName} <span className="muted">· {firm.plan.tier}</span></dd></div>
+        <div><dt>Status</dt><dd><FirmStatusBadge f={firm} /></dd></div>
+        <div>
+          <dt>MRR</dt>
+          <dd title="Worked out, not typed: the plan's monthly price, counted only while it is paid and running (PAID_NOW).">
+            {internalPaying(firm) ? `₹${firm.plan.mrrInr.toLocaleString('en-IN')} a month` : st === 'paying' ? `₹${firm.plan.mrrInr.toLocaleString('en-IN')} a month` : '₹0'}
+            <span className="muted body-sm"> · {internalPaying(firm) ? 'left out of totals (internal)' : st === 'paying' ? 'paid and running, ex-GST' : 'not paying now'}</span>
+          </dd>
+        </div>
+        <div><dt>{st === 'free' ? 'Free until' : st === 'paying' || internalPaying(firm) ? 'Paid until' : 'Plan end date'}</dt><dd>{firm.customerStatusUntil && (st === 'paying' || st === 'free') ? fmtAdminDay(firm.customerStatusUntil) : firm.plan.renewsAt ? fmtAdminDay(firm.plan.renewsAt) : '—'}</dd></div>
+        <div><dt>Seats</dt><dd>{firm.seatsUsed} of {firm.seats} in use</dd></div>
+        <div><dt>AI credits left</dt><dd>{firm.creditsLeft.toLocaleString('en-IN')}{firm.plan.creditAllowance != null ? ` · ${firm.plan.creditAllowance.toLocaleString('en-IN')} a month (custom)` : ''}</dd></div>
+      </dl>
+    </section>
   );
 }
 
@@ -205,28 +339,100 @@ function MembersCard({ firm }: { firm: NonNullable<ReturnType<typeof useFirm>['d
       {firm.members.length === 0 ? (
         <div className="muted">No members yet.</div>
       ) : (
-        <table className="tbl">
-          <thead>
-            <tr>
-              <th>Name</th>
-              <th>Email</th>
-              <th>Role</th>
-              <th>Status</th>
-            </tr>
-          </thead>
-          <tbody>
-            {firm.members.map((m) => (
-              <tr key={m.id}>
-                <td>{m.name}{m.isSuperadmin && <span className="badge badge-vermillion mono" style={{ marginLeft: 8, fontSize: 9 }}>SUPER</span>}</td>
-                <td className="mono" style={{ fontSize: 12 }}>{m.email}</td>
-                <td>{m.role}</td>
-                <td>
-                  <span className={`badge ${m.status === 'active' ? 'badge-sage' : 'badge-vermillion'}`}>{m.status}</span>
-                </td>
+        <div className="firm-tablewrap">
+          <table className="tbl firm-members-tbl firm-tbl-tight">
+            <colgroup><col style={{ width: '34%' }} /><col /><col className="firm-col-role" /><col className="firm-col-status" /></colgroup>
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Role</th>
+                <th>Status</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {firm.members.map((m) => (
+                <tr key={m.id}>
+                  {/* Cut-off names / emails: the full text on hover, over the whole cell (fix round 4). */}
+                  <td title={m.name}><span className="firm-ellipsis" title={m.name}>{m.name}{m.isSuperadmin && <span className="badge badge-vermillion" style={{ marginLeft: 8, fontSize: 10 }}>Super</span>}</span></td>
+                  <td style={{ fontSize: 12 }} title={m.email}><span className="firm-ellipsis" title={m.email}>{m.email}</span></td>
+                  <td><span className="firm-wrap">{m.role}</span></td>
+                  <td>
+                    <span className={`badge firm-nowrap ${m.status === 'active' ? 'badge-sage' : 'badge-vermillion'}`}>{memberStatus(m.status)}</span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </section>
+  );
+}
+
+/** "active" → "Active", "deactivated" → "Deactivated". */
+export const memberStatus = (s: string) => (s ? s.charAt(0).toUpperCase() + s.slice(1).replace(/_/g, ' ') : '—');
+
+// ---------- internal / test account --------------------------------------------
+
+/** "Marked internal by Asha on 29 Dec 2026, 4:10 pm" (firms.internal_marked_by / _at), or null. */
+export function internalMarkedText(f: { internalMarked?: boolean; internalMarkedBy?: string | null; internalMarkedAt?: string | null }): string | null {
+  if (!f.internalMarked || (!f.internalMarkedBy && !f.internalMarkedAt)) return null;
+  return ['Marked internal', f.internalMarkedBy ? `by ${f.internalMarkedBy}` : null, f.internalMarkedAt ? `on ${fmtAdminDateTime(f.internalMarkedAt)}` : null]
+    .filter(Boolean).join(' ') + '.';
+}
+
+/** "Internal / test account": left out of every dashboard number (admin accuracy, migration 0162). */
+export function InternalCard({ firm }: { firm: NonNullable<ReturnType<typeof useFirm>['data']> }) {
+  const set = useSetFirmInternal(firm.id);
+  const showToast = useUIStore((s) => s.showToast);
+  const confirm = useConfirmOrNative();
+  const marked = !!firm.internalMarked;
+  const change = async (next: boolean) => {
+    // Marking a paying firm internal takes its MRR out of every total: say how much first.
+    if (next && firm.payingNow && !firm.internal) {
+      const ok = await confirm({
+        title: `Mark ${firm.name} as internal / test?`,
+        message: `This firm is paying now. This removes ₹${firm.plan.mrrInr.toLocaleString('en-IN')} MRR from the totals (and its payments from revenue). The firm keeps working as before.`,
+        confirmLabel: 'Mark internal',
+        danger: true,
+      });
+      if (!ok) return;
+    }
+    set.mutate(next, { onError: adminErrorToast(showToast, 'Couldn’t change the internal mark') });
+  };
+  // Internal by the rule without a mark: superadmin member, test email / phone list, demo firm.
+  const byRule = !!firm.internal && !marked;
+  return (
+    <section className="card" style={{ padding: 24 }} aria-labelledby="firm-internal-title">
+      <h2 id="firm-internal-title" className="heading-lg" style={{ marginBottom: 8 }}>Internal / test account</h2>
+      <label style={{ display: 'flex', alignItems: 'flex-start', gap: 12, cursor: set.isPending ? 'wait' : 'pointer' }}>
+        <input
+          type="checkbox"
+          role="switch"
+          aria-checked={marked}
+          checked={marked}
+          disabled={set.isPending}
+          onChange={(e) => { void change(e.target.checked); }}
+          style={{ marginTop: 3 }}
+        />
+        <span>
+          <strong>Internal / test account: left out of all dashboard numbers</strong>
+          <span className="muted" style={{ display: 'block', fontSize: 13, marginTop: 4 }}>
+            Turn this on for DifAi’s own accounts, App Store / Play review accounts, developer tests and sample firms.
+            The firm keeps working as before; it is only left out of sign-ups, leads, demos, payments, revenue (MRR),
+            activity and the call lists, and shows an “Internal” badge. Free accounts given to real advocates are not internal.
+          </span>
+        </span>
+      </label>
+      {marked && internalMarkedText(firm) && (
+        <p className="muted" role="note" style={{ fontSize: 13, marginTop: 12, marginBottom: 0 }}>{internalMarkedText(firm)}</p>
+      )}
+      {byRule && (
+        <p className="muted" role="note" style={{ fontSize: 13, marginTop: 12, marginBottom: 0 }}>
+          Already left out automatically: {firm.internalReason ? INTERNAL_REASON[firm.internalReason].toLowerCase() : 'internal by the rule'}.
+          This switch cannot count it back in.
+        </p>
       )}
     </section>
   );
@@ -288,8 +494,11 @@ function PlanCard({ firmId, initial, seats: initialSeats, status }: { firmId: st
           type="button"
           className="btn btn-primary"
           onClick={() => {
+            // The renewal date goes back only when it was changed: the stored
+            // time is kept, so a paid plan is never cut short by up to a day.
+            const renewsChanged = renews !== (initial.renewsAt ?? '');
             update.mutate(
-              { tier, status: bs, mrrInr: mrr, renewsAt: renews || null, creditAllowance: creditsN },
+              { tier, status: bs, mrrInr: mrr, ...(renewsChanged ? { renewsAt: renews || null } : {}), creditAllowance: creditsN },
               { onError: adminErrorToast(showToast, 'Couldn’t save plan') },
             );
             if (seatsN !== initialSeats) {
@@ -376,11 +585,13 @@ function RecentAuditCard({ entries }: { entries: NonNullable<ReturnType<typeof u
         <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: 10 }}>
           {entries.map((e) => (
             <li key={e.id} style={{ display: 'flex', justifyContent: 'space-between', gap: 16, fontSize: 13, paddingBottom: 8, borderBottom: '1px solid var(--border-subtle)' }}>
-              <div>
-                <div className="mono" style={{ fontSize: 11 }}>{e.action}</div>
-                <div className="muted" style={{ fontSize: 11 }}>{e.actorEmail}</div>
+              <div style={{ minWidth: 0 }}>
+                <div style={{ fontWeight: 500 }} title={e.action}>{auditActionLabel(e.action, e.payload)}</div>
+                <div className="muted" style={{ fontSize: 11 }}>
+                  {[e.targetType === 'user' && e.targetName ? e.targetName : null, `by ${e.actorName || e.actorEmail || 'DifAi (automatic)'}`].filter(Boolean).join(' · ')}
+                </div>
               </div>
-              <div className="mono muted" style={{ fontSize: 11 }}>{new Date(e.createdAt).toLocaleString()}</div>
+              <div className="firm-audit-when">{fmtAdminDateTime(e.createdAt)}</div>
             </li>
           ))}
         </ul>
@@ -391,10 +602,27 @@ function RecentAuditCard({ entries }: { entries: NonNullable<ReturnType<typeof u
 
 // ---------- field helper -----------------------------------------------------
 
+/** "₹699 ex-GST · 1 GST invoice", plus payments that have no invoice; "Nothing yet" only when nothing real was paid. */
+/** "₹1 test payment not counted" / "2 test payments (₹2) not counted", or null. */
+export function testPaymentsNote(t: { count: number; totalInr: number } | undefined): string | null {
+  if (!t || t.count <= 0) return null;
+  const amount = `₹${t.totalInr.toLocaleString('en-IN', { maximumFractionDigits: 2 })}`;
+  return t.count === 1 ? `${amount} test payment not counted` : `${t.count} test payments (${amount}) not counted`;
+}
+
+/** Real money only (the API leaves ₹1 / simulated test payments out of the total and says so). */
+export function paidInTotalText(c: { paidTotalExGstInr: number; invoices: number; paymentsWithoutInvoice?: number; testPaymentsLeftOut?: { count: number; totalInr: number } }): string {
+  const n = c.paymentsWithoutInvoice ?? 0;
+  const loose = n ? `${n} payment${n === 1 ? '' : 's'} without a GST invoice (see Payments & invoices)` : null;
+  const test = testPaymentsNote(c.testPaymentsLeftOut);
+  if (!c.invoices) return [loose ?? 'Nothing yet', test].filter(Boolean).join(' · ');
+  return [`₹${Math.round(c.paidTotalExGstInr).toLocaleString('en-IN')} ex-GST · ${c.invoices} GST invoice${c.invoices === 1 ? '' : 's'}`, loose, test].filter(Boolean).join(' · ');
+}
+
 function Field({ label, wide, children }: { label: string; wide?: boolean; children: React.ReactNode }) {
   return (
     <label style={{ display: 'flex', flexDirection: 'column', gap: 6, gridColumn: wide ? '1 / -1' : undefined }}>
-      <span className="mono" style={{ fontSize: 11, color: 'var(--text-tertiary)' }}>{label}</span>
+      <span style={{ fontSize: 12, fontWeight: 500, color: 'var(--text-tertiary)' }}>{label}</span>
       {children}
     </label>
   );

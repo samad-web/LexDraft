@@ -33,7 +33,7 @@ vi.mock('../../queries', () => ({
   useComposeQuality: () => ({ data: { rows: [] } }),
 }));
 
-import { AdminDashboardView } from '../../views/AdminDashboardView';
+import { AdminDashboardView, OVERVIEW_SECTIONS, auditTargetText, channelRemainderRows, leadValueNote, notPaidBreakdown, topChannels } from '../../views/AdminDashboardView';
 import { TrafficView } from '../../views/TrafficView';
 import { LiveView } from '../../views/LiveView';
 import { sortBuckets } from '../NeedsAttention';
@@ -50,40 +50,92 @@ const text = (html: string) => html.replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '
 beforeEach(() => { state.analytics = 'data'; state.live = 'data'; state.command = 'data'; });
 
 describe('Overview', () => {
-  it('has each answer in its own titled row', () => {
+  it('follows the owner order: business today, to-do, channels, revenue, leads, activity, admin log last', () => {
     const t = text(render(<AdminDashboardView />));
-    for (const h of ['Live now', 'Today’s to-do', 'Where people come from', 'Leads by source and stage', 'Money coming in', 'Is DifAi being used', 'Recent admin activity']) {
-      expect(t).toContain(h);
-    }
+    const heads = OVERVIEW_SECTIONS.map(([, h]) => h);
+    expect(heads).toEqual(['Business today', 'Needs you today', 'Where people come from', 'Revenue & plans', 'Leads', 'Activity', 'Recent admin activity']);
+    // Section headings appear in that order (after the jump links, which repeat them).
+    const body = t.slice(t.indexOf('At a glance'));
+    const at = heads.map((h) => body.indexOf(h));
+    expect(at.every((i) => i >= 0)).toBe(true);
+    expect([...at].sort((a, b) => a - b)).toEqual(at);
     expect(t).toMatch(/Good (morning|afternoon|evening), Salman/);
   });
 
-  it('leads the to-do with the call list and the response-time figure', () => {
-    const t = text(render(<AdminDashboardView />));
-    expect(t.indexOf('Signed up, not paid: call them')).toBeLessThan(t.indexOf('New leads not contacted'));
-    expect(t).toContain('Lead response time');
-    expect(t).toContain('No calls yet');
-    expect(t).toContain('16 waiting');
-  });
-
-  it('shows the channel insight (AI assistants convert best) and marks the row', () => {
+  it('Business today: six tiles, each linked, MRR first', () => {
     const html = render(<AdminDashboardView />);
-    expect(text(html)).toMatch(/AI assistants \(ChatGPT etc\.\) turns 19% of visitors into sign-ups/);
-    expect(text(html)).toContain('Google search: 0.7%');
-    expect(html).toContain('Best sign-up rate');
+    const strip = html.slice(html.indexOf('acc-kpis--6'), html.indexOf('id="acc-todo-h"'));
+    for (const l of ['Monthly revenue', 'Paying firms', 'Sign-ups', 'Not paid yet (90 days)', 'Free accounts', 'Active users today']) expect(text(strip)).toContain(l);
+    expect((strip.match(/class="acc-kpi acc-kpi--link/g) ?? []).length).toBe(6);
+    for (const to of ['/admin/billing', '/admin/firms?status=paying', '/admin/users', '/admin/firms?status=unpaid,trial,trial_ended,past_due&amp;days=90', '/admin/complimentary', '/admin/live']) expect(strip).toContain(`href="${to}"`);
+    // Sign-ups compare with the previous period, in words.
+    expect(strip).toContain('up 89% on the previous period');
   });
 
-  it('Meta ads card works out the cost per sign-up from the typed-in spend', () => {
-    const t = text(render(<AdminDashboardView />));
-    expect(t).toContain('Meta ads (Instagram / Facebook)');
-    expect(t).toMatch(/₹200 a day × \d+ days/);
-    expect(t).toContain('Cost per sign-up');
-  });
-
-  it('KPIs show change vs the previous period in words, not colour', () => {
+  it('call list shows the newest 5 with "See all", plus never contacted and response time on two short lines', () => {
     const html = render(<AdminDashboardView />);
-    expect(html).toContain('up 24% on the previous period');
-    expect(html).not.toMatch(/color:\s*(red|green|#[0-9a-f]{3,6})/i);
+    const t = text(html);
+    expect(t).toContain('Not paid yet: call them');
+    expect(t).toMatch(/not contacted by a person yet \(open lead over 24 h old\)/);
+    expect(t).toContain('Lead response time: no calls yet');
+    // Fix round 4: counts on one line, the response time on the next.
+    const note = html.slice(html.indexOf('Not paid yet: call them'));
+    expect((note.match(/class="acc-note-line"/g) ?? []).length).toBeGreaterThanOrEqual(2);
+  });
+
+  it('channels are a short summary linking to Traffic & sources (no duplicated chart, table or filters)', () => {
+    const html = render(<AdminDashboardView />);
+    const t = text(html);
+    expect(t).toContain('Top channels');
+    expect(html).toContain('href="/admin/traffic"');
+    expect(t).not.toContain('Cost per sign-up');
+    expect(t).not.toContain('From first visit to paying');
+    expect(html).not.toContain('Came from</label>'); // no channel / platform / device filters on the Overview
+    expect(t).toContain('Compare with previous period'); // the period control stays in the header
+  });
+
+  it('money figures say what they are', () => {
+    const t = text(render(<AdminDashboardView />));
+    expect(t).toContain('MRR, ex-GST');
+    expect(t).toMatch(/expected monthly value of open leads \(not revenue\)/);
+    expect(t).toContain('not comparable with MRR');
+    expect(t).not.toContain('Land Records'); // moved to Configuration → Feature switches
+  });
+
+  it('lead values: lost is lost potential value', () => {
+    expect(leadValueNote('LOST', 1398)).toBe('₹1,398 a month lost potential value');
+    expect(leadValueNote('WON', 12087)).toBe('₹12,087 a month in lead values (not MRR)');
+    expect(leadValueNote('NEW', 699)).toBe('₹699 a month expected value');
+    expect(leadValueNote('NEW', 0)).toBeUndefined();
+  });
+
+  it('top channels: most sign-ups first, empty channels left out', () => {
+    const rows = topChannels([
+      { channel: 'a', signups: 1, visitors: 900 }, { channel: 'b', signups: 5, visitors: 10 },
+      { channel: 'c', signups: 0, visitors: 0 }, { channel: 'd', signups: 1, visitors: 1000 },
+    ]);
+    expect(rows.map((r) => r.channel)).toEqual(['b', 'd', 'a']);
+  });
+
+  it('top channels add up to the header: the rest in "Other channels", no source in its own row (fix round 4)', () => {
+    const all = [
+      { channel: 'a', signups: 9, visitors: 90, paid: 2 }, { channel: 'b', signups: 7, visitors: 80, paid: 1 },
+      { channel: 'c', signups: 5, visitors: 70, paid: 0 }, { channel: 'd', signups: 3, visitors: 60, paid: 1 },
+      { channel: 'e', signups: 2, visitors: 50, paid: 0 }, { channel: 'f', signups: 1, visitors: 40, paid: 1 },
+      { channel: 'g', signups: 0, visitors: 0, paid: 1 }, { channel: 'h', signups: 0, visitors: 0, paid: 0 },
+    ];
+    const top = topChannels(all, 5);
+    const extra = channelRemainderRows(all, top, { signups: 4, paid: 1 });
+    expect(extra).toEqual([
+      { channel: '__other', label: 'Other channels (2)', signups: 1, visitors: 40, paid: 2 },
+      { channel: '__unknown', label: 'No source recorded', signups: 4, visitors: 0, paid: 1 },
+    ]);
+    const rows = [...top, ...extra];
+    const total = (k: 'signups' | 'paid') => rows.reduce((n, r) => n + r[k], 0);
+    expect(total('signups')).toBe(27 + 4);
+    expect(total('paid')).toBe(6 + 1);
+    // Five channels or fewer and every source known: no extra rows.
+    expect(channelRemainderRows(all.slice(0, 5), topChannels(all.slice(0, 5)), { signups: 0, paid: 0 })).toEqual([]);
   });
 
   it('before tracking is live: friendly note, sign-ups by came-from, nothing broken', () => {
@@ -99,7 +151,7 @@ describe('Overview', () => {
 
   it('jump links point at the section headings', () => {
     const html = render(<AdminDashboardView />);
-    for (const id of ['acc-todo', 'acc-acq', 'acc-leads', 'acc-rev', 'acc-users']) {
+    for (const [id] of OVERVIEW_SECTIONS) {
       expect(html).toContain(`href="#${id}-h"`);
       expect(html).toContain(`id="${id}-h"`);
     }
@@ -109,8 +161,24 @@ describe('Overview', () => {
 describe('To-do helpers', () => {
   it('open buckets first by severity, empty and unavailable ones in "All clear"', () => {
     const { open, clear } = sortBuckets(commandFixture.buckets);
-    expect(open.map((b) => b.key)).toEqual(['leads_uncontacted', 'sales_tasks', 'demos', 'free_accounts', 'templates_unapproved']);
+    expect(open.map((b) => b.key)).toEqual(['leads_uncontacted', 'sales_tasks', 'demos', 'templates_unapproved']);
     expect(clear.map((b) => b.key)).toContain('errors_24h');
+    // Free accounts are a business number (the Overview tile), not a to-do.
+    expect([...open, ...clear].map((b) => b.key)).not.toContain('free_accounts');
+  });
+
+  it('"Not paid yet" tile: one line per status, zeros left out', () => {
+    expect(notPaidBreakdown({ days: 90, total: 5, uncontacted: 1, items: [], byStatus: { unpaid: 3, trial: 1, trial_ended: 0, past_due: 1 } }))
+      .toBe('3 never paid · 1 trial running · 1 payment failed');
+    expect(notPaidBreakdown({ days: 90, total: 0, uncontacted: 0, items: [], byStatus: { unpaid: 0, trial: 0, trial_ended: 0, past_due: 0 } }))
+      .toBe('everyone who signed up is paying or on a free account');
+  });
+
+  it('recent admin activity names the target, never a raw id', () => {
+    expect(auditTargetText({ targetType: 'firm', targetId: 'f1', targetName: 'Nair & Associates' })).toBe('Nair & Associates');
+    expect(auditTargetText({ targetType: 'user', targetId: 'u1', targetName: 'Asha', targetFirmName: 'Nair & Associates' })).toBe('Asha · Nair & Associates');
+    expect(auditTargetText({ targetType: 'platform', targetId: null })).toBe('Whole platform');
+    expect(auditTargetText({ targetType: 'firm', targetId: '529b8a38-3862-4051-8b0a-dcbca4dc0293' })).not.toContain('529b8a38');
   });
 
   it('call list: plan, payment page, days, call / WhatsApp / lead actions', () => {

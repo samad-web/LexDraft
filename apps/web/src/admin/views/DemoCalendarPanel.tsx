@@ -26,7 +26,7 @@ interface CalendarStatus {
 }
 const KEY = ['admin', 'demo-calendar'];
 
-export function DemoCalendarPanel() {
+export function DemoCalendarPanel({ bare = false }: { bare?: boolean } = {}) {
   const qc = useQueryClient();
   const showToast = useUIStore((s) => s.showToast);
   const [params, setParams] = useSearchParams();
@@ -68,7 +68,7 @@ export function DemoCalendarPanel() {
   const setDay = (d: Day, list: Array<[string, string]>) => setHours({ ...hours, [d]: list });
 
   return (
-    <section className="card" style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 18 }}>
+    <section className={bare ? undefined : 'card'} style={{ padding: bare ? '4px 20px 20px' : 20, display: 'flex', flexDirection: 'column', gap: 18 }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap', alignItems: 'flex-start' }}>
         <div style={{ maxWidth: 620 }}>
           <h2 style={{ fontSize: 16, fontWeight: 600, margin: 0 }}>Demo booking page</h2>

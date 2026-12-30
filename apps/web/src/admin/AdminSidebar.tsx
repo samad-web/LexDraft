@@ -1,12 +1,12 @@
-import { useEffect, useRef } from 'react';
-import { NavLink, useLocation, useNavigate } from 'react-router-dom';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { Icon } from '@lexdraft/ui';
 import { useAuthStore } from '@/store/auth';
 import { useUIStore } from '@/store/ui';
 import { useNavHighlighter } from '@/hooks/useNavHighlighter';
 import { useSignOut } from '@/hooks/useAuth';
 import { LogoMark, Wordmark } from '@/components/brand/Logo';
-import { ADMIN_NAV_GROUPS } from './nav';
+import { ADMIN_NAV_GROUPS, activeNavId } from './nav';
 
 export function AdminSidebar() {
   const user = useAuthStore((s) => s.user);
@@ -23,6 +23,36 @@ export function AdminSidebar() {
     if (sidebarOpen) toggleSidebar(false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [location.pathname]);
+
+  const activeId = activeNavId(location.pathname);
+
+  // The menu is taller than a 900 px window: show a fade and a "More" cue
+  // while items are hidden below (and a fade at the top once scrolled).
+  // The "More" pill sits in its own row under the menu (never over an item);
+  // the row is there only while the menu is taller than its space.
+  const [cue, setCue] = useState({ above: false, below: false, overflows: false });
+  const measureCue = useCallback(() => {
+    const el = navRef.current;
+    if (!el) return;
+    const above = el.scrollTop > 4;
+    const below = el.scrollTop + el.clientHeight < el.scrollHeight - 4;
+    const overflows = el.scrollHeight > el.clientHeight + 4;
+    setCue((c) => (c.above === above && c.below === below && c.overflows === overflows ? c : { above, below, overflows }));
+  }, []);
+  useEffect(() => {
+    const el = navRef.current;
+    if (!el) return;
+    measureCue();
+    el.addEventListener('scroll', measureCue, { passive: true });
+    window.addEventListener('resize', measureCue);
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measureCue) : null;
+    ro?.observe(el);
+    return () => {
+      el.removeEventListener('scroll', measureCue);
+      window.removeEventListener('resize', measureCue);
+      ro?.disconnect();
+    };
+  }, [measureCue]);
 
   // Keep the current page's item in view when the menu is taller than the screen
   // (same as the app sidebar; the grouped admin menu overflows a 728 px window).
@@ -58,7 +88,7 @@ export function AdminSidebar() {
         </span>
       </div>
 
-      <div style={{ padding: '8px 20px 12px' }} className="wordmark-full">
+      <div style={{ padding: '8px 20px 12px' }} className="wordmark-full acc-sidebar-me">
         <div className="row" style={{ gap: 10 }}>
           <div className="avatar">{initials}</div>
           <div style={{ minWidth: 0, flex: 1 }}>
@@ -73,14 +103,15 @@ export function AdminSidebar() {
             >
               {user?.name || 'Platform admin'}
             </div>
-            <div className="mono" style={{ color: 'var(--text-tertiary)', fontSize: 10 }}>
+            <div className="acc-sidebar-email" title={user?.email ?? undefined}>
               {user?.email}
             </div>
           </div>
         </div>
       </div>
 
-      <nav ref={navRef} style={{ flex: 1, overflowY: 'auto', position: 'relative' }}>
+      <div className={`acc-nav-wrap${cue.above ? ' has-above' : ''}${cue.below ? ' has-below' : ''}${cue.overflows ? ' has-more-row' : ''}`}>
+      <nav ref={navRef} aria-label="Admin menu" style={{ flex: 1, overflowY: 'auto', position: 'relative' }}>
         <div
           className="nav-highlighter"
           aria-hidden
@@ -94,15 +125,18 @@ export function AdminSidebar() {
           <div key={group.title} className="nav-section">
             <div className="nav-group-title">{group.title}</div>
             {group.items.map((item) => (
-              <NavLink
+              // One item lit at a time: the longest match (Pipeline is
+              // /admin/sales, so NavLink's own matching lit it on every
+              // /admin/sales/* page as well).
+              <Link
                 key={item.id}
                 to={item.to}
-                end={item.to === '/admin'}
-                className={({ isActive }) => `nav-item${isActive ? ' active' : ''}`}
+                className={`nav-item${item.id === activeId ? ' active' : ''}`}
+                aria-current={item.id === activeId ? 'page' : undefined}
               >
                 <Icon name={item.icon} className="nav-icon" />
                 <span className="nav-label" style={{ flex: 1 }}>{item.label}</span>
-              </NavLink>
+              </Link>
             ))}
           </div>
         ))}
@@ -115,6 +149,21 @@ export function AdminSidebar() {
           </NavLink>
         </div>
       </nav>
+      {cue.overflows && (
+        <div className="acc-nav-more-row">
+          <button
+            type="button"
+            className="acc-nav-more"
+            disabled={!cue.below}
+            style={{ visibility: cue.below ? 'visible' : 'hidden' }}
+            onClick={() => navRef.current?.scrollBy({ top: Math.round((navRef.current?.clientHeight ?? 300) * 0.7), behavior: 'smooth' })}
+            aria-label="Show more menu items"
+          >
+            More <Icon name="chevronD" size={12} />
+          </button>
+        </div>
+      )}
+      </div>
 
       <div className="acc-sidebar-foot">
         <button

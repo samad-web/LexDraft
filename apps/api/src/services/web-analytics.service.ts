@@ -3,6 +3,8 @@
  *
  *   beacon()     public POST /api/t: the first event of a session creates the
  *                web_sessions row with its channel; page views add a web_events row.
+ *                A signed-in client's beacon (Bearer header, checked by the route)
+ *                links the session, and the visitor's earlier visits, to the user.
  *   heartbeat()  signed-in POST /api/t/active: users.last_seen_at,
  *                user_activity_days, links the session (and the visitor's
  *                earlier visits) to the user. Database writes are throttled.
@@ -13,6 +15,7 @@
  */
 import type { AdminLiveNow, TrafficChannel, TrafficPlatform } from '@lexdraft/types';
 import { db } from '../db/client';
+import { internalUser } from '../lib/internal-accounts';
 import { logger } from '../logger';
 import { cleanPath, deviceClass, sessionStartOf, type BeaconSchema, type Heartbeat } from '../lib/track-beacon';
 import type { z } from 'zod';
@@ -52,14 +55,22 @@ export function shouldWrite(prev: { at: number; sid: string; day: string; platfo
 type Beacon = z.infer<typeof BeaconSchema>;
 
 export const webAnalytics = {
-  async beacon(b: Beacon, ua: string | undefined): Promise<void> {
+  /**
+   * `userId`: the signed-in customer who sent it (the route read their Bearer
+   * header; null for anonymous visitors). The session gets that user if it has
+   * none yet (never replaced), and when it is the session's first event the
+   * visitor's earlier anonymous visits become theirs too, the same linking the
+   * heartbeat does. The native apps need this: their page views reach the
+   * server even when a heartbeat does not.
+   */
+  async beacon(b: Beacon, ua: string | undefined, userId: string | null = null): Promise<void> {
     const now = Date.now();
     const path = cleanPath(b.path);
     // Admin pages are never tracked; a beacon from one is dropped whole.
     if (path === null && b.type !== 'heartbeat') return;
     const start = sessionStartOf(b, ua);
     const prev = visitors.get(b.vid);
-    visitors.set(b.vid, { path: path ?? prev?.path ?? null, at: now, userId: prev?.userId ?? null, channel: prev?.channel ?? start.channel });
+    visitors.set(b.vid, { path: path ?? prev?.path ?? null, at: now, userId: userId ?? prev?.userId ?? null, channel: prev?.channel ?? start.channel });
     prune(now);
     const sql = db();
     if (!sql) return;
@@ -67,18 +78,25 @@ export const webAnalytics = {
     try {
       // First event of a session creates it; later ones only move it along.
       // A sid sent with someone else's vid does nothing.
-      const rows = await sql<{ channel: TrafficChannel; user_id: string | null }[]>`
-        insert into web_sessions (sid, vid, channel, source, medium, campaign, term, content, ref_host, ref_code,
+      const rows = await sql<{ channel: TrafficChannel; user_id: string | null; created: boolean }[]>`
+        insert into web_sessions (sid, vid, user_id, channel, source, medium, campaign, term, content, ref_host, ref_code,
                                   landing_path, platform, device, page_views)
-        values (${b.sid}, ${b.vid}, ${start.channel}, ${start.source}, ${start.medium}, ${start.campaign}, ${start.term},
+        values (${b.sid}, ${b.vid}, ${userId}::uuid, ${start.channel}, ${start.source}, ${start.medium}, ${start.campaign}, ${start.term},
                 ${start.content}, ${start.refHost}, ${start.refCode}, ${start.landingPath}, ${start.platform}, ${start.device}, ${pv})
-        on conflict (sid) do update set last_at = now(), page_views = web_sessions.page_views + excluded.page_views
+        on conflict (sid) do update set last_at = now(), page_views = web_sessions.page_views + excluded.page_views,
+          user_id = coalesce(web_sessions.user_id, excluded.user_id)
           where web_sessions.vid = excluded.vid
-        returning channel, user_id`;
+        returning channel, user_id, (xmax = 0) as created`;
       const s = rows[0];
       if (!s) return;
       const live = visitors.get(b.vid);
       if (live) live.channel = s.channel;
+      if (userId && s.user_id === userId && s.created) {
+        // A new signed-in session: this browser's / app's earlier anonymous visits are this user's.
+        await sql`update web_sessions set user_id = ${userId}::uuid where vid = ${b.vid} and user_id is null`;
+        await sql`update web_events set user_id = ${userId}::uuid where vid = ${b.vid} and user_id is null
+                  and at > now() - interval '90 days'`;
+      }
       if (b.type !== 'heartbeat') {
         await sql`insert into web_events (sid, vid, user_id, type, path)
                   values (${b.sid}, ${b.vid}, ${s.user_id}, ${b.type}, ${path})`;
@@ -152,7 +170,7 @@ export const webAnalytics = {
         const ids = liveUsers.map(([id]) => id);
         const [rows, anon, ch] = await Promise.all([
           ids.length ? sql<{ id: string; name: string; email: string; firm_name: string | null; internal: boolean }[]>`
-            select u.id, u.name, u.email, f.name as firm_name, u.is_superadmin as internal
+            select u.id, u.name, u.email, f.name as firm_name, ${internalUser(sql, 'u')} as internal
             from users u left join firms f on f.id = u.firm_id where u.id = any(${ids}::uuid[])` : Promise.resolve([]),
           sql<{ n: number }[]>`
             select count(distinct vid)::int as n from web_sessions
@@ -160,7 +178,7 @@ export const webAnalytics = {
           sql<{ channel: TrafficChannel; n: number }[]>`
             select s.channel, count(distinct s.vid)::int as n from web_sessions s
             left join users u on u.id = s.user_id
-            where s.last_at > now() - interval '5 minutes' and not coalesce(u.is_superadmin, false)
+            where s.last_at > now() - interval '5 minutes' and (u.id is null or not ${internalUser(sql, 'u')})
             group by s.channel order by n desc`,
         ]);
         people = new Map(rows.map((r) => [r.id, r]));

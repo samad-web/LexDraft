@@ -35,6 +35,8 @@ export default function SalesTasksView() {
         <p className="muted body-sm">Nothing to do right now.</p>
       ) : (
         <>
+          {/* The server sends at most 300 tasks (pipeline.service listTasks). */}
+          {all.length >= 300 && <p className="muted body-sm" role="note">Showing the first 300 tasks (soonest due first); the counts are of these.</p>}
           {manual.length > 0 && (
             <section className="card" style={{ padding: '6px 14px' }} aria-label="Messages to send by hand">
               <h2 style={{ fontSize: 14, fontWeight: 600, margin: '8px 0 0' }}>Send by hand ({manual.length})</h2>

@@ -34,6 +34,8 @@ export interface AiSpend extends AiSpendSettings {
   provider: { usd: number; asOf: string | null } | null;
   providerError: string | null;
   estimate: { usd: number; inr: number };
+  /** The one USD→INR rate (lib/ai-pricing USD_INR) the admin page converts with. */
+  usdInr: number;
   /** % of budget used (provider figure when known, else estimate); null without a budget. */
   usedPct: number | null;
 }
@@ -109,7 +111,8 @@ export const aiSpendService = {
       readSetting<boolean>('ai_paused'),
       // Window = the whole UTC month: ending at `now` (ms) would drop rows written
       // in the same millisecond (Postgres stores µs).
-      aiUsageReportService.summary(start, new Date(Date.UTC(start.getUTCFullYear(), start.getUTCMonth() + 1, 1))),
+      // Everything DifAi pays for, internal / test use included (compared with the Anthropic bill).
+      aiUsageReportService.summary(start, new Date(Date.UTC(start.getUTCFullYear(), start.getUTCMonth() + 1, 1)), { includeInternal: true }),
     ]);
     let provider: AiSpend['provider'] = null;
     let providerError: string | null = null;
@@ -130,6 +133,7 @@ export const aiSpendService = {
       provider,
       providerError,
       estimate: { usd: est.estCostUsd, inr: est.estCostInr },
+      usdInr: USD_INR,
       usedPct: settings.budgetUsd ? Math.round((usd / settings.budgetUsd) * 1000) / 10 : null,
     };
   },

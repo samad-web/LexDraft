@@ -8,22 +8,26 @@
  * come back as rows), one small lookup of the visits linked to those people,
  * then buildOverview() (pure) puts it together.
  *
- * Left out everywhere, the way the activation funnel does it
- * (firm360Service.activation): superadmins, firms with a superadmin or a
- * BILLING_TEST_EMAILS member, free-launch firms (sign-ups / payments) and demo
- * firms. "Visitors" are prospects: visits from a browser / app already linked
- * to an existing account are that user's activity (DAU / WAU / MAU), not visitors.
+ * Left out everywhere: internal / test accounts (one rule for every admin
+ * count, lib/internal-accounts.ts: superadmins and their firms, the test email /
+ * phone lists, demo firms, firms marked internal). Sign-ups and payments also
+ * leave out free-launch firms; sign-ups leave out free accounts given by DifAi
+ * (complimentary: they did not come through marketing). "Visitors" are
+ * prospects: visits from a browser / app already linked to an existing
+ * account are that user's activity (DAU / WAU / MAU), not visitors.
  */
 import type {
   AdminAnalyticsOverview, AnalyticsBreakdownRow, AnalyticsChannelRow, AnalyticsDailyPoint, AnalyticsFunnelStep,
   AnalyticsMetric, AnalyticsPageRow, AnalyticsSourceRow, CameFrom, TrafficChannel, TrafficDevice, TrafficPlatform,
 } from '@lexdraft/types';
 import { db } from '../db/client';
-import { env } from '../env';
 import { CHANNELS, CHANNEL_LABELS, channelOfCameFrom, sourceName } from '../lib/traffic-channel';
 import { cleanPath } from '../lib/track-beacon';
 import { storedCameFrom } from '../lib/came-from';
 import { addDays, periodOfInstant, type Period } from '../lib/analytics-period';
+import { internalDemo, internalFirm, internalLead, internalLists, internalUser, realPlanPayment } from '../lib/internal-accounts';
+import { signupsIn } from '../lib/signups';
+import { ACTIVITY_TRACKING_SINCE } from '../lib/last-active';
 
 // ---- raw rows ------------------------------------------------------------------
 
@@ -56,6 +60,10 @@ export interface PersonRow {
   revenuePaise?: number;
   /** The sign-up's firm has made a draft. */
   hasDraft?: boolean;
+  /** The sign-up booked a demo (same email, or their lead came from the demo form). Sign-ups only. */
+  bookedDemo?: boolean;
+  /** The sign-up's firm has paid (real money, not a test payment). Sign-ups only. */
+  hasPaid?: boolean;
 }
 
 export interface OverviewRaw {
@@ -69,6 +77,8 @@ export interface OverviewRaw {
   activeByPlatform: { key: string; n: number }[];
   activeByDevice: { key: string; n: number }[];
   trackingSince: Date | null;
+  /** First signed-in day recorded in user_activity_days (activity tracking start). */
+  activitySince?: string | null;
 }
 
 // ---- attribution ---------------------------------------------------------------
@@ -158,9 +168,13 @@ export function buildOverview(p: Period, raw: OverviewRaw): AdminAnalyticsOvervi
   const pc = (kind: PersonKind) => metric(count('cur', kind), compare ? count('prev', kind) : null);
 
   const visitors = cur?.visitors ?? 0;
-  const signups = count('cur', 'signup');
   const prevVisitors = prevTracked ? prev?.visitors ?? 0 : null;
-  const prevSignups = compare ? count('prev', 'signup') : null;
+  // Sign-up rate: only sign-ups whose browser was tracked as a visitor (came_from.vid
+  // matches a tracked visit) over visitors; unknown when the period starts before tracking.
+  const tracked = (x: (typeof people)[number]) => !!x.row.cf?.vid && visitByVid.has(x.row.cf.vid);
+  const signupRateKnown = !!raw.trackingSince && raw.trackingSince.getTime() <= p.curStart.getTime();
+  const trackedSignups = count('cur', 'signup', tracked);
+  const prevTrackedSignups = prevTracked ? count('prev', 'signup', tracked) : null;
 
   const kpis: AdminAnalyticsOverview['kpis'] = {
     visitors: metric(visitors, prevVisitors),
@@ -171,7 +185,8 @@ export function buildOverview(p: Period, raw: OverviewRaw): AdminAnalyticsOvervi
     demos: pc('demo'),
     paid: pc('paid'),
     revenueInr: metric(revenue('cur'), compare ? revenue('prev') : null),
-    conversionRate: metric(rate(signups, visitors), prevVisitors != null && prevSignups != null ? rate(prevSignups, prevVisitors) : null),
+    conversionRate: metric(rate(trackedSignups, visitors), prevVisitors != null && prevTrackedSignups != null ? rate(prevTrackedSignups, prevVisitors) : null),
+    trackedSignups: metric(trackedSignups, prevTrackedSignups),
     dau: metric(raw.activity.dau, compare ? raw.activity.pdau : null),
     wau: metric(raw.activity.wau, compare ? raw.activity.pwau : null),
     mau: metric(raw.activity.mau, compare ? raw.activity.pmau : null),
@@ -196,12 +211,14 @@ export function buildOverview(p: Period, raw: OverviewRaw): AdminAnalyticsOvervi
     const pv = byChannel('prev').find((r) => r.channel === channel);
     const is = (x: (typeof people)[number]) => x.a.channel === channel;
     const su = count('cur', 'signup', is);
+    const tsu = count('cur', 'signup', (x) => is(x) && tracked(x));
     return {
       channel, label: CHANNEL_LABELS[channel],
       visitors: v?.visitors ?? 0, sessions: v?.sessions ?? 0,
       signups: su, leads: count('cur', 'lead', is), demos: count('cur', 'demo', is), paid: count('cur', 'paid', is),
       revenueInr: revenue('cur', is),
-      conversionRate: rate(su, v?.visitors ?? 0),
+      conversionRate: rate(tsu, v?.visitors ?? 0),
+      trackedSignups: tsu,
       previousVisitors: prevTracked ? pv?.visitors ?? 0 : null,
       previousSignups: compare ? count('prev', 'signup', is) : null,
     };
@@ -246,42 +263,57 @@ export function buildOverview(p: Period, raw: OverviewRaw): AdminAnalyticsOvervi
   })).filter((r) => r.visitors || r.activeUsers);
 
   const started = (half: Half) => raw.signupStarted.find((r) => r.period === half)?.n ?? 0;
-  const drafts = (half: Half) => count(half, 'signup', (x) => !!x.row.hasDraft);
-  const funnel: AnalyticsFunnelStep[] = [
-    { key: 'visited', label: 'Visited', count: visitors, previous: prevVisitors },
-    { key: 'signup_started', label: 'Opened sign-up', count: started('cur'), previous: prevTracked ? started('prev') : null },
-    { key: 'signed_up', label: 'Signed up', count: signups, previous: prevSignups },
-    { key: 'demo_booked', label: 'Booked a demo', count: kpis.demos.value, previous: kpis.demos.previous },
-    { key: 'paid', label: 'Paid', count: kpis.paid.value, previous: kpis.paid.previous },
-    { key: 'first_draft', label: 'First AI draft', count: drafts('cur'), previous: compare ? drafts('prev') : null },
-  ];
+  const funnel = buildFunnel({
+    visitors, prevVisitors, started: started('cur'), prevStarted: prevTracked ? started('prev') : null,
+    cohort: (half) => people.filter((x) => x.half === half && x.row.kind === 'signup').map((x) => x.row),
+    compare,
+  });
 
   const unknown = (kind: PersonKind) => count('cur', kind, (x) => !x.a.channel);
   return {
     filter: f,
     trackingSince: raw.trackingSince ? raw.trackingSince.toISOString() : null,
+    signupRateKnown,
+    activityTrackingSince: raw.activitySince ?? null,
     kpis, series, channels, sources: sourceList, landingPages, devices, platforms, funnel,
     unattributed: { signups: unknown('signup'), leads: unknown('lead'), demos: unknown('demo'), paid: unknown('paid'),
       revenueInr: revenue('cur', (x) => !x.a.channel) },
   };
 }
 
+/**
+ * Visit → paying, as ONE group of people: those who signed up in the period,
+ * and how many of them booked a demo, paid and made a first AI draft (each a
+ * share of the sign-ups, so never above 100%). Visitors and "opened sign-up"
+ * are different people (prospect browsers), so they come first as context
+ * numbers (`context: true`), not as steps of the same funnel.
+ */
+export function buildFunnel(i: {
+  visitors: number; prevVisitors: number | null; started: number; prevStarted: number | null;
+  cohort: (half: Half) => PersonRow[]; compare: boolean;
+}): AnalyticsFunnelStep[] {
+  const cur = i.cohort('cur');
+  const prev = i.compare ? i.cohort('prev') : null;
+  const n = (rows: PersonRow[] | null, pred: (r: PersonRow) => boolean) => (rows ? rows.filter(pred).length : null);
+  return [
+    { key: 'visited', label: 'Visitors', count: i.visitors, previous: i.prevVisitors, context: true },
+    { key: 'signup_started', label: 'Opened the sign-up page', count: i.started, previous: i.prevStarted, context: true },
+    { key: 'signed_up', label: 'Signed up in this period', count: cur.length, previous: prev ? prev.length : null },
+    { key: 'demo_booked', label: 'Of them, booked a demo', count: n(cur, (r) => !!r.bookedDemo)!, previous: n(prev, (r) => !!r.bookedDemo) },
+    { key: 'paid', label: 'Of them, paid', count: n(cur, (r) => !!r.hasPaid)!, previous: n(prev, (r) => !!r.hasPaid) },
+    { key: 'first_draft', label: 'Of them, made a first AI draft', count: n(cur, (r) => !!r.hasDraft)!, previous: n(prev, (r) => !!r.hasDraft) },
+  ];
+}
+
 // ---- database ------------------------------------------------------------------
 
 type Sql = NonNullable<ReturnType<typeof db>>;
 
-/** Users / firms the activation funnel leaves out: superadmins and test-email firms. */
-function internalUser(sql: Sql, alias: string, testEmails: string[]) {
-  const a = sql(alias);
-  return sql`(${a}.is_superadmin or lower(${a}.email) = any(${testEmails}::text[])
-    or exists (select 1 from users iu where iu.firm_id = ${a}.firm_id
-               and (iu.is_superadmin or lower(iu.email) = any(${testEmails}::text[]))))`;
-}
 
 async function loadRaw(sql: Sql, p: Period): Promise<OverviewRaw> {
   const f = p.filter;
-  const testEmails = env.razorpay.testEmails;
-  const internal = (alias: string) => internalUser(sql, alias, testEmails);
+  const lists = internalLists();
+  const internal = (alias: string) => internalUser(sql, alias, lists);
   const sFilter = (alias: string) => {
     const a = sql(alias);
     return sql`${f.channel ? sql`and ${a}.channel = ${f.channel}` : sql``}
@@ -299,6 +331,16 @@ async function loadRaw(sql: Sql, p: Period): Promise<OverviewRaw> {
       and not exists (select 1 from web_sessions s2 join users u2 on u2.id = s2.user_id
                       where s2.vid = s.vid and (${internal('u2')} or u2.created_at < s.started_at - interval '1 minute'))`;
   const platformA = f.platform ? sql`and a.platform = ${f.platform}` : sql``;
+  // Active users: signed-in days (user_activity_days only started on 29 Dec 2026)
+  // plus every India day someone used AI (ai_token_usage), so earlier days are not 0.
+  // AI rows have no platform: with a platform filter only the signed-in days count.
+  const activeDays = (fromDay: string, toDay: string) => sql`
+    select a.user_id, a.day, a.platform from user_activity_days a
+      where a.day >= ${fromDay}::date - 1 and a.day <= ${toDay}::date
+    union
+    select t.user_id, (t.created_at at time zone 'Asia/Kolkata')::date as day, null as platform from ai_token_usage t
+      where t.user_id is not null and t.created_at >= (${fromDay}::date - 1)::timestamp at time zone 'Asia/Kolkata'
+        and t.created_at < (${toDay}::date + 1)::timestamp at time zone 'Asia/Kolkata'`;
   const lastDay = f.to;
   const prevLast = p.prevTo ?? f.to;
   const firstActDay = addDays(prevLast < lastDay ? prevLast : lastDay, -30);
@@ -323,16 +365,17 @@ async function loadRaw(sql: Sql, p: Period): Promise<OverviewRaw> {
       (select 'started' as kind, s.period as key, count(distinct e.vid)::int as n
          from web_events e join s on s.sid = e.sid
          where e.type = 'signup_started' group by s.period)`,
-    sql<{ at: Date; cf: CameFrom | null; has_draft: boolean }[]>`
+    sql<{ at: Date; cf: CameFrom | null; has_draft: boolean; booked_demo: boolean; has_paid: boolean }[]>`
       select u.created_at as at, u.came_from as cf,
              -- First AI drafting call (drafts rows are not a reliable signal: 0 in production).
              (exists (select 1 from ai_token_usage t where t.firm_id = u.firm_id and t.feature = 'drafting')
-              or exists (select 1 from drafts d where d.firm_id = u.firm_id)) as has_draft
-      from users u join firms f on f.id = u.firm_id
-      where u.created_at >= ${p.start} and u.created_at < ${p.end}
-        and not coalesce(f.free_plan, false) and not coalesce(f.is_demo, false)
-        and not exists (select 1 from users o where o.firm_id = u.firm_id and o.created_at < u.created_at)
-        and not ${internal('u')}`,
+              or exists (select 1 from drafts d where d.firm_id = u.firm_id)) as has_draft,
+             (exists (select 1 from demo_requests d where lower(d.email) = lower(u.email))
+              or exists (select 1 from crm_leads dl where dl.user_id = u.id and dl.demo_request_id is not null)) as booked_demo,
+             exists (select 1 from billing_events e where e.firm_id = u.firm_id and ${realPlanPayment(sql, 'e', 'f', lists)}) as has_paid
+      -- The one sign-up set (lib/signups): the founder of a real firm, not made by DifAi.
+      from (${signupsIn(sql, p.start, p.end, lists)}) s
+      join users u on u.id = s.user_id join firms f on f.id = s.firm_id`,
     sql<{ at: Date; source: string; cf: CameFrom | null; via_form: boolean }[]>`
       select l.created_at as at, l.source, coalesce(lu.came_from, d.came_from) as cf,
              (lu.id is not null or d.id is not null) as via_form
@@ -340,16 +383,16 @@ async function loadRaw(sql: Sql, p: Period): Promise<OverviewRaw> {
       left join users lu on lu.id = l.user_id
       left join demo_requests d on d.id = l.demo_request_id
       where l.created_at >= ${p.start} and l.created_at < ${p.end}
-        and (lu.id is null or not ${internal('lu')})`,
+        and not ${internalLead(sql, 'l', lists)}`,
     sql<{ at: Date; cf: CameFrom | null }[]>`
       select d.submitted_at as at, d.came_from as cf from demo_requests d
       where d.submitted_at >= ${p.start} and d.submitted_at < ${p.end}
-        and lower(d.email) <> all(${testEmails}::text[])`,
+        and not ${internalDemo(sql, 'd', lists)}`,
     sql<{ at: Date; cf: CameFrom | null; taxable_paise: string | number | null }[]>`
       with fp as (
         select distinct on (e.firm_id) e.firm_id, e.created_at, e.amount_paise, e.amount_inr, e.provider_ref
-        from billing_events e
-        where e.kind in ('subscription_active', 'renewed', 'plan_changed') and e.provider <> 'test'
+        from billing_events e join firms f on f.id = e.firm_id
+        where ${realPlanPayment(sql, 'e', 'f', lists)}
         order by e.firm_id, e.created_at
       )
       select fp.created_at as at, ou.came_from as cf,
@@ -359,21 +402,20 @@ async function loadRaw(sql: Sql, p: Period): Promise<OverviewRaw> {
       left join subscription_invoices si on si.razorpay_payment_id = fp.provider_ref
       left join lateral (select u.came_from from users u where u.firm_id = f.id order by u.created_at limit 1) ou on true
       where fp.created_at >= ${p.start} and fp.created_at < ${p.end}
-        and not coalesce(f.free_plan, false) and not coalesce(f.is_demo, false)
-        and not exists (select 1 from users iu where iu.firm_id = f.id
-                        and (iu.is_superadmin or lower(iu.email) = any(${testEmails}::text[])))`,
+        and not coalesce(f.free_plan, false) and not ${internalFirm(sql, 'f', lists)}`,
     sql<OverviewRaw['activity'][]>`
+      with a as (${activeDays(firstActDay, lastDay)})
       select count(distinct a.user_id) filter (where a.day = ${lastDay}::date)::int as dau,
              count(distinct a.user_id) filter (where a.day > ${lastDay}::date - 7 and a.day <= ${lastDay}::date)::int as wau,
              count(distinct a.user_id) filter (where a.day > ${lastDay}::date - 30 and a.day <= ${lastDay}::date)::int as mau,
              count(distinct a.user_id) filter (where a.day = ${prevLast}::date)::int as pdau,
              count(distinct a.user_id) filter (where a.day > ${prevLast}::date - 7 and a.day <= ${prevLast}::date)::int as pwau,
              count(distinct a.user_id) filter (where a.day > ${prevLast}::date - 30 and a.day <= ${prevLast}::date)::int as pmau
-      from user_activity_days a join users u on u.id = a.user_id
+      from a join users u on u.id = a.user_id
       where a.day > ${firstActDay}::date and a.day <= ${lastDay}::date and not ${internal('u')} ${platformA}`,
     sql<{ kind: 'day' | 'platform' | 'device'; key: string; n: number }[]>`
       select 'day' as kind, to_char(a.day, 'YYYY-MM-DD') as key, count(distinct a.user_id)::int as n
-        from user_activity_days a join users u on u.id = a.user_id
+        from (${activeDays(f.from, lastDay)}) a join users u on u.id = a.user_id
         where a.day >= ${f.from}::date and a.day <= ${lastDay}::date and not ${internal('u')} ${platformA}
         group by a.day
       union all
@@ -387,12 +429,12 @@ async function loadRaw(sql: Sql, p: Period): Promise<OverviewRaw> {
         where s.started_at >= ${p.curStart} and s.started_at < ${p.end} and s.device is not null
           and not ${internal('u')} ${f.platform ? sql`and s.platform = ${f.platform}` : sql``} ${f.device ? sql`and s.device = ${f.device}` : sql``}
         group by s.device`,
-    sql<{ t: Date | null }[]>`select min(started_at) as t from web_sessions`,
+    sql<{ t: Date | null }[]>`select (select min(started_at) from web_sessions) as t`,
   ]);
 
   const people: PersonRow[] = [
     // storedCameFrom: rows from before 0142 may still hold a JSON string.
-    ...signups.map((r): PersonRow => ({ kind: 'signup', at: r.at, cf: storedCameFrom(r.cf), hasDraft: r.has_draft })),
+    ...signups.map((r): PersonRow => ({ kind: 'signup', at: r.at, cf: storedCameFrom(r.cf), hasDraft: r.has_draft, bookedDemo: r.booked_demo, hasPaid: r.has_paid })),
     ...leads.map((r): PersonRow => ({ kind: 'lead', at: r.at, cf: storedCameFrom(r.cf), leadSource: r.source, viaForm: r.via_form })),
     ...demos.map((r): PersonRow => ({ kind: 'demo', at: r.at, cf: storedCameFrom(r.cf) })),
     ...paid.map((r): PersonRow => ({ kind: 'paid', at: r.at, cf: storedCameFrom(r.cf), revenuePaise: Number(r.taxable_paise ?? 0) })),
@@ -414,6 +456,8 @@ async function loadRaw(sql: Sql, p: Period): Promise<OverviewRaw> {
     activeByPlatform: active.filter((r) => r.kind === 'platform'),
     activeByDevice: active.filter((r) => r.kind === 'device'),
     trackingSince: since[0]?.t ?? null,
+    // One date everywhere (lib/last-active): an earlier user_activity_days row is test / seed data.
+    activitySince: ACTIVITY_TRACKING_SINCE,
   };
 }
 

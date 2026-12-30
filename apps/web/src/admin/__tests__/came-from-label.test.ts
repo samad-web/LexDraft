@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { campaignText, cameFromLabel } from '../came-from-label';
+import { campaignText, cameFromLabel, cameFromRaw, shortChannelLabel } from '../came-from-label';
 import { readCameFrom } from '@/lib/came-from';
 
 // features/came-from.md
@@ -29,11 +29,19 @@ describe('cameFromLabel', () => {
   });
 
   it('a campaign tag wins over the referrer', () => {
-    expect(cameFromLabel({ ref: 'l.facebook.com', utm_source: 'fb-ads', utm_medium: 'cpc' })).toBe('Campaign: fb-ads / cpc');
+    expect(cameFromLabel({ ref: 'l.facebook.com', utm_source: 'fb-ads', utm_medium: 'cpc' })).toBe('Campaign · fb-ads');
+  });
+
+  it('with the channel from the API: friendly channel name and the campaign', () => {
+    const cf = { utm_source: 'meta', utm_medium: 'paid_social', utm_campaign: 'awareness_dec2026', landing: '/' };
+    expect(cameFromLabel(cf, 'paid_social')).toBe('Meta ads · awareness_dec2026');
+    expect(cameFromLabel({ utm_source: 'whatsapp' }, 'whatsapp')).toBe('WhatsApp · whatsapp');
+    expect(cameFromRaw(cf)).toBe('utm_source=meta · utm_medium=paid_social · utm_campaign=awareness_dec2026 · first page: /');
+    expect(shortChannelLabel('ai_assistant')).toBe('AI assistants');
   });
 
   it('no referrer and no tags = direct; nothing recorded = blank', () => {
-    expect(cameFromLabel({ landing: '/' })).toBe('Direct (typed, bookmark or app link)');
+    expect(cameFromLabel({ landing: '/' })).toBe('Direct');
     expect(cameFromLabel(null)).toBe('');
     expect(cameFromLabel(undefined)).toBe('');
   });

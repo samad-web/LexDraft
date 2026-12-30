@@ -1,0 +1,126 @@
+/* Admin polish, part 2 (2026-12-29): Firms list, firm Customer card and the
+   owner's Overview. Kept apart from admin.css / admin-ux.css so parallel
+   admin branches do not collide. */
+
+/* ---------- Firms list (views/FirmsView.tsx) ---------- */
+[data-ui='chambers'] .acc-firms-head { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 16px; }
+[data-ui='chambers'] .acc-firms-tools { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+[data-ui='chambers'] .acc-firms-search { flex: 1 1 260px; min-width: 0; }
+[data-ui='chambers'] .acc-firms-plan { flex: 0 1 220px; min-width: 160px; }
+[data-ui='chambers'] .acc-firms-plan .input { width: 100%; }
+[data-ui='chambers'] .acc-firms-hide { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+[data-ui='chambers'] .acc-firms-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+[data-ui='chambers'] .acc-firms-card { padding: 0; overflow: hidden; }
+[data-ui='chambers'] .acc-firms-tbl { font-size: 13px; }
+[data-ui='chambers'] .acc-firms-tbl th, [data-ui='chambers'] .acc-firms-tbl td { padding: 11px 12px; vertical-align: middle; }
+[data-ui='chambers'] .acc-firms-name { font-weight: 600; font-size: 14px; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+[data-ui='chambers'] .acc-firms-sub { margin-top: 2px; font-size: 12px; color: var(--text-tertiary); }
+[data-ui='chambers'] .acc-firms-cell { min-width: 0; }
+[data-ui='chambers'] .acc-firms-ellipsis { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+[data-ui='chambers'] .acc-firms-nowrap { white-space: nowrap; }
+[data-ui='chambers'] .acc-firms-until { font-family: var(--font-sans); white-space: nowrap; }
+[data-ui='chambers'] .acc-firms-badge { white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; display: inline-block; vertical-align: middle; }
+[data-ui='chambers'] .acc-firms-badge::before { display: inline-block; margin-right: 6px; vertical-align: middle; }
+/* To-do item lines: wrap to a second line instead of cutting the date off. */
+[data-ui='chambers'] .acc-todo-item-meta { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; } /* inline-block drops the badge's flex gap: keep the dot apart from the words */
+@media (min-width: 1024px) {
+  [data-ui='chambers'] .acc-firms-tbl { table-layout: fixed; width: 100%; }
+  /* Percentages that add up to 100, so the table never runs past its card. */
+  [data-ui='chambers'] .acc-firms-c-firm { width: 21%; }
+  [data-ui='chambers'] .acc-firms-c-owner { width: 21%; }
+  [data-ui='chambers'] .acc-firms-c-status { width: 18%; }
+  [data-ui='chambers'] .acc-firms-c-plan { width: 10%; }
+  [data-ui='chambers'] .acc-firms-c-date { width: 10%; }
+  [data-ui='chambers'] .acc-firms-c-mrr { width: 13%; }
+  [data-ui='chambers'] .acc-firms-c-open { width: 7%; }
+  [data-ui='chambers'] .acc-firms-tbl td { overflow: hidden; }
+}
+@media (min-width: 641px) and (max-width: 1023px) {
+  [data-ui='chambers'] .acc-firms-card { overflow-x: auto; }
+  [data-ui='chambers'] .acc-firms-tbl { min-width: 880px; }
+}
+@media (max-width: 640px) {
+  [data-ui='chambers'] .acc-firms-tbl > tbody > tr > td > .acc-firms-cell { text-align: right; min-width: 0; }
+  [data-ui='chambers'] .acc-firms-name { white-space: normal; }
+  [data-ui='chambers'] .acc-firms-ellipsis { white-space: normal; overflow-wrap: anywhere; }
+}
+
+/* ---------- Firm page: header, Customer card, plan facts (views/FirmDetailView.tsx) ---------- */
+[data-ui='chambers'] .acc-firm-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
+[data-ui='chambers'] .acc-firm-head-badges { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+[data-ui='chambers'] .acc-customer { padding: 24px; display: grid; grid-template-columns: minmax(220px, 300px) 1fr; gap: 24px; }
+[data-ui='chambers'] .acc-customer-line { margin-top: 4px; overflow-wrap: anywhere; }
+[data-ui='chambers'] .acc-customer-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+[data-ui='chambers'] .acc-customer-facts, [data-ui='chambers'] .acc-plan-facts {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 14px 20px; margin: 0;
+}
+[data-ui='chambers'] .acc-plan-facts { margin-top: 16px; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
+[data-ui='chambers'] .acc-customer-facts dt, [data-ui='chambers'] .acc-plan-facts dt {
+  font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-tertiary); margin-bottom: 4px;
+}
+[data-ui='chambers'] .acc-customer-facts dd, [data-ui='chambers'] .acc-plan-facts dd { margin: 0; font-size: 14px; overflow-wrap: anywhere; }
+[data-ui='chambers'] .acc-anchor { scroll-margin-top: 80px; }
+[data-ui='chambers'] .acc-warn {
+  margin: 0 0 16px; padding: 10px 12px; font-size: 13px; line-height: 1.5;
+  border: 1px solid var(--border-strong, var(--border-subtle)); border-left-width: 3px; border-radius: var(--radius-sm);
+}
+[data-ui='chambers'] #firm-advanced .card { box-shadow: none; border: 0; padding: 0 !important; }
+@media (max-width: 760px) {
+  [data-ui='chambers'] .acc-customer { grid-template-columns: 1fr; padding: 18px; gap: 18px; }
+  [data-ui='chambers'] .acc-customer-facts, [data-ui='chambers'] .acc-plan-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 14px; }
+}
+
+/* ---------- Overview, owner's order (views/AdminDashboardView.tsx) ---------- */
+[data-ui='chambers'] .acc-owner-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 24px; }
+[data-ui='chambers'] .acc-owner-head > div:first-child { flex: 1 1 420px; min-width: 0; }
+[data-ui='chambers'] .acc-owner-period { flex: 0 1 auto; min-width: 0; }
+[data-ui='chambers'] .acc-owner-period .acc-filters { margin: 0; padding: 10px 12px; }
+/* Six across only when each tile has room for a one-line label; else 3 × 2. */
+[data-ui='chambers'] .acc-kpis--6 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (min-width: 1680px) { [data-ui='chambers'] .acc-kpis--6 { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+[data-ui='chambers'] .acc-kpis--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+[data-ui='chambers'] .acc-kpis--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 900px) {
+  [data-ui='chambers'] .acc-kpis--4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 720px) {
+  [data-ui='chambers'] .acc-kpis--6, [data-ui='chambers'] .acc-kpis--4 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  /* Three tiles on a phone: one row of one, then two (no orphan in a 2-column grid). */
+  [data-ui='chambers'] .acc-kpis--3 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  [data-ui='chambers'] .acc-kpis--3 > :first-child { grid-column: 1 / -1; }
+}
+[data-ui='chambers'] .acc-todo-grid--compact { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
+[data-ui='chambers'] .acc-todo-grid--compact .acc-todo { padding: 14px 16px; }
+[data-ui='chambers'] .acc-chsum td, [data-ui='chambers'] .acc-chsum th { white-space: nowrap; }
+/* Phone: the to-do cards shrink to count + name + link, two to a row (each opens its page). */
+@media (max-width: 720px) {
+  [data-ui='chambers'] .acc-todo-grid--compact { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  [data-ui='chambers'] .acc-todo-grid--compact .acc-todo { padding: 12px; min-height: 0; }
+  [data-ui='chambers'] .acc-todo-grid--compact .acc-todo-items,
+  [data-ui='chambers'] .acc-todo-grid--compact .acc-todo-extra { display: none; }
+  [data-ui='chambers'] .acc-todo-grid--compact .acc-todo-label { font-size: 13.5px; line-height: 1.3; }
+  [data-ui='chambers'] .acc-todo-grid--compact .acc-todo-all { margin-top: 8px; }
+  [data-ui='chambers'] .acc-todo-grid--compact .acc-sev { white-space: nowrap; font-size: 10px; padding-inline: 6px; }
+  /* An odd last card takes the whole row, so no card sits alone. */
+  [data-ui='chambers'] .acc-todo-grid--compact > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
+
+/* Overview channel summary: a table on wide screens, a short list on phones. */
+[data-ui='chambers'] .acc-chsum-list { display: none; list-style: none; margin: 0; padding: 0; }
+@media (max-width: 720px) {
+  [data-ui='chambers'] .acc-chsum { display: none; }
+  [data-ui='chambers'] .acc-chsum-list { display: block; }
+  [data-ui='chambers'] .acc-chsum-list li { display: flex; flex-direction: column; gap: 2px; padding: 10px 16px; border-top: 1px solid var(--border-subtle); }
+  [data-ui='chambers'] .acc-chsum-name { font-weight: 500; font-size: 14px; color: var(--text-primary); }
+  [data-ui='chambers'] .acc-chsum-nums { font-size: 12.5px; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+}
+
+/* Phone: a long status ("Free account · Partner account") wraps instead of being cut off. */
+@media (max-width: 720px) {
+  [data-ui='chambers'] .acc-customer .acc-firms-badge,
+  [data-ui='chambers'] .acc-plan-facts .acc-firms-badge { white-space: normal; text-overflow: clip; line-height: 1.35; height: auto; }
+}
+
+/* Fix round 4 (A7): the Overview call list note as short lines instead of one sentence. */
+[data-ui='chambers'] .acc-note-line { display: block; }
+[data-ui='chambers'] .acc-note-why { font-size: 11.5px; }

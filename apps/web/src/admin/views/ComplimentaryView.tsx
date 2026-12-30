@@ -6,6 +6,8 @@ import type { AdminComplimentaryAccount, ComplimentaryGrantResponse, Complimenta
 import { Field, Modal } from '@/components/Modal';
 import { useUIStore } from '@/store/ui';
 import { adminApi } from '../api';
+import { freeAccountLabel } from '../free-account';
+import { istToday } from '../ist-today';
 import {
   fmtDay, istDay, useCompTaskDone, useComplimentary, useEndComplimentary, useGrantComplimentary, useUpdateComplimentary,
 } from '../billing-queries';
@@ -28,15 +30,29 @@ type View = 'current' | 'ending' | 'ended' | 'all';
 const errMsg = (e: unknown, fallback: string) => (e as Error)?.message || fallback;
 const credits = (n: number | null) => (n == null ? 'plan default' : n >= DEFAULT_CREDITS ? `${n.toLocaleString('en-IN')} (no real limit)` : n.toLocaleString('en-IN'));
 
-function stateBadge(a: AdminComplimentaryAccount) {
-  if (a.state === 'ended') return <Badge>Ended{a.endedAt ? ` ${fmtDay(a.endedAt)}` : a.until ? ` ${fmtDay(a.until)}` : ''}</Badge>;
-  if (a.state === 'ending_soon') return <Badge tone="amber">Ends {fmtDay(a.until!)}</Badge>;
-  return <Badge tone="sage">{a.until ? `Until ${fmtDay(a.until)}` : 'No end date'}</Badge>;
+const ONE_LINE = { whiteSpace: 'nowrap' } as const;
+
+/** The end of a free account, one line, the day only (fmtDay never shows a time). */
+export function stateBadge(a: Pick<AdminComplimentaryAccount, 'state' | 'until' | 'endedAt'>) {
+  if (a.state === 'ended') return <Badge style={ONE_LINE}>Ended{a.endedAt ? ` ${fmtDay(a.endedAt)}` : a.until ? ` ${fmtDay(a.until)}` : ''}</Badge>;
+  if (a.state === 'ending_soon') return <Badge tone="amber" style={ONE_LINE}>Ends {fmtDay(a.until!)}</Badge>;
+  return <Badge tone="sage" style={ONE_LINE}>{a.until ? `Until ${fmtDay(a.until)}` : 'No end date'}</Badge>;
 }
 
-function ago(iso: string | null): string {
+/** "Given" cell: one line (the day, by whom); the reason and who asked go in the tooltip
+ *  and, for the reason, one line under the person (admin polish 2026-12-29). */
+export function givenText(a: Pick<AdminComplimentaryAccount, 'grantedAt' | 'grantedBy' | 'note' | 'requestedBy'>): { line: string; by: string; title: string } {
+  const day = a.grantedAt ? fmtDay(a.grantedAt) : '—';
+  const by = a.grantedBy ? `by ${a.grantedBy}` : a.grantedAt ? '(server script)' : '';
+  const title = [`Given ${day}${by ? ` ${by}` : ''}`, a.note ? `Why: ${a.note}` : '', a.requestedBy ? `Asked by ${a.requestedBy}` : ''].filter(Boolean).join('\n');
+  return { line: day, by, title };
+}
+
+/** "Today" / "Yesterday" / "5 days ago" in India calendar days (a visit at 11 pm yesterday is "Yesterday", not "Today"). */
+export function ago(iso: string | null, now = new Date()): string {
   if (!iso) return 'Never';
-  const days = Math.floor((Date.now() - new Date(iso).getTime()) / 86_400_000);
+  const dayNo = (d: Date) => Math.floor(Date.parse(istToday(d)) / 86_400_000);
+  const days = dayNo(now) - dayNo(new Date(iso));
   if (days <= 0) return 'Today';
   if (days === 1) return 'Yesterday';
   return days < 60 ? `${days} days ago` : fmtDay(iso);
@@ -65,7 +81,7 @@ export function ComplimentaryView() {
     <div className="col stagger complimentary-view" style={{ gap: 24 }}>
       <header className="row" style={{ gap: 16, flexWrap: 'wrap', alignItems: 'flex-end' }}>
         <div style={{ flex: '1 1 320px' }}>
-          <div className="eyebrow" style={{ marginBottom: 8 }}>Billing</div>
+          <div className="eyebrow" style={{ marginBottom: 8 }}>Clients</div>
           <h1 className="display-md">Free accounts</h1>
           <p className="muted" style={{ fontSize: 13, marginTop: 8, maxWidth: 640, lineHeight: 1.55 }}>
             Accounts DifAi gives at no charge. Each one makes follow-up tasks for the team (a welcome call, a usage check
@@ -102,20 +118,22 @@ export function ComplimentaryView() {
       </div>
 
       {isError ? <div role="alert" className="card" style={{ padding: 16 }}>Could not load free accounts. {errMsg(error, '')}</div> : (
-        <table className="tbl">
-          <thead>
-            <tr><th>Who</th><th>Plan</th><th>Credits this month</th><th>Last active</th><th>Given</th><th>Ends</th><th>Follow-up</th><th>Actions</th></tr>
-          </thead>
-          <tbody>
-            {isLoading && <tr><td colSpan={8}><Skeleton height={48} /></td></tr>}
-            {items.map((a) => <AccountRow key={a.firmId} a={a} onEdit={(kind) => setEditing({ kind, account: a })} />)}
-            {!isLoading && items.length === 0 && (
-              <tr><td colSpan={8} className="muted" style={{ textAlign: 'center', padding: 32 }}>
-                {view === 'current' ? 'No free accounts right now. Use "Give a free account" to add one.' : 'Nothing here.'}
-              </td></tr>
-            )}
-          </tbody>
-        </table>
+        <div className="admin-tablewrap" style={{ overflowX: 'auto', maxWidth: '100%' }}>
+          <table className="tbl">
+            <thead>
+              <tr><th>Who</th><th>Plan</th><th>Credits this month</th><th>Last active</th><th>Given</th><th>Ends</th><th>Follow-up</th><th>Actions</th></tr>
+            </thead>
+            <tbody>
+              {isLoading && <tr><td colSpan={8}><Skeleton height={48} /></td></tr>}
+              {items.map((a) => <AccountRow key={a.firmId} a={a} onEdit={(kind) => setEditing({ kind, account: a })} />)}
+              {!isLoading && items.length === 0 && (
+                <tr><td colSpan={8} className="muted" style={{ textAlign: 'center', padding: 32 }}>
+                  {view === 'current' ? 'No free accounts right now. Use "Give a free account" to add one.' : 'Nothing here.'}
+                </td></tr>
+              )}
+            </tbody>
+          </table>
+        </div>
       )}
 
       {giving && <GiveModal onClose={() => setGiving(false)} />}
@@ -127,21 +145,31 @@ export function ComplimentaryView() {
 function AccountRow({ a, onEdit }: { a: AdminComplimentaryAccount; onEdit: (k: 'extend' | 'credits' | 'end') => void }) {
   const done = useCompTaskDone();
   const showToast = useUIStore((st) => st.showToast);
+  const given = givenText(a);
   const pct = a.creditsPerMonth ? Math.min(100, Math.round((a.creditsUsedThisMonth / a.creditsPerMonth) * 100)) : 0;
   return (
     <tr>
       <td>
         <Link to={`/admin/firms/${a.firmId}`} style={{ fontWeight: 600 }}>{a.ownerName ?? a.firmName}</Link>
+        {freeAccountLabel(a.note) !== 'Free account' && (
+          <Badge tone="cream" style={{ marginLeft: 6, whiteSpace: 'nowrap' }}>{freeAccountLabel(a.note)}</Badge>
+        )}
         {a.ownerName && a.firmName !== a.ownerName && <div style={{ fontSize: 12 }}>{a.firmName}</div>}
-        <div className="muted mono" style={{ fontSize: 11 }}>
+        <div className="muted" style={{ fontSize: 11 }}>
           {a.ownerEmail}
           {a.ownerPhone && <> · <a href={`https://wa.me/${a.ownerPhone.replace(/^\+/, '')}`} target="_blank" rel="noreferrer">{a.ownerPhone}</a></>}
         </div>
+        {/* A short note is already the badge ("Free account · Partner account"): say it once. */}
+        {a.note && freeAccountLabel(a.note) === 'Free account' && (
+          <div className="muted" title={a.note} style={{ fontSize: 11, maxWidth: 200, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+            Why: {a.note}
+          </div>
+        )}
         {a.leadId && <Link className="body-sm" to={`/admin/sales?lead=${a.leadId}`}>Sales lead</Link>}
       </td>
       <td style={{ fontSize: 13 }}>{a.planLabel}</td>
-      <td style={{ fontSize: 12, minWidth: 140 }}>
-        <span className="mono tabular">{a.creditsUsedThisMonth.toLocaleString('en-IN')}</span>
+      <td style={{ fontSize: 12, minWidth: 110 }}>
+        <span className="tabular">{a.creditsUsedThisMonth.toLocaleString('en-IN')}</span>
         <span className="muted"> of {credits(a.creditsPerMonth)}</span>
         {a.creditsPerMonth != null && a.creditsPerMonth < DEFAULT_CREDITS && (
           <div aria-hidden style={{ height: 4, borderRadius: 2, background: 'var(--border-subtle)', marginTop: 4 }}>
@@ -150,13 +178,12 @@ function AccountRow({ a, onEdit }: { a: AdminComplimentaryAccount; onEdit: (k: '
         )}
       </td>
       <td style={{ fontSize: 12 }}>{ago(a.lastActiveAt)}</td>
-      <td style={{ fontSize: 12, maxWidth: 260 }}>
-        {a.grantedAt ? fmtDay(a.grantedAt) : '—'}{a.grantedBy ? ` by ${a.grantedBy}` : a.grantedAt ? ' (server script)' : ''}
-        {a.note && <div className="muted" style={{ fontSize: 11 }}>{a.note}</div>}
-        {a.requestedBy && <div className="muted" style={{ fontSize: 11 }}>Asked by {a.requestedBy}</div>}
+      <td style={{ fontSize: 12 }} title={given.title}>
+        <div style={{ whiteSpace: 'nowrap' }}>{given.line}</div>
+        {given.by && <div className="muted" style={{ fontSize: 11, maxWidth: 130, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{given.by}</div>}
       </td>
       <td style={{ fontSize: 12 }}>{stateBadge(a)}</td>
-      <td style={{ fontSize: 12, minWidth: 200 }}>
+      <td style={{ fontSize: 12, minWidth: 170 }}>
         {a.openTasks.length === 0 ? <span className="muted">No open tasks</span> : (
           <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: 6 }}>
             {a.openTasks.map((t) => (

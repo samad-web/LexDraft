@@ -11,19 +11,41 @@ const SEVERITY: Record<CommandSeverity, { label: string; rank: number }> = {
   info: { label: 'Worth a look', rank: 2 },
 };
 
-/** Buckets with something in them first (act now → today → worth a look), keeping the server's order inside each. */
-export function sortBuckets(buckets: CommandBucket[]): { open: CommandBucket[]; clear: CommandBucket[] } {
+/** Buckets that are not a to-do. Free accounts are a business number (the Overview's
+ *  "Free accounts" tile and the Free accounts page), not something to act on today. */
+export const NOT_TODO = new Set(['free_accounts']);
+
+/** Short enough for a card line: "Today 4:30 pm", "Tomorrow 11:00 am", "Yesterday", "27 Dec". */
+export function fmtWhenShort(iso: string, now = new Date()): string {
+  const full = fmtWhen(iso, now);
+  if (/^(Today|Tomorrow) /.test(full) || !/\d:\d\d/.test(full)) return full;
+  if (full.startsWith('Yesterday')) return 'Yesterday';
+  return new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', timeZone: 'Asia/Kolkata' });
+}
+
+/** "Advocate · 4 Jan", or "Advocate · free until 4 Jan" when the detail leads into the day. */
+export function itemMeta(it: { detail?: string | null; at?: string | null }, now = new Date()): string {
+  const at = it.at ? fmtWhenShort(it.at, now) : null;
+  if (it.detail && at && /\buntil$/.test(it.detail)) return `${it.detail} ${at}`;
+  return [it.detail, at].filter(Boolean).join(' · ');
+}
+
+/** Buckets with something in them first (act now → today → worth a look), keeping the server's order inside each.
+ *  Buckets that are not a to-do (NOT_TODO) are left out. */
+export function sortBuckets(all: CommandBucket[]): { open: CommandBucket[]; clear: CommandBucket[] } {
+  const buckets = all.filter((b) => !NOT_TODO.has(b.key));
   const open = buckets
     .map((b, i) => ({ b, i }))
-    .filter(({ b }) => b.count > 0 && !b.unavailable)
+    .filter(({ b }) => (b.count > 0 || (b.extra?.count ?? 0) > 0) && !b.unavailable)
     .sort((x, y) => SEVERITY[x.b.severity].rank - SEVERITY[y.b.severity].rank || x.i - y.i)
     .map(({ b }) => b);
-  const clear = buckets.filter((b) => b.count === 0 || b.unavailable);
+  const clear = buckets.filter((b) => (b.count === 0 && !(b.extra?.count ?? 0)) || b.unavailable);
   return { open, clear };
 }
 
-/** "Today's to-do": counts + the top items, each a link to where it is fixed. */
-export function NeedsAttention() {
+/** "Today's to-do": counts + the top items, each a link to where it is fixed.
+ *  `compact` (the Overview): two items per card, the hint as a tooltip. */
+export function NeedsAttention({ compact = false }: { compact?: boolean } = {}) {
   const q = useCommandCenter();
   if (q.isError) return <LoadFailed what="today's to-do list" onRetry={() => void q.refetch()} />;
   if (!q.data) {
@@ -41,8 +63,8 @@ export function NeedsAttention() {
           <Icon name="check" size={18} /> Nothing needs you right now.
         </div>
       ) : (
-        <div className="acc-todo-grid">
-          {open.map((b) => <BucketCard key={b.key} b={b} />)}
+        <div className={`acc-todo-grid${compact ? ' acc-todo-grid--compact' : ''}`}>
+          {open.map((b) => <BucketCard key={b.key} b={b} compact={compact} />)}
         </div>
       )}
       {clear.length > 0 && (
@@ -59,10 +81,11 @@ export function NeedsAttention() {
   );
 }
 
-function BucketCard({ b }: { b: CommandBucket }) {
+function BucketCard({ b, compact }: { b: CommandBucket; compact: boolean }) {
   const sev = SEVERITY[b.severity];
+  const n = compact ? 2 : 3;
   return (
-    <article className={`card acc-todo acc-todo--${b.severity}`} aria-labelledby={`todo-${b.key}`}>
+    <article className={`card acc-todo acc-todo--${b.severity}`} aria-labelledby={`todo-${b.key}`} title={compact ? b.hint : undefined}>
       <div className="acc-todo-head">
         <span className={`acc-sev acc-sev--${b.severity}`}>{sev.label}</span>
         <span className="acc-todo-count" aria-hidden>{fmtNum(b.count)}</span>
@@ -70,21 +93,36 @@ function BucketCard({ b }: { b: CommandBucket }) {
       <h3 id={`todo-${b.key}`} className="acc-todo-label">
         {b.label}<span className="sr-only">: {b.count}</span>
       </h3>
-      <p className="acc-todo-hint">{b.hint}</p>
+      {!compact && <p className="acc-todo-hint">{b.hint}</p>}
       <ul className="acc-todo-items">
-        {b.items.slice(0, 3).map((it) => (
+        {b.items.slice(0, n).map((it) => (
           <li key={it.id}>
             <Link to={it.to} className="acc-todo-item no-underline">
               <span className="acc-todo-item-title">{it.title}</span>
               <span className="acc-todo-item-meta">
-                {[it.detail, it.at ? fmtWhen(it.at) : null].filter(Boolean).join(' · ')}
+                {itemMeta(it)}
               </span>
             </Link>
           </li>
         ))}
       </ul>
+      {b.extra && b.extra.count > 0 && (
+        <div className="acc-todo-extra" style={{ borderTop: '1px solid var(--border-subtle)', marginTop: 8, paddingTop: 8 }}>
+          <p className="acc-todo-hint" style={{ margin: 0 }}><strong>{fmtNum(b.extra.count)}</strong> · {b.extra.label}</p>
+          <ul className="acc-todo-items">
+            {b.extra.items.slice(0, n).map((it) => (
+              <li key={it.id}>
+                <Link to={it.to} className="acc-todo-item no-underline">
+                  <span className="acc-todo-item-title">{it.title}</span>
+                  <span className="acc-todo-item-meta">{itemMeta(it)}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
       <Link to={b.to} className="acc-todo-all no-underline">
-        {b.count > 3 ? `See all ${fmtNum(b.count)}` : 'Open'} <Icon name="arrow" size={13} />
+        {b.count > n ? `See all ${fmtNum(b.count)}` : 'Open'} <Icon name="arrow" size={13} />
       </Link>
     </article>
   );

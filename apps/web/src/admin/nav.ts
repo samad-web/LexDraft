@@ -32,7 +32,7 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
       { id: 'sales',             label: 'Pipeline',          icon: 'cases',   to: '/admin/sales' },
       { id: 'sales-tasks',       label: 'Tasks',             icon: 'tasks',   to: '/admin/sales/tasks' },
       { id: 'sales-flows',       label: 'WhatsApp flows',    icon: 'chat',    to: '/admin/sales/flows' },
-      { id: 'sales-templates',   label: 'Message templates', icon: 'mail',    to: '/admin/sales/templates' },
+      { id: 'sales-templates',   label: 'WhatsApp templates', icon: 'mail',     to: '/admin/sales/templates' },
       { id: 'sales-automations', label: 'Automations',       icon: 'sparkle', to: '/admin/sales/automations' },
       { id: 'sales-wireflow',    label: 'Wireflow',          icon: 'map',     to: '/admin/sales/wireflow' },
       { id: 'sales-team',        label: 'Sales team',        icon: 'members', to: '/admin/sales-team' },
@@ -59,7 +59,8 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
     title: 'Configuration',
     items: [
       { id: 'free-plan', label: 'Free launch', icon: 'settings',  to: '/admin/free-plan' },
-      { id: 'templates', label: 'Templates',   icon: 'documents', to: '/admin/templates' },
+      { id: 'switches',  label: 'Feature switches', icon: 'flag', to: '/admin/switches' },
+      { id: 'templates', label: 'Document templates', icon: 'documents', to: '/admin/templates' },
       { id: 'team',      label: 'Team',        icon: 'members',   to: '/admin/team' },
     ],
   },
@@ -83,7 +84,7 @@ export interface AdminPage {
  * Group and page title for the top bar. The longest matching path wins, so
  * /admin/sales/flows/:id is a flow, not a Pipeline detail.
  */
-export function adminPageFor(pathname: string): AdminPage {
+function bestNavMatch(pathname: string): { group: string; item: AdminNavItem; exact: boolean } | null {
   const path = pathname.replace(/\/+$/, '') || '/admin';
   let best: { group: string; item: AdminNavItem; exact: boolean } | null = null;
   for (const group of ADMIN_NAV_GROUPS) {
@@ -93,6 +94,19 @@ export function adminPageFor(pathname: string): AdminPage {
       if ((exact || under) && (!best || item.to.length > best.item.to.length)) best = { group: group.title, item, exact };
     }
   }
+  return best;
+}
+
+/**
+ * The one menu item to highlight for a path: the longest match, so on
+ * /admin/sales/leads only Leads lights up, not Pipeline (/admin/sales) too.
+ */
+export function activeNavId(pathname: string): string | null {
+  return bestNavMatch(pathname)?.item.id ?? null;
+}
+
+export function adminPageFor(pathname: string): AdminPage {
+  const best = bestNavMatch(pathname);
   if (!best) return { group: 'Platform admin', title: 'Admin console', detail: false };
   return best.exact
     ? { group: best.group, title: best.item.label, detail: false }

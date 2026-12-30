@@ -2,9 +2,10 @@ import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import type { AdminBusinessOverview } from '@lexdraft/types';
 import { api } from '@/lib/api';
+import { fmtAdminDay } from '../dates';
 
 const inr = (n: number) => `₹${n.toLocaleString('en-IN')}`;
-const day = (iso: string) => new Date(iso).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+const day = (iso: string) => fmtAdminDay(iso);
 
 /** Revenue by current plan, plans ending soon, sign-ups that never paid (admin-firm-360).
  *  `plansOnly`: just the plan table (the Overview lists the rest in Today's to-do). */
@@ -21,19 +22,26 @@ export function BusinessOverview({ plansOnly = false }: { plansOnly?: boolean } 
         </div>
         {data.planMix.length === 0 ? <div className="muted body-sm" style={{ marginTop: 12 }}>No active firms.</div> : (
           <table className="tbl" style={{ marginTop: 12 }}>
-            <thead><tr><th>Plan</th><th style={{ textAlign: 'right' }}>Firms</th><th style={{ textAlign: 'right' }}>Paid now</th><th style={{ textAlign: 'right' }}>MRR</th></tr></thead>
+            <thead><tr><th>Plan</th><th style={{ textAlign: 'right' }}>Firms</th><th style={{ textAlign: 'right' }}>Paying now</th><th style={{ textAlign: 'right' }}>MRR, ex-GST</th></tr></thead>
             <tbody>
               {data.planMix.map((p) => (
                 <tr key={p.plan}>
-                  <td>{p.label}</td>
-                  <td className="mono tabular" style={{ textAlign: 'right' }}>{p.firms}</td>
-                  <td className="mono tabular" style={{ textAlign: 'right' }}>{p.paidFirms}</td>
-                  <td className="mono tabular" style={{ textAlign: 'right' }}>{inr(p.mrrInr)}</td>
+                  <td>{p.label === '—' ? 'No plan picked yet' : p.label}</td>
+                  <td className="tabular" style={{ textAlign: 'right' }}>{p.firms}</td>
+                  <td className="tabular" style={{ textAlign: 'right' }}>{p.paidFirms}</td>
+                  <td className="tabular" style={{ textAlign: 'right' }}>{inr(p.mrrInr)}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         )}
+        <p className="muted body-sm" style={{ margin: '8px 0 0' }}>
+          {[
+            data.suspendedFirms == null ? 'suspended firms' : data.suspendedFirms ? `${data.suspendedFirms} suspended firm${data.suspendedFirms === 1 ? '' : 's'}` : null,
+            data.internalFirms ? `${data.internalFirms} internal / test firm${data.internalFirms === 1 ? '' : 's'}` : null,
+            data.noUserFirms ? `${data.noUserFirms} firm${data.noUserFirms === 1 ? '' : 's'} with no users` : null,
+          ].filter(Boolean).map((x, i) => (i === 0 ? `Left out: ${x}` : x)).join(' · ') || 'Nothing left out'}.
+        </p>
       </section>
   );
   if (plansOnly) return plans;

@@ -45,6 +45,9 @@ export interface CommandBucket {
   to: string;
   /** True when the data behind this bucket could not be read (e.g. table not there yet). */
   unavailable?: boolean;
+  /** A second, labelled line in the same card, NOT part of `count` (e.g. free
+   *  accounts ending in 14 days under "Plans ending in 7 days"). */
+  extra?: { label: string; count: number; items: CommandItem[]; to: string };
 }
 
 export interface CommandLeadCount {
@@ -71,8 +74,11 @@ export interface UnpaidSignup {
   daysSince: number;
   /** Sales lead for this person, when there is one. */
   leadId: string | null;
-  /** Last time a person spoke to or heard from them; null = never contacted. */
+  /** Last time a person at DifAi called or messaged them (a message from them
+   *  does not count); null = never contacted. */
   lastContactAt: string | null;
+  /** The firm's one status (lib/firm-status): never paid, trial running, trial ended or payment failed. */
+  status?: 'unpaid' | 'trial' | 'trial_ended' | 'past_due';
 }
 
 /** How fast leads get a first human call or message (automated sends do not count). */
@@ -84,8 +90,14 @@ export interface LeadResponseTime {
   uncontacted: number;
   /** Median hours from the lead coming in to the first call / message by a person; null = none contacted. */
   medianHours: number | null;
-  /** Share of leads contacted within 24 hours, 0..1. */
+  /** Share of the leads at least 24 hours old that got a first call or message
+   *  by a person within 24 hours, 0..1. */
   within24hRate: number;
+  /** Leads in the window at least 24 hours old (the base of within24hRate). Optional for older API builds. */
+  leadsOver24h?: number;
+  /** Open leads more than 24 hours old that nobody at DifAi has contacted (the
+   *  "Leads nobody has contacted" bucket rule, all open leads, not only the window). */
+  waiting?: number;
 }
 
 /** Meta (Instagram / Facebook) ad spend, typed in by hand on the Overview (platform_settings 'meta_ads_spend'). */
@@ -108,8 +120,20 @@ export interface MetaAdsSpendInput {
 export interface AdminCommandCenter {
   at: string;
   buckets: CommandBucket[];
-  /** Sign-ups of the last 90 days that never paid, newest first (up to 25). */
-  unpaidSignups: { total: number; uncontacted: number; items: UnpaidSignup[] } | null;
+  /** "Not paid yet": real firms that signed up in the last `days` days whose status is
+   *  never paid, trial running, trial ended or payment failed (newest 25 as items).
+   *  `uncontacted` uses the "Leads nobody has contacted" rule on each sign-up's lead. */
+  unpaidSignups: {
+    total: number; uncontacted: number; items: UnpaidSignup[];
+    days?: number;
+    /** The "Leads nobody has contacted" count (the Overview bucket); `uncontacted` is the part of it on this list. */
+    uncontactedLeads?: number;
+    /** Why the rest of those leads are not on this list (sign-ups only): booked a demo without signing up,
+     *  came in another way without signing up (WhatsApp, by hand…), or signed up but not "not paid yet"
+     *  (paying, older than 90 days…). Adds up to uncontactedLeads − uncontacted. */
+    uncontactedOffList?: { demoNoSignup: number; noSignup: number; signedUpNotListed: number };
+    byStatus?: { unpaid: number; trial: number; trial_ended: number; past_due: number };
+  } | null;
   responseTime: LeadResponseTime | null;
   metaAds: MetaAdsSpend | null;
   leads: {

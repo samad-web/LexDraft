@@ -38,6 +38,9 @@ export const adminApi = {
   // ---- AI token usage ---------------------------------------------------
   aiUsage: (days?: number) =>
     api.get<AdminAiUsageResponse>('/admin/ai-usage', days ? { days } : {}),
+  /** From an ISO instant to now (the page's "This month"). */
+  aiUsageFrom: (from: string) =>
+    api.get<AdminAiUsageResponse>('/admin/ai-usage', { from }),
   composeQuality: (days?: number) =>
     api.get<AdminComposeQualityResponse>('/admin/compose-quality', days ? { days } : {}),
 
@@ -47,6 +50,8 @@ export const adminApi = {
   createFirm: (input: AdminCreateFirmRequest) => api.post<AdminCreateFirmResponse>('/admin/firms', input),
   updateFirm: (id: string, patch: AdminUpdateFirmRequest) => api.patch<FirmSummary>(`/admin/firms/${id}`, patch),
   deleteFirm: (id: string) => api.delete<void>(`/admin/firms/${id}`),
+  /** Internal / test account switch: left out of every admin number. */
+  setFirmInternal: (id: string, internal: boolean) => api.patch<FirmDetail>(`/admin/firms/${id}/internal`, { internal }),
 
   // ---- plan / flags / branding -----------------------------------------
   updatePlan:     (id: string, patch: AdminUpdatePlanRequest) => api.patch<FirmPlan>(`/admin/firms/${id}/plan`, patch),

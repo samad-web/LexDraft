@@ -33,6 +33,8 @@ export interface BillingActivityQuery {
   /** Cursor: the `next` of the previous page. */
   before?: string;
   limit?: number;
+  /** 'show': internal / test accounts' rows too (hidden by default, like the counts). */
+  internal?: 'show';
 }
 
 /** One billing event, newest first. */
@@ -40,14 +42,24 @@ export interface AdminBillingActivityRow {
   id: string;
   kind: string;
   step: BillingStep;
-  /** paid | failed | review | checkout | signup | ended | free | info */
-  status: 'paid' | 'failed' | 'review' | 'checkout' | 'signup' | 'ended' | 'free' | 'info';
+  /** paid | failed | review | checkout | signup | ended | free | info, and test: a simulated
+   *  (provider 'test' or ₹0) or ₹1 test payment, never "Paid". */
+  status: 'paid' | 'failed' | 'review' | 'checkout' | 'signup' | 'ended' | 'free' | 'info' | 'test';
   label: string;
   plan: string | null;
   planLabel: string | null;
   cycle: string | null;
-  /** Amount charged, GST included (₹, 2 decimals). */
+  /** Amount as stored (₹, 2 decimals): GST included for payments, but an old
+   *  "opened the payment page" row holds the price before GST. Prefer amountInclGstInr. */
   amountInr: number | null;
+  /** One amount for every row: GST included (₹, 2 decimals). Optional for older API builds. */
+  amountInclGstInr?: number | null;
+  /** The same amount before GST (₹, 2 decimals). */
+  amountExGstInr?: number | null;
+  /** Ex-GST from the GST invoice (or the stored plan price); false = worked out at 18%. */
+  amountExGstExact?: boolean;
+  /** The DifAi admin who gave the free account or recorded the row by hand ("given by …"). */
+  byAdmin?: string | null;
   /** payment_mismatch: what should have been paid. */
   expectedInr: number | null;
   provider: string;
@@ -64,6 +76,8 @@ export interface AdminBillingActivityRow {
   invoiceMissing: boolean;
   /** The firm right now: 'Advocate · active until 3 Feb 2027', 'Free account', 'Plan ended 2 Jan'. */
   nowOn: string;
+  /** The firm is an internal / test account (left out of the counts and totals). Optional for older API builds. */
+  internal?: boolean;
 }
 
 /** Money in the filtered date range, from the GST invoices issued (the books). */
@@ -75,8 +89,20 @@ export interface BillingTotals {
   totalInr: number;
   /** Refunds are made in the Razorpay dashboard and are not recorded yet: always 0. */
   refundsInr: number;
-  /** Event counts in the range (same filters, any status). */
+  /** False while refunds are not recorded in DifAi (check Razorpay); the page must not show 0 as a fact. Optional for older API builds. */
+  refundsTracked?: boolean;
+  /** Invoices of internal / test accounts in the range, left out of the totals
+   *  above (totals + this = the GST invoice register). Optional for older API builds. */
+  leftOut?: { invoices: number; totalInr: number };
+  /** Event counts in the range (same filters, any status), real customers only:
+   *  internal / test accounts left out, and "paid" = real money (not a
+   *  simulated test payment, not ₹1 or less). */
   counts: Record<'paid' | 'failed' | 'review' | 'checkout' | 'signup' | 'ended' | 'free', number>;
+  /** Rows of internal / test accounts hidden from the list (0 when they are shown). Optional for older API builds. */
+  hiddenInternal?: number;
+  /** The "Sign-ups" chip's firms by the plan they picked (firms.selected_plan; 'none' = no plan
+   *  picked yet), same filters: the values add up to counts.signup. Optional for older API builds. */
+  signupsByPlan?: Record<string, number>;
 }
 
 export interface AdminBillingActivityPage {
@@ -104,7 +130,7 @@ export interface AdminBillingInvoiceRow {
 export interface AdminBillingInvoicePage {
   items: AdminBillingInvoiceRow[];
   next: string | null;
-  totals: Pick<BillingTotals, 'invoices' | 'collectedExGstInr' | 'gstInr' | 'totalInr' | 'refundsInr'>;
+  totals: Pick<BillingTotals, 'invoices' | 'collectedExGstInr' | 'gstInr' | 'totalInr' | 'refundsInr' | 'refundsTracked' | 'leftOut'>;
 }
 
 /** One firm's billing life, oldest first, with what comes next at the end. */
@@ -195,6 +221,8 @@ export interface AdminComplimentaryAccount {
   creditsUsedThisMonth: number;
   /** Latest users.last_seen_at in the firm. */
   lastActiveAt: string | null;
+  /** lastActiveAt is a day-only record (user_activity_days): show the day, not a time. */
+  lastActiveDayOnly?: boolean;
   grantedAt: string | null;
   grantedBy: string | null;
   note: string | null;
