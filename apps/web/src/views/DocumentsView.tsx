@@ -71,6 +71,9 @@ export function DocumentsView() {
   const navigate = useNavigate();
   const [folder, setFolder] = useState<string>('all');
   const [chip, setChip] = useState<string>('all');
+  // Once a type chip has been used in this folder the row stays, so tapping
+  // "All" never removes the button that has focus (VoiceOver/keyboard).
+  const [chipRowKept, setChipRowKept] = useState(false);
   const [query, setQuery] = useState<string>('');
   const [modalOpen, setModalOpen] = useState(false);
   const [viewing, setViewing] = useState<DocumentRecord | null>(null);
@@ -168,8 +171,11 @@ export function DocumentsView() {
     for (const c of CHIPS) map[c.id] = c.test ? inFolder.filter(c.test).length : inFolder.length;
     return map;
   }, [all, folder]);
-  const usefulChips = CHIPS.filter((c) => c.test && (chipHits[c.id] ?? 0) > 0).length;
-  const showChips = chip !== 'all' || usefulChips >= 2;
+  const usefulChips = CHIPS.filter((c) => c.test && (chipHits[c.id] ?? 0) > 0);
+  // A real choice: two kinds with documents, and at least one of them narrows
+  // the list (one "Bail affidavit" lights both chips but they show the same).
+  const narrows = usefulChips.some((c) => (chipHits[c.id] ?? 0) < (chipHits.all ?? 0));
+  const showChips = chip !== 'all' || chipRowKept || (usefulChips.length >= 2 && narrows);
 
   const filtered = useMemo(() => {
     const folderDef = FOLDERS.find((f) => f.id === folder);
@@ -223,7 +229,7 @@ export function DocumentsView() {
               <button
                 key={f.id}
                 type="button"
-                onClick={() => { setFolder(f.id); setShowBin(false); }}
+                onClick={() => { setFolder(f.id); setShowBin(false); setChipRowKept(false); }}
                 className={`fm-folder${active ? ' is-active' : ''}`}
                 aria-pressed={active}
               >
@@ -276,7 +282,7 @@ export function DocumentsView() {
                 type="button"
                 className={`chip${chip === c.id ? ' active' : ''}`}
                 aria-pressed={chip === c.id}
-                onClick={() => setChip(c.id)}
+                onClick={() => { setChip(c.id); if (c.test) setChipRowKept(true); }}
               >
                 {c.label}
               </button>

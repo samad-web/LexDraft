@@ -48,8 +48,12 @@ export function CreditMeter({ compact = false }: { compact?: boolean }) {
   }
   const usedPct = data.allowance > 0 ? Math.min(100, Math.round((data.usedThisCycle / data.allowance) * 100)) : 100;
   const label = creditMeterLabel(data, compact);
-  // Share of all this cycle's credits (plan + extra) still left.
-  const leftPct = total > 0 ? Math.max(0, Math.min(100, Math.round((data.balance / total) * 100))) : 0;
+  // Share of all this cycle's credits (plan + extra) still left. The scale
+  // is at least the balance (an older grant can outlive a 0 allowance) and
+  // never 0 (a valid progressbar range).
+  const left = Number.isFinite(data.balance) ? Math.max(0, data.balance) : 0;
+  const scale = Math.max(Number.isFinite(total) ? total : 0, left, 1);
+  const leftPct = Math.min(100, Math.round((left / scale) * 100));
   return (
     <div className={`cm-meter${compact ? ' cm-meter--compact' : ''}`}>
       <div className="cm-meter-row">
@@ -63,8 +67,8 @@ export function CreditMeter({ compact = false }: { compact?: boolean }) {
         role="progressbar"
         aria-label="AI credits left"
         aria-valuemin={0}
-        aria-valuemax={total}
-        aria-valuenow={Math.max(0, Math.min(total, data.balance))}
+        aria-valuemax={scale}
+        aria-valuenow={left}
         aria-valuetext={label}
       >
         <span className="cm-meter-fill" style={{ width: `${leftPct}%` }} />
