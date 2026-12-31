@@ -11,7 +11,7 @@ import { apiBase } from './origin';
  * Same storage keys as the SEO-page snippet (seo/track.mjs): localStorage
  * difai-vid (random visitor id), sessionStorage difai-sid (30 min idle = new
  * session). Sends nothing under Global Privacy Control / Do Not Track, on
- * /admin pages, for superadmins and act-as sessions, or in a browser where a
+ * /admin and /blogs pages, for superadmins and act-as sessions, or in a browser where a
  * superadmin has signed in (difai-track-off). Never throws, never blocks.
  */
 
@@ -101,7 +101,8 @@ function landingSource(): Record<string, string | boolean> {
   return out;
 }
 
-const isAdminPath = (path: string) => /^\/admin(\/|$)/.test(path);
+/** DifAi's own people at work: the admin panel and the blog manager app. */
+const isAdminPath = (path: string) => /^\/(admin|blogs)(\/|$)/.test(path);
 const width = () => Math.min(20000, Math.round(window.innerWidth || 0));
 
 /** The customer's session token for a beacon: null when signed out, for superadmins and act-as. */

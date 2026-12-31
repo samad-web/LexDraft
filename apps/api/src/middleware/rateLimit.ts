@@ -127,6 +127,48 @@ export const llmGenerationLimiter = rateLimit({
   },
 });
 
+// DifAi Blogs (blog-manager.md). Per IP, generous where an office shares one
+// address. Counts of what readers do: silent when hit, like the page views.
+export const guideEventLimiter = rateLimit({
+  windowMs: 5 * 60_000,
+  limit: 600,
+  standardHeaders: false,
+  legacyHeaders: false,
+  handler: (_req, res) => { res.status(204).end(); },
+});
+export const guideReadLimiter = rateLimit({
+  windowMs: 5 * 60_000,
+  limit: 600,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  message: { error: 'Too many requests. Try again in a few minutes.', code: 'too_many' },
+});
+// Comments and private responses together, on top of 5 a day per visitor id.
+export const guideFormLimiter = rateLimit({
+  windowMs: 60 * 60_000,
+  limit: 20,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  message: { error: 'Too many messages from this network. Try again later.', code: 'too_many' },
+});
+// The blog manager app: its whole API, then only the tries that failed at
+// signing in (password, code and invite link together).
+export const blogManagerLimiter = rateLimit({
+  windowMs: 15 * 60_000,
+  limit: 600,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  message: { error: 'Too many requests. Try again in a few minutes.', code: 'too_many' },
+});
+export const blogSignInLimiter = rateLimit({
+  windowMs: 15 * 60_000,
+  limit: 20,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  skipSuccessfulRequests: true,
+  message: { error: 'Too many tries. Try again in 15 minutes.', code: 'too_many' },
+});
+
 interface PerUserOptions {
   /** Window length in ms. */
   windowMs: number;

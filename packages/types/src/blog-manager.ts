@@ -88,6 +88,8 @@ export interface BlogOverview {
   waiting: { comments: number; responses: number };
   /** Over all blogs. */
   reactions: BlogReactionCount[];
+  /** The need picked and the reactions of each blog that has any, so the app never asks blog by blog. */
+  byGuide: Array<{ slug: string; needs: BlogGuideDetail['needs']; reactions: BlogReactionCount[] }>;
 }
 /** GET /api/blog-manager/guides/:slug?days=. A reader's first answer to a question counts, later ones do not. */
 export interface BlogGuideDetail {

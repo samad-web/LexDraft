@@ -63,6 +63,8 @@ describe('page views', () => {
 
   it('never on admin pages, under GPC / DNT, or in a browser marked internal', async () => {
     trackPageView('/admin/analytics');
+    trackPageView('/blogs');
+    trackPageView('/blogs/set-password');
     nav.globalPrivacyControl = true;
     trackPageView('/');
     nav.globalPrivacyControl = false;

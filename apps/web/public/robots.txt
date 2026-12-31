@@ -5,6 +5,7 @@ Allow: /
 Disallow: /app/
 Disallow: /admin
 Disallow: /sales
+Disallow: /blogs
 Disallow: /portal/
 Disallow: /api/
 Disallow: /invite/

@@ -123,6 +123,9 @@ import { useNativePush } from '@/hooks/useNativePush';
 // DifAi Sales (/sales, sales-team.md): its own sign-in and dashboard, one chunk.
 const SalesApp = lazy(() => import('@/sales/SalesApp').then((m) => ({ default: m.SalesApp })));
 import { isSalesPath, salesRedirect } from '@/sales/routing';
+// DifAi Blogs (/blogs, blog-manager.md): the blog manager app, its own accounts, one chunk.
+const BlogsApp = lazy(() => import('@/blogs/BlogsApp').then((m) => ({ default: m.BlogsApp })));
+import { isBlogsPath } from '@/blogs/routing';
 const AdminShell = lazy(() => import('@/admin/AdminShell').then((m) => ({ default: m.AdminShell })));
 const AdminLoginView = lazy(() => import('@/admin/AdminLoginView').then((m) => ({ default: m.AdminLoginView })));
 const AdminDashboardView = lazy(() => import('@/admin/views/AdminDashboardView').then((m) => ({ default: m.AdminDashboardView })));
@@ -264,6 +267,12 @@ export function App() {
   const isAdminRoute = location.pathname.startsWith('/admin');
 
   if (isPortalRoute) return <Navigate to="/" replace />;
+
+  // DifAi Blogs (blog-manager.md): above every gate, and before the sales
+  // redirect. It has its own sign-in, whoever is signed in to DifAi here.
+  if (isBlogsPath(location.pathname)) {
+    return <><Suspense fallback={pageFallback}><BlogsApp /></Suspense><Toast /></>;
+  }
 
   // DifAi Sales (sales-team.md): above the terms, AI consent and onboarding
   // gates (staff have no firm). Sales staff never leave /sales.

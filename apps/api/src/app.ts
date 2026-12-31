@@ -8,6 +8,8 @@ import { logger } from './logger';
 import { apiRouter } from './routes';
 import { uploadsRouter } from './routes/uploads.routes';
 import { trackRouter } from './routes/track.routes';
+import { guidesRouter } from './routes/guides.routes';
+import { blogManagerRouter } from './routes/blog-manager.routes';
 import { errorHandler, notFound } from './middleware/error';
 import { apiIpLimiter, perUserWriteLimit } from './middleware/rateLimit';
 import { requestId } from './middleware/requestId';
@@ -42,7 +44,8 @@ export function createApp(): express.Express {
     stream: { write: (msg) => logger.info(msg.trim()) },
     // Analytics beacons and heartbeats (admin-analytics.md): one per page view
     // and one a minute per signed-in user would bury the useful lines.
-    skip: (req) => /^\/api\/t(\/active)?\/?(\?|$)/.test(req.originalUrl ?? req.url ?? ''),
+    // Guide readers (blog-manager.md): no IP address or user agent is kept.
+    skip: (req) => /^\/api\/(t(\/active)?\/?(\?|$)|guides\/)/.test(req.originalUrl ?? req.url ?? ''),
   }));
 
   // Storage uploads: signature-checked, raw binary bodies. Mounted before the
@@ -54,6 +57,13 @@ export function createApp(): express.Express {
   // limiters (page views must not use up an office's shared request budget);
   // it has its own silent limiters and always answers 204.
   app.use('/api/t', trackRouter);
+
+  // DifAi Blogs (blog-manager.md): what readers do on the public guides, and
+  // the separate blog manager app. Here for the same reasons, and so that
+  // neither ever reaches the DifAi account routes: the manager has its own
+  // accounts and cookie, and no requireAuth runs on it.
+  app.use('/api/guides', guidesRouter);
+  app.use('/api/blog-manager', blogManagerRouter);
 
   // 16mb leaves room for base64-encoded uploads (~12mb binary) plus regular
   // JSON bodies. New clients should use the presigned-URL flow at
