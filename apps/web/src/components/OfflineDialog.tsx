@@ -25,7 +25,7 @@ export function OfflineDialog() {
       onClose={close}
       title={phoneOnline ? "Can't reach DifAi" : "You're offline"}
       description={phoneOnline
-        ? 'Check mobile data or Wi-Fi, or try again in a minute.'
+        ? 'Check your signal or wait a moment.'
         : 'Turn on mobile data or Wi-Fi to use DifAi fully.'}
       width={440}
       footer={

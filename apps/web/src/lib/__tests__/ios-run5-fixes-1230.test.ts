@@ -501,6 +501,7 @@ describe('iPhone walk 6 fixes (2026-12-30)', () => {
     expect(read('components/OfflineGate.tsx')).toMatch(/title=\{phoneOnline \? "Can't reach DifAi" : 'This needs internet'\}/);
     expect(read('components/OfflineGate.tsx')).toMatch(/This page opens by itself once DifAi is reachable\./);
     expect(off).toMatch(/\{phoneOnline \? 'OK' : 'Continue offline'\}/);
+    expect(off).toMatch(/\? 'Check your signal or wait a moment\.'/);
     expect(off).toMatch(/const phoneOnline = usePhoneOnline\(\);/);
     expect(chat).not.toMatch(/on the Overview tab/);
     expect(read('views/CaseDetailView.tsx')).toMatch(/Not connected to eCourts/);

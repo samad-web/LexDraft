@@ -23,10 +23,10 @@ describe('next date rollover', () => {
     expect(text).toMatch(/now\(\) at time zone 'Asia\/Kolkata'/);
     expect(text).toMatch(/h\.hearing_date >= today\.d/);
     expect(text).toMatch(/h\.outcome is distinct from 'adjourned'/);
-    expect(text).toMatch(/c\.next_hearing is not null\s+and c\.next_hearing < today\.d/);
+    expect(text).toMatch(/c\.deleted_at is null\s+and c\.next_hearing is not null\s+and c\.next_hearing < today\.d/);
   });
-  it('runs nightly just after midnight IST and once at boot', () => {
-    expect(src('services/jobs.service.ts')).toMatch(/jobs\.register\('cases\.nextHearing\.rollover'[\s\S]*?\{ cron: '5 0 \* \* \*', tz: 'Asia\/Kolkata' \}\);/);
+  it('runs just after midnight and at 06:05 IST, and once at boot', () => {
+    expect(src('services/jobs.service.ts')).toMatch(/jobs\.register\('cases\.nextHearing\.rollover'[\s\S]*?\{ cron: '5 0,6 \* \* \*', tz: 'Asia\/Kolkata' \}\);/);
     expect(src('index.ts')).toMatch(/rolloverPastNextHearings\(sql\)/);
   });
 });
