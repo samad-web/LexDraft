@@ -497,7 +497,7 @@ describe('iPhone walk 6 fixes (2026-12-30)', () => {
     expect(chat).toMatch(/\{canHandOff && d\.canManageMembers && \(teammates\.data\?\.length \?\? 0\) > 1 && ' To change the lead, use \u201cHand off entire case\u201d on the Co-Counsel tab\.'\}/);
     expect(bannerText('offline', false, 0, 0, true)).toBe("Can't reach DifAi. Saved cases still open. Try again in a minute.");
     expect(bannerText('offline', false)).toMatch(/Turn on mobile data/);
-    expect(read('components/OfflineGate.tsx')).toMatch(/phoneOnline \? "DifAi can't be reached right now; try again in a minute."/);
+    expect(read('components/OfflineGate.tsx')).toMatch(/phoneOnline \? "DifAi can't be reached right now; this page opens once it's back\."/);
     expect(off).toMatch(/const phoneOnline = usePhoneOnline\(\);/);
     expect(chat).not.toMatch(/on the Overview tab/);
     expect(read('views/CaseDetailView.tsx')).toMatch(/Not connected to eCourts/);

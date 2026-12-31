@@ -54,7 +54,7 @@ export function OfflineBanner() {
       }}
     >
       <Icon name={status === 'offline' ? 'globe' : 'check'} size={14} />
-      <span>{text}</span>
+      <span style={{ textAlign: 'center' }}>{text}</span>
     </div>
   );
 }
