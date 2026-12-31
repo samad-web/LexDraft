@@ -2,12 +2,19 @@
 // a yes / no path and one question about the reader's own work.
 //
 // Everything is in the HTML the server sends: without JavaScript the reader sees every option and can
-// open each answer. The script only turns that into tap-and-see. Nothing is sent or stored: the
-// answers stay on the page.
+// open each answer. The script only turns that into tap-and-see and tells the page what was chosen
+// (a 'difai:guide' event). It sends and stores nothing itself: guide-tools.mjs counts and makes the PDF.
 //
 // Every legal statement here must already be in the guide it belongs to, with its source there.
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+/** Short id of a question or option, from its own words: moving an option keeps its counts, rewording starts new ones. */
+export const idOf = (s) => {
+  let h = 0x811c9dc5;
+  for (const c of String(s)) h = Math.imul(h ^ c.codePointAt(0), 0x01000193) >>> 0;
+  return h.toString(36);
+};
 
 /** slug -> { check, path, need }. `before`: the h2 (its text) the block is placed in front of. */
 export const INTERACTIVE = {
@@ -332,15 +339,15 @@ function checkHtml(c) {
   return `<h2>${esc(c.title)}</h2><section class="ia" data-ia="check" data-done="${esc(JSON.stringify(c.done))}">
 <p>${esc(c.intro)}</p>
 ${c.questions
-  .map((q, i) => `<div class="ia-q"><p class="ia-ask" id="ia-q${i}"><span class="ia-n">${i + 1} of ${c.questions.length}</span> ${esc(q.q)}</p>
-<ul class="ia-opts" aria-labelledby="ia-q${i}">${q.options.map((o) => `<li data-t="${esc(o.t)}"${o.ok ? ' data-ok' : ''}><details><summary>${esc(o.t)}</summary><p>${esc(o.why)}</p></details></li>`).join('')}</ul></div>`)
+  .map((q, i) => `<div class="ia-q" data-id="${idOf(q.q)}" data-q="${esc(q.q)}"><p class="ia-ask" id="ia-q${i}"><span class="ia-n">${i + 1} of ${c.questions.length}</span> ${esc(q.q)}</p>
+<ul class="ia-opts" aria-labelledby="ia-q${i}">${q.options.map((o) => `<li data-id="${idOf(o.t)}" data-t="${esc(o.t)}"${o.ok ? ' data-ok' : ''}><details><summary>${esc(o.t)}</summary><p>${esc(o.why)}</p></details></li>`).join('')}</ul></div>`)
   .join('\n')}
 <p class="ia-end" role="status" hidden></p></section>`;
 }
 
 function pathHtml(p) {
   const target = (k) => (p.steps[k] ? `go to question ${Object.keys(p.steps).indexOf(k) + 1}` : `${p.ends[k].h}. ${p.ends[k].t}`);
-  return `<h2>${esc(p.title)}</h2><section class="ia" data-ia="path">
+  return `<h2>${esc(p.title)}</h2><section class="ia" data-ia="path" data-title="${esc(p.title)}">
 <p>${esc(p.intro)}</p>
 <ol class="ia-path">${Object.entries(p.steps)
     .map(([k, s]) => `<li data-k="${k}"${k === p.start ? ' data-start' : ''}><p class="ia-ask">${esc(s.q)}</p>
@@ -350,10 +357,10 @@ function pathHtml(p) {
 }
 
 function needHtml(n) {
-  return `<h2>${esc(n.q)}</h2><section class="ia" data-ia="need">
+  return `<h2>${esc(n.q)}</h2><section class="ia" data-ia="need" data-title="${esc(n.q)}">
 <p>${esc(n.intro)}</p>
 <ul class="ia-opts">${n.options
-    .map((o) => `<li><details><summary>${esc(o.t)}</summary><p>${esc(o.a)} <a href="${esc(o.href)}">${esc(o.link)}</a></p></details></li>`)
+    .map((o) => `<li data-id="${idOf(o.t)}"><details><summary>${esc(o.t)}</summary><p>${esc(o.a)} <a href="${esc(o.href)}">${esc(o.link)}</a></p></details></li>`)
     .join('')}</ul></section>`;
 }
 
@@ -377,6 +384,7 @@ export function runInteractive(w) {
   var d = w.document;
   var all = function (el, s) { return [].slice.call(el.querySelectorAll(s)); };
   var make = function (tag, cls, text) { var e = d.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+  var tell = function (detail) { try { d.dispatchEvent(new w.CustomEvent('difai:guide', { detail: detail })); } catch (e) {} };
   all(d, '[data-ia]').forEach(function (box) {
     var kind = box.getAttribute('data-ia');
     var end = box.querySelector('.ia-end');
@@ -384,7 +392,11 @@ export function runInteractive(w) {
     if (kind === 'need') {
       var items = all(box, 'details');
       items.forEach(function (x) {
-        x.addEventListener('toggle', function () { if (x.open) items.forEach(function (y) { if (y !== x) y.open = false; }); });
+        x.addEventListener('toggle', function () {
+          if (!x.open) return;
+          items.forEach(function (y) { if (y !== x) y.open = false; });
+          tell({ kind: 'need', choice: x.parentNode.getAttribute('data-id'), text: { q: box.getAttribute('data-title'), t: x.querySelector('summary').textContent, a: x.querySelector('p').firstChild.textContent.trim() } });
+        });
       });
     }
     if (kind === 'check') {
@@ -392,6 +404,7 @@ export function runInteractive(w) {
       var done = JSON.parse(box.getAttribute('data-done'));
       qs.forEach(function (q, i) {
         q.hidden = i > 0;
+        var good = q.querySelector('li[data-ok]').getAttribute('data-t');
         var lis = all(q, 'li'), said = make('p', 'ia-why'), next = make('button', 'btn ia-next', i + 1 < qs.length ? 'Next question' : 'See how you did');
         said.setAttribute('role', 'status');
         next.type = 'button';
@@ -412,6 +425,7 @@ export function runInteractive(w) {
             });
             said.textContent = why;
             next.hidden = false;
+            tell({ kind: 'check', q: q.getAttribute('data-id'), choice: li.getAttribute('data-id'), ok: ok, text: { q: q.getAttribute('data-q'), picked: li.getAttribute('data-t'), ok: ok, right: good, why: why } });
           });
         });
         next.addEventListener('click', function () {
@@ -424,6 +438,7 @@ export function runInteractive(w) {
             end.hidden = false;
             end.tabIndex = -1;
             end.focus();
+            tell({ kind: 'check_done', choice: String(right) });
           }
         });
         q.appendChild(said);
@@ -453,7 +468,11 @@ export function runInteractive(w) {
             all(s, 'button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
             again.hidden = false;
             end.hidden = !stop;
-            if (stop) { end.textContent = text; end.className = 'ia-end ia-' + stop; }
+            if (stop) {
+              end.textContent = text;
+              end.className = 'ia-end ia-' + stop;
+              tell({ kind: 'path', choice: to, text: { title: box.getAttribute('data-title'), end: text, steps: steps.filter(function (o) { return !o.hidden; }).map(function (o) { return [o.querySelector('.ia-ask').textContent, o.querySelector('[aria-pressed=true]').textContent]; }) } });
+            }
             else steps.forEach(function (o) { if (o.getAttribute('data-k') === to) o.hidden = false; });
           });
         });

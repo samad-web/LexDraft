@@ -3,6 +3,7 @@
 // on them. Plain functions, no dependencies, so `vite build` stays unchanged.
 
 import { OFFER } from './pages.mjs';
+import { TOOLS_CSS, TOOLS_TOP, toolsHtml, toolsSnippet } from './guide-tools.mjs';
 import { INTERACTIVE, INTERACTIVE_CSS, INTERACTIVE_SNIPPET, withInteractive } from './interactive.mjs';
 import { CAME_FROM_SNIPPET } from './came-from.mjs';
 import { TRACK_SNIPPET } from './track.mjs';
@@ -187,7 +188,10 @@ footer{border-top:1px solid var(--line);margin-top:64px;padding:32px 0;font-size
 footer ul{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:8px 20px}
 `.trim();
 
-function layout({ page, body, canonical, robots = 'index, follow, max-image-preview:large', schema, nav }) {
+/** The guides have a PDF download and comments (guide-tools.mjs). */
+const hasTools = (page) => page.kind === 'guide';
+
+function layout({ page, body, pdfSrc = '/assets/guide-pdf.js', canonical, robots = 'index, follow, max-image-preview:large', schema, nav }) {
   const ogTitle = page.ogTitle ?? page.title;
   return `<!doctype html>
 <html lang="en-IN">
@@ -214,7 +218,7 @@ ${canonical ? `<meta property="og:url" content="${canonical}" />` : ''}
 <meta name="twitter:description" content="${esc(page.description)}" />
 <meta name="twitter:image" content="${ORIGIN}/og-image.png" />
 ${schema ? `<script type="application/ld+json">${JSON.stringify(schema).replace(/</g, '\\u003c')}</script>` : ''}
-<style>${CSS}${INTERACTIVE[page.slug] ? INTERACTIVE_CSS : ''}</style>
+<style>${CSS}${INTERACTIVE[page.slug] ? INTERACTIVE_CSS : ''}${hasTools(page) ? TOOLS_CSS : ''}</style>
 <script>${THEME_HEAD_SNIPPET}</script>
 <script>${CAME_FROM_SNIPPET}</script>
 <script>${TRACK_SNIPPET}</script>
@@ -231,7 +235,8 @@ ${THEME_BUTTON}<a class="btn" href="${SIGNUP}">Get started</a>
 ${body}
 </main>
 <footer><div class="wrap" data-nosnippet>${page.footer}</div></footer>
-${INTERACTIVE[page.slug] ? `<script>${INTERACTIVE_SNIPPET}</script>
+${hasTools(page) ? `<script>${toolsSnippet(pdfSrc)}</script>
+` : ''}${INTERACTIVE[page.slug] ? `<script>${INTERACTIVE_SNIPPET}</script>
 ` : ''}</body>
 </html>
 `;
@@ -427,7 +432,8 @@ function relatedHtml(page, others) {
 const parentOf = (page, published) =>
   published.find((p) => p.kind === 'library' && p.lists === page.kind && (!p.listAct || p.listAct === page.act) && p.slug !== page.slug);
 
-export function renderPage(page, published) {
+/** `pdfSrc`: address of the built PDF maker (prerender.mjs finds it). */
+export function renderPage(page, published, { pdfSrc } = {}) {
   const others = published.filter((p) => p.slug !== page.slug);
   const parent = parentOf(page, published);
   const faq = page.faq?.length
@@ -457,9 +463,11 @@ export function renderPage(page, published) {
 <p class="crumbs"><a href="/">${BRAND}</a> › ${parent ? `<a href="/${parent.slug}">${esc(parent.crumb)}</a> › ` : ''}${esc(page.crumb)}</p>
 <h1>${esc(page.h1)}</h1>
 <p class="answer">${esc(page.answer)}</p>
+${hasTools(page) ? TOOLS_TOP : ''}
 ${whyLast ? '' : whyHtml()}
 ${content}
 ${checked}
+${hasTools(page) ? toolsHtml(page.slug, !!INTERACTIVE[page.slug]) : ''}
 ${whyLast ? whyHtml() : ''}
 </article>
 <aside class="rail" aria-label="On this page"><div data-nosnippet>
@@ -474,6 +482,7 @@ ${relatedHtml(page, others)}`;
   return layout({
     page: { ...page, footer: footerHtml(published) },
     body,
+    pdfSrc,
     canonical: urlOf(page),
     ...(page.noindex ? { robots: 'noindex, follow' } : {}),
     schema: schemaFor(page, parent, libraryItems(page, published)),
