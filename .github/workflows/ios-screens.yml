@@ -24,13 +24,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - device: small
-            passes: pre-dark full-light full-dark
-          - device: pro
-            passes: pre-dark full-light full-dark full-light-xxl lock-dark
-          - device: promax
-            passes: pre-dark full-light full-dark
+        # ipad = the iPhone-only app on an iPad (compatibility mode), as App
+        # Review may test it. A branch named screens/ios-ipad* runs only that.
+        device: ${{ fromJSON(startsWith(github.ref, 'refs/heads/screens/ios-ipad') && '["ipad"]' || '["small","pro","promax","ipad"]') }}
     runs-on: macos-15-intel
     timeout-minutes: 120
     env:
@@ -101,7 +97,7 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/shots"
           xcrun simctl list devices | grep "$UDID" > "$RUNNER_TEMP/shots/device.txt" || true
-          python3 .github/ios-screens/drive.py "$UDID" "$RUNNER_TEMP/shots" ${{ matrix.device }} ${{ endsWith(github.ref, '-light') && 'full-light' || matrix.passes }}
+          python3 .github/ios-screens/drive.py "$UDID" "$RUNNER_TEMP/shots" ${{ matrix.device }} ${{ endsWith(github.ref, '-light') && 'full-light' || (matrix.device == 'pro' && 'pre-dark full-light full-dark full-light-xxl lock-dark' || 'pre-dark full-light full-dark') }}
           find "$RUNNER_TEMP/shots" -name '*.png' | wc -l
 
       # The repo is public, so its downloads are too: upload only an encrypted

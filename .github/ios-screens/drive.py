@@ -72,6 +72,48 @@ def find_frames(node, label, acc):
             find_frames(v, label, acc)
 
 
+_app_frame = {}
+
+
+def app_frame():
+    """On an iPad the iPhone-only app runs in a scaled iPhone window (compatibility
+    mode), so web coordinates must be mapped into that window. Returns the app's
+    window frame in simulator points from AXe (cached), or None on iPhones."""
+    if DEVICE != "ipad" or not AXE:
+        return None
+    if "f" in _app_frame:
+        return _app_frame["f"]
+    rc, out = run([AXE, "describe-ui", "--udid", UDID], timeout=60)
+    frame = None
+    starts = [i for i in (out.find("["), out.find("{")) if i >= 0]
+    if rc == 0 and starts:
+        try:
+            tree = json.loads(out[min(starts):])
+            root = tree[0] if isinstance(tree, list) and tree else tree
+            fr = root.get("frame") or root.get("AXFrame") if isinstance(root, dict) else None
+            if isinstance(fr, dict) and "width" in fr:
+                frame = (float(fr["x"]), float(fr["y"]), float(fr["width"]), float(fr["height"]))
+            elif isinstance(fr, str):
+                v = [float(x) for x in re.findall(r"-?\d+(?:\.\d+)?", fr)]
+                frame = tuple(v) if len(v) == 4 else None
+        except Exception:  # noqa: BLE001
+            frame = None
+    log_line(f"QA-LOG NOTE ipad app window frame={frame}", "drive")
+    if frame:
+        _app_frame["f"] = frame
+    return frame
+
+
+def to_screen(x, y, q):
+    """Web/iPhone-window points -> simulator screen points (identity on iPhones)."""
+    f = app_frame()
+    sw = float(q.get("sw", 0) or 0)
+    if not f or not sw:
+        return x, y
+    k = f[2] / sw
+    return f[0] + x * k, f[1] + y * k
+
+
 def screen_point(q):
     """CSS px in the web view -> simulator points (the web view is full screen with viewport-fit=cover)."""
     cx, cy = float(q["cx"]), float(q["cy"])
@@ -80,7 +122,7 @@ def screen_point(q):
     if sh and ih and abs(sh - ih) > 2:
         bottom = 34.0 if sh >= 800 else 0.0
         off = max(0.0, sh - ih - bottom)
-    return cx, cy + off
+    return to_screen(cx, cy + off, q)
 
 
 def native(q):
@@ -132,11 +174,20 @@ def native(q):
             if rc == 0:
                 return {"ok": True, "how": f"axe tap --label {lab!r}"}
         sw, sh = float(q.get("sw", 390)), float(q.get("sh", 844))
-        x, y = round(sw / 2 - 70), round(sh / 2 + 80)
+        x, y = to_screen(sw / 2 - 70, sh / 2 + 80, q)
+        x, y = round(x), round(y)
         rc, out = run([AXE, "tap", "-x", str(x), "-y", str(y), "--udid", UDID])
         return {"ok": rc == 0, "how": f"axe tap at the alert's left button ({x},{y})", "err": "" if rc == 0 else out.strip()[-200:]}
     if what == "swipeback":
         sw, sh = float(q.get("sw", 390)), float(q.get("sh", 844))
+        f = app_frame()
+        if f:
+            # iPad compatibility window: swipe inside it, from its left edge.
+            x0, y0 = to_screen(2, sh / 2, q)
+            x1, _ = to_screen(sw * 0.85, sh / 2, q)
+            rc, out = run([AXE, "swipe", "--start-x", str(round(x0)), "--start-y", str(round(y0)), "--end-x", str(round(x1)),
+                           "--end-y", str(round(y0)), "--duration", "0.35", "--udid", UDID])
+            return {"ok": rc == 0, "how": "axe swipe inside the iPad compatibility window", "err": "" if rc == 0 else out.strip()[-200:]}
         if AXE and q.get("mode") == "slow":
             rc, out = run([AXE, "swipe", "--start-x", "0", "--start-y", str(round(sh * 0.45)), "--end-x", str(round(sw * 0.7)),
                            "--end-y", str(round(sh * 0.45)), "--duration", "0.9", "--udid", UDID])

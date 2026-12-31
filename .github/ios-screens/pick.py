@@ -1,6 +1,6 @@
 """Print the UDID of an iPhone simulator of the asked class (created if needed).
 
-Usage: xcrun simctl list -j | pick.py <small|pro|promax>
+Usage: xcrun simctl list -j | pick.py <small|pro|promax|ipad>
 small = the smallest supported iPhone (SE 3rd gen, else 16e, else a mini);
 pro = newest 'iPhone NN Pro'; promax = newest 'iPhone NN Pro Max'.
 """
@@ -13,6 +13,19 @@ runtimes.sort(key=lambda r: [int(x) for x in re.findall(r"\d+", r.get("version",
 
 
 def want(name):
+    if kind == "ipad":
+        # The iPhone-only app in iPad compatibility mode, as App Review often
+        # opens it: prefer the newest 13-inch iPad Pro, then any iPad Pro/Air.
+        m = re.fullmatch(r"iPad Pro 13-inch \(M(\d+)\)", name)
+        if m:
+            return 3000 + int(m.group(1))
+        m = re.fullmatch(r"iPad Pro \(12\.9-inch\) \((\d+)\w+ generation\)", name)
+        if m:
+            return 2000 + int(m.group(1))
+        m = re.fullmatch(r"iPad Air 13-inch \(M(\d+)\)", name)
+        if m:
+            return 1000 + int(m.group(1))
+        return 1 if name.startswith("iPad") else None
     if kind == "small":
         prefs = ["iPhone SE (3rd generation)", "iPhone 16e", "iPhone 13 mini", "iPhone 12 mini", "iPhone SE (2nd generation)"]
         return (len(prefs) - prefs.index(name)) * 1000 if name in prefs else None
@@ -50,6 +63,6 @@ if cand and (best is None or cand[-1][0] > best[0][0]):
                 best = ((cand[-1][0], 0), p.stdout.strip(), name, r["identifier"])
                 break
 if not best:
-    sys.exit(f"no {kind} iPhone simulator")
+    sys.exit(f"no {kind} simulator")
 print(f"{best[2]} on {best[3]}", file=sys.stderr)
 print(best[1])
