@@ -12,7 +12,7 @@ const fmt = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(1).repla
  * The meter line, adding up on its face (iPhone check 2026-12-30: "190 credits
  * left · 10 of 150 used this month" hid the 50 Brief Pack credits):
  *   no extra credits  "140 credits left · 10 of 150 used this month · resets 1 Jan"
- *   with extra        "190 credits left (140 of this month's 150 + 50 extra) · resets 1 Jan"
+ *   with extra        "190 credits left (140 left of 150 this month + 50 extra) · resets 1 Jan"
  *   compact           "190 credits left · 10 used this month"
  */
 export function creditMeterLabel(
@@ -26,7 +26,8 @@ export function creditMeterLabel(
   const reset = d.resetsAt ? `\u00a0· resets ${shortDate(d.resetsAt).replace(/ /g, '\u00a0')}` : '';
   if (d.topup > 0) {
     const monthLeft = Math.max(0, d.allowance - d.usedThisCycle);
-    return `${left} (${fmt(monthLeft)} of this month’s ${fmt(d.allowance)} + ${fmt(d.topup)} extra)${reset}`;
+    // "138½ of 150 this month": "138½ of this month's 150 + 50 extra" read as 138½ of 200 (walk 14).
+    return `${left} (${fmt(monthLeft)} left of ${fmt(d.allowance)} this month + ${fmt(d.topup)} extra)${reset}`;
   }
   return `${left} · ${fmt(d.usedThisCycle)} of ${fmt(d.allowance)} used this month${reset}`;
 }

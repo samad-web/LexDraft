@@ -228,10 +228,9 @@ function EmptyState({ onCreate, disabled }: { onCreate: () => void; disabled: bo
       <div className="tr-empty__icon"><Icon name="shield" /></div>
       <h2 className="tr-empty__title">No title reports yet</h2>
       <p className="tr-empty__body">
-        Title Investigation Reports (TIR) certify marketability of title to immovable property:
-        the deliverable banks and NBFCs need before disbursing a loan. Start one to record the
-        chain of title, encumbrances, and statutory approvals; the AI flags defects and synthesises
-        the marketability opinion.
+        A Title Investigation Report (TIR) confirms a property's title is clear: the report banks
+        and NBFCs ask for before a loan. Start one to record the chain of title, encumbrances and
+        approvals; the AI flags defects and drafts the opinion.
       </p>
       <button type="button" className="btn btn-primary" onClick={onCreate} disabled={disabled}>
         <Icon name="plus" /> New title report

@@ -314,7 +314,7 @@ export function CaseDetailView() {
                 )}
               </>
             ) : (
-              <span className="adv-pill">Not linked to eCourts</span>
+              <span className="adv-pill">Not connected to eCourts</span>
             )}
           </div>
         </div>

@@ -8,7 +8,11 @@ const src = readFileSync(resolve(__dirname, '../NewCaseModal.tsx'), 'utf8');
 
 describe('New case CNR box', () => {
   it('shows the CNR format as its placeholder, not a TEMP- number', () => {
-    expect(src).toMatch(/export const CNR_EXAMPLE = 'e\.g\. ABCD010012342026';/);
+    const cnr = readFileSync(resolve(__dirname, '../../lib/cnr.ts'), 'utf8');
+    expect(cnr).toMatch(/export const CNR_EXAMPLE = 'e\.g\. ABCD010012342026';/);
+    expect(src).toMatch(/import \{ CNR_EXAMPLE \} from '@\/lib\/cnr';/);
+    // The eCourts link box uses the same example (walk 15).
+    expect(readFileSync(resolve(__dirname, '../ecourts/EcourtsLinkCard.tsx'), 'utf8')).toMatch(/placeholder=\{CNR_EXAMPLE\}/);
     expect(src).toMatch(/placeholder=\{CNR_EXAMPLE\}/);
     expect(src).not.toMatch(/placeholder=\{placeholderCnr\(\)\}/);
   });

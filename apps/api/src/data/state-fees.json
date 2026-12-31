@@ -167,7 +167,7 @@
         "saleDeed": {
           "percentage": 7,
           "minimum": 0,
-          "notes": "Plus 4% registration fee - total ~11%. Among the highest in India."
+          "notes": "Plus 4% registration fee — about 11% in total. Among the highest in India."
         },
         "lease": {
           "percentage": 1,
@@ -685,7 +685,7 @@
         "saleDeed": {
           "percentage": 4,
           "minimum": 0,
-          "notes": "Plus 0.5% reg fee and 1.5% transfer duty in municipalities - total ~6%."
+          "notes": "Plus 0.5% reg fee and 1.5% transfer duty in municipalities — about 6% in total."
         },
         "lease": {
           "percentage": 0.4,
@@ -907,7 +907,7 @@
         "saleDeed": {
           "percentage": 6,
           "minimum": 0,
-          "notes": "Bihar Stamp (Amendment) rules. Plus 2% registration fee - total ~8%."
+          "notes": "Bihar Stamp (Amendment) rules. Plus 2% registration fee — about 8% in total."
         },
         "lease": {
           "percentage": 1,
@@ -1277,7 +1277,7 @@
         "saleDeed": {
           "percentage": 4,
           "minimum": 0,
-          "notes": "Plus 3% registration fee - total ~7%."
+          "notes": "Plus 3% registration fee — about 7% in total."
         },
         "lease": {
           "percentage": 0.5,
@@ -2609,7 +2609,7 @@
         "saleDeed": {
           "percentage": 7,
           "minimum": 0,
-          "notes": "Plus 4% registration fee - total ~11%, mirroring Tamil Nadu's combined burden."
+          "notes": "Plus 4% registration fee — about 11% in total, mirroring Tamil Nadu's combined burden."
         },
         "lease": {
           "percentage": 1,

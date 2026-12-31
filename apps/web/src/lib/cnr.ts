@@ -13,3 +13,6 @@ export function isPlaceholderCnr(cnr: string | null | undefined): boolean {
 export function shownCnr(cnr: string | null | undefined): string {
   return isPlaceholderCnr(cnr) ? '' : (cnr ?? '').trim();
 }
+
+/** One example CNR wherever a CNR is typed (walk 15 saw two different ones). */
+export const CNR_EXAMPLE = 'e.g. ABCD010012342026';
