@@ -225,11 +225,13 @@ export function useWaitingNote() {
  *  Firm admins only (the server checks admin.users too); online only. */
 export function useLeftBehindNotes(enabled: boolean) {
   const savedOnly = useNotesOffline();
+  // A new token (two-step code entered) reads the list again.
+  const tokenTail = useAuthStore((s) => s.token?.slice(-16) ?? '');
   return useQuery({
-    queryKey: ['notes-left-behind'],
-    // locked: two-step login not done; the list stays empty (no dialog).
+    queryKey: ['notes-left-behind', tokenTail],
+    // locked: two-step login not done; the list stays empty (no dialog) and
+    // the page offers to do it.
     queryFn: () => api.get<{ items: CaseNote[]; locked?: string }>('/case-notes/left-behind'),
-    select: (r) => r.items,
     enabled: enabled && !savedOnly,
     staleTime: 30_000,
     retry: false,

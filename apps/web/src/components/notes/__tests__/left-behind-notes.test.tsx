@@ -13,9 +13,9 @@ import { LeftBehindNotes } from '../LeftBehindNotes';
 // Owner 2026-12-30: notes on no case left by a former member stay with the
 // firm; firm admins see them on the Notes page and add them to a case.
 
-function render(items: CaseNote[], enabled = true): string {
+function render(items: CaseNote[], enabled = true, locked?: string): string {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity } } });
-  qc.setQueryData(['notes-left-behind'], { items });
+  qc.setQueryData(['notes-left-behind', ''], { items, ...(locked ? { locked } : {}) });
   return renderToStaticMarkup(createElement(QueryClientProvider, { client: qc }, createElement(LeftBehindNotes, { enabled })));
 }
 
@@ -33,6 +33,14 @@ describe('LeftBehindNotes', () => {
     expect(html).toContain('Priya Raman');
     expect(html).toContain('Add to a case');
     expect(html).toContain('Witness list &lt;pending&gt;'); // text, never markup
+  });
+
+  it('two-step login not done: one line and a button to do it, no notes', () => {
+    const setup = render([], true, 'mfa_setup_required');
+    expect(setup).toContain('shown to firm admins after two-step login');
+    expect(setup).toContain('Set up two-step login');
+    expect(render([], true, 'mfa_verification_required')).toContain('Enter the code');
+    expect(render([], false, 'mfa_setup_required')).toBe('');
   });
 
   it('shows nothing when there are none, or for someone who is not a firm admin', () => {

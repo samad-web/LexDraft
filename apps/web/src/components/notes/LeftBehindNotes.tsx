@@ -18,8 +18,21 @@ function errText(err: unknown): string {
 export function LeftBehindNotes({ enabled }: { enabled: boolean }) {
   const list = useLeftBehindNotes(enabled);
   const offline = useNotesOffline();
-  const notes = list.data ?? [];
-  if (!enabled || notes.length === 0) return null;
+  const setMfaGate = useUIStore((s) => s.setMfaGate);
+  const notes = list.data?.items ?? [];
+  const locked = list.data?.locked;
+  if (!enabled) return null;
+  if (locked && !offline) {
+    return (
+      <section aria-label="Notes left by former members" className="row" style={{ gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+        <p className="body-sm muted" style={{ margin: 0 }}>Notes left by former members are shown to firm admins after two-step login.</p>
+        <button type="button" className="btn btn-sm" onClick={() => setMfaGate(locked === 'mfa_setup_required' ? 'setup' : 'verify')}>
+          {locked === 'mfa_setup_required' ? 'Set up two-step login' : 'Enter the code'}
+        </button>
+      </section>
+    );
+  }
+  if (notes.length === 0) return null;
   return (
     <section aria-label="Notes left by former members" className="col" style={{ gap: 10 }}>
       <div className="col" style={{ gap: 4 }}>

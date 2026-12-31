@@ -954,16 +954,22 @@ export const adminService = {
         }
         if (!soleMember) await assertNotLastFirmAdmin({ userId: id }, tx);
         await assertSuperadminRemovable(tx, id, actor.id);
-        // my-notes: notes on no case go with a sole member (the firm goes too);
-        // only that firm's: notes left in an earlier firm stay there.
-        // In a firm with others they stay with the firm (owner 2026-12-30),
-        // so, like notes on a case, they keep the account: suspend or
-        // deactivate it instead, and firm admins can add them to a case.
-        if (soleMember) {
-          noteFiles = (await tx<Array<{ storage_key: string | null }>>`delete from case_notes where author_user_id = ${id}::uuid and case_id is null and firm_id = ${u.firm_id}::uuid returning storage_key`).map((r) => r.storage_key);
-        }
+        // my-notes: this person's notes on no case go with them only from a
+        // firm nobody else is in (their own firm as sole member, or an
+        // earlier firm now empty). In a firm with others they stay with the
+        // firm (owner 2026-12-30), so, like notes on a case, they keep the
+        // account: suspend or deactivate it instead, and firm admins can add
+        // them to a case.
+        noteFiles = (await tx<Array<{ storage_key: string | null }>>`
+          delete from case_notes n
+          where n.author_user_id = ${id}::uuid and n.case_id is null
+            and not exists (select 1 from users o where o.firm_id = n.firm_id and o.id <> ${id}::uuid)
+          returning n.storage_key`).map((r) => r.storage_key);
         await tx`delete from users where id = ${id}::uuid`;
         if (soleMember) {
+          // The firm's other note files (former members', notes on cases)
+          // go with it; the rows go by the firm's cascade.
+          for (const r of await tx<Array<{ storage_key: string }>>`select storage_key from case_notes where firm_id = ${u.firm_id}::uuid and storage_key is not null`) noteFiles.push(r.storage_key);
           await tx`delete from firms where id = ${u.firm_id}::uuid`;
           deletedFirmId = u.firm_id;
         }

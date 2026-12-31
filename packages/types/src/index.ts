@@ -1687,7 +1687,7 @@ export type AuditAction =
   | 'lead.create'      | 'lead.update'      | 'lead.delete' | 'lead.stage.update' | 'lead.retain'
   | 'hearing.create'   | 'hearing.update'   | 'hearing.delete'
   | 'document.create'  | 'document.update'  | 'document.delete' | 'document.restore' | 'document.purge'
-  | 'matter.notes.create' | 'matter.notes.update' | 'matter.notes.delete' | 'matter.notes.assign_left_behind'
+  | 'matter.notes.create' | 'matter.notes.update' | 'matter.notes.delete' | 'matter.notes.assign_left_behind' | 'matter.notes.view_left_behind'
   // Matter Intelligence (migration 0041). `ingest` covers both upload and
   // pull-from-existing-documents; the targetType + payload distinguish.
   | 'matter.intelligence.ingest'

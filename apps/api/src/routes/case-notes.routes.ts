@@ -7,6 +7,7 @@ import { caseHiddenFromViewer } from '../services/documents.service';
 import { storage } from '../services/storage.service';
 import { validate, uuidParam } from '../middleware/validate';
 import { withAudit } from '../middleware/audit';
+import { auditService } from '../services/audit.service';
 import { requireFeature, userCan } from '../services/permissions.service';
 import { adminMfaRefusal } from '../services/mfa-policy.service';
 import { SUPPORTED_NOTE_MIME_TYPES } from '../lib/text-extraction';
@@ -146,6 +147,19 @@ caseNotesRouter.get(
         return;
       }
       const items = await caseNotesService.leftBehind({ firmId, viewerUserId: req.user.id });
+      // These notes were private: who was shown them is kept (which notes,
+      // not the text). Only when there were any, so a plain visit to Notes
+      // writes nothing.
+      if (items.length) {
+        void auditService.write({
+          actorUserId: req.user.actAs?.adminId ?? req.user.id,
+          actorEmail: req.user.actAs?.adminEmail ?? req.user.email,
+          action: 'matter.notes.view_left_behind',
+          targetType: 'case_note',
+          targetId: null,
+          payload: { count: items.length, noteIds: items.map((n) => n.id) },
+        }).catch(() => undefined);
+      }
       res.json({ items });
     } catch (err) {
       next(err);

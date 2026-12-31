@@ -356,6 +356,46 @@ describe('my notes: left-behind review fixes', () => {
   });
 });
 
+describe('my notes: left-behind review round 2', () => {
+  const sqlNow = () => getIntegrationSql();
+
+  it('loose notes in an earlier firm nobody is in any more go with the account; the delete goes ahead', async () => {
+    const { adminService } = await import('../admin.service');
+    const { seedFirm, seedUser } = await import('../../__tests__/integration-fixtures');
+    const first = await seedFirm(`Empty ${Date.now()}`, 'Solo');
+    const u = await seedUser(first.id, { role: 'Firm Admin', systemRole: 'Firm Admin', name: 'Mover' });
+    const old = await asUser(u.id, () => caseNotesService.createTyped({ body: 'in the empty firm' }, ctx(first.id, u)));
+    const f = await seedAccessFirm('joined');
+    await sqlNow()`update users set firm_id = ${f.firm.id}::uuid where id = ${u.id}::uuid`;
+    await adminService.deleteUser(u.id, { id: f.admin.id, email: f.admin.email });
+    expect((await sqlNow()`select 1 from users where id = ${u.id}::uuid`).length).toBe(0);
+    expect((await sqlNow()`select 1 from case_notes where id = ${old!.id}::uuid`).length).toBe(0);
+  });
+
+  it('a firm admin being shown these notes is in the audit log (which notes, not the text); an empty list writes nothing', async () => {
+    const { startApp } = await import('../../__tests__/access-harness');
+    const { caseNotesRouter } = await import('../../routes/case-notes.routes');
+    const f = await seedAccessFirm('viewaudit');
+    const app = await startApp([['/case-notes', caseNotesRouter]]);
+    const rows = () => sqlNow()<Array<{ payload: unknown }>>`select payload from audit_log where action = 'matter.notes.view_left_behind' and actor_user_id = ${f.admin.id}::uuid`;
+    try {
+      expect((await app.call(f.admin, 'GET', '/case-notes/left-behind')).json.items).toEqual([]);
+      await new Promise((r) => setTimeout(r, 300));
+      expect(await rows()).toHaveLength(0);
+      const note = await asUser(f.advA.id, () => caseNotesService.createTyped({ body: 'secret words here' }, ctx(f.firm.id, f.advA)));
+      await sqlNow()`update users set status = 'deactivated' where id = ${f.advA.id}::uuid`;
+      expect((await app.call(f.admin, 'GET', '/case-notes/left-behind')).json.items).toHaveLength(1);
+      let got: Array<{ payload: unknown }> = [];
+      for (let i = 0; i < 20 && got.length === 0; i++) { got = await rows(); if (!got.length) await new Promise((r) => setTimeout(r, 100)); }
+      expect(got).toHaveLength(1);
+      expect(JSON.stringify(got[0]!.payload)).toContain(note!.id);
+      expect(JSON.stringify(got[0]!.payload)).not.toContain('secret words here');
+    } finally {
+      await app.close();
+    }
+  });
+});
+
 describe('my notes: one file, one note (0174)', () => {
   it('the database refuses a second note with the same file', async () => {
     const f = await seedAccessFirm('uniq');

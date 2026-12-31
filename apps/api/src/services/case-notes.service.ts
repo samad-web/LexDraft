@@ -444,21 +444,31 @@ export const caseNotesService = {
     const sql = db();
     if (!sql) throw new Error('case-notes service requires DATABASE_URL');
     if (!(await caseBelongsToFirm(caseId, ctx.firmId, ctx.viewerUserId))) return undefined;
-    const rows = await sql<Array<{ id: string }>>`
-      update case_notes n set
-        case_id    = ${caseId}::uuid,
-        visibility = 'shared'::case_note_visibility
-      from users u
-      where n.id::text = ${noteId}
-        and n.firm_id = ${ctx.firmId}::uuid
-        and n.case_id is null
-        and u.id = n.author_user_id
-        and (u.status = 'deactivated' or u.firm_id is distinct from n.firm_id)
-        -- A person who asked for their account to be erased (DPDP) has not
-        -- handed their notes to the firm: they stay private and are erased.
-        and u.scheduled_purge_at is null and u.deleted_at is null
-      returning n.id
-    `;
+    const rows = await sql.begin(async (tx) => {
+      // The author's row is locked for the check, so an erasure request or a
+      // return to the firm at the same moment is seen, not raced.
+      const [author] = await tx<Array<{ id: string }>>`
+        select u.id from case_notes n join users u on u.id = n.author_user_id
+        where n.id::text = ${noteId} and n.firm_id = ${ctx.firmId}::uuid
+        for share of u
+      `;
+      if (!author) return [] as Array<{ id: string }>;
+      return tx<Array<{ id: string }>>`
+        update case_notes n set
+          case_id    = ${caseId}::uuid,
+          visibility = 'shared'::case_note_visibility
+        from users u
+        where n.id::text = ${noteId}
+          and n.firm_id = ${ctx.firmId}::uuid
+          and n.case_id is null
+          and u.id = n.author_user_id
+          and (u.status = 'deactivated' or u.firm_id is distinct from n.firm_id)
+          -- A person who asked for their account to be erased (DPDP) has not
+          -- handed their notes to the firm: they stay private and are erased.
+          and u.scheduled_purge_at is null and u.deleted_at is null
+        returning n.id
+      `;
+    });
     return rows[0] ? this.get(rows[0].id, ctx) : undefined;
   },
 

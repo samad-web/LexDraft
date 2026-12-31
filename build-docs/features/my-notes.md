@@ -91,11 +91,21 @@ migration 0171 applied 19:07 UTC; security fixes and the share-link fix 19:19 UT
   on that case will see it. It cannot be taken off again (only the author
   could). No Add button with no signal.
 - The list is fetched in the background, so an admin whose two-step login is
-  not done gets an empty list (`locked`), not the two-step dialog. Adding a
-  note still asks for two-step login.
-- The audit row names the case only, not the note text.
-- Deleting a firm's last member removes only that firm's loose notes; notes
-  they left in an earlier firm stay there (the delete is refused).
+  not done gets an empty list (`locked`), not the two-step dialog; the page
+  shows one line with a button to set it up or enter the code. Adding a note
+  still asks for two-step login.
+- Audit: `matter.notes.view_left_behind` (which notes were shown, only when
+  there were any) and `matter.notes.assign_left_behind` (the case). Never
+  the note text.
+- Deleting an account removes the person's loose notes only from firms
+  nobody else is in (their own as sole member, or an earlier firm now
+  empty). Loose notes in a firm with others stay, so the delete is refused.
+  Deleting a firm with its last member also removes the firm's other note
+  files from storage.
+- Known, not changed: a note a firm admin added to a case keeps its author;
+  if that person later asks for erasure, the purge of all users due that day
+  fails on the author key (one statement for everyone). Fix with a per-user
+  purge (separate item).
 
 ## One file, one note (0174)
 
