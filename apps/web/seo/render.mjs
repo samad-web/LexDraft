@@ -6,6 +6,7 @@ import { OFFER } from './pages.mjs';
 import { INTERACTIVE, INTERACTIVE_CSS, INTERACTIVE_SNIPPET, withInteractive } from './interactive.mjs';
 import { CAME_FROM_SNIPPET } from './came-from.mjs';
 import { TRACK_SNIPPET } from './track.mjs';
+import { THEME_BUTTON, THEME_BUTTON_SNIPPET, THEME_CSS, THEME_HEAD_SNIPPET } from './page-theme.mjs';
 import { claritySnippet } from './clarity.mjs';
 
 export const ORIGIN = 'https://difai.in';
@@ -133,8 +134,7 @@ export function schemaFor(page, parent, items = []) {
 }
 
 const CSS = `
-:root{--ink:#0a0a0a;--paper:#fafafa;--muted:#555;--line:#ddd}
-@media (prefers-color-scheme:dark){:root{--ink:#fafafa;--paper:#0a0a0a;--muted:#aaa;--line:#333}}
+${THEME_CSS}
 *{box-sizing:border-box}
 body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.65 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
 a{color:inherit}
@@ -182,7 +182,7 @@ summary{cursor:pointer;font-weight:600}
 pre.format{white-space:pre-wrap;font:15px/1.6 Georgia,'Times New Roman',serif;border:1px solid var(--line);border-radius:8px;padding:20px;overflow-x:auto}
 @media (max-width:640px){body{font-size:16px}.wrap{padding:0 16px}h2{font-size:23px}.answer{font-size:18px}
 .why{padding:16px}.cta{padding:18px}pre.format{font-size:14px;padding:14px}
-header .wrap{gap:10px;padding-top:10px}nav.top{order:3;width:100%;margin:0;flex-wrap:nowrap;overflow-x:auto;gap:18px;padding-bottom:10px;white-space:nowrap}header .btn{margin-left:auto;padding:8px 14px}}
+header .wrap{gap:10px;padding-top:10px}nav.top{order:3;width:100%;margin:0;flex-wrap:nowrap;overflow-x:auto;gap:18px;padding-bottom:10px;white-space:nowrap}header .theme-btn{margin-left:auto}header .theme-btn[hidden]+.btn{margin-left:auto}header .btn{padding:8px 14px}}
 footer{border-top:1px solid var(--line);margin-top:64px;padding:32px 0;font-size:14px;color:var(--muted)}
 footer ul{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:8px 20px}
 `.trim();
@@ -201,7 +201,7 @@ ${canonical ? `<link rel="canonical" href="${canonical}" />` : ''}
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
 <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-<meta name="theme-color" content="#0a0a0a" />
+<meta name="theme-color" content="#fafafa" />
 <meta property="og:type" content="${isArticle(page) ? 'article' : 'website'}" />
 <meta property="og:site_name" content="${BRAND}" />
 <meta property="og:locale" content="en_IN" />
@@ -215,6 +215,7 @@ ${canonical ? `<meta property="og:url" content="${canonical}" />` : ''}
 <meta name="twitter:image" content="${ORIGIN}/og-image.png" />
 ${schema ? `<script type="application/ld+json">${JSON.stringify(schema).replace(/</g, '\\u003c')}</script>` : ''}
 <style>${CSS}${INTERACTIVE[page.slug] ? INTERACTIVE_CSS : ''}</style>
+<script>${THEME_HEAD_SNIPPET}</script>
 <script>${CAME_FROM_SNIPPET}</script>
 <script>${TRACK_SNIPPET}</script>
 <script>${claritySnippet(false)}</script>
@@ -223,8 +224,9 @@ ${schema ? `<script type="application/ld+json">${JSON.stringify(schema).replace(
 <header><div class="wrap" data-nosnippet>
 <a class="brand" href="/">${LOGO_SVG}</a>
 <nav class="top" aria-label="Main">${nav}</nav>
-<a class="btn" href="${SIGNUP}">Get started</a>
+${THEME_BUTTON}<a class="btn" href="${SIGNUP}">Get started</a>
 </div></header>
+<script>${THEME_BUTTON_SNIPPET}</script>
 <main class="wrap">
 ${body}
 </main>
