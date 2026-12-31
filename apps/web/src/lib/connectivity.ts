@@ -1,6 +1,7 @@
 // court-mode-connectivity: in court the signal is gone or lags (bars showing,
 // nothing loading). DifAi decides by itself that it is offline, and switches
 // back only when the signal is steady, so the screen doesn't flip back and forth.
+import { useSyncExternalStore } from 'react';
 import { create } from 'zustand';
 import { onlineManager } from '@tanstack/react-query';
 import { apiBase } from './origin';
@@ -92,6 +93,22 @@ export function probe(): Promise<void> {
 
 /** An API call failed with no response, or a read is still waiting after 5 s. */
 export function noteNetworkTrouble(): void { void probe(); }
+
+/** Whether the phone itself reports a network (navigator.onLine), live. When
+ *  it does and DifAi still doesn't answer, the server is the problem: say
+ *  "Can't reach DifAi", not "turn on mobile data" (walk 15). */
+function subscribePhoneOnline(cb: () => void): () => void {
+  window.addEventListener('online', cb);
+  window.addEventListener('offline', cb);
+  return () => { window.removeEventListener('online', cb); window.removeEventListener('offline', cb); };
+}
+export function usePhoneOnline(): boolean {
+  return useSyncExternalStore(
+    subscribePhoneOnline,
+    () => navigator.onLine !== false,
+    () => true,
+  );
+}
 
 let started = false;
 

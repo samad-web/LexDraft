@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { EmptyState } from '@lexdraft/ui';
-import { isOffline, useNet } from '@/lib/connectivity';
+import { isOffline, useNet, usePhoneOnline } from '@/lib/connectivity';
 import { worksOffline } from '@/lib/court/board';
 
 /** Decide for the page being OPENED, never for one already open: losing the
@@ -17,6 +17,7 @@ export function OfflineGate({ children }: { children: ReactNode }) {
   const navigate = useNavigate();
   const [gate, setGate] = useState(() => gateFor(pathname, isOffline()));
   const online = useNet((s) => s.status === 'online');
+  const phoneOnline = usePhoneOnline();
   // Signal back: open the page by itself instead of leaving "This needs
   // internet" under the "Back online" bar (walk 8).
   useEffect(() => { if (online && gate === 'needs-internet') setGate('show'); }, [online, gate]);
@@ -27,8 +28,8 @@ export function OfflineGate({ children }: { children: ReactNode }) {
     <div style={{ marginTop: 24 }}>
       <EmptyState
         icon="globe"
-        title="This needs internet"
-        description="Turn on mobile data or Wi-Fi. Saved cases in Court Mode, bare acts and calculators work without it."
+        title={phoneOnline ? "Can't reach DifAi" : 'This needs internet'}
+        description={`${phoneOnline ? 'Check your signal or wait a moment. This page opens by itself once DifAi is reachable.' : 'Turn on mobile data or Wi-Fi.'} Saved cases in Court Mode, bare acts and calculators work without it.`}
         action={
           // No "Try again": the page opens by itself once the signal is back.
           <div className="row" style={{ gap: 8, justifyContent: 'center' }}>

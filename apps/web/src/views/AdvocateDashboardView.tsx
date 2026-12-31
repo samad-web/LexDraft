@@ -1,4 +1,5 @@
 import { useMemo, useState, type ReactNode } from 'react';
+import { readableDates } from '@/lib/time-ago';
 import { Link, useNavigate } from 'react-router-dom';
 import { ErrorState, Icon, Skeleton, type IconName } from '@lexdraft/ui';
 import type { AttentionGroup, DayHearing } from '@lexdraft/types';
@@ -243,7 +244,7 @@ function NeedsAttention({ groups }: { groups: AttentionGroup[] }) {
       return [{ id: g.key, label: `${g.count} ${meta.source.toLowerCase()} ${g.count === 1 ? 'item' : 'items'}`, status: 'Open to review', to: g.to, tint, pill: meta.pill, icon: meta.icon }];
     }
     const items: AttnRow[] = g.items.map((it) => ({
-      id: `${g.key}.${it.id}`, label: it.label, status: `${meta.source}${it.detail ? ` · ${it.detail}` : ''}`, to: it.to, tint, pill: meta.pill,
+      id: `${g.key}.${it.id}`, label: it.label, status: `${meta.source}${it.detail ? ` · ${readableDates(it.detail)}` : ''}`, to: it.to, tint, pill: meta.pill,
     }));
     if (g.count > g.items.length) {
       items.push({ id: `${g.key}.more`, label: `+${g.count - g.items.length} more`, status: meta.source, to: g.to, tint, pill: meta.pill, icon: meta.icon });

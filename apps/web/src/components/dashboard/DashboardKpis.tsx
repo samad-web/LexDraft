@@ -1,4 +1,5 @@
 import { useMemo, useState, type ReactNode } from 'react';
+import { readableDates } from '@/lib/time-ago';
 import { analyticsLabel } from '@/components/shell/nav-config';
 import { useAuthStore } from '@/store/auth';
 import { Link } from 'react-router-dom';
@@ -61,7 +62,7 @@ const plural = (n: number, one: string, many = `${one}s`) => (n === 1 ? one : ma
 function firstRow(g: AttentionGroup | undefined, empty: string, prefix = ''): ReactNode {
   const it = g?.items[0];
   if (!it) return empty;
-  return <>{prefix}<strong>{it.label}</strong>{it.detail ? ` · ${it.detail}` : ''}</>;
+  return <>{prefix}<strong>{it.label}</strong>{it.detail ? ` · ${readableDates(it.detail)}` : ''}</>;
 }
 
 const always = () => true;

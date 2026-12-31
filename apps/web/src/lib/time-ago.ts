@@ -38,3 +38,13 @@ export function compactAgo(label: string): string {
   if (m[2] === 'mo') return n === 1 ? 'a month ago' : `${n} months ago`;
   return n === 1 ? 'a year ago' : `${n} years ago`;
 }
+
+/** Server notes that carry a raw "2026-12-30" read "30 Dec 2026" (walk 16:
+ *  Home's Needs attention said "was due 2026-12-30"). Other text is kept. */
+export function readableDates(text: string): string {
+  return text.replace(/\b(\d{4})-(\d{2})-(\d{2})\b/g, (whole, y: string, m: string, d: string) => {
+    const mi = Number(m) - 1;
+    const di = Number(d);
+    return mi >= 0 && mi < 12 && di >= 1 && di <= 31 ? `${di} ${MONTHS[mi]} ${y}` : whole;
+  });
+}

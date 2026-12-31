@@ -1,14 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
 import { Icon } from '@lexdraft/ui';
-import { useNet } from '@/lib/connectivity';
+import { useNet, usePhoneOnline } from '@/lib/connectivity';
 import { useOutbox } from '@/lib/court/outbox';
 
 export const BACK_ONLINE_MS = 4_000;
 
 /** Text for the thin bar at the top (court-mode-connectivity). */
-export function bannerText(status: 'online' | 'offline', justBack: boolean, waiting = 0, sent = 0): string | null {
+export function bannerText(status: 'online' | 'offline', justBack: boolean, waiting = 0, sent = 0, phoneOnline = false): string | null {
   const w = waiting ? ` ${waiting} change${waiting === 1 ? '' : 's'} waiting to send.` : '';
-  if (status === 'offline') return `Offline. Saved cases still open.${w} Turn on mobile data to use everything.`;
+  if (status === 'offline' && phoneOnline) return `Can't reach DifAi. Saved cases still open.${w} Check your signal or wait a moment.`;
+  if (status === 'offline') return `Offline. Saved cases still open.${w} Turn on mobile data or Wi-Fi to use everything.`;
   if (justBack) return sent ? `Back online · ${sent} change${sent === 1 ? '' : 's'} sent ✓` : 'Back online';
   return null;
 }
@@ -17,6 +18,7 @@ export function bannerText(status: 'online' | 'offline', justBack: boolean, wait
  *  a few seconds when the connection is steady again. */
 export function OfflineBanner() {
   const status = useNet((s) => s.status);
+  const phoneOnline = usePhoneOnline();
   const waiting = useOutbox((s) => s.pending);
   const sent = useOutbox((s) => s.lastSent);
   const [justBack, setJustBack] = useState(false);
@@ -31,7 +33,7 @@ export function OfflineBanner() {
     return () => clearTimeout(t);
   }, [status]);
 
-  const text = bannerText(status, justBack, waiting, sent);
+  const text = bannerText(status, justBack, waiting, sent, phoneOnline);
   if (!text) return null;
 
   return (
@@ -52,7 +54,7 @@ export function OfflineBanner() {
       }}
     >
       <Icon name={status === 'offline' ? 'globe' : 'check'} size={14} />
-      <span>{text}</span>
+      <span style={{ textAlign: 'center' }}>{text}</span>
     </div>
   );
 }

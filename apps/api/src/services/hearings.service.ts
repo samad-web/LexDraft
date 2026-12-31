@@ -123,6 +123,35 @@ export async function syncCaseNextHearing(sql: ISql<{}>, caseId: string): Promis
   `;
 }
 
+/**
+ * Day rollover: a case whose next date has passed but which already has a
+ * later hearing on record moves on to that hearing. Without this the case
+ * kept showing yesterday's date (Cases "Date passed", Home "No next date")
+ * while its Hearings tab and the Cause List showed the next one (walk 16).
+ * Cases with no later hearing keep their passed date, so they still ask the
+ * advocate to post the next date. "Today" is India's date, not the server's.
+ * Idempotent; returns how many cases moved.
+ */
+export async function rolloverPastNextHearings(sql: ISql<{}>): Promise<number> {
+  const rows = await sql<{ id: string }[]>`
+    with today as (select (now() at time zone 'Asia/Kolkata')::date as d),
+    nxt as (
+      select h.case_id, min(h.hearing_date) as d
+        from hearings h, today
+       where h.hearing_date >= today.d
+         and h.outcome is distinct from 'adjourned'
+       group by h.case_id
+    )
+    update cases c set next_hearing = nxt.d
+      from nxt, today
+     where c.id = nxt.case_id
+       and c.next_hearing is not null
+       and c.next_hearing < today.d
+    returning c.id
+  `;
+  return rows.length;
+}
+
 type Tx = TransactionSql<{}>;
 
 /**

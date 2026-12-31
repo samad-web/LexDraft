@@ -131,7 +131,7 @@ export function MatterDiscussionPanel({ caseId }: { caseId: string }) {
         {/* The hand-off lives on the Co-Counsel tab, and only for people who
             may hand off (it said "Overview tab", walk 15). */}
         <p className="fm-footnote" style={{ margin: 0 }}>
-          Collaborators added here are assigned to the matter.{canHandOff && ' To change the lead, use “Hand off entire case” on the Co-Counsel tab.'}
+          Collaborators added here are assigned to the matter.{canHandOff && d.canManageMembers && (teammates.data?.length ?? 0) > 1 && ' To change the lead, use “Hand off entire case” on the Co-Counsel tab.'}
         </p>
       </aside>
     </div>

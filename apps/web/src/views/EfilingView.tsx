@@ -258,7 +258,7 @@ export function EfilingView() {
         <PortalLoginPanel onConnected={() => setEnded(false)} />
         <div className="row" style={{ gap: 8, alignItems: 'center', justifyContent: 'flex-start', flexWrap: 'wrap' }}>
           <span className="body-sm muted">No eFiling login handy? You can still prepare filings and sign in later.</span>
-          <button type="button" className="btn btn-ghost btn-sm" onClick={() => setOffline(true)}>Prepare without signing in</button>
+          <button type="button" className="btn btn-sm" onClick={() => setOffline(true)}>Prepare without signing in</button>
         </div>
       </div>
     );
