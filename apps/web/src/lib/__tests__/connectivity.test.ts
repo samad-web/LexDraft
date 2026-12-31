@@ -120,7 +120,7 @@ describe('court-mode-connectivity: health check', () => {
 
 describe('court-mode-connectivity: offline bar', () => {
   it('says what still works offline, and "Back online" on return', () => {
-    expect(bannerText('offline', false)).toMatch(/Saved cases still open/);
+    expect(bannerText('offline', false)).toMatch(/Saved cases open in Court Mode/);
     expect(bannerText('online', true)).toBe('Back online');
     expect(bannerText('online', false)).toBeNull();
   });

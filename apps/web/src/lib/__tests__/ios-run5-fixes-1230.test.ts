@@ -120,7 +120,7 @@ describe('iPhone walk 6 fixes (2026-12-30)', () => {
     expect(m.indexOf('if (!isIOSUI() && root.contains(document.activeElement)) return;')).toBeGreaterThan(-1);
     expect(m.indexOf('if (!isIOSUI() && root.contains(document.activeElement)) return;')).toBeLessThan(m.indexOf('const first = isIOSUI() ? null'));
     expect(m).toMatch(/if \(e\.shiftKey && \(active === first \|\| active === root\)\) \{/);
-    expect(read('components/NewLimitationModal.tsx')).toMatch(/autoFocus=\{!editing && !isIOSUI\(\)\}/);
+    expect(read('components/NewLimitationModal.tsx')).toMatch(/autoFocus=\{!editing && !forCase && !isIOSUI\(\)\}/);
     expect(read('components/RequestCoverageModal.tsx')).toMatch(/autoFocus=\{!defaults\?\.caseLabel && !isIOSUI\(\)\}/);
   });
   it('the Members menu entry needs admin.users, like the page', () => {
@@ -496,8 +496,8 @@ describe('iPhone walk 6 fixes (2026-12-30)', () => {
     expect(off).not.toMatch(/payments/);
     const chat = read('components/team-chat/MatterDiscussionPanel.tsx');
     expect(chat).toMatch(/\{canHandOff && d\.canManageMembers && \(teammates\.data\?\.length \?\? 0\) > 1 && ' To change the lead, use \u201cHand off entire case\u201d on the Co-Counsel tab\.'\}/);
-    expect(bannerText('offline', false, 0, 0, true)).toBe("Can't reach DifAi. Saved cases still open. Check your signal or wait a moment.");
-    expect(bannerText('offline', false, 2, 0, true)).toMatch(/^Can't reach DifAi\. Saved cases still open\. .*2.* Check your signal or wait a moment\.$/);
+    expect(bannerText('offline', false, 0, 0, true)).toBe("Can't reach DifAi. Saved cases open in Court Mode. Check your signal or wait a moment.");
+    expect(bannerText('offline', false, 2, 0, true)).toMatch(/^Can't reach DifAi\. Saved cases open in Court Mode\. .*2.* Check your signal or wait a moment\.$/);
     expect(bannerText('offline', false)).toMatch(/Turn on mobile data or Wi-Fi to use everything\./);
     expect(read('components/OfflineGate.tsx')).toMatch(/title=\{phoneOnline \? "Can't reach DifAi" : 'This needs internet'\}/);
     expect(read('components/OfflineGate.tsx')).toMatch(/This page opens by itself once DifAi is reachable\./);
@@ -510,8 +510,8 @@ describe('iPhone walk 6 fixes (2026-12-30)', () => {
   });
   it('walk 16: readable dates in Needs attention, plain Applications empty state, no payments in the welcome note', () => {
     const dec31 = new Date(2026, 11, 31, 12);
-    expect(readableDates('ABC v. XYZ · was due 2026-12-30', dec31)).toBe('ABC v. XYZ · was due 30 Dec');
-    expect(readableDates('Vakalat · due 2027-01-08', dec31)).toBe('Vakalat · due 8 Jan 2027');
+    expect(readableDates('ABC v. XYZ · was due 2026-12-30', dec31)).toBe('ABC v. XYZ · was due 30\u00a0Dec');
+    expect(readableDates('Vakalat · due 2027-01-08', dec31)).toBe('Vakalat · due 8\u00a0Jan 2027');
     expect(readableDates('Case 2026-13-40 stays', dec31)).toBe('Case 2026-13-40 stays');
     expect(readableDates('No date here')).toBe('No date here');
     expect(read('views/AdvocateDashboardView.tsx')).toMatch(/readableDates\(it\.detail\)/);
@@ -532,9 +532,21 @@ describe('iPhone walk 6 fixes (2026-12-30)', () => {
     expect(taskOverdue('2026-12-30', true, '2026-12-31')).toBe(false);
     expect(taskOverdue('', false, '2026-12-31')).toBe(false);
     expect(taskOverdue(null, false, '2026-12-31')).toBe(false);
-    expect(read('components/efiling/FilingsList.tsx')).toMatch(/You get an update after each check, and a notification when the court registers it\./);
+    expect(read('components/efiling/FilingsList.tsx')).toMatch(/You get an update after each check, and a notification once it is registered\./);
     expect(read('views/MockArgumentsView.tsx')).toMatch(/Start a practice session against opposing counsel\./);
     expect(read('views/ResearchView.tsx')).toMatch(/Applies to your next search/);
     expect(read('components/NewCaseModal.tsx')).not.toMatch(/hint="Optional:|'Optional: with/);
+  });
+  it('walk 18: offline lists never claim zero, one result, lock title font', () => {
+    const lim = read('views/LimitationView.tsx');
+    expect(lim).toMatch(/const unreached = offline && data === undefined;/);
+    expect(lim).toMatch(/const isError = loadError \|\| unreached;/);
+    expect(lim).toMatch(/\{isLoading \|\| isError \? '–' : k\.value\}/);
+    const fm = read('views/FormatsView.tsx');
+    expect(fm).toMatch(/library\.isSuccess && forms\.length > 0 \?/);
+    expect(fm).toMatch(/savedOnly\(\) \? 'Formats are saved on this phone while you are online\./);
+    expect(read('components/shell/CmdK.tsx')).toMatch(/\{filtered\.length === 1 \? 'result' : 'results'\}/);
+    expect(read('styles/ios-screens.css')).toMatch(/html\.ios-app \.app-lock-title \{ font-family: inherit;/);
+    expect(bannerText('offline', false)).toMatch(/^Offline\. Saved cases open in Court Mode\./);
   });
 });

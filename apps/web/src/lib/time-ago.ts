@@ -48,6 +48,7 @@ export function readableDates(text: string, now: Date = new Date()): string {
     const mi = Number(m) - 1;
     const di = Number(d);
     if (!(mi >= 0 && mi < 12 && di >= 1 && di <= 31)) return whole;
-    return Number(y) === now.getFullYear() ? `${di} ${MONTHS[mi]}` : `${di} ${MONTHS[mi]} ${y}`;
+    // A no-break space keeps "30 Dec" on one line when the note wraps (walk 18).
+    return Number(y) === now.getFullYear() ? `${di}\u00a0${MONTHS[mi]}` : `${di}\u00a0${MONTHS[mi]} ${y}`;
   });
 }

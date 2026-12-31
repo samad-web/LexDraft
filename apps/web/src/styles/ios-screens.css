@@ -1217,3 +1217,8 @@ html.ios-app[data-ui='chambers'][data-theme='dark'] .cm-avatar { background: var
 /* Walk 17: on an SE the Needs attention line cut off the due date; up to two
    lines there. */
 html.ios-app #attention .adv-row-sub { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+
+/* Walk 18: the lock screen title used the web serif; iOS titles use the
+   system font. Unlock is a full-width pill like other main buttons. */
+html.ios-app .app-lock-title { font-family: inherit; font-size: 28px; font-weight: 700; letter-spacing: -0.01em; }
+html.ios-app .app-lock .btn-primary { width: min(100%, 320px); border-radius: 999px; }

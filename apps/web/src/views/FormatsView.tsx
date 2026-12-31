@@ -82,7 +82,7 @@ export function FormatsView() {
       <PageHeader
         title="Formats"
         description="Court forms from the LAWE library, in DifAi's court layout. View any form here, or download it blank as PDF or Word."
-        meta={library.isSuccess ? (q ? `${shown} of ${forms.length} formats` : `${forms.length} formats`) : undefined}
+        meta={library.isSuccess && forms.length > 0 ? (q ? `${shown} of ${forms.length} formats` : `${forms.length} formats`) : undefined}
       />
 
       <div className="row" style={{ gap: 8, margin: '0 0 16px', alignItems: 'center' }}>
@@ -99,7 +99,7 @@ export function FormatsView() {
 
       {library.isLoading && <Skeleton height={240} />}
       {library.isError && <ErrorState icon="documents" title="Could not load the formats" onRetry={() => { void library.refetch(); }} />}
-      {library.isSuccess && forms.length === 0 && <p className="body-sm muted">The formats are not available right now. Try again later.</p>}
+      {library.isSuccess && forms.length === 0 && <p className="body-sm muted">{savedOnly() ? 'Formats are saved on this phone while you are online. None are saved yet; open this page once you have a connection.' : 'The formats are not available right now. Try again later.'}</p>}
       {library.isSuccess && forms.length > 0 && shown === 0 && <p className="body-sm muted">No format matches “{query}”.</p>}
 
       <div className="col" style={{ gap: 20 }}>

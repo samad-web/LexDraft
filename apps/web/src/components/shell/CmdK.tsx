@@ -421,7 +421,7 @@ export function CmdK() {
           <span className="cmdk-keyhint"><kbd className="kbd">↑</kbd> <kbd className="kbd">↓</kbd> navigate</span>
           <span className="cmdk-keyhint"><kbd className="kbd">Enter</kbd> select</span>
           <span style={{ flex: 1 }} />
-          <span>{filtered.length} results</span>
+          <span>{filtered.length} {filtered.length === 1 ? 'result' : 'results'}</span>
         </div>
       </div>
     </>

@@ -9,8 +9,8 @@ export const BACK_ONLINE_MS = 4_000;
 /** Text for the thin bar at the top (court-mode-connectivity). */
 export function bannerText(status: 'online' | 'offline', justBack: boolean, waiting = 0, sent = 0, phoneOnline = false): string | null {
   const w = waiting ? ` ${waiting} change${waiting === 1 ? '' : 's'} waiting to send.` : '';
-  if (status === 'offline' && phoneOnline) return `Can't reach DifAi. Saved cases still open.${w} Check your signal or wait a moment.`;
-  if (status === 'offline') return `Offline. Saved cases still open.${w} Turn on mobile data or Wi-Fi to use everything.`;
+  if (status === 'offline' && phoneOnline) return `Can't reach DifAi. Saved cases open in Court Mode.${w} Check your signal or wait a moment.`;
+  if (status === 'offline') return `Offline. Saved cases open in Court Mode.${w} Turn on mobile data or Wi-Fi to use everything.`;
   if (justBack) return sent ? `Back online · ${sent} change${sent === 1 ? '' : 's'} sent ✓` : 'Back online';
   return null;
 }

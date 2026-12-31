@@ -69,10 +69,14 @@ export function LimitationView() {
       }),
     });
   };
-  const { data: rows = [], isLoading: loading, isError } = useLimitations();
+  const { data, isLoading: loading, isError: loadError } = useLimitations();
+  const rows = data ?? [];
   // court-mode-calculators: offline, the calculator below works; the saved list needs internet.
   const offline = useNet((st) => st.status === 'offline');
   const isLoading = loading && !offline;
+  // Offline with nothing loaded yet: never "0 deadlines / No deadlines yet" (walk 18).
+  const unreached = offline && data === undefined;
+  const isError = loadError || unreached;
 
   const sorted = useMemo<LimitationRow[]>(() => {
     return [...rows].sort((a, b) => a.daysRemaining - b.daysRemaining);
@@ -161,7 +165,7 @@ export function LimitationView() {
             onClick={() => setFilter(filter === k.id ? 'all' : k.id)}
           >
             <span className="ct-kpi-label">{k.label}</span>
-            <span className="ct-kpi-value">{isLoading ? '–' : k.value}</span>
+            <span className="ct-kpi-value">{isLoading || isError ? '–' : k.value}</span>
             <span className="ct-kpi-note">{k.note}</span>
           </button>
         ))}
@@ -220,7 +224,7 @@ export function LimitationView() {
             <ErrorState
               variant="inline"
               title="Couldn't load limitations"
-              description="Check your connection and try again."
+              description={unreached ? 'Your deadlines need a connection. The calculator below works without one.' : 'Check your connection and try again.'}
             />
           </div>
         )}
