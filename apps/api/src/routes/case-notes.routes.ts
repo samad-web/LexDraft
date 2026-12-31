@@ -8,6 +8,7 @@ import { storage } from '../services/storage.service';
 import { validate, uuidParam } from '../middleware/validate';
 import { withAudit } from '../middleware/audit';
 import { auditService } from '../services/audit.service';
+import { logger } from '../logger';
 import { requireFeature, userCan } from '../services/permissions.service';
 import { adminMfaRefusal } from '../services/mfa-policy.service';
 import { SUPPORTED_NOTE_MIME_TYPES } from '../lib/text-extraction';
@@ -158,7 +159,7 @@ caseNotesRouter.get(
           targetType: 'case_note',
           targetId: null,
           payload: { count: items.length, noteIds: items.map((n) => n.id) },
-        }).catch(() => undefined);
+        }).catch((err) => logger.warn({ err, action: 'matter.notes.view_left_behind' }, 'audit write failed'));
       }
       res.json({ items });
     } catch (err) {

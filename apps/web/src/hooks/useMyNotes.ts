@@ -233,7 +233,10 @@ export function useLeftBehindNotes(enabled: boolean) {
     // the page offers to do it.
     queryFn: () => api.get<{ items: CaseNote[]; locked?: string }>('/case-notes/left-behind'),
     enabled: enabled && !savedOnly,
-    staleTime: 30_000,
+    // Each read with notes is written to the audit log: read on opening
+    // the page (or a new token), not on every return to the tab.
+    staleTime: 5 * 60_000,
+    refetchOnWindowFocus: false,
     retry: false,
   });
 }
