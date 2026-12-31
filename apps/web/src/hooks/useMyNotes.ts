@@ -220,3 +220,28 @@ export function useWaitingNote() {
     },
   };
 }
+
+/** Owner 2026-12-30: notes on no case left by members who have left the firm.
+ *  Firm admins only (the server checks admin.users too); online only. */
+export function useLeftBehindNotes(enabled: boolean) {
+  const savedOnly = useNotesOffline();
+  return useQuery({
+    queryKey: ['notes-left-behind'],
+    queryFn: () => api.get<{ items: CaseNote[] }>('/case-notes/left-behind'),
+    select: (r) => r.items,
+    enabled: enabled && !savedOnly,
+    staleTime: 30_000,
+  });
+}
+
+/** A firm admin adds a left-behind note to a case (it becomes shared there). */
+export function useAssignLeftBehind() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, caseId }: { id: string; caseId: string }) => api.post<CaseNote>(`/case-notes/${id}/assign`, { caseId }),
+    onSuccess: (note) => {
+      void qc.invalidateQueries({ queryKey: ['notes-left-behind'] });
+      if (note.caseId) void qc.invalidateQueries({ queryKey: ['case-notes', note.caseId] });
+    },
+  });
+}

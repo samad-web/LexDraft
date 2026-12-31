@@ -11,6 +11,8 @@ import { DictateButton } from '@/components/DictateButton';
 import { HandwritingPad } from '@/components/HandwritingPad';
 import { useConfirm } from '@/components/ConfirmDialog';
 import { CasePicker, type PickedCase } from '@/components/notes/CasePicker';
+import { LeftBehindNotes } from '@/components/notes/LeftBehindNotes';
+import { useCan } from '@/hooks/useFirmAdmin';
 import {
   useCreateMyNote, useDeleteMyNote, useMyNotes, useNotesOffline, useSaveNotePages, useUpdateMyNote, useWaitingNote, type ListedNote,
 } from '@/hooks/useMyNotes';
@@ -54,6 +56,7 @@ export function NotesView() {
   const [filter, setFilter] = useState<MyNotesFilter>('all');
   const [q, setQ] = useState('');
   const { notes, loading, fromDevice, savedAt, error, settling } = useMyNotes(filter, q);
+  const isFirmAdmin = useCan('admin.users');
   const selectedId = params.get('note');
   const writing = params.get('new') === '1';
   const selected = useMemo(() => notes.find((n) => n.id === selectedId) ?? null, [notes, selectedId]);
@@ -138,6 +141,8 @@ export function NotesView() {
           <div className="notes-panel"><p className="body-sm muted" style={{ margin: 0 }}>This note is not in your list.</p><button type="button" className="btn" onClick={() => select(null)}>Close</button></div>
         )}
       </div>
+
+      <LeftBehindNotes enabled={isFirmAdmin} />
     </div>
   );
 }

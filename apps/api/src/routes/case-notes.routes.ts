@@ -65,6 +65,10 @@ const UpdateInput = z.object({
   caseId:     z.string().uuid().nullable().optional(),
 });
 
+const AssignInput = z.object({
+  caseId: z.string().uuid(),
+});
+
 export const caseNotesRouter: Router = Router();
 
 caseNotesRouter.get(
@@ -108,6 +112,56 @@ caseNotesRouter.get(
         { filter: q.filter, q: q.q, limit: q.limit },
       );
       res.json({ items });
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
+// Owner 2026-12-30: notes on no case left by members who have left the firm
+// stay with the firm. Firm admins see them and can add them to a case.
+caseNotesRouter.get(
+  '/left-behind',
+  requireFeature('admin.users'),
+  requireFeature('matter.notes.view'),
+  async (req, res, next) => {
+    try {
+      const firmId = await firmIdForUser(req.user?.id);
+      if (!firmId || !req.user?.id) {
+        res.json({ items: [] });
+        return;
+      }
+      const items = await caseNotesService.leftBehind({ firmId, viewerUserId: req.user.id });
+      res.json({ items });
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
+caseNotesRouter.post(
+  '/:id/assign',
+  requireFeature('admin.users'),
+  requireFeature('matter.notes.create'),
+  validate({ params: uuidParam, body: AssignInput }),
+  withAudit({ action: 'matter.notes.assign_left_behind', targetType: 'case_note' }),
+  async (req, res, next) => {
+    try {
+      const firmId = await firmIdForUser(req.user?.id);
+      if (!firmId || !req.user?.id) {
+        res.status(404).json({ error: 'Note not found' });
+        return;
+      }
+      const note = await caseNotesService.assignLeftBehind(
+        req.params['id'] as string,
+        (req.body as z.infer<typeof AssignInput>).caseId,
+        { firmId, viewerUserId: req.user.id },
+      );
+      if (!note) {
+        res.status(404).json({ error: 'Note not found' });
+        return;
+      }
+      res.json(note);
     } catch (err) {
       next(err);
     }

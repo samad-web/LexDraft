@@ -194,3 +194,136 @@ describe('helpers', () => {
     expect(noteKeyPrefix('F', null, 'U')).toBe('case-notes/F/mine/U/');
   });
 });
+
+// Owner 2026-12-30: notes on no case written by someone who has left the firm
+// stay with the firm; firm admins see them and can add them to a case.
+describe('my notes: notes left behind by a former member', () => {
+  const sqlNow = () => getIntegrationSql();
+  const setStatus = (id: string, status: string) => sqlNow()`update users set status = ${status}::user_status where id = ${id}::uuid`;
+
+  it('stay private while the author is active or only suspended; the firm admin sees them once the author is deactivated', async () => {
+    const f = await seedAccessFirm('left');
+    const note = await asUser(f.advA.id, () => caseNotesService.createTyped({ title: 'Court 2', body: 'Witness list pending' }, ctx(f.firm.id, f.advA)));
+    const adminSees = async () => (await asUser(f.admin.id, () => caseNotesService.leftBehind(ctx(f.firm.id, f.admin)))).map((n) => n.id);
+    expect(await adminSees()).not.toContain(note!.id);
+    await setStatus(f.advA.id, 'suspended');
+    expect(await adminSees()).not.toContain(note!.id);
+    await setStatus(f.advA.id, 'deactivated');
+    const seen = await asUser(f.admin.id, () => caseNotesService.leftBehind(ctx(f.firm.id, f.admin)));
+    const n = seen.find((x) => x.id === note!.id);
+    expect(n?.body).toBe('Witness list pending');
+    expect(n?.authorName).toContain('AdvA');
+    // Back at the firm: private to them again.
+    await setStatus(f.advA.id, 'active');
+    expect(await adminSees()).not.toContain(note!.id);
+  });
+
+  it('a person now in another firm counts as gone; another firm\'s admin never sees them', async () => {
+    const f = await seedAccessFirm('moved');
+    const other = await seedAccessFirm('moved-other');
+    const note = await asUser(f.advA.id, () => caseNotesService.createTyped({ body: 'moved away' }, ctx(f.firm.id, f.advA)));
+    await sqlNow()`update users set firm_id = ${other.firm.id}::uuid where id = ${f.advA.id}::uuid`;
+    expect((await asUser(f.admin.id, () => caseNotesService.leftBehind(ctx(f.firm.id, f.admin)))).map((n) => n.id)).toContain(note!.id);
+    expect((await asUser(other.admin.id, () => caseNotesService.leftBehind(ctx(other.firm.id, other.admin)))).map((n) => n.id)).not.toContain(note!.id);
+  });
+
+  it('the admin adds one to a case: it becomes a shared note there, the author stays', async () => {
+    const f = await seedAccessFirm('assign');
+    const kase = await newCase(f, 'Assign v State', f.admin);
+    await addToCase(kase.id, f.advB.id);
+    const note = await asUser(f.advA.id, () => caseNotesService.createTyped({ body: 'Draft cross questions' }, ctx(f.firm.id, f.advA)));
+    await setStatus(f.advA.id, 'deactivated');
+    const moved = await asUser(f.admin.id, () => caseNotesService.assignLeftBehind(note!.id, kase.id, ctx(f.firm.id, f.admin)));
+    expect(moved?.caseId).toBe(kase.id);
+    expect(moved?.visibility).toBe('shared');
+    expect(moved?.authorId).toBe(f.advA.id);
+    expect((await asUser(f.advB.id, () => caseNotesService.list(kase.id, ctx(f.firm.id, f.advB)))).map((n) => n.id)).toContain(note!.id);
+    expect((await asUser(f.admin.id, () => caseNotesService.leftBehind(ctx(f.firm.id, f.admin)))).map((n) => n.id)).not.toContain(note!.id);
+    // Already on a case: cannot be moved again this way.
+    const k2 = await newCase(f, 'Second v State', f.admin);
+    expect(await asUser(f.admin.id, () => caseNotesService.assignLeftBehind(note!.id, k2.id, ctx(f.firm.id, f.admin)))).toBeUndefined();
+  });
+
+  it('refused: an active member\'s note, another firm\'s case or note, a case the admin cannot see, a trashed case', async () => {
+    const f = await seedAccessFirm('refuse');
+    const other = await seedAccessFirm('refuse-other');
+    const kase = await newCase(f, 'Mine v State', f.admin);
+    const foreignCase = await newCase(other, 'Foreign v State', other.admin);
+    const activeNote = await asUser(f.advB.id, () => caseNotesService.createTyped({ body: 'still here' }, ctx(f.firm.id, f.advB)));
+    expect(await asUser(f.admin.id, () => caseNotesService.assignLeftBehind(activeNote!.id, kase.id, ctx(f.firm.id, f.admin)))).toBeUndefined();
+
+    const gone = await asUser(f.advA.id, () => caseNotesService.createTyped({ body: 'gone' }, ctx(f.firm.id, f.advA)));
+    await setStatus(f.advA.id, 'deactivated');
+    expect(await asUser(f.admin.id, () => caseNotesService.assignLeftBehind(gone!.id, foreignCase.id, ctx(f.firm.id, f.admin)))).toBeUndefined();
+    expect(await asUser(other.admin.id, () => caseNotesService.assignLeftBehind(gone!.id, foreignCase.id, ctx(other.firm.id, other.admin)))).toBeUndefined();
+
+    const secret = await newCase(f, 'Secret v State', f.advB);
+    await setOwnCasesOnly(f.firm.id);
+    await setPrivate(secret.id);
+    expect(await asUser(f.admin2.id, () => caseNotesService.assignLeftBehind(gone!.id, secret.id, ctx(f.firm.id, f.admin2)))).toBeUndefined();
+
+    const trashed = await newCase(f, 'Trashed v State', f.admin);
+    await sqlNow()`update cases set deleted_at = now() where id = ${trashed.id}::uuid`;
+    expect(await asUser(f.admin.id, () => caseNotesService.assignLeftBehind(gone!.id, trashed.id, ctx(f.firm.id, f.admin)))).toBeUndefined();
+
+    const still = (await sqlNow()<Array<{ case_id: string | null; visibility: string }>>`select case_id, visibility from case_notes where id = ${gone!.id}::uuid`)[0];
+    expect(still).toEqual({ case_id: null, visibility: 'private' });
+  });
+
+  it('the routes are for firm admins only', async () => {
+    const { startApp } = await import('../../__tests__/access-harness');
+    const { caseNotesRouter } = await import('../../routes/case-notes.routes');
+    const f = await seedAccessFirm('route');
+    const kase = await newCase(f, 'Route v State', f.admin);
+    const note = await asUser(f.advA.id, () => caseNotesService.createTyped({ body: 'route note' }, ctx(f.firm.id, f.advA)));
+    await setStatus(f.advA.id, 'deactivated');
+    const app = await startApp([['/case-notes', caseNotesRouter]]);
+    try {
+      expect((await app.call(f.advB, 'GET', '/case-notes/left-behind')).status).toBe(403);
+      expect((await app.call(f.advB, 'POST', `/case-notes/${note!.id}/assign`, { caseId: kase.id })).status).toBe(403);
+      const list = await app.call(f.admin, 'GET', '/case-notes/left-behind');
+      expect(list.status).toBe(200);
+      expect((list.json.items as Array<{ id: string }>).map((n) => n.id)).toContain(note!.id);
+      expect((await app.call(f.admin, 'POST', `/case-notes/${note!.id}/assign`, { caseId: 'not-a-uuid' })).status).toBe(400);
+      const ok = await app.call(f.admin, 'POST', `/case-notes/${note!.id}/assign`, { caseId: kase.id });
+      expect(ok.status).toBe(200);
+      expect(ok.json.caseId).toBe(kase.id);
+      expect((await app.call(f.admin, 'POST', `/case-notes/${note!.id}/assign`, { caseId: kase.id })).status).toBe(404);
+    } finally {
+      await app.close();
+    }
+  });
+
+  it('deleting the account of a member of a firm with others keeps the notes: it is refused (suspend instead)', async () => {
+    const { adminService } = await import('../admin.service');
+    const f = await seedAccessFirm('delete');
+    const note = await asUser(f.advA.id, () => caseNotesService.createTyped({ body: 'keep me' }, ctx(f.firm.id, f.advA)));
+    await expect(adminService.deleteUser(f.advA.id, { id: f.admin.id, email: f.admin.email })).rejects.toMatchObject({ status: 422, message: expect.stringContaining('Suspend it instead') });
+    expect((await sqlNow()`select 1 from case_notes where id = ${note!.id}::uuid`).length).toBe(1);
+    // A member with no notes is still deleted as before.
+    await adminService.deleteUser(f.advB.id, { id: f.admin.id, email: f.admin.email });
+    expect((await sqlNow()`select 1 from users where id = ${f.advB.id}::uuid`).length).toBe(0);
+  });
+});
+
+describe('my notes: one file, one note (0174)', () => {
+  it('the database refuses a second note with the same file', async () => {
+    const f = await seedAccessFirm('uniq');
+    const key = `${noteKeyPrefix(f.firm.id, null, f.advA.id)}same.pdf`;
+    const ins = () => getIntegrationSql()`
+      insert into case_notes (firm_id, case_id, author_user_id, visibility, source, body, storage_key, file_name, file_mime, file_size, extraction_status)
+      values (${f.firm.id}::uuid, null, ${f.advA.id}::uuid, 'private', 'uploaded', '', ${key}, 'same.pdf', 'application/pdf', 10, 'failed')`;
+    await ins();
+    await expect(ins()).rejects.toMatchObject({ code: '23505' });
+  });
+
+  it('two saves of the same file at the same moment: one note, the other refused (no error)', async () => {
+    const f = await seedAccessFirm('race');
+    const c = ctx(f.firm.id, f.advA);
+    const key = `${noteKeyPrefix(f.firm.id, null, f.advA.id)}race.pdf`;
+    const input = { fileName: 'race.pdf', fileMime: 'application/pdf', fileSize: 10, storageKey: key };
+    const results = await asUser(f.advA.id, () => Promise.all([caseNotesService.finalizeUpload(input, c), caseNotesService.finalizeUpload(input, c)]));
+    expect(results.filter(Boolean)).toHaveLength(1);
+    expect((await getIntegrationSql()`select 1 from case_notes where storage_key = ${key}`).length).toBe(1);
+  });
+});

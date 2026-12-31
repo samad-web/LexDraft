@@ -22,7 +22,10 @@ import { logger } from '../logger';
 // Write authority
 //   author_user_id is the only field that may edit / delete a note. Firm
 //   admins cannot override - the value of the visibility model would be
-//   undermined otherwise.
+//   undermined otherwise. One exception (owner 2026-12-30): a note on no
+//   case whose author has left the firm (deactivated, or now in another
+//   firm) stays with the firm; firm admins see it (leftBehind) and may add
+//   it to a case (assignLeftBehind). Nothing else about it can change.
 //
 // Source
 //   typed    - body is the user's typed text
@@ -306,20 +309,29 @@ export const caseNotesService = {
       extractionError = err instanceof Error ? err.message : 'Extraction failed';
     }
 
-    const rows = await sql<Array<{ id: string }>>`
-      insert into case_notes (
-        firm_id, case_id, author_user_id, visibility, source, title, body,
-        storage_key, file_name, file_mime, file_size,
-        extraction_status, extraction_error
-      ) values (
-        ${ctx.firmId}::uuid, ${input.caseId ?? null}::uuid, ${ctx.viewerUserId}::uuid,
-        ${visibility}::case_note_visibility, 'uploaded'::case_note_source,
-        ${input.title ?? null}, ${body},
-        ${input.storageKey}, ${input.fileName}, ${input.fileMime}, ${input.fileSize},
-        ${extractionStatus}::case_note_extraction_status, ${extractionError}
-      )
-      returning id
-    `;
+    let rows: Array<{ id: string }>;
+    try {
+      rows = await sql<Array<{ id: string }>>`
+        insert into case_notes (
+          firm_id, case_id, author_user_id, visibility, source, title, body,
+          storage_key, file_name, file_mime, file_size,
+          extraction_status, extraction_error
+        ) values (
+          ${ctx.firmId}::uuid, ${input.caseId ?? null}::uuid, ${ctx.viewerUserId}::uuid,
+          ${visibility}::case_note_visibility, 'uploaded'::case_note_source,
+          ${input.title ?? null}, ${body},
+          ${input.storageKey}, ${input.fileName}, ${input.fileMime}, ${input.fileSize},
+          ${extractionStatus}::case_note_extraction_status, ${extractionError}
+        )
+        returning id
+      `;
+    } catch (err) {
+      // 0174: another save claimed the same file a moment earlier. Same
+      // answer as the check above: this one is refused.
+      const e = err as { code?: string; constraint_name?: string; constraint?: string };
+      if (e.code === '23505' && (e.constraint_name ?? e.constraint) === 'case_notes_storage_key_uniq') return undefined;
+      throw err;
+    }
     return this.get(rows[0]!.id, ctx);
   },
 
@@ -396,6 +408,51 @@ export const caseNotesService = {
       limit ${limit}
     `;
     return rows.map(rowToNote);
+  },
+
+  /**
+   * Owner 2026-12-30: notes on no case written by someone who has left the
+   * firm stay with the firm. Firm admins (the route checks admin.users) see
+   * them here. "Left" = account deactivated, or the person is now in another
+   * firm. A suspended member has not left: their notes stay private.
+   */
+  async leftBehind(ctx: NoteAccessCtx): Promise<CaseNote[]> {
+    const sql = db();
+    if (!sql) return [];
+    const rows = await sql<NoteRow[]>`
+      ${sql.unsafe(SELECT_WITH_AUTHOR)}
+      where n.firm_id = ${ctx.firmId}::uuid
+        and n.case_id is null
+        and (u.status = 'deactivated' or u.firm_id is distinct from n.firm_id)
+      order by n.updated_at desc
+      limit 500
+    `;
+    return rows.map(rowToNote);
+  },
+
+  /**
+   * A firm admin adds a note left behind by a former member to one of the
+   * firm's cases (one the admin can see). It becomes a shared note on that
+   * case, so the team working the case sees it. The author stays the person
+   * who wrote it. undefined = not such a note, or not such a case.
+   */
+  async assignLeftBehind(noteId: string, caseId: string, ctx: NoteAccessCtx): Promise<CaseNote | undefined> {
+    const sql = db();
+    if (!sql) throw new Error('case-notes service requires DATABASE_URL');
+    if (!(await caseBelongsToFirm(caseId, ctx.firmId, ctx.viewerUserId))) return undefined;
+    const rows = await sql<Array<{ id: string }>>`
+      update case_notes n set
+        case_id    = ${caseId}::uuid,
+        visibility = 'shared'::case_note_visibility
+      from users u
+      where n.id::text = ${noteId}
+        and n.firm_id = ${ctx.firmId}::uuid
+        and n.case_id is null
+        and u.id = n.author_user_id
+        and (u.status = 'deactivated' or u.firm_id is distinct from n.firm_id)
+      returning n.id
+    `;
+    return rows[0] ? this.get(rows[0].id, ctx) : undefined;
   },
 
   async delete(noteId: string, ctx: NoteAccessCtx): Promise<boolean> {
