@@ -218,6 +218,11 @@ describe('dpdpService.purgeDueDeletions, one person at a time', () => {
 
     const result = await dpdpService.purgeDueDeletions();
     expect(result.blocked).toBeGreaterThanOrEqual(1);
+    // A person whose erasure was cancelled is never touched.
+    const kept = await asUser(f.admin2.id, () => caseNotesService.createTyped({ body: 'not due' }, ctx(f.admin2)));
+    await sql`update users set deleted_at = null, scheduled_purge_at = null, status = 'active' where id = ${f.admin2.id}::uuid`;
+    await dpdpService.purgeDueDeletions();
+    expect((await sql`select 1 from case_notes where id = ${kept!.id}::uuid`).length).toBe(1);
 
     // The free one is erased with their loose note.
     expect((await sql`select 1 from users where id = ${f.advB.id}::uuid`).length).toBe(0);

@@ -565,7 +565,18 @@ export const dpdpService = {
     for (const u of due) {
       let noteFiles: Array<string | null> = [];
       try {
+        let stillDue = false;
         await sql.begin(async (tx) => {
+          // Lock the person first: a cancellation, or another run, at the
+          // same moment waits or is seen; nothing is deleted for someone no
+          // longer due.
+          const [row] = await tx<Array<{ id: string }>>`
+            select id from users
+            where id = ${u.id}::uuid and scheduled_purge_at is not null and scheduled_purge_at <= now()
+            for update
+          `;
+          if (!row) return;
+          stillDue = true;
           // my-notes: notes on no case belong only to the person being
           // erased, and so do their files. Same transaction as the user row,
           // so a refused erasure keeps them too.
@@ -573,21 +584,19 @@ export const dpdpService = {
             delete from case_notes where case_id is null and author_user_id = ${u.id}::uuid
             returning storage_key
           `).map((r) => r.storage_key);
-          const gone = await tx<Array<{ id: string }>>`
-            delete from users
-            where id = ${u.id}::uuid and scheduled_purge_at is not null and scheduled_purge_at <= now()
-            returning id
-          `;
-          if (!gone.length) noteFiles = []; // cancelled meanwhile: nothing went
+          await tx`delete from users where id = ${u.id}::uuid`;
         });
+        if (!stillDue) continue; // cancelled, or erased by another run
       } catch (err) {
         blocked += 1;
-        const code = (err as { code?: string }).code;
-        const detail = (err as { detail?: string; table_name?: string }).table_name ?? null;
-        logger.warn({ err, userId: u.id, code, table: detail }, 'dpdp.purgeDueDeletions: this user could not be erased yet (a row that must be kept still points at them); others go on');
+        const e = err as { code?: string; table_name?: string; constraint_name?: string };
+        logger.warn({ err, userId: u.id, code: e.code, table: e.table_name ?? null, constraint: e.constraint_name ?? null }, 'dpdp.purgeDueDeletions: this user could not be erased yet (a row that must be kept still points at them); others go on');
         continue;
       }
-      for (const key of noteFiles) if (key) await storage().delete(key).catch(() => undefined);
+      for (const key of noteFiles) {
+        if (!key) continue;
+        try { await storage().delete(key); } catch (err) { logger.warn({ err, userId: u.id }, 'dpdp.purgeDueDeletions: note file not removed'); }
+      }
       purgedUsers += 1;
       total += 1;
       invalidateTenantCache(u.id);
