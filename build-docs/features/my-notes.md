@@ -84,6 +84,18 @@ migration 0171 applied 19:07 UTC; security fixes and the share-link fix 19:19 UT
   note can be changed by the admin.
 - If the person comes back (active again), their remaining loose notes are
   private to them again.
+- Someone whose account erasure is pending (DPDP request: deactivated with a
+  purge date) has not left their notes to the firm: they stay hidden and are
+  erased with the account.
+- The admin confirms first; the confirm names the case and says co-counsel
+  on that case will see it. It cannot be taken off again (only the author
+  could). No Add button with no signal.
+- The list is fetched in the background, so an admin whose two-step login is
+  not done gets an empty list (`locked`), not the two-step dialog. Adding a
+  note still asks for two-step login.
+- The audit row names the case only, not the note text.
+- Deleting a firm's last member removes only that firm's loose notes; notes
+  they left in an earlier firm stay there (the delete is refused).
 
 ## One file, one note (0174)
 

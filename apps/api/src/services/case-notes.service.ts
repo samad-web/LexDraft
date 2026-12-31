@@ -414,7 +414,8 @@ export const caseNotesService = {
    * Owner 2026-12-30: notes on no case written by someone who has left the
    * firm stay with the firm. Firm admins (the route checks admin.users) see
    * them here. "Left" = account deactivated, or the person is now in another
-   * firm. A suspended member has not left: their notes stay private.
+   * firm. A suspended member has not left: their notes stay private. Nor has
+   * someone whose account erasure is pending (DPDP): those notes are erased.
    */
   async leftBehind(ctx: NoteAccessCtx): Promise<CaseNote[]> {
     const sql = db();
@@ -424,6 +425,9 @@ export const caseNotesService = {
       where n.firm_id = ${ctx.firmId}::uuid
         and n.case_id is null
         and (u.status = 'deactivated' or u.firm_id is distinct from n.firm_id)
+        -- A person who asked for their account to be erased (DPDP) has not
+        -- handed their notes to the firm: they stay private and are erased.
+        and u.scheduled_purge_at is null and u.deleted_at is null
       order by n.updated_at desc
       limit 500
     `;
@@ -450,6 +454,9 @@ export const caseNotesService = {
         and n.case_id is null
         and u.id = n.author_user_id
         and (u.status = 'deactivated' or u.firm_id is distinct from n.firm_id)
+        -- A person who asked for their account to be erased (DPDP) has not
+        -- handed their notes to the firm: they stay private and are erased.
+        and u.scheduled_purge_at is null and u.deleted_at is null
       returning n.id
     `;
     return rows[0] ? this.get(rows[0].id, ctx) : undefined;

@@ -7,7 +7,8 @@ import { caseHiddenFromViewer } from '../services/documents.service';
 import { storage } from '../services/storage.service';
 import { validate, uuidParam } from '../middleware/validate';
 import { withAudit } from '../middleware/audit';
-import { requireFeature } from '../services/permissions.service';
+import { requireFeature, userCan } from '../services/permissions.service';
+import { adminMfaRefusal } from '../services/mfa-policy.service';
 import { SUPPORTED_NOTE_MIME_TYPES } from '../lib/text-extraction';
 import { storageUsageService } from '../services/storage-usage.service';
 
@@ -120,15 +121,28 @@ caseNotesRouter.get(
 
 // Owner 2026-12-30: notes on no case left by members who have left the firm
 // stay with the firm. Firm admins see them and can add them to a case.
+// The Notes page asks for this list in the background for every firm admin,
+// so an admin whose two-step login is not done gets an empty list
+// (locked: the code) instead of the 403 that opens the two-step dialog. The
+// notes stay behind two-step login; adding one to a case (an action the admin
+// chose) still asks for it.
 caseNotesRouter.get(
   '/left-behind',
-  requireFeature('admin.users'),
   requireFeature('matter.notes.view'),
   async (req, res, next) => {
     try {
       const firmId = await firmIdForUser(req.user?.id);
       if (!firmId || !req.user?.id) {
         res.json({ items: [] });
+        return;
+      }
+      if (!(await userCan(req.user.id, 'admin.users'))) {
+        res.status(403).json({ error: "Forbidden: missing 'admin.users'" });
+        return;
+      }
+      const refusal = await adminMfaRefusal(req.user);
+      if (refusal) {
+        res.json({ items: [], locked: (refusal.body as { code?: string }).code ?? 'mfa' });
         return;
       }
       const items = await caseNotesService.leftBehind({ firmId, viewerUserId: req.user.id });
@@ -144,7 +158,8 @@ caseNotesRouter.post(
   requireFeature('admin.users'),
   requireFeature('matter.notes.create'),
   validate({ params: uuidParam, body: AssignInput }),
-  withAudit({ action: 'matter.notes.assign_left_behind', targetType: 'case_note' }),
+  // The audit row names the case, not the note text (the note was private).
+  withAudit({ action: 'matter.notes.assign_left_behind', targetType: 'case_note', payload: (req) => ({ caseId: (req.body as { caseId?: string }).caseId }) }),
   async (req, res, next) => {
     try {
       const firmId = await firmIdForUser(req.user?.id);

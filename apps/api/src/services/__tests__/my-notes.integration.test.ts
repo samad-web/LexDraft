@@ -306,6 +306,56 @@ describe('my notes: notes left behind by a former member', () => {
   });
 });
 
+describe('my notes: left-behind review fixes', () => {
+  const sqlNow = () => getIntegrationSql();
+
+  it('a person whose account erasure is pending (DPDP) has not handed their notes over', async () => {
+    const f = await seedAccessFirm('erase');
+    const kase = await newCase(f, 'Erase v State', f.admin);
+    const note = await asUser(f.advA.id, () => caseNotesService.createTyped({ body: 'private thought' }, ctx(f.firm.id, f.advA)));
+    await dpdpService.requestDeletion(f.advA.id, {}, { id: f.advA.id, email: f.advA.email });
+    const st = (await sqlNow()<Array<{ status: string }>>`select status from users where id = ${f.advA.id}::uuid`)[0];
+    expect(st?.status).toBe('deactivated');
+    expect((await asUser(f.admin.id, () => caseNotesService.leftBehind(ctx(f.firm.id, f.admin)))).map((n) => n.id)).not.toContain(note!.id);
+    expect(await asUser(f.admin.id, () => caseNotesService.assignLeftBehind(note!.id, kase.id, ctx(f.firm.id, f.admin)))).toBeUndefined();
+  });
+
+  it('deleting a sole member keeps the notes they left in an earlier firm (refused: suspend instead)', async () => {
+    const { adminService } = await import('../admin.service');
+    const { seedFirm } = await import('../../__tests__/integration-fixtures');
+    const f = await seedAccessFirm('earlier');
+    const old = await asUser(f.advA.id, () => caseNotesService.createTyped({ body: 'left in the first firm' }, ctx(f.firm.id, f.advA)));
+    const solo = await seedFirm(`Solo ${Date.now()}`, 'Solo');
+    await sqlNow()`update users set firm_id = ${solo.id}::uuid where id = ${f.advA.id}::uuid`;
+    await expect(adminService.deleteUser(f.advA.id, { id: f.admin.id, email: f.admin.email })).rejects.toMatchObject({ status: 422 });
+    expect((await sqlNow()`select 1 from case_notes where id = ${old!.id}::uuid`).length).toBe(1);
+    expect((await asUser(f.admin.id, () => caseNotesService.leftBehind(ctx(f.firm.id, f.admin)))).map((n) => n.id)).toContain(old!.id);
+  });
+
+  it('the audit row for adding a note to a case names the case, not the note text', async () => {
+    const { startApp } = await import('../../__tests__/access-harness');
+    const { caseNotesRouter } = await import('../../routes/case-notes.routes');
+    const f = await seedAccessFirm('audit');
+    const kase = await newCase(f, 'Audit v State', f.admin);
+    const note = await asUser(f.advA.id, () => caseNotesService.createTyped({ body: 'very private words' }, ctx(f.firm.id, f.advA)));
+    await sqlNow()`update users set status = 'deactivated' where id = ${f.advA.id}::uuid`;
+    const app = await startApp([['/case-notes', caseNotesRouter]]);
+    try {
+      expect((await app.call(f.admin, 'POST', `/case-notes/${note!.id}/assign`, { caseId: kase.id })).status).toBe(200);
+    } finally {
+      await app.close();
+    }
+    let rows: Array<{ payload: unknown }> = [];
+    for (let i = 0; i < 20 && rows.length === 0; i++) {
+      rows = await sqlNow()<Array<{ payload: unknown }>>`select payload from audit_log where action = 'matter.notes.assign_left_behind' and target_id::text = ${note!.id}`;
+      if (!rows.length) await new Promise((r) => setTimeout(r, 100));
+    }
+    expect(rows).toHaveLength(1);
+    expect(JSON.stringify(rows[0]!.payload)).toContain(kase.id);
+    expect(JSON.stringify(rows[0]!.payload)).not.toContain('very private words');
+  });
+});
+
 describe('my notes: one file, one note (0174)', () => {
   it('the database refuses a second note with the same file', async () => {
     const f = await seedAccessFirm('uniq');

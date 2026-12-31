@@ -227,10 +227,12 @@ export function useLeftBehindNotes(enabled: boolean) {
   const savedOnly = useNotesOffline();
   return useQuery({
     queryKey: ['notes-left-behind'],
-    queryFn: () => api.get<{ items: CaseNote[] }>('/case-notes/left-behind'),
+    // locked: two-step login not done; the list stays empty (no dialog).
+    queryFn: () => api.get<{ items: CaseNote[]; locked?: string }>('/case-notes/left-behind'),
     select: (r) => r.items,
     enabled: enabled && !savedOnly,
     staleTime: 30_000,
+    retry: false,
   });
 }
 
@@ -239,9 +241,11 @@ export function useAssignLeftBehind() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: ({ id, caseId }: { id: string; caseId: string }) => api.post<CaseNote>(`/case-notes/${id}/assign`, { caseId }),
-    onSuccess: (note) => {
+    // Refused too (the author came back, or another admin added it): the
+    // list is read again so the note does not linger.
+    onSettled: (note) => {
       void qc.invalidateQueries({ queryKey: ['notes-left-behind'] });
-      if (note.caseId) void qc.invalidateQueries({ queryKey: ['case-notes', note.caseId] });
+      if (note?.caseId) void qc.invalidateQueries({ queryKey: ['case-notes', note.caseId] });
     },
   });
 }

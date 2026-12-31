@@ -954,12 +954,13 @@ export const adminService = {
         }
         if (!soleMember) await assertNotLastFirmAdmin({ userId: id }, tx);
         await assertSuperadminRemovable(tx, id, actor.id);
-        // my-notes: notes on no case go with a sole member (the firm goes too).
+        // my-notes: notes on no case go with a sole member (the firm goes too);
+        // only that firm's: notes left in an earlier firm stay there.
         // In a firm with others they stay with the firm (owner 2026-12-30),
         // so, like notes on a case, they keep the account: suspend or
         // deactivate it instead, and firm admins can add them to a case.
         if (soleMember) {
-          noteFiles = (await tx<Array<{ storage_key: string | null }>>`delete from case_notes where author_user_id = ${id}::uuid and case_id is null returning storage_key`).map((r) => r.storage_key);
+          noteFiles = (await tx<Array<{ storage_key: string | null }>>`delete from case_notes where author_user_id = ${id}::uuid and case_id is null and firm_id = ${u.firm_id}::uuid returning storage_key`).map((r) => r.storage_key);
         }
         await tx`delete from users where id = ${id}::uuid`;
         if (soleMember) {

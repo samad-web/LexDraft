@@ -45,4 +45,13 @@ describe('LeftBehindNotes', () => {
     expect(src).toContain("const isFirmAdmin = useCan('admin.users');");
     expect(src).toContain('<LeftBehindNotes enabled={isFirmAdmin} />');
   });
+  it('asks before adding (naming the case and co-counsel), hides Add with no signal, re-reads the list after a refusal', () => {
+    const src = readFileSync(join(__dirname, '../LeftBehindNotes.tsx'), 'utf8');
+    expect(src).toContain('Add this note to <strong>{picked.title}</strong>? Everyone on that case, including co-counsel, will see it.');
+    expect(src).toContain('{!offline && picked && (');
+    expect(src).toContain('{!offline && !picked && (');
+    const hook = readFileSync(join(__dirname, '../../../hooks/useMyNotes.ts'), 'utf8');
+    expect(hook).toMatch(/onSettled: \(note\) => \{\s+void qc\.invalidateQueries\(\{ queryKey: \['notes-left-behind'\] \}\)/);
+    expect(hook).toContain('retry: false,');
+  });
 });
