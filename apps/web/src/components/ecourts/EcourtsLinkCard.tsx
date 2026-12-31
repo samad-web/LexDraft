@@ -8,6 +8,7 @@ import {
 } from '@/hooks/useCases';
 import { useEcourtsCaseTypes } from '@/hooks/useEcourts';
 import { useUIStore } from '@/store/ui';
+import { CNR_EXAMPLE } from '@/lib/cnr';
 import { CourtScopePicker, EMPTY_COURT_SCOPE, courtScopeReady, type CourtScopeValue } from './CourtScopePicker';
 
 const CNR_RE = /^[A-Za-z]{4}[A-Za-z0-9]{12}$/;
@@ -171,7 +172,7 @@ export function EcourtsLinkCard({
                 className="input mono"
                 value={cnr}
                 maxLength={16}
-                placeholder="e.g. KLER010001682023"
+                placeholder={CNR_EXAMPLE}
                 onChange={(e) => setCnr(e.target.value.replace(/\s/g, '').toUpperCase())}
               />
             </label>

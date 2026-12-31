@@ -488,4 +488,14 @@ describe('iPhone walk 6 fixes (2026-12-30)', () => {
     expect(docs).toMatch(/'Review'\}: \$\{d\.name\}`\}\s*>\s*<Icon name="review" size=\{13\} \/>/);
     expect(read('views/AdvocateDashboardView.tsx')).toMatch(/No deadlines, objections or overdue tasks\./);
   });
+  it('walk 15: offline sheet, Co-Counsel pointer, eCourts wording, plain Title Reports copy', () => {
+    const off = read('components/OfflineDialog.tsx');
+    expect(off).toMatch(/title=\{phoneOnline \? "Can't reach DifAi" : "You're offline"\}/);
+    expect(off).not.toMatch(/payments/);
+    const chat = read('components/team-chat/MatterDiscussionPanel.tsx');
+    expect(chat).toMatch(/\{canHandOff && ' To change the lead, use \u201cHand off entire case\u201d on the Co-Counsel tab\.'\}/);
+    expect(chat).not.toMatch(/on the Overview tab/);
+    expect(read('views/CaseDetailView.tsx')).toMatch(/Not connected to eCourts/);
+    expect(read('views/TitleReportsView.tsx')).not.toMatch(/deliverable|synthesises/);
+  });
 });

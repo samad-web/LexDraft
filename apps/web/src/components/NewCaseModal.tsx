@@ -13,6 +13,7 @@ import { DictateButton } from './DictateButton';
 import { FileStager, type StagedFile } from './FileStager';
 import { Field } from './Modal';
 import { isIOSUI } from '@/lib/ios-ui';
+import { CNR_EXAMPLE } from '@/lib/cnr';
 
 const CNR_RE = /^[A-Za-z]{4}[A-Za-z0-9]{12}$/;
 
@@ -49,7 +50,7 @@ function inferDocType(filename: string): string {
 }
 
 /** Shown in the empty CNR box: the format, not a made-up TEMP- number. */
-export const CNR_EXAMPLE = 'e.g. ABCD010012342026';
+export { CNR_EXAMPLE };
 
 function placeholderCnr(): string {
   const today = new Date().toISOString().slice(0, 10).replace(/-/g, '');

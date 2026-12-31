@@ -3,6 +3,7 @@ import { EmptyState, ErrorState, Skeleton } from '@lexdraft/ui';
 import { useCurrentUserId, useTeammates } from '@/hooks/useAssignments';
 import { useAddMatterMember, useHasTeamChat, useMatterDiscussion, useRemoveMatterMember } from '@/hooks/useTeamChat';
 import { useUIStore } from '@/store/ui';
+import { useCan } from '@/hooks/useFirmAdmin';
 import { ConversationPane } from './ConversationPane';
 
 /** Heading when the viewer is not on the matter. */
@@ -35,6 +36,7 @@ export function MatterDiscussionPanel({ caseId }: { caseId: string }) {
   const remove = useRemoveMatterMember(caseId);
   const showToast = useUIStore((s) => s.showToast);
   const [adding, setAdding] = useState('');
+  const canHandOff = useCan('co_counsel.handover');
 
   if (!enabled) return null;
   if (access.isLoading) return <div className="card"><Skeleton width="100%" height={240} radius="md" /></div>;
@@ -126,8 +128,10 @@ export function MatterDiscussionPanel({ caseId }: { caseId: string }) {
             </button>
           </div>
         )}
+        {/* The hand-off lives on the Co-Counsel tab, and only for people who
+            may hand off (it said "Overview tab", walk 15). */}
         <p className="fm-footnote" style={{ margin: 0 }}>
-          Collaborators added here are assigned to the matter. To change the lead, use "Hand off entire case" on the Overview tab.
+          Collaborators added here are assigned to the matter.{canHandOff && ' To change the lead, use “Hand off entire case” on the Co-Counsel tab.'}
         </p>
       </aside>
     </div>
