@@ -298,7 +298,7 @@ describe('my notes: notes left behind by a former member', () => {
     const { adminService } = await import('../admin.service');
     const f = await seedAccessFirm('delete');
     const note = await asUser(f.advA.id, () => caseNotesService.createTyped({ body: 'keep me' }, ctx(f.firm.id, f.advA)));
-    await expect(adminService.deleteUser(f.advA.id, { id: f.admin.id, email: f.admin.email })).rejects.toMatchObject({ status: 422, message: expect.stringContaining('Suspend it instead') });
+    await expect(adminService.deleteUser(f.advA.id, { id: f.admin.id, email: f.admin.email })).rejects.toMatchObject({ status: 422, message: expect.stringContaining('Deactivate it instead') });
     expect((await sqlNow()`select 1 from case_notes where id = ${note!.id}::uuid`).length).toBe(1);
     // A member with no notes is still deleted as before.
     await adminService.deleteUser(f.advB.id, { id: f.admin.id, email: f.admin.email });

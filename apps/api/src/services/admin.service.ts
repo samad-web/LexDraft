@@ -979,7 +979,7 @@ export const adminService = {
       // (case notes, uploads, reports). P0001: a table that refuses changes.
       const code = (err as { code?: string }).code;
       if (code === '23503' || code === 'P0001') {
-        throw badRequest('This account still has records that must be kept (for example case notes, uploads or reports). Suspend it instead of deleting.');
+        throw badRequest('This account still has records that must be kept (for example case notes, uploads or reports). Deactivate it instead of deleting (suspend it only if the person is coming back): the notes of a deactivated member stay with the firm.');
       }
       throw err;
     }

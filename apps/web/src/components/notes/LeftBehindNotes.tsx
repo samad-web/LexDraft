@@ -58,6 +58,7 @@ function LeftBehindItem({ note, offline }: { note: CaseNote; offline: boolean })
   const save = () => {
     if (!picked) return;
     assign.mutate({ id: note.id, caseId: picked.id }, {
+      // The note leaves the list when it reloads; until then no second tap.
       onSuccess: () => showToast({ type: 'sage', text: `Added to ${picked.title}. Everyone on that case can see it now.` }),
       onError: (err) => { setPicked(null); showToast({ type: 'amber', text: `Not added: ${errText(err)}.` }); },
     });
@@ -89,10 +90,10 @@ function LeftBehindItem({ note, offline }: { note: CaseNote; offline: boolean })
               Add this note to <strong>{picked.title}</strong>? Everyone on that case, including co-counsel, will see it. It cannot be taken off again.
             </p>
             <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
-              <button type="button" className="btn btn-sm btn-primary" onClick={save} disabled={assign.isPending}>
-                {assign.isPending ? 'Adding…' : `Add to ${picked.title}`}
+              <button type="button" className="btn btn-sm btn-primary" onClick={save} disabled={assign.isPending || assign.isSuccess}>
+                {assign.isPending ? 'Adding…' : assign.isSuccess ? 'Added' : `Add to ${picked.title}`}
               </button>
-              <button type="button" className="btn btn-sm" onClick={() => setPicked(null)} disabled={assign.isPending}>Cancel</button>
+              {!assign.isSuccess && <button type="button" className="btn btn-sm" onClick={() => setPicked(null)} disabled={assign.isPending}>Cancel</button>}
             </div>
           </div>
         )}

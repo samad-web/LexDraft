@@ -100,6 +100,8 @@ migration 0171 applied 19:07 UTC; security fixes and the share-link fix 19:19 UT
 - Deleting an account removes the person's loose notes only from firms
   nobody else is in (their own as sole member, or an earlier firm now
   empty). Loose notes in a firm with others stay, so the delete is refused.
+  The refusal says to deactivate instead (a suspended member has not left,
+  so suspending would keep the notes private).
   Deleting a firm with its last member also removes the firm's other note
   files from storage.
 - Known, not changed: a note a firm admin added to a case keeps its author;
