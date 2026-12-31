@@ -5,8 +5,22 @@
 
 const LOCAL = '<span class="gt-note">This stays on your device. We do not receive it.</span>';
 
+/** The emoji buttons; the same list as GUIDE_REACTIONS in packages/types/src/blog-manager.ts (a test compares them). */
+export const REACTIONS = [
+  ['love', '\u{1F60D}', 'Loved it'],
+  ['helpful', '\u{1F44D}', 'Helpful'],
+  ['confused', '\u{1F914}', 'Still confused'],
+  ['not_helpful', '\u{1F44E}', 'Not helpful'],
+];
+const moodHtml = (place, ask) => `<div class="gt-mood" data-place="${place}" role="group" aria-label="${ask}"><p class="gt-ask">${ask}</p>
+<div class="gt-faces">${REACTIONS.map(([id, face, word]) => `<button type="button" class="gt-face" data-mood="${id}" aria-pressed="false"><span aria-hidden="true">${face}</span>${word}</button>`).join('')}</div>
+<p class="gt-say" role="status"></p></div>`;
+
 /** After the text of the guide. */
-export const toolsHtml = (slug, interactive) => `<section class="gt" id="take-it" data-slug="${slug}" hidden data-nosnippet>
+export const toolsHtml = (slug, interactive) => `<section class="gt" id="mood" hidden data-nosnippet>
+${moodHtml('guide', 'Was this guide helpful?')}${interactive ? `\n<template id="mood-check">${moodHtml('check', 'Was this test helpful?')}</template>` : ''}
+</section>
+<section class="gt" id="take-it" data-slug="${slug}" hidden data-nosnippet>
 <p class="gt-h" role="heading" aria-level="2">Download this guide as a PDF</p>
 <p>Take it to court or share it with your juniors. Choose what goes in.</p>
 <form class="gt-pdf" data-clarity-mask="true">
@@ -78,16 +92,45 @@ export function runGuideTools(w, src) {
     if (e.kind === 'check') mine.check.push(e.text);
     if (e.kind === 'path') mine.path = e.text;
     if (e.kind === 'need') { mine.need = e.text; lastNeed = e.choice; askMore(); }
+    if (e.kind === 'check_done') moodAfterTest();
     count(e);
   });
 
-  // The private note, offered once a need is picked.
+  // The emoji buttons: one reaction per place, which the reader may change.
+  function wireMood(el) {
+    var say = el.querySelector('.gt-say'), faces = [].slice.call(el.querySelectorAll('.gt-face')), more = null, last = '';
+    faces.forEach(function (b) {
+      b.addEventListener('click', function () {
+        var mood = b.getAttribute('data-mood'), bad = mood === 'confused' || mood === 'not_helpful';
+        if (mood === last) return;
+        last = mood;
+        faces.forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+        count({ kind: 'reaction', q: el.getAttribute('data-place'), choice: mood });
+        say.textContent = bad ? 'Thank you for telling us.' : 'Thank you. Glad it helped.';
+        if (bad && !more) { more = noteForm('What was missing or unclear? We will fix it.', function () { return last; }); el.appendChild(more); }
+        if (more) more.hidden = !bad;
+      });
+    });
+  }
+  var moodShown = false;
+  function moodAfterTest() {
+    var t = d.getElementById('mood-check'), at = d.querySelector('[data-ia=check]');
+    if (moodShown || !t || !at) return;
+    moodShown = true;
+    at.appendChild(t.content.cloneNode(true));
+    wireMood(at.querySelector('.gt-mood'));
+  }
+
+  // A private note to us: after a need is picked, and after "Still confused" or "Not helpful".
   var asked = false;
   function askMore() {
     var need = d.querySelector('[data-ia=need]');
     if (asked || !need) return;
     asked = true;
-    var f = make('form', 'gt-more'), l = make('label', 'gt-lab', 'Is something else slowing you down? Tell us, and we will try to help.');
+    need.appendChild(noteForm('Is something else slowing you down? Tell us, and we will try to help.', function () { return lastNeed; }));
+  }
+  function noteForm(ask, choice) {
+    var f = make('form', 'gt-more'), l = make('label', 'gt-lab', ask);
     var t = make('textarea'), trap = make('input'), b = make('button', 'btn gt-b', 'Send'), row = make('div', 'gt-row'), say = make('p', 'gt-say');
     f.setAttribute('data-clarity-mask', 'true');
     t.name = 'body'; t.required = true; t.minLength = 5; t.maxLength = 1500; t.rows = 3;
@@ -98,9 +141,9 @@ export function runGuideTools(w, src) {
     row.appendChild(b); f.appendChild(row); f.appendChild(say);
     f.addEventListener('submit', function (e) {
       e.preventDefault();
-      send(f, '/responses', { body: t.value.trim(), choice: lastNeed, website: trap.value }, 'Thank you. The DifAi team will read it.');
+      send(f, '/responses', { body: t.value.trim(), choice: choice(), website: trap.value }, 'Thank you. The DifAi team will read it.');
     });
-    need.appendChild(f);
+    return f;
   }
 
   // The PDF.
@@ -157,6 +200,8 @@ export function runGuideTools(w, src) {
   });
 
   var top = d.querySelector('.gt-top');
+  wireMood(d.querySelector('#mood .gt-mood'));
+  d.getElementById('mood').hidden = false;
   box.hidden = false;
   top.hidden = false;
   top.lastChild.hidden = true;
@@ -183,10 +228,18 @@ export const TOOLS_CSS = `
 .gt-plain{background:none;color:inherit}
 .gt-say{margin:10px 0 0;min-height:1.6em}
 .gt-trap{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.gt-ask{font-weight:600;font-size:18px;margin:0 0 10px}
+.gt-faces{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.gt-face{display:flex;flex-direction:column;align-items:center;gap:4px;min-height:76px;padding:10px 6px;border:1px solid var(--muted);border-radius:10px;background:none;color:inherit;font:600 14px/1.3 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;text-align:center;cursor:pointer}
+.gt-face span{font-size:28px;line-height:1.1}
+.gt-face:hover{border-color:var(--ink)}
+.gt-face:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.gt-face[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.ia .gt-mood{border-top:1px solid var(--line);margin-top:16px;padding-top:16px}
 .gt-c{border-top:1px solid var(--line);padding:12px 0}
 .gt-r{border-left:3px solid var(--ink);margin:10px 0 0;padding-left:14px}
 .gt-who{font-weight:600;margin:0}
 .gt-who span{font-weight:400;font-size:14px;color:var(--muted);margin-left:10px}
 .gt-body{margin:4px 0;white-space:pre-line;overflow-wrap:anywhere}
 .gt-more{border-top:1px solid var(--line);margin-top:8px;padding-top:4px}
-@media (max-width:640px){.gt{padding:16px}.gt-b{flex:1 1 140px}}`;
+@media (max-width:640px){.gt-faces{grid-template-columns:repeat(2,1fr)}.gt{padding:16px}.gt-b{flex:1 1 140px}}`;

@@ -3,7 +3,19 @@
  * separate blog manager app at /blogs. Shared by the API, the manager app and the static pages.
  */
 
-export type GuideEventKind = 'check' | 'check_done' | 'path' | 'need' | 'pdf' | 'share';
+export type GuideEventKind = 'check' | 'check_done' | 'path' | 'need' | 'pdf' | 'share' | 'reaction';
+
+/** The emoji buttons. `place`: under the test ('check') or at the end of the blog ('guide'). */
+export type GuideReaction = 'love' | 'helpful' | 'confused' | 'not_helpful';
+export type GuideReactionPlace = 'check' | 'guide';
+export const GUIDE_REACTIONS: ReadonlyArray<{ id: GuideReaction; emoji: string; label: string }> = [
+  { id: 'love', emoji: '\u{1F60D}', label: 'Loved it' },
+  { id: 'helpful', emoji: '\u{1F44D}', label: 'Helpful' },
+  { id: 'confused', emoji: '\u{1F914}', label: 'Still confused' },
+  { id: 'not_helpful', emoji: '\u{1F44E}', label: 'Not helpful' },
+];
+/** A reader's last reaction in each place counts: they may change their mind. */
+export interface BlogReactionCount { place: GuideReactionPlace; reaction: GuideReaction; readers: number }
 
 /** POST /api/guides/events (navigator.sendBeacon, text/plain JSON). Always answered 204. */
 export interface GuideEventBody {
@@ -11,9 +23,9 @@ export interface GuideEventBody {
   sid: string;
   slug: string;
   kind: GuideEventKind;
-  /** check: id of the question. Others: absent. */
+  /** check: id of the question. reaction: the place, 'check' or 'guide'. Others: absent. */
   q?: string;
-  /** check / need: id of the option. path: key of the ending. check_done: "0".."3" right. pdf: "guide", "answers", "notes" joined by "+". */
+  /** check / need: id of the option. path: key of the ending. reaction: a GuideReaction. check_done: "0".."3" right. pdf: "guide", "answers", "notes" joined by "+". */
   choice?: string;
   /** check only. */
   ok?: boolean;
@@ -32,6 +44,7 @@ export interface GuideCommentsResponse { items: GuideCommentPublic[] }
 /** POST /api/guides/:slug/comments. `website` is a trap field: people leave it empty. */
 export interface GuideCommentBody { name: string; body: string; vid?: string; website?: string }
 /** POST /api/guides/:slug/responses: a private note to DifAi on what the reader needs. Never shown on the site. */
+/** `choice`: the need option picked before, or the reaction ('confused', 'not_helpful') that opened the box. */
 export interface GuideResponseBody { body: string; choice?: string; vid?: string; website?: string }
 
 /** /guide-index.json, written by the web build: names for the ids in the events. */
@@ -60,6 +73,8 @@ export interface BlogTotals {
   /** Readers who did at least one thing (answered, followed the path, picked a need, downloaded, commented). */
   engaged: number;
   answers: number; checksFinished: number; paths: number; needs: number; pdfs: number; shares: number; comments: number; responses: number;
+  /** Readers who pressed a reaction button. */
+  reactions: number;
 }
 export interface BlogGuideRow extends BlogTotals { slug: string }
 /** GET /api/blog-manager/overview?days=7|30|90. Days are Asia/Kolkata. */
@@ -71,6 +86,8 @@ export interface BlogOverview {
   byDay: Array<{ day: string; views: number; engaged: number; answers: number }>;
   guides: BlogGuideRow[];
   waiting: { comments: number; responses: number };
+  /** Over all blogs. */
+  reactions: BlogReactionCount[];
 }
 /** GET /api/blog-manager/guides/:slug?days=. A reader's first answer to a question counts, later ones do not. */
 export interface BlogGuideDetail {
@@ -81,6 +98,7 @@ export interface BlogGuideDetail {
   score: Array<{ right: number; readers: number }>;
   pathEnds: Array<{ end: string; readers: number }>;
   needs: Array<{ choice: string; readers: number }>;
+  reactions: BlogReactionCount[];
 }
 
 export type BlogCommentStatus = 'pending' | 'approved' | 'rejected';
@@ -91,7 +109,7 @@ export interface BlogInboxItem {
   /** Null for a private response. */
   name: string | null;
   body: string;
-  /** Response: the need option picked just before, if any. */
+  /** Response: the need option picked just before, or the reaction that opened the box, if any. */
   choice: string | null;
   /** Comment: moderation status. Response: 'pending' until marked done, then 'approved'. */
   status: BlogCommentStatus;

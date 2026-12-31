@@ -16,6 +16,12 @@ Contract: `packages/types/src/blog-manager.ts`. Phase 1 of the interactive parts
 - Text from readers is data: escaped everywhere, plain text only, links not clickable, never put in an email subject or a log line.
 - Retention: 13 months, like web_events.
 
+## Reactions (owner 2026-12-31: "like button or a smiley button ... collected in the blocks management space")
+
+Four buttons with an emoji and a word (Loved it, Helpful, Still confused, Not helpful) under the test and at the end of the blog. One per place,
+can be changed, the last one counts. "Still confused" and "Not helpful" open a private message box ("What was missing?"), stored as a response.
+Event kind `reaction`, `q` = place, `choice` = reaction; other values are dropped by the server. Shown in the manager app per blog and over all blogs.
+
 ## Data: migration 0178_blog_manager.sql (additive, idempotent; 0173-0176 are used by other branches)
 
 - `blog_staff`: id, email (unique, lower case), name, password_hash, invite_token_hash, invite_expires_at, password_set_at, failed_count,

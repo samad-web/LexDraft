@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { guideIndex, TARGET } from './guide-index.mjs';
 import { isLatin, makeGuidePdf, plain } from './guide-pdf.mjs';
-import { runGuideTools, toolsHtml } from './guide-tools.mjs';
+import { readFileSync } from 'node:fs';
+import { REACTIONS, runGuideTools, toolsHtml } from './guide-tools.mjs';
 import { INTERACTIVE, idOf } from './interactive.mjs';
 import { PAGES } from './pages.mjs';
 import { renderPage } from './render.mjs';
@@ -19,6 +20,13 @@ describe('guide tools', () => {
   it('offers "My answers" only where there are questions', () => {
     expect(toolsHtml('a', true)).toContain('name="answers"');
     expect(toolsHtml('a', false)).not.toContain('name="answers"');
+  });
+  it('has the same reactions as the server and the manager app, each with a word', () => {
+    const types = readFileSync(new URL('../../../packages/types/src/blog-manager.ts', import.meta.url), 'utf8');
+    const listed = [...types.matchAll(/\{ id: '(\w+)', emoji: '\\u\{(\w+)\}', label: '([^']+)' \}/g)].map((m) => [m[1], String.fromCodePoint(parseInt(m[2], 16)), m[3]]);
+    expect(listed).toEqual(REACTIONS);
+    expect(toolsHtml('a', true).match(/data-mood="/g)).toHaveLength(8);
+    expect(toolsHtml('a', false).match(/data-mood="/g)).toHaveLength(4);
   });
   it('never puts reader text into HTML, and never sends the PDF name or notes', () => {
     const src = runGuideTools.toString();
