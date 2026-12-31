@@ -3,6 +3,7 @@
 // on them. Plain functions, no dependencies, so `vite build` stays unchanged.
 
 import { OFFER } from './pages.mjs';
+import { INTERACTIVE, INTERACTIVE_CSS, INTERACTIVE_SNIPPET, withInteractive } from './interactive.mjs';
 import { CAME_FROM_SNIPPET } from './came-from.mjs';
 import { TRACK_SNIPPET } from './track.mjs';
 import { claritySnippet } from './clarity.mjs';
@@ -213,7 +214,7 @@ ${canonical ? `<meta property="og:url" content="${canonical}" />` : ''}
 <meta name="twitter:description" content="${esc(page.description)}" />
 <meta name="twitter:image" content="${ORIGIN}/og-image.png" />
 ${schema ? `<script type="application/ld+json">${JSON.stringify(schema).replace(/</g, '\\u003c')}</script>` : ''}
-<style>${CSS}</style>
+<style>${CSS}${INTERACTIVE[page.slug] ? INTERACTIVE_CSS : ''}</style>
 <script>${CAME_FROM_SNIPPET}</script>
 <script>${TRACK_SNIPPET}</script>
 <script>${claritySnippet(false)}</script>
@@ -228,7 +229,8 @@ ${schema ? `<script type="application/ld+json">${JSON.stringify(schema).replace(
 ${body}
 </main>
 <footer><div class="wrap" data-nosnippet>${page.footer}</div></footer>
-</body>
+${INTERACTIVE[page.slug] ? `<script>${INTERACTIVE_SNIPPET}</script>
+` : ''}</body>
 </html>
 `;
 }
@@ -444,7 +446,7 @@ export function renderPage(page, published) {
       : '';
   // Tables scroll sideways inside their own box on phones; h2s get ids for "On this page".
   const { html: content, toc } = withIds(
-    `${tablesWrapped(page.slug.endsWith('-section-table') ? linkTableNumbers(page, published) : linkSections(page, published))}${guidesHtml(page, published)}${page.kind === 'library' ? libraryHtml(page, published) : ''}${faq}${sources}`,
+    `${tablesWrapped(page.slug.endsWith('-section-table') ? linkTableNumbers(page, published) : withInteractive(page.slug, linkSections(page, published)))}${guidesHtml(page, published)}${page.kind === 'library' ? libraryHtml(page, published) : ''}${faq}${sources}`,
   );
   // Statute sections: the Act's text comes first, the plans box after the sources (review 2026-12-15).
   const whyLast = page.kind === 'section';
