@@ -495,9 +495,12 @@ describe('iPhone walk 6 fixes (2026-12-30)', () => {
     expect(off).not.toMatch(/payments/);
     const chat = read('components/team-chat/MatterDiscussionPanel.tsx');
     expect(chat).toMatch(/\{canHandOff && d\.canManageMembers && \(teammates\.data\?\.length \?\? 0\) > 1 && ' To change the lead, use \u201cHand off entire case\u201d on the Co-Counsel tab\.'\}/);
-    expect(bannerText('offline', false, 0, 0, true)).toBe("Can't reach DifAi. Saved cases still open. Try again in a minute.");
-    expect(bannerText('offline', false)).toMatch(/Turn on mobile data/);
-    expect(read('components/OfflineGate.tsx')).toMatch(/phoneOnline \? "DifAi can't be reached right now; this page opens once it's back\."/);
+    expect(bannerText('offline', false, 0, 0, true)).toBe("Can't reach DifAi. Saved cases still open. Check your signal or wait a moment.");
+    expect(bannerText('offline', false, 2, 0, true)).toMatch(/^Can't reach DifAi\. Saved cases still open\. .*2.* Check your signal or wait a moment\.$/);
+    expect(bannerText('offline', false)).toMatch(/Turn on mobile data or Wi-Fi to use everything\./);
+    expect(read('components/OfflineGate.tsx')).toMatch(/title=\{phoneOnline \? "Can't reach DifAi" : 'This needs internet'\}/);
+    expect(read('components/OfflineGate.tsx')).toMatch(/This page opens by itself once DifAi is reachable\./);
+    expect(off).toMatch(/\{phoneOnline \? 'OK' : 'Continue offline'\}/);
     expect(off).toMatch(/const phoneOnline = usePhoneOnline\(\);/);
     expect(chat).not.toMatch(/on the Overview tab/);
     expect(read('views/CaseDetailView.tsx')).toMatch(/Not connected to eCourts/);

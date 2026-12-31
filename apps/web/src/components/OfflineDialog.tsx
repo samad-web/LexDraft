@@ -42,7 +42,7 @@ export function OfflineDialog() {
           )}
           {/* Stays on this page, so nothing typed here is lost. */}
           <button type="button" className="btn btn-primary" onClick={close}>
-            Continue offline
+            {phoneOnline ? 'OK' : 'Continue offline'}
           </button>
         </>
       }

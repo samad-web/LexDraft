@@ -28,8 +28,8 @@ export function OfflineGate({ children }: { children: ReactNode }) {
     <div style={{ marginTop: 24 }}>
       <EmptyState
         icon="globe"
-        title="This needs internet"
-        description={`${phoneOnline ? "DifAi can't be reached right now; this page opens once it's back." : 'Turn on mobile data or Wi-Fi.'} Saved cases in Court Mode, bare acts and calculators work without it.`}
+        title={phoneOnline ? "Can't reach DifAi" : 'This needs internet'}
+        description={`${phoneOnline ? 'Check your signal or wait a moment. This page opens by itself once DifAi is reachable.' : 'Turn on mobile data or Wi-Fi.'} Saved cases in Court Mode, bare acts and calculators work without it.`}
         action={
           // No "Try again": the page opens by itself once the signal is back.
           <div className="row" style={{ gap: 8, justifyContent: 'center' }}>
