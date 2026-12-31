@@ -10,6 +10,7 @@ import { creditAmount } from '@/lib/credit-costs';
 import { compactAgo, docWhen, readableDates } from '@/lib/time-ago';
 import { readdirSync, statSync } from 'node:fs';
 import { avatarLetters } from '@/views/TasksView';
+import { taskOverdue } from '@/components/case/CaseTabs';
 import { isOnlyGap, placeholderName, safeFileName, shownName, withShownName } from '@/lib/doc-name';
 
 // iPhone simulator walk 5 (2026-12-30): New matter under the clock, plan /
@@ -525,8 +526,13 @@ describe('iPhone walk 6 fixes (2026-12-30)', () => {
     expect(read('styles/ios-screens.css')).toMatch(/html\.ios-app #attention \.adv-row-sub \{ white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; \}/);
   });
   it('walk 17: overdue case tasks, plain wording, no repeated Optional on New matter', () => {
-    expect(read('components/case/CaseTabs.tsx')).toMatch(/t\.due\.slice\(0, 10\) < localToday\(\) && <span className="cs-status is-ink">Overdue<\/span>/);
-    expect(read('components/efiling/FilingsList.tsx')).toMatch(/when the court registers it or raises an objection\./);
+    expect(read('components/case/CaseTabs.tsx')).toMatch(/\{taskOverdue\(t\.due, isDone, localToday\(\)\) && <span className="cs-status is-ink">Overdue<\/span>\}/);
+    expect(taskOverdue('2026-12-30', false, '2026-12-31')).toBe(true);
+    expect(taskOverdue('2026-12-31', false, '2026-12-31')).toBe(false);
+    expect(taskOverdue('2026-12-30', true, '2026-12-31')).toBe(false);
+    expect(taskOverdue('', false, '2026-12-31')).toBe(false);
+    expect(taskOverdue(null, false, '2026-12-31')).toBe(false);
+    expect(read('components/efiling/FilingsList.tsx')).toMatch(/You get an update after each check, and a notification when the court registers it\./);
     expect(read('views/MockArgumentsView.tsx')).toMatch(/Start a practice session against opposing counsel\./);
     expect(read('views/ResearchView.tsx')).toMatch(/Applies to your next search/);
     expect(read('components/NewCaseModal.tsx')).not.toMatch(/hint="Optional:|'Optional: with/);

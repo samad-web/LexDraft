@@ -36,6 +36,12 @@ function localToday(): string {
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
+/** An open task due before today (YYYY-MM-DD, device date) is overdue, as on
+ *  Home and in Notifications (walk 17). Done or undated tasks never are. */
+export function taskOverdue(due: string | null | undefined, done: boolean, today: string): boolean {
+  return !done && /^\d{4}-\d{2}-\d{2}/.test(due ?? '') && (due as string).slice(0, 10) < today;
+}
+
 /** "2026-10-30" -> "30 Oct 2026"; anything else is shown as given. */
 function fmtDay(iso: string | null | undefined): string {
   const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso ?? '');
@@ -228,7 +234,7 @@ export function CaseWorkTab({
                   </span>
                   {isDone && <span className="cs-status is-quiet">Done</span>}
                   {/* Home and Notifications call it overdue too (walk 17). */}
-                  {!isDone && /^\d{4}-\d{2}-\d{2}/.test(t.due ?? '') && t.due.slice(0, 10) < localToday() && <span className="cs-status is-ink">Overdue</span>}
+                  {taskOverdue(t.due, isDone, localToday()) && <span className="cs-status is-ink">Overdue</span>}
                 </li>
               );
             })}
