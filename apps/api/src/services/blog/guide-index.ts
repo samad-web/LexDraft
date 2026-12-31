@@ -48,7 +48,8 @@ export async function guideSlugs(): Promise<string[] | null> {
 export async function isGuide(slug: string): Promise<boolean> {
   let known = await guideSlugs();
   // A guide posted in the last minutes is not in the kept copy yet.
-  if (known && !known.includes(slug) && env.NODE_ENV !== 'test' && Date.now() - triedAt > RETRY_MS) {
+  // guideSlugs may have just begun a new read: wait for that one, or start one at most once a minute.
+  if (known && !known.includes(slug) && env.NODE_ENV !== 'test' && (loading || Date.now() - triedAt > RETRY_MS)) {
     loading ??= load().finally(() => { loading = null; });
     await loading;
     known = slugs;

@@ -74,7 +74,7 @@ export function runGuideTools(w, src) {
   var post = function (path, body) {
     return w.fetch(base + slug + path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }).then(function (r) {
       if (r.ok) return;
-      throw new Error(r.status === 429 ? 'You have sent a few already. Please try again later.' : 'This could not be sent. Please try again in a minute.');
+      throw new Error(r.status === 429 ? 'Too many messages came from this network. Please try again in an hour.' : 'This could not be sent. Please try again in a minute.');
     }, function () { throw new Error('No connection. Please try again when you are online.'); });
   };
   /** Sends a form once, says how it went, and keeps the text if it failed. */

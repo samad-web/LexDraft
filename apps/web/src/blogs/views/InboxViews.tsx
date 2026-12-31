@@ -52,15 +52,15 @@ function ReplyForm({ item, busy, onSend, onCancel }: { item: BlogInboxItem; busy
   );
 }
 
-/** Deleting cannot be undone, so it asks once, in place. */
+/** Deleting cannot be undone, so it asks once, in place. The focus goes to "Keep it": a held Enter key must not delete. */
 function DeleteButton({ label, ask, busy, onYes }: { label: string; ask: string; busy: boolean; onYes: () => void }) {
-  const [sure, setSure] = useState(false);
-  if (!sure) return <button type="button" className="btn" disabled={busy} onClick={() => setSure(true)}>{label}</button>;
+  const [step, setStep] = useState<'idle' | 'sure' | 'kept'>('idle');
+  if (step !== 'sure') return <button key="ask" type="button" className="btn" autoFocus={step === 'kept'} disabled={busy} onClick={() => setStep('sure')}>{label}</button>;
   return (
     <span className="bm-sure" role="group" aria-label={ask}>
       <span>{ask}</span>
-      <button type="button" className="btn btn-primary" autoFocus disabled={busy} onClick={onYes}>Yes, delete</button>
-      <button type="button" className="btn" disabled={busy} onClick={() => setSure(false)}>Keep it</button>
+      <button type="button" className="btn btn-primary" disabled={busy} onClick={onYes}>Yes, delete</button>
+      <button type="button" className="btn" autoFocus disabled={busy} onClick={() => setStep('kept')}>Keep it</button>
     </span>
   );
 }
