@@ -3530,3 +3530,5 @@ export * from './admin-command';
 export * from './admin-billing';
 export * from './legal-pack';
 export * from './sales-team';
+
+export * from './blog-manager';
