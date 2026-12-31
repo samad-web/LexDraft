@@ -66,7 +66,31 @@ migration 0171 applied 19:07 UTC; security fixes and the share-link fix 19:19 UT
 - Storage keys for loose notes: `case-notes/<firm>/mine/<user>/…`. Finalize
   checks the prefix and refuses a key that is already used.
 - The case timeline shows a private note only to its author.
-- Account deletion (admin, self, DPDP) removes the person's loose notes.
+- Account deletion: self-deletion (DPDP erasure), the test-account reset and
+  deleting the last member of a firm remove the person's loose notes. Since
+  2026-12-30 a DifAi admin deleting a member of a firm with others keeps
+  them, so the delete is refused ("suspend instead"), as with notes on a case.
+
+## Notes left by former members (owner 2026-12-30)
+
+- A loose note whose author has left the firm stays with the firm. "Left" =
+  account deactivated, or the person is now in another firm. A suspended
+  member has not left: their notes stay private.
+- Firm admins (`admin.users`) see these under "Notes left by former members"
+  at the bottom of the Notes page (online only) and add each to a case they
+  can see. It becomes a shared note on that case; the author stays.
+- `GET /case-notes/left-behind`, `POST /case-notes/:id/assign {caseId}`
+  (audit action `matter.notes.assign_left_behind`). Nothing else about the
+  note can be changed by the admin.
+- If the person comes back (active again), their remaining loose notes are
+  private to them again.
+
+## One file, one note (0174)
+
+- `0174_case_notes_file_unique.sql`: partial unique index on
+  `case_notes.storage_key`. Finalize already refused a used key; two saves at
+  the same moment now also end with one note, the other refused (404, not
+  500). Production had no notes with files on 2026-12-30.
 
 ## Tests
 
