@@ -5,8 +5,7 @@
 #
 # Signing is manual with a fixed App Store certificate + profile (no device
 # needed; automatic signing wants a registered iPhone for a development
-# profile first). Made 2026-12-26 with the API key; copies in
-# C:\Users\salma\Apple and OneDrive "DifAi Apple keys"; both expire 2027-12-26.
+# profile first). Made 2026-12-26 with the API key; both expire 2027-12-26.
 # Repository secrets:
 #   APPLE_TEAM_ID          10-character Team ID
 #   ASC_KEY_ID / ASC_ISSUER_ID / ASC_KEY_P8   App Store Connect API key (upload)

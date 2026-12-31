@@ -189,7 +189,7 @@ describe('iPhone walk 6 fixes (2026-12-30)', () => {
       expect(read(f)).toMatch(/placeholder="e\.g\. High Court of Madras"/);
     }
     expect(read('components/NewCaseModal.tsx')).toMatch(/placeholder="e\.g\. ABC Traders v\. XYZ"/);
-    expect(read('components/OfflineGate.tsx')).toMatch(/if \(online && gate === 'needs-internet'\) setGate\('show'\)/);
+    expect(read('components/OfflineGate.tsx')).toMatch(/if \(online && gate === 'needs-internet'\) setGate\(gateFor\(pathname, false, useAuthStore\.getState\(\)\.signInAgain\)\)/);
     const css = read('styles/ios-app.css');
     expect(css).toMatch(/html\.ios-app \.fm-stage \{ grid-template-columns: 132px minmax\(0, 1fr\) 32px; gap: 10px; \}/);
     expect(css).toMatch(/@media \(max-width: 400px\) \{\s*html\.ios-app \.cs-docs-head \.cs-count \{ flex-basis: 100%; margin-right: 0; \}/);

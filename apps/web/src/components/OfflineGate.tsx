@@ -134,7 +134,8 @@ export function OfflineGate({ children }: { children: ReactNode }) {
   const phoneOnline = usePhoneOnline();
   // Signal back: open the page by itself instead of leaving "This needs
   // internet" under the "Back online" bar (walk 8).
-  useEffect(() => { if (online && gate === 'needs-internet') setGate('show'); }, [online, gate]);
+  // A sign-in that ran out while offline asks to sign in again instead.
+  useEffect(() => { if (online && gate === 'needs-internet') setGate(gateFor(pathname, false, useAuthStore.getState().signInAgain)); }, [online, gate, pathname]);
 
   // Signed in again (here or in another tab): the page can load now.
   useEffect(() => { if (gate === 'sign-in-again' && !signInAgain) setGate('show'); }, [gate, signInAgain]);

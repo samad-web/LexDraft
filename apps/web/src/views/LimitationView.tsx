@@ -105,7 +105,7 @@ export function LimitationView() {
       <PageHeader
         title="Limitation"
         description="Track limitation deadlines across matters, most urgent first."
-        meta={isLoading || isError ? undefined : `${sorted.length} deadlines`}
+        meta={isLoading || isError ? undefined : `${sorted.length} ${sorted.length === 1 ? 'deadline' : 'deadlines'}`}
         actions={<>
         <button
           type="button"
