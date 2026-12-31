@@ -227,6 +227,8 @@ export function CaseWorkTab({
                     <span className="cs-line-sub">Due {fmtDay(t.due)} · {t.assigneeName ?? t.assignee}</span>
                   </span>
                   {isDone && <span className="cs-status is-quiet">Done</span>}
+                  {/* Home and Notifications call it overdue too (walk 17). */}
+                  {!isDone && /^\d{4}-\d{2}-\d{2}/.test(t.due ?? '') && t.due.slice(0, 10) < localToday() && <span className="cs-status is-ink">Overdue</span>}
                 </li>
               );
             })}

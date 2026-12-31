@@ -390,7 +390,7 @@ export function NewCaseModal({ open, onClose, defaultType, prefill }: NewCaseMod
               : cnrValid && cnrLookup.queued ? 'eCourts is busy; fetching in the background, details fill in shortly'
               : cnrValid && cnrLookup.isError && cnrLookup.isNotFound ? 'No eCourts record yet. Save anyway; DifAi keeps checking at 9 AM and 7 PM'
               : cnrValid && cnrLookup.isError ? 'eCourts is not responding. Save anyway; it will connect automatically when eCourts is back'
-              : 'Optional: with the 16-character CNR, the details come from eCourts'
+              : 'With the 16-character CNR, the details come from eCourts'
             }
           >
             <div style={{ position: 'relative', width: '100%' }}>
@@ -417,7 +417,7 @@ export function NewCaseModal({ open, onClose, defaultType, prefill }: NewCaseMod
               )}
             </div>
           </Field>
-          <Field label="NEXT HEARING" hint="Optional: leave blank if none is fixed yet">
+          <Field label="NEXT HEARING" hint="Leave blank if none is fixed yet">
             <DatePicker value={next} onChange={setNext} />
           </Field>
           <Field label="TYPE">
@@ -443,7 +443,7 @@ export function NewCaseModal({ open, onClose, defaultType, prefill }: NewCaseMod
           </Field>
         </div>
 
-        <Field label="CASE CONTENT / NOTES" hint="Optional: type or dictate the matter's background and facts. Saved to the case's Notes, where you can edit it any time." wide>
+        <Field label="CASE CONTENT / NOTES" hint="Type or dictate the matter's background and facts. Saved to the case's Notes, where you can edit it any time." wide>
           <div className="row" style={{ gap: 8, marginBottom: 8, justifyContent: 'flex-end' }}>
             <DictateButton onTranscript={appendSpoken(setCaseContent)} label="Voice note" />
           </div>
@@ -458,7 +458,7 @@ export function NewCaseModal({ open, onClose, defaultType, prefill }: NewCaseMod
           />
         </Field>
 
-        <Field label="DOCUMENTS" hint="Optional: attach the matter's papers now; they'll be filed against this case." wide>
+        <Field label="DOCUMENTS" hint="Attach the matter's papers now; they'll be filed against this case." wide>
           <FileStager
             files={stagedDocs}
             onChange={setStagedDocs}

@@ -1213,3 +1213,7 @@ html.ios-app[data-ui='chambers'] .cs-hero .cs-next.is-today .adv-eyebrow { color
 /* Walk 16: in dark the monogram circle was pure black on the #1C1C1E card;
    a system fill reads as a monogram, like Contacts. */
 html.ios-app[data-ui='chambers'][data-theme='dark'] .cm-avatar { background: var(--ios-fill-2); border-color: transparent; }
+
+/* Walk 17: on an SE the Needs attention line cut off the due date; up to two
+   lines there. */
+html.ios-app #attention .adv-row-sub { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }

@@ -508,9 +508,10 @@ describe('iPhone walk 6 fixes (2026-12-30)', () => {
     expect(read('views/TitleReportsView.tsx')).not.toMatch(/deliverable|synthesises/);
   });
   it('walk 16: readable dates in Needs attention, plain Applications empty state, no payments in the welcome note', () => {
-    expect(readableDates('ABC v. XYZ · was due 2026-12-30')).toBe('ABC v. XYZ · was due 30 Dec 2026');
-    expect(readableDates('Vakalat · due 2027-01-08')).toBe('Vakalat · due 8 Jan 2027');
-    expect(readableDates('Case 2026-13-40 stays')).toBe('Case 2026-13-40 stays');
+    const dec31 = new Date(2026, 11, 31, 12);
+    expect(readableDates('ABC v. XYZ · was due 2026-12-30', dec31)).toBe('ABC v. XYZ · was due 30 Dec');
+    expect(readableDates('Vakalat · due 2027-01-08', dec31)).toBe('Vakalat · due 8 Jan 2027');
+    expect(readableDates('Case 2026-13-40 stays', dec31)).toBe('Case 2026-13-40 stays');
     expect(readableDates('No date here')).toBe('No date here');
     expect(read('views/AdvocateDashboardView.tsx')).toMatch(/readableDates\(it\.detail\)/);
     expect(read('components/dashboard/DashboardKpis.tsx')).toMatch(/readableDates\(it\.detail\)/);
@@ -518,5 +519,16 @@ describe('iPhone walk 6 fixes (2026-12-30)', () => {
     expect(read('store/notifications.ts')).not.toMatch(/payments/);
     expect(read('components/case/CaseTabs.tsx')).toMatch(/title="Expenses for this case"/);
     expect(read('views/EfilingView.tsx')).toMatch(/className="btn btn-sm" onClick=\{\(\) => setOffline\(true\)\}>Prepare without signing in/);
+  });
+  it('walk 17: Home in search on iPhone, two-line Needs attention line', () => {
+    expect(read('components/shell/CmdK.tsx')).toMatch(/label: ios && i\.id === 'dashboard' \? 'Home' : i\.label,/);
+    expect(read('styles/ios-screens.css')).toMatch(/html\.ios-app #attention \.adv-row-sub \{ white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; \}/);
+  });
+  it('walk 17: overdue case tasks, plain wording, no repeated Optional on New matter', () => {
+    expect(read('components/case/CaseTabs.tsx')).toMatch(/t\.due\.slice\(0, 10\) < localToday\(\) && <span className="cs-status is-ink">Overdue<\/span>/);
+    expect(read('components/efiling/FilingsList.tsx')).toMatch(/when the court registers it or raises an objection\./);
+    expect(read('views/MockArgumentsView.tsx')).toMatch(/Start a practice session against opposing counsel\./);
+    expect(read('views/ResearchView.tsx')).toMatch(/Applies to your next search/);
+    expect(read('components/NewCaseModal.tsx')).not.toMatch(/hint="Optional:|'Optional: with/);
   });
 });

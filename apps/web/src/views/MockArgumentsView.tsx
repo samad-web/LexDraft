@@ -204,7 +204,7 @@ function Landing(props: {
               No sessions yet
             </div>
             <div className="ai-state-body">
-              Start your first practice to argue against opposing counsel.
+              Start a practice session against opposing counsel.
             </div>
           </div>
         )}

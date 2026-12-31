@@ -318,7 +318,7 @@ export function ResearchView() {
             </select>
           )}
           {!lawsSearch.data && (
-            <span className="body-xs muted">Run a search to apply this filter</span>
+            <span className="body-xs muted">Applies to your next search</span>
           )}
         </div>
       )}

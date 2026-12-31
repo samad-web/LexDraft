@@ -39,12 +39,15 @@ export function compactAgo(label: string): string {
   return n === 1 ? 'a year ago' : `${n} years ago`;
 }
 
-/** Server notes that carry a raw "2026-12-30" read "30 Dec 2026" (walk 16:
- *  Home's Needs attention said "was due 2026-12-30"). Other text is kept. */
-export function readableDates(text: string): string {
+/** Server notes that carry a raw "2026-12-30" read "30 Dec" this year and
+ *  "8 Jan 2027" otherwise, like timeAgo (walk 16: Home's Needs attention said
+ *  "was due 2026-12-30"; walk 17: the year got cut off on an SE). Other text
+ *  is kept. */
+export function readableDates(text: string, now: Date = new Date()): string {
   return text.replace(/\b(\d{4})-(\d{2})-(\d{2})\b/g, (whole, y: string, m: string, d: string) => {
     const mi = Number(m) - 1;
     const di = Number(d);
-    return mi >= 0 && mi < 12 && di >= 1 && di <= 31 ? `${di} ${MONTHS[mi]} ${y}` : whole;
+    if (!(mi >= 0 && mi < 12 && di >= 1 && di <= 31)) return whole;
+    return Number(y) === now.getFullYear() ? `${di} ${MONTHS[mi]}` : `${di} ${MONTHS[mi]} ${y}`;
   });
 }
