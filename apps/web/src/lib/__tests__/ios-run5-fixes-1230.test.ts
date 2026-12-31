@@ -7,7 +7,7 @@ import { bannerText } from '@/components/OfflineBanner';
 import { statusFor } from '@/views/DocumentsView';
 import { formatRelativeTime } from '@/store/notifications';
 import { creditAmount } from '@/lib/credit-costs';
-import { compactAgo, docWhen } from '@/lib/time-ago';
+import { compactAgo, docWhen, readableDates } from '@/lib/time-ago';
 import { readdirSync, statSync } from 'node:fs';
 import { avatarLetters } from '@/views/TasksView';
 import { isOnlyGap, placeholderName, safeFileName, shownName, withShownName } from '@/lib/doc-name';
@@ -505,5 +505,17 @@ describe('iPhone walk 6 fixes (2026-12-30)', () => {
     expect(chat).not.toMatch(/on the Overview tab/);
     expect(read('views/CaseDetailView.tsx')).toMatch(/Not connected to eCourts/);
     expect(read('views/TitleReportsView.tsx')).not.toMatch(/deliverable|synthesises/);
+  });
+  it('walk 16: readable dates in Needs attention, plain Applications empty state, no payments in the welcome note', () => {
+    expect(readableDates('ABC v. XYZ · was due 2026-12-30')).toBe('ABC v. XYZ · was due 30 Dec 2026');
+    expect(readableDates('Vakalat · due 2027-01-08')).toBe('Vakalat · due 8 Jan 2027');
+    expect(readableDates('Case 2026-13-40 stays')).toBe('Case 2026-13-40 stays');
+    expect(readableDates('No date here')).toBe('No date here');
+    expect(read('views/AdvocateDashboardView.tsx')).toMatch(/readableDates\(it\.detail\)/);
+    expect(read('components/dashboard/DashboardKpis.tsx')).toMatch(/readableDates\(it\.detail\)/);
+    expect(read('components/ApplicationsPanel.tsx')).toMatch(/No applications yet\./);
+    expect(read('store/notifications.ts')).not.toMatch(/payments/);
+    expect(read('components/case/CaseTabs.tsx')).toMatch(/title="Expenses for this case"/);
+    expect(read('views/EfilingView.tsx')).toMatch(/className="btn btn-sm" onClick=\{\(\) => setOffline\(true\)\}>Prepare without signing in/);
   });
 });

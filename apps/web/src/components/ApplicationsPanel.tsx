@@ -59,7 +59,7 @@ export function ApplicationsPanel({ caseId }: { caseId: string }) {
       ) : items.length === 0 ? (
         <div className="card">
           <p className="cs-muted">
-            No applications on record. Track interim applications, appeals, execution, review or bail here, each with its own status.
+            No applications yet.
           </p>
         </div>
       ) : (

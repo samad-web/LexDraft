@@ -51,7 +51,7 @@ const SEED: Notification[] = [
     icon: 'calendar',
     tone: 'cobalt',
     title: 'Welcome to DifAi',
-    body: 'Notifications about hearings, deadlines, and payments will land here.',
+    body: 'Notifications about hearings, deadlines and tasks will land here.',
     createdAt: new Date().toISOString(),
     unread: true,
     view: 'dashboard',

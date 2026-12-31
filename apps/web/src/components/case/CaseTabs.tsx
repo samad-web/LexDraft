@@ -364,7 +364,7 @@ export function CaseBillingTab({ caseId, title, client }: { caseId: string; titl
 
         <section className="card">
           <SectionHead
-            title="Expenses on this matter"
+            title="Expenses for this case"
             count={matterExpenses.length}
             action={<button type="button" className="btn btn-sm" onClick={() => navigate('/app/expenses')}>All expenses</button>}
           />

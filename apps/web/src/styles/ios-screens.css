@@ -1209,3 +1209,7 @@ html.ios-app[data-ui='chambers'] .cs-hero .cs-next.is-today .adv-eyebrow { color
   }
   html.ios-app[data-ui='chambers'] .cm-filters::-webkit-scrollbar { display: none; }
 }
+
+/* Walk 16: in dark the monogram circle was pure black on the #1C1C1E card;
+   a system fill reads as a monogram, like Contacts. */
+html.ios-app[data-ui='chambers'][data-theme='dark'] .cm-avatar { background: var(--ios-fill-2); border-color: transparent; }
