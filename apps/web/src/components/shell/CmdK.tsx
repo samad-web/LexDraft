@@ -197,7 +197,8 @@ export function CmdK() {
             }))
           : [{
               id: `nav.${i.id}`,
-              label: i.label,
+              // The iPhone tab is called Home (walk 17).
+              label: ios && i.id === 'dashboard' ? 'Home' : i.label,
               group: g.title,
               icon: i.icon,
               hint: hint(i.to),

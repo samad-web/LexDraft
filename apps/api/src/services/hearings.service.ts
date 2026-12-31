@@ -145,6 +145,7 @@ export async function rolloverPastNextHearings(sql: ISql<{}>): Promise<number> {
     update cases c set next_hearing = nxt.d
       from nxt, today
      where c.id = nxt.case_id
+       and c.deleted_at is null
        and c.next_hearing is not null
        and c.next_hearing < today.d
     returning c.id

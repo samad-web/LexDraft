@@ -10,6 +10,7 @@ import { creditAmount } from '@/lib/credit-costs';
 import { compactAgo, docWhen, readableDates } from '@/lib/time-ago';
 import { readdirSync, statSync } from 'node:fs';
 import { avatarLetters } from '@/views/TasksView';
+import { taskOverdue } from '@/components/case/CaseTabs';
 import { isOnlyGap, placeholderName, safeFileName, shownName, withShownName } from '@/lib/doc-name';
 
 // iPhone simulator walk 5 (2026-12-30): New matter under the clock, plan /
@@ -501,15 +502,17 @@ describe('iPhone walk 6 fixes (2026-12-30)', () => {
     expect(read('components/OfflineGate.tsx')).toMatch(/title=\{phoneOnline \? "Can't reach DifAi" : 'This needs internet'\}/);
     expect(read('components/OfflineGate.tsx')).toMatch(/This page opens by itself once DifAi is reachable\./);
     expect(off).toMatch(/\{phoneOnline \? 'OK' : 'Continue offline'\}/);
+    expect(off).toMatch(/\? 'Check your signal or wait a moment\.'/);
     expect(off).toMatch(/const phoneOnline = usePhoneOnline\(\);/);
     expect(chat).not.toMatch(/on the Overview tab/);
     expect(read('views/CaseDetailView.tsx')).toMatch(/Not connected to eCourts/);
     expect(read('views/TitleReportsView.tsx')).not.toMatch(/deliverable|synthesises/);
   });
   it('walk 16: readable dates in Needs attention, plain Applications empty state, no payments in the welcome note', () => {
-    expect(readableDates('ABC v. XYZ · was due 2026-12-30')).toBe('ABC v. XYZ · was due 30 Dec 2026');
-    expect(readableDates('Vakalat · due 2027-01-08')).toBe('Vakalat · due 8 Jan 2027');
-    expect(readableDates('Case 2026-13-40 stays')).toBe('Case 2026-13-40 stays');
+    const dec31 = new Date(2026, 11, 31, 12);
+    expect(readableDates('ABC v. XYZ · was due 2026-12-30', dec31)).toBe('ABC v. XYZ · was due 30 Dec');
+    expect(readableDates('Vakalat · due 2027-01-08', dec31)).toBe('Vakalat · due 8 Jan 2027');
+    expect(readableDates('Case 2026-13-40 stays', dec31)).toBe('Case 2026-13-40 stays');
     expect(readableDates('No date here')).toBe('No date here');
     expect(read('views/AdvocateDashboardView.tsx')).toMatch(/readableDates\(it\.detail\)/);
     expect(read('components/dashboard/DashboardKpis.tsx')).toMatch(/readableDates\(it\.detail\)/);
@@ -517,5 +520,21 @@ describe('iPhone walk 6 fixes (2026-12-30)', () => {
     expect(read('store/notifications.ts')).not.toMatch(/payments/);
     expect(read('components/case/CaseTabs.tsx')).toMatch(/title="Expenses for this case"/);
     expect(read('views/EfilingView.tsx')).toMatch(/className="btn btn-sm" onClick=\{\(\) => setOffline\(true\)\}>Prepare without signing in/);
+  });
+  it('walk 17: Home in search on iPhone, two-line Needs attention line', () => {
+    expect(read('components/shell/CmdK.tsx')).toMatch(/label: ios && i\.id === 'dashboard' \? 'Home' : i\.label,/);
+    expect(read('styles/ios-screens.css')).toMatch(/html\.ios-app #attention \.adv-row-sub \{ white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; \}/);
+  });
+  it('walk 17: overdue case tasks, plain wording, no repeated Optional on New matter', () => {
+    expect(read('components/case/CaseTabs.tsx')).toMatch(/\{taskOverdue\(t\.due, isDone, localToday\(\)\) && <span className="cs-status is-ink">Overdue<\/span>\}/);
+    expect(taskOverdue('2026-12-30', false, '2026-12-31')).toBe(true);
+    expect(taskOverdue('2026-12-31', false, '2026-12-31')).toBe(false);
+    expect(taskOverdue('2026-12-30', true, '2026-12-31')).toBe(false);
+    expect(taskOverdue('', false, '2026-12-31')).toBe(false);
+    expect(taskOverdue(null, false, '2026-12-31')).toBe(false);
+    expect(read('components/efiling/FilingsList.tsx')).toMatch(/You get an update after each check, and a notification when the court registers it\./);
+    expect(read('views/MockArgumentsView.tsx')).toMatch(/Start a practice session against opposing counsel\./);
+    expect(read('views/ResearchView.tsx')).toMatch(/Applies to your next search/);
+    expect(read('components/NewCaseModal.tsx')).not.toMatch(/hint="Optional:|'Optional: with/);
   });
 });

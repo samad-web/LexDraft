@@ -270,8 +270,10 @@ jobs.register('dpdp.purgeExpiredAuditEntries', async () => {
 }, { cron: '0 4 * * *', tz: 'Asia/Kolkata' });
 
 // Next dates that passed overnight move on to the case's next hearing on
-// record (hearings.service rolloverPastNextHearings). Just after midnight IST;
-// also run once at boot (index.ts) so a server that was off catches up.
+// record (hearings.service rolloverPastNextHearings). Just after midnight IST,
+// and again at 06:05 IST: before 05:30 IST a hearing save recomputes with the
+// database's UTC date (current_date), which can put yesterday back. Also run
+// once at boot (index.ts) so a server that was off catches up.
 jobs.register('cases.nextHearing.rollover', async () => {
   const { rolloverPastNextHearings } = await import('./hearings.service');
   const { db } = await import('../db/client');
@@ -279,7 +281,7 @@ jobs.register('cases.nextHearing.rollover', async () => {
   if (!sql) return;
   const moved = await rolloverPastNextHearings(sql);
   logger.info({ moved }, 'cases.nextHearing.rollover complete');
-}, { cron: '5 0 * * *', tz: 'Asia/Kolkata' });
+}, { cron: '5 0,6 * * *', tz: 'Asia/Kolkata' });
 
 // Analytics MV refresh. Idempotent - `refresh materialized view
 // concurrently` is a no-op when nothing's changed and is safe to call

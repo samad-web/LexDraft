@@ -476,12 +476,16 @@ function CalcSheet({
         <div style={{ flex: '1 1 200px', minWidth: 0 }}>
           <LetterheadPicker value={letterheadChoice} onChange={setLetterheadChoice} />
         </div>
-        <button type="button" className="btn btn-sm" onClick={() => { void handleCopy(); }}>
-          <Icon name="documents" size={14} /> Copy
-        </button>
-        <button type="button" className="btn btn-sm btn-primary" onClick={() => { void handleExportPdf(); }} disabled={exporting}>
-          <Icon name="download" size={14} /> {exporting ? 'Generating…' : 'Download PDF'}
-        </button>
+        {/* Copy and Download PDF wrap together, never Copy alone beside the
+            letterhead hint (walk 17, iPhone SE). */}
+        <div className="row" style={{ gap: 8 }}>
+          <button type="button" className="btn btn-sm" onClick={() => { void handleCopy(); }}>
+            <Icon name="documents" size={14} /> Copy
+          </button>
+          <button type="button" className="btn btn-sm btn-primary" onClick={() => { void handleExportPdf(); }} disabled={exporting}>
+            <Icon name="download" size={14} /> {exporting ? 'Generating…' : 'Download PDF'}
+          </button>
+        </div>
       </div>
 
       <details>
