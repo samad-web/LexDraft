@@ -16,6 +16,9 @@ import { Directory, Filesystem } from '@capacitor/filesystem';
 import { Share } from '@capacitor/share';
 import { useLockStore } from './app-lock';
 import { BACK_EVENT } from './back-event';
+import { initIosChrome, iosPreviewRequested, isIOSUI } from './ios-ui';
+
+export { isIOSUI };
 
 function blobToBase64(blob: Blob): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -133,8 +136,23 @@ export function applyIosLook(doc: Pick<Document, 'documentElement' | 'querySelec
   doc.querySelector('meta[name="viewport"]')?.setAttribute('content', IOS_VIEWPORT);
 }
 
+/** Dev builds only: the iPhone look in a desktop browser (?ios-preview=1), for
+ *  screenshots without a phone. Safe areas are faked by html.ios-preview. */
+function initIosPreview(): void {
+  if (!import.meta.env.DEV) return;
+  let storage: Storage | null = null;
+  try { storage = window.localStorage; } catch { /* blocked */ }
+  if (!iosPreviewRequested(window.location.search, storage)) return;
+  applyIosLook(document, 'ios');
+  document.documentElement.classList.add('ios-preview');
+  initIosChrome();
+}
+
 export function initNative(): void {
-  if (!Capacitor.isNativePlatform()) return;
+  if (!Capacitor.isNativePlatform()) {
+    initIosPreview();
+    return;
+  }
 
   document.documentElement.classList.add('native-app');
 
@@ -143,6 +161,7 @@ export function initNative(): void {
   // welcome screen already pad themselves with env(safe-area-inset-*)), no
   // pinch or double-tap zoom, and the iOS look in styles/ios-app.css.
   applyIosLook(document, Capacitor.getPlatform());
+  if (isIOSUI()) initIosChrome();
 
   // Callers revoke the object URL right after click(); keep it alive long
   // enough for the async fetch above to read it.

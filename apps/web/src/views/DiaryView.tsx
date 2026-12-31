@@ -15,6 +15,7 @@ import { Pagination } from '@/components/Pagination';
 import { usePagination } from '@/hooks/usePagination';
 import { useConfirm } from '@/components/ConfirmDialog';
 import { PageHeader } from '@/components/PageHeader';
+import { shownCnr } from '@/lib/cnr';
 
 /** Defaults handed to the coverage modal when a Diary hearing row asks for cover.
  *  Kept narrow so we don't import the modal's full prop type here. */
@@ -193,12 +194,12 @@ export function DiaryView() {
                 orientation: 'landscape',
               });
             } catch (err) {
-              const msg = err instanceof Error ? err.message : 'Print failed';
+              const msg = err instanceof Error ? err.message : 'Could not make the PDF. Try again.';
               showToast({ type: 'vermillion', text: msg });
             }
           }}
         >
-          <Icon name="download" size={14} /> Print
+          <Icon name="download" size={14} /> Download PDF
         </button>
         <button
           type="button"
@@ -274,6 +275,8 @@ export function DiaryView() {
         </section>
       )}
 
+      {/* An empty diary shows no row of zero filters (walk 13). */}
+      {(isLoading || isError || entries.length > 0 || filter !== 'all') && (
       <div className="ct-toolbar">
         {FILTERS.map((f) => (
           <button
@@ -288,6 +291,7 @@ export function DiaryView() {
           </button>
         ))}
       </div>
+      )}
 
       <div className="col" style={{ gap: 28 }}>
         {pager.slice.map((g) => (
@@ -311,7 +315,7 @@ export function DiaryView() {
                       </div>
                       {e.detail && <div className="ct-erow-detail">{e.detail}</div>}
                       <div className="ct-meta">
-                        {e.cnr && <span className="ct-code">{e.cnr}</span>}
+                        {shownCnr(e.cnr) && <span className="ct-code">{shownCnr(e.cnr)}</span>}
                         {e.cnr && e.forum && <span className="ct-meta-dot" />}
                         {e.forum}
                         {e.bench && <><span className="ct-meta-dot" />{e.bench}</>}

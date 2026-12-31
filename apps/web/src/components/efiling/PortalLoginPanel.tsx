@@ -12,6 +12,8 @@ import {
 import { errMsg } from './format';
 import { useEfilingPortalStore } from '@/store/efilingPortal';
 
+const PORTAL_UNREACHABLE = 'Could not reach the eFiling portal right now. Try again in a few minutes.';
+
 // =============================================================================
 // PortalLoginPanel - the eFiling portal's own Sign In (filing.ecourts.gov.in/
 // pdedev/), as a DifAi card, working over a server-side browser
@@ -102,12 +104,15 @@ export function PortalLoginPanel({ onConnected }: { onConnected?: () => void } =
     setLoadingCaptcha(true);
     try {
       const { sessionId: id } = await startSession.mutateAsync({ state: stateCode, userType });
+      // Never ask for a captcha on ".../session/undefined/..." if the portal sent no session.
+      // errMsg shows an Error's own text, so this one is worded for the advocate.
+      if (!id) throw new Error(PORTAL_UNREACHABLE);
       setSessionId(id);
       const { captchaImageBase64 } = await refreshCaptcha.mutateAsync(id);
       setCaptchaImage(captchaImageBase64);
       setCaptchaCode('');
     } catch (err) {
-      setMessage(errMsg(err, 'Could not reach the eFiling portal right now. Try again in a few minutes.'));
+      setMessage(errMsg(err, PORTAL_UNREACHABLE));
     } finally {
       opening.current = false;
       setLoadingCaptcha(false);
@@ -234,10 +239,10 @@ export function PortalLoginPanel({ onConnected }: { onConnected?: () => void } =
 
   const captchaImg = (
     <div className="row" style={{ gap: 4, alignItems: 'center' }}>
-      <span style={{ flexShrink: 0, width: 120, height: 40, border: '1px solid var(--border-default)', borderRadius: 'var(--radius-sm)', background: '#ffffff', display: 'grid', placeItems: 'center', overflow: 'hidden' }}>
+      <span style={{ flexShrink: 0, width: 120, height: 40, border: '1px solid var(--border-default)', borderRadius: 'var(--radius-sm)', background: captchaImage ? '#ffffff' : 'var(--bg-surface)', display: 'grid', placeItems: 'center', overflow: 'hidden' }}>
         {captchaImage
           ? <img src={`data:image/png;base64,${captchaImage}`} alt="eFiling captcha" style={{ width: 116, height: 36, objectFit: 'contain' }} />
-          : <span className="body-sm muted">{loadingCaptcha ? 'Loading…' : ''}</span>}
+          : <span className="body-xs muted">{loadingCaptcha ? 'Loading…' : 'Tap New code'}</span>}
       </span>
       <button type="button" className="btn btn-ghost btn-sm" aria-label="Play captcha audio" title="Hear the code" onClick={() => { void playCaptcha(); }} disabled={!captchaImage || loadingCaptcha}>
         Listen
@@ -330,7 +335,7 @@ export function PortalLoginPanel({ onConnected }: { onConnected?: () => void } =
           {message ? <p className="body-sm" role="alert" style={{ margin: 0, fontWeight: 600 }}>{message}</p> : null}
           <div className="row" style={{ gap: '8px 16px', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', borderTop: '1px solid var(--border-subtle)', paddingTop: 12 }}>
             <span className="row body-sm" style={{ gap: 16, flexWrap: 'wrap' }}>
-              <a href={`${PORTAL}?p=registration`} target="_blank" rel="noreferrer">New User ? Register here ↗</a>
+              <a href={`${PORTAL}?p=registration`} target="_blank" rel="noreferrer">New user? Register here ↗</a>
               <a href={PORTAL} target="_blank" rel="noreferrer" title="Opens filing.ecourts.gov.in, where Forgot Password is">Forgot Password ↗</a>
             </span>
             <span className="row" style={{ gap: 8 }}>

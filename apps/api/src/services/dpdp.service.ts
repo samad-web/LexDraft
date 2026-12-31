@@ -25,6 +25,7 @@ import type { AuditAction, AuditTargetType } from '@lexdraft/types';
 import { db } from '../db/client';
 import { logger } from '../logger';
 import { auditService } from './audit.service';
+import { appleTokens } from './apple-tokens.service';
 import { salesHooks } from './sales/pipeline.service';
 import { caseIdVisible, caseVisible, linkedRowVisible } from './case-access';
 import { firmIdForUser, invalidateTenantCache } from './tenant';
@@ -361,9 +362,18 @@ export const dpdpService = {
             scheduled_purge_at = now() + make_interval(days => ${retentionDays})
         where user_id = ${userId}::uuid and deleted_at is null
       `;
+      // The account is deactivated, so the phone can't unregister its push
+      // token any more: drop every push subscription (web + native) here so
+      // hearing and reminder pushes stop at once (review 1230).
+      await tx`delete from push_subscriptions where user_id = ${userId}::uuid`;
     });
 
     invalidateTenantCache(userId);
+
+    // Sign in with Apple: revoke the user's Apple token now (App Store
+    // 5.1.1(v)). Best-effort, never throws; a failed call is retried by the
+    // purge job. Signing in with Apple again after a cancel re-authorises.
+    await appleTokens.revokeForUser(userId);
 
     await auditService.write({
       actorUserId: actor.id,
@@ -542,6 +552,19 @@ export const dpdpService = {
         // Table may not exist on older deployments; log and continue.
         logger.warn({ err, table }, 'dpdp.purgeDueDeletions: skipped table');
       }
+    }
+
+    // Apple tokens a deletion request could not revoke (Apple unreachable,
+    // or the key was added later): last try before the row goes.
+    try {
+      const due = await sql<{ id: string }[]>`
+        select id from users
+        where scheduled_purge_at is not null and scheduled_purge_at <= now()
+          and apple_refresh_token is not null
+      `;
+      for (const u of due) await appleTokens.revokeForUser(u.id);
+    } catch (err) {
+      logger.warn({ err }, 'dpdp.purgeDueDeletions: Apple token revoke skipped');
     }
 
     // Finally, the user rows themselves. We `on delete cascade` from FKs so

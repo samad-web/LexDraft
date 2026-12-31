@@ -587,6 +587,14 @@ function ymd(v: string | Date | null): string | null {
   return v instanceof Date ? v.toISOString().slice(0, 10) : String(v).slice(0, 10);
 }
 
+/** "2027-01-08" -> "8 Jan 2027" for titles people read; data fields keep YYYY-MM-DD. */
+export function dayLabel(day: string | null): string | null {
+  if (!day || !/^\d{4}-\d{2}-\d{2}$/.test(day)) return day;
+  const d = new Date(`${day}T00:00:00Z`);
+  if (Number.isNaN(d.getTime())) return day;
+  return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+}
+
 interface DocumentRow {
   id: string;
   name: string;
@@ -778,12 +786,12 @@ export const casePipelineService = {
     for (const r of hearingRows) {
       const dateLabel = ymd(r.hearing_date);
       const adjournedTo = r.outcome === 'adjourned' ? ymd(r.adjourned_to) : null;
-      const base = dateLabel ? `Hearing — ${dateLabel}` : 'Hearing scheduled';
+      const base = dateLabel ? `Hearing — ${dayLabel(dateLabel)}` : 'Hearing scheduled';
       events.push({
         id: `hearing:${r.id}`,
         at: toIso(r.hearing_date ?? r.created_at),
         kind: 'hearing',
-        title: r.outcome === 'adjourned' ? `${base} · Adjourned${adjournedTo ? ` to ${adjournedTo}` : ''}` : base,
+        title: r.outcome === 'adjourned' ? `${base} · Adjourned${adjournedTo ? ` to ${dayLabel(adjournedTo)}` : ''}` : base,
         body: [
           r.court, r.purpose, r.hearing_time,
           // The reason is the advocate's note; the portal sees the date only.
@@ -803,7 +811,7 @@ export const casePipelineService = {
         id: `diary:${r.id}`,
         at: toIso(r.entry_date),
         kind: 'diary',
-        title: `Diary — ${kind}${next ? ` · next date ${next}` : ''}`,
+        title: `Diary — ${kind}${next ? ` · next date ${dayLabel(next)}` : ''}`,
         body: [r.detail, r.forum].filter(Boolean).join(' · '),
         visibleToPortal: false,
       });

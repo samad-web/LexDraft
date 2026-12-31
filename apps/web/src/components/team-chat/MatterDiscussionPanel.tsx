@@ -3,7 +3,23 @@ import { EmptyState, ErrorState, Skeleton } from '@lexdraft/ui';
 import { useCurrentUserId, useTeammates } from '@/hooks/useAssignments';
 import { useAddMatterMember, useHasTeamChat, useMatterDiscussion, useRemoveMatterMember } from '@/hooks/useTeamChat';
 import { useUIStore } from '@/store/ui';
+import { useCan } from '@/hooks/useFirmAdmin';
 import { ConversationPane } from './ConversationPane';
+
+/** Heading when the viewer is not on the matter. */
+export function discussionGateTitle(canManage: boolean): string {
+  return canManage ? 'Join the matter to see its discussion' : 'This discussion is for the people on this matter';
+}
+
+/** What to do about it, in plain words. */
+export function discussionGateText(canManage: boolean, hasLead = true): string {
+  if (canManage) return 'The discussion is shared by the people assigned to this matter. Join it yourself, or add colleagues from Matter team.';
+  // No "ask your firm admin": the firm admin read it too (walk 6). With no
+  // lead on the matter there is no one to ask (walk 13).
+  return hasLead
+    ? 'Ask the matter lead to add you to this matter team.'
+    : 'No one leads this matter yet. A managing partner, practice group lead or firm admin can add people to its team.';
+}
 
 /**
  * Matter "Discussion" tab: the matter's team thread. Only people assigned to
@@ -20,6 +36,7 @@ export function MatterDiscussionPanel({ caseId }: { caseId: string }) {
   const remove = useRemoveMatterMember(caseId);
   const showToast = useUIStore((s) => s.showToast);
   const [adding, setAdding] = useState('');
+  const canHandOff = useCan('co_counsel.handover');
 
   if (!enabled) return null;
   if (access.isLoading) return <div className="card"><Skeleton width="100%" height={240} radius="md" /></div>;
@@ -34,21 +51,32 @@ export function MatterDiscussionPanel({ caseId }: { caseId: string }) {
 
   return (
     <div className="split-2-wide" style={{ gap: 24, alignItems: 'start' }}>
-      <section className="card" style={{ padding: 0, overflow: 'hidden', display: 'flex', flexDirection: 'column', height: 'min(70vh, 720px)', minHeight: 420 }}>
-        {d.isMember && d.conversation ? (
+      {d.isMember && d.conversation ? (
+        <section className="card" style={{ padding: 0, overflow: 'hidden', display: 'flex', flexDirection: 'column', height: 'min(70vh, 720px)', minHeight: 420 }}>
           <ConversationPane conversationId={d.conversation.id} compactHeader />
-        ) : (
-          <div style={{ padding: 16 }}>
-            <EmptyState
-              variant="inline"
-              title="Only people assigned to this matter can see its discussion"
-              description={d.canManageMembers
-                ? 'Add yourself or colleagues from the panel alongside to join the conversation.'
-                : 'Ask the matter lead to add you.'}
-            />
-          </div>
-        )}
-      </section>
+        </section>
+      ) : (
+        // Not on the matter yet: a short card, not a tall empty box
+        // (iPhone check 2026-12-30), and one tap to join when allowed.
+        <section className="card" style={{ padding: 16 }}>
+          <EmptyState
+            variant="inline"
+            title={discussionGateTitle(d.canManageMembers)}
+            description={discussionGateText(d.canManageMembers, d.assignees.some((a) => a.roleOnCase === 'lead'))}
+          />
+          {d.canManageMembers && myId && (
+            <button
+              type="button"
+              className="btn btn-primary"
+              style={{ marginTop: 12 }}
+              disabled={add.isPending}
+              onClick={() => add.mutate(myId, { onError: fail })}
+            >
+              Join this discussion
+            </button>
+          )}
+        </section>
+      )}
 
       <aside className="card col" style={{ gap: 12 }}>
         <div>
@@ -100,8 +128,10 @@ export function MatterDiscussionPanel({ caseId }: { caseId: string }) {
             </button>
           </div>
         )}
+        {/* The hand-off lives on the Co-Counsel tab, and only for people who
+            may hand off (it said "Overview tab", walk 15). */}
         <p className="fm-footnote" style={{ margin: 0 }}>
-          Collaborators added here are assigned to the matter. To change the lead, use "Hand off entire case" on the Overview tab.
+          Collaborators added here are assigned to the matter.{canHandOff && d.canManageMembers && (teammates.data?.length ?? 0) > 1 && ' To change the lead, use “Hand off entire case” on the Co-Counsel tab.'}
         </p>
       </aside>
     </div>

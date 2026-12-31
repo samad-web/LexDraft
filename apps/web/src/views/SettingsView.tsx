@@ -14,7 +14,6 @@ import { PillNav } from '@/components/PillNav';
 import { PageHeader } from '@/components/PageHeader';
 import { DeletionConfirmModal } from '@/components/DeletionConfirmModal';
 import {
-  useCancelDeletion,
   useConsentHistory,
   useDeletionStatus,
   useExportMyData,
@@ -28,9 +27,32 @@ import { useUpdatePreferences } from '@/hooks/useMePreferences';
 import { useUrlTab } from '@/hooks/useUrlTab';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { usePushNotifications, type PushState } from '@/hooks/usePush';
+import { useNativePushStatus, type NativePushState } from '@/hooks/useNativePush';
 import { api } from '@/lib/api';
 import { GoogleButton } from '@/components/GoogleWhatsAppVerify';
 import { googleSignInAvailable } from '@/lib/google';
+import { isIOSUI } from '@/lib/ios-ui';
+import { OPERATOR } from '@/lib/legal';
+
+/** Other ways in besides the password: the iPhone app also has Sign in with Apple. */
+export function otherSignIns(ios: boolean = isIOSUI()): string {
+  return ios ? 'Google or Apple' : 'Google';
+}
+
+const CONSENT_LABELS: Record<string, string> = {
+  ai_processing: 'AI processing',
+  terms_privacy: 'Terms and Privacy Policy',
+  terms: 'Terms of Service',
+  whatsapp_updates: 'WhatsApp updates',
+};
+
+/** Consent history name: "AI processing", not "Ai Processing" from the raw code. */
+export function consentLabel(type: string): string {
+  const known = CONSENT_LABELS[type];
+  if (known) return known;
+  const words = type.replace(/_/g, ' ').trim();
+  return words ? words.charAt(0).toUpperCase() + words.slice(1) : type;
+}
 
 type TabId = 'account' | 'letterhead' | 'privacy';
 
@@ -90,7 +112,8 @@ function SettingsRow({
         <h2 className="fm-set-title">{title}</h2>
         {description && <p className="fm-set-desc">{description}</p>}
       </div>
-      <div className={`fm-set-card${flush ? ' is-flush' : ''}`}>{children}</div>
+      {/* No empty rounded card when a row has nothing to tap (iPhone check 12-30). */}
+      {children != null && children !== false && <div className={`fm-set-card${flush ? ' is-flush' : ''}`}>{children}</div>}
     </section>
   );
 }
@@ -139,7 +162,7 @@ function CalendarFeedPanel() {
         title="Hearings in your calendar"
         description={f?.on
           ? 'On. Your hearings show in the calendar you added them to and update by themselves about every hour. Anyone with this link can see them, so keep it to yourself; Reset makes a new one.'
-          : 'See the firm’s hearings in Apple Calendar on iPhone, iPad and Mac, or in Google Calendar or Outlook, updated by themselves. Apple or Google keep a copy of the case names, courts and dates in your calendar account.'}
+          : 'See the firm’s hearings in Apple Calendar on iPhone, iPad and Mac, or in Google Calendar or Outlook, kept up to date automatically. Apple or Google keep a copy of the case names, courts and dates in your calendar account.'}
       >
         <div className="fm-set-actions" style={{ flexWrap: 'wrap', gap: 8 }}>
           {!f?.on ? (
@@ -197,6 +220,61 @@ function PhoneNotificationsPanel() {
   );
 }
 
+/** The Android / iPhone app's own notifications (mobile-push.md): the web-push
+ *  row above can't work in the app, so this one shows the phone's permission,
+ *  asks from a tap, and sends a test notification to check it end to end. */
+function AppNotificationsPanel() {
+  const push = useNativePushStatus();
+  const showToast = useUIStore((s) => s.showToast);
+  const phone = push.platform === 'ios' ? 'iPhone' : 'phone';
+  const text: Record<NativePushState, string> = {
+    checking: 'Checking notifications on this phone…',
+    granted: `On for this ${phone}. Hearing reminders, assigned work and eCourts updates show as notifications.`,
+    prompt: `Get hearing reminders, assigned work and eCourts updates as notifications on this ${phone}.`,
+    denied: push.platform === 'ios'
+      ? 'Notifications are off for DifAi. Turn them on in the iPhone Settings app: Settings › Apps › DifAi › Notifications.'
+      : 'Notifications are off for DifAi. Turn them on in Android Settings › Apps › DifAi › Notifications.',
+    'update-app': 'Update DifAi from the App Store to get notifications on this iPhone.',
+    unsupported: 'Notifications aren’t available in this version of the app.',
+  };
+  if (push.state === 'unsupported') return null;
+  // Off in iPhone Settings, still checking, or an old app: the text says what
+  // to do and there is nothing to tap here, so no empty card under it.
+  const hasAction = push.state === 'granted' || push.state === 'prompt';
+  return (
+    <SettingsRow eyebrow="Notifications" title="Phone notifications" description={text[push.state]}>
+      {hasAction && <div className="fm-set-actions">
+        {push.state === 'granted' ? (
+          <button
+            className="btn"
+            disabled={push.busy}
+            onClick={() => {
+              void push.sendTest()
+                .then((r) => showToast({ type: r.ok ? 'sage' : 'amber', text: r.text }))
+                .catch(() => showToast({ type: 'vermillion', text: 'Couldn’t send a test notification. Try again in a few minutes.' }));
+            }}
+          >
+            {push.busy ? 'Sending…' : 'Send test notification'}
+          </button>
+        ) : push.state === 'prompt' ? (
+          <button
+            className="btn btn-primary"
+            disabled={push.busy}
+            onClick={() => {
+              void push.enable().then((s) => {
+                if (s === 'granted') showToast({ type: 'sage', text: 'Notifications are on' });
+                else if (s === 'denied') showToast({ type: 'amber', text: text.denied });
+              });
+            }}
+          >
+            {push.busy ? 'Turning on…' : 'Turn on notifications'}
+          </button>
+        ) : null}
+      </div>}
+    </SettingsRow>
+  );
+}
+
 function AccountPanel() {
   const user = useAuthStore((s) => s.user);
   const signOut = useSignOut();
@@ -228,7 +306,7 @@ function AccountPanel() {
 
       <LanguagePreferencePanel />
 
-      {!Capacitor.isNativePlatform() && <PhoneNotificationsPanel />}
+      {Capacitor.isNativePlatform() ? <AppNotificationsPanel /> : <PhoneNotificationsPanel />}
 
       <CalendarFeedPanel />
 
@@ -313,7 +391,7 @@ function TrialStatusPanel() {
 
   const ends = endsAt.toLocaleString('en-IN', {
     day: 'numeric', month: 'long', year: 'numeric',
-    hour: '2-digit', minute: '2-digit',
+    hour: 'numeric', minute: '2-digit',
   });
 
   return (
@@ -466,6 +544,8 @@ function AppLockPanel() {
   const busy = useLockStore((s) => s.busy);
   const insecure = useLockStore((s) => s.insecureDevice);
   const showToast = useUIStore((s) => s.showToast);
+  // iPhone: Face ID and a passcode, not "fingerprint" and "Android settings".
+  const ios = Capacitor.getPlatform() === 'ios';
 
   const toggle = async () => {
     if (await setLockEnabled(!on)) setOn(!on);
@@ -476,13 +556,17 @@ function AppLockPanel() {
     <SettingsRow
       eyebrow="This phone"
       title="App lock"
-      description="Ask for your fingerprint, face or phone PIN when DifAi opens or returns after a minute away."
+      description={ios
+        ? 'Ask for Face ID or your iPhone passcode when DifAi opens or returns after a minute away.'
+        : 'Ask for your fingerprint, face or phone PIN when DifAi opens or returns after a minute away.'}
     >
       <div className="fm-status-line">
         <span className={`fm-status-mark${on ? '' : ' is-off'}`} aria-hidden><Icon name={on ? 'check' : 'shield'} size={16} /></span>
         <div>
           <div className="fm-status-title">{on ? 'App lock is on' : 'App lock is off'}</div>
-          {insecure && <div className="fm-status-sub">This phone has no screen lock. Set one in Android settings to protect client data.</div>}
+          {insecure && <div className="fm-status-sub">{ios
+            ? 'This iPhone has no passcode. Set one in Settings › Face ID & Passcode to protect client data.'
+            : 'This phone has no screen lock. Set one in Android settings to protect client data.'}</div>}
         </div>
       </div>
       <div className="fm-set-actions">
@@ -525,7 +609,7 @@ function SecurityPanel() {
       title: 'Turn off two-step login?',
       message: required
         ? 'Admin accounts need two-step login. If you turn it off, admin features stop working until you set it up again.'
-        : 'You will sign in with only your password or Google account.',
+        : `You will sign in with only your password or ${otherSignIns()} account.`,
       confirmLabel: 'Turn off',
       cancelLabel: 'Keep it on',
       danger: true,
@@ -578,7 +662,7 @@ function SecurityPanel() {
               <span className="fm-status-mark is-off" aria-hidden><Icon name="shield" size={16} /></span>
               <div>
                 <div className="fm-status-title">Not set up</div>
-                <div className="fm-status-sub">Signing in with only your password or Google account</div>
+                <div className="fm-status-sub">You sign in with just your password or your {otherSignIns()} account.</div>
               </div>
             </div>
             {status.data.required && (
@@ -665,7 +749,7 @@ function SecurityPanel() {
 
 function formatDate(iso: string): string {
   try {
-    return new Date(iso).toLocaleDateString(undefined, {
+    return new Date(iso).toLocaleDateString('en-IN', {
       day: 'numeric',
       month: 'short',
       year: 'numeric',
@@ -687,11 +771,12 @@ function PrivacyPanel() {
   const exportMutation = useExportMyData();
   const { data: pendingDeletion } = useDeletionStatus();
   const requestDeletion = useRequestDeletion();
-  const cancelDeletion = useCancelDeletion();
   const { data: consents = [], isLoading: consentsLoading } = useConsentHistory();
 
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
+  const qc = useQueryClient();
+  const navigate = useNavigate();
 
   return (
     <div className="fm-set">
@@ -702,8 +787,8 @@ function PrivacyPanel() {
         description="Honours your right of access under DPDP §11."
       >
         <p>
-          Download all of your personal data we hold - drafts, profile, audit
-          entries, consent history.
+          Download all of your personal data we hold: drafts, profile, audit
+          entries and consent history.
         </p>
         <div className="fm-set-actions">
           <button
@@ -723,7 +808,7 @@ function PrivacyPanel() {
             }}
           >
             <Icon name="download" size={14} />
-            {exportMutation.isPending ? 'Preparing export…' : 'Download my data (.json)'}
+            {exportMutation.isPending ? 'Preparing export…' : 'Download my data'}
           </button>
         </div>
       </SettingsRow>
@@ -759,33 +844,18 @@ function PrivacyPanel() {
       <SettingsRow
         eyebrow="Danger zone"
         title="Delete my account permanently"
-        description="Your data is marked for deletion and purged after the retention window."
+        description={`Asks to delete your account: you are signed out and can’t sign in again, and after the waiting period your account and personal data are erased. To cancel before then, write to ${OPERATOR.email}.`}
         danger
       >
         {pendingDeletion ? (
-          <PendingDeletionState
-            scheduledPurgeAt={pendingDeletion.scheduledPurgeAt}
-            isCancelling={cancelDeletion.isPending}
-            onCancel={async () => {
-              try {
-                await cancelDeletion.mutateAsync();
-                showToast({ type: 'sage', text: 'Deletion cancelled.' });
-              } catch (err) {
-                showToast({
-                  type: 'vermillion',
-                  text:
-                    err instanceof Error
-                      ? err.message
-                      : 'Could not cancel deletion.',
-                });
-              }
-            }}
-          />
+          // No in-app cancel: the request deactivates the account, so
+          // /me/dpdp/deletion-cancel can't be reached (review 1230).
+          <PendingDeletionState scheduledPurgeAt={pendingDeletion.scheduledPurgeAt} />
         ) : (
           <>
             <p>
-              Your data will be marked for deletion and permanently purged after
-              the retention window. Until then you can cancel.
+              You choose the waiting period on the next screen (30 days unless
+              you change it).
             </p>
             <div className="fm-set-actions">
               <button
@@ -820,10 +890,12 @@ function PrivacyPanel() {
           try {
             await requestDeletion.mutateAsync({ retentionDays });
             setDeleteOpen(false);
-            showToast({
-              type: 'amber',
-              text: 'Deletion scheduled. You can cancel from this page.',
-            });
+            // The account is now deactivated: every later request is refused
+            // (401 account_inactive). Sign out here and say why, instead of
+            // letting the next request bounce to "turned off by your firm".
+            qc.clear();
+            useAuthStore.getState().clear();
+            navigate('/auth?reason=account_deleted', { replace: true });
           } catch (err) {
             setDeleteError(
               err instanceof Error
@@ -853,7 +925,7 @@ function ConsentTable({ rows }: { rows: ConsentRecord[] }) {
       <tbody>
         {rows.map((r) => (
           <tr key={r.id}>
-            <td><span className="fm-cell-title" style={{ textTransform: 'capitalize' }}>{r.consentType.replace(/_/g, ' ')}</span></td>
+            <td><span className="fm-cell-title">{consentLabel(r.consentType)}</span></td>
             <td><span className="fm-code">{r.consentVersion}</span></td>
             <td>
               <span className={`fm-pill ${r.granted ? 'is-solid' : 'is-dashed'}`}>
@@ -866,7 +938,7 @@ function ConsentTable({ rows }: { rows: ConsentRecord[] }) {
                   day: 'numeric',
                   month: 'short',
                   year: 'numeric',
-                  hour: '2-digit',
+                  hour: 'numeric',
                   minute: '2-digit',
                 })}
               </span>
@@ -878,15 +950,7 @@ function ConsentTable({ rows }: { rows: ConsentRecord[] }) {
   );
 }
 
-function PendingDeletionState({
-  scheduledPurgeAt,
-  isCancelling,
-  onCancel,
-}: {
-  scheduledPurgeAt: string;
-  isCancelling: boolean;
-  onCancel: () => void;
-}) {
+function PendingDeletionState({ scheduledPurgeAt }: { scheduledPurgeAt: string }) {
   const date = new Date(scheduledPurgeAt);
   const dateStr = Number.isNaN(date.getTime())
     ? scheduledPurgeAt
@@ -894,7 +958,7 @@ function PendingDeletionState({
         day: 'numeric',
         month: 'long',
         year: 'numeric',
-        hour: '2-digit',
+        hour: 'numeric',
         minute: '2-digit',
       });
   return (
@@ -902,18 +966,8 @@ function PendingDeletionState({
       <div className="fm-required">
         <span className="fm-error-mark" aria-hidden>!</span>
         <div>
-          Deletion scheduled for <strong>{dateStr}</strong>. <span>You can cancel until then.</span>
+          Deletion scheduled for <strong>{dateStr}</strong>. <span>To cancel, write to {OPERATOR.email} before then.</span>
         </div>
-      </div>
-      <div className="fm-set-actions">
-        <button
-          type="button"
-          className="btn"
-          disabled={isCancelling}
-          onClick={onCancel}
-        >
-          {isCancelling ? 'Cancelling…' : 'Cancel deletion'}
-        </button>
       </div>
     </>
   );
@@ -946,8 +1000,8 @@ function AboutDataCard() {
           </p>
           <p>
             Exports are generated on demand and are not retained server-side
-            once downloaded. Deletion requests honour a retention window so you
-            can cancel if requested in error.
+            once downloaded. Deletion requests have a waiting period, so one
+            made by mistake can be cancelled: write to {OPERATOR.email}.
           </p>
           <p>
             For full terms, see our{' '}

@@ -8,27 +8,14 @@ import { CreditMeter } from '@/components/DraftMeter';
 import { BriefPacks } from '@/components/BriefPacks';
 import { MunshiPanel } from '@/components/MunshiPanel';
 import { GetTheApp } from '@/components/GetTheApp';
+import { currentPlanId, isPaidId } from '@/lib/current-plan';
 import { downloadSubscriptionInvoice, PAYMENT_REVIEW_MESSAGE, useBilling, useStartCheckout, useSubscriptionInvoices, useOnboardingProfile } from '@/hooks/useBilling';
 import { isNativeApp } from '@/lib/google';
 import { NATIVE_COPY } from '@/lib/play-policy';
 
 function formatDate(iso: string | null): string {
-  if (!iso) return '-';
+  if (!iso) return '—';
   return new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
-}
-
-const PAID_IDS: readonly BillingPlanId[] = ['advocate', 'chambers', 'law_firm'];
-const isPaidId = (id: BillingPlanId | null | undefined): id is PaidPlanId => !!id && PAID_IDS.includes(id);
-
-/** The plan the account is on, in the same ids the plan cards use. */
-function currentPlanId(c: BillingStateResponse['current']): BillingPlanId | null {
-  if (c.freePlan) return 'free';
-  if (isPaidId(c.selectedPlan)) return c.selectedPlan;
-  // Custom (Enterprise) firms and accounts from before pricing v5.
-  if (c.selectedPlan === 'enterprise' || c.planTier === 'Firm') return 'enterprise';
-  if (c.planTier === 'Solo') return c.subscribed ? 'solo' : 'free';
-  if (c.planTier === 'Practice') return 'practice';
-  return null;
 }
 
 /** "Chambers · up to 3 advocates + 1 Munshi seat" / "Advocate". */
@@ -244,24 +231,30 @@ export function BillingView() {
                   {STATUS_WORD[data.current.planStatus ?? ''] ?? data.current.planStatus ?? 'Free'}
                 </span>
               </div>
-              <div className="cm-current-note">{data.plans.find((p) => p.id === current)?.for ?? 'Plan & billing'}</div>
+              {/* No fallback text: "Plan & billing" repeated the page title (walk 8). */}
+              {data.plans.find((p) => p.id === current)?.for && (
+                <div className="cm-current-note">{data.plans.find((p) => p.id === current)?.for}</div>
+              )}
             </div>
-            <div>
-              <div className="cm-label">
-                {data.current.freePlan ? 'Free until' : paymentPending(data.current) ? (native ? 'Ends' : 'Pay by') : data.current.planStatus === 'trial' ? 'Trial ends' : 'Paid until'}
+            {/* iPhone / Android app: plan status only (App Store 3.1.1, Play
+                payments policy): no "Paid until" or billing rows, and no
+                date column at all when there is no date. */}
+            {(!native || planDateIso(data.current)) && (
+              <div>
+                <div className="cm-label">{planDateLabel(data.current, native)}</div>
+                <div className="cm-current-v">{formatDate(planDateIso(data.current))}</div>
+                {daysLeftNote(data.current) && <div className="cm-current-note">{daysLeftNote(data.current)}</div>}
               </div>
-              <div className="cm-current-v">
-                {formatDate(data.current.planStatus === 'trial' || data.current.freePlan ? data.current.trialEndsAt : data.current.renewsAt)}
+            )}
+            {!native && (
+              <div>
+                <div className="cm-label">Billing</div>
+                <div className="cm-current-v">
+                  {data.current.billingCycle === 'annual' ? 'Yearly' : data.current.billingCycle === 'monthly' ? 'Monthly' : 'Not set up'}
+                </div>
+                <div className="cm-current-note">UPI, cards and netbanking via Razorpay</div>
               </div>
-              <div className="cm-current-note">{daysLeftNote(data.current)}</div>
-            </div>
-            <div>
-              <div className="cm-label">Billing</div>
-              <div className="cm-current-v">
-                {data.current.billingCycle === 'annual' ? 'Yearly' : data.current.billingCycle === 'monthly' ? 'Monthly' : 'Not set up'}
-              </div>
-              {!native && <div className="cm-current-note">UPI, cards and netbanking via Razorpay</div>}
-            </div>
+            )}
           </section>
 
           <section className="cm-usage" aria-label="AI credits this month">
@@ -345,9 +338,23 @@ const STATUS_WORD: Record<string, string> = {
   cancelled: 'Cancelled',
 };
 
+/** The date the plan column shows: trial / free end, else the paid-through date. */
+export function planDateIso(c: BillingStateResponse['current']): string | null {
+  return c.planStatus === 'trial' || c.freePlan ? c.trialEndsAt : c.renewsAt;
+}
+
+/** Label over that date. The apps never say "Pay by" / "Paid until". */
+export function planDateLabel(c: BillingStateResponse['current'], native: boolean): string {
+  if (c.freePlan) return 'Free until';
+  if (paymentPending(c)) return native ? 'Ends' : 'Pay by';
+  if (c.planStatus === 'trial') return 'Trial ends';
+  return native ? 'Active until' : 'Paid until';
+}
+
+/** "12 days left"; '' when there is no date (the value already shows "—"). */
 export function daysLeftNote(c: BillingStateResponse['current']): string {
-  const iso = c.planStatus === 'trial' || c.freePlan ? c.trialEndsAt : c.renewsAt;
-  if (!iso) return c.planStatus === 'cancelled' && !isNativeApp() ? 'Pick a plan to continue' : '—';
+  const iso = planDateIso(c);
+  if (!iso) return c.planStatus === 'cancelled' && !isNativeApp() ? 'Pick a plan to continue' : '';
   const days = Math.ceil((new Date(iso).getTime() - Date.now()) / 86_400_000);
   if (Number.isNaN(days)) return '—';
   if (days < 0) return 'Ended';

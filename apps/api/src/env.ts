@@ -190,6 +190,17 @@ const Schema = z.object({
    *  separated (web client first; add the Android client id when the native
    *  app gets Google sign-in). Blank disables Google sign-in. */
   GOOGLE_CLIENT_IDS: z.string().optional().default(''),
+  /** Sign in with Apple (iPhone app, build 4+): the audience(s) an Apple
+   *  identity token must carry, comma separated. For the native app this is
+   *  the bundle id. Blank turns Sign in with Apple off. */
+  APPLE_CLIENT_IDS: z.string().optional().default('in.sirahdigital.difai'),
+  /** Sign in with Apple token revocation on account deletion (App Store
+   *  5.1.1(v), lib/apple-siwa.ts): a key from developer.apple.com > Keys with
+   *  "Sign in with Apple" enabled for in.sirahdigital.difai. Its Key ID and the
+   *  base64 of AuthKey_<id>.p8 (a secret, secrets.env). Team = APNS_TEAM_ID.
+   *  Blank = no Apple refresh token is kept and nothing is revoked (no-op). */
+  APPLE_SIWA_KEY_ID: z.string().optional().default(''),
+  APPLE_SIWA_KEY_P8: z.string().optional().default(''),
   /** Demo booking on the owner's Google Calendar (owner 2026-12-27): the web
    *  OAuth client's secret (same client as GOOGLE_CLIENT_IDS' first id unless
    *  GOOGLE_CALENDAR_CLIENT_ID is set). Blank = the Google embed stays. */
@@ -281,6 +292,16 @@ const Schema = z.object({
    *  service-account JSON. A secret (lives in /etc/lexdraft/secrets.env).
    *  Blank = Android push off (build-docs/features/android-push.md). */
   FCM_SERVICE_ACCOUNT: z.string().optional().default(''),
+  /** iPhone app push (APNs, lib/apns.ts; build-docs/features/mobile-push.md).
+   *  An APNs Auth Key from developer.apple.com > Keys: its Key ID, and the
+   *  base64 of the downloaded AuthKey_<id>.p8 (a secret, secrets.env). Blank
+   *  key = iPhone push off. APNS_ENV: production (TestFlight and App Store
+   *  builds) or sandbox (apps run from Xcode). */
+  APNS_KEY_ID: z.string().optional().default(''),
+  APNS_TEAM_ID: z.string().optional().default('K9NZMR7664'),
+  APNS_KEY_P8: z.string().optional().default(''),
+  APNS_BUNDLE_ID: z.string().optional().default('in.sirahdigital.difai'),
+  APNS_ENV: z.string().optional().default('production'),
   /** Wasi templates for "plan active" after a plan payment and the renewal
    *  reminders (app-handoff-and-renewal-reminders.md). Empty = not sent. */
   WHATSAPP_PLAN_ACTIVE_TEMPLATE: z.string().optional().default(''),
@@ -436,6 +457,7 @@ export const env = {
     parsed.data.NODE_ENV !== 'production'
     && parsed.data.DEV_AUTH_AUTO_PROVISION === 'true',
   googleClientIds: parsed.data.GOOGLE_CLIENT_IDS.split(',').map((s) => s.trim()).filter(Boolean),
+  appleClientIds: parsed.data.APPLE_CLIENT_IDS.split(',').map((s) => s.trim()).filter(Boolean),
   signupTestPhones: parsed.data.SIGNUP_TEST_PHONES.split(',')
     .map((s) => s.replace(/\D/g, '').slice(-10)).filter((d) => d.length === 10).map((d) => `+91${d}`),
   signupTestEmails: parsed.data.SIGNUP_TEST_EMAILS.split(',').map((e) => e.trim().toLowerCase()).filter((e) => e.includes('@')),

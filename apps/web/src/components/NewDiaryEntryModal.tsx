@@ -8,6 +8,7 @@ import { INDIAN_COURTS } from '@/lib/indian-courts';
 import { HearingDayPicker } from './HearingDayPicker';
 import { useUIStore } from '@/store/ui';
 import { Modal, Field } from './Modal';
+import { shownCnr } from '@/lib/cnr';
 
 interface Props {
   open: boolean;
@@ -58,7 +59,7 @@ function daysBetween(fromIso: string, toIso: string): number {
 }
 
 /** A placeholder CNR made for a case typed in without one; not worth copying. */
-const realCnr = (cnr: string | undefined | null) => (cnr && !cnr.startsWith('TEMP-') ? cnr : '');
+const realCnr = shownCnr;
 
 export function NewDiaryEntryModal({ open, onClose, defaultKind = 'hearing', entry = null, defaultCase = null }: Props) {
   const create = useCreateDiaryEntry();
@@ -352,7 +353,7 @@ export function NewDiaryEntryModal({ open, onClose, defaultKind = 'hearing', ent
                 ? 'Loading your matters…'
                 : matterOptions.length > 0
                   ? 'Pick a matter, or type a new one'
-                  : 'e.g. Mehta v. Skyline'
+                  : 'e.g. ABC v. XYZ'
             }
             required
             autoFocus

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { EmptyState } from '@lexdraft/ui';
 import { useAuthStore } from '@/store/auth';
 import { PageHeader } from './PageHeader';
+import { isIOSUI } from '@/lib/ios-ui';
 
 /**
  * A feature parked as "Coming soon" (owner 2026-11-18). Since 2026-12-03 it is
@@ -19,7 +20,7 @@ export function ComingSoon({ feature, children, always }: { feature: string; chi
         icon="sparkle"
         title={`${feature} is coming soon`}
         description="We're finishing this feature. It will appear here as soon as it's ready."
-        action={<Link to="/app/dashboard" className="btn">Back to dashboard</Link>}
+        action={<Link to="/app/dashboard" className="btn">{isIOSUI() ? 'Go to Home' : 'Back to dashboard'}</Link>}
       />
     </div>
   );

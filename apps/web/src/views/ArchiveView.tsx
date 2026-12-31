@@ -6,6 +6,7 @@ import type { ArchivedMatter, CaseOutcome } from '@lexdraft/types';
 import { useArchive } from '@/hooks/useArchive';
 import { Pagination } from '@/components/Pagination';
 import { usePagination } from '@/hooks/usePagination';
+import { shownCnr } from '@/lib/cnr';
 
 type Outcome = CaseOutcome;
 type FilterKey = 'all' | Outcome;
@@ -46,14 +47,16 @@ export function ArchiveView() {
       <PageHeader
         title="Closed Matters"
         description="Read-only register of disposed matters, kept with their final orders."
-        meta={isLoading || isError ? undefined : `${archive.length} matters`}
+        meta={isLoading || isError ? undefined : `${archive.length} ${archive.length === 1 ? 'matter' : 'matters'}`}
       />
 
+      {/* Nothing closed yet: no zero filters or search over an empty list (walk 11). */}
+      {(isLoading || isError || archive.length > 0 || filter !== 'all' || query !== '') && (
       <div className="fm-toolbar">
         <div className="fm-chips" role="group" aria-label="Filter by outcome">
-          <FilterChip label="All"        active={filter === 'all'} count={counts.all}        onClick={() => setFilter('all')} />
+          <FilterChip label="All"        active={filter === 'all'} count={isLoading || isError ? undefined : counts.all}        onClick={() => setFilter('all')} />
           {OUTCOMES.map((o) => (
-            <FilterChip key={o} label={o} active={filter === o} count={counts[o]} onClick={() => setFilter(o)} />
+            <FilterChip key={o} label={o} active={filter === o} count={isLoading || isError ? undefined : counts[o]} onClick={() => setFilter(o)} />
           ))}
         </div>
         <span className="spacer" />
@@ -64,6 +67,7 @@ export function ArchiveView() {
           label="Search archive"
         />
       </div>
+      )}
 
       <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
         <table className="tbl fm-tbl">
@@ -117,7 +121,7 @@ export function ArchiveView() {
                   onKeyDown={(e) => { if (e.key === 'Enter') navigate(`/app/cases/${m.id}`); }}
                 >
                   <td><em className="case-name fm-matter">{m.title}</em></td>
-                  <td><span className="fm-code">{m.cnr}</span></td>
+                  <td><span className="fm-code">{shownCnr(m.cnr) || '—'}</span></td>
                   <td>{m.client}</td>
                   <td className="muted">{m.court}</td>
                   <td><span className="fm-date">{formatClosed(m.closedDate)}</span></td>
@@ -137,9 +141,12 @@ export function ArchiveView() {
         onChange={pager.setPage}
       />
 
-      <div className="fm-reg-foot">
-        {filtered.length} of {archive.length} matters match filters
-      </div>
+      {/* Nothing archived: the empty state says it; "0 of 0" only repeated it (walk 9). */}
+      {archive.length > 0 && (
+        <div className="fm-reg-foot">
+          {filtered.length} of {archive.length} matters match filters
+        </div>
+      )}
     </div>
   );
 }
@@ -151,11 +158,12 @@ function formatClosed(iso: string): string {
   return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
 }
 
-function FilterChip({ label, count, active, onClick }: { label: string; count: number; active: boolean; onClick: () => void }) {
+function FilterChip({ label, count, active, onClick }: { label: string; count: number | undefined; active: boolean; onClick: () => void }) {
   return (
     <button type="button" className={`chip ${active ? 'active' : ''}`} onClick={onClick} aria-pressed={active}>
       {label}
-      <span className="fm-count">{count}</span>
+      {/* No "0" while loading (it flashed before the list arrived). */}
+      {count !== undefined && <span className="fm-count">{count}</span>}
     </button>
   );
 }

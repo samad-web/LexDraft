@@ -22,6 +22,24 @@
 	<string>$(MARKETING_VERSION)</string>
 	<key>CFBundleVersion</key>
 	<string>$(CURRENT_PROJECT_VERSION)</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<!-- Google sign-in (GoogleSignIn SDK): the REVERSED iOS OAuth client id,
+			     e.g. com.googleusercontent.apps.1234-abcd. CI passes it as the build
+			     setting GOOGLE_IOS_URL_SCHEME (xcodebuild ... GOOGLE_IOS_URL_SCHEME=...).
+			     Empty = no Google in the app (lib/google.ts also needs
+			     VITE_GOOGLE_IOS_CLIENT_ID). Build 4+ only (lib/native-caps.ts). -->
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+			<key>CFBundleURLName</key>
+			<string>google-sign-in</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>$(GOOGLE_IOS_URL_SCHEME)</string>
+			</array>
+		</dict>
+	</array>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>ITSAppUsesNonExemptEncryption</key>
@@ -29,13 +47,13 @@
 	<key>NSFaceIDUsageDescription</key>
 	<string>DifAi uses Face ID to unlock the app, so only you can open your cases.</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>DifAi uses the microphone when you dictate text into a draft.</string>
+	<string>DifAi uses the microphone when you dictate text into a draft or record an oath video for e-filing.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
 	<string>DifAi turns your dictation into text for your drafts.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>DifAi saves a picture to your Photos only when you choose Save Image after sharing a file.</string>
 	<key>NSCameraUsageDescription</key>
-	<string>DifAi uses the camera when you choose to photograph a document to attach.</string>
-	<key>UIUserInterfaceStyle</key>
-	<string>Light</string>
+	<string>DifAi uses the camera when you scan a case QR code, photograph a document to attach, or record an oath video for e-filing.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

@@ -14,6 +14,7 @@ import { useSignOut } from '@/hooks/useAuth';
 import { api } from '@/lib/api';
 import { indiaStateOptions } from '@/lib/india-states';
 import { clearPlanPick, readIntro, readPlanPick } from '@/lib/intro';
+import { isNativeApp } from '@/lib/google';
 import { WhatsAppTipsCard } from '@/components/WhatsAppTipsCard';
 
 // =============================================================================
@@ -462,7 +463,8 @@ export function OnboardingView({ mode = 'signup' }: { mode?: 'signup' | 'profile
         </ol>
         <SharedWithYou />
         <ul className="onb-side-extra" style={{ listStyle: 'none', margin: 'auto 0 0', padding: '22px 0 0', borderTop: '1px solid rgba(127,127,127,0.35)', display: 'flex', flexDirection: 'column', gap: 16, fontSize: 14 }}>
-          {([['sparkle', 'Plans from ₹699 + GST a month.'], ['shield', 'Your cases and client data are encrypted.'], ['invoices', 'GST-ready invoices from day one.']] as const).map(([icon, text]) => (
+          {/* No prices in the app (App Store 3.1.1 / Play payments): /finish-profile is reachable there. */}
+          {([...(isNativeApp() ? [] : [['sparkle', 'Plans from ₹699 + GST a month.'] as const]), ['shield', 'Your cases and client data are encrypted.'] as const, ['invoices', 'GST-ready invoices from day one.'] as const]).map(([icon, text]) => (
             <li key={text} style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
               <span style={{ width: 32, height: 32, borderRadius: 'var(--radius-md)', background: 'rgba(127,127,127,0.25)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                 <Icon name={icon} size={15} />
@@ -929,7 +931,7 @@ function InviteTeam({ plan, firm }: { plan: BillingPlan; firm: string }) {
             </div>
           </>
         ) : (
-          <p className="body-sm" style={{ margin: 0 }}>All {others} seats have an invitation. Upgrade in Plan &amp; Billing to add more advocates.</p>
+          <p className="body-sm" style={{ margin: 0 }}>All {others} seats have an invitation.{isNativeApp() ? '' : ' Upgrade in Plan & Billing to add more advocates.'}</p>
         )}
         {error && <div role="alert" className="auth-field-error body-sm">{error}</div>}
         {sent.length > 0 && (

@@ -12,6 +12,8 @@ import { Icon } from '@lexdraft/ui';
 import { DictateButton } from './DictateButton';
 import { FileStager, type StagedFile } from './FileStager';
 import { Field } from './Modal';
+import { isIOSUI } from '@/lib/ios-ui';
+import { CNR_EXAMPLE } from '@/lib/cnr';
 
 const CNR_RE = /^[A-Za-z]{4}[A-Za-z0-9]{12}$/;
 
@@ -46,6 +48,9 @@ function inferDocType(filename: string): string {
   if (ext === 'jpg' || ext === 'jpeg' || ext === 'png' || ext === 'webp' || ext === 'heic') return 'Scan';
   return 'Other';
 }
+
+/** Shown in the empty CNR box: the format, not a made-up TEMP- number. */
+export { CNR_EXAMPLE };
 
 function placeholderCnr(): string {
   const today = new Date().toISOString().slice(0, 10).replace(/-/g, '');
@@ -130,7 +135,9 @@ export function NewCaseModal({ open, onClose, defaultType, prefill }: NewCaseMod
   }, [open]);
   const [stage, setStage] = useState<CaseStage | string>('Filing');
   const [status, setStatus] = useState<CaseStatus>('Active');
-  const [next, setNext] = useState<string>(todayPlus(14));
+  // Empty: a made-up date (today + 14) was saved as the next hearing when the
+  // advocate left it alone (walk 9). The API stores '' as no date.
+  const [next, setNext] = useState<string>('');
 
   // ---- eCourts auto-fetch: when the advocate enters a valid 16-char CNR, look
   // the case up on eCourts and pre-fill title / court / next-hearing so they
@@ -174,7 +181,7 @@ export function NewCaseModal({ open, onClose, defaultType, prefill }: NewCaseMod
     const next = toIsoDate(h.date_next_list || '');
     const last = toIsoDate(h.date_last_list || '');
     const iso = next && !next.startsWith('0000') ? next : last >= todayPlus(0) ? last : '';
-    if (iso) setNext((cur) => (cur === todayPlus(14) || !cur ? iso : cur));
+    if (iso) setNext((cur) => (!cur ? iso : cur));
     showToast({ type: 'sage', text: 'Case details fetched from eCourts' });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cnrLookup.data]);
@@ -353,8 +360,8 @@ export function NewCaseModal({ open, onClose, defaultType, prefill }: NewCaseMod
             className="input"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            placeholder="e.g. Mehta v. Skyline Constructions"
-            autoFocus
+            placeholder="e.g. ABC Traders v. XYZ"
+            autoFocus={!isIOSUI()}
           />
         </Field>
 
@@ -367,12 +374,12 @@ export function NewCaseModal({ open, onClose, defaultType, prefill }: NewCaseMod
               placeholder="Primary client (party we represent)"
             />
           </Field>
-          <Field label="COURT LEVEL" hint="Where the matter is now; change it later if it moves up or changes hands">
+          <Field label="COURT" hint="Where the matter is now; change it later if it moves up or changes hands">
             <input
               className="input"
               value={court}
               onChange={(e) => setCourt(e.target.value)}
-              placeholder="e.g. District Court, Chennai / High Court of Madras"
+              placeholder="e.g. High Court of Madras"
             />
           </Field>
           <Field
@@ -383,7 +390,7 @@ export function NewCaseModal({ open, onClose, defaultType, prefill }: NewCaseMod
               : cnrValid && cnrLookup.queued ? 'eCourts is busy; fetching in the background, details fill in shortly'
               : cnrValid && cnrLookup.isError && cnrLookup.isNotFound ? 'No eCourts record yet. Save anyway; DifAi keeps checking at 9 AM and 7 PM'
               : cnrValid && cnrLookup.isError ? 'eCourts is not responding. Save anyway; it will connect automatically when eCourts is back'
-              : 'Optional: enter a 16-char CNR to auto-fetch from eCourts'
+              : 'With the 16-character CNR, the details come from eCourts'
             }
           >
             <div style={{ position: 'relative', width: '100%' }}>
@@ -391,7 +398,7 @@ export function NewCaseModal({ open, onClose, defaultType, prefill }: NewCaseMod
                 className="input mono"
                 value={cnr}
                 onChange={(e) => setCnr(e.target.value.replace(/[\s-]/g, '').toUpperCase())}
-                placeholder={placeholderCnr()}
+                placeholder={CNR_EXAMPLE}
                 style={{ paddingRight: 34, width: '100%', boxSizing: 'border-box' }}
               />
               {cnrValid && (
@@ -410,7 +417,7 @@ export function NewCaseModal({ open, onClose, defaultType, prefill }: NewCaseMod
               )}
             </div>
           </Field>
-          <Field label="NEXT HEARING" hint="Optional: leave blank if none is fixed yet">
+          <Field label="NEXT HEARING" hint="Leave blank if none is fixed yet">
             <DatePicker value={next} onChange={setNext} />
           </Field>
           <Field label="TYPE">
@@ -436,7 +443,7 @@ export function NewCaseModal({ open, onClose, defaultType, prefill }: NewCaseMod
           </Field>
         </div>
 
-        <Field label="CASE CONTENT / NOTES" hint="Optional: type or dictate the matter's background and facts. Saved to the case's Notes, where you can edit it any time." wide>
+        <Field label="CASE CONTENT / NOTES" hint="Type or dictate the matter's background and facts. Saved to the case's Notes, where you can edit it any time." wide>
           <div className="row" style={{ gap: 8, marginBottom: 8, justifyContent: 'flex-end' }}>
             <DictateButton onTranscript={appendSpoken(setCaseContent)} label="Voice note" />
           </div>
@@ -451,7 +458,7 @@ export function NewCaseModal({ open, onClose, defaultType, prefill }: NewCaseMod
           />
         </Field>
 
-        <Field label="DOCUMENTS" hint="Optional: attach the matter's papers now; they'll be filed against this case." wide>
+        <Field label="DOCUMENTS" hint="Attach the matter's papers now; they'll be filed against this case." wide>
           <FileStager
             files={stagedDocs}
             onChange={setStagedDocs}

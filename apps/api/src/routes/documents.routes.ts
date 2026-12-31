@@ -14,6 +14,7 @@ import { withAudit } from '../middleware/audit';
 import { requireFeature } from '../services/permissions.service';
 import { storageUsageService } from '../services/storage-usage.service';
 import { MAX_PDF_BYTES, PdfProtectError, protectPdf } from '../services/pdf-protect.service';
+import { relativeFromIso } from '../lib/time-ago';
 
 const DocInput = z.object({
   name: z.string(),
@@ -55,22 +56,6 @@ const FinalizeUploadInput = z.object({
   fileMime: z.string().min(1).max(255),
   fileSize: z.number().int().min(1).max(25 * 1024 * 1024),
 });
-
-function relativeFromIso(iso: string): string {
-  const then = new Date(iso).getTime();
-  if (Number.isNaN(then)) return '-';
-  const diff = Date.now() - then;
-  const min = Math.round(diff / 60_000);
-  if (min < 1) return 'just now';
-  if (min < 60) return `${min}m ago`;
-  const hr = Math.round(min / 60);
-  if (hr < 24) return `${hr}h ago`;
-  const day = Math.round(hr / 24);
-  if (day < 30) return `${day}d ago`;
-  const mon = Math.round(day / 30);
-  if (mon < 12) return `${mon}mo ago`;
-  return `${Math.round(mon / 12)}y ago`;
-}
 
 export const documentsRouter: Router = Router();
 

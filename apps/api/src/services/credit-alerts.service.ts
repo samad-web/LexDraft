@@ -45,8 +45,8 @@ export const creditAlerts = {
         firmId, userId: owner.id, tone: level === '0' ? 'vermillion' : 'amber', icon: 'alert', view: 'billing', dedupeKey,
         title: level === '0' ? 'AI credits are over' : `AI credits running low: ${left} left`,
         body: level === '0'
-          ? `Buy credits in Plan & Billing to keep drafting. Plan credits renew on ${day(b.resetsAt)}.`
-          : `${left} of ${b.allowance} credits left this month. Buy credits in Plan & Billing to avoid a break.`,
+          ? `Plan credits renew on ${day(b.resetsAt)}.`
+          : `${left} of ${b.allowance} credits left this month.`,
       });
       const template = env.WHATSAPP_CREDITS_TEMPLATE.trim();
       if (template && owner.phone) {

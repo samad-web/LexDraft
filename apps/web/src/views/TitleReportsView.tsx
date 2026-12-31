@@ -27,6 +27,7 @@ import {
 } from '@/hooks/useTitleReports';
 import { useUIStore } from '@/store/ui';
 import { PageHeader } from '@/components/PageHeader';
+import { timeAgo } from '@/lib/time-ago';
 
 const STATUS_OPTIONS: SelectOption[] = [
   { value: '',          label: 'All statuses' },
@@ -227,10 +228,9 @@ function EmptyState({ onCreate, disabled }: { onCreate: () => void; disabled: bo
       <div className="tr-empty__icon"><Icon name="shield" /></div>
       <h2 className="tr-empty__title">No title reports yet</h2>
       <p className="tr-empty__body">
-        Title Investigation Reports (TIR) certify marketability of title to immovable property:
-        the deliverable banks and NBFCs need before disbursing a loan. Start one to record the
-        chain of title, encumbrances, and statutory approvals; the AI flags defects and synthesises
-        the marketability opinion.
+        A Title Investigation Report (TIR) confirms a property's title is clear: the report banks
+        and NBFCs ask for before a loan. Start one to record the chain of title, encumbrances and
+        approvals; the AI flags defects and drafts the opinion.
       </p>
       <button type="button" className="btn btn-primary" onClick={onCreate} disabled={disabled}>
         <Icon name="plus" /> New title report
@@ -290,7 +290,7 @@ function NewTitleReportModal({ onClose, onCreated, onError, submit, pending }: N
               className="input"
               value={applicantName}
               onChange={(e) => setApplicantName(e.target.value)}
-              placeholder="e.g. Ramesh Iyer"
+              placeholder="e.g. Mr. ABC"
               autoFocus
             />
           </Field>
@@ -349,15 +349,7 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
   );
 }
 
+/** "35 min ago", like the rest of the app (this list said "36m ago", walk 12). */
 function formatRelative(iso: string): string {
-  const ms = Date.now() - new Date(iso).getTime();
-  if (ms < 0) return 'now';
-  const mins = Math.floor(ms / 60_000);
-  if (mins < 1) return 'now';
-  if (mins < 60) return `${mins}m ago`;
-  const hours = Math.floor(mins / 60);
-  if (hours < 24) return `${hours}h ago`;
-  const days = Math.floor(hours / 24);
-  if (days < 7) return `${days}d ago`;
-  return new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+  return timeAgo(iso);
 }

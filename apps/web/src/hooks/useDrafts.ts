@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { SavedDraft, SaveDraftRequest } from '@lexdraft/types';
 import { api } from '@/lib/api';
+import { placeholderName } from '@/lib/doc-name';
 
 const KEY = ['drafts'] as const;
 
@@ -8,6 +9,11 @@ export function useSavedDrafts() {
   return useQuery({
     queryKey: KEY,
     queryFn: () => api.get<{ items: SavedDraft[] }>('/drafts').then((r) => r.items),
+    // Old drafts titled by a gap ("[advocate name to be provided]", walk 12).
+    select: (items) => items.map((d) => {
+      const title = placeholderName(d.title, d.docType, d.matter);
+      return title === d.title ? d : { ...d, title };
+    }),
   });
 }
 

@@ -587,6 +587,7 @@
   /* The category rail becomes a swipeable chip row. */
   [data-ui='chambers'] .ai-clauses-rail { position: static; padding: 0; background: transparent; border: 0; box-shadow: none; }
   [data-ui='chambers'] .ai-clauses-rail-head { display: none; }
+  [data-ui='chambers'] .ai-clauses-grid.is-empty-bank .ai-clauses-rail { display: none; }
   [data-ui='chambers'] .ai-clauses-cats {
     flex-direction: row;
     gap: 8px;

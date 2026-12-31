@@ -4,6 +4,8 @@ import { switchThemeAnimated } from '@/lib/theme-transition';
 
 export type Lang = 'EN' | 'HI' | 'TA';
 export type Theme = 'light' | 'dark';
+/** iPhone app (More > Appearance): 'system' follows the phone's setting. */
+export type ThemeMode = 'system' | Theme;
 
 export type ToastType = 'sage' | 'cobalt' | 'amber' | 'vermillion';
 
@@ -35,6 +37,8 @@ export interface CapPromptModel {
 interface UIState {
   lang: Lang;
   theme: Theme;
+  /** Only the iPhone app acts on 'system' (lib/ios-ui.ts); picking a theme anywhere sets it. */
+  themeMode: ThemeMode;
   cmdK: boolean;
   /**
    * Mobile-only drawer state for the main sidebar. The shell renders the
@@ -66,6 +70,9 @@ interface UIState {
   setLang: (l: Lang) => void;
   setTheme: (t: Theme) => void;
   toggleTheme: () => void;
+  setThemeMode: (m: ThemeMode) => void;
+  /** Follow the system theme without marking it as the user's choice. */
+  applySystemTheme: (t: Theme) => void;
   toggleCmdK: (open?: boolean) => void;
   toggleSidebar: (open?: boolean) => void;
   showToast: (toast: ToastModel) => void;
@@ -93,6 +100,7 @@ export const useUIStore = create<UIState>()(
       // System-preference is the first-load default. Once the user has
       // toggled, the persist middleware overrides this with their choice.
       theme: systemPreference(),
+      themeMode: 'system',
       cmdK: false,
       sidebarOpen: false,
       toast: null,
@@ -103,12 +111,21 @@ export const useUIStore = create<UIState>()(
       setLang: (lang) => set({ lang }),
       setForceMfaEnrollment: (forceMfaEnrollment) => set({ forceMfaEnrollment }),
       setTheme: (theme) => {
-        if (theme === get().theme) return;
-        switchThemeAnimated(() => { applyTheme(theme); set({ theme }); });
+        if (theme === get().theme) { set({ themeMode: theme }); return; }
+        switchThemeAnimated(() => { applyTheme(theme); set({ theme, themeMode: theme }); });
       },
       toggleTheme: () => {
         const next: Theme = get().theme === 'light' ? 'dark' : 'light';
-        switchThemeAnimated(() => { applyTheme(next); set({ theme: next }); });
+        switchThemeAnimated(() => { applyTheme(next); set({ theme: next, themeMode: next }); });
+      },
+      setThemeMode: (themeMode) => {
+        if (themeMode === 'system') set({ themeMode });
+        else get().setTheme(themeMode);
+      },
+      applySystemTheme: (theme) => {
+        if (theme === get().theme) return;
+        applyTheme(theme);
+        set({ theme });
       },
       toggleCmdK: (open) => set((s) => ({ cmdK: open ?? !s.cmdK })),
       toggleSidebar: (open) => set((s) => ({ sidebarOpen: open ?? !s.sidebarOpen })),
@@ -119,7 +136,16 @@ export const useUIStore = create<UIState>()(
     }),
     {
       name: 'lexdraft-ui',
-      partialize: (s) => ({ lang: s.lang, theme: s.theme }),
+      partialize: (s) => ({ lang: s.lang, theme: s.theme, themeMode: s.themeMode }),
+      // v0 had no themeMode. In the iPhone app (build 3 is locked to light)
+      // dark could only come from the toggle, so keep dark as a choice and let
+      // light follow the system.
+      version: 1,
+      migrate: (persisted, version) => {
+        const s = (persisted ?? {}) as Partial<UIState>;
+        if (version < 1 && !s.themeMode) s.themeMode = s.theme === 'dark' ? 'dark' : 'system';
+        return s as UIState;
+      },
     },
   ),
 );

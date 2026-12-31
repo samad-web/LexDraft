@@ -1,4 +1,5 @@
 import { useMemo, useState, type ReactNode } from 'react';
+import { readableDates } from '@/lib/time-ago';
 import { analyticsLabel } from '@/components/shell/nav-config';
 import { useAuthStore } from '@/store/auth';
 import { Link } from 'react-router-dom';
@@ -61,7 +62,7 @@ const plural = (n: number, one: string, many = `${one}s`) => (n === 1 ? one : ma
 function firstRow(g: AttentionGroup | undefined, empty: string, prefix = ''): ReactNode {
   const it = g?.items[0];
   if (!it) return empty;
-  return <>{prefix}<strong>{it.label}</strong>{it.detail ? ` · ${it.detail}` : ''}</>;
+  return <>{prefix}<strong>{it.label}</strong>{it.detail ? ` · ${readableDates(it.detail)}` : ''}</>;
 }
 
 const always = () => true;
@@ -96,7 +97,7 @@ const CATALOG: KpiDef[] = [
       for (const e of m) if (!best || e[1] > best[1]) best = e;
       return {
         icon: 'calendar', label: 'Next 7 days', value: String(week.length), to: '/app/calendar', cta: 'Open calendar',
-        clue: best ? <>Busiest: <strong>{shortDate(best[0])}</strong> · {best[1]} {plural(best[1], 'hearing')}</> : 'Nothing listed yet this week.',
+        clue: best ? <>Busiest: <strong>{shortDate(best[0])}</strong> · {best[1]} {plural(best[1], 'hearing')}</> : 'Nothing listed in the next 7 days.',
       };
     },
   },
@@ -109,7 +110,7 @@ const CATALOG: KpiDef[] = [
       return {
         icon: 'limitation', label: 'Limitation due', value: String(n), unit: ' in 7 days', to: '/app/limitation', cta: 'Limitation tracker',
         tone: n ? 'rose' : undefined, alert: n ? `${n} ${plural(n, 'limitation')} due` : undefined,
-        clue: firstRow(g, 'No limitation period runs out this week.', 'Earliest: '),
+        clue: firstRow(g, 'No limitation period runs out in the next 7 days.', 'Earliest: '),
       };
     },
   },
@@ -127,7 +128,7 @@ const CATALOG: KpiDef[] = [
     },
   },
   {
-    id: 'unassigned', name: 'Unassigned hearings', why: 'Hearings this week with no advocate on them.',
+    id: 'unassigned', name: 'Unassigned hearings', why: 'Hearings in the next 7 days with no advocate on them.',
     available: teamOnly,
     build: ({ today, week }) => {
       const t = today.filter((h) => h.unassigned);
@@ -137,7 +138,7 @@ const CATALOG: KpiDef[] = [
       return {
         icon: 'members', label: 'Unassigned', value: String(n), unit: ` ${plural(n, 'hearing')}`, to: '/app/causelist', cta: 'Assign advocates',
         tone: t.length ? 'rose' : w.length ? 'amber' : undefined, alert: t.length ? `Assign advocate · ${t.length} today` : undefined,
-        clue: first ? <>First: <strong>{first.case}</strong> · {t.length ? `today ${first.time}` : shortDate(first.date)}</> : 'Every hearing this week has an advocate.',
+        clue: first ? <>First: <strong>{first.case}</strong> · {t.length ? `today ${first.time}` : shortDate(first.date)}</> : 'Every hearing in the next 7 days has an advocate.',
       };
     },
   },
@@ -318,7 +319,10 @@ export function DashboardKpis({ data, today, week, groups, scope, org, plan, use
   plan: UserPlan;
   userId: string;
 }) {
-  const firm = useFirmDashboard();
+  // Only the firm view reads it. scope is 'firm' only for people with
+  // firm.dashboard.view (AdvocateDashboardView: useCan or the server's
+  // canSeeFirm, the same check), so others never ask and get a 403.
+  const firm = useFirmDashboard(scope === 'firm');
   const canAnalytics = useCan('analytics.firm');
   const canLimitation = useCan('limitation.use');
   const ctx: Ctx = {
@@ -346,7 +350,8 @@ export function DashboardKpis({ data, today, week, groups, scope, org, plan, use
     <section className="adv-kpi-wrap" data-tour="kpis" aria-label="Key figures">
       <div className="adv-kpi-bar">
         <span className="adv-kpi-bar-label">
-          {saved ? 'Your KPIs' : `${PLAN_LABEL[planKey]} KPIs`}
+          {/* Plain words, not "Solo KPIs" (iPhone check 12-30). */}
+          {saved ? 'Your key figures' : 'Key figures'}
         </span>
         <button type="button" className="btn btn-ghost btn-sm" onClick={() => setEditing(true)}>
           <Icon name="edit" size={13} /> Customise
@@ -373,7 +378,7 @@ export function DashboardKpis({ data, today, week, groups, scope, org, plan, use
 function Kpi({ icon, label, value, unit, clue, cta, to, tone, alert }: KpiCard) {
   const mandatory = tone === 'rose';
   return (
-    <Link to={to} className="adv-kpi">
+    <Link to={to} className="adv-kpi" data-long={value.length > 4 ? '' : undefined}>
       <span className="adv-kpi-label">
         <span className="adv-kpi-icon"><Icon name={icon} size={16} /></span>
         <span className="adv-kpi-text">{label}</span>

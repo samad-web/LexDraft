@@ -61,7 +61,7 @@ function HearingsHoverCard({ iso, hearings }: { iso: string; hearings: CalendarH
   if (hearings.length === 0) return null;
   const shown = hearings.slice(0, 4);
   const overflow = hearings.length - shown.length;
-  const niceDate = new Date(iso + 'T00:00:00').toLocaleDateString(undefined, {
+  const niceDate = new Date(iso + 'T00:00:00').toLocaleDateString('en-IN', {
     weekday: 'short', month: 'short', day: 'numeric',
   });
   return (
@@ -237,7 +237,7 @@ function CalNav({ label, onPrev, onToday, onNext, onExport }: {
         <Icon name="chevron" size={12} />
       </button>
       <button type="button" className="btn btn-sm ct-cal-export" onClick={onExport}>
-        <Icon name="download" size={12} /> Export ICS
+        <Icon name="download" size={12} /> Export to calendar
       </button>
       {/* hearings-calendar-feed: a live calendar instead of a one-off file */}
       <Link className="btn btn-sm" to="/app/settings#calendar" title="Hearings in Apple Calendar, Google Calendar or Outlook, kept up to date">
@@ -367,7 +367,7 @@ function MonthPane({
         <div className="ct-section-head" style={{ marginBottom: 6 }}>
           <h3 className="ct-section-title">Coming up</h3>
           <span className="ct-rule" />
-          <span className="ct-section-count">{upcoming.length ? `Next ${upcoming.length} this month` : 'Nothing ahead this month'}</span>
+          <span className="ct-section-count">{upcoming.length ? `${upcoming.length} ahead this month` : 'Nothing ahead this month'}</span>
         </div>
         {upcoming.length === 0 ? (
           <p className="ct-meta" style={{ margin: '8px 0 0' }}>No more hearings listed in {MONTH_NAMES[month - 1]}. Pick a day above to add one.</p>
@@ -455,8 +455,8 @@ function WeekPane({
           <div className="ct-eyebrow">Week</div>
           <h2 className="ct-cal-title">
             {data?.weekStart
-              ? new Date(data.weekStart + 'T00:00:00').toLocaleDateString(undefined, { month: 'long', year: 'numeric' })
-              : new Date().toLocaleDateString(undefined, { month: 'long', year: 'numeric' })}
+              ? new Date(data.weekStart + 'T00:00:00').toLocaleDateString('en-IN', { month: 'long', year: 'numeric' })
+              : new Date().toLocaleDateString('en-IN', { month: 'long', year: 'numeric' })}
           </h2>
           <div className="ct-cal-sub">
             {isLoading ? 'Loading hearings…'

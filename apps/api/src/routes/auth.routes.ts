@@ -216,6 +216,36 @@ authRouter.post('/google', signInLimiter, async (req, res, next) => {
   }
 });
 
+// Sign in with Apple (iPhone app). Existing accounts only: same response shape
+// as /sign-in; an unknown Apple ID gets 404 apple_account_not_found and no
+// sign-up (accounts are created and paid for on the website).
+const AppleSignIn = z.object({
+  identityToken: z.string().min(20).max(8192),
+  /** Raw nonce (required); the app sent its SHA-256 (hex) to Apple. */
+  nonce: z.string().min(16).max(256),
+  /** One-time authorization code from the same Apple sheet: swapped for the
+   *  refresh token that account deletion revokes (App Store 5.1.1(v)). */
+  authorizationCode: z.string().min(1).max(4096).optional(),
+}).strict();
+authRouter.post('/apple', signInLimiter, async (req, res, next) => {
+  try {
+    const body = AppleSignIn.parse(req.body);
+    res.json(await authService.appleSignIn(body.identityToken, body.nonce, body.authorizationCode));
+  } catch (err) {
+    next(err);
+  }
+});
+
+// Link an Apple ID to the signed-in account (after a password sign-in in the app).
+authRouter.post('/apple/connect', requireAuth, signInLimiter, async (req, res, next) => {
+  try {
+    const body = AppleSignIn.parse(req.body);
+    res.json(await authService.connectApple(req.user!.id, body.identityToken, body.nonce, body.authorizationCode));
+  } catch (err) {
+    next(err);
+  }
+});
+
 authRouter.post('/signup/otp/send', otpSendLimiter, async (req, res, next) => {
   try {
     const body = SignupOtpStart.parse(req.body);

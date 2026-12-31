@@ -7,6 +7,7 @@ import { useCourtJudges, isHighCourt } from '@/hooks/useJudges';
 import { useTeammates, useAssignHearing, useHearingAssignee, useIsHead } from '@/hooks/useAssignments';
 import { INDIAN_COURTS } from '@/lib/indian-courts';
 import { useUIStore } from '@/store/ui';
+import { isIOSUI } from '@/lib/ios-ui';
 import { toRemindAt, useCreateReminder } from '@/hooks/useReminders';
 import { Modal, Field } from './Modal';
 
@@ -263,11 +264,14 @@ export function NewHearingModal({
             cases.isLoading
               ? 'Loading your matters…'
               : matterOptions.length > 0
-                ? 'Pick a past or open matter, or type a new one'
-                : 'e.g. Mehta v. Skyline'
+                ? 'Pick a matter or type a new one'
+                : 'e.g. ABC v. XYZ'
           }
           required
-          autoFocus
+          // Focus opens the case list, which then sat over Date and Time on a
+          // phone, even with the case already chosen (walk 5). The iPhone app
+          // never focuses it by itself; the website only when it is empty.
+          autoFocus={!caseLabel && !isIOSUI()}
           emptyMessage={
             cases.isLoading
               ? 'Loading…'

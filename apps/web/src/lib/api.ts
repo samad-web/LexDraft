@@ -3,6 +3,7 @@ import { queryClient } from './queryClient';
 import { useAuthStore } from '@/store/auth';
 import { useUIStore } from '@/store/ui';
 import { nativeErrorCopy } from './play-policy';
+import { forbiddenCopy } from './forbidden-copy';
 import { apiBase } from './origin';
 import { noteNetworkTrouble, SLOW_REQUEST_MS } from './connectivity';
 
@@ -162,6 +163,8 @@ apiClient.interceptors.response.use(
     if (payload?.error) {
       err.message = payload.error;
     }
+    const noAccess = forbiddenCopy(status, payload?.error);
+    if (noAccess) err.message = noAccess;
     // Android app: no purchase wording in error messages (Play payments policy).
     const nativeCopy = nativeErrorCopy(code);
     if (nativeCopy) err.message = nativeCopy;

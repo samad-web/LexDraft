@@ -37,6 +37,12 @@ function localToday(): string {
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
+/** An open task due before today (YYYY-MM-DD, device date) is overdue, as on
+ *  Home and in Notifications (walk 17). Done or undated tasks never are. */
+export function taskOverdue(due: string | null | undefined, done: boolean, today: string): boolean {
+  return !done && /^\d{4}-\d{2}-\d{2}/.test(due ?? '') && (due as string).slice(0, 10) < today;
+}
+
 /** "2026-10-30" -> "30 Oct 2026"; anything else is shown as given. */
 function fmtDay(iso: string | null | undefined): string {
   const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso ?? '');
@@ -92,7 +98,9 @@ export function CaseHearingsTab({
   return (
     <div className="cs-tab-body">
       <section className="card">
-        <SectionHead title="Upcoming" count={upcoming.length} sub="Posted dates for this matter, soonest first." action={addBtn} />
+        {/* iPhone hides this copy: the page header's "Add hearing date" is
+            the same action, right above (walk 10). */}
+        <SectionHead title="Upcoming" count={upcoming.length} sub="Posted dates for this matter, soonest first." action={<span className="cs-tab-add">{addBtn}</span>} />
         {upcoming.length === 0
           ? <p className="cs-muted">No upcoming hearing. Post the next date so it shows on the cause list.</p>
           : <HearingList rows={upcoming} today={today} onAdjourn={onAdjourn} />}
@@ -143,7 +151,8 @@ function HearingList({ rows, today, onAdjourn, adjournFirstOnly = false }: {
                   onClick={() => onAdjourn!(h)}
                   title="Record that this hearing was adjourned, and to which date"
                 >
-                  Adjourned
+                  {/* An action, not a status: a bare "Adjourned" beside an upcoming hearing read as its state (walk 5). */}
+                  Mark adjourned
                 </button>
               </span>
             )}
@@ -208,12 +217,12 @@ export function CaseWorkTab({
           sub={done.length > 0 ? `${done.length} done` : 'Also on the firm Tasks board.'}
           action={
             <button type="button" className="btn btn-primary btn-sm" onClick={onAddTask}>
-              <Icon name="plus" size={12} /> Add pending
+              <Icon name="plus" size={12} /> Add task
             </button>
           }
         />
         {tasksLoading ? (
-          <p className="cs-muted">Loading pendings…</p>
+          <p className="cs-muted">Loading tasks…</p>
         ) : tasks.length === 0 ? (
           <EmptyState variant="inline" title="No tasks" description="Things to do on this case appear here and on the Tasks board." />
         ) : (
@@ -225,9 +234,11 @@ export function CaseWorkTab({
                   <span className="cs-line-icon" aria-hidden="true"><Icon name={isDone ? 'check' : 'tasks'} size={14} /></span>
                   <span className="cs-line-main">
                     <span className="cs-line-title">{t.title}</span>
-                    <span className="cs-line-sub">Due {fmtDay(t.due)} · {t.assignee}</span>
+                    <span className="cs-line-sub">Due {fmtDay(t.due)} · {t.assigneeName ?? t.assignee}</span>
                   </span>
                   {isDone && <span className="cs-status is-quiet">Done</span>}
+                  {/* Home and Notifications call it overdue too (walk 17). */}
+                  {taskOverdue(t.due, isDone, localToday()) && <span className="cs-status is-ink">Overdue</span>}
                 </li>
               );
             })}
@@ -383,7 +394,7 @@ export function CaseBillingTab({ caseId, title, client }: { caseId: string; titl
 
         <section className="card">
           <SectionHead
-            title="Expenses on this matter"
+            title="Expenses for this case"
             count={matterExpenses.length}
             action={<button type="button" className="btn btn-sm" onClick={() => navigate('/app/expenses')}>All expenses</button>}
           />

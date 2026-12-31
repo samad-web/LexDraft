@@ -192,7 +192,8 @@ export const NAV_GROUPS: NavGroup[] = [
       {
         id: 'people', label: 'People & Roles', icon: 'members', to: '/app/members',
         tabs: [
-          { label: 'Members',        to: '/app/members', requiresFeature: 'firm.members.view' },
+          // The page's member list needs admin.users (/firm/users): offered only then (walk 6).
+          { label: 'Members',        to: '/app/members', requiresFeature: 'admin.users' },
           { label: 'Roles & Access', to: '/app/manage',  requiresFeature: 'admin.users' },
         ],
       },
@@ -288,6 +289,8 @@ export function sectionForPath(groups: NavGroup[], path: string): NavItem | unde
 
 export const ROUTE_TITLES: Record<string, { title: string; eyebrow: string }> = {
   dashboard:  { title: 'Dashboard',       eyebrow: 'Your practice at a glance' },
+  // iPhone app: the More tab's list page (components/shell/MorePage.tsx).
+  more:       { title: 'More',            eyebrow: '' },
   cases:      { title: 'Cases',           eyebrow: 'All matters' },
   draft:      { title: 'Draft',           eyebrow: 'AI-assisted legal drafting' },
   review:     { title: 'Contract Review', eyebrow: 'Clause-by-clause risk analysis' },

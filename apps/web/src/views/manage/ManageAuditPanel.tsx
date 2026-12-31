@@ -44,7 +44,7 @@ export function ManageAuditPanel() {
                 <tr key={e.id}>
                   <td>
                     <span className="fm-date">
-                      {new Date(e.createdAt).toLocaleString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })}
+                      {new Date(e.createdAt).toLocaleString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' })}
                     </span>
                   </td>
                   <td>

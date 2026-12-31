@@ -19,7 +19,7 @@ const KIND_LABEL: Record<LandApplication['kind'], string> = { patta_transfer: 'P
 
 function when(iso: string | null): string {
   if (!iso) return 'Never';
-  return new Date(iso).toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+  return new Date(iso).toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' });
 }
 
 export function LandApplicationsPanel({ onCheck, prefill }: {

@@ -1,5 +1,5 @@
 import { useLocation, useNavigate } from 'react-router-dom';
-import { useNet } from '@/lib/connectivity';
+import { useNet, usePhoneOnline } from '@/lib/connectivity';
 import { worksOffline } from '@/lib/court/board';
 import { useCourtSwitch } from './OfflineGate';
 import { canOpenNetworkSettings, openNetworkSettings } from '@/lib/network-settings';
@@ -17,13 +17,18 @@ export function OfflineDialog() {
   const toCourt = pathname.startsWith('/app') && !worksOffline(pathname);
   // Remember the page, so "Back to…" is offered when the signal returns.
   const openCourt = () => { close(); useCourtSwitch.setState({ from: pathname + window.location.search }); navigate('/app/court'); };
+  // The phone says it is online, yet DifAi didn't answer (server restart,
+  // captive Wi-Fi): don't tell an online phone to turn on data (walk 15).
+  const phoneOnline = usePhoneOnline();
 
   return (
     <Modal
       open={open}
       onClose={close}
-      title="You're offline"
-      description="Turn on mobile data or Wi-Fi to use DifAi fully."
+      title={phoneOnline ? "Can't reach DifAi" : "You're offline"}
+      description={phoneOnline
+        ? 'Check your signal or wait a moment.'
+        : 'Turn on mobile data or Wi-Fi to use DifAi fully.'}
       width={440}
       footer={
         <>
@@ -39,7 +44,7 @@ export function OfflineDialog() {
           )}
           {/* Stays on this page, so nothing typed here is lost. */}
           <button type="button" className="btn btn-primary" onClick={close}>
-            Continue offline
+            {phoneOnline ? 'OK' : 'Continue offline'}
           </button>
         </>
       }
@@ -47,7 +52,7 @@ export function OfflineDialog() {
       <p className="body-sm" style={{ margin: 0 }}>
         Still available offline: Court Mode with your saved cases and documents, notes, next dates,
         reminders, handwritten notes, My notes, bare acts, formats and calculators. What you write sends itself
-        when the signal is back. AI, eCourts, payments and sharing need the internet.
+        when the signal is back. AI, eCourts and sharing need the internet.
       </p>
     </Modal>
   );

@@ -16,6 +16,7 @@ import { confidentialMark, lockPdf, lockedNote, validPdfPassword } from '@/lib/p
 import { PDF_LOCK_OFF, PdfLockOption, type PdfLock } from './PdfLockOption';
 import { SecureLinkShare } from './SecureLinkShare';
 import { FileView } from './FileView';
+import { safeFileName } from '@/lib/doc-name';
 
 
 interface DocumentViewerModalProps {
@@ -209,7 +210,7 @@ export function DocumentViewerModal({ doc, onClose }: DocumentViewerModalProps) 
 ${text}`);
       return;
     }
-    const fileName = data?.fileName || `${doc.name}.pdf`;
+    const fileName = data?.fileName ? safeFileName(data.fileName) : `${safeFileName(doc.name)}.pdf`;
     let note = documentNote(doc.name, matter, me);
     const locking = pdfLock.on && isPdf;
     if (locking && !validPdfPassword(pdfLock.password)) {
@@ -398,13 +399,13 @@ ${text}`);
             disabled={isLoading}
             documentId={doc.id}
             note={documentNote(doc.name, matter, me).replace('Please find attached', 'Please find')}
-            getFile={async () => ({ blob: await readFile(), fileName: data?.fileName || doc.name })}
+            getFile={async () => ({ blob: await readFile(), fileName: safeFileName(data?.fileName || doc.name) })}
           />
         </div>
       )}
       {!hasFile && draftData?.updatedAt && (
         <div className="fm-viewer-meta">
-          Last edited · {new Date(draftData.updatedAt).toLocaleString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })}
+          Last edited · {new Date(draftData.updatedAt).toLocaleString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' })}
           {draftData.mine === false && draftData.authorName ? ` · by ${draftData.authorName}` : ''}
           {draftData.canEdit === false ? ' · Read only: make a copy to change it' : ''}
         </div>

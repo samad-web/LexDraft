@@ -253,7 +253,7 @@ export function ResearchView() {
           >
             {mode === 'ask'
               ? (ask.isPending ? 'Researching…' : 'Ask Lex.AI')
-              : (lawsSearch.isPending ? 'Searching…' : 'Search corpus')}
+              : (lawsSearch.isPending ? 'Searching…' : 'Search laws')}
           </button>
         </div>
       </form>
@@ -318,7 +318,7 @@ export function ResearchView() {
             </select>
           )}
           {!lawsSearch.data && (
-            <span className="body-xs muted">Run a search to apply this filter</span>
+            <span className="body-xs muted">Applies to your next search</span>
           )}
         </div>
       )}

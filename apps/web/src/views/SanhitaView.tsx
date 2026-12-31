@@ -67,10 +67,10 @@ export function SanhitaView() {
       <div className="ai-note" role="note">
         <Icon name="flag" size={14} />
         <span>
-          <strong>Plausibility-grade data.</strong> These mappings are research-stand-in entries
-          assembled from public commentary on the new Sanhitas. Several entries carry an
-          <em> &ldquo;UNVERIFIED&rdquo;</em> marker - counsel review is required before relying on any
-          mapping for filings, advice or jurisprudence.
+          <strong>Check every mapping before you rely on it.</strong> These mappings are a research
+          aid compiled from public commentary on the new Sanhitas, and entries marked
+          <em> &ldquo;UNVERIFIED&rdquo;</em> have not yet had counsel review. Confirm any mapping
+          against the bare Act before using it in a filing, advice or argument.
         </span>
       </div>
 
@@ -115,7 +115,7 @@ export function SanhitaView() {
               <th>Old title</th>
               <th style={{ width: 140 }}>To</th>
               <th>New title</th>
-              <th style={{ width: 220 }}>Mind the gap</th>
+              <th style={{ width: 220 }}>Watch for</th>
             </tr>
           </thead>
           <tbody>

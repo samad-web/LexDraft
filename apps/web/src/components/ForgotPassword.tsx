@@ -3,6 +3,7 @@ import { Icon } from '@lexdraft/ui';
 import { useForgotPassword, useResetPassword } from '@/hooks/useAuth';
 import { LogoMark } from '@/components/brand/Logo';
 import { passwordProblem, PASSWORD_RULE } from '@/lib/password';
+import { isIOSUI } from '@/lib/ios-ui';
 
 // Forgot password (features/forgot-password-whatsapp.md): work email -> code
 // on the account's WhatsApp -> new password. The server answers the same for
@@ -33,8 +34,20 @@ export function ForgotPassword({ email: startEmail, onBack }: { email: string; o
   };
   const goBack = () => onBack(email.trim());
 
+  // iPhone app: Back sits top-left as in any iOS screen. The "Back to sign in"
+  // link at the bottom is under the keyboard while a field has focus.
   const head = (sub: string) => (
     <div className="auth-signin-head">
+      {isIOSUI() && (
+        <div className="auth-ios-bar">
+          <button type="button" className="auth-ios-back" onClick={goBack} aria-label="Back to sign in">
+            <svg width="13" height="21" viewBox="0 0 13 21" aria-hidden>
+              <path d="M11 1.75 2.25 10.5 11 19.25" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+            <span>Sign in</span>
+          </button>
+        </div>
+      )}
       <span className="auth-signin-mark"><LogoMark size={44} title="" /></span>
       <h1 className="auth-title auth-title--long">Reset password</h1>
       <p className="auth-signin-sub">{sub}</p>

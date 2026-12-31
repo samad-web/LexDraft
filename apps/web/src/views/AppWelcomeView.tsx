@@ -2,6 +2,7 @@ import { useNavigate } from 'react-router-dom';
 import { Wordmark } from '@/components/brand/Logo';
 import { useSignOut } from '@/hooks/useAuth';
 import { NATIVE_COPY } from '@/lib/play-policy';
+import { useAuthStore } from '@/store/auth';
 
 // =============================================================================
 // AppWelcomeView - the Android app's first screen for a signed-out user.
@@ -36,11 +37,14 @@ export function AppWelcomeView() {
  *  neutral notice in place of OnboardingView. Sign out is the only action. */
 export function NativeSetupIncompleteView() {
   const signOut = useSignOut();
+  const email = useAuthStore((s) => s.user?.email);
   return (
     <main className="welcome">
       <div className="welcome-brand">
         <h1 className="welcome-name"><Wordmark height={64} /></h1>
         <p className="welcome-line" role="status">{NATIVE_COPY.setupIncomplete}</p>
+        {/* Which account this is, so a second account can be tried. No links onward. */}
+        {email && <p className="welcome-note">Signed in as {email}</p>}
       </div>
       <div className="welcome-actions">
         <button type="button" className="btn btn-lg btn-block btn-pill" onClick={signOut}>

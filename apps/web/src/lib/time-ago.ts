@@ -23,5 +23,31 @@ export function timeAgo(iso: string | null | undefined, now: Date = new Date()):
 /** When a document was added, as a real time; the stored label only when
  *  there is no timestamp (it said "just now" for ever). */
 export function docWhen(d: { createdAt?: string; updated?: string }): string {
-  return timeAgo(d.createdAt) || (d.updated ?? '');
+  return timeAgo(d.createdAt) || compactAgo(d.updated ?? '');
+}
+
+/** The server's older short labels ("36m ago", "4h ago", "3d ago") in the
+ *  app's words, until every server sends them that way (walk 14). */
+export function compactAgo(label: string): string {
+  const m = /^(\d+)(mo|m|h|d|y)\s*ago$/.exec(label.trim());
+  if (!m) return label;
+  const n = Number(m[1]);
+  if (m[2] === 'm') return `${n} min ago`;
+  if (m[2] === 'h') return `${n} h ago`;
+  if (m[2] === 'd') return n === 1 ? 'yesterday' : `${n} days ago`;
+  if (m[2] === 'mo') return n === 1 ? 'a month ago' : `${n} months ago`;
+  return n === 1 ? 'a year ago' : `${n} years ago`;
+}
+
+/** Server notes that carry a raw "2026-12-30" read "30 Dec" this year and
+ *  "8 Jan 2027" otherwise, like timeAgo (walk 16: Home's Needs attention said
+ *  "was due 2026-12-30"; walk 17: the year got cut off on an SE). Other text
+ *  is kept. */
+export function readableDates(text: string, now: Date = new Date()): string {
+  return text.replace(/\b(\d{4})-(\d{2})-(\d{2})\b/g, (whole, y: string, m: string, d: string) => {
+    const mi = Number(m) - 1;
+    const di = Number(d);
+    if (!(mi >= 0 && mi < 12 && di >= 1 && di <= 31)) return whole;
+    return Number(y) === now.getFullYear() ? `${di} ${MONTHS[mi]}` : `${di} ${MONTHS[mi]} ${y}`;
+  });
 }

@@ -57,7 +57,7 @@ export function CauseListView() {
   const showToast = useUIStore((s) => s.showToast);
   const navigate = useNavigate();
   const todayIso = localIso(new Date());
-  const todayLabel = new Date().toLocaleDateString(undefined, { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' });
+  const todayLabel = new Date().toLocaleDateString('en-IN', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' });
   const from = shiftDays(todayIso, -PAST_DAYS);
   const to = shiftDays(todayIso, AHEAD_DAYS);
   const { data: hearings = [], isLoading, isError, refetch } = useHearingsRange(from, to);
@@ -186,7 +186,7 @@ export function CauseListView() {
             <Icon name="download" size={14} /> Download PDF
           </button>
           <button type="button" className="btn btn-primary" disabled={sync.isPending} onClick={() => { void syncFromEcourts(); }}>
-            <Icon name="upload" size={14} /> {sync.isPending ? 'Starting…' : syncing ? 'Syncing from eCourts…' : 'Sync from eCourts'}
+            <Icon name="ecourts" size={14} /> {sync.isPending ? 'Starting…' : syncing ? 'Syncing from eCourts…' : 'Sync from eCourts'}
           </button>
         </>}
       />
@@ -224,7 +224,7 @@ export function CauseListView() {
             {!isLoading && !isError && <span className="ct-chip-count">{chipCount(f.id)}</span>}
           </button>
         ))}
-        <span className="ct-toolbar-note">{syncing ? 'Refreshing as eCourts answers…' : 'Click a hearing to open its matter'}</span>
+        <span className="ct-toolbar-note">{syncing ? 'Refreshing as eCourts answers…' : 'Open a hearing to see its matter'}</span>
       </div>
 
       <div className="ct-card ct-docket" role="table" aria-label="Cause list">

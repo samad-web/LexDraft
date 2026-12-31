@@ -28,7 +28,7 @@ interface Props {
 function formatDate(iso: string): string {
   if (!iso) return '';
   const dt = new Date(iso + 'T00:00:00');
-  return dt.toLocaleDateString(undefined, {
+  return dt.toLocaleDateString('en-IN', {
     weekday: 'long', day: '2-digit', month: 'long', year: 'numeric',
   });
 }
@@ -67,7 +67,7 @@ export function DayHearingsModal({ open, onClose, iso, onAdd, onEdit }: Props) {
       description={
         hearings.length === 0
           ? 'Nothing listed yet. Add the first hearing for this date.'
-          : 'Click any hearing to edit it, or add another.'
+          : 'Open any hearing to edit it, or add another.'
       }
       width={680}
       footer={
@@ -152,7 +152,7 @@ export function DayHearingsModal({ open, onClose, iso, onAdd, onEdit }: Props) {
                           aria-label={`Mark the hearing at ${h.time} adjourned`}
                           title="Record that this hearing was adjourned, and to which date"
                         >
-                          Adjourned
+                          Mark adjourned
                         </button>
                       )}
                       <button

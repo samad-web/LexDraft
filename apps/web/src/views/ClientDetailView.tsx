@@ -16,6 +16,7 @@ import { useConfirm } from '@/components/ConfirmDialog';
 import { useUIStore } from '@/store/ui';
 import { PageHeader } from '@/components/PageHeader';
 import { belongsToMatter } from '@/lib/matter-match';
+import { shownCnr } from '@/lib/cnr';
 
 // =============================================================================
 // ClientDetailView - /app/clients/:id
@@ -153,11 +154,13 @@ export function ClientDetailView(): JSX.Element {
   }
 
   const badge = STATUS_BADGE[client.status];
+  // The phone's date, not UTC (00:00-05:30 IST counted yesterday as upcoming).
+  const today = new Intl.DateTimeFormat('en-CA').format(new Date());
   const nextHearing = matters
     .map((m) => m.next)
     .filter((d): d is string => !!d && /^\d{4}-\d{2}-\d{2}/.test(d))
     .sort()
-    .find((d) => d.slice(0, 10) >= new Date().toISOString().slice(0, 10));
+    .find((d) => d.slice(0, 10) >= today);
 
   return (
     <div className="col stagger cm-client" style={{ gap: 24 }}>
@@ -187,12 +190,12 @@ export function ClientDetailView(): JSX.Element {
         </div>
         <div className="cm-kpis">
           <Fact label="Open matters" value={String(client.mattersOpen)} note="Live for this client" />
-          <Fact label="Total matters" value={String(matters.length)} note="Linked by client name" />
+          <Fact label="Total matters" value={String(matters.length)} note="All their cases" />
           <Fact label="Documents" value={String(clientDocs.length)} note="Across their cases" />
           <Fact
-            label="Last contact"
-            value={formatDay(client.lastContact)}
-            note={nextHearing ? `Next hearing ${formatDay(nextHearing)}` : 'No hearing listed'}
+            label="Next hearing"
+            value={nextHearing ? formatDay(nextHearing) : '—'}
+            note={nextHearing ? 'Soonest of their cases' : 'None upcoming'}
             text
           />
         </div>
@@ -253,7 +256,7 @@ export function ClientDetailView(): JSX.Element {
                 >
                   <td>
                     <div className="cm-row-title">{m.title}</div>
-                    <div className="mono cm-row-cnr">{m.cnr}</div>
+                    {shownCnr(m.cnr) && <div className="mono cm-row-cnr">{shownCnr(m.cnr)}</div>}
                   </td>
                   <td className="cm-muted-cell col-hide-mobile">{m.court || '—'}</td>
                   <td className="cm-muted-cell col-hide-tablet">{m.stage || '—'}</td>

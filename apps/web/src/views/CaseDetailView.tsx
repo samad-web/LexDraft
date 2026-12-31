@@ -13,6 +13,8 @@ import {
   useSyncCaseFromEcourts,
   useCaseActs,
   useCaseParties,
+  useDeleteCase,
+  useRestoreCase,
   type CaseWithPipeline,
   type EcourtsSyncResult,
 } from '@/hooks/useCases';
@@ -35,6 +37,7 @@ import { Modal } from '@/components/Modal';
 import { useGenerateEngagementLetter } from '@/hooks/useEngagement';
 import { useTaskBoard } from '@/hooks/useTasks';
 import { useUIStore } from '@/store/ui';
+import { useConfirm } from '@/components/ConfirmDialog';
 import { useAuthStore } from '@/store/auth';
 import { caseUpdateMessage, openWhatsAppText } from '@/lib/whatsapp-share';
 import { useHasTeamChat } from '@/hooks/useTeamChat';
@@ -63,6 +66,25 @@ const CASE_TABS = [
 type CaseTab = (typeof CASE_TABS)[number]['id'];
 const CASE_TAB_IDS: readonly CaseTab[] = CASE_TABS.map((t) => t.id);
 
+/**
+ * scrollLeft for a sideways tab strip so the tab at [tabLeft, tabLeft+tabWidth]
+ * (in strip content coordinates) is fully visible with a little margin.
+ */
+export function tabScrollLeft(scrollLeft: number, viewWidth: number, tabLeft: number, tabWidth: number, pad = 16): number {
+  if (tabLeft - pad < scrollLeft) return Math.max(0, tabLeft - pad);
+  if (tabLeft + tabWidth + pad > scrollLeft + viewWidth) return tabLeft + tabWidth + pad - viewWidth;
+  return scrollLeft;
+}
+
+/** Phones: the 8-tab strip scrolls sideways, so keep the selected tab on screen. */
+function revealActiveTab(el: HTMLButtonElement | null): void {
+  const strip = el?.parentElement;
+  if (!el || !strip || strip.scrollWidth <= strip.clientWidth) return;
+  const left = el.getBoundingClientRect().left - strip.getBoundingClientRect().left + strip.scrollLeft;
+  const next = tabScrollLeft(strip.scrollLeft, strip.clientWidth, left, el.offsetWidth);
+  if (next !== strip.scrollLeft) strip.scrollLeft = next;
+}
+
 export function CaseDetailView() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
@@ -89,6 +111,17 @@ export function CaseDetailView() {
   const generateLetter = useGenerateEngagementLetter();
   const showToast = useUIStore((s) => s.showToast);
   const syncFromEcourts = useSyncCaseFromEcourts();
+  // iPhone app: the Cases list has no per-row trash button (not an iOS
+  // pattern), so "Delete case" sits in this page's ••• menu, behind a
+  // confirmation. Same soft delete + Undo as the list on the web.
+  const canDelete = useCan('matter.delete');
+  // The letter needs the firm's templates: hidden for an account the server
+  // would refuse (403 on /engagement), not offered and then failing.
+  const canEngage = useCan('engagement.letters');
+  const deleteCase = useDeleteCase();
+  const restoreCase = useRestoreCase();
+  const confirm = useConfirm();
+  const iosApp = typeof document !== 'undefined' && document.documentElement.classList.contains('ios-app');
   // The sync mutation returns a rich diff payload we want to show *after* the
   // case row finishes updating — stash it in local state so the modal stays
   // mounted independent of the mutation lifecycle.
@@ -171,6 +204,33 @@ export function CaseDetailView() {
     }
   };
 
+  const handleDelete = async (): Promise<void> => {
+    const ok = await confirm({
+      title: 'Delete this case?',
+      message: `"${c.title}" moves to Recently Deleted and can be restored for 30 days.`,
+      confirmLabel: 'Delete case',
+      danger: true,
+    });
+    if (!ok) return;
+    deleteCase.mutate(c.id, {
+      onSuccess: () => {
+        navigate('/app/cases', { replace: true });
+        showToast({
+          type: 'sage',
+          text: `Deleted "${c.title}". Recoverable for 30 days.`,
+          action: {
+            label: 'Undo',
+            onClick: () => restoreCase.mutate(c.id, {
+              onSuccess: () => showToast({ type: 'sage', text: `Restored "${c.title}"` }),
+              onError: () => showToast({ type: 'vermillion', text: 'Could not restore' }),
+            }),
+          },
+        });
+      },
+      onError: () => showToast({ type: 'vermillion', text: 'Could not delete the case' }),
+    });
+  };
+
   const handleSyncFromEcourts = async (): Promise<void> => {
     try {
       const result = await syncFromEcourts.mutateAsync({ id: c.id });
@@ -213,6 +273,11 @@ export function CaseDetailView() {
   });
 
   const hearingCount = (timeline.data ?? []).filter((e) => e.kind === 'hearing').length;
+  // The next date already posted as a hearing is no default for a new one
+  // (it invited a duplicate, walk 11); an eCourts date with no hearing yet is.
+  const nextIsPosted = (timeline.data ?? []).some(
+    (e) => e.kind === 'hearing' && !!c.next && e.hearingDate === c.next,
+  );
   const openTasks = caseTasks.filter((t) => t.column !== 'done').length;
   const ecourtsCourt = c.ecourtsCourtTier ?? 'DC';
   const tabs = CASE_TABS.filter((t) =>
@@ -249,7 +314,7 @@ export function CaseDetailView() {
                 )}
               </>
             ) : (
-              <span className="adv-pill">Not linked to eCourts</span>
+              <span className="adv-pill">Not connected to eCourts</span>
             )}
           </div>
         </div>
@@ -289,13 +354,20 @@ export function CaseDetailView() {
                 onSelect: () => navigate(`/app/efiling?case=${encodeURIComponent(c.id)}`),
                 title: 'Prepare a filing for the eCourts eFiling portal and track it until the court registers it',
               },
-              {
+              ...(canEngage ? [{
                 label: generateLetter.isPending ? 'Preparing engagement letter…' : 'Engagement letter for client',
-                icon: 'mail',
+                icon: 'mail' as const,
                 onSelect: () => { void handleGenerateEngagement(); },
                 disabled: generateLetter.isPending,
                 title: "Uses the firm's default template for this matter type",
-              },
+              }] : []),
+              ...(iosApp && canDelete ? [{
+                label: 'Delete case',
+                icon: 'trash' as const,
+                danger: true,
+                onSelect: () => { void handleDelete(); },
+                disabled: deleteCase.isPending,
+              }] : []),
             ]}
             label="More actions"
           />
@@ -318,6 +390,7 @@ export function CaseDetailView() {
             role="tab"
             aria-selected={current === t.id}
             className={`matter-intel-tab${current === t.id ? ' is-active' : ''}`}
+            ref={current === t.id ? revealActiveTab : undefined}
             onClick={() => setActiveTab(t.id)}
           >
             {t.label}
@@ -571,7 +644,7 @@ export function CaseDetailView() {
         defaultCase={c.title}
         defaultCaseId={c.id}
         defaultCourt={c.court}
-        defaultDate={c.next || undefined}
+        defaultDate={c.next && !nextIsPosted ? c.next : undefined}
       />
       <NewDiaryEntryModal
         open={diaryOpen}

@@ -10,6 +10,7 @@ import { MatterCombobox } from '@/components/MatterCombobox';
 import { useCreateCoverage } from '@/hooks/useCoverage';
 import { useUIStore } from '@/store/ui';
 import { Modal, Field } from './Modal';
+import { isIOSUI } from '@/lib/ios-ui';
 
 interface Defaults {
   hearingId?: string;
@@ -97,7 +98,7 @@ export function RequestCoverageModal({ open, onClose, defaults }: Props) {
       }
     >
       <Field label="CASE" required wide>
-        <MatterCombobox value={caseLabel} onChange={setCaseLabel} required autoFocus={!defaults?.caseLabel} />
+        <MatterCombobox value={caseLabel} onChange={setCaseLabel} required autoFocus={!defaults?.caseLabel && !isIOSUI()} />
       </Field>
       <div className="form-row">
         <Field label="DATE" required>

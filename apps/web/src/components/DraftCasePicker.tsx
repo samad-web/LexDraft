@@ -3,6 +3,7 @@ import { Icon } from '@lexdraft/ui';
 import { useCases, useSyncCaseFromEcourts } from '@/hooks/useCases';
 import { useUIStore } from '@/store/ui';
 import { caseToContext, type DraftCaseContext } from '@/lib/draft-case-context';
+import { shownCnr } from '@/lib/cnr';
 
 interface Props {
   selected: DraftCaseContext | null;
@@ -72,7 +73,7 @@ export function DraftCasePicker({ selected, onSelect, onOpenCase, readSummary }:
         <div className="dc-matter">
           <div className="dc-matter-title">{selected.title}</div>
           <dl className="dc-matter-meta">
-            <div><dt>CNR</dt><dd className="mono">{selected.cnr || 'Not set'}</dd></div>
+            <div><dt>CNR</dt><dd className="mono">{shownCnr(selected.cnr) || 'Not set'}</dd></div>
             <div><dt>Court</dt><dd>{selected.court || 'Not set'}</dd></div>
             <div><dt>Client</dt><dd>{selected.client || 'Not set'}</dd></div>
           </dl>
@@ -109,7 +110,7 @@ export function DraftCasePicker({ selected, onSelect, onOpenCase, readSummary }:
       ) : (
         <>
           <p className="dc-card-text">
-            The engine drafts against its real court, CNR and parties, and reads its notes and papers.
+            DifAi drafts with this case’s court, CNR and parties, and reads its notes and papers.
           </p>
           <div className="dc-search">
             <Icon name="search" size={14} />

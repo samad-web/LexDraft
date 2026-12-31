@@ -51,7 +51,7 @@ export async function visibilityRuleApplies(sql: Sql): Promise<boolean> {
 }
 
 const EMPTY_SUMMARY: AnalyticsSummary = {
-  kpis: { activeMatters: 0, billableHoursMonth: 0, revenueYtdInr: 0, winRatePct: 0 },
+  kpis: { activeMatters: 0, billableHoursMonth: 0, revenueYtdInr: 0, winRatePct: 0, decidedMatters: 0 },
   stages: [],
   monthlyRevenue: [],
 };
@@ -161,6 +161,8 @@ export const analyticsService = {
         billableHoursMonth: 0, // no time-entries table yet
         revenueYtdInr,
         winRatePct,
+        // So the screen shows "-" rather than "0%" before any case is decided.
+        decidedMatters: Number(outcomeRows[0]?.total ?? 0),
       },
       stages: stageRows.map((r) => ({ label: r.stage, count: r.stage_count })),
       monthlyRevenue,

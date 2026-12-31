@@ -13,6 +13,7 @@ import { downloadCsv } from '@/lib/export-doc';
 import { Pagination } from '@/components/Pagination';
 import { usePagination } from '@/hooks/usePagination';
 import { useNet } from '@/lib/connectivity';
+import { isIOSUI } from '@/lib/ios-ui';
 
 type LimitationRow = LimitationRowType;
 
@@ -34,15 +35,18 @@ function urgencyOf(days: number): Urgency {
   return { id: 'safe', label: 'Upcoming', badgeClass: 'badge-cobalt' };
 }
 
-const FILTERS: ReadonlyArray<{ id: UrgencyId | 'all'; label: string }> = [
-  { id: 'all', label: 'All' },
-  { id: 'critical', label: 'Critical (≤7d)' },
-  { id: 'warning', label: 'Warning (≤30d)' },
-  { id: 'safe', label: 'Upcoming (>30d)' },
+// short: the iPhone app shows the filters as a four-part segmented control,
+// where the day ranges don't fit on a small phone (iPhone check 2026-12-30).
+export const FILTERS: ReadonlyArray<{ id: UrgencyId | 'all'; label: string; short: string }> = [
+  { id: 'all', label: 'All', short: 'All' },
+  { id: 'critical', label: 'Critical (≤7d)', short: 'Critical' },
+  { id: 'warning', label: 'Warning (≤30d)', short: 'Warning' },
+  { id: 'safe', label: 'Upcoming (>30d)', short: 'Upcoming' },
 ];
 
 export function LimitationView() {
   const [filter, setFilter] = useState<UrgencyId | 'all'>('all');
+  const ios = isIOSUI();
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<LimitationRow | null>(null);
   const canEdit = useCan('matter.create');
@@ -163,6 +167,8 @@ export function LimitationView() {
         ))}
       </div>
 
+      {/* No deadlines: no row of "0" filters to tap (walk 11). */}
+      {(isLoading || isError || sorted.length > 0 || filter !== 'all') && (
       <div className="ct-toolbar">
         {FILTERS.map((f) => (
           <button
@@ -172,7 +178,7 @@ export function LimitationView() {
             aria-pressed={filter === f.id}
             onClick={() => setFilter(f.id)}
           >
-            {f.label}
+            {ios ? f.short : f.label}
             {!isLoading && !isError && <span className="ct-chip-count">{f.id === 'all' ? sorted.length : summary[f.id]}</span>}
           </button>
         ))}
@@ -182,6 +188,7 @@ export function LimitationView() {
           </button>
         )}
       </div>
+      )}
 
       <div className="ct-card" style={{ overflow: 'hidden' }}>
         <div className="ct-lrow is-head" role="row">

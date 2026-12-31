@@ -1,4 +1,5 @@
 import { useMemo, useState, type ReactNode } from 'react';
+import { readableDates } from '@/lib/time-ago';
 import { Link, useNavigate } from 'react-router-dom';
 import { ErrorState, Icon, Skeleton, type IconName } from '@lexdraft/ui';
 import type { AttentionGroup, DayHearing } from '@lexdraft/types';
@@ -13,6 +14,7 @@ import { NewLeadModal } from '@/components/NewLeadModal';
 import { DashboardEmptyState } from '@/components/DashboardEmptyState';
 import { DashboardKpis } from '@/components/dashboard/DashboardKpis';
 import { startProductTour } from '@/components/tour/ProductTour';
+import { isIOSUI } from '@/lib/ios-ui';
 
 /**
  * Dashboard ("Overview") - built to dashboard-design.md, translated for
@@ -119,12 +121,14 @@ export function AdvocateDashboardView() {
       <header className="adv-head">
         <div className="adv-head-text">
           <div className="adv-date">{dateLine}</div>
-          <h1 className="adv-greet">{greeting()}, <span className="adv-name">{firstName || 'Counsel'}</span></h1>
+          <h1 className="adv-greet" data-large-title="Home">{greeting()}, <span className="adv-name">{firstName || 'Counsel'}</span></h1>
           <p className="adv-sub">
-            {firm}
+            {/* iPhone app: the date leads this line (no eyebrow above the title). */}
+            <span className="ios-only">{dateLine}</span>
+            <span className="ios-hide">{firm}</span>
             {data && <>
               {' · '}{data.practice.activeMatters} active {data.practice.activeMatters === 1 ? 'matter' : 'matters'}
-              {' · '}{today.length} today, {week.length} more this week{scope === 'firm' ? ` across the ${org}` : ''}
+              {' · '}<span style={{ whiteSpace: 'nowrap' }}>{today.length} today</span>, <span style={{ whiteSpace: 'nowrap' }}>{week.length} in the next 7 days</span>{scope === 'firm' ? ` across the ${org}` : ''}
               {urgent > 0 && <> · <strong className="adv-sub-urgent">{urgent} urgent</strong></>}
             </>}
           </p>
@@ -240,7 +244,7 @@ function NeedsAttention({ groups }: { groups: AttentionGroup[] }) {
       return [{ id: g.key, label: `${g.count} ${meta.source.toLowerCase()} ${g.count === 1 ? 'item' : 'items'}`, status: 'Open to review', to: g.to, tint, pill: meta.pill, icon: meta.icon }];
     }
     const items: AttnRow[] = g.items.map((it) => ({
-      id: `${g.key}.${it.id}`, label: it.label, status: `${meta.source}${it.detail ? ` · ${it.detail}` : ''}`, to: it.to, tint, pill: meta.pill,
+      id: `${g.key}.${it.id}`, label: it.label, status: `${meta.source}${it.detail ? ` · ${readableDates(it.detail)}` : ''}`, to: it.to, tint, pill: meta.pill,
     }));
     if (g.count > g.items.length) {
       items.push({ id: `${g.key}.more`, label: `+${g.count - g.items.length} more`, status: meta.source, to: g.to, tint, pill: meta.pill, icon: meta.icon });
@@ -262,7 +266,7 @@ function NeedsAttention({ groups }: { groups: AttentionGroup[] }) {
         <div className="adv-empty">
           <span className="adv-empty-icon tint-green"><Icon name="check" size={22} /></span>
           <div className="adv-empty-title">All clear</div>
-          <div className="adv-muted">No deadlines, objections or overdue work.</div>
+          <div className="adv-muted">No deadlines, objections or overdue tasks.</div>
         </div>
       ) : (
         <ul className="adv-list">
@@ -320,7 +324,10 @@ function UpcomingHearings({ today, week, scope, onAddHearing }: {
                 <li key={h.id}>
                   <button type="button" className="adv-row" onClick={() => navigate(`/app/cases/${h.caseId}`)}>
                     <span className={`adv-dateblock${isToday ? ' is-today' : ''}`}>
-                      <span className="adv-dateblock-m">{isToday ? 'Today' : d.toLocaleDateString('en-IN', { weekday: 'short' })}</span>
+                      {/* iPhone: "TODAY" is wider than the 36pt tile; the filled tile
+                          says today, the label stays the weekday (walk 12). */}
+                      {isToday && isIOSUI() && <span className="sr-only">Today, </span>}
+                      <span className="adv-dateblock-m">{isToday && !isIOSUI() ? 'Today' : d.toLocaleDateString('en-IN', { weekday: 'short' })}</span>
                       <span className="adv-dateblock-d">{d.getDate()}</span>
                     </span>
                     <span className="adv-row-main">
@@ -342,7 +349,7 @@ function UpcomingHearings({ today, week, scope, onAddHearing }: {
               );
             })}
           </ul>
-          {more > 0 && <Link to="/app/calendar" className="adv-more">+{more} more this week</Link>}
+          {more > 0 && <Link to="/app/calendar" className="adv-more">+{more} more in the next 7 days</Link>}
         </>
       )}
     </Section>
@@ -354,6 +361,7 @@ function UpcomingHearings({ today, week, scope, onAddHearing }: {
 /** Who carries the firm's work: active matters per advocate, plus who is in
  *  court today/this week, so a partner can rebalance at a glance. */
 function TeamWorkload({ today, week }: { today: DayHearing[]; week: DayHearing[] }) {
+  // Rendered only in the firm view (scope 'firm' = firm.dashboard.view).
   const { data, isLoading } = useFirmDashboard();
   const org = useOrgWord();
   if (isLoading) return <Skeleton height={220} />;
@@ -378,7 +386,7 @@ function TeamWorkload({ today, week }: { today: DayHearing[]; week: DayHearing[]
               </span>
               <span className="adv-team-nums">
                 <span><strong>{m.activeMatters}</strong> matters</span>
-                <span>{t ? <><strong>{t}</strong> today</> : 'not in court today'}{w ? ` · ${w} this week` : ''}</span>
+                <span>{t ? <><strong>{t}</strong> today</> : 'not in court today'}{w ? ` · ${w} in the next 7 days` : ''}</span>
               </span>
             </li>
           );

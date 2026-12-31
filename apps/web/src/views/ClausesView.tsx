@@ -97,7 +97,8 @@ export function ClausesView() {
       <PageHeader
         title="Clause Bank"
         description="Your firm's approved clause language, grouped by category. Copy into any draft."
-        meta={`${clauses.length} ${clauses.length === 1 ? 'clause' : 'clauses'} · ${grouped.size} ${grouped.size === 1 ? 'category' : 'categories'}`}
+        // "0 categories" sat over the category chips of an empty bank (walk 11).
+        meta={`${clauses.length} ${clauses.length === 1 ? 'clause' : 'clauses'}${grouped.size > 0 ? ` · ${grouped.size} ${grouped.size === 1 ? 'category' : 'categories'} in use` : ''}`}
         actions={<>
           <button
             className="btn"
@@ -124,7 +125,8 @@ export function ClausesView() {
         />
       )}
 
-      <div className="ai-clauses-grid">
+      {/* An empty bank shows no row of zero chips on a phone (walk 12). */}
+      <div className={`ai-clauses-grid${!isLoading && !isError && clauses.length === 0 ? ' is-empty-bank' : ''}`}>
         <aside className="ai-clauses-rail" aria-label="Clause categories">
           <div className="ai-eyebrow ai-clauses-rail-head">Categories</div>
           <div className="ai-clauses-cats" role="list">

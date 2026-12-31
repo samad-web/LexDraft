@@ -12,6 +12,7 @@ import {
 import { useAuthStore } from '@/store/auth';
 import { useUIStore } from '@/store/ui';
 import { useDictation } from '@/hooks/useDictation';
+import { timeAgo } from '@/lib/time-ago';
 import { Modal, Field } from './Modal';
 import { useConfirm } from './ConfirmDialog';
 import { HandwritingButton } from './HandwritingPad';
@@ -292,18 +293,9 @@ function ExtractionChip({ state }: { state: 'pending' | 'failed' }) {
   );
 }
 
+/** "35 min ago", like the rest of the app (notes said "36m ago", walk 12). */
 function formatTime(iso: string): string {
-  if (!iso) return '';
-  const then = new Date(iso).getTime();
-  const diff = Date.now() - then;
-  const min = Math.round(diff / 60_000);
-  if (min < 1) return 'just now';
-  if (min < 60) return `${min}m ago`;
-  const hr = Math.round(min / 60);
-  if (hr < 24) return `${hr}h ago`;
-  const day = Math.round(hr / 24);
-  if (day < 14) return `${day}d ago`;
-  return new Date(iso).toISOString().slice(0, 10);
+  return timeAgo(iso);
 }
 
 // =============================================================================

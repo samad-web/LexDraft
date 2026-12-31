@@ -9,6 +9,11 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         guard let windowScene = scene as? UIWindowScene else { return }
 
         window = UIWindow(windowScene: windowScene)
+        // With the keyboard up the WebView (CAPBridgeViewController's root
+        // view) shrinks above it (Keyboard resize "native") and the window
+        // shows in the gap by the keyboard's rounded corners: black by default
+        // (walk 5). The app's own page colour in both appearances.
+        window?.backgroundColor = .systemGroupedBackground
         window?.rootViewController = DifAiBridgeViewController()
         window?.makeKeyAndVisible()
 
@@ -45,6 +50,12 @@ class DifAiBridgeViewController: CAPBridgeViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
+        // Swipe in from the left edge to go back, as in every iPhone app
+        // (owner 2026-12-29 "iOS friendly"). The app's screens are history
+        // entries (react-router pushState), so WebKit's own back gesture walks
+        // them with its native slide. The web side drew its own drawer swipe
+        // from that edge; it is off in the iPhone app (components/shell/EdgeSwipe).
+        webView?.allowsBackForwardNavigationGestures = true
         let cover = UIView(frame: view.bounds)
         cover.backgroundColor = .white
         cover.autoresizingMask = [.flexibleWidth, .flexibleHeight]

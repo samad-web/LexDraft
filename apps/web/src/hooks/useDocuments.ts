@@ -1,12 +1,13 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { DocumentRecord } from '@lexdraft/types';
 import { api } from '@/lib/api';
+import { withShownName } from '@/lib/doc-name';
 
 export function useDocuments() {
   return useQuery({
     queryKey: ['documents'],
     queryFn: () => api.get<{ items: DocumentRecord[] }>('/documents'),
-    select: (r) => r.items,
+    select: (r) => r.items.map(withShownName),
   });
 }
 
@@ -18,6 +19,7 @@ export function useDocument(id: string | null) {
     enabled: !!id,
     queryKey: ['document', id],
     queryFn: () => api.get<DocumentRecord>(`/documents/${id}`),
+    select: withShownName,
     // Documents (including their file blobs) don't change often; cache the
     // base64 so reopening the viewer is instant.
     staleTime: 5 * 60 * 1000,
@@ -119,6 +121,7 @@ export function useBinnedDocuments(enabled = true) {
     enabled,
     queryKey: ['documents', 'bin'],
     queryFn: () => api.get<{ items: DocumentRecord[]; days: number }>('/documents/bin'),
+    select: (r) => ({ ...r, items: r.items.map(withShownName) }),
   });
 }
 

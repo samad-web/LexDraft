@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { create } from 'zustand';
 import { EmptyState } from '@lexdraft/ui';
-import { isOffline, useNet } from '@/lib/connectivity';
+import { isOffline, useNet, usePhoneOnline } from '@/lib/connectivity';
 import { worksOffline } from '@/lib/court/board';
 import { useAuthStore } from '@/store/auth';
 import { useUIStore } from '@/store/ui';
@@ -131,6 +131,10 @@ export function OfflineGate({ children }: { children: ReactNode }) {
   const signInAgain = useAuthStore((s) => s.signInAgain);
   const [gate, setGate] = useState(() => gateFor(pathname, isOffline(), useAuthStore.getState().signInAgain));
   const online = useNet((s) => s.status === 'online');
+  const phoneOnline = usePhoneOnline();
+  // Signal back: open the page by itself instead of leaving "This needs
+  // internet" under the "Back online" bar (walk 8).
+  useEffect(() => { if (online && gate === 'needs-internet') setGate('show'); }, [online, gate]);
 
   // Signed in again (here or in another tab): the page can load now.
   useEffect(() => { if (gate === 'sign-in-again' && !signInAgain) setGate('show'); }, [gate, signInAgain]);
@@ -160,12 +164,12 @@ export function OfflineGate({ children }: { children: ReactNode }) {
     <div style={{ marginTop: 24 }}>
       <EmptyState
         icon="globe"
-        title="This needs internet"
-        description="Turn on mobile data or Wi-Fi. Court Mode, your saved cases, bare acts, formats and calculators work without it."
+        title={phoneOnline ? "Can't reach DifAi" : 'This needs internet'}
+        description={`${phoneOnline ? 'Check your signal or wait a moment. This page opens by itself once DifAi is reachable.' : 'Turn on mobile data or Wi-Fi.'} Court Mode, your saved cases, bare acts, formats and calculators work without it.`}
         action={
+          // No "Try again": the page opens by itself once the signal is back.
           <div className="row" style={{ gap: 8, justifyContent: 'center' }}>
             <button type="button" className="btn btn-primary" onClick={() => navigate('/app/court')}>Open Court Mode</button>
-            <button type="button" className="btn" disabled={!online} onClick={() => setGate('show')}>Try again</button>
           </div>
         }
       />

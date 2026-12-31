@@ -1,3 +1,4 @@
+import { Capacitor } from '@capacitor/core';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Icon, Select, type SelectOption } from '@lexdraft/ui';
 import { useCases } from '@/hooks/useCases';
@@ -203,7 +204,7 @@ function Landing(props: {
               No sessions yet
             </div>
             <div className="ai-state-body">
-              Start your first practice to argue against opposing counsel.
+              Start a practice session against opposing counsel.
             </div>
           </div>
         )}
@@ -242,8 +243,8 @@ function Landing(props: {
                       {ROLES.find((r) => r.value === s.role)?.label} · {s.judgePersona} ·{' '}
                       {findLanguage(s.languageCode).englishName} ·{' '}
                       {s.turnCount} turn{s.turnCount === 1 ? '' : 's'} ·{' '}
-                      {new Date(s.startedAt).toLocaleDateString()}{' '}
-                      {new Date(s.startedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                      {new Date(s.startedAt).toLocaleDateString('en-IN')}{' '}
+                      {new Date(s.startedAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}
                     </div>
                   </div>
                   <div className="ai-ma-row-side">
@@ -924,7 +925,7 @@ function SessionDetails(props: {
           <DetailField label="Input mode" value={s.inputMode === 'voice' ? 'Voice' : 'Text only'} />
           <DetailField
             label="Started"
-            value={`${new Date(s.startedAt).toLocaleDateString()} · ${new Date(s.startedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`}
+            value={`${new Date(s.startedAt).toLocaleDateString('en-IN')} · ${new Date(s.startedAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}`}
           />
           <DetailField
             label="Turns so far"
@@ -1446,7 +1447,9 @@ function explainSttError(code: string): { title: string; hint: string } {
     case 'service-not-allowed':
       return {
         title: 'Microphone permission was denied',
-        hint: 'Click the lock / camera icon in the address bar, set Microphone to Allow, then refresh.',
+        hint: Capacitor.isNativePlatform()
+          ? 'Open your phone’s Settings, find DifAi, turn on Microphone, then try again.'
+          : 'Click the lock / camera icon in the address bar, set Microphone to Allow, then refresh.',
       };
     case 'audio-capture':
       return {
@@ -1888,10 +1891,10 @@ function Review(props: { sessionId: string; onBack: () => void }): JSX.Element {
             {s.matterSummary.title}
           </h2>
           <div className="body-xs">
-            {new Date(s.startedAt).toLocaleDateString()} ·{' '}
+            {new Date(s.startedAt).toLocaleDateString('en-IN')} ·{' '}
             {s.turns.length} turn{s.turns.length === 1 ? '' : 's'}
             {r && (
-              <> · last reviewed {new Date(r.generatedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</>
+              <> · last reviewed {new Date(r.generatedAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}</>
             )}
           </div>
         </div>

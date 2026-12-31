@@ -287,7 +287,7 @@ export function LeadsView() {
           <div>
             <div className="cm-label">Weighted pipeline value</div>
             <div className="cm-pipeline-figure">₹{formatINR(weightedPipeline)}</div>
-            <div className="cm-pipeline-note">Σ estimated fee × likelihood, live leads only</div>
+            <div className="cm-pipeline-note">Estimated fee × likelihood, open leads only</div>
           </div>
           <div className="cm-pipeline-stats">
             <div>
@@ -364,7 +364,7 @@ export function LeadsView() {
                   </article>
                 ))}
                 {!isLoading && !isError && list.length === 0 && (
-                  <p className="cm-col-empty">Drop a card here.</p>
+                  <p className="cm-col-empty">No leads at this stage.</p>
                 )}
                 {list.map((lead) => (
                   <LeadCard

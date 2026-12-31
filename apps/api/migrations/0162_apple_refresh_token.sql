@@ -1,0 +1,11 @@
+-- Sign in with Apple: token revocation on account deletion (App Store 5.1.1(v)).
+-- Additive only: one nullable column on users.
+--
+-- users.apple_refresh_token  Apple's refresh token for this user, swapped from
+--                            the one-time authorization code the iPhone app
+--                            sends at Apple sign-in (lib/apple-siwa.ts). Kept
+--                            only so deleting the account can revoke it at
+--                            https://appleid.apple.com/auth/revoke. Encrypted
+--                            (field-crypto v1:) when FIELD_ENCRYPTION_KEY is set.
+--                            Null when no Sign in with Apple key is configured.
+alter table users add column if not exists apple_refresh_token text;

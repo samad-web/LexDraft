@@ -64,6 +64,17 @@ jobs.start()
   .then(() => import('./services/jobs.service').then((m) => m.ensureScheduledSyncRan()))
   .catch((err) => logger.error({ err }, 'jobs.start failed'));
 
+// Next dates that passed while the server was off move on to the case's next
+// hearing on record (the same sweep runs nightly as cases.nextHearing.rollover).
+void Promise.all([import('./services/hearings.service'), import('./db/client')])
+  .then(async ([h, c]) => {
+    const sql = c.db();
+    if (!sql) return;
+    const moved = await h.rolloverPastNextHearings(sql);
+    if (moved) logger.info({ moved }, 'next-date rollover at boot');
+  })
+  .catch((err) => logger.warn({ err }, 'next-date rollover at boot failed'));
+
 // Boot the cross-replica cache invalidation listener. firmId + permissions
 // caches subscribe at module load; this kicks the LISTEN connection open.
 // In-memory mode (no DATABASE_URL) is a no-op. A failure here doesn't

@@ -11,6 +11,7 @@ import {
   type LaweForm,
 } from '@/hooks/useFormatLibrary';
 import { useUIStore } from '@/store/ui';
+import { isIOSUI } from '@/lib/ios-ui';
 import { Modal } from './Modal';
 import { UploadFormatModal } from './UploadFormatModal';
 
@@ -247,13 +248,15 @@ export function FormatPickerModal({ open, onClose, current, onPick, onOpenBlank 
       width={920}
       eyebrow="Formats"
       title="Forms library"
-      description="Click a format’s name to draft it from the case. PDF downloads the blank form; Word opens it in the editor so you can fill it in, then download."
+      description="Choose a format’s name to draft it from the case. PDF downloads the blank form; Word opens it in the editor so you can fill it in, then download."
       footer={<button type="button" className="btn" onClick={onClose}>Done</button>}
     >
       {!enabled && (
         <p className="body-sm" style={{ marginBottom: 10 }}>
-          Engine-routed drafting isn’t switched on for your account yet. You can browse and download
-          blank formats, but drafting through them needs the beta enabled by your admin.
+          {isIOSUI()
+            ? 'You can browse and download the blank forms here.' /* no "beta" in the iPhone app (App Store 2.1) */
+            : <>Engine-routed drafting isn’t switched on for your account yet. You can browse and download
+              blank formats, but drafting through them needs the beta enabled by your admin.</>}
         </p>
       )}
 

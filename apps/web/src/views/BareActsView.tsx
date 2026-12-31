@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type CSSProperties } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { PageHeader } from '@/components/PageHeader';
 import { ACTS, loadAct, loadSanhitaMap, oldToNew, searchSections, type ActId, type OldAct, type Section } from '@/lib/court/acts';
@@ -19,6 +19,12 @@ function SectionText({ act, s, onBack }: { act: string; s: Section; onBack: () =
     </article>
   );
 }
+
+/** A section row: long headings wrap onto more lines instead of running off a phone screen. */
+const BARE_ROW: CSSProperties = {
+  width: '100%', justifyContent: 'flex-start', alignItems: 'flex-start', textAlign: 'left',
+  height: 'auto', minHeight: 44, padding: '10px 12px', whiteSpace: 'normal', lineHeight: 1.35,
+};
 
 export function BareActsView() {
   const [tab, setTab] = useState<'acts' | 'old'>('acts');
@@ -74,14 +80,14 @@ export function BareActsView() {
           </div>
           <label className="col" style={{ gap: 6, maxWidth: 480 }}>
             <span className="sr-only">Search {short}</span>
-            <input className="input" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={`Section number or words, e.g. 103 or cheating`} />
+            <input className="input" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Section or words, e.g. 103" />
           </label>
           {act.isError && <p className="body-sm" role="alert">Couldn’t open this Act on this phone. Open DifAi once with internet.</p>}
           <ul className="col" style={{ gap: 4, padding: 0, margin: 0, listStyle: 'none' }}>
             {results.slice(0, SHOW_MAX).map((s) => (
               <li key={String(s.n)}>
-                <button type="button" className="btn" style={{ width: '100%', justifyContent: 'flex-start', textAlign: 'left' }} onClick={() => setOpen(s)}>
-                  <span className="mono tabular" style={{ minWidth: 48 }}>{s.n}</span> {s.heading}
+                <button type="button" className="btn" style={BARE_ROW} onClick={() => setOpen(s)}>
+                  <span className="mono tabular" style={{ minWidth: 48, flexShrink: 0 }}>{s.n}</span> <span style={{ minWidth: 0, overflowWrap: 'anywhere' }}>{s.heading}</span>
                 </button>
               </li>
             ))}

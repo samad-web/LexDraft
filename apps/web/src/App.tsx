@@ -1,5 +1,5 @@
 import { EdgeSwipe } from '@/components/shell/EdgeSwipe';
-import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
+import { Navigate, Route, Routes, useLocation, useNavigate, useNavigationType } from 'react-router-dom';
 import { CreditsLowBanner } from '@/components/CreditsLowBanner';
 import { useEffect, useLayoutEffect, lazy, Suspense } from 'react';
 import { clarityRoute } from '@/lib/clarity';
@@ -16,7 +16,12 @@ import { api } from '@/lib/api';
 import { Sidebar } from '@/components/shell/Sidebar';
 import { Topbar } from '@/components/shell/Topbar';
 import { MobileNav } from '@/components/shell/MobileNav';
+import { IosNavBar } from '@/components/shell/IosNavBar';
+import { MorePage } from '@/components/shell/MorePage';
+import { isIOSUI } from '@/lib/ios-ui';
+import { LegalBackBar, isLegalPath } from '@/components/shell/LegalBackBar';
 import { Gate } from '@/components/Gate';
+import { NativeAuthGate } from '@/components/NativeAuthGate';
 import { FreePlanLocked } from '@/components/FreePlanLocked';
 import { Toast } from '@/components/shell/Toast';
 import { SectionTabs } from '@/components/shell/SectionTabs';
@@ -149,6 +154,7 @@ const AdminLiveView = lazy(() => import('@/admin/views/LiveView').then((m) => ({
 import { ImpersonationBanner } from '@/admin/ImpersonationBanner';
 import { ProductTour } from '@/components/tour/ProductTour';
 import { ComingSoon } from '@/components/ComingSoon';
+import { NeedsFeature } from '@/components/NeedsFeature';
 
 // Catch-all for any /app/* URL that doesn't match a known route. Shows the
 // unmatched path and a way back, instead of silently pretending the user
@@ -161,10 +167,11 @@ function NotFoundView() {
     <EmptyState
       icon="search"
       title="Page not found"
-      description={<>There's no page at <code className="mono">{location.pathname}</code>.</>}
+      // The iPhone app has no address bar: a raw path means nothing there.
+      description={isIOSUI() ? 'This page doesn’t exist or has moved.' : <>There's no page at <code className="mono">{location.pathname}</code>.</>}
       action={
         <button type="button" className="btn btn-sm" onClick={() => navigate('/app/dashboard')}>
-          Back to Dashboard
+          {isIOSUI() ? 'Go to Home' : 'Back to Dashboard'}
         </button>
       }
     />
@@ -180,6 +187,14 @@ export function App() {
   const navigate = useNavigate();
   const cmdK = useUIStore((s) => s.cmdK);
   const toggleCmdK = useUIStore((s) => s.toggleCmdK);
+  // iPhone app shell (lib/ios-ui.ts): iOS nav bar, tab bar and More page.
+  const ios = isIOSUI();
+  const navType = useNavigationType();
+  // iPhone app: a new screen slides in a little when pushed (styles/ios-app.css);
+  // tab switches (replace) and back (pop, which the swipe gesture animates itself) don't.
+  useLayoutEffect(() => {
+    if (ios) document.documentElement.dataset.nav = navType === 'PUSH' ? 'push' : 'other';
+  }, [ios, navType, location.key]);
 
   // Clarity records public screens only: stop it before a private screen
   // paints (layout effect, same commit as the route change). seo/clarity.mjs
@@ -262,6 +277,7 @@ export function App() {
     return (
       <>
         {location.pathname.startsWith('/auth') && <OfflineSignInNote />}
+        {ios && isLegalPath(location.pathname) && <LegalBackBar />}
         <Suspense fallback={pageFallback}>
           <Routes>
             {/* The marketing page is for the website; the Android app opens
@@ -274,7 +290,9 @@ export function App() {
                 ? (user ? <Navigate to="/app/dashboard" replace /> : <AppWelcomeView />)
                 : <LandingView />}
             />
-            <Route path="/auth/*" element={<AuthView />} />
+            {/* App: a signed-in user who goes Back to sign-in lands on the dashboard
+                (decided when /auth opens, so a sign-in here can finish: NativeAuthGate). */}
+            <Route path="/auth/*" element={<NativeAuthGate><AuthView /></NativeAuthGate>} />
             <Route path="/signup" element={Capacitor.isNativePlatform() ? <Navigate to="/" replace /> : <SignupView />} />
             <Route path="/invite/:token" element={<InviteAcceptView />} />
             <Route path="/co-counsel/accept/:token" element={<CoCounselAcceptView />} />
@@ -404,8 +422,11 @@ export function App() {
       <a href="#main-content" className="skip-link">Skip to content</a>
       <div className="app">
         <Sidebar />
-        <EdgeSwipe />
+        {/* iPhone app: no drawer handle or edge swipe (the swipe is iOS's back gesture). */}
+        {!ios && <EdgeSwipe />}
         <div className="main">
+          {/* iPhone app: the nav bar sits first, under the status bar; banners follow it. */}
+          {ios && <IosNavBar />}
           {/* Banners sit over the content column, so the sidebar runs full height. */}
           <OfflineBanner />
           <SignInAgainBanner />
@@ -421,13 +442,14 @@ export function App() {
           <MfaPromptBanner />
           <MfaGateDialog />
           <FinishProfileBanner enabled={!actAs && !isAdminRoute} />
-          <Topbar />
+          {!ios && <Topbar />}
           <main className="content" id="main-content" tabIndex={-1} key={location.pathname}>
             <SectionTabs />
             <OfflineGate>
             <Suspense fallback={contentFallback}>
             <Routes>
               <Route path="/app" element={<Navigate to="/app/dashboard" replace />} />
+              <Route path="/app/more" element={ios ? <MorePage /> : <Navigate to="/app/dashboard" replace />} />
               <Route path="/app/dashboard" element={<DashboardView onNav={(v) => navigate(`/app/${v}`)} />} />
               <Route path="/app/cases" element={<CasesListView onOpen={(c) => navigate(`/app/cases/${c.id}`)} />} />
               <Route path="/app/cases/:id" element={<CaseDetailView />} />
@@ -467,18 +489,19 @@ export function App() {
               <Route path="/app/stamp"      element={<Navigate to="/app/calculators?tab=stamp-duty" replace />} />
               <Route path="/app/archive"    element={<ArchiveView />} />
               <Route path="/app/physical-docs" element={<PhysicalDocsView />} />
-              <Route path="/app/firm"       element={<FirmDashboardView />} />
-              <Route path="/app/members"    element={<MembersView />} />
-              <Route path="/app/manage"     element={<ManageView />} />
+              {/* Plan / role pages: a plain "not part of your account" when opened by a link without access. */}
+              <Route path="/app/firm"       element={<NeedsFeature feature="firm.dashboard.view" title="Firm Overview"><FirmDashboardView /></NeedsFeature>} />
+              <Route path="/app/members"    element={<NeedsFeature feature="admin.users" title="Members"><MembersView /></NeedsFeature>} />
+              <Route path="/app/manage"     element={<NeedsFeature feature="admin.users" title="Roles & Access"><ManageView /></NeedsFeature>} />
               <Route path="/app/team-chat"  element={<TeamChatView />} />
               <Route path="/app/analytics"  element={<AnalyticsView />} />
               <Route path="/app/sanhita"             element={<SanhitaView />} />
               <Route path="/app/calculators"         element={<CalculatorsView />} />
-              <Route path="/app/coverage"            element={<CoverageView />} />
+              <Route path="/app/coverage"            element={<NeedsFeature feature="coverage.requests" title="Coverage Board"><CoverageView /></NeedsFeature>} />
               <Route path="/app/co-counsel"          element={<GuestCasesListView />} />
               <Route path="/app/co-counsel/:caseId"  element={<GuestCaseDetailView />} />
-              <Route path="/app/practice-analytics"  element={<PracticeAnalyticsView />} />
-              <Route path="/app/engagement"          element={<EngagementTemplatesView />} />
+              <Route path="/app/practice-analytics"  element={<NeedsFeature feature="practice.analytics" title="Workload & Profitability"><PracticeAnalyticsView /></NeedsFeature>} />
+              <Route path="/app/engagement"          element={<NeedsFeature feature="engagement.letters" title="Engagement Letters"><EngagementTemplatesView /></NeedsFeature>} />
               {/* Older plan-status notifications point at /app/billing. */}
               <Route path="/app/billing" element={<Navigate to="/app/settings" replace />} />
               <Route path="*" element={<NotFoundView />} />

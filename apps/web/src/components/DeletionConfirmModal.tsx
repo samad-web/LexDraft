@@ -11,6 +11,7 @@
 
 import { useEffect, useState } from 'react';
 import { Modal } from './Modal';
+import { OPERATOR } from '@/lib/legal';
 
 interface DeletionConfirmModalProps {
   open: boolean;
@@ -59,7 +60,7 @@ export function DeletionConfirmModal({
       onClose={onClose}
       eyebrow="DPDP §11 · Right to erasure"
       title="Delete my account permanently"
-      description="Your data will be soft-deleted immediately and purged after the retention window you pick. You can cancel any time before purge."
+      description={`You are signed out and can’t sign in again. Your account and personal data are erased after the waiting period you pick. To cancel before then, write to ${OPERATOR.email}.`}
       width={520}
       onSubmit={(e) => {
         e.preventDefault();
@@ -105,7 +106,7 @@ export function DeletionConfirmModal({
           className="mono"
           style={{ fontSize: 11, color: 'var(--text-tertiary)', marginBottom: 4 }}
         >
-          RETENTION WINDOW
+          WAITING PERIOD
         </legend>
         {RETENTION_OPTIONS.map((opt) => (
           <label

@@ -12,6 +12,7 @@ import { useBilling } from '@/hooks/useBilling';
 import { useTeamChatStream, useTeamChatUnreadTotal } from '@/hooks/useTeamChat';
 import { LogoMark, Wordmark } from '@/components/brand/Logo';
 import { AccountMenu } from './AccountMenu';
+import { creditAmount } from '@/lib/credit-costs';
 
 export function Sidebar() {
   const user = useAuthStore((s) => s.user);
@@ -161,7 +162,7 @@ export function Sidebar() {
             <div className="quota-head">
               <span className="quota-label">AI credits</span>
               <span className="quota-count">
-                {!credits.data ? '-' : credits.data.unlimited ? 'Unlimited' : `${credits.data.balance} left`}
+                {!credits.data ? '-' : credits.data.unlimited ? 'Unlimited' : `${creditAmount(credits.data.balance)} left`}
               </span>
             </div>
             {credits.data && !credits.data.unlimited && credits.data.allowance > 0 && (

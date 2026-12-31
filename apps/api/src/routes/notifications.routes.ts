@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import rateLimit from 'express-rate-limit';
 import { z } from 'zod';
 import { validate } from '../middleware/validate';
 import { notificationsStore } from '../services/notifications.service';
@@ -98,12 +99,55 @@ notificationsRouter.post('/push/subscription', validate({ body: PushSub }), asyn
   }
 });
 
-// Android app (FCM) token, sent after sign-in (android-push.md).
-const NativeToken = z.object({ token: z.string().min(20).max(4096).regex(/^[\w:.\-]+$/) });
+// Native app push token, sent after sign-in: the Android app's FCM token
+// (android-push.md) or the iPhone app's APNs device token (mobile-push.md).
+// No platform = android (Android apps from before 2026-12-29 send none).
+const NativeToken = z.object({
+  token: z.string().min(20).max(4096).regex(/^[\w:.\-]+$/),
+  platform: z.enum(['android', 'ios']).optional().default('android'),
+});
 notificationsRouter.post('/push/native', validate({ body: NativeToken }), async (req, res, next) => {
   try {
-    await pushService.subscribeNative(req.user!.id, req.body.token, req.get('user-agent'));
+    await pushService.subscribeNative(req.user!.id, req.body.token, req.get('user-agent'), req.body.platform);
     res.status(201).json({ ok: true });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// Sign-out in the apps: the phone stops getting this account's notices
+// (only the signed-in user's own token row is removed).
+notificationsRouter.post('/push/native/remove', validate({ body: NativeToken.pick({ token: true }) }), async (req, res, next) => {
+  try {
+    await pushService.unsubscribe(req.user!.id, req.body.token);
+    res.status(204).end();
+  } catch (err) {
+    next(err);
+  }
+});
+
+// "Send test notification" (Settings): pushes one notice to every device of
+// the signed-in user, with what is registered and which senders the server
+// has keys for, so a 0 can be explained. Own devices only; 5 per 15 min.
+const pushTestLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 5,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  keyGenerator: (req) => req.user?.id ?? `ip:${req.ip}`,
+  message: { error: 'Too many test notifications. Try again in a few minutes.' },
+});
+notificationsRouter.post('/push/test', pushTestLimiter, async (req, res, next) => {
+  try {
+    const userId = req.user!.id;
+    const sent = await pushService.sendToUser(userId, {
+      title: 'DifAi test notification',
+      body: 'Notifications are working on this device.',
+      view: 'settings',
+      tag: `push-test:${userId}`,
+      reveal: true,
+    });
+    res.json({ sent, devices: await pushService.devices(userId), channels: pushService.channels() });
   } catch (err) {
     next(err);
   }

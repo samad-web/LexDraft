@@ -99,7 +99,10 @@ describe('gap 2: sign-up and onboarding', () => {
     const auth = src('views/AuthView.tsx');
     expect(auth).toMatch(/if \(isGoogleSignupRequired\(r\)\) \{\s+\/\/[^\n]*\n\s+if \(native\) \{\s+setNoGoogleAccount\(true\);\s+return;/);
     expect(auth).toContain('{NATIVE_COPY.noGoogleAccount}');
-    expect(NATIVE_COPY.noGoogleAccount).toBe('No DifAi account is linked to this Google account.');
+    expect(NATIVE_COPY.noGoogleAccount).toBe('No DifAi account uses this Google account. Sign in with the email your DifAi account uses.');
+    // Sign in with Apple (iPhone): same neutral notice, never a sign-up.
+    expect(auth).toContain('{NATIVE_COPY.noAppleAccount}');
+    expect(NATIVE_COPY.noAppleAccount).toBe('No DifAi account uses this Apple ID. Sign in with the email your DifAi account uses.');
   });
 
   it('AC7: an email with no account says so without a sign-up link in the app', () => {
@@ -132,6 +135,13 @@ describe('gap 3: plan not active at sign-in (402 renew flow)', () => {
     for (const code of ['plan_cancelled', 'plan_past_due', 'plan_expired', 'trial_expired']) {
       expect(nativeErrorCopy(code)).toBe('Your plan isn’t active.');
     }
+  });
+
+  it('locked draft and Munshi-only invite errors: neutral in the app (no Plan & Billing / plan names)', () => {
+    env.native = true;
+    expect(nativeErrorCopy('draft_locked')).toBe(NATIVE_COPY.draftLocked);
+    expect(nativeErrorCopy('munshi_only')).toBe(NATIVE_COPY.munshiOnly);
+    for (const line of [NATIVE_COPY.draftLocked, NATIVE_COPY.munshiOnly]) expect(line).not.toMatch(/plan & billing|associates|unlock it/i);
   });
 });
 
@@ -206,7 +216,7 @@ describe('audit: other surfaces reachable in the app', () => {
     env.native = true;
     expect(statusLine(pending)).toBe('Advocate · Your plan isn’t active.');
     expect(statusLine(pastDue)).toBe('Advocate · Your plan isn’t active.');
-    expect(daysLeftNote(cancelled)).toBe('—');
+    expect(daysLeftNote(cancelled)).toBe(''); // no date: the column is hidden in the app
     env.native = false;
     expect(statusLine(pending)).toContain('Pay below');
     expect(statusLine(pastDue)).toContain('Update your payment');
@@ -217,9 +227,11 @@ describe('audit: other surfaces reachable in the app', () => {
     const b = src('views/BillingView.tsx');
     expect(b).toContain('{!native && <BriefPacks ');
     expect(b).toContain('{data.canManage && !native && <SubscriptionInvoices />}');
-    expect(b).toContain("{!native && <div className=\"cm-current-note\">UPI, cards and netbanking via Razorpay</div>}");
+    // The whole Billing column (cycle + Razorpay) is web-only (iPhone check 2026-12-30).
+    expect(b).toMatch(/\{!native && \(\s*<div>\s*<div className="cm-label">Billing<\/div>[\s\S]*?UPI, cards and netbanking via Razorpay/);
     expect(b).toMatch(/\{!native && \(<>\s+<div className="cm-plans-head">/);
-    expect(b).toContain("(native ? 'Ends' : 'Pay by')");
+    expect(b).toContain("return native ? 'Ends' : 'Pay by';");
+    expect(b).toContain("return native ? 'Active until' : 'Paid until';");
   });
 
   it('AC19: credit meter with no credits does not mention paying in the app', () => {

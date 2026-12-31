@@ -57,15 +57,21 @@ export function PhysicalDocsView() {
   );
   const items = list.data ?? [];
   const pager = usePagination(items);
+  // Chip counts from the whole register (the list above is filtered on the
+  // server, so the other chips read 0 under a filter). Same query as the
+  // unfiltered list, so no extra request on "All".
+  const register = usePhysicalDocuments();
+  const allItems = register.data;
 
   const counts = useMemo<Record<FilterOption['id'], number>>(() => {
+    const rows = allItems ?? [];
     const t: Record<FilterOption['id'], number> = {
-      all: items.length, in_chambers: 0, court_file: 0, client: 0,
+      all: rows.length, in_chambers: 0, court_file: 0, client: 0,
       co_counsel: 0, archive_box: 0, returned: 0, lost: 0,
     };
-    for (const it of items) t[it.status] = (t[it.status] ?? 0) + 1;
+    for (const it of rows) t[it.status] = (t[it.status] ?? 0) + 1;
     return t;
-  }, [items]);
+  }, [allItems]);
 
   const remove = useDeletePhysicalDocument();
   const confirm = useConfirm();
@@ -85,7 +91,7 @@ export function PhysicalDocsView() {
       <PageHeader
         title="Physical Docs"
         description="Where each paper original is now, and who has custody of it."
-        meta={list.data ? `${items.length} documents` : undefined}
+        meta={list.data ? `${items.length} ${items.length === 1 ? 'document' : 'documents'}` : undefined}
         actions={
           <Gate feature="matter.create">
             <button type="button" className="btn btn-primary" onClick={() => setModalOpen(true)}>
@@ -97,12 +103,14 @@ export function PhysicalDocsView() {
         <PageSearch
           value={q}
           onChange={setQ}
-          placeholder="Search title, file number, matter or location…"
+          placeholder="Search title, file no., location"
           label="Search physical documents"
         />
       </PageHeader>
       <NewPhysicalDocModal open={modalOpen} onClose={() => setModalOpen(false)} />
 
+      {/* Empty register: no row of zero filters (walk 11). */}
+      {!(register.isSuccess && (allItems?.length ?? 0) === 0 && filter === 'all') && (
       <div className="fm-chips" role="group" aria-label="Filter by where the original is">
         {FILTERS.map((f) => (
           <button
@@ -113,10 +121,11 @@ export function PhysicalDocsView() {
             aria-pressed={filter === f.id}
           >
             {f.label}
-            <span className="fm-count">{counts[f.id]}</span>
+            {allItems && <span className="fm-count">{counts[f.id]}</span>}
           </button>
         ))}
       </div>
+      )}
 
       <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
         <table className="tbl fm-tbl">
@@ -160,7 +169,7 @@ export function PhysicalDocsView() {
                   description={
                     q || filter !== 'all'
                       ? 'Try a different search term or clear the filter.'
-                      : 'Click "Add document" to register your first paper original.'
+                      : 'Use “Add document” to register your first paper original.'
                   }
                 />
               </td></tr>

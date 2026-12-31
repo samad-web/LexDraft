@@ -198,9 +198,16 @@ function returning(sql: Sql, viewer: string) {
     ${caseIdOut(sql, viewer)}`;
 }
 
+/** A line with no words once its [gaps] and markdown marks are removed. */
+export function isOnlyGap(line: string): boolean {
+  return /\[[^\]]*\]/.test(line) && !/\p{L}/u.test(line.replace(/\[[^\]]*\]/g, ''));
+}
+
 function deriveTitle(req: SaveDraftRequest): string {
   if (req.title && req.title.trim()) return req.title.trim();
-  const first = req.bodyText.split('\n').find((l) => l.trim());
+  // Skip a line that is only a gap to fill ("[advocate name to be provided]",
+  // also "**[Name]**" or "[ ]:") - it titled a saved draft (walk 12).
+  const first = req.bodyText.split('\n').find((l) => l.trim() && !isOnlyGap(l));
   if (first && first.length <= 80) return first.trim();
   if (first) return first.slice(0, 77).trim() + '…';
   return req.docType;

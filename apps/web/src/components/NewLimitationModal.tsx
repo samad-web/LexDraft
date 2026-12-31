@@ -6,6 +6,7 @@ import { DatePicker } from '@lexdraft/ui';
 import { useCreateLimitation, useUpdateLimitation, type LimitationRow } from '@/hooks/useLimitations';
 import { useUIStore } from '@/store/ui';
 import { Modal, Field } from './Modal';
+import { isIOSUI } from '@/lib/ios-ui';
 
 interface Props {
   open: boolean;
@@ -127,7 +128,7 @@ export function NewLimitationModal({ open, onClose, limitation = null, forCase =
       }
     >
       <Field label="CASE" required wide>
-        <CasePicker value={pick} onChange={onPickCase} required allowFreeText autoFocus={!editing && !forCase} />
+        <CasePicker value={pick} onChange={onPickCase} required allowFreeText autoFocus={!editing && !forCase && !isIOSUI()} />
       </Field>
       <div className="form-row">
         <Field label="CNR" hint={caseCnr ? 'From the case' : 'Optional'}>

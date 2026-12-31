@@ -9,6 +9,9 @@ import { BACK_EVENT } from '@/lib/back-event';
 import { useMeFeatures } from '@/hooks/useFirmAdmin';
 import { useQuickSearch } from '@/hooks/useQuickSearch';
 import { visibleNavGroups } from './nav-config';
+import { isIOSUI } from '@/lib/ios-ui';
+import { shownCnr } from '@/lib/cnr';
+import { placeholderName } from '@/lib/doc-name';
 
 interface Command {
   id: string;
@@ -72,7 +75,7 @@ export function CmdK() {
           : c.title,
         group: 'Cases',
         icon: 'cases',
-        hint: mono(c.cnr || c.court),
+        hint: mono(shownCnr(c.cnr) || c.court),
         run: () => navigate(`/app/cases/${c.id}`),
       })),
       ...r.clients.map((c): Command => ({
@@ -84,18 +87,22 @@ export function CmdK() {
         hint: mono(l.stage), run: () => navigate('/app/leads'),
       })),
       ...r.drafts.map((d): Command => ({
-        id: `draft.${d.id}`, label: d.title, group: 'Drafts', icon: 'draft',
+        id: `draft.${d.id}`, label: placeholderName(d.title, d.docType), group: 'Drafts', icon: 'draft',
         hint: mono(d.docType),
         // review item 11: a teammate's draft (read-only) opens in its case's file.
         run: () => (d.readOnly && d.caseId
           ? navigate(`/app/cases/${d.caseId}?tab=documents`)
           : navigate('/app/draft', { state: { draftId: d.id } })),
       })),
-      ...r.documents.map((d): Command => ({
-        id: `doc.${d.id}`, label: d.name, group: 'Documents', icon: 'documents',
-        hint: mono(d.caseLabel),
+      ...r.documents.map((d): Command => {
+        const label = placeholderName(d.name, 'Document', d.caseLabel);
+        return {
+        id: `doc.${d.id}`, label, group: 'Documents', icon: 'documents',
+        // The label already names the matter when it stands in for a placeholder.
+        hint: label === d.name ? mono(d.caseLabel) : undefined,
         run: () => navigate(d.caseId ? `/app/cases/${d.caseId}?tab=documents` : '/app/documents'),
-      })),
+        };
+      }),
     ];
   }, [server.data, q, navigate]);
 
@@ -119,7 +126,7 @@ export function CmdK() {
             label: c.title,
             group: 'Cases',
             icon: 'cases',
-            hint: <span className="mono" style={{ fontSize: 10, color: 'var(--text-tertiary)' }}>{c.cnr || c.type}</span>,
+            hint: <span className="mono" style={{ fontSize: 10, color: 'var(--text-tertiary)' }}>{shownCnr(c.cnr) || c.type}</span>,
             run: () => navigate(`/app/cases/${c.id}`),
           });
         }
@@ -174,8 +181,11 @@ export function CmdK() {
     const hint = (to: string) => (
       <span className="mono" style={{ fontSize: 10, color: 'var(--text-tertiary)' }}>{to}</span>
     );
+    // iPhone app: no Land Records search entry (it is "coming soon" for most
+    // firms; the More page lists it once it is on). App Store 2.1.
+    const ios = isIOSUI();
     const navCommands: Command[] = visibleNavGroups(granted, useAuthStore.getState().user?.plan).flatMap((g) =>
-      g.items.flatMap((i): Command[] =>
+      g.items.filter((i) => !(ios && i.id === 'land-records')).flatMap((i): Command[] =>
         i.tabs
           ? i.tabs.map((t) => ({
               id: `nav.${t.to}`,
@@ -187,7 +197,8 @@ export function CmdK() {
             }))
           : [{
               id: `nav.${i.id}`,
-              label: i.label,
+              // The iPhone tab is called Home (walk 17).
+              label: ios && i.id === 'dashboard' ? 'Home' : i.label,
               group: g.title,
               icon: i.icon,
               hint: hint(i.to),
@@ -339,7 +350,7 @@ export function CmdK() {
             autoFocus
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            placeholder="Search matters, CNR, parties, clients, drafts… or type a page name"
+            placeholder="Search matters, CNR, clients, pages"
             style={{
               flex: 1,
               background: 'transparent',
@@ -351,7 +362,7 @@ export function CmdK() {
             aria-controls="cmdk-list"
             aria-activedescendant={`cmdk-item-${activeIdx}`}
           />
-          <span className="mono" style={{ fontSize: 10, color: 'var(--text-tertiary)' }}>ESC</span>
+          <span className="mono cmdk-keyhint" style={{ fontSize: 10, color: 'var(--text-tertiary)' }}>ESC</span>
         </div>
         <div
           ref={listRef}
@@ -407,8 +418,8 @@ export function CmdK() {
             color: 'var(--text-tertiary)',
           }}
         >
-          <span><kbd className="kbd">↑</kbd> <kbd className="kbd">↓</kbd> navigate</span>
-          <span><kbd className="kbd">Enter</kbd> select</span>
+          <span className="cmdk-keyhint"><kbd className="kbd">↑</kbd> <kbd className="kbd">↓</kbd> navigate</span>
+          <span className="cmdk-keyhint"><kbd className="kbd">Enter</kbd> select</span>
           <span style={{ flex: 1 }} />
           <span>{filtered.length} results</span>
         </div>

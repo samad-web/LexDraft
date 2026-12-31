@@ -82,6 +82,7 @@ import {
 import { ZoomPane } from '@/components/ZoomPane';
 import { LockedDraftCard } from '@/components/LockedDraftCard';
 import { draftErrorMessage } from '../lib/draft-error';
+import { placeholderName } from '@/lib/doc-name';
 
 const DEFAULT_DOC = 'Notice u/s 138 NI Act';
 
@@ -1313,7 +1314,7 @@ export function DraftingView() {
           .catch(() => {});
       }
     }
-    showToast({ type: 'sage', text: `Loaded: ${d.title}` });
+    showToast({ type: 'sage', text: `Loaded: ${placeholderName(d.title, d.docType, d.matter)}` });
   };
 
   useEffect(() => {
@@ -1756,7 +1757,7 @@ export function DraftingView() {
               <div className="dc-eyebrow">How it works</div>
               <ol className="dc-steps">
                 <li><span>1</span><div><strong>Describe</strong> the document and the facts, or attach the papers.</div></li>
-                <li><span>2</span><div><strong>The engine drafts</strong> the complete document in the right format.</div></li>
+                <li><span>2</span><div><strong>DifAi drafts</strong> the complete document in the right format.</div></li>
                 <li><span>3</span><div><strong>Review</strong>: fill any <code>[placeholder]</code>, edit, then export to Word or PDF.</div></li>
               </ol>
             </section>

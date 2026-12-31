@@ -344,12 +344,12 @@ export function ContractReviewView() {
           >
             <span className="ai-drop-icon" aria-hidden><Icon name="upload" size={20} /></span>
             <div className="ai-drop-title">
-              {fileName ?? 'Drop a contract here'}
+              {fileName ?? 'Choose a contract file'}
             </div>
             <p className="ai-drop-hint">
               {fileName
                 ? 'Drop another to replace, or edit the text in the box below'
-                : 'PDF, DOCX, or plain text - extracted in your browser, never uploaded as-is'}
+                : 'PDF, DOCX or plain text, read on your device and never uploaded as-is'}
             </p>
             <label className="btn">
               Browse files
@@ -373,7 +373,7 @@ export function ContractReviewView() {
               className="input ai-review-text"
               rows={10}
               value={sourceText}
-              placeholder="Paste the contract body here. The model reads up to ~120KB; longer documents are truncated."
+              placeholder="Paste the contract text here. For a very long contract, only the first part (about 20,000 words) is reviewed."
               onChange={(e) => setSourceText(e.target.value)}
             />
             <span className="ai-field-meta">
@@ -642,7 +642,7 @@ function HistoryPanel({ items, loading, activeId, onOpen, onRemove }: HistoryPan
               >
                 <span className="ai-list-title">{r.title}</span>
                 <span className="ai-list-meta">
-                  {r.perspective} · {new Date(r.createdAt).toLocaleString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })}
+                  {r.perspective} · {new Date(r.createdAt).toLocaleString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' })}
                 </span>
               </button>
               <span className="ai-history-score">

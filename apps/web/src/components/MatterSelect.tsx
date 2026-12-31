@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { useCases } from '@/hooks/useCases';
+import { shownCnr } from '@/lib/cnr';
 
 /** What a document is filed under: a matter (by id + its title) or nothing. */
 export interface MatterChoice {
@@ -53,7 +54,7 @@ export function MatterSelect({ value, onChange, enabled = true, id }: Props) {
       {oldLabel && <option value={OLD}>{oldLabel} (no matching matter)</option>}
       {matters.map((c) => (
         <option key={c.id} value={c.id}>
-          {c.title}{c.cnr ? ` · ${c.cnr}` : ''}
+          {c.title}{shownCnr(c.cnr) ? ` · ${shownCnr(c.cnr)}` : ''}
         </option>
       ))}
     </select>

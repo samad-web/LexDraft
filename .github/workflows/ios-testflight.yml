@@ -3,13 +3,16 @@
 # Runs on GitHub's macOS runner (free for this public repo), so no Mac is
 # needed. Push to a branch named release/ios-<anything> to start it.
 #
-# Signing is automatic ("cloud signing"): xcodebuild uses the App Store
-# Connect API key to create the distribution certificate and profile. The key
-# needs the Admin role (cloud-managed certificates). Repository secrets:
-#   APPLE_TEAM_ID   10-character Team ID (Membership details)
-#   ASC_KEY_ID      API key id
-#   ASC_ISSUER_ID   API issuer id
-#   ASC_KEY_P8      full text of the AuthKey_<id>.p8 file
+# Signing is manual with a fixed App Store certificate + profile (no device
+# needed; automatic signing wants a registered iPhone for a development
+# profile first). Made 2026-12-26 with the API key; copies in
+# C:\Users\salma\Apple and OneDrive "DifAi Apple keys"; both expire 2027-12-26.
+# Repository secrets:
+#   APPLE_TEAM_ID          10-character Team ID
+#   ASC_KEY_ID / ASC_ISSUER_ID / ASC_KEY_P8   App Store Connect API key (upload)
+#   IOS_DIST_P12           base64 of the Apple Distribution .p12
+#   IOS_DIST_P12_PASSWORD  its password
+#   IOS_PROFILE            base64 of the "DifAi App Store v2 (push + Apple sign-in)" .mobileprovision (2026-12-29)
 # Secrets are never shown in logs and are not given to forks' pull requests.
 
 name: ios-testflight
@@ -25,12 +28,13 @@ concurrency:
 
 jobs:
   testflight:
-    runs-on: macos-15
+    # macos-15 (arm) was not acquired twice on 2026-12-29 (GitHub capacity); repo var IOS_RUNNER overrides.
+    runs-on: ${{ vars.IOS_RUNNER || 'macos-15-intel' }}
     timeout-minutes: 60
     env:
       PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
       # App Store version shown to users; the build number is this run's number.
-      IOS_VERSION: '1.0'
+      IOS_VERSION: '1.1'
     steps:
       - uses: actions/checkout@v4
 
@@ -56,9 +60,30 @@ jobs:
 
       - name: Build the app's web files (mobile mode) and copy them into iOS
         working-directory: apps/web
+        env:
+          # Google sign-in on iPhone (repo variables, not secrets; empty = no
+          # Google button). GOOGLE_IOS_URL_SCHEME is its reversed client id.
+          VITE_GOOGLE_IOS_CLIENT_ID: ${{ vars.GOOGLE_IOS_CLIENT_ID }}
         run: |
           pnpm run build:mobile
           pnpm exec cap sync ios
+
+      # Owner test builds (branch release/ios-preview-*, 2026-12-29): the app
+      # normally swaps itself to the live site's newer web files. A preview
+      # build carries screens that are not live yet, so it must keep its own
+      # copy: a far-future builtAt means no live version ever counts as newer.
+      # Never submit a preview build for App Review.
+      - name: Preview build keeps its own screens
+        if: startsWith(github.ref_name, 'release/ios-preview-')
+        run: |
+          python3 - <<'PY'
+          import json
+          p = "apps/web/ios/App/App/public/app-version.json"
+          v = json.load(open(p))
+          v["builtAt"] = "2099-01-01T00:00:00.000Z"
+          json.dump(v, open(p, "w"))
+          print("preview build: self-update off")
+          PY
 
       - name: API key file
         env:
@@ -68,23 +93,39 @@ jobs:
           mkdir -p "$RUNNER_TEMP/keys"
           printf '%s\n' "$ASC_KEY_P8" > "$RUNNER_TEMP/keys/AuthKey_${ASC_KEY_ID}.p8"
 
+      - name: Install the signing certificate and profile
+        env:
+          P12: ${{ secrets.IOS_DIST_P12 }}
+          P12_PASSWORD: ${{ secrets.IOS_DIST_P12_PASSWORD }}
+          PROFILE: ${{ secrets.IOS_PROFILE }}
+        run: |
+          KC="$RUNNER_TEMP/signing.keychain-db"
+          KCPW=$(openssl rand -hex 16)
+          security create-keychain -p "$KCPW" "$KC"
+          security set-keychain-settings -lut 21600 "$KC"
+          security unlock-keychain -p "$KCPW" "$KC"
+          printf '%s' "$P12" | base64 --decode > "$RUNNER_TEMP/dist.p12"
+          security import "$RUNNER_TEMP/dist.p12" -P "$P12_PASSWORD" -A -t cert -f pkcs12 -k "$KC"
+          rm "$RUNNER_TEMP/dist.p12"
+          security set-key-partition-list -S apple-tool:,apple: -k "$KCPW" "$KC" > /dev/null
+          security list-keychains -d user -s "$KC" $(security list-keychains -d user | tr -d '"')
+          security find-identity -v -p codesigning "$KC"
+          for d in "$HOME/Library/MobileDevice/Provisioning Profiles" "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles"; do
+            mkdir -p "$d"
+            printf '%s' "$PROFILE" | base64 --decode > "$d/difai-app-store.mobileprovision"
+          done
+
       - name: Archive (signed for the App Store)
         working-directory: apps/web/ios/App
-        env:
-          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
-          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
-          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
         run: |
+          # Release signing (manual, Apple Distribution, "DifAi App Store v2 (push + Apple sign-in)")
+          # is set in project.pbxproj for the App target only.
           xcodebuild archive \
             -project App.xcodeproj -scheme App -configuration Release \
             -destination 'generic/platform=iOS' \
             -archivePath "$RUNNER_TEMP/DifAi.xcarchive" \
-            -allowProvisioningUpdates \
-            -authenticationKeyPath "$RUNNER_TEMP/keys/AuthKey_${ASC_KEY_ID}.p8" \
-            -authenticationKeyID "$ASC_KEY_ID" \
-            -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
-            DEVELOPMENT_TEAM="$APPLE_TEAM_ID" CODE_SIGN_STYLE=Automatic \
-            MARKETING_VERSION="$IOS_VERSION" CURRENT_PROJECT_VERSION="${{ github.run_number }}"
+            MARKETING_VERSION="$IOS_VERSION" CURRENT_PROJECT_VERSION="${{ github.run_number }}" \
+            GOOGLE_IOS_URL_SCHEME="${{ vars.GOOGLE_IOS_URL_SCHEME || 'in.sirahdigital.difai.nogoogle' }}"
 
       - name: Upload to App Store Connect (TestFlight)
         working-directory: apps/web/ios/App
@@ -100,7 +141,11 @@ jobs:
             <key>method</key><string>app-store-connect</string>
             <key>destination</key><string>upload</string>
             <key>teamID</key><string>${APPLE_TEAM_ID}</string>
-            <key>signingStyle</key><string>automatic</string>
+            <key>signingStyle</key><string>manual</string>
+            <key>signingCertificate</key><string>Apple Distribution</string>
+            <key>provisioningProfiles</key><dict>
+              <key>in.sirahdigital.difai</key><string>DifAi App Store v2 (push + Apple sign-in)</string>
+            </dict>
             <key>manageAppVersionAndBuildNumber</key><false/>
           </dict></plist>
           PLIST
@@ -108,12 +153,13 @@ jobs:
             -archivePath "$RUNNER_TEMP/DifAi.xcarchive" \
             -exportOptionsPlist "$RUNNER_TEMP/export.plist" \
             -exportPath "$RUNNER_TEMP/export" \
-            -allowProvisioningUpdates \
             -authenticationKeyPath "$RUNNER_TEMP/keys/AuthKey_${ASC_KEY_ID}.p8" \
             -authenticationKeyID "$ASC_KEY_ID" \
             -authenticationKeyIssuerID "$ASC_ISSUER_ID"
           echo "Uploaded DifAi $IOS_VERSION (${{ github.run_number }}). It shows in TestFlight after Apple's processing (about 10-30 min)."
 
-      - name: Remove the key file
+      - name: Remove the key file and keychain
         if: always()
-        run: rm -rf "$RUNNER_TEMP/keys"
+        run: |
+          rm -rf "$RUNNER_TEMP/keys"
+          security delete-keychain "$RUNNER_TEMP/signing.keychain-db" 2>/dev/null || true
