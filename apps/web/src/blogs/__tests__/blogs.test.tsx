@@ -188,7 +188,13 @@ describe('inbox', () => {
     expect(lastCall().body).toEqual({ done: false });
     await runInboxAction({ kind: 'reply', id: 'c3', body: '  Thank you. ', approveFirst: false });
     expect(lastCall()).toMatchObject({ url: '/api/blog-manager/comments/c3/reply', body: { body: 'Thank you.' } });
-    expect(fetchMock).toHaveBeenCalledTimes(5);
+    await runInboxAction({ kind: 'delete', id: 'c1', type: 'comment' });
+    expect(lastCall().url).toBe('/api/blog-manager/comments/c1/delete');
+    await runInboxAction({ kind: 'delete', id: 'p1', type: 'response' });
+    expect(lastCall().url).toBe('/api/blog-manager/responses/p1/delete');
+    await runInboxAction({ kind: 'deleteReply', id: 'c3', replyId: 'r1' });
+    expect(lastCall().url).toBe('/api/blog-manager/replies/r1/delete');
+    expect(fetchMock).toHaveBeenCalledTimes(8);
   });
   it('a reply to a waiting comment approves it first, and says so when only the reply failed', async () => {
     fetchMock.mockReturnValueOnce(answer(204)).mockReturnValueOnce(answer(500, { error: 'x' }));

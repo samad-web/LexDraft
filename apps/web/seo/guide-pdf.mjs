@@ -148,7 +148,7 @@ export function makeGuidePdf(g) {
   // Title
   say(g.title, { size: 21, b: true, family: SERIF, gap: 2, lead: 1.2 });
   const by = (g.name ?? '').trim();
-  if (by) say(`Prepared by ${by}`, { size: 10.5, b: true, gap: 0.6 });
+  if (by) say(`Downloaded by ${by}`, { size: 10.5, b: true, gap: 0.6 });
   say(`Downloaded on ${g.date}`, { size: 9.5, gap: 5 });
 
   const notes = (g.notes ?? '').replace(/\r/g, '').trim();

@@ -41,7 +41,7 @@ async function main(): Promise<boolean> {
     const site = env.isProd ? 'https://difai.in' : env.webPublicBaseUrl.replace(/\/+$/, '');
     console.log(`${r.isNew ? 'Account made' : 'New link made'} for ${r.name} <${r.email}>.`);
     console.log(`Set a password here (works once, until ${day(r.expiresAt)} IST, ${INVITE_DAYS} days):`);
-    console.log(`${site}/blogs/set-password?token=${r.token}`);
+    console.log(`${site}/blogs/set-password#token=${r.token}`);
     return true;
   }
   if (command === 'list') {

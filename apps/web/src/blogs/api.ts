@@ -86,6 +86,8 @@ export const blogsApi = {
   inbox: (q: InboxQuery) => call<BlogInboxPage>('GET', '/inbox', { query: { ...q } }),
   decide: (commentId: string, status: 'approved' | 'rejected') => call<unknown>('POST', `/comments/${id(commentId)}/decision`, { body: { status } }),
   reply: (commentId: string, body: string) => call<unknown>('POST', `/comments/${id(commentId)}/reply`, { body: { body } }),
+  remove: (type: InboxType, itemId: string) => call<unknown>('POST', `/${type === 'comment' ? 'comments' : 'responses'}/${id(itemId)}/delete`),
+  removeReply: (replyId: string) => call<unknown>('POST', `/replies/${id(replyId)}/delete`),
   done: (responseId: string, done: boolean) => call<unknown>('POST', `/responses/${id(responseId)}/done`, { body: { done } }),
 };
 

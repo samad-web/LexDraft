@@ -19,7 +19,8 @@ function database() {
 /** `before`: an ISO time, or the `next` of a page (time~id, exact to the microsecond so nothing is skipped or shown twice). */
 export function parseBefore(s: string): { at: string; id: string | null } | null {
   const m = /^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d{1,6})?)?Z)(?:~([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}))?$/i.exec(s);
-  if (!m || Number.isNaN(Date.parse(m[1]!))) return null;
+  // Date.parse turns 31 February into March; Postgres refuses it.
+  if (!m || Number.isNaN(Date.parse(m[1]!)) || new Date(m[1]!).getUTCDate() !== Number(m[1]!.slice(8, 10))) return null;
   return { at: m[1]!, id: m[2]?.toLowerCase() ?? null };
 }
 
@@ -84,6 +85,22 @@ export const blogInbox = {
     await sql`insert into guide_comment_replies (comment_id, body, staff_id)
               select id, ${body}, ${staffId}::uuid from guide_comments where id = ${id}::uuid`;
     return one('comment', id);
+  },
+
+  /** For good, with its replies: a reader may ask for this at any time (privacy policy). */
+  async remove(type: 'comment' | 'response', id: string): Promise<void> {
+    const sql = database();
+    const gone = type === 'comment'
+      ? await sql`delete from guide_comments where id = ${id}::uuid returning id`
+      : await sql`delete from guide_responses where id = ${id}::uuid returning id`;
+    if (!gone.length) throw new NotFoundError('This is not there any more.', { code: 'not_found' });
+  },
+
+  /** One reply of ours, for example to correct a mistake. The comment stays. */
+  async removeReply(id: string): Promise<BlogInboxItem> {
+    const [r] = await database()<{ comment_id: string }[]>`delete from guide_comment_replies where id = ${id}::uuid returning comment_id`;
+    if (!r) throw new NotFoundError('This reply is not there any more.', { code: 'not_found' });
+    return one('comment', r.comment_id);
   },
 
   async setDone(id: string, done: boolean, staffId: string): Promise<BlogInboxItem> {

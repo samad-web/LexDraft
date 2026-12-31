@@ -1,5 +1,5 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
-import { blogsApi as A, blogsKeys as K, errorStatus, loadGuideIndex, type InboxQuery } from './api';
+import { blogsApi as A, blogsKeys as K, errorStatus, loadGuideIndex, type InboxQuery, type InboxType } from './api';
 
 // react-query hooks for /blogs. All keys live under ['difai-blogs', ...], apart from the DifAi app's own.
 
@@ -50,7 +50,9 @@ export function refreshInbox(qc: QueryClient): void {
 export type InboxAction =
   | { kind: 'approve' | 'reject'; id: string }
   | { kind: 'reply'; id: string; body: string; approveFirst: boolean }
-  | { kind: 'done' | 'undone'; id: string };
+  | { kind: 'done' | 'undone'; id: string }
+  | { kind: 'delete'; id: string; type: InboxType }
+  | { kind: 'deleteReply'; id: string; replyId: string };
 
 /** Approved, but the reply did not go out: the person must know which half worked. */
 export class ReplyNotSent extends Error {}
@@ -69,6 +71,8 @@ export async function runInboxAction(a: InboxAction): Promise<string> {
         throw e;
       }
       return a.approveFirst ? 'Approved, and your reply shows on the blog as DifAi.' : 'Your reply shows on the blog as DifAi.';
+    case 'delete': await A.remove(a.type, a.id); return a.type === 'comment' ? 'The comment is deleted.' : 'The note is deleted.';
+    case 'deleteReply': await A.removeReply(a.replyId); return 'Your reply is deleted. The comment stays.';
     case 'done': await A.done(a.id, true); return 'Marked as done.';
     case 'undone': await A.done(a.id, false); return 'Moved back to Waiting.';
   }

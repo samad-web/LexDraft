@@ -682,3 +682,10 @@ jobs.register('cases.purge.deleted.daily', async () => {
   const purged = await casesService.purgeExpired(30);
   if (purged > 0) logger.info({ purged }, 'cases.purge.deleted.daily complete');
 }, { cron: '30 3 * * *', tz: 'Asia/Kolkata' });
+
+// DifAi Blogs (blog-manager.md): readers' answers and messages after 13 months.
+jobs.register('blog.purge.daily', async () => {
+  const { guideEngagement } = await import('./blog/guide-engagement.service');
+  const purged = await guideEngagement.purgeOld();
+  if (purged > 0) logger.info({ purged }, 'blog.purge.daily complete');
+}, { cron: '45 3 * * *', tz: 'Asia/Kolkata' });

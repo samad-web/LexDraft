@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useMutation } from '@tanstack/react-query';
 import { blogsApi, errorText } from '../api';
 import { PasswordField } from '../parts';
@@ -7,12 +7,12 @@ import { PasswordField } from '../parts';
 export const MIN_PASSWORD = 12;
 export const passwordProblem = (pw: string) => (pw.length < MIN_PASSWORD ? `Use at least ${MIN_PASSWORD} characters. You have ${pw.length}.` : null);
 
-/** /blogs/set-password?token=...: where the invite link opens. */
+/** /blogs/set-password#token=...: where the invite link opens. After the #, so no server or log ever sees it. */
 export function SetPasswordView() {
   useEffect(() => { document.title = 'Choose a password · DifAi Blogs'; }, []);
-  const [params] = useSearchParams();
+  const { hash } = useLocation();
   const navigate = useNavigate();
-  const token = params.get('token') ?? '';
+  const token = new URLSearchParams(hash.slice(1)).get('token') ?? '';
   const [password, setPassword] = useState('');
   const [again, setAgain] = useState('');
   const [tried, setTried] = useState(false);

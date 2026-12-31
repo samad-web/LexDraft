@@ -42,10 +42,10 @@ export interface GuideCommentPublic {
 export interface GuideCommentsResponse { items: GuideCommentPublic[] }
 
 /** POST /api/guides/:slug/comments. `website` is a trap field: people leave it empty. */
-export interface GuideCommentBody { name: string; body: string; vid?: string; website?: string }
+export interface GuideCommentBody { name: string; body: string; website?: string }
 /** POST /api/guides/:slug/responses: a private note to DifAi on what the reader needs. Never shown on the site. */
 /** `choice`: the need option picked before, or the reaction ('confused', 'not_helpful') that opened the box. */
-export interface GuideResponseBody { body: string; choice?: string; vid?: string; website?: string }
+export interface GuideResponseBody { body: string; choice?: string; website?: string }
 
 /** /guide-index.json, written by the web build: names for the ids in the events. */
 export interface GuideIndexEntry {
@@ -70,7 +70,7 @@ export interface BlogSignInStarted { challengeId: string; emailHint: string }
 
 export interface BlogTotals {
   views: number; visitors: number;
-  /** Readers who did at least one thing (answered, followed the path, picked a need, downloaded, commented). */
+  /** Readers who did at least one thing (answered, followed the path, picked a need, reacted, downloaded, shared). Comments and private notes carry no visitor id. */
   engaged: number;
   answers: number; checksFinished: number; paths: number; needs: number; pdfs: number; shares: number; comments: number; responses: number;
   /** Readers who pressed a reaction button. */

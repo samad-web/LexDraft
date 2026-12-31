@@ -44,7 +44,7 @@ export function OverviewView() {
                 </div>
               )}
           </Section>
-          <Section title={`Last ${days} days`} hint={`“Took part” means the reader answered, pressed a button, downloaded or wrote something. The small text compares with the ${days} days before.`}>
+          <Section title={`Last ${days} days`} hint={`“Took part” means the reader answered, pressed a button, downloaded or shared. The small text compares with the ${days} days before.`}>
             <dl className="bm-stats">
               <Stat label="Views" now={o.totals.views} before={o.previous.views} />
               <Stat label="Took part" now={o.totals.engaged} before={o.previous.engaged} />

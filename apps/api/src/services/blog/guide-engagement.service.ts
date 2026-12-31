@@ -9,8 +9,6 @@ import { HttpError } from '../../lib/errors';
 import type { GuideEvent } from '../../lib/guide-input';
 import { logger } from '../../logger';
 
-/** Comments, and separately responses, one visitor id may send in an India day. */
-export const MAX_A_DAY = 5;
 /** The newest this many approved comments are shown on a guide. */
 const SHOWN = 200;
 
@@ -20,23 +18,10 @@ export const errCode = (err: unknown): string =>
 
 const noDatabase = () => new HttpError(503, 'This is not available right now. Try again in a few minutes.', { code: 'unavailable', expose: true });
 
-type Kind = 'guide_comments' | 'guide_responses';
-
-/** Insert, unless this visitor already sent MAX_A_DAY today. The lock makes two at once count each other. */
-async function insertOnce(table: Kind, vid: string | undefined, row: Record<string, string | null>): Promise<boolean> {
+function database() {
   const sql = db();
   if (!sql) throw noDatabase();
-  return sql.begin(async (tx) => {
-    if (vid) {
-      await tx`select pg_advisory_xact_lock(hashtextextended(${`${table}:${vid}`}, 0))`;
-      const [c] = await tx<{ n: number }[]>`
-        select count(*)::int as n from ${tx(table)} where vid = ${vid}
-          and created_at >= date_trunc('day', now() at time zone 'Asia/Kolkata') at time zone 'Asia/Kolkata'`;
-      if ((c?.n ?? 0) >= MAX_A_DAY) return false;
-    }
-    await tx`insert into ${tx(table)} ${tx({ ...row, vid: vid ?? null })}`;
-    return true;
-  });
+  return sql;
 }
 
 export const guideEngagement = {
@@ -52,17 +37,18 @@ export const guideEngagement = {
     }
   },
 
-  /** False when this visitor already sent today's share. */
-  addComment: (slug: string, c: { name: string; body: string; vid?: string }): Promise<boolean> =>
-    insertOnce('guide_comments', c.vid, { slug, name: c.name, body: c.body }),
+  /** No visitor id: a name must never sit beside a reader's answers. */
+  async addComment(slug: string, c: { name: string; body: string }): Promise<void> {
+    await database()`insert into guide_comments (slug, name, body) values (${slug}, ${c.name}, ${c.body})`;
+  },
 
-  addResponse: (slug: string, r: { body: string; choice?: string; vid?: string }): Promise<boolean> =>
-    insertOnce('guide_responses', r.vid, { slug, body: r.body, choice: r.choice ?? null }),
+  async addResponse(slug: string, r: { body: string; choice?: string }): Promise<void> {
+    await database()`insert into guide_responses (slug, body, choice) values (${slug}, ${r.body}, ${r.choice ?? null})`;
+  },
 
   /** Approved comments only, oldest first. Nothing about the visitor or the staff member. */
   async publicComments(slug: string): Promise<GuideCommentsResponse> {
-    const sql = db();
-    if (!sql) throw noDatabase();
+    const sql = database();
     const rows = await sql<{ id: string; name: string; body: string; at: Date }[]>`
       select id, name, body, created_at as at from guide_comments
       where slug = ${slug} and status = 'approved' order by created_at desc, id desc limit ${SHOWN}`;
@@ -75,5 +61,17 @@ export const guideEngagement = {
       replies: replies.filter((x) => x.comment_id === r.id).map((x) => ({ id: x.id, body: x.body, at: x.at.toISOString() })),
     }));
     return { items };
+  },
+
+  /** The privacy policy promises 13 months. Comments that show on the site stay until someone removes them. */
+  async purgeOld(): Promise<number> {
+    const sql = db();
+    if (!sql) return 0;
+    const n = await Promise.all([
+      sql`delete from guide_events where at < now() - interval '13 months'`,
+      sql`delete from guide_responses where created_at < now() - interval '13 months'`,
+      sql`delete from guide_comments where status <> 'approved' and created_at < now() - interval '13 months'`,
+    ]);
+    return n.reduce((sum, r) => sum + r.count, 0);
   },
 };

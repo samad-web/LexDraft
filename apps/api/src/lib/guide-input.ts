@@ -44,9 +44,8 @@ const BODY_MSG = 'Write between 5 and 1,500 characters.';
 export const CommentInput = z.object({
   name: line(2, 60, 'Write your name, 2 to 60 characters.'),
   body: body(5, 1500, BODY_MSG),
-  vid: optionalId,
 });
-export const ResponseInput = z.object({ body: body(5, 1500, BODY_MSG), choice: optionalId, vid: optionalId });
+export const ResponseInput = z.object({ body: body(5, 1500, BODY_MSG), choice: optionalId });
 export const ReplyInput = z.object({ body: body(2, 1500, 'Write between 2 and 1,500 characters.') });
 
 /** The trap field: people never see it, form-filling scripts fill it. */

@@ -69,9 +69,9 @@ describe('comments and responses', () => {
   it('201 { ok: true } and stored clean', async () => {
     const r = await call('POST', '/api/guides/zero-fir/comments', { ...good, body: 'Is\u0000 this right?', status: 'approved' });
     expect([r.status, r.json]).toEqual([201, { ok: true }]);
-    expect(calls.comment).toEqual([['zero-fir', { name: 'Asha', body: 'Is  this right?', vid: 'v1' }]]);
+    expect(calls.comment).toEqual([['zero-fir', { name: 'Asha', body: 'Is  this right?' }]]);
     expect((await call('POST', '/api/guides/zero-fir/responses', { body: 'Drafting takes long', choice: 'k1' })).status).toBe(201);
-    expect(calls.response[0]).toEqual(['zero-fir', { body: 'Drafting takes long', choice: 'k1', vid: undefined }]);
+    expect(calls.response[0]).toEqual(['zero-fir', { body: 'Drafting takes long', choice: 'k1' }]);
   });
   it('the trap field: the same 201, nothing stored', async () => {
     const r = await call('POST', '/api/guides/zero-fir/comments', { ...good, website: 'http://spam.test' });
@@ -90,16 +90,17 @@ describe('comments and responses', () => {
     expect((await call('POST', '/api/guides/zero-fir/comments', { ...good, body: 'x'.repeat(20_000) })).status).toBe(413);
     expect(calls.comment).toEqual([]);
   });
-  it('a browser that opted out is not linked to its visits', async () => {
-    await call('POST', '/api/guides/zero-fir/comments', good, { 'sec-gpc': '1' });
-    expect(calls.comment[0]![1]).toMatchObject({ vid: undefined });
+  it('a visitor id sent along is never stored, and an opted-out browser keeps what it pressed to itself', async () => {
+    await call('POST', '/api/guides/zero-fir/comments', good);
+    expect(calls.comment[0]![1]).not.toHaveProperty('vid');
+    await call('POST', '/api/guides/zero-fir/responses', { body: 'Drafting takes long', choice: 'confused' }, { 'sec-gpc': '1' });
+    expect(calls.response[0]).toEqual(['zero-fir', { body: 'Drafting takes long' }]);
   });
-  it('429 daily_limit from the service, then 429 too_many from the address', async () => {
+  it('429 too_many from the address after 10 in an hour', async () => {
     const codes: Array<string | undefined> = [];
-    for (let i = 0; i < 21; i++) codes.push((await call('POST', '/api/guides/zero-fir/comments', good)).json?.code);
-    expect(codes.slice(0, 5)).toEqual(Array(5).fill(undefined));
-    expect(codes[5]).toBe('daily_limit');
-    expect(codes[20]).toBe('too_many');
+    for (let i = 0; i < 11; i++) codes.push((await call('POST', '/api/guides/zero-fir/comments', good)).json?.code);
+    expect(codes.slice(0, 10)).toEqual(Array(10).fill(undefined));
+    expect(codes[10]).toBe('too_many');
   });
   it('a failure says nothing, and neither the text nor the address reaches a log', async () => {
     const lines: string[] = [];

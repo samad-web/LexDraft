@@ -11,7 +11,7 @@ export const BLOGS_TABS: BlogsTab[] = [
   { to: '/blogs', label: 'Overview', icon: 'home' },
   { to: '/blogs/list', label: 'Blogs', icon: 'documents' },
   { to: '/blogs/comments', label: 'Comments', icon: 'chat', badge: 'comments' },
-  { to: '/blogs/responses', label: 'Responses', icon: 'mail', badge: 'responses' },
+  { to: '/blogs/responses', label: 'Notes', icon: 'mail', badge: 'responses' },
   { to: '/blogs/posting', label: 'Posting', icon: 'calendar' },
 ];
 

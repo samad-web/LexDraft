@@ -15,11 +15,11 @@
 --   guide_responses         private notes to DifAi, never shown on the site.
 --
 -- Privacy: no IP address and no user agent. vid / sid are the random ids the
--- page views already use (web_events). Passwords, codes and invite tokens are
--- stored only as hashes. Retention like web_events, 13 months, by hand:
---   delete from guide_events where at < now() - interval '13 months';
---   delete from guide_comments  where created_at < now() - interval '13 months';
---   delete from guide_responses where created_at < now() - interval '13 months';
+-- page views already use (web_events); they are never stored with a comment or
+-- a private note, so a name cannot be joined to a reader's answers. Passwords,
+-- codes and invite tokens are stored only as hashes. The daily job
+-- blog.purge.daily deletes after 13 months: events, private notes and comments
+-- that are not on the site.
 --
 -- Additive and idempotent. Nothing is backfilled.
 -- =============================================================================
@@ -75,7 +75,6 @@ create table if not exists guide_comments (
   name        text not null,
   body        text not null,
   status      text not null default 'pending' check (status in ('pending', 'approved', 'rejected')),
-  vid         text,
   created_at  timestamptz not null default now(),
   decided_at  timestamptz,
   decided_by  uuid references blog_staff(id) on delete set null
@@ -83,7 +82,6 @@ create table if not exists guide_comments (
 create index if not exists guide_comments_slug_idx on guide_comments (slug, status, created_at desc);
 create index if not exists guide_comments_status_idx on guide_comments (status, created_at desc);
 create index if not exists guide_comments_created_idx on guide_comments (created_at desc);
-create index if not exists guide_comments_vid_idx on guide_comments (vid, created_at) where vid is not null;
 
 create table if not exists guide_comment_replies (
   id          uuid primary key default gen_random_uuid(),
@@ -99,7 +97,6 @@ create table if not exists guide_responses (
   slug        text not null,
   choice      text,
   body        text not null,
-  vid         text,
   done_at     timestamptz,
   done_by     uuid references blog_staff(id) on delete set null,
   created_at  timestamptz not null default now()
@@ -107,7 +104,6 @@ create table if not exists guide_responses (
 create index if not exists guide_responses_slug_idx on guide_responses (slug, created_at desc);
 create index if not exists guide_responses_created_idx on guide_responses (created_at desc);
 create index if not exists guide_responses_open_idx on guide_responses (created_at desc) where done_at is null;
-create index if not exists guide_responses_vid_idx on guide_responses (vid, created_at) where vid is not null;
 
 -- Views of one page over time: the overview reads only the guides' own paths.
 create index if not exists web_events_page_path_idx on web_events (path, at) where type = 'page_view';

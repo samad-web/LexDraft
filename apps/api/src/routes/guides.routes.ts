@@ -6,7 +6,8 @@ import { isBot } from '../lib/track-beacon';
 import { logger } from '../logger';
 import { jsonOnly } from '../middleware/jsonOnly';
 import { guideEventLimiter, guideFormLimiter, guideReadLimiter } from '../middleware/rateLimit';
-import { MAX_A_DAY, errCode, guideEngagement } from '../services/blog/guide-engagement.service';
+import { errCode, guideEngagement } from '../services/blog/guide-engagement.service';
+import { isGuide } from '../services/blog/guide-index';
 import { optedOut } from './track.routes';
 
 /**
@@ -50,26 +51,31 @@ guidesRouter.get('/:slug/comments', guideReadLimiter, async (req, res, next) => 
 });
 
 const form = [guideFormLimiter, jsonOnly, express.json({ limit: FORM_MAX_BYTES })];
-const saved = (res: Response, ok: boolean): void => {
-  if (ok) res.status(201).json({ ok: true });
-  else res.status(429).json({ error: `You can send ${MAX_A_DAY} a day. Please come back tomorrow.`, code: 'daily_limit' });
+const saved = (res: Response): void => { res.status(201).json({ ok: true }); };
+/** Only on a blog that exists: anything else would wait in the inbox for a page nobody can open. */
+const onGuide = (req: Request, res: Response, next: NextFunction): void => {
+  isGuide(String(req.params.slug)).then((ok) => {
+    if (ok) next();
+    else res.status(404).json({ error: 'Not Found', code: 'not_found' });
+  }).catch(next);
 };
-/** A browser that asks not to be tracked is not linked to its visits either. */
-const vidOf = (req: Request, vid: string | undefined) => (optedOut(req) ? undefined : vid);
 
-guidesRouter.post('/:slug/comments', form, async (req: Request, res: Response, next: NextFunction) => {
+guidesRouter.post('/:slug/comments', form, onGuide, async (req: Request, res: Response, next: NextFunction) => {
   try {
-    if (trapped(req.body)) { saved(res, true); return; }
+    if (trapped(req.body)) { saved(res); return; }
     const c = CommentInput.parse(req.body);
-    saved(res, await guideEngagement.addComment(String(req.params.slug), { ...c, vid: vidOf(req, c.vid) }));
+    await guideEngagement.addComment(String(req.params.slug), c);
+    saved(res);
   } catch (err) { next(err); }
 });
 
-guidesRouter.post('/:slug/responses', form, async (req: Request, res: Response, next: NextFunction) => {
+guidesRouter.post('/:slug/responses', form, onGuide, async (req: Request, res: Response, next: NextFunction) => {
   try {
-    if (trapped(req.body)) { saved(res, true); return; }
+    if (trapped(req.body)) { saved(res); return; }
     const r = ResponseInput.parse(req.body);
-    saved(res, await guideEngagement.addResponse(String(req.params.slug), { ...r, vid: vidOf(req, r.vid) }));
+    // What they pressed before is a recorded answer too: not from a browser that opted out.
+    await guideEngagement.addResponse(String(req.params.slug), optedOut(req) ? { body: r.body } : r);
+    saved(res);
   } catch (err) { next(err); }
 });
 

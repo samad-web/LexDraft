@@ -122,5 +122,9 @@ blogManagerRouter.post('/responses/:id/done', run(async (req, res) => {
   res.json(await blogInbox.setDone(String(req.params.id), done, me(res).id));
 }));
 
+blogManagerRouter.post('/comments/:id/delete', run(async (req, res) => { await blogInbox.remove('comment', String(req.params.id)); res.json({ ok: true }); }));
+blogManagerRouter.post('/responses/:id/delete', run(async (req, res) => { await blogInbox.remove('response', String(req.params.id)); res.json({ ok: true }); }));
+blogManagerRouter.post('/replies/:id/delete', run(async (req, res) => { res.json(await blogInbox.removeReply(String(req.params.id))); }));
+
 // Never on to the DifAi routes behind this mount.
 blogManagerRouter.use((_req, res) => { notFound(res); });

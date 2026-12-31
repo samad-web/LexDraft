@@ -8,7 +8,8 @@
  *
  * A reader = a visitor id. For the check, its score, the path and the need,
  * only a reader's first answer ever to that question on that guide counts.
- * PDF downloads and shares are counted each time. For the reaction buttons a
+ * Comments and private notes carry no visitor id, so they are counted, not
+ * their writers. PDF downloads and shares are counted each time. For the reaction buttons a
  * reader's last press in each place (under the test, end of the blog) counts.
  */
 import type { BlogGuideDetail, BlogGuideRow, BlogOverview, BlogReactionCount, BlogTotals } from '@lexdraft/types';
@@ -96,12 +97,7 @@ async function groups(sql: Sql, slugs: string[], own: string[], s: Span) {
           and w.vid <> all(${own}::text[]))
       select cur, slug, day, count(*)::int as views, count(distinct vid)::int as visitors from v ${sets}`,
     sql<(Group & { engaged: number })[]>`
-      with a as (
-        select slug, vid, ${cut('at')} from guide_events where slug = any(${slugs}::text[]) and ${inSpan('at')}
-        union all
-        select slug, vid, ${cut('created_at')} from guide_comments where vid is not null and slug = any(${slugs}::text[]) and ${inSpan('created_at')}
-        union all
-        select slug, vid, ${cut('created_at')} from guide_responses where vid is not null and slug = any(${slugs}::text[]) and ${inSpan('created_at')})
+      with a as (select slug, vid, ${cut('at')} from guide_events where slug = any(${slugs}::text[]) and ${inSpan('at')})
       select cur, slug, day, count(distinct vid)::int as engaged from a where vid <> all(${own}::text[]) ${sets}`,
     sql<(Group & Pick<BlogTotals, 'answers' | 'checksFinished' | 'paths' | 'needs' | 'pdfs' | 'shares' | 'reactions'>)[]>`
       with e as (
@@ -119,11 +115,11 @@ async function groups(sql: Sql, slugs: string[], own: string[], s: Span) {
       from e ${sets}`,
     sql<(Group & Pick<BlogTotals, 'comments' | 'responses'>)[]>`
       with t as (
-        select slug, vid, 'c' as type, ${cut('created_at')} from guide_comments where slug = any(${slugs}::text[]) and ${inSpan('created_at')}
+        select slug, 'c' as type, ${cut('created_at')} from guide_comments where slug = any(${slugs}::text[]) and ${inSpan('created_at')}
         union all
-        select slug, vid, 'r' as type, ${cut('created_at')} from guide_responses where slug = any(${slugs}::text[]) and ${inSpan('created_at')})
+        select slug, 'r' as type, ${cut('created_at')} from guide_responses where slug = any(${slugs}::text[]) and ${inSpan('created_at')})
       select cur, slug, day, (count(*) filter (where type = 'c'))::int as comments, (count(*) filter (where type = 'r'))::int as responses
-      from t where vid is null or vid <> all(${own}::text[]) ${sets}`,
+      from t ${sets}`,
   ]);
 }
 

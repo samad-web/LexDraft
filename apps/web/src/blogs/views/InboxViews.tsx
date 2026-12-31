@@ -52,6 +52,19 @@ function ReplyForm({ item, busy, onSend, onCancel }: { item: BlogInboxItem; busy
   );
 }
 
+/** Deleting cannot be undone, so it asks once, in place. */
+function DeleteButton({ label, ask, busy, onYes }: { label: string; ask: string; busy: boolean; onYes: () => void }) {
+  const [sure, setSure] = useState(false);
+  if (!sure) return <button type="button" className="btn" disabled={busy} onClick={() => setSure(true)}>{label}</button>;
+  return (
+    <span className="bm-sure" role="group" aria-label={ask}>
+      <span>{ask}</span>
+      <button type="button" className="btn btn-primary" autoFocus disabled={busy} onClick={onYes}>Yes, delete</button>
+      <button type="button" className="btn" disabled={busy} onClick={() => setSure(false)}>Keep it</button>
+    </span>
+  );
+}
+
 export function InboxCard({ item, map, busy, replying, onReplying, onAction }: {
   item: BlogInboxItem; map: IndexMap; busy: boolean; replying: boolean; onReplying: (open: boolean) => void; onAction: (a: InboxAction) => void;
 }) {
@@ -68,7 +81,8 @@ export function InboxCard({ item, map, busy, replying, onReplying, onAction }: {
       <ReaderText text={item.body} />
       {item.replies.length > 0 && (
         <ul className="bm-replies" aria-label="Replies">
-          {item.replies.map((r) => <li key={r.id}><div><strong>DifAi</strong> <span>written by {r.by}, {fmtWhen(r.at)}</span></div><ReaderText text={r.body} /></li>)}
+          {item.replies.map((r) => <li key={r.id}><div><strong>DifAi</strong> <span>written by {r.by}, {fmtWhen(r.at)}</span></div><ReaderText text={r.body} />
+            <DeleteButton label="Delete this reply" ask="Delete this reply for ever?" busy={busy} onYes={() => onAction({ kind: 'deleteReply', id, replyId: r.id })} /></li>)}
         </ul>
       )}
       {replying
@@ -86,6 +100,7 @@ export function InboxCard({ item, map, busy, replying, onReplying, onAction }: {
                 {item.status !== 'rejected' && <button type="button" className="btn" disabled={busy} onClick={() => onAction({ kind: 'reject', id })}>{item.status === 'approved' ? 'Take off the blog' : 'Reject'}</button>}
               </>
             )}
+            <DeleteButton label="Delete" ask={item.type === 'comment' ? 'Delete this comment for ever?' : 'Delete this note for ever?'} busy={busy} onYes={() => onAction({ kind: 'delete', id, type: item.type })} />
           </div>
         )}
     </article>

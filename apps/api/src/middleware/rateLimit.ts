@@ -143,10 +143,10 @@ export const guideReadLimiter = rateLimit({
   legacyHeaders: false,
   message: { error: 'Too many requests. Try again in a few minutes.', code: 'too_many' },
 });
-// Comments and private responses together, on top of 5 a day per visitor id.
+// Comments and private responses together.
 export const guideFormLimiter = rateLimit({
   windowMs: 60 * 60_000,
-  limit: 20,
+  limit: 10,
   standardHeaders: 'draft-7',
   legacyHeaders: false,
   message: { error: 'Too many messages from this network. Try again later.', code: 'too_many' },

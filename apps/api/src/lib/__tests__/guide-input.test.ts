@@ -62,8 +62,8 @@ describe('reader text', () => {
     expect(CommentInput.safeParse({ ...ok, body: { $gt: '' } }).success).toBe(false);
   });
   it('drops a malformed visitor id or option instead of refusing the text', () => {
-    expect(CommentInput.parse({ name: 'Asha', body: 'Hello there', vid: '<x>' }).vid).toBeUndefined();
-    expect(ResponseInput.parse({ body: 'Hello there', choice: 'a b', vid: 'v1' })).toEqual({ body: 'Hello there', choice: undefined, vid: 'v1' });
+    expect(CommentInput.parse({ name: 'Asha', body: 'Hello there', vid: 'v1' })).toEqual({ name: 'Asha', body: 'Hello there' });
+    expect(ResponseInput.parse({ body: 'Hello there', choice: 'a b', vid: 'v1' })).toEqual({ body: 'Hello there', choice: undefined });
     for (const choice of ['confused', 'not_helpful']) expect(ResponseInput.parse({ body: 'Hello there', choice }).choice).toBe(choice);
   });
   it('sees the trap field', () => {

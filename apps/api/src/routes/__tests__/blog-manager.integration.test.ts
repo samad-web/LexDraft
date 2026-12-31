@@ -21,6 +21,7 @@ import { seedFirm, seedUser } from '../../__tests__/integration-fixtures';
 import { createApp } from '../../app';
 import { addDays, istMidnight, istToday } from '../../lib/analytics-period';
 import { authService } from '../../services/auth.service';
+import { guideEngagement } from '../../services/blog/guide-engagement.service';
 import { _setGuideSlugs } from '../../services/blog/guide-index';
 import { blogStaff, signSession } from '../../services/blog/staff.service';
 
@@ -218,8 +219,8 @@ describe('comments, responses and the inbox', () => {
   beforeAll(async () => { ip += 1; await newStaff('desk@blogs.test', 'Desk'); cookie = await signIn('desk@blogs.test'); });
   const shown = async (slug: string) => (await call<GuideCommentsResponse>('GET', `/guides/${slug}/comments`)).body.items;
 
-  it('a comment is public only while approved, with replies and no visitor id', async () => {
-    const send = (name: string, body: string) => call('POST', '/guides/moderated/comments', { name, body, vid: 'visitor-one' });
+  it('a comment is public only while approved, with replies', async () => {
+    const send = (name: string, body: string) => call('POST', '/guides/moderated/comments', { name, body });
     expect(await send('Asha', '<script>alert(1)</script>\u0000 & more')).toMatchObject({ status: 201, body: { ok: true } });
     await send('Binu', 'Second comment');
     expect(await shown('moderated')).toEqual([]);
@@ -227,7 +228,6 @@ describe('comments, responses and the inbox', () => {
     expect(inbox.next).toBeNull();
     expect(inbox.items.map((i) => [i.name, i.body, i.status, i.type, i.choice])).toEqual([
       ['Binu', 'Second comment', 'pending', 'comment', null], ['Asha', '<script>alert(1)</script>  & more', 'pending', 'comment', null]]);
-    expect(JSON.stringify(inbox)).not.toContain('visitor-one');
     const [binu, asha] = inbox.items as [BlogInboxItem, BlogInboxItem];
     const ok = await bm<BlogInboxItem>(cookie, 'POST', `/comments/${asha.id}/decision`, { status: 'approved' });
     expect([ok.status, ok.body.status]).toEqual([200, 'approved']);
@@ -241,7 +241,7 @@ describe('comments, responses and the inbox', () => {
   });
 
   it('a response is private and is marked done and undone', async () => {
-    await call('POST', '/guides/moderated/responses', { body: 'Listing takes hours', choice: 'not_helpful', vid: 'visitor-two' });
+    await call('POST', '/guides/moderated/responses', { body: 'Listing takes hours', choice: 'not_helpful' });
     const [r] = (await bm<BlogInboxPage>(cookie, 'GET', '/inbox?type=response&slug=moderated')).body.items;
     expect(r).toMatchObject({ type: 'response', name: null, body: 'Listing takes hours', choice: 'not_helpful', status: 'pending', replies: [] });
     expect((await bm<BlogInboxItem>(cookie, 'POST', `/responses/${r!.id}/done`, { done: true })).body.status).toBe('approved');
@@ -250,17 +250,45 @@ describe('comments, responses and the inbox', () => {
     expect(await shown('moderated')).toEqual([]);
   });
 
-  it('5 comments and 5 responses a day per visitor, also when sent at once', async () => {
-    const c = await Promise.all(Array.from({ length: 7 }, (_, i) => call('POST', '/guides/limited/comments', { name: 'Many', body: `Comment ${i} here`, vid: 'busy' })));
-    expect(c.map((r) => r.status).sort()).toEqual([201, 201, 201, 201, 201, 429, 429]);
-    expect((await call('POST', '/guides/limited/responses', { body: 'Still allowed', vid: 'busy' })).status).toBe(201);
-    const [n] = await sql()<{ n: number }[]>`select count(*)::int as n from guide_comments where slug = 'limited'`;
-    expect(n!.n).toBe(5);
+  it('comments, notes and single replies can be deleted for good', async () => {
+    await call('POST', '/guides/moderated/comments', { name: 'Gone', body: 'Please remove me' });
+    await call('POST', '/guides/moderated/responses', { body: 'Remove this too' });
+    const items = (await bm<BlogInboxPage>(cookie, 'GET', '/inbox?slug=moderated&status=pending')).body.items;
+    const c = items.find((i) => i.body === 'Please remove me')!, r = items.find((i) => i.body === 'Remove this too')!;
+    const withReply = (await bm<BlogInboxItem>(cookie, 'POST', `/comments/${c.id}/reply`, { body: 'A mistke' })).body;
+    const after = await bm<BlogInboxItem>(cookie, 'POST', `/replies/${withReply.replies[0]!.id}/delete`, {});
+    expect([after.status, after.body.id, after.body.replies]).toEqual([200, c.id, []]);
+    expect((await bm(cookie, 'POST', `/replies/${withReply.replies[0]!.id}/delete`, {})).status).toBe(404);
+    for (const p of [`/comments/${c.id}/delete`, `/responses/${r.id}/delete`]) {
+      expect((await bm(undefined, 'POST', p, {})).status).toBe(401);
+      expect((await bm(cookie, 'POST', p, {})).body).toEqual({ ok: true });
+      expect((await bm(cookie, 'POST', p, {})).status).toBe(404);
+    }
+    expect(await sql()`select 1 from guide_comments where id = ${c.id}::uuid union all select 1 from guide_responses where id = ${r.id}::uuid`).toHaveLength(0);
+  });
+
+  it('after 13 months: events, notes and comments off the site go; what shows on the site stays', async () => {
+    await sql()`insert into guide_comments (slug, name, body, status, created_at) select 'aged', s, 'Old words', s, now() - interval '14 months' from unnest(array['pending', 'approved', 'rejected']) s`;
+    await sql()`insert into guide_responses (slug, body, created_at) values ('aged', 'Old', now() - interval '14 months'), ('aged', 'Newer', now() - interval '12 months')`;
+    await sql()`insert into guide_events (sid, vid, slug, kind, at) values ('s', 'v', 'aged', 'share', now() - interval '14 months'), ('s', 'v', 'aged', 'share', now() - interval '12 months')`;
+    expect(await guideEngagement.purgeOld()).toBe(4);
+    expect((await sql()`select status as v from guide_comments where slug = 'aged' union all select body from guide_responses where slug = 'aged'`).map((x) => x.v)).toEqual(['approved', 'Newer']);
+  });
+
+  it('only on a blog that exists', async () => {
+    _setGuideSlugs(['real-guide']);
+    expect((await call('POST', '/guides/no-such-guide/comments', { name: 'Asha', body: 'Hello there' })).status).toBe(404);
+    expect((await call('POST', '/guides/no-such-guide/responses', { body: 'Hello there' })).status).toBe(404);
+    expect((await call('POST', '/guides/real-guide/comments', { name: 'Asha', body: 'Hello there' })).status).toBe(201);
+    _setGuideSlugs(null);
   });
 
   it('no column for the network address or browser, and the trap stores nothing', async () => {
     const cols = await sql()<{ c: string }[]>`select column_name as c from information_schema.columns
       where table_schema = current_schema() and table_name in ('guide_events', 'guide_comments', 'guide_responses')`;
+    // A name never sits beside a visitor id.
+    expect(await sql()`select 1 from information_schema.columns where table_schema = current_schema()
+      and table_name in ('guide_comments', 'guide_responses') and column_name in ('vid', 'sid')`).toHaveLength(0);
     expect([...new Set(cols.map((x) => x.c))].sort()).toEqual(['at', 'body', 'choice', 'created_at', 'decided_at', 'decided_by', 'done_at', 'done_by',
       'id', 'kind', 'name', 'ok', 'q', 'sid', 'slug', 'status', 'vid']);
     expect((await call('POST', '/guides/trapped/comments', { name: 'Bot', body: 'Buy now please', website: 'x' })).status).toBe(201);
@@ -337,24 +365,24 @@ describe('the numbers', () => {
     await ev('bail', 'r1', 'pdf', 0, { choice: 'guide' }); await ev('bail', 'r1', 'pdf', 0, { choice: 'guide' });
     await ev('notice', 'r1', 'share', 2);
     await ev('made-up-slug', 'r9', 'share', 0);
-    await sql()`insert into guide_comments (slug, name, body, vid, created_at) values ('notice', 'R4', 'Hello there', 'r4', ${at(0)}), ('notice', 'No id', 'Hello again', null, ${at(0)})`;
-    await sql()`insert into guide_responses (slug, body, vid, created_at, done_at) values ('bail', 'I need this', 'r2', ${at(0)}, null), ('bail', 'Old and done', 'r2', ${at(9)}, now())`;
+    await sql()`insert into guide_comments (slug, name, body, created_at) values ('notice', 'R4', 'Hello there', ${at(0)}), ('notice', 'No id', 'Hello again', ${at(0)})`;
+    await sql()`insert into guide_responses (slug, body, created_at, done_at) values ('bail', 'I need this', ${at(0)}, null), ('bail', 'Old and done', ${at(9)}, now())`;
   });
   afterAll(() => { _setGuideSlugs(null); });
 
   it('overview: guides only, DifAi left out, first answers, the period before', async () => {
     const o = (await bm<BlogOverview>(cookie, 'GET', '/overview?days=7')).body;
-    expect(o.totals).toEqual({ views: 4, visitors: 2, engaged: 3, answers: 2, checksFinished: 1, paths: 2, needs: 1, pdfs: 2, shares: 1, comments: 2, responses: 1, reactions: 0 });
+    expect(o.totals).toEqual({ views: 4, visitors: 2, engaged: 2, answers: 2, checksFinished: 1, paths: 2, needs: 1, pdfs: 2, shares: 1, comments: 2, responses: 1, reactions: 0 });
     expect(o.previous).toEqual({ views: 1, visitors: 1, engaged: 1, answers: 1, checksFinished: 0, paths: 0, needs: 0, pdfs: 0, shares: 0, comments: 0, responses: 1, reactions: 0 });
     expect(o.guides).toEqual([
       { slug: 'bail', views: 3, visitors: 2, engaged: 2, answers: 2, checksFinished: 1, paths: 2, needs: 1, pdfs: 2, shares: 0, comments: 0, responses: 1, reactions: 0 },
-      { slug: 'notice', views: 1, visitors: 1, engaged: 2, answers: 0, checksFinished: 0, paths: 0, needs: 0, pdfs: 0, shares: 1, comments: 2, responses: 0, reactions: 0 },
+      { slug: 'notice', views: 1, visitors: 1, engaged: 1, answers: 0, checksFinished: 0, paths: 0, needs: 0, pdfs: 0, shares: 1, comments: 2, responses: 0, reactions: 0 },
     ]);
     expect(o.byDay.map((d) => d.day)).toEqual([6, 5, 4, 3, 2, 1, 0].map((n) => addDays(today, -n)));
     expect(o.byDay.slice(4)).toEqual([
       { day: addDays(today, -2), views: 1, engaged: 1, answers: 0 },
       { day: addDays(today, -1), views: 2, engaged: 2, answers: 1 },
-      { day: today, views: 1, engaged: 3, answers: 1 },
+      { day: today, views: 1, engaged: 2, answers: 1 },
     ]);
     expect(o.waiting).toEqual({ comments: 2, responses: 1 });
     expect(o.reactions).toEqual([]);

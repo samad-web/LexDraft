@@ -19,9 +19,11 @@ const Shape = z.object({ guides: z.array(z.object({ slug: z.string().regex(SLUG)
 
 let slugs: string[] | null = null;
 let nextAt = 0;
+let triedAt = 0;
 let loading: Promise<void> | null = null;
 
 async function load(): Promise<void> {
+  triedAt = Date.now();
   try {
     const r = await fetch(`${env.webPublicBaseUrl.replace(/\/+$/, '')}/guide-index.json`, { signal: AbortSignal.timeout(4000), redirect: 'error' });
     if (!r.ok) throw Object.assign(new Error('not ok'), { code: `http_${r.status}` });
@@ -40,6 +42,18 @@ export async function guideSlugs(): Promise<string[] | null> {
   // With an old copy in hand nobody waits for the new one.
   if (!slugs) await loading;
   return slugs;
+}
+
+/** Whether a reader may write on this page. True when the list was never read: a real comment is not lost for that. */
+export async function isGuide(slug: string): Promise<boolean> {
+  let known = await guideSlugs();
+  // A guide posted in the last minutes is not in the kept copy yet.
+  if (known && !known.includes(slug) && env.NODE_ENV !== 'test' && Date.now() - triedAt > RETRY_MS) {
+    loading ??= load().finally(() => { loading = null; });
+    await loading;
+    known = slugs;
+  }
+  return !known || known.includes(slug);
 }
 
 /** Tests only. */

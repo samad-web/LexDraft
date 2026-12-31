@@ -96,6 +96,8 @@
 .bm-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .bm-actions > .btn { flex: 1 1 auto; }
 @media (min-width: 600px) { .bm-actions > .btn { flex: none; } }
+.bm-sure { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 14px; }
+.bm-replies .btn { margin-top: 8px; }
 .bm-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .bm-field label { font-size: 14px; font-weight: 600; }
 .bm-filters { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }

@@ -79,9 +79,8 @@ export function runGuideTools(w, src) {
   };
   /** Sends a form once, says how it went, and keeps the text if it failed. */
   var send = function (form, path, body, thanks) {
-    var b = form.querySelector('[type=submit]'), say = form.querySelector('.gt-say'), v = vid();
+    var b = form.querySelector('[type=submit]'), say = form.querySelector('.gt-say');
     if (b.disabled) return;
-    if (v) body.vid = v;
     b.disabled = true;
     say.textContent = 'Sending...';
     post(path, body).then(function () { form.reset(); say.textContent = thanks; }, function (e) { say.textContent = e.message; }).then(function () { b.disabled = false; });
@@ -106,7 +105,7 @@ export function runGuideTools(w, src) {
         last = mood;
         faces.forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
         count({ kind: 'reaction', q: el.getAttribute('data-place'), choice: mood });
-        say.textContent = bad ? 'Thank you for telling us.' : 'Thank you. Glad it helped.';
+        say.textContent = quiet() ? 'Thank you. This browser asks not to be counted, so we did not record it.' : bad ? 'Thank you for telling us.' : 'Thank you. Glad it helped.';
         if (bad && !more) { more = noteForm('What was missing or unclear? We will fix it.', function () { return last; }); el.appendChild(more); }
         if (more) more.hidden = !bad;
       });
@@ -141,7 +140,7 @@ export function runGuideTools(w, src) {
     row.appendChild(b); f.appendChild(row); f.appendChild(say);
     f.addEventListener('submit', function (e) {
       e.preventDefault();
-      send(f, '/responses', { body: t.value.trim(), choice: choice(), website: trap.value }, 'Thank you. The DifAi team will read it.');
+      send(f, '/responses', { body: t.value.trim(), choice: quiet() ? undefined : choice(), website: trap.value }, 'Thank you. The DifAi team will read it.');
     });
     return f;
   }

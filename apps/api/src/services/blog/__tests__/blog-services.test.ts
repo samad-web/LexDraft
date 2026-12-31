@@ -51,6 +51,6 @@ describe('periods and pages', () => {
   it('reads a time or a page mark', () => {
     expect(parseBefore('2026-12-31T10:00:00.000Z')).toEqual({ at: '2026-12-31T10:00:00.000Z', id: null });
     expect(parseBefore(`2026-12-31T10:00:00.123456Z~${ID}`)).toEqual({ at: '2026-12-31T10:00:00.123456Z', id: ID });
-    for (const v of ['yesterday', '2026-12-31', '2026-13-45T10:00:00Z', '2026-12-31T10:00:00Z~1; drop']) expect(parseBefore(v)).toBeNull();
+    for (const v of ['yesterday', '2026-12-31', '2026-13-45T10:00:00Z', '2026-02-31T10:00:00Z', '2026-12-31T10:00:00Z~1; drop']) expect(parseBefore(v)).toBeNull();
   });
 });
