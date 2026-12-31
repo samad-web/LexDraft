@@ -98,6 +98,14 @@ A v2 template (`seed_key = 'v2'`) is always sent as its approved Wasi template, 
 (`template_not_approved`), in simulated mode as well. Older templates keep today's behaviour: free text inside the window,
 the approved Wasi template outside it.
 
+## Video versions (live since 2026-12-31)
+
+16 v2 messages go with a video (Marketing/difai-whatsapp-videos-v2-2026-12-29, GUIDE.html = message to video). Each video version is its own Meta template, `<wasi_template>_video`, created through Wasi `POST /api/v1/templates` as multipart (`data` = the same body, footer, buttons and examples as the approved text template, `header: {type: VIDEO}`; `file` = the mp4). Meta approved all 16 on 2026-12-31 within an hour (Marketing).
+
+Once approved, Wasi attaches the submitted video to every send of that template, so DifAi sends it like any template (no `headerMediaUrl`, no code change). On live the 16 `crm_message_templates` rows point at the video copy: `wasi_template = difai_<key>_video`, `header_type = VIDEO`, `header_media_key = wa-video-NN`. The text templates stay approved as a fallback: to go back, set `wasi_template` to the name without `_video` and `header_type` to NONE.
+
+Seeds never overwrite live rows, so `templates-v2.ts` still lists the text names. Tested on the owner's test number: one send straight through Wasi and one through `sendToLead` (as flows send), both delivered with the video. Videos 5, 6 and 10 show prices: a price change means a new video and a new approval.
+
 ## The shared number
 
 The WhatsApp number is shared with the owner's other product (Wasi CRM). An inbound message creates a lead or fires a
