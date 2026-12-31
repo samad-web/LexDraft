@@ -1,5 +1,5 @@
 import { useLocation, useNavigate } from 'react-router-dom';
-import { useNet } from '@/lib/connectivity';
+import { useNet, usePhoneOnline } from '@/lib/connectivity';
 import { worksOffline } from '@/lib/court/board';
 import { canOpenNetworkSettings, openNetworkSettings } from '@/lib/network-settings';
 import { Modal } from './Modal';
@@ -17,7 +17,7 @@ export function OfflineDialog() {
   const openCourt = () => { close(); navigate('/app/court'); };
   // The phone says it is online, yet DifAi didn't answer (server restart,
   // captive Wi-Fi): don't tell an online phone to turn on data (walk 15).
-  const phoneOnline = typeof navigator === 'undefined' || navigator.onLine !== false;
+  const phoneOnline = usePhoneOnline();
 
   return (
     <Modal
