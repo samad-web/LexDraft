@@ -195,3 +195,40 @@ describe('dpdpService.purgeDueDeletions', () => {
     expect(futureDraftRow.length).toBe(1);
   });
 });
+
+// 2026-12-31 (owner: "fix the bug"): one person who cannot be erased yet
+// (a case note they wrote must be kept) no longer stops everyone else due
+// the same day.
+describe('dpdpService.purgeDueDeletions, one person at a time', () => {
+  it('a stuck person is skipped and kept whole; the others due today are erased', async () => {
+    const sql = getIntegrationSql();
+    const { seedAccessFirm, newCase, asUser } = await import('../../__tests__/access-harness');
+    const { caseNotesService } = await import('../case-notes.service');
+    const f = await seedAccessFirm('purge-batch');
+    const kase = await newCase(f, 'Purge v State', f.advA);
+    const ctx = (u: { id: string }) => ({ firmId: f.firm.id, viewerUserId: u.id });
+    // advA wrote a note on a case (kept: the author key refuses the delete) and a loose note.
+    await asUser(f.advA.id, () => caseNotesService.createTyped({ caseId: kase.id, body: 'on the case' }, ctx(f.advA)));
+    const stuckLoose = await asUser(f.advA.id, () => caseNotesService.createTyped({ body: 'loose of the stuck one' }, ctx(f.advA)));
+    // advB has only a loose note.
+    const freeLoose = await asUser(f.advB.id, () => caseNotesService.createTyped({ body: 'loose of the free one' }, ctx(f.advB)));
+    for (const id of [f.advA.id, f.advB.id]) {
+      await sql`update users set deleted_at = now() - interval '10 days', scheduled_purge_at = now() - interval '1 day', status = 'deactivated' where id = ${id}::uuid`;
+    }
+
+    const result = await dpdpService.purgeDueDeletions();
+    expect(result.blocked).toBeGreaterThanOrEqual(1);
+    // A person whose erasure was cancelled is never touched.
+    const kept = await asUser(f.admin2.id, () => caseNotesService.createTyped({ body: 'not due' }, ctx(f.admin2)));
+    await sql`update users set deleted_at = null, scheduled_purge_at = null, status = 'active' where id = ${f.admin2.id}::uuid`;
+    await dpdpService.purgeDueDeletions();
+    expect((await sql`select 1 from case_notes where id = ${kept!.id}::uuid`).length).toBe(1);
+
+    // The free one is erased with their loose note.
+    expect((await sql`select 1 from users where id = ${f.advB.id}::uuid`).length).toBe(0);
+    expect((await sql`select 1 from case_notes where id = ${freeLoose!.id}::uuid`).length).toBe(0);
+    // The stuck one is kept whole, loose note included, still due (tried again next run).
+    expect((await sql`select 1 from users where id = ${f.advA.id}::uuid and scheduled_purge_at is not null`).length).toBe(1);
+    expect((await sql`select 1 from case_notes where id = ${stuckLoose!.id}::uuid`).length).toBe(1);
+  });
+});

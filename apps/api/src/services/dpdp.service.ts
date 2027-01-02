@@ -524,7 +524,7 @@ export const dpdpService = {
    * eventually catch stragglers, but explicit ordering keeps the audit
    * trail clean (we delete drafts as drafts, not as a side-effect).
    */
-  async purgeDueDeletions(): Promise<{ purged: number }> {
+  async purgeDueDeletions(): Promise<{ purged: number; blocked?: number }> {
     const sql = db();
     if (!sql) return { purged: 0 };
 
@@ -567,43 +567,76 @@ export const dpdpService = {
       logger.warn({ err }, 'dpdp.purgeDueDeletions: Apple token revoke skipped');
     }
 
-    // Finally, the user rows themselves. We `on delete cascade` from FKs so
-    // any rows we haven't already removed get swept away here.
+    // Finally, the user rows themselves, one person at a time. A row that
+    // must be kept (for example a case note the person wrote: the author key
+    // refuses the delete) stops only that person's erasure; everyone else
+    // due today is still erased, and the stuck one is tried again next run
+    // and logged each time. (Before 2026-12-31 one statement deleted every
+    // due user, so one refusal stopped them all.)
+    let due: Array<{ id: string; email: string }> = [];
     try {
-      // my-notes: notes on no case belong only to the person being erased,
-      // and so do their uploaded files.
-      const noteFiles = await sql<Array<{ storage_key: string | null }>>`
-        delete from case_notes
-        where case_id is null
-          and author_user_id in (select id from users where scheduled_purge_at is not null and scheduled_purge_at <= now())
-        returning storage_key
-      `;
-      for (const r of noteFiles) if (r.storage_key) await storage().delete(r.storage_key).catch(() => undefined);
-      const userRows = await sql<{ id: string; email: string }[]>`
-        delete from users
+      due = await sql<Array<{ id: string; email: string }>>`
+        select id, email from users
         where scheduled_purge_at is not null and scheduled_purge_at <= now()
-        returning id, email
+        order by scheduled_purge_at
       `;
-      total += userRows.length;
-      for (const u of userRows) {
-        invalidateTenantCache(u.id);
-        await auditService.write({
-          actorUserId: u.id,
-          actorEmail: u.email,
-          action: dpdpAction('user.dpdp.purged'),
-          targetType: dpdpTarget('user'),
-          targetId: u.id,
-          payload: { reason: 'retention_window_elapsed' },
-        });
-      }
-      if (userRows.length > 0) {
-        logger.info({ count: userRows.length }, 'dpdp.purgeDueDeletions: hard-deleted user rows');
-      }
     } catch (err) {
-      logger.warn({ err }, 'dpdp.purgeDueDeletions: user purge failed');
+      logger.warn({ err }, 'dpdp.purgeDueDeletions: could not list due users');
+    }
+    let purgedUsers = 0;
+    let blocked = 0;
+    for (const u of due) {
+      let noteFiles: Array<string | null> = [];
+      try {
+        let stillDue = false;
+        await sql.begin(async (tx) => {
+          // Lock the person first: a cancellation, or another run, at the
+          // same moment waits or is seen; nothing is deleted for someone no
+          // longer due.
+          const [row] = await tx<Array<{ id: string }>>`
+            select id from users
+            where id = ${u.id}::uuid and scheduled_purge_at is not null and scheduled_purge_at <= now()
+            for update
+          `;
+          if (!row) return;
+          stillDue = true;
+          // my-notes: notes on no case belong only to the person being
+          // erased, and so do their files. Same transaction as the user row,
+          // so a refused erasure keeps them too.
+          noteFiles = (await tx<Array<{ storage_key: string | null }>>`
+            delete from case_notes where case_id is null and author_user_id = ${u.id}::uuid
+            returning storage_key
+          `).map((r) => r.storage_key);
+          await tx`delete from users where id = ${u.id}::uuid`;
+        });
+        if (!stillDue) continue; // cancelled, or erased by another run
+      } catch (err) {
+        blocked += 1;
+        const e = err as { code?: string; table_name?: string; constraint_name?: string };
+        logger.warn({ err, userId: u.id, code: e.code, table: e.table_name ?? null, constraint: e.constraint_name ?? null }, 'dpdp.purgeDueDeletions: this user could not be erased yet (a row that must be kept still points at them); others go on');
+        continue;
+      }
+      for (const key of noteFiles) {
+        if (!key) continue;
+        try { await storage().delete(key); } catch (err) { logger.warn({ err, userId: u.id }, 'dpdp.purgeDueDeletions: note file not removed'); }
+      }
+      purgedUsers += 1;
+      total += 1;
+      invalidateTenantCache(u.id);
+      await auditService.write({
+        actorUserId: u.id,
+        actorEmail: u.email,
+        action: dpdpAction('user.dpdp.purged'),
+        targetType: dpdpTarget('user'),
+        targetId: u.id,
+        payload: { reason: 'retention_window_elapsed' },
+      }).catch((err) => logger.warn({ err, userId: u.id }, 'dpdp.purgeDueDeletions: audit write failed'));
+    }
+    if (purgedUsers > 0 || blocked > 0) {
+      logger.info({ count: purgedUsers, blocked }, 'dpdp.purgeDueDeletions: user rows');
     }
 
-    return { purged: total };
+    return { purged: total, blocked };
   },
 
   /** Background-job handler. Drops audit rows past their `retain_until`
