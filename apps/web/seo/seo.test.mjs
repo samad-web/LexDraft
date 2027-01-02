@@ -325,11 +325,21 @@ describe('routing: real 404s without breaking the app', () => {
     for (const p of PAGES) expect(SPA_RE.test(`/${p.slug}`)).toBe(false);
   });
   it('nginx serves prerendered pages and 404s the rest', () => {
-    expect(nginx).toContain('try_files $uri $uri.html $uri/ =404;');
+    expect(nginx).toContain('try_files $uri $uri.html =404;');
+    expect(nginx).toMatch(/location = \/ \{[^}]*try_files \/index\.html =404;/);
     expect(nginx).toContain('error_page 404 /404.html;');
   });
-  it('trailing slash 301s to the clean URL with a relative Location', () => {
-    expect(nginx).toMatch(/location ~ \^\/\(\.\+\)\/\$ \{\s+absolute_redirect off;\s+return 301 \/\$1;/);
+  it('trailing slash 301s to the clean URL with a relative Location and keeps the query', () => {
+    expect(nginx).toMatch(/location ~ \S+ \{\s+absolute_redirect off;\s+return 301 \/\$1\$is_args\$args;/);
+  });
+  it('the trailing-slash redirect takes every page address and can never point at another site', () => {
+    const rules = [...nginx.matchAll(/location ~ (\S+) \{[^}]*return 301/g)].map((m) => new RegExp(m[1]));
+    expect(rules).toHaveLength(1);
+    // The only redirect in the file, however the next one is written.
+    expect(nginx.match(/^\s*(?:return\s+30\d|rewrite)\b/gm)).toHaveLength(1);
+    for (const p of PAGES) expect(rules[0].test(`/${p.slug}/`), p.slug).toBe(true);
+    for (const bad of ['/\\evil.com/', '//evil.com/', '/\t/evil.com/', '/evil.com/', '/a?b/', '/x\r\nSet-Cookie: a/', '/a/b/'])
+      expect(rules[0].test(bad), JSON.stringify(bad)).toBe(false);
   });
 });
 
